@@ -59,6 +59,11 @@ SOUND_GROUPS = {
         "hit": ["block/basalt/step{0}.ogg".format(i) for i in range(1, 7)],
         "break": ["block/basalt/break{0}.ogg".format(i) for i in range(1, 6)],
     },
+    # Vuna: Minecraftova grupa "cloth"
+    "Wool": {
+        "hit": ["step/cloth{0}.ogg".format(i) for i in range(1, 5)],
+        "break": ["dig/cloth{0}.ogg".format(i) for i in range(1, 5)],
+    },
 }
 
 

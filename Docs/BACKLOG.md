@@ -44,6 +44,25 @@ Ostalo iz toga:
 - Nije provjereno u editoru vidi li se s površine rupa kad se gleda u ulaz dublji od
   32 bloka (iza neizgrađenih zidova nema ničega).
 
+## 0f. Blokovi za građevine su ukrasni
+
+Gumb, poluga i redstone baklja (Docs/PLAN_Structures.md) nemaju funkciju jer
+redstone ne postoji, pa imaju samo jedno stanje napajanja. Blok ima jedan model
+za sva stanja: dvostruka ploča ne postoji, a gornja ploča je donja podignuta za
+osam piksela. Zidni znak nema tekst ni stojeću inačicu. Igrač gornju ploču
+postavlja samo klikom na donju stranicu bloka, jer `PlaceItemAt` ne dobiva
+mjesto pogotka.
+
+**Mogući fix:** model po stanju traži da ISM set chunka ne bude po vrsti bloka
+nego po paru vrsta i model.
+
+## 0g. Game target se ne prevodi
+
+`Build.bat MinecraftClone Win64 Development` (igra bez editora) pada na
+`FStaticMaterial(Material, SlotName, SlotName)` u `BlockModel.cpp` i
+`VoxelWorldParticles.cpp`: taj konstruktor postoji samo u editor buildu.
+Editor target i headless testovi rade.
+
 ## 1. NavMeshBoundsVolume u leveli je divovski
 
 **Problem:** NavMeshBoundsVolume u `Lvl_ThirdPerson` je višestruko veći od

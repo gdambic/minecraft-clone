@@ -163,6 +163,13 @@ gorivo se ne pali bez ulaza, napredak se bez vatre vraća po dva), svjetlo 13 do
 memorije, ispadanje sadržaja i primjerak u izložbi; `[FURNACE] test GOTOVO: neuspjelih
 provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
 
+Građevine po nacrtu provjerava `voxel.buildtest [ime]` (default `green-atv`): asseti blokova
+nacrta, obrisi blokova koji vise na susjedu (zakret stanja) i svaki blok na svom mjestu u
+svom stanju, odmah i nakon 2 s; `[BUILD] sloj N od M: ...` po sloju i `[BUILD] test GOTOVO:
+neuspjelih provjera 0 -> OK` = prolaz. `voxel.build <ime> [instant]` složi građevinu iz
+`Content/Data/Structures/<ime>.json` tri bloka ispred igrača, sloj svakih pola sekunde;
+bez imena ispiše nacrte. Proces se nakon testa sam ugasi.
+
 Knockback se mjeri komandom `voxel.kbtest [jacina...]` (default `0.4 0.9`
 blokova/tick): odbaci stvorenje najbliže igraču i u log ispiše `[KB]` linije s
 jačinom, brzinom i dometom pri doskoku. U headless runu (`-ExecCmds="voxel.kbtest"`)
@@ -201,6 +208,8 @@ proces se nakon testova sam ugasi da se log flusha.
 //   pa po dvije inacice svake rude: CoalOre/DeepslateCoalOre, Iron, Copper, Gold, Redstone, Lapis, Diamond, Emerald
 //   baklje: Torch, WallTorch (smjer zidne je u stanju bloka)
 //   Furnace (strana na koju gleda i gori li su u stanju bloka)
+//   gradevine po nacrtu: GreenWool, BlackWool, GrayWool, SmoothStoneSlab (type), StoneButton i Lever
+//   (face + facing), OakWallSign (facing), RedstoneTorch, RedstoneWallTorch (facing)
 // EItemType: None, Dirt, Stone, Grass, OakLog, BirchLog, OakSapling, BirchSapling, ...
 //   podzemlje: Cobblestone, Deepslate, CobbledDeepslate, Granite, Diorite, Tuff, Flint, Coal,
 //   RawIron, RawCopper, RawGold, Redstone, LapisLazuli, Diamond, Emerald, Torch
@@ -209,6 +218,7 @@ proces se nakon testova sam ugasi da se log flusha.
 //   Furnace, Charcoal (deblo istaljeno u peci; gori i sluzi kao ugljen)
 //   sjekire, lopate i macevi: <Wooden|Stone|Copper|Iron|Golden|Diamond><Axe|Shovel|Sword>
 //   (brzina kopanja u ToolData.cpp, steta i brzina napada u WeaponData.cpp)
+//   gradevine po nacrtu: GreenWool, BlackWool, GrayWool, SmoothStoneSlab, StoneButton, Lever, OakSign, RedstoneTorch
 // Nove vrijednosti se dodaju NA KRAJ enuma.
 ```
 
@@ -234,10 +244,11 @@ Source/MinecraftClone/
 
 - `Content/Data/Blocks.json`, `Items.json` - definicije blokova/itema; učitava ih `UBlockRegistry` (enum vrijednost bez JSON unosa dobije fallback: siva kocka + Error u logu)
 - `Content/Data/WorldGen/Underground.json` - podzemlje: `caves` (uključivanje po vrsti, pragovi, veličina, zaštita mora), `layers` (Bedrock, Deepslate) i `features` (nakupine kamena i rude: blok, što zamjenjuje, pokušaja po chunku, veličina, raspon visine, biomi). Čita ga `FUndergroundConfig::Load`. `layers` i `features` iz Minecraft jara upisuje `python Scripts/build_underground_config.py`; nova ruda = blok u `Blocks.json`, predmet u `Items.json` i unos u `features`
-- Svojstva bloka po Minecraftu u `Blocks.json` (Docs/PLAN_Torches.md): `collision` (false = nije puna kocka: ne sakriva susjede, prolazan, pogađa ga samo nišan), `blocksLight`, `sturdy` (oslonac za baklju), `lightLevel` (0-15), `behavior` (Torch/WallTorch = pravila oslonca, Furnace = okretanje prema igraču i čestice dok gori), `properties` + `variants` (stanja bloka; po stanju zakret `yaw`, svjetlo `lightLevel` i izgled `variant`), `frontFace` (kocka s posebnom prednjom stranicom, materijal `M_VoxelBlock_Front`), `shape` (obris za ciljanje) i `model` (Minecraftov JSON modela). `Items.json`: `wallBlock` = zidna inačica bloka koji predmet postavlja, `burnTime` = koliko tickova predmet gori u peći
+- Svojstva bloka po Minecraftu u `Blocks.json` (Docs/PLAN_Torches.md): `collision` (false = nije puna kocka: ne sakriva susjede, prolazan, pogađa ga samo nišan), `blocksLight`, `sturdy` (oslonac za baklju), `lightLevel` (0-15), `fullCube` (false uz koliziju = ploča: ima koliziju, ali ne sakriva susjede), `behavior` (Torch/WallTorch = pravila oslonca, Furnace = okretanje prema igraču i čestice dok gori, FaceAttached = gumb i poluga na podu, zidu ili stropu, WallSign, Slab, RedstoneTorch/RedstoneWallTorch), `properties` + `variants` (stanja bloka; po stanju zakret `yaw`, zakret oko osi x `x` i pomak `offset` u pikselima kao u Minecraftovom blockstates JSON-u, svjetlo `lightLevel` i izgled `variant`), `frontFace` (kocka s posebnom prednjom stranicom, materijal `M_VoxelBlock_Front`), `shape` (obris za ciljanje) i `model` (Minecraftov JSON modela; `textureSize` [širina, visina] kad je tekstura složena od više Minecraftovih). `Items.json`: `wallBlock` = zidna inačica bloka koji predmet postavlja, `burnTime` = koliko tickova predmet gori u peći
 - Teksturu baklje, materijale sa svjetlom blokova i čestice plamena i dima (`Content/Blocks/Particles`) uvozi Tools > MinecraftClone > Import Torch (`Scripts/import_torch_assets.py`); `MPC_BlockLight` nosi jačinu svjetla za sve materijale blokova. Ista naredba pokreće `Scripts/build_entity_light.py`, koji svjetlo dodaje materijalima stvorenja (`M_Zombie`, `M_Sheep`) i gradi `M_EntityColor` za ruku i buzdovan; novi materijal stvorenja treba dopisati u `ENTITY_MATERIALS` te skripte
 - Teksture blokova i predmeta podzemlja uvozi Tools > MinecraftClone > Import Underground Blocks (`Scripts/import_underground_assets.py`, izvlači ih iz jara i gradi materijale i ikone)
 - Teksture peći, sličice njezinog prozora (`Content/UI/Furnace`) i zvuk vatre uvozi Tools > MinecraftClone > Import Furnace (`Scripts/import_furnace_assets.py`)
+- `Content/Data/Structures/` - nacrti građevina (paleta blokova sa stanjima + slojevi odozdo prema gore). Piše ih `python Scripts/grabcraft_import.py <adresa na grabcraft.com>`, koji skine JSON nacrta i prevede imena blokova tablicom `RULES`; nepoznato ime je greška i nacrt se ne zapisuje. Teksture blokova za građevine uvozi Tools > MinecraftClone > Import Structure Blocks (`Scripts/import_structure_blocks.py`); novi blok = enum, `Blocks.json`, redak u toj skripti i redak u `RULES` (Docs/PLAN_Structures.md)
 - `Content/Data/Recipes/` - recepti (JSON, file-per-recipe): izrada (`shaped`/`shapeless`; ključ je `"item"` ili popis `"items"` koji se smiju miješati; uzorak vrijedi i zrcalno, kao u Minecraftu) i taljenje (`"type": "smelting"`, datoteke `smelting_*.json`)
 - `Content/Data/BlockSounds.json` - sampleovi po sound grupi; assetovi u `Content/Audio/Blocks/` (uvozi ih `Scripts/import_block_sounds.py`)
 - `Content/Blueprints/Blocks/` - Block blueprints (BP_Dirt, BP_Stone, etc.)
@@ -271,6 +282,7 @@ uint8 GetBlockStateAt(FIntVector GridPosition);       // indeks stanja unutar vr
 int32 GetBlockLightAt(FIntVector GridPosition);       // 0..15; baklja 14, pad 1 po bloku, ne prolazi kroz pune blokove
 bool PlaceItemAt(FIntVector Pos, EItemType Item, FIntVector ClickedFace, FVector LookDir);  // Minecraftovo postavljanje (baklja: pod ili zid)
 bool CanBlockSurvive(EBlockType Type, uint8 State, FIntVector Pos);  // oslonac; blok bez oslonca otpada kad mu se promijeni susjed
+bool BuildStructure(const FString& Name, bool bInstant = false);  // gradevina iz Content/Data/Structures ispred igraca, sloj po sloj
 bool SetBlockStateAt(FIntVector Pos, uint8 NewState);  // promjena stanja postojeceg bloka: podaci, svjetlo, izgled (pec pali i gasi vatru)
 
 // Pec (Docs/PLAN_Furnace.md): sadrzaj pripada bloku, ne igracu. Racuna se 20 puta u
@@ -368,6 +380,7 @@ Detailed docs in Croatian available in `Docs/`:
 - `PLAN_Underground.md` - Podzemlje po Minecraftu: špilje iz šuma (dvorane, tuneli, uski prolazi), pravi Minecraftovi blokovi kamena i rude, konfiguracija u Underground.json (implementirano: špilje, slojevi kamena, nakupine i rude; kamena i željezna krampa još ne postoje)
 - `PLAN_Torches.md` - Baklje po Minecraftu: stanje bloka po ćeliji, svojstva bloka (kolizija, obris, oslonac), postavljanje, razine svjetla blokova, plamen i dim, svjetlo na stvorenjima, dropovima i ruci (implementirano)
 - `PLAN_Furnace.md` - Peć po Minecraftu: blok s osam stanja, sadržaj peći u svijetu, taljenje, gorivo, prozor peći, čestice i zvuk (implementirano, čeka pregled u editoru)
+- `PLAN_Structures.md` - Građevine po nacrtu s Grabcrafta: uvoz nacrta, slaganje sloj po sloj, blokovi koji nisu kocke (ploča, gumb, poluga, znak, redstone baklja) i položaj modela po stanju (implementirano za Green ATV)
 - `PLAN_Chunks.md` - Chunk sustav i beskonačan svijet (streaming oko igrača, async generacija)
 - `PLAN_BlockOutline.md` - Minecraft obrub fokusiranog bloka (screen-space linije u vlastitom scene proxyju)
 - `PLAN_BlockSounds.md` - Zvukovi kopanja i lomljenja blokova (sound grupe po materijalu, plan)

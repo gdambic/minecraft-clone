@@ -494,6 +494,21 @@ public:
 	float RunFurnaceTest();
 
 	/**
+	 * Slozi gradevinu iz Content/Data/Structures/<Name>.json ispred igraca
+	 * (Docs/PLAN_Structures.md; [BUILD] u logu). Slojevi se postavljaju odozdo
+	 * prema gore, jedan svakih pola sekunde, ili svi odjednom uz bInstant.
+	 * Vraca false ako nacrt nije ucitan ili nema mjesta.
+	 */
+	bool BuildStructure(const FString& Name, bool bInstant = false);
+
+	/**
+	 * Provjera gradnje po nacrtu ([BUILD] u logu): asseti blokova, obrisi blokova
+	 * koji vise na susjedu i svaki blok na svom mjestu u svom stanju, odmah i
+	 * nakon 2 s. Vraca trajanje testa u sekundama.
+	 */
+	float RunBuildTest(const FString& Name);
+
+	/**
 	 * Provjera baklji ([TORCH] u logu, Docs/PLAN_Torches.md): postavljanje na pod
 	 * i zid, odbijanje bez oslonca i na liscu, prolaznost, razine svjetla i
 	 * otpadanje kad nestane oslonac. Vraca trajanje testa u sekundama.
@@ -713,6 +728,12 @@ private:
 	/** World pozicija -> grid koordinata bloka (floor). */
 	FIntVector WorldToGrid(const FVector& WorldPos) const;
 
+	/**
+	 * Ugao gradevine velicine Size: tri bloka ispred igraca u vodoravnom smjeru
+	 * pogleda, na najvisem bloku pod tlocrtom. False ako nema igraca ili mjesta.
+	 */
+	bool FindStructureOrigin(const FIntVector& Size, FIntVector& OutOrigin) const;
+
 	/** Snapshot parametara generacije - gradi se JEDNOM nakon seed offseta (GenerateWorld). */
 	FChunkGenParams CachedGenParams;
 
@@ -845,7 +866,7 @@ private:
 	 * Tablice po vrsti bloka, popunjene iz registryja u BuildBlockAssetCache.
 	 * Citaju ih vruce petlje (izlozenost, svjetlo) pa ne idu kroz mapu definicija.
 	 */
-	bool bFullCubeByType[256];        // puna kocka: sakriva stranice susjeda i ima koliziju
+	bool bFullCubeByType[256];        // puna kocka: sakriva stranice susjeda (JSON "fullCube")
 	bool bBlocksLightByType[256];     // ne propusta svjetlo blokova
 	uint8 EmissionByType[256];        // razina svjetla koju blok daje
 	bool bStateTransformByType[256];  // stanje bloka zakrece model

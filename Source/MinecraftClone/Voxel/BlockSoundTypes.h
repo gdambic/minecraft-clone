@@ -19,7 +19,8 @@ enum class EBlockSoundGroup : uint8
 	Wood,
 	Gravel,
 	Grass,
-	Basalt
+	Basalt,
+	Wool
 };
 
 /** Dogadaj koji se cuje - svaki ima vlastitu listu sampleova u grupi. */

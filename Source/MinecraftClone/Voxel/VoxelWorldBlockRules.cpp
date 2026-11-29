@@ -403,7 +403,9 @@ FTransform AVoxelWorld::GetBlockInstanceTransform(const FIntVector& Pos, EBlockT
 		UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		if (const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr)
 		{
-			return FTransform(FRotator(0.f, Def->GetStateYaw(State), 0.f), Location);
+			FTransform Result = Def->GetStateTransform(State, BlockSize);
+			Result.AddToTranslation(Location);
+			return Result;
 		}
 	}
 	return FTransform(Location);
@@ -428,10 +430,37 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint8 State, FIntVector GridP
 	switch (BehaviorByType[(uint8)Type])
 	{
 	case EBlockBehavior::Torch:
+	case EBlockBehavior::RedstoneTorch:
 		// BaseTorchBlock.canSurvive: sredina gornje stranice bloka ispod
 		return IsFaceSturdy(GridPosition + FIntVector(0, 0, -1), FIntVector(0, 0, 1));
 
+	case EBlockBehavior::FaceAttached:
+	{
+		// FaceAttachedHorizontalDirectionalBlock.canAttach: cvrsta stranica bloka na
+		// koji je gumb ili poluga pricvrscena - ispod (floor), iznad (ceiling) ili iza (wall)
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+		const FString Face = Def ? Def->GetStatePropertyValue(State, TEXT("face")) : FString();
+		const FIntVector Outward = Face == TEXT("floor") ? FIntVector(0, 0, 1)
+			: Face == TEXT("ceiling") ? FIntVector(0, 0, -1)
+			: Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
+		return Outward != FIntVector::ZeroValue && IsFaceSturdy(GridPosition - Outward, Outward);
+	}
+
+	case EBlockBehavior::WallSign:
+	{
+		// WallSignBlock.canSurvive: blok iza znaka je cvrsta tvar (isSolid), ne
+		// nuzno puna stranica - znak drzi i na ploci
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+		const FIntVector Facing = Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
+		const FBlockDefinition* Behind = Facing != FIntVector::ZeroValue
+			? Registry->GetBlockDefinition(GetBlockTypeAt(GridPosition - Facing)) : nullptr;
+		return Behind && Behind->bHasCollision;
+	}
+
 	case EBlockBehavior::WallTorch:
+	case EBlockBehavior::RedstoneWallTorch:
 	{
 		// WallTorchBlock.canSurvive: stranica bloka iza baklje, okrenuta prema njoj
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
@@ -468,24 +497,6 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 		return false;
 	}
 
-	const FItemDefinition* ItemDef = Registry->GetItemDefinition(Item);
-	const EBlockType WallType = ItemDef ? ItemDef->WallBlock : EBlockType::Air;
-	const FBlockDefinition* WallDef = WallType != EBlockType::Air ? Registry->GetBlockDefinition(WallType) : nullptr;
-	if (!WallDef)
-	{
-		uint8 State = 0;
-		if (BlockDef->Behavior == EBlockBehavior::Furnace)
-		{
-			// AbstractFurnaceBlock.getStateForPlacement: prednja stranica gleda
-			// suprotno od vodoravnog smjera u kojem igrac gleda, dakle prema njemu
-			const FIntVector Horizontal = FMath::Abs(LookDirection.X) >= FMath::Abs(LookDirection.Y)
-				? FIntVector(LookDirection.X >= 0. ? 1 : -1, 0, 0)
-				: FIntVector(0, LookDirection.Y >= 0. ? 1 : -1, 0);
-			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal * -1));
-		}
-		return PlaceBlockAt(GridPosition, BlockDef->BlockType, State);
-	}
-
 	// BlockPlaceContext.getNearestLookingDirections: 6 smjerova od najblizeg
 	// pogledu do najdaljeg, pa smjer suprotan kliknutoj stranici na prvo mjesto
 	TArray<FIntVector> Directions(GBlockDirections, 6);
@@ -498,6 +509,76 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 	if (ClickedFace != FIntVector::ZeroValue && Directions.Remove(Behind) > 0)
 	{
 		Directions.Insert(Behind, 0);
+	}
+
+	// Vodoravni smjer u kojem igrac gleda
+	const FIntVector Horizontal = FMath::Abs(LookDirection.X) >= FMath::Abs(LookDirection.Y)
+		? FIntVector(LookDirection.X >= 0. ? 1 : -1, 0, 0)
+		: FIntVector(0, LookDirection.Y >= 0. ? 1 : -1, 0);
+
+	const FItemDefinition* ItemDef = Registry->GetItemDefinition(Item);
+	const EBlockType WallType = ItemDef ? ItemDef->WallBlock : EBlockType::Air;
+	const FBlockDefinition* WallDef = WallType != EBlockType::Air ? Registry->GetBlockDefinition(WallType) : nullptr;
+	if (!WallDef)
+	{
+		const EBlockType Type = BlockDef->BlockType;
+		uint8 State = 0;
+		switch (BlockDef->Behavior)
+		{
+		case EBlockBehavior::Furnace:
+			// AbstractFurnaceBlock.getStateForPlacement: prednja stranica gleda
+			// suprotno od vodoravnog smjera u kojem igrac gleda, dakle prema njemu
+			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal * -1));
+			break;
+
+		case EBlockBehavior::Slab:
+			// SlabBlock.getStateForPlacement: gornja ploca kad je kliknuta donja
+			// stranica bloka iznad. (Minecraft daje gornju i za klik u gornju
+			// polovicu bocne stranice; mjesto pogotka ovdje nije poznato.)
+			State = BlockDef->WithStatePropertyValue(0, TEXT("type"), ClickedFace == FIntVector(0, 0, -1) ? TEXT("top") : TEXT("bottom"));
+			break;
+
+		case EBlockBehavior::FaceAttached:
+			// FaceAttachedHorizontalDirectionalBlock.getStateForPlacement: prvi smjer s
+			// popisa u kojem blok moze opstati. Okomit smjer daje pod ili strop, a
+			// facing je vodoravni pogled igraca; vodoravan smjer daje zid
+			for (const FIntVector& Direction : Directions)
+			{
+				uint8 Candidate = 0;
+				if (Direction.Z != 0)
+				{
+					Candidate = BlockDef->WithStatePropertyValue(0, TEXT("face"), Direction.Z > 0 ? TEXT("ceiling") : TEXT("floor"));
+					Candidate = BlockDef->WithStatePropertyValue(Candidate, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal));
+				}
+				else
+				{
+					Candidate = BlockDef->WithStatePropertyValue(0, TEXT("face"), TEXT("wall"));
+					Candidate = BlockDef->WithStatePropertyValue(Candidate, TEXT("facing"), BlockFacing::NameFromDirection(Direction * -1));
+				}
+				if (CanBlockSurvive(Type, Candidate, GridPosition))
+				{
+					return PlaceBlockAt(GridPosition, Type, Candidate);
+				}
+			}
+			return false;
+
+		case EBlockBehavior::WallSign:
+			// WallSignBlock.getStateForPlacement: prvi vodoravni smjer s popisa u
+			// kojem je blok iza znaka cvrst; znak gleda od njega
+			for (const FIntVector& Direction : Directions)
+			{
+				const uint8 Candidate = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Direction * -1));
+				if (Direction.Z == 0 && CanBlockSurvive(Type, Candidate, GridPosition))
+				{
+					return PlaceBlockAt(GridPosition, Type, Candidate);
+				}
+			}
+			return false;
+
+		default:
+			break;
+		}
+		return PlaceBlockAt(GridPosition, Type, State);
 	}
 
 	// WallTorchBlock.getStateForPlacement: prvi vodoravni smjer s popisa u

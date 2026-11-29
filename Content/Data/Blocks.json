@@ -576,5 +576,382 @@
       "facing=west,lit=true": { "yaw": 270, "lightLevel": 13, "variant": 1 },
       "facing=east,lit=true": { "yaw": 90, "lightLevel": 13, "variant": 1 }
     }
+  },
+  {
+    "blockType": "GreenWool",
+    "dropItemType": "GreenWool",
+    "placeableFromItem": "GreenWool",
+    "dropChance": 1.0,
+    "timeToDestroy": 1.2,
+    "soundGroup": "Wool",
+    "displayName": "Green Wool",
+    "material": "/Game/Blocks/Materials/MI_GreenWool.MI_GreenWool"
+  },
+  {
+    "blockType": "BlackWool",
+    "dropItemType": "BlackWool",
+    "placeableFromItem": "BlackWool",
+    "dropChance": 1.0,
+    "timeToDestroy": 1.2,
+    "soundGroup": "Wool",
+    "displayName": "Black Wool",
+    "material": "/Game/Blocks/Materials/MI_BlackWool.MI_BlackWool"
+  },
+  {
+    "blockType": "GrayWool",
+    "dropItemType": "GrayWool",
+    "placeableFromItem": "GrayWool",
+    "dropChance": 1.0,
+    "timeToDestroy": 1.2,
+    "soundGroup": "Wool",
+    "displayName": "Gray Wool",
+    "material": "/Game/Blocks/Materials/MI_GrayWool.MI_GrayWool"
+  },
+  {
+    "blockType": "SmoothStoneSlab",
+    "dropItemType": "SmoothStoneSlab",
+    "placeableFromItem": "SmoothStoneSlab",
+    "dropChance": 1.0,
+    "timeToDestroy": 3.0,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "Stone",
+    "displayName": "Smooth Stone Slab",
+    "material": "/Game/Blocks/Materials/MI_SmoothStoneSlab.MI_SmoothStoneSlab",
+    "behavior": "Slab",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": { "type": ["bottom", "top"] },
+    "variants": {
+      "type=bottom": { "yaw": 0 },
+      "type=top": { "yaw": 0, "offset": [0, 8, 0] }
+    },
+    "shape": [0, 0, 0, 16, 8, 16],
+    "model": {
+      "textureSize": [32, 16],
+      "elements": [
+        {
+          "from": [0, 0, 0],
+          "to": [16, 8, 16],
+          "faces": {
+            "down": { "uv": [0, 0, 16, 16] },
+            "up": { "uv": [0, 0, 16, 16] },
+            "north": { "uv": [16, 8, 32, 16] },
+            "south": { "uv": [16, 8, 32, 16] },
+            "west": { "uv": [16, 8, 32, 16] },
+            "east": { "uv": [16, 8, 32, 16] }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "blockType": "StoneButton",
+    "dropItemType": "StoneButton",
+    "placeableFromItem": "StoneButton",
+    "dropChance": 1.0,
+    "timeToDestroy": 0.75,
+    "toolClass": "pickaxe",
+    "soundGroup": "Stone",
+    "displayName": "Stone Button",
+    "material": "/Game/Blocks/Materials/MI_StoneButton.MI_StoneButton",
+    "behavior": "FaceAttached",
+    "collision": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": { "face": ["floor", "wall", "ceiling"], "facing": ["north", "south", "west", "east"] },
+    "variants": {
+      "face=ceiling,facing=east": { "x": 180, "yaw": 270 },
+      "face=ceiling,facing=north": { "x": 180, "yaw": 180 },
+      "face=ceiling,facing=south": { "x": 180, "yaw": 0 },
+      "face=ceiling,facing=west": { "x": 180, "yaw": 90 },
+      "face=floor,facing=east": { "yaw": 90 },
+      "face=floor,facing=north": { "yaw": 0 },
+      "face=floor,facing=south": { "yaw": 180 },
+      "face=floor,facing=west": { "yaw": 270 },
+      "face=wall,facing=east": { "x": 90, "yaw": 90 },
+      "face=wall,facing=north": { "x": 90, "yaw": 0 },
+      "face=wall,facing=south": { "x": 90, "yaw": 180 },
+      "face=wall,facing=west": { "x": 90, "yaw": 270 }
+    },
+    "shape": [5, 0, 6, 11, 2, 10],
+    "model": {
+      "elements": [
+        {
+          "from": [5, 0, 6],
+          "to": [11, 2, 10],
+          "faces": {
+            "down": { "uv": [5, 6, 11, 10] },
+            "up": { "uv": [5, 6, 11, 10] },
+            "north": { "uv": [5, 14, 11, 16] },
+            "south": { "uv": [5, 14, 11, 16] },
+            "west": { "uv": [6, 14, 10, 16] },
+            "east": { "uv": [6, 14, 10, 16] }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "blockType": "Lever",
+    "dropItemType": "Lever",
+    "placeableFromItem": "Lever",
+    "dropChance": 1.0,
+    "timeToDestroy": 0.75,
+    "soundGroup": "Stone",
+    "displayName": "Lever",
+    "material": "/Game/Blocks/Materials/MI_Lever.MI_Lever",
+    "behavior": "FaceAttached",
+    "collision": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": { "face": ["floor", "wall", "ceiling"], "facing": ["north", "south", "west", "east"] },
+    "variants": {
+      "face=ceiling,facing=east": { "x": 180, "yaw": 270 },
+      "face=ceiling,facing=north": { "x": 180, "yaw": 180 },
+      "face=ceiling,facing=south": { "x": 180, "yaw": 0 },
+      "face=ceiling,facing=west": { "x": 180, "yaw": 90 },
+      "face=floor,facing=east": { "yaw": 90 },
+      "face=floor,facing=north": { "yaw": 0 },
+      "face=floor,facing=south": { "yaw": 180 },
+      "face=floor,facing=west": { "yaw": 270 },
+      "face=wall,facing=east": { "x": 90, "yaw": 90 },
+      "face=wall,facing=north": { "x": 90, "yaw": 0 },
+      "face=wall,facing=south": { "x": 90, "yaw": 180 },
+      "face=wall,facing=west": { "x": 90, "yaw": 270 }
+    },
+    "shape": [5, 0, 4, 11, 6, 12],
+    "model": {
+      "textureSize": [32, 16],
+      "elements": [
+        {
+          "from": [5, -0.02, 4],
+          "to": [11, 2.98, 12],
+          "faces": {
+            "down": { "uv": [5, 4, 11, 12] },
+            "up": { "uv": [5, 4, 11, 12] },
+            "north": { "uv": [5, 0, 11, 3] },
+            "south": { "uv": [5, 0, 11, 3] },
+            "west": { "uv": [4, 0, 12, 3] },
+            "east": { "uv": [4, 0, 12, 3] }
+          }
+        },
+        {
+          "from": [7, 1, 7],
+          "to": [9, 11, 9],
+          "rotation": { "origin": [8, 1, 8], "axis": "x", "angle": 45 },
+          "faces": {
+            "up": { "uv": [23, 6, 25, 8] },
+            "north": { "uv": [23, 6, 25, 16] },
+            "south": { "uv": [23, 6, 25, 16] },
+            "west": { "uv": [23, 6, 25, 16] },
+            "east": { "uv": [23, 6, 25, 16] }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "blockType": "OakWallSign",
+    "dropItemType": "OakSign",
+    "placeableFromItem": "OakSign",
+    "dropChance": 1.0,
+    "timeToDestroy": 1.5,
+    "toolClass": "axe",
+    "soundGroup": "Wood",
+    "displayName": "Oak Sign",
+    "material": "/Game/Blocks/Materials/MI_OakWallSign.MI_OakWallSign",
+    "behavior": "WallSign",
+    "collision": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": { "facing": ["north", "south", "west", "east"] },
+    "variants": {
+      "facing=north": { "yaw": 0 },
+      "facing=east": { "yaw": 90 },
+      "facing=south": { "yaw": 180 },
+      "facing=west": { "yaw": 270 }
+    },
+    "shape": [0, 4.5, 14, 16, 12.5, 16],
+    "model": {
+      "textureSize": [64, 32],
+      "elements": [
+        {
+          "from": [0, 4.5, 14.5],
+          "to": [16, 12.5, 15.8333],
+          "faces": {
+            "down": { "uv": [26, 0, 50, 2] },
+            "up": { "uv": [2, 0, 26, 2] },
+            "north": { "uv": [2, 2, 26, 14] },
+            "south": { "uv": [28, 2, 52, 14] },
+            "west": { "uv": [0, 2, 2, 14] },
+            "east": { "uv": [26, 2, 28, 14] }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "blockType": "RedstoneTorch",
+    "dropItemType": "RedstoneTorch",
+    "placeableFromItem": "RedstoneTorch",
+    "dropChance": 1.0,
+    "timeToDestroy": 0.0,
+    "soundGroup": "Wood",
+    "displayName": "Redstone Torch",
+    "material": "/Game/Blocks/Materials/MI_RedstoneTorch.MI_RedstoneTorch",
+    "behavior": "RedstoneTorch",
+    "collision": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "lightLevel": 7,
+    "shape": [6, 0, 6, 10, 10, 10],
+    "model": {
+      "elements": [
+        {
+          "from": [7, 0, 7],
+          "to": [9, 10, 9],
+          "faces": {
+            "down": { "uv": [7, 13, 9, 15] },
+            "up": { "uv": [7, 6, 9, 8] },
+            "north": { "uv": [7, 6, 9, 16] },
+            "south": { "uv": [7, 6, 9, 16] },
+            "west": { "uv": [7, 6, 9, 16] },
+            "east": { "uv": [7, 6, 9, 16] }
+          }
+        },
+        {
+          "from": [6.5, 7.5, 6.5],
+          "to": [9.5, 7.5, 9.5],
+          "faces": {
+            "up": { "uv": [8, 5, 9, 6] }
+          }
+        },
+        {
+          "from": [6.5, 10.5, 6.5],
+          "to": [9.5, 10.5, 9.5],
+          "faces": {
+            "down": { "uv": [7, 5, 8, 6] }
+          }
+        },
+        {
+          "from": [6.5, 7.5, 6.5],
+          "to": [9.5, 10.5, 6.5],
+          "faces": {
+            "south": { "uv": [9, 6, 10, 7] }
+          }
+        },
+        {
+          "from": [9.5, 7.5, 6.5],
+          "to": [9.5, 10.5, 9.5],
+          "faces": {
+            "west": { "uv": [6, 7, 7, 8] }
+          }
+        },
+        {
+          "from": [6.5, 7.5, 9.5],
+          "to": [9.5, 10.5, 9.5],
+          "faces": {
+            "north": { "uv": [6, 6, 7, 7] }
+          }
+        },
+        {
+          "from": [6.5, 7.5, 6.5],
+          "to": [6.5, 10.5, 9.5],
+          "faces": {
+            "east": { "uv": [9, 7, 10, 8] }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "blockType": "RedstoneWallTorch",
+    "dropItemType": "RedstoneTorch",
+    "placeableFromItem": "None",
+    "dropChance": 1.0,
+    "timeToDestroy": 0.0,
+    "soundGroup": "Wood",
+    "displayName": "Redstone Torch",
+    "material": "/Game/Blocks/Materials/MI_RedstoneTorch.MI_RedstoneTorch",
+    "behavior": "RedstoneWallTorch",
+    "collision": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "lightLevel": 7,
+    "properties": { "facing": ["north", "south", "west", "east"] },
+    "variants": {
+      "facing=east": { "yaw": 0 },
+      "facing=north": { "yaw": 270 },
+      "facing=south": { "yaw": 90 },
+      "facing=west": { "yaw": 180 }
+    },
+    "shape": [0, 3, 5.5, 5, 13, 10.5],
+    "model": {
+      "elements": [
+        {
+          "from": [-1, 3.5, 7],
+          "to": [1, 13.5, 9],
+          "rotation": { "origin": [0, 3.5, 8], "axis": "z", "angle": -22.5 },
+          "faces": {
+            "down": { "uv": [7, 13, 9, 15] },
+            "up": { "uv": [7, 6, 9, 8] },
+            "north": { "uv": [7, 6, 9, 16] },
+            "south": { "uv": [7, 6, 9, 16] },
+            "west": { "uv": [7, 6, 9, 16] },
+            "east": { "uv": [7, 6, 9, 16] }
+          }
+        },
+        {
+          "from": [-1.5, 8, 6.5],
+          "to": [1.5, 11, 9.5],
+          "rotation": { "origin": [0, 3.5, 8], "axis": "z", "angle": -22.5 },
+          "faces": {
+            "up": { "uv": [6, 5, 7, 6] }
+          }
+        },
+        {
+          "from": [-1.5, 14, 6.5],
+          "to": [1.5, 17, 9.5],
+          "rotation": { "origin": [0, 3.5, 8], "axis": "z", "angle": -22.5 },
+          "faces": {
+            "down": { "uv": [6, 5, 7, 6] }
+          }
+        },
+        {
+          "from": [-1.5, 11, 3.5],
+          "to": [1.5, 14, 6.5],
+          "rotation": { "origin": [0, 3.5, 8], "axis": "z", "angle": -22.5 },
+          "faces": {
+            "south": { "uv": [6, 5, 7, 6] }
+          }
+        },
+        {
+          "from": [1.5, 11, 6.5],
+          "to": [4.5, 14, 9.5],
+          "rotation": { "origin": [0, 3.5, 8], "axis": "z", "angle": -22.5 },
+          "faces": {
+            "west": { "uv": [6, 5, 7, 6] }
+          }
+        },
+        {
+          "from": [-1.5, 11, 9.5],
+          "to": [1.5, 14, 12.5],
+          "rotation": { "origin": [0, 3.5, 8], "axis": "z", "angle": -22.5 },
+          "faces": {
+            "north": { "uv": [6, 5, 7, 6] }
+          }
+        },
+        {
+          "from": [-4.5, 11, 6.5],
+          "to": [-1.5, 14, 9.5],
+          "rotation": { "origin": [0, 3.5, 8], "axis": "z", "angle": -22.5 },
+          "faces": {
+            "east": { "uv": [6, 5, 7, 6] }
+          }
+        }
+      ]
+    }
   }
 ]

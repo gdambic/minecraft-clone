@@ -545,5 +545,50 @@
       "type": "sprite",
       "texture": "GoldenSword"
     }
+  },
+  {
+    "itemType": "GreenWool",
+    "displayName": "Green Wool",
+    "material": "/Game/Blocks/Materials/MI_GreenWool.MI_GreenWool",
+    "display": { "type": "block", "block": "GreenWool" }
+  },
+  {
+    "itemType": "BlackWool",
+    "displayName": "Black Wool",
+    "material": "/Game/Blocks/Materials/MI_BlackWool.MI_BlackWool",
+    "display": { "type": "block", "block": "BlackWool" }
+  },
+  {
+    "itemType": "GrayWool",
+    "displayName": "Gray Wool",
+    "material": "/Game/Blocks/Materials/MI_GrayWool.MI_GrayWool",
+    "display": { "type": "block", "block": "GrayWool" }
+  },
+  {
+    "itemType": "SmoothStoneSlab",
+    "displayName": "Smooth Stone Slab",
+    "display": { "type": "sprite", "texture": "SmoothStoneSlab" }
+  },
+  {
+    "itemType": "StoneButton",
+    "displayName": "Stone Button",
+    "display": { "type": "sprite", "texture": "StoneButton" }
+  },
+  {
+    "itemType": "Lever",
+    "displayName": "Lever",
+    "display": { "type": "sprite", "texture": "Lever" }
+  },
+  {
+    "itemType": "OakSign",
+    "displayName": "Oak Sign",
+    "maxStackSize": 16,
+    "display": { "type": "sprite", "texture": "OakSign" }
+  },
+  {
+    "itemType": "RedstoneTorch",
+    "displayName": "Redstone Torch",
+    "wallBlock": "RedstoneWallTorch",
+    "display": { "type": "sprite", "texture": "RedstoneTorch" }
   }
 ]

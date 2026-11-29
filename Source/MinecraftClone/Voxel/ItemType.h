@@ -88,5 +88,15 @@ enum class EItemType : uint8
 	GoldenShovel,
 	DiamondShovel,
 	CopperSword,
-	GoldenSword
+	GoldenSword,
+
+	// Blokovi za gradevine po nacrtu (Docs/PLAN_Structures.md)
+	GreenWool,
+	BlackWool,
+	GrayWool,
+	SmoothStoneSlab,
+	StoneButton,
+	Lever,
+	OakSign,        // Postavlja zidni znak (OakWallSign)
+	RedstoneTorch   // Postavlja blok RedstoneTorch ili RedstoneWallTorch
 };

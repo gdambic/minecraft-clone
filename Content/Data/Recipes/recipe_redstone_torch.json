@@ -1,0 +1,21 @@
+{
+    "id": "redstone_torch",
+    "type": "shaped",
+    "pattern": [
+        "R",
+        "S"
+    ],
+    "key": {
+        "R": {
+            "item": "Redstone"
+        },
+        "S": {
+            "item": "Stick"
+        }
+    },
+    "result": {
+        "item": "RedstoneTorch",
+        "count": 1
+    },
+    "gridSize": 2
+}

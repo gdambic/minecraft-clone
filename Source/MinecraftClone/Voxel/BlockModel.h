@@ -45,8 +45,12 @@ struct FBlockModel
 {
 	TArray<FBlockModelElement> Elements;
 
-	/** Stranica teksture u pikselima - UV se dijeli s njom */
-	float TextureSize = 16.f;
+	/**
+	 * Sirina i visina teksture u pikselima - UV se dijeli s njima. JSON
+	 * "textureSize": broj (kvadrat) ili [sirina, visina] za teksturu slozenu od
+	 * vise Minecraftovih (poluga: kamen i rucka jedno do drugog, 32 x 16).
+	 */
+	FVector2f TextureSize = FVector2f(16.f, 16.f);
 };
 
 namespace BlockModel

@@ -12,6 +12,7 @@ Registrira stavke:
 - **Tools > MinecraftClone > Import Underground Blocks** - pokrece Scripts/import_underground_assets.py
 - **Tools > MinecraftClone > Import Torch** - pokrece Scripts/import_torch_assets.py
 - **Tools > MinecraftClone > Import Furnace** - pokrece Scripts/import_furnace_assets.py
+- **Tools > MinecraftClone > Import Structure Blocks** - pokrece Scripts/import_structure_blocks.py
 - **Tools > MinecraftClone > Build Water Material** - pokrece Scripts/build_water_material.py
 - **Tools > MinecraftClone > Import Zombie** - pokrece Scripts/import_zombie.py
 
@@ -51,6 +52,9 @@ SCRIPT_PATH_TORCH = unreal.Paths.convert_relative_path_to_full(
 
 SCRIPT_PATH_FURNACE = unreal.Paths.convert_relative_path_to_full(
     unreal.Paths.project_dir() + "Scripts/import_furnace_assets.py")
+
+SCRIPT_PATH_STRUCTURES = unreal.Paths.convert_relative_path_to_full(
+    unreal.Paths.project_dir() + "Scripts/import_structure_blocks.py")
 
 
 def _register_menu():
@@ -176,13 +180,26 @@ def _register_menu():
         'exec(open(r"{0}").read())'.format(SCRIPT_PATH_FURNACE))
     menu.add_menu_entry(SECTION_NAME, entry_furnace)
 
+    entry_structures = unreal.ToolMenuEntry(
+        name="ImportStructureBlocks",
+        type=unreal.MultiBlockType.MENU_ENTRY)
+    entry_structures.set_label("Import Structure Blocks")
+    entry_structures.set_tool_tip(
+        "Izvuci iz Minecraft jara teksture blokova za gradevine po nacrtu (vuna, ploca, "
+        "gumb, poluga, znak, redstone baklja), uvezi ih i izgradi materijale i ikone "
+        "(Docs/PLAN_Structures.md)")
+    entry_structures.set_string_command(
+        unreal.ToolMenuStringCommandType.PYTHON, "",
+        'exec(open(r"{0}").read())'.format(SCRIPT_PATH_STRUCTURES))
+    menu.add_menu_entry(SECTION_NAME, entry_structures)
+
     menus.refresh_all_widgets()
     return True
 
 
 try:
     if _register_menu():
-        unreal.log("[MinecraftClone] Tools > MinecraftClone > Build Block Materials / Generate Items Sprites / Import Block Sounds / Import Block Cracks / Build Water Material / Import Zombie / Import Underground Blocks / Import Torch / Import Furnace registrirano")
+        unreal.log("[MinecraftClone] Tools > MinecraftClone > Build Block Materials / Generate Items Sprites / Import Block Sounds / Import Block Cracks / Build Water Material / Import Zombie / Import Underground Blocks / Import Torch / Import Furnace / Import Structure Blocks registrirano")
     else:
         unreal.log("[MinecraftClone] ToolMenus nedostupan (headless) - izbornik preskocen")
 except Exception as error:

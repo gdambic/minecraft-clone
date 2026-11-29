@@ -113,5 +113,26 @@
       "/Game/Audio/Blocks/Basalt/Break_4",
       "/Game/Audio/Blocks/Basalt/Break_5"
     ]
+  },
+  {
+    "group": "Wool",
+    "hit": [
+      "/Game/Audio/Blocks/Wool/Hit_1",
+      "/Game/Audio/Blocks/Wool/Hit_2",
+      "/Game/Audio/Blocks/Wool/Hit_3",
+      "/Game/Audio/Blocks/Wool/Hit_4"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Wool/Break_1",
+      "/Game/Audio/Blocks/Wool/Break_2",
+      "/Game/Audio/Blocks/Wool/Break_3",
+      "/Game/Audio/Blocks/Wool/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Wool/Break_1",
+      "/Game/Audio/Blocks/Wool/Break_2",
+      "/Game/Audio/Blocks/Wool/Break_3",
+      "/Game/Audio/Blocks/Wool/Break_4"
+    ]
   }
 ]

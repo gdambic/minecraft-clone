@@ -541,6 +541,11 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 				}
 				continue;
 			}
+			// Ostali zidni blokovi (redstone baklja, znak) u redu ne bi imali oslonac
+			if (Def.Behavior == EBlockBehavior::RedstoneWallTorch || Def.Behavior == EBlockBehavior::WallSign)
+			{
+				continue;
+			}
 			Params.ShowcaseBlocks.Add(Def.BlockType);
 
 			// Redovi izlozbe su sjeverno od mjesta na kojem igrac pocinje, pa pec gleda na jug, prema njemu
@@ -2462,13 +2467,13 @@ bool AVoxelWorld::IsBlockExposedInChunk(const FVoxelChunk& Chunk, const FIntVect
 FBox AVoxelWorld::GetBlockOutlineBox(EBlockType Type, uint8 State)
 {
 	// Blok s vlastitim obrisom (baklja): obris je zadan za stanje bez zakreta,
-	// a zakret stanja ga okrece oko okomite osi
+	// a polozaj stanja ga zakrece i pomice (gumb na zidu, gornja ploca)
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (Def && Def->bHasShape)
 	{
 		const FBox Shape(Def->Shape.Min * BlockSize, Def->Shape.Max * BlockSize);
-		return Shape.TransformBy(FTransform(FRotator(0.f, Def->GetStateYaw(State), 0.f)));
+		return Shape.TransformBy(Def->GetStateTransform(State, BlockSize));
 	}
 
 	// Mesh je izvor istine o tome gdje blok vizualno pocinje i gdje zavrsava:
@@ -2524,9 +2529,10 @@ ABlock* AVoxelWorld::PromoteToActor(FIntVector Pos)
 	SpawnParams.Owner = this;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-	// Spawn generički ABlock i inicijaliziraj iz registry-a; zakret dolazi iz stanja bloka
-	const FRotator Rotation(0.f, BlockDefinition->GetStateYaw(GetBlockStateAt(Pos)), 0.f);
-	ABlock* NewBlock = GetWorld()->SpawnActor<ABlock>(ABlock::StaticClass(), WorldPos, Rotation, SpawnParams);
+	// Spawn generički ABlock i inicijaliziraj iz registry-a; zakret i pomak dolaze iz stanja bloka
+	const FTransform StateTransform = BlockDefinition->GetStateTransform(GetBlockStateAt(Pos), BlockSize);
+	ABlock* NewBlock = GetWorld()->SpawnActor<ABlock>(ABlock::StaticClass(), WorldPos + StateTransform.GetLocation(),
+		StateTransform.Rotator(), SpawnParams);
 
 	if (NewBlock)
 	{
@@ -3093,8 +3099,8 @@ bool AVoxelWorld::SetBlockStateAt(FIntVector GridPosition, uint8 NewState)
 	// Izgled: promovirani actor dobiva zakret i inacicu kroz parametar, instanca se stvara iznova
 	if (ABlock* Actor = Blocks.FindRef(GridPosition))
 	{
-		const TArray<float>& Yaws = StateYawByType[(uint8)Type];
-		Actor->SetActorRotation(FRotator(0.f, Yaws.IsValidIndex(NewState) ? Yaws[NewState] : 0.f, 0.f));
+		const FTransform StateTransform = GetBlockInstanceTransform(GridPosition, Type, NewState);
+		Actor->SetActorLocationAndRotation(StateTransform.GetLocation(), StateTransform.GetRotation());
 		UMaterialInstanceDynamic* MID = Actor->MeshComponent
 			? Cast<UMaterialInstanceDynamic>(Actor->MeshComponent->GetMaterial(0)) : nullptr;
 		if (MID)
@@ -3495,7 +3501,7 @@ void AVoxelWorld::BuildBlockAssetCache()
 		BlockAssetCache.Add(Def.BlockType, Assets);
 
 		const uint8 TypeIndex = (uint8)Def.BlockType;
-		bFullCubeByType[TypeIndex] = Def.bHasCollision;
+		bFullCubeByType[TypeIndex] = Def.bFullCube;
 		bBlocksLightByType[TypeIndex] = Def.bBlocksLight;
 		EmissionByType[TypeIndex] = (uint8)FMath::Clamp(Def.LightLevel, 0, 15);
 		bStateTransformByType[TypeIndex] = Def.StateYaw.Num() > 0;

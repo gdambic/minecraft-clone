@@ -55,5 +55,17 @@ enum class EBlockType : uint8
 	WallTorch,
 
 	// Pec (Docs/PLAN_Furnace.md): strana na koju gleda i gori li su u stanju bloka
-	Furnace
+	Furnace,
+
+	// Blokovi za gradevine po nacrtu (Docs/PLAN_Structures.md). Ploca, gumb,
+	// poluga i znak nisu pune kocke; polozaj i smjer su im u stanju bloka.
+	GreenWool,
+	BlackWool,
+	GrayWool,
+	SmoothStoneSlab,
+	StoneButton,
+	Lever,
+	OakWallSign,
+	RedstoneTorch,
+	RedstoneWallTorch
 };

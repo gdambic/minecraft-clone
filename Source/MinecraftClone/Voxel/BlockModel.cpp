@@ -55,9 +55,19 @@ bool BlockModel::Parse(const TSharedPtr<FJsonObject>& Json, FBlockModel& OutMode
 	}
 
 	double TextureSize = 16.0;
-	if (Json->TryGetNumberField(TEXT("textureSize"), TextureSize) && TextureSize > 0.0)
+	const TArray<TSharedPtr<FJsonValue>>* TextureSizes = nullptr;
+	if (Json->TryGetArrayField(TEXT("textureSize"), TextureSizes))
 	{
-		OutModel.TextureSize = (float)TextureSize;
+		if (TextureSizes->Num() != 2 || (*TextureSizes)[0]->AsNumber() <= 0.0 || (*TextureSizes)[1]->AsNumber() <= 0.0)
+		{
+			OutError = TEXT("'textureSize' treba pozitivan broj ili [sirina, visina]");
+			return false;
+		}
+		OutModel.TextureSize = FVector2f((float)(*TextureSizes)[0]->AsNumber(), (float)(*TextureSizes)[1]->AsNumber());
+	}
+	else if (Json->TryGetNumberField(TEXT("textureSize"), TextureSize) && TextureSize > 0.0)
+	{
+		OutModel.TextureSize = FVector2f((float)TextureSize, (float)TextureSize);
 	}
 
 	for (const TSharedPtr<FJsonValue>& Value : *Elements)

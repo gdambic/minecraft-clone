@@ -32,7 +32,12 @@ enum class EBlockBehavior : uint8
 	None,
 	Torch,      // TorchBlock: treba cvrstu gornju stranicu bloka ispod sebe
 	WallTorch,  // WallTorchBlock: treba cvrstu stranicu bloka iza sebe (svojstvo facing)
-	Furnace     // AbstractFurnaceBlock: prednja stranica gleda prema igracu koji ga postavlja; dok gori ispusta dim i plamen
+	Furnace,    // AbstractFurnaceBlock: prednja stranica gleda prema igracu koji ga postavlja; dok gori ispusta dim i plamen
+	RedstoneTorch,      // Oslonac kao Torch, bez plamena i dima
+	RedstoneWallTorch,  // Oslonac kao WallTorch, bez plamena i dima
+	FaceAttached,       // FaceAttachedHorizontalDirectionalBlock (gumb, poluga): svojstva face (floor/wall/ceiling) i facing; treba cvrstu stranicu bloka na koji je pricvrscen
+	WallSign,           // WallSignBlock: treba blok s kolizijom iza sebe (svojstvo facing)
+	Slab                // SlabBlock: svojstvo type (bottom/top); bez uvjeta opstanka
 };
 
 /**
@@ -188,6 +193,13 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
 	bool bHasCollision = true;
 
+	/**
+	 * Ispunjava li blok cijelu celiju (JSON "fullCube", default = "collision").
+	 * Puna kocka sakriva stranice susjeda. Ploca ima koliziju, ali nije puna kocka.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
+	bool bFullCube = true;
+
 	/** Zaustavlja li blok svjetlo blokova (JSON "blocksLight", default true; lisce i baklja false) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
 	bool bBlocksLight = true;
@@ -201,6 +213,15 @@ struct MINECRAFTCLONE_API FBlockDefinition
 
 	/** Zakret modela oko okomite osi po stanju, u stupnjevima (JSON "variants" -> "yaw"); prazno = bez zakreta */
 	TArray<float> StateYaw;
+
+	/**
+	 * Cijeli polozaj modela po stanju, kao u Minecraftovom blockstates JSON-u:
+	 * zakret oko osi x (JSON "variants" -> "x": gumb na zidu 90, na stropu 180),
+	 * zatim oko okomite osi ("yaw"), zatim pomak ("offset" u Minecraftovim
+	 * pikselima: gornja ploca [0, 8, 0]). Pomak je spremljen u nasim osima i u
+	 * jedinici "blok". Prazno = bez varijanti.
+	 */
+	TArray<FTransform> StateTransform;
 
 	/** Razina svjetla po stanju (JSON "variants" -> "lightLevel"; pec koja gori 13); prazno = LightLevel u svim stanjima */
 	TArray<uint8> StateLightLevel;
@@ -272,6 +293,18 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	float GetStateYaw(uint8 State) const
 	{
 		return StateYaw.IsValidIndex(State) ? StateYaw[State] : 0.f;
+	}
+
+	/** Polozaj modela za stanje u lokalnom prostoru bloka; pomak pomnozen s BlockSize */
+	FTransform GetStateTransform(uint8 State, float BlockSize) const
+	{
+		if (!StateTransform.IsValidIndex(State))
+		{
+			return FTransform::Identity;
+		}
+		FTransform Result = StateTransform[State];
+		Result.SetLocation(Result.GetLocation() * BlockSize);
+		return Result;
 	}
 
 	/** Razina svjetla koju blok daje u stanju State */

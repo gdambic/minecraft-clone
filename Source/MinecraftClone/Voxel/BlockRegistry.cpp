@@ -67,6 +67,8 @@ namespace
 
 		Entry->TryGetBoolField(TEXT("requiresTool"), Def.bRequiresTool);
 		Entry->TryGetBoolField(TEXT("collision"), Def.bHasCollision);
+		Def.bFullCube = Def.bHasCollision;
+		Entry->TryGetBoolField(TEXT("fullCube"), Def.bFullCube);
 		Entry->TryGetBoolField(TEXT("blocksLight"), Def.bBlocksLight);
 		Entry->TryGetBoolField(TEXT("sturdy"), Def.bSturdy);
 
@@ -103,6 +105,7 @@ namespace
 		if (Entry->TryGetObjectField(TEXT("variants"), Variants))
 		{
 			Def.StateYaw.Init(0.f, Def.GetNumStates());
+			Def.StateTransform.Init(FTransform::Identity, Def.GetNumStates());
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : (*Variants)->Values)
 			{
 				const TSharedPtr<FJsonObject>* Variant = nullptr;
@@ -137,6 +140,25 @@ namespace
 				double Yaw = 0.0;
 				(*Variant)->TryGetNumberField(TEXT("yaw"), Yaw);
 				Def.StateYaw[State] = (float)Yaw;
+
+				// Zakret oko Minecraftove osi x (istok) dolazi prije zakreta oko okomite
+				// osi. Za 90 stupnjeva donja strana modela dode na juznu stranu celije
+				// (blockstates/lever.json: face=wall,facing=north), dakle nas +Z ide u -Y.
+				double Pitch = 0.0;
+				(*Variant)->TryGetNumberField(TEXT("x"), Pitch);
+				const float PitchRad = FMath::DegreesToRadians((float)Pitch);
+				const float C = FMath::Cos(PitchRad);
+				const float S = FMath::Sin(PitchRad);
+				const FQuat AroundX(FMatrix(FVector(1., 0., 0.), FVector(0., C, S), FVector(0., -S, C), FVector::ZeroVector));
+
+				FVector Offset = FVector::ZeroVector;
+				const TArray<TSharedPtr<FJsonValue>>* OffsetJson = nullptr;
+				if ((*Variant)->TryGetArrayField(TEXT("offset"), OffsetJson) && OffsetJson->Num() == 3)
+				{
+					// Minecraftove osi (x, y gore, z) -> nase (X, Y, Z gore), pikseli -> blok
+					Offset = FVector((*OffsetJson)[0]->AsNumber(), (*OffsetJson)[2]->AsNumber(), (*OffsetJson)[1]->AsNumber()) / 16.0;
+				}
+				Def.StateTransform[State] = FTransform(FQuat(FRotator(0., Yaw, 0.)) * AroundX, Offset);
 
 				// Svjetlo i inacica izgleda po stanju (pec koja gori); nizovi nastaju tek kad ih neka varijanta zada
 				double Light = 0.0;
