@@ -7,10 +7,23 @@ const TMap<EItemType, FToolData>& UToolDataLibrary::GetToolRegistry()
 
 	if (Registry.Num() == 0)
 	{
-		// Minecraft mining speed po materijalu alata:
-		// drvo 2, kamen 4, zeljezo 6, dijamant 8
+		// Brzina kopanja po materijalu alata iz Minecraftove klase ToolMaterial:
+		// drvo 2, kamen 4, bakar 5, zeljezo 6, dijamant 8, zlato 12.
 		// Format: ToolClass, MiningSpeed, Tier
+		// Sjekire ubrzavaju drvo (debla, daske, radni stol), lopate zemlju, travu i sljunak.
 		Registry.Add(EItemType::WoodenAxe, FToolData(EToolClass::Axe, 2.0f, EToolTier::Wood));
+		Registry.Add(EItemType::StoneAxe, FToolData(EToolClass::Axe, 4.0f, EToolTier::Stone));
+		Registry.Add(EItemType::CopperAxe, FToolData(EToolClass::Axe, 5.0f, EToolTier::Stone));
+		Registry.Add(EItemType::IronAxe, FToolData(EToolClass::Axe, 6.0f, EToolTier::Iron));
+		Registry.Add(EItemType::GoldenAxe, FToolData(EToolClass::Axe, 12.0f, EToolTier::Wood));
+		Registry.Add(EItemType::DiamondAxe, FToolData(EToolClass::Axe, 8.0f, EToolTier::Diamond));
+
+		Registry.Add(EItemType::WoodenShovel, FToolData(EToolClass::Shovel, 2.0f, EToolTier::Wood));
+		Registry.Add(EItemType::StoneShovel, FToolData(EToolClass::Shovel, 4.0f, EToolTier::Stone));
+		Registry.Add(EItemType::CopperShovel, FToolData(EToolClass::Shovel, 5.0f, EToolTier::Stone));
+		Registry.Add(EItemType::IronShovel, FToolData(EToolClass::Shovel, 6.0f, EToolTier::Iron));
+		Registry.Add(EItemType::GoldenShovel, FToolData(EToolClass::Shovel, 12.0f, EToolTier::Wood));
+		Registry.Add(EItemType::DiamondShovel, FToolData(EToolClass::Shovel, 8.0f, EToolTier::Diamond));
 
 		// Krampe: brzina iz Minecraftove klase ToolMaterial (drvo 2, kamen 4,
 		// bakar 5, zeljezo 6, dijamant 8, zlato 12). Razina odreduje sto krampa

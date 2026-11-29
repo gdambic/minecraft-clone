@@ -1,0 +1,15 @@
+{
+    "id": "wooden_shovel",
+    "type": "shaped",
+    "pattern": [
+        "X",
+        "S",
+        "S"
+    ],
+    "key": {
+        "X": { "items": ["OakPlanks", "BirchPlanks"] },
+        "S": { "item": "Stick" }
+    },
+    "result": { "item": "WoodenShovel", "count": 1 },
+    "gridSize": 3
+}

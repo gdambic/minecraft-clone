@@ -1,0 +1,15 @@
+{
+    "id": "diamond_shovel",
+    "type": "shaped",
+    "pattern": [
+        "X",
+        "S",
+        "S"
+    ],
+    "key": {
+        "X": { "item": "Diamond" },
+        "S": { "item": "Stick" }
+    },
+    "result": { "item": "DiamondShovel", "count": 1 },
+    "gridSize": 3
+}

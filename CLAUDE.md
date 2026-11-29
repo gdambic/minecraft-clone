@@ -149,6 +149,13 @@ kamena (drvena 1.15 s, kamena 0.60, bakrena 0.45, željezna 0.40, zlatna 0.20, d
 `[PICKAXE] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon
 testa sam ugasi.
 
+Sjekire, lopate i mačeve provjerava `voxel.tooltest`: recept svakog alata u svakom
+materijalu (sjekira i zrcalno), štetu i brzinu napada, vrijeme kopanja (sjekira deblo: drvena
+1.50 s, kamena 0.75, bakrena 0.60, željezna 0.50, zlatna 0.25, dijamantna 0.40; lopata zemlju:
+0.40, 0.20, 0.15, 0.15, 0.10, 0.10), kopanje rukom po Minecraftovoj čvrstoći te, 5 s nakon
+starta, da svaki alat leži kao drop u izložbi; `[TOOL] test GOTOVO: neuspjelih provjera
+0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
+
 Peć provjerava `voxel.furnacetest`: recept (i s miješanim kamenom), smjer pri postavljanju,
 kopanje, taljenje korak po korak (jedan predmet 200 tickova, jedan ugljen osam predmeta,
 gorivo se ne pali bez ulaza, napredak se bez vatre vraća po dva), svjetlo 13 dok gori,
@@ -200,6 +207,8 @@ proces se nakon testova sam ugasi da se log flusha.
 //   krampe: StonePickaxe, CopperPickaxe, IronPickaxe, GoldenPickaxe, DiamondPickaxe (brzine i razine u ToolData.cpp)
 //   poluge: CopperIngot, IronIngot, GoldIngot (taljenjem sirove rude u peci)
 //   Furnace, Charcoal (deblo istaljeno u peci; gori i sluzi kao ugljen)
+//   sjekire, lopate i macevi: <Wooden|Stone|Copper|Iron|Golden|Diamond><Axe|Shovel|Sword>
+//   (brzina kopanja u ToolData.cpp, steta i brzina napada u WeaponData.cpp)
 // Nove vrijednosti se dodaju NA KRAJ enuma.
 ```
 
@@ -229,7 +238,7 @@ Source/MinecraftClone/
 - Teksturu baklje, materijale sa svjetlom blokova i čestice plamena i dima (`Content/Blocks/Particles`) uvozi Tools > MinecraftClone > Import Torch (`Scripts/import_torch_assets.py`); `MPC_BlockLight` nosi jačinu svjetla za sve materijale blokova. Ista naredba pokreće `Scripts/build_entity_light.py`, koji svjetlo dodaje materijalima stvorenja (`M_Zombie`, `M_Sheep`) i gradi `M_EntityColor` za ruku i buzdovan; novi materijal stvorenja treba dopisati u `ENTITY_MATERIALS` te skripte
 - Teksture blokova i predmeta podzemlja uvozi Tools > MinecraftClone > Import Underground Blocks (`Scripts/import_underground_assets.py`, izvlači ih iz jara i gradi materijale i ikone)
 - Teksture peći, sličice njezinog prozora (`Content/UI/Furnace`) i zvuk vatre uvozi Tools > MinecraftClone > Import Furnace (`Scripts/import_furnace_assets.py`)
-- `Content/Data/Recipes/` - recepti (JSON, file-per-recipe): izrada (`shaped`/`shapeless`; ključ je `"item"` ili popis `"items"` koji se smiju miješati) i taljenje (`"type": "smelting"`, datoteke `smelting_*.json`)
+- `Content/Data/Recipes/` - recepti (JSON, file-per-recipe): izrada (`shaped`/`shapeless`; ključ je `"item"` ili popis `"items"` koji se smiju miješati; uzorak vrijedi i zrcalno, kao u Minecraftu) i taljenje (`"type": "smelting"`, datoteke `smelting_*.json`)
 - `Content/Data/BlockSounds.json` - sampleovi po sound grupi; assetovi u `Content/Audio/Blocks/` (uvozi ih `Scripts/import_block_sounds.py`)
 - `Content/Blueprints/Blocks/` - Block blueprints (BP_Dirt, BP_Stone, etc.)
 - `Content/Input/Actions/` - Enhanced Input actions
@@ -312,7 +321,8 @@ void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems = true);
 // Drop i alat (Blocks.json): "requiresTool" + "requiredToolTier" (Stone/Iron/Diamond) =
 // slabijim alatom se blok razbije bez dropa; "dropCountMin"/"dropCountMax" = broj komada;
 // "rareDropItemType" + "rareDropChance" = rijedak drop umjesto obicnog (Gravel -> Flint);
-// "timeToDestroy" 0 = puca trenutno (baklja), negativno = ne moze se iskopati (Bedrock).
+// "timeToDestroy" = vrijeme kopanja rukom = Minecraftova cvrstoca * 1.5 (zemlja 0.75, deblo 3.0);
+// 0 = puca trenutno (baklja), negativno = ne moze se iskopati (Bedrock).
 // Razine alata su u ToolData.cpp.
 static bool UToolDataLibrary::CanHarvest(EItemType Item, EToolClass BlockToolClass,
                                          bool bBlockRequiresTool, EToolTier RequiredTier);

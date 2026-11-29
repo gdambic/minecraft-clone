@@ -1,4 +1,5 @@
 #include "CraftingRecipeRegistry.h"
+#include "Algo/Reverse.h"
 #include "Engine/GameInstance.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/FileHelper.h"
@@ -344,7 +345,19 @@ bool UCraftingRecipeRegistry::MatchesShapedRecipe(const FCraftingRecipe& Recipe,
 	}
 
 	// Pokušaj matchati pattern na offsetu (MinCol, MinRow)
-	return TryMatchPatternAtOffset(Recipe, Pattern, CraftingGrid, GridSize, MinCol, MinRow);
+	if (TryMatchPatternAtOffset(Recipe, Pattern, CraftingGrid, GridSize, MinCol, MinRow))
+	{
+		return true;
+	}
+
+	// Minecraft (ShapedRecipePattern.matches) prihvaca i zrcalnu sliku uzorka:
+	// sjekira se moze sloziti s ostricom na lijevoj ili na desnoj strani
+	TArray<TArray<EItemType>> Mirrored = Pattern;
+	for (TArray<EItemType>& Row : Mirrored)
+	{
+		Algo::Reverse(Row);
+	}
+	return Mirrored != Pattern && TryMatchPatternAtOffset(Recipe, Mirrored, CraftingGrid, GridSize, MinCol, MinRow);
 }
 
 bool UCraftingRecipeRegistry::TryMatchPatternAtOffset(

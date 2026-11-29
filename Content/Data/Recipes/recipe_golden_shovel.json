@@ -1,0 +1,15 @@
+{
+    "id": "golden_shovel",
+    "type": "shaped",
+    "pattern": [
+        "X",
+        "S",
+        "S"
+    ],
+    "key": {
+        "X": { "item": "GoldIngot" },
+        "S": { "item": "Stick" }
+    },
+    "result": { "item": "GoldenShovel", "count": 1 },
+    "gridSize": 3
+}

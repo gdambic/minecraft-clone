@@ -16,6 +16,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 #include "ToolData.h"
+#include "WeaponData.h"
 
 using namespace VoxelGrid;
 
@@ -184,6 +185,179 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelPickaxeTestCmd(
 			}), 5.0f, false);
 		}));
 
+/**
+ * voxel.tooltest - provjeri sjekire, lopate i maceve ([TOOL] u logu): recept
+ * svakog alata, stetu i brzinu napada, brzinu kopanja i primjerke u izlozbi.
+ * Headless run se nakon testa sam ugasi.
+ */
+static FAutoConsoleCommandWithWorldAndArgs GVoxelToolTestCmd(
+	TEXT("voxel.tooltest"),
+	TEXT("Provjeri recepte, stetu i brzinu kopanja sjekira, lopata i maceva u svim materijalima."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+		{
+			AVoxelWorld* VoxelWorld = World ? FindVoxelWorldForRules(World) : nullptr;
+			const UCraftingRecipeRegistry* Recipes = VoxelWorld ? UCraftingRecipeRegistry::Get(VoxelWorld) : nullptr;
+			UBlockRegistry* Registry = VoxelWorld ? UBlockRegistry::Get(VoxelWorld) : nullptr;
+			if (!Recipes || !Registry)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("[TOOL] test: nema svijeta ili registryja"));
+				return;
+			}
+
+			int32 Failures = 0;
+			const auto Check = [&Failures](bool bOk, const FString& What)
+			{
+				UE_LOG(LogTemp, Log, TEXT("[TOOL] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+				Failures += bOk ? 0 : 1;
+			};
+			const UEnum* ItemEnum = StaticEnum<EItemType>();
+			const auto NameOf = [ItemEnum](EItemType Item) { return ItemEnum->GetNameStringByValue((int64)Item); };
+			const EItemType N = EItemType::None;
+			const EItemType S = EItemType::Stick;
+
+			// Materijal -> alati, s vrijednostima iz Minecrafta. Vrijeme kopanja je
+			// cvrstoca * 1.5 / brzina, zaokruzeno navise na tick: sjekira deblo (2.0), lopata zemlju (0.5).
+			struct FCase
+			{
+				EItemType Material; EItemType Axe; EItemType Shovel; EItemType Sword;
+				float AxeDamage; float AxeSpeed; float ShovelDamage; float SwordDamage; float LogSeconds; float DirtSeconds;
+			};
+			const FCase Cases[] = {
+				{ EItemType::OakPlanks, EItemType::WoodenAxe, EItemType::WoodenShovel, EItemType::WoodenSword, 7.f, 0.8f, 2.5f, 4.f, 1.50f, 0.40f },
+				{ EItemType::BirchPlanks, EItemType::WoodenAxe, EItemType::WoodenShovel, EItemType::WoodenSword, 7.f, 0.8f, 2.5f, 4.f, 1.50f, 0.40f },
+				{ EItemType::Cobblestone, EItemType::StoneAxe, EItemType::StoneShovel, EItemType::StoneSword, 9.f, 0.8f, 3.5f, 5.f, 0.75f, 0.20f },
+				{ EItemType::CobbledDeepslate, EItemType::StoneAxe, EItemType::StoneShovel, EItemType::StoneSword, 9.f, 0.8f, 3.5f, 5.f, 0.75f, 0.20f },
+				{ EItemType::CopperIngot, EItemType::CopperAxe, EItemType::CopperShovel, EItemType::CopperSword, 9.f, 0.8f, 3.5f, 5.f, 0.60f, 0.15f },
+				{ EItemType::IronIngot, EItemType::IronAxe, EItemType::IronShovel, EItemType::IronSword, 9.f, 0.9f, 4.5f, 6.f, 0.50f, 0.15f },
+				{ EItemType::GoldIngot, EItemType::GoldenAxe, EItemType::GoldenShovel, EItemType::GoldenSword, 7.f, 1.0f, 2.5f, 4.f, 0.25f, 0.10f },
+				{ EItemType::Diamond, EItemType::DiamondAxe, EItemType::DiamondShovel, EItemType::DiamondSword, 9.f, 1.0f, 5.5f, 7.f, 0.40f, 0.10f },
+			};
+			const FBlockDefinition* Log = Registry->GetBlockDefinition(EBlockType::OakLog);
+			const FBlockDefinition* Dirt = Registry->GetBlockDefinition(EBlockType::Dirt);
+			const auto Seconds = [](const FBlockDefinition* Def, EItemType Tool)
+			{
+				const float Speed = Def ? UToolDataLibrary::GetMiningSpeed(Tool, Def->ToolClass) : 1.f;
+				return Def ? FMath::CeilToFloat(Def->TimeToDestroy / Speed / 0.05f - 1e-3f) * 0.05f : -1.f;
+			};
+			const auto ResultOf = [&](const TArray<EItemType>& Grid)
+			{
+				const FCraftingRecipe* Recipe = Recipes->FindMatchingRecipe(Grid, 3);
+				return Recipe && Recipe->Result.Count == 1 ? Recipe->Result.ItemType : EItemType::None;
+			};
+
+			for (const FCase& Case : Cases)
+			{
+				const EItemType M = Case.Material;
+
+				// Recepti: sjekira (i zrcalno), lopata, mac
+				const EItemType Axe = ResultOf({ M, M, N, M, S, N, N, S, N });
+				const EItemType AxeMirrored = ResultOf({ N, M, M, N, S, M, N, S, N });
+				const EItemType Shovel = ResultOf({ N, M, N, N, S, N, N, S, N });
+				const EItemType Sword = ResultOf({ N, M, N, N, M, N, N, S, N });
+				Check(Axe == Case.Axe && AxeMirrored == Case.Axe && Shovel == Case.Shovel && Sword == Case.Sword,
+					FString::Printf(TEXT("recepti od %s: sjekira %s, zrcalno %s (%s), lopata %s (%s), mac %s (%s)"), *NameOf(M),
+						*NameOf(Axe), *NameOf(AxeMirrored), *NameOf(Case.Axe), *NameOf(Shovel), *NameOf(Case.Shovel), *NameOf(Sword), *NameOf(Case.Sword)));
+			}
+
+			TSet<EItemType> Seen;
+			for (const FCase& Case : Cases)
+			{
+				if (Seen.Contains(Case.Axe))
+				{
+					continue;
+				}
+				Seen.Add(Case.Axe);
+
+				// Steta, brzina napada, brzina kopanja i ikona
+				const FWeaponData AxeWeapon = UWeaponDataLibrary::GetWeaponData(Case.Axe);
+				const FWeaponData ShovelWeapon = UWeaponDataLibrary::GetWeaponData(Case.Shovel);
+				const FWeaponData SwordWeapon = UWeaponDataLibrary::GetWeaponData(Case.Sword);
+				const float LogSeconds = Seconds(Log, Case.Axe);
+				const float DirtSeconds = Seconds(Dirt, Case.Shovel);
+				const bool bIcons = Registry->GetItemIconTexture(Case.Axe) && Registry->GetItemIconTexture(Case.Shovel) && Registry->GetItemIconTexture(Case.Sword);
+				const bool bNumbers = AxeWeapon.Damage == Case.AxeDamage && FMath::IsNearlyEqual(AxeWeapon.AttackSpeed, Case.AxeSpeed, 0.001f)
+					&& ShovelWeapon.Damage == Case.ShovelDamage && FMath::IsNearlyEqual(ShovelWeapon.AttackSpeed, 1.0f, 0.001f)
+					&& SwordWeapon.Damage == Case.SwordDamage && FMath::IsNearlyEqual(SwordWeapon.AttackSpeed, 1.6f, 0.001f);
+				const bool bMining = FMath::IsNearlyEqual(LogSeconds, Case.LogSeconds, 0.001f) && FMath::IsNearlyEqual(DirtSeconds, Case.DirtSeconds, 0.001f)
+					// Krivi alat ne pomaze: lopata na deblu i sjekira na zemlji kopaju kao ruka
+					&& FMath::IsNearlyEqual(Seconds(Log, Case.Shovel), 3.0f, 0.001f) && FMath::IsNearlyEqual(Seconds(Dirt, Case.Axe), 0.75f, 0.001f);
+				Check(bIcons && bNumbers && bMining,
+					FString::Printf(TEXT("%s: steta %.1f (%.1f) uz %.1f udaraca/s (%.1f), deblo za %.2f s (%.2f) | %s: steta %.1f (%.1f), zemlja za %.2f s (%.2f) | %s: steta %.1f (%.1f) | ikone %s"),
+						*NameOf(Case.Axe), AxeWeapon.Damage, Case.AxeDamage, AxeWeapon.AttackSpeed, Case.AxeSpeed, LogSeconds, Case.LogSeconds,
+						*NameOf(Case.Shovel), ShovelWeapon.Damage, Case.ShovelDamage, DirtSeconds, Case.DirtSeconds,
+						*NameOf(Case.Sword), SwordWeapon.Damage, Case.SwordDamage, bIcons ? TEXT("postoje") : TEXT("NEDOSTAJU")));
+			}
+
+			// Kopanje rukom po Minecraftovoj cvrstoci (cvrstoca * 1.5 s)
+			{
+				struct FHand { EBlockType Block; float HandSeconds; };
+				const FHand Hands[] = {
+					{ EBlockType::Dirt, 0.75f }, { EBlockType::Grass, 0.90f }, { EBlockType::Gravel, 0.90f },
+					{ EBlockType::OakLog, 3.00f }, { EBlockType::BirchLog, 3.00f }, { EBlockType::OakPlanks, 3.00f },
+					{ EBlockType::CraftingTable, 3.75f }, { EBlockType::OakLeaves, 0.30f },
+				};
+				int32 Wrong = 0;
+				FString Detail;
+				for (const FHand& Hand : Hands)
+				{
+					const float Actual = Seconds(Registry->GetBlockDefinition(Hand.Block), EItemType::None);
+					if (!FMath::IsNearlyEqual(Actual, Hand.HandSeconds, 0.001f))
+					{
+						Wrong++;
+						Detail += FString::Printf(TEXT(" %s=%.2f(%.2f)"), *StaticEnum<EBlockType>()->GetNameStringByValue((int64)Hand.Block), Actual, Hand.HandSeconds);
+					}
+				}
+				Check(Wrong == 0, FString::Printf(TEXT("kopanje rukom: provjereno %d blokova, krivih %d (0)%s"), (int32)UE_ARRAY_COUNT(Hands), Wrong, *Detail));
+			}
+
+			// Izlozba: 5 s nakon starta svaki alat jos lezi kao drop na tlu
+			TArray<EItemType> Expected;
+			for (const FCase& Case : Cases)
+			{
+				Expected.AddUnique(Case.Axe);
+				Expected.AddUnique(Case.Shovel);
+				Expected.AddUnique(Case.Sword);
+			}
+			TWeakObjectPtr<AVoxelWorld> WeakWorld(VoxelWorld);
+			const int32 FailuresSoFar = Failures;
+			FTimerHandle ShowcaseHandle;
+			World->GetTimerManager().SetTimer(ShowcaseHandle, FTimerDelegate::CreateLambda([WeakWorld, FailuresSoFar, NameOf, Expected]()
+			{
+				AVoxelWorld* W = WeakWorld.Get();
+				if (!W)
+				{
+					return;
+				}
+				int32 Missing = 0;
+				FString Detail;
+				for (const EItemType Tool : Expected)
+				{
+					int32 Count = 0;
+					float LowestZ = 0.f;
+					for (TActorIterator<AItemDrop> It(W->GetWorld()); It; ++It)
+					{
+						if (It->ItemType == Tool)
+						{
+							LowestZ = Count == 0 ? It->GetActorLocation().Z : FMath::Min(LowestZ, (float)It->GetActorLocation().Z);
+							Count++;
+						}
+					}
+					if (Count < 1 || LowestZ <= -1000.f)
+					{
+						Missing++;
+						Detail += TEXT(" ") + NameOf(Tool);
+					}
+				}
+				UE_LOG(LogTemp, Log, TEXT("[TOOL] izlozba: alata %d, bez dropa na tlu %d (0)%s -> %s"), Expected.Num(), Missing, *Detail, Missing == 0 ? TEXT("OK") : TEXT("FAIL"));
+				const int32 Total = FailuresSoFar + Missing;
+				UE_LOG(LogTemp, Log, TEXT("[TOOL] test GOTOVO: neuspjelih provjera %d -> %s"), Total, Total == 0 ? TEXT("OK") : TEXT("FAIL"));
+				if (!GIsEditor)
+				{
+					FPlatformMisc::RequestExit(false);
+				}
+			}), 5.0f, false);
+		}));
+
 void AVoxelWorld::SpawnShowcaseItems()
 {
 	// Showcase je u chunku (0,0); bez njegovih vizuala dropovi ne bi imali na sto pasti
@@ -193,21 +367,32 @@ void AVoxelWorld::SpawnShowcaseItems()
 		return;
 	}
 
-	// Red na Y = 14, svaki drugi stupac: dovoljno daleko od starta igraca (4, 11)
-	// da ih ne pokupi prije nego ih vidi
-	static const EItemType Items[] = {
-		EItemType::WoodenPickaxe, EItemType::StonePickaxe, EItemType::CopperPickaxe,
-		EItemType::IronPickaxe, EItemType::GoldenPickaxe, EItemType::DiamondPickaxe
+	// Cetiri reda, svaki drugi stupac i svaki drugi red: krampe na Y = 14, pa
+	// sjekire, lopate i macevi. Dovoljno daleko od starta igraca (4, 11) da ih
+	// ne pokupi prije nego ih vidi. Redom materijala: drvo, kamen, bakar, zeljezo, zlato, dijamant.
+	static const EItemType Rows[4][6] = {
+		{ EItemType::WoodenPickaxe, EItemType::StonePickaxe, EItemType::CopperPickaxe,
+		  EItemType::IronPickaxe, EItemType::GoldenPickaxe, EItemType::DiamondPickaxe },
+		{ EItemType::WoodenAxe, EItemType::StoneAxe, EItemType::CopperAxe,
+		  EItemType::IronAxe, EItemType::GoldenAxe, EItemType::DiamondAxe },
+		{ EItemType::WoodenShovel, EItemType::StoneShovel, EItemType::CopperShovel,
+		  EItemType::IronShovel, EItemType::GoldenShovel, EItemType::DiamondShovel },
+		{ EItemType::WoodenSword, EItemType::StoneSword, EItemType::CopperSword,
+		  EItemType::IronSword, EItemType::GoldenSword, EItemType::DiamondSword },
 	};
-	constexpr int32 RowY = 14;
-	int32 X = 4;
-	for (const EItemType Item : Items)
+	int32 RowY = 14;
+	for (const EItemType (&Row)[6] : Rows)
 	{
-		const int32 Ground = GetGroundHeightAt(X, RowY);
-		AItemDrop::SpawnItemDrop(this, Item, GridToWorld(X, RowY, Ground + 2));
-		X += 2;
+		int32 X = 4;
+		for (const EItemType Item : Row)
+		{
+			const int32 Ground = GetGroundHeightAt(X, RowY);
+			AItemDrop::SpawnItemDrop(this, Item, GridToWorld(X, RowY, Ground + 2));
+			X += 2;
+		}
+		RowY += 2;
 	}
-	UE_LOG(LogTemp, Log, TEXT("VoxelWorld: izlozba predmeta - %d krampi u redu Y=%d, X=4..%d"), (int32)UE_ARRAY_COUNT(Items), RowY, X - 2);
+	UE_LOG(LogTemp, Log, TEXT("VoxelWorld: izlozba predmeta - krampe, sjekire, lopate i macevi u redovima Y=14, 16, 18, 20, X=4..14"));
 }
 
 FTransform AVoxelWorld::GetBlockInstanceTransform(const FIntVector& Pos, EBlockType Type, uint8 State)

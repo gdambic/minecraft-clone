@@ -1,0 +1,15 @@
+{
+    "id": "golden_axe",
+    "type": "shaped",
+    "pattern": [
+        "XX",
+        "XS",
+        " S"
+    ],
+    "key": {
+        "X": { "item": "GoldIngot" },
+        "S": { "item": "Stick" }
+    },
+    "result": { "item": "GoldenAxe", "count": 1 },
+    "gridSize": 3
+}

@@ -73,6 +73,23 @@ ITEMS = {
     "CopperIngot": "copper_ingot",
     "IronIngot": "iron_ingot",
     "GoldIngot": "gold_ingot",
+    # Sjekire, lopate i macevi (drvena sjekira i drveni mac imaju vlastite slike)
+    "StoneAxe": "stone_axe",
+    "CopperAxe": "copper_axe",
+    "IronAxe": "iron_axe",
+    "GoldenAxe": "golden_axe",
+    "DiamondAxe": "diamond_axe",
+    "WoodenShovel": "wooden_shovel",
+    "StoneShovel": "stone_shovel",
+    "CopperShovel": "copper_shovel",
+    "IronShovel": "iron_shovel",
+    "GoldenShovel": "golden_shovel",
+    "DiamondShovel": "diamond_shovel",
+    "CopperSword": "copper_sword",
+    "GoldenSword": "golden_sword",
+    "StoneSword": "stone_sword",
+    "IronSword": "iron_sword",
+    "DiamondSword": "diamond_sword",
 }
 
 EAL = unreal.EditorAssetLibrary

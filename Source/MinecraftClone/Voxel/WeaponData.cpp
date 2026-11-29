@@ -7,7 +7,8 @@ const TMap<EItemType, FWeaponData>& UWeaponDataLibrary::GetWeaponRegistry()
 
 	if (Registry.Num() == 0)
 	{
-		// Minecraft-accurate weapon stats
+		// Steta i brzina napada po Minecraftu (klase Items i ToolMaterial; dodatak
+		// stete materijala: drvo 0, kamen 1, bakar 1, zeljezo 2, dijamant 3, zlato 0)
 		// Format: Damage, AttackSpeed (attacks/sec), KnockbackMultiplier, bIsWeapon
 		//
 		// KnockbackMultiplier je 1.0 svugdje jer vanilla NE mijenja knockback po
@@ -18,14 +19,30 @@ const TMap<EItemType, FWeaponData>& UWeaponDataLibrary::GetWeaponRegistry()
 		// Fist (unarmed) - 1 damage, 4 attacks/sec, 0.25s cooldown
 		Registry.Add(EItemType::None, FWeaponData(1.0f, 4.0f, 1.0f, false));
 
-		// Swords - all have 1.6 attacks/sec = 0.625s cooldown
-		Registry.Add(EItemType::WoodenSword,  FWeaponData(4.0f, 1.6f, 1.0f, true));
-		Registry.Add(EItemType::StoneSword,   FWeaponData(5.0f, 1.6f, 1.0f, true));
-		Registry.Add(EItemType::IronSword,    FWeaponData(6.0f, 1.6f, 1.0f, true));
+		// Macevi: 3 + dodatak materijala + 1 (osnovna steta igraca), 1.6 udaraca u sekundi (4 - 2.4)
+		Registry.Add(EItemType::WoodenSword, FWeaponData(4.0f, 1.6f, 1.0f, true));
+		Registry.Add(EItemType::StoneSword, FWeaponData(5.0f, 1.6f, 1.0f, true));
+		Registry.Add(EItemType::CopperSword, FWeaponData(5.0f, 1.6f, 1.0f, true));
+		Registry.Add(EItemType::IronSword, FWeaponData(6.0f, 1.6f, 1.0f, true));
+		Registry.Add(EItemType::GoldenSword, FWeaponData(4.0f, 1.6f, 1.0f, true));
 		Registry.Add(EItemType::DiamondSword, FWeaponData(7.0f, 1.6f, 1.0f, true));
 
-		// Axes - 7 damage (drvo/kamen), 0.8 attacks/sec
+		// Sjekire: osnovna steta i brzina su po materijalu (AxeItem u Items): drvo 6 / 0.8,
+		// kamen i bakar 7 / 0.8, zeljezo 6 / 0.9, zlato 6 / 1.0, dijamant 5 / 1.0; plus dodatak materijala i 1
 		Registry.Add(EItemType::WoodenAxe, FWeaponData(7.0f, 0.8f, 1.0f, true));
+		Registry.Add(EItemType::StoneAxe, FWeaponData(9.0f, 0.8f, 1.0f, true));
+		Registry.Add(EItemType::CopperAxe, FWeaponData(9.0f, 0.8f, 1.0f, true));
+		Registry.Add(EItemType::IronAxe, FWeaponData(9.0f, 0.9f, 1.0f, true));
+		Registry.Add(EItemType::GoldenAxe, FWeaponData(7.0f, 1.0f, 1.0f, true));
+		Registry.Add(EItemType::DiamondAxe, FWeaponData(9.0f, 1.0f, 1.0f, true));
+
+		// Lopate: 1.5 + dodatak materijala + 1, jedan udarac u sekundi (4 - 3); alat, ne oruzje
+		Registry.Add(EItemType::WoodenShovel, FWeaponData(2.5f, 1.0f, 1.0f, false));
+		Registry.Add(EItemType::StoneShovel, FWeaponData(3.5f, 1.0f, 1.0f, false));
+		Registry.Add(EItemType::CopperShovel, FWeaponData(3.5f, 1.0f, 1.0f, false));
+		Registry.Add(EItemType::IronShovel, FWeaponData(4.5f, 1.0f, 1.0f, false));
+		Registry.Add(EItemType::GoldenShovel, FWeaponData(2.5f, 1.0f, 1.0f, false));
+		Registry.Add(EItemType::DiamondShovel, FWeaponData(5.5f, 1.0f, 1.0f, false));
 
 		// Pickaxes - 2 damage (drvo), 1.2 attacks/sec; alat, ne oruzje
 		// (bIsWeapon pali placeholder mac u ruci, pa ostaje false)
@@ -42,9 +59,6 @@ const TMap<EItemType, FWeaponData>& UWeaponDataLibrary::GetWeaponRegistry()
 		// Mace - steta s Terraria tooltipa (stvarna osnovna je pola, let x2, vrtnja x1.2);
 		// useTime 45 tickova = 1.33 upotrebe/s. Napad vodi UMaceComponent, ne melee.
 		Registry.Add(EItemType::Mace, FWeaponData(6.0f, 60.0f / 45.0f, 1.0f, true));
-
-		// Visi tieri sjekira/krampa i lopate se dodaju kad dobiju unos u
-		// EItemType i Items.json (bez toga bi item pao na sivi fallback).
 	}
 
 	return Registry;

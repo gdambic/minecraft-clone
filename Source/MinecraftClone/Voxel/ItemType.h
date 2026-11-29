@@ -71,5 +71,22 @@ enum class EItemType : uint8
 	GoldIngot,
 
 	Furnace,        // Pec
-	Charcoal        // Drveni ugljen: deblo istaljeno u peci, gori i sluzi kao ugljen
+	Charcoal,       // Drveni ugljen: deblo istaljeno u peci, gori i sluzi kao ugljen
+
+	// Sjekire, lopate i macevi u svim materijalima (drvena sjekira i drveni,
+	// kameni, zeljezni i dijamantni mac su gore). Brzine i steta su u
+	// ToolData.cpp i WeaponData.cpp.
+	StoneAxe,
+	CopperAxe,
+	IronAxe,
+	GoldenAxe,
+	DiamondAxe,
+	WoodenShovel,
+	StoneShovel,
+	CopperShovel,
+	IronShovel,
+	GoldenShovel,
+	DiamondShovel,
+	CopperSword,
+	GoldenSword
 };

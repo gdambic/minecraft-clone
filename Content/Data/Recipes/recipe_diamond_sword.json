@@ -1,0 +1,15 @@
+{
+    "id": "diamond_sword",
+    "type": "shaped",
+    "pattern": [
+        "X",
+        "X",
+        "S"
+    ],
+    "key": {
+        "X": { "item": "Diamond" },
+        "S": { "item": "Stick" }
+    },
+    "result": { "item": "DiamondSword", "count": 1 },
+    "gridSize": 3
+}

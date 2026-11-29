@@ -1,0 +1,15 @@
+{
+    "id": "copper_sword",
+    "type": "shaped",
+    "pattern": [
+        "X",
+        "X",
+        "S"
+    ],
+    "key": {
+        "X": { "item": "CopperIngot" },
+        "S": { "item": "Stick" }
+    },
+    "result": { "item": "CopperSword", "count": 1 },
+    "gridSize": 3
+}

@@ -2,12 +2,12 @@
     "id": "wooden_sword",
     "type": "shaped",
     "pattern": [
-        "L",
-        "L",
+        "X",
+        "X",
         "S"
     ],
     "key": {
-        "L": { "items": ["OakPlanks", "BirchPlanks"] },
+        "X": { "items": ["OakPlanks", "BirchPlanks"] },
         "S": { "item": "Stick" }
     },
     "result": { "item": "WoodenSword", "count": 1 },

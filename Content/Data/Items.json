@@ -151,21 +151,24 @@
     "itemType": "StoneSword",
     "displayName": "Stone Sword",
     "display": {
-      "type": "none"
+      "type": "sprite",
+      "texture": "StoneSword"
     }
   },
   {
     "itemType": "IronSword",
     "displayName": "Iron Sword",
     "display": {
-      "type": "none"
+      "type": "sprite",
+      "texture": "IronSword"
     }
   },
   {
     "itemType": "DiamondSword",
     "displayName": "Diamond Sword",
     "display": {
-      "type": "none"
+      "type": "sprite",
+      "texture": "DiamondSword"
     }
   },
   {
@@ -436,6 +439,111 @@
     "display": {
       "type": "sprite",
       "texture": "Charcoal"
+    }
+  },
+  {
+    "itemType": "StoneAxe",
+    "displayName": "Stone Axe",
+    "display": {
+      "type": "sprite",
+      "texture": "StoneAxe"
+    }
+  },
+  {
+    "itemType": "CopperAxe",
+    "displayName": "Copper Axe",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperAxe"
+    }
+  },
+  {
+    "itemType": "IronAxe",
+    "displayName": "Iron Axe",
+    "display": {
+      "type": "sprite",
+      "texture": "IronAxe"
+    }
+  },
+  {
+    "itemType": "GoldenAxe",
+    "displayName": "Golden Axe",
+    "display": {
+      "type": "sprite",
+      "texture": "GoldenAxe"
+    }
+  },
+  {
+    "itemType": "DiamondAxe",
+    "displayName": "Diamond Axe",
+    "display": {
+      "type": "sprite",
+      "texture": "DiamondAxe"
+    }
+  },
+  {
+    "itemType": "WoodenShovel",
+    "burnTime": 200,
+    "displayName": "Wooden Shovel",
+    "display": {
+      "type": "sprite",
+      "texture": "WoodenShovel"
+    }
+  },
+  {
+    "itemType": "StoneShovel",
+    "displayName": "Stone Shovel",
+    "display": {
+      "type": "sprite",
+      "texture": "StoneShovel"
+    }
+  },
+  {
+    "itemType": "CopperShovel",
+    "displayName": "Copper Shovel",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperShovel"
+    }
+  },
+  {
+    "itemType": "IronShovel",
+    "displayName": "Iron Shovel",
+    "display": {
+      "type": "sprite",
+      "texture": "IronShovel"
+    }
+  },
+  {
+    "itemType": "GoldenShovel",
+    "displayName": "Golden Shovel",
+    "display": {
+      "type": "sprite",
+      "texture": "GoldenShovel"
+    }
+  },
+  {
+    "itemType": "DiamondShovel",
+    "displayName": "Diamond Shovel",
+    "display": {
+      "type": "sprite",
+      "texture": "DiamondShovel"
+    }
+  },
+  {
+    "itemType": "CopperSword",
+    "displayName": "Copper Sword",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperSword"
+    }
+  },
+  {
+    "itemType": "GoldenSword",
+    "displayName": "Golden Sword",
+    "display": {
+      "type": "sprite",
+      "texture": "GoldenSword"
     }
   }
 ]

@@ -1,0 +1,15 @@
+{
+    "id": "iron_sword",
+    "type": "shaped",
+    "pattern": [
+        "X",
+        "X",
+        "S"
+    ],
+    "key": {
+        "X": { "item": "IronIngot" },
+        "S": { "item": "Stick" }
+    },
+    "result": { "item": "IronSword", "count": 1 },
+    "gridSize": 3
+}
