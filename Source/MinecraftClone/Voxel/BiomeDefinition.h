@@ -67,11 +67,11 @@ struct MINECRAFTCLONE_API FBiomeDefinition
 	TArray<FString> TreeTypes;
 
 	/** Najgornji blok stupca (JSON "surfaceBlock") */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Biome")
+	UPROPERTY(EditAnywhere, Category = "Biome")
 	EBlockType SurfaceBlock = EBlockType::Grass;
 
 	/** Blok ispod najgornjeg, do dubine SubsurfaceDepth (JSON "subsurfaceBlock") */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Biome")
+	UPROPERTY(EditAnywhere, Category = "Biome")
 	EBlockType SubsurfaceBlock = EBlockType::Dirt;
 
 	/** Debljina povrsinskog sloja ukljucujuci najgornji blok; ispod je Stone (JSON "subsurfaceDepth") */
@@ -83,7 +83,7 @@ struct MINECRAFTCLONE_API FBiomeDefinition
 	 * Peaks). Pruge su linije na karti gdje noise pruga pada blizu nule, kao
 	 * Minecraftovo calcite pravilo. Air = biom nema pruge.
 	 */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Biome")
+	UPROPERTY(EditAnywhere, Category = "Biome")
 	EBlockType StripeBlock = EBlockType::Air;
 
 	/** REZERVIRANO: mnozitelj amplitude visine terena - generacija ga jos ne cita */

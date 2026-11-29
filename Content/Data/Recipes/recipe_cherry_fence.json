@@ -1,0 +1,21 @@
+{
+  "id": "cherry_fence",
+  "type": "shaped",
+  "pattern": [
+    "W#W",
+    "W#W"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
+    },
+    "W": {
+      "item": "CherryPlanks"
+    }
+  },
+  "result": {
+    "item": "CherryFence",
+    "count": 3
+  },
+  "gridSize": 3
+}

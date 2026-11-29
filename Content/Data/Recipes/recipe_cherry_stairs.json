@@ -1,0 +1,19 @@
+{
+  "id": "cherry_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "CherryPlanks"
+    }
+  },
+  "result": {
+    "item": "CherryStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

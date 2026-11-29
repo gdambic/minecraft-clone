@@ -83,13 +83,19 @@ def _fail(message):
 
 
 def _load_json(relative_path):
+    """Unosi iz Content/<relative_path> i iz Content/Data/Generated/ (Scripts/build_block_data.py)."""
     path = os.path.join(unreal.Paths.project_content_dir(), relative_path)
     try:
         with open(path, "r", encoding="utf-8") as handle:
-            return json.load(handle)
+            entries = json.load(handle)
     except (OSError, ValueError) as error:
         _fail("ne mogu procitati {0}: {1}".format(path, error))
         return []
+    generated = os.path.join(unreal.Paths.project_content_dir(), "Data", "Generated", os.path.basename(relative_path))
+    if os.path.isfile(generated):
+        with open(generated, "r", encoding="utf-8") as handle:
+            entries += json.load(handle)
+    return entries
 
 
 def _load_blocks_by_type():

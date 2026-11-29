@@ -1,0 +1,19 @@
+{
+  "id": "acacia_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "AcaciaPlanks"
+    }
+  },
+  "result": {
+    "item": "AcaciaStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

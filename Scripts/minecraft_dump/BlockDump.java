@@ -1,0 +1,551 @@
+// Vlastiti paket: obfuscirane klase jara su u bezimenom paketu i potpisane su
+package mcdump;
+
+import java.io.BufferedReader;
+import java.io.PrintWriter;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Optional;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * Pokrene Minecraftov kod (klijentski jar + biblioteke na classpathu) i iz
+ * registra blokova i predmeta ispise ono sto u jaru nije u podacima nego u
+ * kodu: cvrstocu, zvuk, razinu svjetla, obrise i koliziju po stanju bloka.
+ *
+ * Jar je obfusciran, pa se sve klase i metode dohvacaju refleksijom preko
+ * Mojangovih mappingsa (client.txt). Program zato nema ovisnosti pri prevodenju.
+ *
+ *   java -cp <jar;biblioteke;.> mcdump.BlockDump <client.txt> <izlaz.json>
+ *
+ * Pokrece ga Scripts/minecraft_data.py.
+ */
+public class BlockDump
+{
+	// ---- mappings ---------------------------------------------------------
+
+	static final Map<String, String> classToObf = new HashMap<>();
+	static final Map<String, String> obfToClass = new HashMap<>();
+	/** "klasa#ime(tipovi)" -> obfuscirano ime metode; "klasa#ime" -> obfuscirano ime polja */
+	static final Map<String, String> members = new HashMap<>();
+	/** "obfKlasa#obfPolje" -> pravo ime polja */
+	static final Map<String, String> fieldNames = new HashMap<>();
+
+	static void loadMappings(String path) throws Exception
+	{
+		String current = null;
+		try (BufferedReader reader = Files.newBufferedReader(Paths.get(path), StandardCharsets.UTF_8))
+		{
+			String line;
+			while ((line = reader.readLine()) != null)
+			{
+				if (line.startsWith("#") || line.isEmpty())
+				{
+					continue;
+				}
+				if (!line.startsWith(" "))
+				{
+					String[] parts = line.substring(0, line.length() - 1).split(" -> ");
+					current = parts[0];
+					classToObf.put(parts[0], parts[1]);
+					obfToClass.put(parts[1], parts[0]);
+					continue;
+				}
+				String[] parts = line.trim().split(" -> ");
+				String left = parts[0];
+				int paren = left.indexOf('(');
+				if (paren < 0)
+				{
+					String name = left.substring(left.lastIndexOf(' ') + 1);
+					members.put(current + "#" + name, parts[1]);
+					fieldNames.put(classToObf.get(current) + "#" + parts[1], name);
+				}
+				else
+				{
+					String name = left.substring(left.lastIndexOf(' ', paren) + 1, paren);
+					String args = left.substring(paren + 1, left.indexOf(')', paren));
+					members.put(current + "#" + name + "(" + args + ")", parts[1]);
+				}
+			}
+		}
+	}
+
+	static Class<?> cls(String name) throws Exception
+	{
+		switch (name)
+		{
+		case "int": return int.class;
+		case "boolean": return boolean.class;
+		case "float": return float.class;
+		case "double": return double.class;
+		case "long": return long.class;
+		default: break;
+		}
+		String obf = classToObf.get(name);
+		return Class.forName(obf != null ? obf : name);
+	}
+
+	static Method method(String owner, String name, String... argTypes) throws Exception
+	{
+		String key = owner + "#" + name + "(" + String.join(",", argTypes) + ")";
+		String obf = members.get(key);
+		if (obf == null)
+		{
+			throw new IllegalStateException("Metoda nije u mappingsima: " + key);
+		}
+		Class<?>[] args = new Class<?>[argTypes.length];
+		for (int i = 0; i < argTypes.length; ++i)
+		{
+			args[i] = cls(argTypes[i]);
+		}
+		Method result = cls(owner).getDeclaredMethod(obf, args);
+		result.setAccessible(true);
+		return result;
+	}
+
+	static Field field(String owner, String name) throws Exception
+	{
+		String obf = members.get(owner + "#" + name);
+		if (obf == null)
+		{
+			throw new IllegalStateException("Polje nije u mappingsima: " + owner + "#" + name);
+		}
+		Field result = cls(owner).getDeclaredField(obf);
+		result.setAccessible(true);
+		return result;
+	}
+
+	/** Lanac klasa objekta s pravim imenima, do (ukljucivo) zadane korijenske klase. */
+	static List<String> classChain(Object object, String root)
+	{
+		List<String> chain = new ArrayList<>();
+		for (Class<?> c = object.getClass(); c != null; c = c.getSuperclass())
+		{
+			String name = obfToClass.get(c.getName());
+			if (name == null)
+			{
+				continue;
+			}
+			chain.add(name.substring(name.lastIndexOf('.') + 1));
+			if (name.equals(root))
+			{
+				break;
+			}
+		}
+		return chain;
+	}
+
+	// ---- JSON -------------------------------------------------------------
+
+	/** ModelPart kao JSON: pose [x, y, z, xRot, yRot, zRot], kutije s poligonima (normala, vrhovi x y z u v), djeca */
+	static String modelPart(Object part) throws Exception
+	{
+		String owner = "net.minecraft.client.model.geom.ModelPart";
+		StringBuilder b = new StringBuilder("{\"pose\":[");
+		String[] pose = { "x", "y", "z", "xRot", "yRot", "zRot" };
+		for (int i = 0; i < pose.length; ++i)
+		{
+			b.append(i == 0 ? "" : ",").append(number(field(owner, pose[i]).getFloat(part)));
+		}
+		b.append("],\"cubes\":[");
+		boolean firstCube = true;
+		for (Object cube : (List<?>) field(owner, "cubes").get(part))
+		{
+			b.append(firstCube ? "" : ",").append("[");
+			firstCube = false;
+			boolean firstPolygon = true;
+			for (Object polygon : (Object[]) field(owner + "$Cube", "polygons").get(cube))
+			{
+				b.append(firstPolygon ? "" : ",").append("{\"normal\":");
+				firstPolygon = false;
+				Object normal = field(owner + "$Polygon", "normal").get(polygon);
+				b.append("[").append(number((Float) normal.getClass().getMethod("x").invoke(normal))).append(",")
+					.append(number((Float) normal.getClass().getMethod("y").invoke(normal))).append(",")
+					.append(number((Float) normal.getClass().getMethod("z").invoke(normal))).append("],\"vertices\":[");
+				boolean firstVertex = true;
+				for (Object vertex : (Object[]) field(owner + "$Polygon", "vertices").get(polygon))
+				{
+					b.append(firstVertex ? "[" : ",[");
+					firstVertex = false;
+					String[] v = { "x", "y", "z", "u", "v" };
+					for (int i = 0; i < v.length; ++i)
+					{
+						b.append(i == 0 ? "" : ",").append(number(field(owner + "$Vertex", v[i]).getFloat(vertex)));
+					}
+					b.append("]");
+				}
+				b.append("]}");
+			}
+			b.append("]");
+		}
+		b.append("],\"children\":{");
+		boolean firstChild = true;
+		for (Map.Entry<?, ?> child : ((Map<?, ?>) field(owner, "children").get(part)).entrySet())
+		{
+			b.append(firstChild ? "" : ",").append(quote(child.getKey())).append(":").append(modelPart(child.getValue()));
+			firstChild = false;
+		}
+		return b.append("}}").toString();
+	}
+
+	static String quote(Object value)
+	{
+		return "\"" + String.valueOf(value).replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+	}
+
+	static String number(double value)
+	{
+		if (value == Math.rint(value) && Math.abs(value) < 1e9)
+		{
+			return Long.toString((long) value);
+		}
+		return Double.toString(Math.round(value * 1e6) / 1e6);
+	}
+
+	static String strings(Collection<?> values)
+	{
+		StringBuilder out = new StringBuilder("[");
+		for (Object value : values)
+		{
+			if (out.length() > 1)
+			{
+				out.append(",");
+			}
+			out.append(quote(value));
+		}
+		return out.append("]").toString();
+	}
+
+	// ---- Minecraft --------------------------------------------------------
+
+	static final String BLOCK = "net.minecraft.world.level.block.Block";
+	static final String BEHAVIOUR = "net.minecraft.world.level.block.state.BlockBehaviour";
+	static final String STATE_BASE = BEHAVIOUR + "$BlockStateBase";
+	static final String GETTER = "net.minecraft.world.level.BlockGetter";
+	static final String POS = "net.minecraft.core.BlockPos";
+	static final String PROPERTY = "net.minecraft.world.level.block.state.properties.Property";
+	static final String ITEM = "net.minecraft.world.item.Item";
+
+	static Method toAabbs;
+	static Field[] aabbFields;
+
+	/** Obris kao popis kutija u pikselima bloka (0..16), Minecraftove osi. */
+	static String boxes(Object shape) throws Exception
+	{
+		StringBuilder out = new StringBuilder("[");
+		for (Object box : (List<?>) toAabbs.invoke(shape))
+		{
+			if (out.length() > 1)
+			{
+				out.append(",");
+			}
+			out.append("[");
+			for (int i = 0; i < 6; ++i)
+			{
+				out.append(i > 0 ? "," : "").append(number(aabbFields[i].getDouble(box) * 16.0));
+			}
+			out.append("]");
+		}
+		return out.append("]").toString();
+	}
+
+	public static void main(String[] argv) throws Exception
+	{
+		loadMappings(argv[0]);
+
+		method("net.minecraft.SharedConstants", "tryDetectVersion").invoke(null);
+		method("net.minecraft.server.Bootstrap", "bootStrap").invoke(null);
+
+		Object blockRegistry = field("net.minecraft.core.registries.BuiltInRegistries", "BLOCK").get(null);
+		Object itemRegistry = field("net.minecraft.core.registries.BuiltInRegistries", "ITEM").get(null);
+		Method getKey = method("net.minecraft.core.Registry", "getKey", "java.lang.Object");
+
+		Object emptyGetter = field("net.minecraft.world.level.EmptyBlockGetter", "INSTANCE").get(null);
+		Object zeroPos = field(POS, "ZERO").get(null);
+		Object[] directions = cls("net.minecraft.core.Direction").getEnumConstants();
+
+		Method getStateDefinition = method(BLOCK, "getStateDefinition");
+		Method defaultBlockState = method(BLOCK, "defaultBlockState");
+		Method getPossibleStates = method("net.minecraft.world.level.block.state.StateDefinition", "getPossibleStates");
+		Method getProperties = method("net.minecraft.world.level.block.state.StateDefinition", "getProperties");
+		Method propertyName = method(PROPERTY, "getName");
+		Method propertyValues = method(PROPERTY, "getPossibleValues");
+		Method valueName = method(PROPERTY, "getName", "java.lang.Comparable");
+		Method getValue = method("net.minecraft.world.level.block.state.StateHolder", "getValue", PROPERTY);
+
+		Method defaultDestroyTime = method(BEHAVIOUR, "defaultDestroyTime");
+		Method asItem = method(BEHAVIOUR, "asItem");
+		Method getLootTable = method(BEHAVIOUR, "getLootTable");
+		Field explosionResistance = field(BEHAVIOUR, "explosionResistance");
+		Field hasCollision = field(BEHAVIOUR, "hasCollision");
+		Field soundType = field(BEHAVIOUR, "soundType");
+		Field friction = field(BEHAVIOUR, "friction");
+		Field speedFactor = field(BEHAVIOUR, "speedFactor");
+		Field jumpFactor = field(BEHAVIOUR, "jumpFactor");
+
+		Method getLightEmission = method(STATE_BASE, "getLightEmission");
+		Method getLightBlock = method(STATE_BASE, "getLightBlock");
+		Method canOcclude = method(STATE_BASE, "canOcclude");
+		Method isSolidRender = method(STATE_BASE, "isSolidRender");
+		Method canBeReplaced = method(STATE_BASE, "canBeReplaced");
+		Method isAir = method(STATE_BASE, "isAir");
+		Method liquid = method(STATE_BASE, "liquid");
+		Method ignitedByLava = method(STATE_BASE, "ignitedByLava");
+		Method requiresTool = method(STATE_BASE, "requiresCorrectToolForDrops");
+		Method randomlyTicking = method(STATE_BASE, "isRandomlyTicking");
+		Method getShape = method(STATE_BASE, "getShape", GETTER, POS);
+		Method getCollisionShape = method(STATE_BASE, "getCollisionShape", GETTER, POS);
+		Method isFaceSturdy = method(STATE_BASE, "isFaceSturdy", GETTER, POS, "net.minecraft.core.Direction");
+		Method isFaceSupporting = method(STATE_BASE, "isFaceSturdy", GETTER, POS, "net.minecraft.core.Direction",
+			"net.minecraft.world.level.block.SupportType");
+		Object supportCenter = field("net.minecraft.world.level.block.SupportType", "CENTER").get(null);
+
+		toAabbs = method("net.minecraft.world.phys.shapes.VoxelShape", "toAabbs");
+		aabbFields = new Field[6];
+		String[] aabbNames = { "minX", "minY", "minZ", "maxX", "maxY", "maxZ" };
+		for (int i = 0; i < 6; ++i)
+		{
+			aabbFields[i] = field("net.minecraft.world.phys.AABB", aabbNames[i]);
+		}
+
+		// Zvuk bloka je objekt bez imena; ime mu je ime statickog polja u SoundType
+		Map<Object, String> soundNames = new IdentityHashMap<>();
+		Class<?> soundClass = cls("net.minecraft.world.level.block.SoundType");
+		for (Field f : soundClass.getDeclaredFields())
+		{
+			if (Modifier.isStatic(f.getModifiers()) && f.getType() == soundClass)
+			{
+				f.setAccessible(true);
+				soundNames.put(f.get(null), fieldNames.get(soundClass.getName() + "#" + f.getName()));
+			}
+		}
+
+		// Podaci pojedinih klasa blokova koji nisu u stanju ni u svojstvima
+		Class<?> buttonClass = cls("net.minecraft.world.level.block.ButtonBlock");
+		Field ticksToStayPressed = field("net.minecraft.world.level.block.ButtonBlock", "ticksToStayPressed");
+
+		// Vrata, poklopac i gumb nose BlockSetType (zvukovi, otvara li ga ruka), vrata ograde WoodType
+		Class<?> setTypeClass = cls("net.minecraft.world.level.block.state.properties.BlockSetType");
+		Class<?> woodTypeClass = cls("net.minecraft.world.level.block.state.properties.WoodType");
+		String[] setSounds = { "doorOpen", "doorClose", "trapdoorOpen", "trapdoorClose", "buttonClickOn", "buttonClickOff" };
+		String[] woodSounds = { "fenceGateOpen", "fenceGateClose" };
+		String setTypeOwner = "net.minecraft.world.level.block.state.properties.BlockSetType";
+		String woodTypeOwner = "net.minecraft.world.level.block.state.properties.WoodType";
+		Field setTypeOpenByHand = field(setTypeOwner, "canOpenByHand");
+		Field soundEventLocation = field("net.minecraft.sounds.SoundEvent", "location");
+
+		Method maxStack = method(ITEM, "getDefaultMaxStackSize");
+		Class<?> blockItemClass = cls("net.minecraft.world.item.BlockItem");
+		Method blockItemBlock = method("net.minecraft.world.item.BlockItem", "getBlock");
+		Class<?> wallItemClass = cls("net.minecraft.world.item.StandingAndWallBlockItem");
+		Field wallBlock = field("net.minecraft.world.item.StandingAndWallBlockItem", "wallBlock");
+
+		try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(Paths.get(argv[1]), StandardCharsets.UTF_8)))
+		{
+			out.println("{\"blocks\":{");
+			boolean firstBlock = true;
+			for (Object block : (Iterable<?>) blockRegistry)
+			{
+				String id = getKey.invoke(blockRegistry, block).toString();
+				out.print(firstBlock ? "" : ",\n");
+				firstBlock = false;
+
+				out.print(quote(id) + ":{");
+				out.print("\"class\":" + strings(classChain(block, BLOCK)));
+				out.print(",\"hardness\":" + number((Float) defaultDestroyTime.invoke(block)));
+				out.print(",\"resistance\":" + number(explosionResistance.getFloat(block)));
+				out.print(",\"hasCollision\":" + hasCollision.getBoolean(block));
+				out.print(",\"sound\":" + quote(soundNames.get(soundType.get(block))));
+				out.print(",\"friction\":" + number(friction.getFloat(block)));
+				out.print(",\"speedFactor\":" + number(speedFactor.getFloat(block)));
+				out.print(",\"jumpFactor\":" + number(jumpFactor.getFloat(block)));
+				out.print(",\"item\":" + quote(getKey.invoke(itemRegistry, asItem.invoke(block))));
+				// Tablica plijena: ResourceKey[minecraft:loot_table / minecraft:blocks/torch]; prazno = blok ne ispusta nista
+				Optional<?> lootTable = (Optional<?>) getLootTable.invoke(block);
+				if (lootTable.isPresent())
+				{
+					String key = lootTable.get().toString();
+					out.print(",\"lootTable\":" + quote(key.substring(key.indexOf(" / ") + 3, key.length() - 1)));
+				}
+				if (buttonClass.isInstance(block))
+				{
+					out.print(",\"ticksToStayPressed\":" + ticksToStayPressed.getInt(block));
+				}
+				// Polje tipa BlockSetType ili WoodType u lancu klasa bloka
+				for (Class<?> c = block.getClass(); c != null; c = c.getSuperclass())
+				{
+					for (Field f : c.getDeclaredFields())
+					{
+						if (Modifier.isStatic(f.getModifiers()) || (f.getType() != setTypeClass && f.getType() != woodTypeClass))
+						{
+							continue;
+						}
+						f.setAccessible(true);
+						Object value = f.get(block);
+						boolean isSet = f.getType() == setTypeClass;
+						String owner = isSet ? setTypeOwner : woodTypeOwner;
+						out.print(isSet ? ",\"setType\":{" : ",\"woodType\":{");
+						out.print("\"name\":" + quote(field(owner, "name").get(value)));
+						if (isSet)
+						{
+							out.print(",\"canOpenByHand\":" + setTypeOpenByHand.getBoolean(value));
+						}
+						for (String event : isSet ? setSounds : woodSounds)
+						{
+							Object sound = field(owner, event).get(value);
+							out.print(",\"" + event + "\":" + quote(soundEventLocation.get(sound).toString()));
+						}
+						out.print("}");
+					}
+				}
+
+				Object definition = getStateDefinition.invoke(block);
+				Collection<?> properties = (Collection<?>) getProperties.invoke(definition);
+				out.print(",\"properties\":{");
+				boolean firstProperty = true;
+				for (Object property : properties)
+				{
+					List<String> names = new ArrayList<>();
+					for (Object value : (List<?>) propertyValues.invoke(property))
+					{
+						names.add((String) valueName.invoke(property, value));
+					}
+					out.print((firstProperty ? "" : ",") + quote(propertyName.invoke(property)) + ":" + strings(names));
+					firstProperty = false;
+				}
+				out.print("}");
+
+				Object defaultState = defaultBlockState.invoke(block);
+				out.print(",\"states\":[");
+				boolean firstState = true;
+				for (Object state : (List<?>) getPossibleStates.invoke(definition))
+				{
+					StringBuilder key = new StringBuilder();
+					for (Object property : properties)
+					{
+						key.append(key.length() > 0 ? "," : "").append(propertyName.invoke(property)).append("=")
+							.append(valueName.invoke(property, getValue.invoke(state, property)));
+					}
+					out.print((firstState ? "" : ",") + "\n{\"state\":" + quote(key));
+					firstState = false;
+					if (state == defaultState)
+					{
+						out.print(",\"default\":true");
+					}
+					out.print(",\"light\":" + getLightEmission.invoke(state));
+					out.print(",\"lightBlock\":" + getLightBlock.invoke(state));
+					out.print(",\"occlude\":" + canOcclude.invoke(state));
+					out.print(",\"solidRender\":" + isSolidRender.invoke(state));
+					out.print(",\"replaceable\":" + canBeReplaced.invoke(state));
+					out.print(",\"air\":" + isAir.invoke(state));
+					out.print(",\"liquid\":" + liquid.invoke(state));
+					out.print(",\"ignitedByLava\":" + ignitedByLava.invoke(state));
+					out.print(",\"requiresTool\":" + requiresTool.invoke(state));
+					out.print(",\"randomTicks\":" + randomlyTicking.invoke(state));
+					try
+					{
+						out.print(",\"shape\":" + boxes(getShape.invoke(state, emptyGetter, zeroPos)));
+						out.print(",\"collision\":" + boxes(getCollisionShape.invoke(state, emptyGetter, zeroPos)));
+						// Redom down, up, north, south, west, east
+						StringBuilder sturdy = new StringBuilder();
+						for (Object direction : directions)
+						{
+							sturdy.append((Boolean) isFaceSturdy.invoke(state, emptyGetter, zeroPos, direction) ? "1" : "0");
+						}
+						out.print(",\"sturdy\":" + quote(sturdy));
+						// Isto za SupportType.CENTER (baklja trazi samo sredinu stranice: canSupportCenter)
+						StringBuilder center = new StringBuilder();
+						for (Object direction : directions)
+						{
+							center.append((Boolean) isFaceSupporting.invoke(state, emptyGetter, zeroPos, direction, supportCenter) ? "1" : "0");
+						}
+						out.print(",\"center\":" + quote(center));
+					}
+					catch (Exception e)
+					{
+						// Blok cije stanje ovisi o sadrzaju svijeta (npr. kutija koja se otvara)
+						out.print(",\"shapeError\":true");
+					}
+					out.print("}");
+				}
+				out.print("]}");
+			}
+
+			// Modeli znakova iz Minecraftovog koda (SignRenderer.createSignLayer,
+			// HangingSignRenderer.createHangingSignLayer): stablo dijelova s kutijama i UV-ovima
+			out.println("\n},\"entityModels\":{");
+			Method signLayer = method("net.minecraft.client.renderer.blockentity.SignRenderer", "createSignLayer", "boolean");
+			String attachmentClass = "net.minecraft.client.renderer.blockentity.HangingSignRenderer$AttachmentType";
+			Method hangingLayer = method("net.minecraft.client.renderer.blockentity.HangingSignRenderer", "createHangingSignLayer", attachmentClass);
+			Method bakeRoot = method("net.minecraft.client.model.geom.builders.LayerDefinition", "bakeRoot");
+			out.print("\"sign_standing\":" + modelPart(bakeRoot.invoke(signLayer.invoke(null, true))));
+			out.print(",\n\"sign_wall\":" + modelPart(bakeRoot.invoke(signLayer.invoke(null, false))));
+			for (String attachment : new String[] { "WALL", "CEILING", "CEILING_MIDDLE" })
+			{
+				Object type = field(attachmentClass, attachment).get(null);
+				out.print(",\n\"hanging_" + attachment.toLowerCase() + "\":" + modelPart(bakeRoot.invoke(hangingLayer.invoke(null, type))));
+			}
+
+			// Zvukovi bloka po SoundType: dogadaji (block.glass.break...) te glasnoca i visina
+			out.println("\n},\"soundTypes\":{");
+			String soundTypeClass = "net.minecraft.world.level.block.SoundType";
+			String[] soundEvents = { "breakSound", "stepSound", "placeSound", "hitSound", "fallSound" };
+			Field soundLocation = field("net.minecraft.sounds.SoundEvent", "location");
+			Field soundVolume = field(soundTypeClass, "volume");
+			Field soundPitch = field(soundTypeClass, "pitch");
+			Map<String, Object> soundsByName = new TreeMap<>();
+			for (Map.Entry<Object, String> entry : soundNames.entrySet())
+			{
+				soundsByName.put(entry.getValue(), entry.getKey());
+			}
+			boolean firstSound = true;
+			for (Map.Entry<String, Object> entry : soundsByName.entrySet())
+			{
+				out.print(firstSound ? "" : ",\n");
+				firstSound = false;
+				Object type = entry.getValue();
+				out.print(quote(entry.getKey()) + ":{\"volume\":" + number(soundVolume.getFloat(type))
+					+ ",\"pitch\":" + number(soundPitch.getFloat(type)));
+				for (String event : soundEvents)
+				{
+					Object sound = field(soundTypeClass, event).get(type);
+					out.print(",\"" + event.replace("Sound", "") + "\":" + quote(soundLocation.get(sound).toString()));
+				}
+				out.print("}");
+			}
+
+			out.println("\n},\"items\":{");
+			boolean firstItem = true;
+			for (Object item : (Iterable<?>) itemRegistry)
+			{
+				out.print(firstItem ? "" : ",\n");
+				firstItem = false;
+				out.print(quote(getKey.invoke(itemRegistry, item)) + ":{");
+				out.print("\"class\":" + strings(classChain(item, ITEM)));
+				out.print(",\"maxStack\":" + maxStack.invoke(item));
+				if (blockItemClass.isInstance(item))
+				{
+					out.print(",\"block\":" + quote(getKey.invoke(blockRegistry, blockItemBlock.invoke(item))));
+				}
+				if (wallItemClass.isInstance(item))
+				{
+					out.print(",\"wallBlock\":" + quote(getKey.invoke(blockRegistry, wallBlock.get(item))));
+				}
+				out.print("}");
+			}
+			out.println("\n}}");
+		}
+		// Bootstrap ostavlja pozadinske niti
+		System.exit(0);
+	}
+}

@@ -1,0 +1,18 @@
+{
+  "id": "polished_diorite",
+  "type": "shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "Diorite"
+    }
+  },
+  "result": {
+    "item": "PolishedDiorite",
+    "count": 4
+  },
+  "gridSize": 2
+}

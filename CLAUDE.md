@@ -57,6 +57,9 @@ s vrhom ispod mora u podacima, `OK` = prolaz; ispis na startu i na svakom soak h
 (npr. wander failova) kroz vrijeme dobro otkriva radi li nešto trajno ili
 se samo sporo inicijalizira.
 
+Sve headless testove redom pokreće `bash Scripts/run_headless_tests.sh <prefiks>` (Git Bash, editor
+zatvoren); logovi su u `Saved/HeadlessTests/`, a na kraju ispiše završnu liniju svakog testa.
+
 Ograničenja: nema vizualne provjere (highlight, animacije) ni input
 interakcije — to ostaje ručni test u editoru.
 
@@ -170,6 +173,51 @@ neuspjelih provjera 0 -> OK` = prolaz. `voxel.build <ime> [instant]` složi gra�
 `Content/Data/Structures/<ime>.json` tri bloka ispred igrača, sloj svakih pola sekunde;
 bez imena ispiše nacrte. Proces se nakon testa sam ugasi.
 
+Modele po stanju provjerava `voxel.modeltest`: ploču s tri modela (donja, gornja, dvostruka)
+i ogradu složenu iz dijelova, obris svakog stanja, selidbu instance pri promjeni stanja,
+fokusirani blok i ponovno učitavanje chunka; `[MODEL] test GOTOVO: neuspjelih provjera 0 -> OK`
+= prolaz. Proces se nakon testa sam ugasi.
+
+Tickove blokova provjerava `voxel.ticktest`: odgođeni tick, pad šljunka (s pet blokova 17
+tickova, po Minecraftovoj formuli), stupac kojem nestane oslonac, pad na baklju, chunk izvan
+memorije i nasumični tick (broj dodijeljenih prema očekivanom); `[TICK] test GOTOVO: neuspjelih
+provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
+
+Desni klik provjerava `voxel.usetest`: polugu (prebacuje se), gumb (pritisne se i vrati nakon
+20 tickova) i ploču koja po mjestu klika postaje gornja, donja ili dvostruka; `[USE] test GOTOVO:
+neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
+
+Plijen blokova i sadržaj bloka provjerava `voxel.loottest`: svaki blok 20000 puta s istim sjemenom
+(kamen kaldrmu, trava zemlju, rude po broju komada iz jara, šljunak kremen 10 %, lišće sadnicu 5 % i
+štap 2 % po 1-2, dvostruka ploča dvije), zidne inačice po tablici stojeće, Bedrock ništa, Limestone
+sebe, pa u svijetu dvostruku ploču, kopanje bez pravog alata i sadržaj peći (nastanak, brisanje kad
+na mjestu više nije peć, ispadanje); `[LOOT] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Pri
+učitavanju `[LOOT] tablica <blok>: igra jos nema ...` navodi predmete i alate iz tablice kojih igra
+još nema (Silk Touch grane, škare, jabuka). Proces se nakon testa sam ugasi.
+
+Kocke iz Minecrafta (korak 3 plana svih blokova) provjerava `voxel.cubetest`: potpunost svakog
+bloka iz `Content/Data/Generated/Blocks.json`, podaci prema jaru (vrijeme kopanja, alat, razina),
+os debla po kliknutoj stranici, smjer glazirane terakote, svjetlo kroz staklo, guljenje sjekirom,
+recepti i gorivo; `[CUBE] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa
+sam ugasi.
+
+Blokove s modelom iz koraka 4 provjerava `voxel.shapetest`: model za svako stanje, ploča (donja,
+dvostruka, lom daje dvije), tepih (oslonac), os lanca, drveni gumb 30 tickova i recepti;
+`[SHAPE] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
+
+Spajanje ograda, zidova, staklenih ploča i rešetki provjerava `voxel.connecttest` (pravila iz
+`FenceBlock`, `IronBarsBlock` i `WallBlock`, stup i visoke strane zida, odspajanje);
+`[CONNECT] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
+
+Stepenice provjerava `voxel.stairtest` (postavljanje, oblik po susjedima, kolizija, visina koraka
+0.6 bloka), a vrata, poklopce i vrata ograde `voxel.doortest` (polovice, šarka, otvaranje, lom,
+prolaznost otvorenih vrata ograde, kolizija ograde 1.5 bloka, zvukovi);
+`[STAIRS]`/`[DOOR] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
+
+Ljestve i penjanje provjerava `voxel.climbtest` (počinje 4 s nakon starta, kad igrač stoji na
+tlu): postavljanje, penjanje 235.2 UU/s, spuštanje 300 UU/s, Shift 0, otpadanje bez zida;
+`[CLIMB] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
+
 Knockback se mjeri komandom `voxel.kbtest [jacina...]` (default `0.4 0.9`
 blokova/tick): odbaci stvorenje najbliže igraču i u log ispiše `[KB]` linije s
 jačinom, brzinom i dometom pri doskoku. U headless runu (`-ExecCmds="voxel.kbtest"`)
@@ -191,7 +239,9 @@ proces se nakon testova sam ugasi da se log flusha.
 | `FCaveGenerator` | Špilje po Minecraftovim formulama (dvorane, tuneli, uski prolazi, ulazi); čista funkcija seeda i koordinata (`CaveGenerator.h`) |
 | `FUndergroundGenerator` | Slojevi kamena (Bedrock, Deepslate) i nakupine kamena i ruda - port Minecraftovog `OreFeature` (`UndergroundGenerator.h`) |
 | `UBlockLightReceiverComponent` | Svjetlo baklje na stvorenjima, dropovima i igraču: svjetlinu ćelije vlasnika upisuje u parametre `LightFallbackPos/Neg` njegovih materijala |
-| `FFurnaceData` | Sadržaj jedne peći (tri polja, brojači gorenja i taljenja); čuva ga `AVoxelWorld` po položaju bloka, računa `StepFurnace` (`VoxelWorldFurnace.cpp`) |
+| `AFallingBlock` | Blok koji pada (šljunak): privremeni objekt umjesto bloka, korake mu daje tick blokova u `AVoxelWorld` |
+| `FBlockEntity` | Sadržaj bloka (Minecraft BlockEntity): polja spremnika (broj iz `containerSize` u `Blocks.json`) i brojači peći (`FFurnaceData`); čuva ga `AVoxelWorld` po položaju bloka, peć računa `StepFurnace` (`VoxelWorldFurnace.cpp`) |
+| `FLootTable` | Minecraftova tablica plijena bloka iz `Content/Data/LootTables` (bazeni, unosi, uvjeti, funkcije); `AVoxelWorld::GetBlockDrops` je zove pri lomu (`LootTable.h`) |
 | `UFurnaceScreenWidget` | Prozor peći; bez WBP-a, stablo widgeta slaže u C++-u |
 | `BlockModel` | Model bloka koji nije kocka: Minecraftov JSON modela iz `Blocks.json` -> static mesh u memoriji (`BlockModel.h`) |
 | `ABlock` | Individual voxel actor with mesh, destruction system, drop spawning |
@@ -210,6 +260,7 @@ proces se nakon testova sam ugasi da se log flusha.
 //   Furnace (strana na koju gleda i gori li su u stanju bloka)
 //   gradevine po nacrtu: GreenWool, BlackWool, GrayWool, SmoothStoneSlab (type), StoneButton i Lever
 //   (face + facing), OakWallSign (facing), RedstoneTorch, RedstoneWallTorch (facing)
+//   OakFence (north, east, south, west; model slozen iz dijelova)
 // EItemType: None, Dirt, Stone, Grass, OakLog, BirchLog, OakSapling, BirchSapling, ...
 //   podzemlje: Cobblestone, Deepslate, CobbledDeepslate, Granite, Diorite, Tuff, Flint, Coal,
 //   RawIron, RawCopper, RawGold, Redstone, LapisLazuli, Diamond, Emerald, Torch
@@ -220,6 +271,8 @@ proces se nakon testova sam ugasi da se log flusha.
 //   (brzina kopanja u ToolData.cpp, steta i brzina napada u WeaponData.cpp)
 //   gradevine po nacrtu: GreenWool, BlackWool, GrayWool, SmoothStoneSlab, StoneButton, Lever, OakSign, RedstoneTorch
 // Nove vrijednosti se dodaju NA KRAJ enuma.
+// Oba enuma su uint16 (Minecraft ima vise od tisucu blokova) i zato NISU BlueprintType:
+// funkcije i polja koji ih koriste nisu vidljivi Blueprintu. Stanje bloka je takoder uint16.
 ```
 
 ### Block Interaction Flow
@@ -229,7 +282,7 @@ proces se nakon testova sam ugasi da se log flusha.
 4. Scroll: Cycle through inventory items
 
 ### Leaf Decay System
-Leaves without log connection within 6 blocks (Manhattan distance via BFS) decay and may drop saplings (5% chance).
+Leaves without log connection within 6 blocks (Manhattan distance via BFS) decay and drop what the leaves' loot table gives without a tool (sapling 5 %, stick 2 %).
 
 ## Source Structure
 
@@ -244,12 +297,16 @@ Source/MinecraftClone/
 
 - `Content/Data/Blocks.json`, `Items.json` - definicije blokova/itema; učitava ih `UBlockRegistry` (enum vrijednost bez JSON unosa dobije fallback: siva kocka + Error u logu)
 - `Content/Data/WorldGen/Underground.json` - podzemlje: `caves` (uključivanje po vrsti, pragovi, veličina, zaštita mora), `layers` (Bedrock, Deepslate) i `features` (nakupine kamena i rude: blok, što zamjenjuje, pokušaja po chunku, veličina, raspon visine, biomi). Čita ga `FUndergroundConfig::Load`. `layers` i `features` iz Minecraft jara upisuje `python Scripts/build_underground_config.py`; nova ruda = blok u `Blocks.json`, predmet u `Items.json` i unos u `features`
-- Svojstva bloka po Minecraftu u `Blocks.json` (Docs/PLAN_Torches.md): `collision` (false = nije puna kocka: ne sakriva susjede, prolazan, pogađa ga samo nišan), `blocksLight`, `sturdy` (oslonac za baklju), `lightLevel` (0-15), `fullCube` (false uz koliziju = ploča: ima koliziju, ali ne sakriva susjede), `behavior` (Torch/WallTorch = pravila oslonca, Furnace = okretanje prema igraču i čestice dok gori, FaceAttached = gumb i poluga na podu, zidu ili stropu, WallSign, Slab, RedstoneTorch/RedstoneWallTorch), `properties` + `variants` (stanja bloka; po stanju zakret `yaw`, zakret oko osi x `x` i pomak `offset` u pikselima kao u Minecraftovom blockstates JSON-u, svjetlo `lightLevel` i izgled `variant`), `frontFace` (kocka s posebnom prednjom stranicom, materijal `M_VoxelBlock_Front`), `shape` (obris za ciljanje) i `model` (Minecraftov JSON modela; `textureSize` [širina, visina] kad je tekstura složena od više Minecraftovih). `Items.json`: `wallBlock` = zidna inačica bloka koji predmet postavlja, `burnTime` = koliko tickova predmet gori u peći
+- Svojstva bloka po Minecraftu u `Blocks.json` (Docs/PLAN_Torches.md): `collision` (false = nije puna kocka: ne sakriva susjede, prolazan, pogađa ga samo nišan), `blocksLight`, `sturdy` (oslonac za baklju), `lightLevel` (0-15), `fullCube` (false uz koliziju = ploča: ima koliziju, ali ne sakriva susjede), `randomTicks` (blok reagira na nasumični tick), `containerSize` (broj polja sadržaja bloka; peć 3), `strippedBlock` (u što ga sjekira oguli desnim klikom), `supportsCenter` (gornja stranica drži baklju u sredini), `collision` (Minecraftova kolizija po stanju; prazna = prolazno), `translucent` (prozirni materijal, staklo), `behavior` (Pillar = os `axis` po kliknutoj stranici, Carpet = opstaje dok ispod nije zrak, Fence/Wall/Pane/Stairs = stanje po susjedima (`UpdateConnections`), Door/Trapdoor/FenceGate = otvaranje desnim klikom (`openByHand`), Ladder = uz čvrstu stranicu iza sebe, penjalica (oznaka `climbable`), Facing = `facing` suprotno od pogleda igrača, Falling = pada bez oslonca, Torch/WallTorch = pravila oslonca, Furnace = okretanje prema igraču i čestice dok gori, Lever i Button = na podu, zidu ili stropu, desni klik mijenja svojstvo `powered`, gumb se vraća nakon `pressTicks`, WallSign, Slab, RedstoneTorch/RedstoneWallTorch), `properties` + `variants` (stanja bloka; po stanju zakret `yaw`, zakret oko osi x `x` i pomak `offset` u pikselima kao u Minecraftovom blockstates JSON-u, svjetlo `lightLevel` i izgled `variant`), `frontFace` (kocka s posebnom prednjom stranicom, materijal `M_VoxelBlock_Front`), `shape` (obris za ciljanje), `models` (imenovani modeli; varijanta stanja bira jedan s `"model": "ime"`), `multipart` (model složen iz dijelova po uvjetu `when`, kao u blockstates JSON-u; ograda) i `model` (prvi model bloka, Minecraftov JSON modela; `textureSize` [širina, visina] kad je tekstura složena od više Minecraftovih). `Items.json`: `wallBlock` = zidna inačica bloka koji predmet postavlja, `burnTime` = koliko tickova predmet gori u peći
 - Teksturu baklje, materijale sa svjetlom blokova i čestice plamena i dima (`Content/Blocks/Particles`) uvozi Tools > MinecraftClone > Import Torch (`Scripts/import_torch_assets.py`); `MPC_BlockLight` nosi jačinu svjetla za sve materijale blokova. Ista naredba pokreće `Scripts/build_entity_light.py`, koji svjetlo dodaje materijalima stvorenja (`M_Zombie`, `M_Sheep`) i gradi `M_EntityColor` za ruku i buzdovan; novi materijal stvorenja treba dopisati u `ENTITY_MATERIALS` te skripte
 - Teksture blokova i predmeta podzemlja uvozi Tools > MinecraftClone > Import Underground Blocks (`Scripts/import_underground_assets.py`, izvlači ih iz jara i gradi materijale i ikone)
+- Zvukove desnog klika (vrata, poklopci, vrata ograde, gumbi, poluga) uvozi Import Block Sounds iz `Content/Data/Generated/SoundEvents.json` u `/Game/Audio/Events/<dogadaj>`; koji blok svira koji događaj piše `Generated/BlockUseSounds.json`
 - Teksture peći, sličice njezinog prozora (`Content/UI/Furnace`) i zvuk vatre uvozi Tools > MinecraftClone > Import Furnace (`Scripts/import_furnace_assets.py`)
 - `Content/Data/Structures/` - nacrti građevina (paleta blokova sa stanjima + slojevi odozdo prema gore). Piše ih `python Scripts/grabcraft_import.py <adresa na grabcraft.com>`, koji skine JSON nacrta i prevede imena blokova tablicom `RULES`; nepoznato ime je greška i nacrt se ne zapisuje. Teksture blokova za građevine uvozi Tools > MinecraftClone > Import Structure Blocks (`Scripts/import_structure_blocks.py`); novi blok = enum, `Blocks.json`, redak u toj skripti i redak u `RULES` (Docs/PLAN_Structures.md)
-- `Content/Data/Recipes/` - recepti (JSON, file-per-recipe): izrada (`shaped`/`shapeless`; ključ je `"item"` ili popis `"items"` koji se smiju miješati; uzorak vrijedi i zrcalno, kao u Minecraftu) i taljenje (`"type": "smelting"`, datoteke `smelting_*.json`)
+- `Content/Data/Generated/` - `Blocks.json`, `Items.json` i `BlockSounds.json` za blokove koje ruka ne piše: `python Scripts/build_block_data.py` (gotovi koraci su u popisu `STEPS` u skripti) ih napiše iz Minecraftovog registra i jara (uz to dopiše vrste na kraj `EBlockType`, `EItemType` i `EBlockSoundGroup`, prepiše cijelu mapu `Content/Data/Recipes` i upiše teksture u `Intermediate/MinecraftData/block_textures.json`). Igra ih čita iza ručno pisanih datoteka. Teksture, materijale i ikone uvozi Tools > MinecraftClone > Import Block Textures (`Scripts/import_block_textures.py`), zvukove Import Block Sounds. Redoslijed: `minecraft_data.py`, `build_block_data.py`, `build_loot_tables.py`, build, uvoz u editoru
+- `Content/Data/LootTables/<id bloka>.json` - Minecraftove tablice plijena, prepisane iz jara nepromijenjene (`python Scripts/build_loot_tables.py`, nakon `python Scripts/minecraft_data.py`); tablicu bloka (i posuđenu, npr. zidna baklja ima tablicu baklje) čita iz `registry.json`. Blok bez tablice ispusti jedan `dropItemType` (Limestone); Bedrock ne ispusti ništa
+- `Content/Data/Recipes/` - recepti, svi prevedeni iz jara (`build_block_data.py`; ručno se ne pišu) (JSON, file-per-recipe): izrada (`shaped`/`shapeless`; ključ je `"item"` ili popis `"items"` koji se smiju miješati; uzorak vrijedi i zrcalno, kao u Minecraftu) i taljenje (`"type": "smelting"`, datoteke `smelting_*.json`)
+- Podaci iz Minecraftovog koda: `python Scripts/minecraft_data.py` pokrene Minecraft iz lokalnog jara (`Scripts/minecraft_dump/BlockDump.java`, refleksijom preko Mojangovih mappingsa) i u `Intermediate/MinecraftData/registry.json` ispiše svaki blok i svako stanje: klasu, čvrstoću, zvuk, svjetlo, obris, koliziju, čvrste stranice i predmet. Odatle se čitaju vrijednosti koje u jaru nisu u JSON-u
 - `Content/Data/BlockSounds.json` - sampleovi po sound grupi; assetovi u `Content/Audio/Blocks/` (uvozi ih `Scripts/import_block_sounds.py`)
 - `Content/Blueprints/Blocks/` - Block blueprints (BP_Dirt, BP_Stone, etc.)
 - `Content/Input/Actions/` - Enhanced Input actions
@@ -280,14 +337,23 @@ bool PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint8 State = 0);
 // Celija = vrsta bloka + stanje (Minecraft block state) + razina svjetla blokova.
 uint8 GetBlockStateAt(FIntVector GridPosition);       // indeks stanja unutar vrste (smjer zidne baklje)
 int32 GetBlockLightAt(FIntVector GridPosition);       // 0..15; baklja 14, pad 1 po bloku, ne prolazi kroz pune blokove
-bool PlaceItemAt(FIntVector Pos, EItemType Item, FIntVector ClickedFace, FVector LookDir);  // Minecraftovo postavljanje (baklja: pod ili zid)
+bool PlaceItemAt(FIntVector Pos, EItemType Item, FIntVector ClickedFace, FVector LookDir, const FVector* HitLocation = nullptr);  // Minecraftovo postavljanje (baklja: pod ili zid; ploca po tocki pogotka: gornja, donja ili dvostruka)
+bool UseBlockAt(FIntVector Pos);  // desni klik na blok koji mijenja sam sebe (poluga, gumb); true = klik potrosen
 bool CanBlockSurvive(EBlockType Type, uint8 State, FIntVector Pos);  // oslonac; blok bez oslonca otpada kad mu se promijeni susjed
 bool BuildStructure(const FString& Name, bool bInstant = false);  // gradevina iz Content/Data/Structures ispred igraca, sloj po sloj
 bool SetBlockStateAt(FIntVector Pos, uint8 NewState);  // promjena stanja postojeceg bloka: podaci, svjetlo, izgled (pec pali i gasi vatru)
 
+// Tickovi blokova (Docs/PLAN_AllBlocks.md, VoxelWorldTicks.cpp): 20 u sekundi, samo za ucitane chunkove.
+// Odgodeni: blok bude pozvan za zadani broj tickova ako je tada jos iste vrste (RunScheduledBlockTick).
+// Nasumicni: 3 celije po odsjecku chunka po ticku, samo vrste s "randomTicks" (RunRandomBlockTick).
+void ScheduleBlockTick(const FIntVector& Pos, int32 DelayTicks);
+
+// Sadrzaj bloka (FBlockEntity): nastaje pri prvom pristupu za vrstu s "containerSize",
+// prezivi unload chunka, brise se kad na mjestu vise nije ta vrsta, pri lomu ispadne.
+FBlockEntity* GetBlockEntity(FIntVector Pos, bool bCreate = true);  // nullptr ako vrsta nema sadrzaj ili chunk nije ucitan
 // Pec (Docs/PLAN_Furnace.md): sadrzaj pripada bloku, ne igracu. Racuna se 20 puta u
 // sekundi dok je chunk ucitan (TickFurnaces), i kad je prozor zatvoren.
-FFurnaceData* GetFurnaceData(FIntVector Pos, bool bCreate = true);  // nullptr ako na Pos nije pec ili chunk nije ucitan
+FBlockEntity* GetFurnaceData(FIntVector Pos, bool bCreate = true);  // GetBlockEntity samo za pec
 int32 GetFuelBurnTime(EItemType Item);  // tickovi gorenja (Items.json "burnTime"), 0 = nije gorivo
 bool CanSmeltItem(EItemType Item);      // postoji recept taljenja
 // UInventoryComponent: polja peci su indeksi 46 (ulaz), 47 (gorivo), 48 (rezultat),
@@ -328,11 +394,12 @@ USoundBase* UBlockRegistry::GetRandomBlockSound(EBlockType Type, EBlockSoundEven
 // M_BlockCrack. Asseti: Tools > MinecraftClone > Import Block Cracks.
 // Stimanje: voxel.crack.opacity, voxel.crack.inflate, voxel.crack.stage N.
 void AVoxelWorld::SetBlockCrack(uint32 BreakerId, FIntVector Pos, int32 Stage);  // -1 brise
-void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems = true);
+void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems = true, EItemType Tool = EItemType::None);
+// Sto ispadne kaze tablica plijena bloka za predmet kojim je razbijen (bez Fortunea i Silk Toucha)
+void AVoxelWorld::GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& Out, FRandomStream* Random = nullptr);
 
 // Drop i alat (Blocks.json): "requiresTool" + "requiredToolTier" (Stone/Iron/Diamond) =
-// slabijim alatom se blok razbije bez dropa; "dropCountMin"/"dropCountMax" = broj komada;
-// "rareDropItemType" + "rareDropChance" = rijedak drop umjesto obicnog (Gravel -> Flint);
+// slabijim alatom se blok razbije bez dropa;
 // "timeToDestroy" = vrijeme kopanja rukom = Minecraftova cvrstoca * 1.5 (zemlja 0.75, deblo 3.0);
 // 0 = puca trenutno (baklja), negativno = ne moze se iskopati (Bedrock).
 // Razine alata su u ToolData.cpp.
@@ -381,6 +448,8 @@ Detailed docs in Croatian available in `Docs/`:
 - `PLAN_Torches.md` - Baklje po Minecraftu: stanje bloka po ćeliji, svojstva bloka (kolizija, obris, oslonac), postavljanje, razine svjetla blokova, plamen i dim, svjetlo na stvorenjima, dropovima i ruci (implementirano)
 - `PLAN_Furnace.md` - Peć po Minecraftu: blok s osam stanja, sadržaj peći u svijetu, taljenje, gorivo, prozor peći, čestice i zvuk (implementirano, čeka pregled u editoru)
 - `PLAN_Structures.md` - Građevine po nacrtu s Grabcrafta: uvoz nacrta, slaganje sloj po sloj, blokovi koji nisu kocke (ploča, gumb, poluga, znak, redstone baklja) i položaj modela po stanju (implementirano za Green ATV)
+- `PLAN_AllBlocks.md` - Svi preostali Minecraftovi blokovi osim Nethera, Enda i redstonea: donesene odluke, što čeka koji sustav i deset koraka rada (korak 1 gotov)
+- `BLOCK_AUDIT.md` - Generirani popis svih Minecraftovih blokova po skupinama (ima ga, koji korak, što čeka); piše ga `python Scripts/minecraft_block_audit.py --write`
 - `PLAN_Chunks.md` - Chunk sustav i beskonačan svijet (streaming oko igrača, async generacija)
 - `PLAN_BlockOutline.md` - Minecraft obrub fokusiranog bloka (screen-space linije u vlastitom scene proxyju)
 - `PLAN_BlockSounds.md` - Zvukovi kopanja i lomljenja blokova (sound grupe po materijalu, plan)

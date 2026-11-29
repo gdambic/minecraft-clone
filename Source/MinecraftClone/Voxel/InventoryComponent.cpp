@@ -38,7 +38,7 @@ FInventorySlot* UInventoryComponent::FindSlotPtr(int32 SlotIndex)
 	}
 	if (IsFurnaceSlotIndex(SlotIndex))
 	{
-		FFurnaceData* Furnace = GetOpenFurnace();
+		FBlockEntity* Furnace = GetOpenFurnace();
 		return Furnace ? &Furnace->Slots[SlotIndex - FurnaceSlotStartIndex] : nullptr;
 	}
 	return nullptr;
@@ -50,7 +50,7 @@ void UInventoryComponent::OpenFurnace(AVoxelWorld* World, FIntVector GridPositio
 	FurnacePos = GridPosition;
 	bFurnaceOpen = World != nullptr;
 
-	const FFurnaceData* Furnace = GetOpenFurnace();
+	const FBlockEntity* Furnace = GetOpenFurnace();
 	FurnaceInputShadow = Furnace && !Furnace->Slots[FFurnaceData::SlotInput].IsEmpty()
 		? Furnace->Slots[FFurnaceData::SlotInput].ItemType : EItemType::None;
 }
@@ -62,7 +62,7 @@ void UInventoryComponent::CloseFurnace()
 	FurnaceInputShadow = EItemType::None;
 }
 
-FFurnaceData* UInventoryComponent::GetOpenFurnace() const
+FBlockEntity* UInventoryComponent::GetOpenFurnace() const
 {
 	AVoxelWorld* World = bFurnaceOpen ? FurnaceWorld.Get() : nullptr;
 	return World ? World->GetFurnaceData(FurnacePos) : nullptr;
@@ -101,7 +101,7 @@ FInventorySlot UInventoryComponent::GetSlot(int32 SlotIndex) const
 {
 	if (IsFurnaceSlotIndex(SlotIndex))
 	{
-		const FFurnaceData* Furnace = GetOpenFurnace();
+		const FBlockEntity* Furnace = GetOpenFurnace();
 		return Furnace ? Furnace->Slots[SlotIndex - FurnaceSlotStartIndex] : FInventorySlot();
 	}
 	if (IsCraftingSlotIndex(SlotIndex))
@@ -288,57 +288,18 @@ void UInventoryComponent::ConsumeRecipeIngredients()
 		return;
 	}
 
-	if (CurrentRecipe->Type == ECraftingRecipeType::Shapeless)
+	// CraftingMenu/ResultSlot.onTake: iz svakog zauzetog polja ode po jedan predmet,
+	// i kod recepta bez oblika (svako polje je jedan sastojak)
+	for (int32 i = 0; i < GetActiveCraftingInputCount(); ++i)
 	{
-		// Za shapeless recepte, potroši potrebne količine
-		TMap<EItemType, int32> ToConsume;
-		for (const FCraftingIngredient& Ingredient : CurrentRecipe->Ingredients)
+		if (!CraftingSlots[i].IsEmpty())
 		{
-			ToConsume.FindOrAdd(Ingredient.ItemType) += Ingredient.Count;
-		}
-
-		for (int32 i = 0; i < GetActiveCraftingInputCount() && ToConsume.Num() > 0; ++i)
-		{
-			if (CraftingSlots[i].IsEmpty())
+			CraftingSlots[i].Quantity -= 1;
+			if (CraftingSlots[i].Quantity <= 0)
 			{
-				continue;
+				CraftingSlots[i].Clear();
 			}
-
-			int32* ConsumeCount = ToConsume.Find(CraftingSlots[i].ItemType);
-			if (ConsumeCount && *ConsumeCount > 0)
-			{
-				int32 Take = FMath::Min(*ConsumeCount, CraftingSlots[i].Quantity);
-				CraftingSlots[i].Quantity -= Take;
-				*ConsumeCount -= Take;
-
-				if (*ConsumeCount <= 0)
-				{
-					ToConsume.Remove(CraftingSlots[i].ItemType);
-				}
-
-				if (CraftingSlots[i].Quantity <= 0)
-				{
-					CraftingSlots[i].Clear();
-				}
-
-				BroadcastSlotChanged(CraftingInputStartIndex + i);
-			}
-		}
-	}
-	else // Shaped
-	{
-		// Za shaped recepte, potroši po 1 iz svakog slota koji ima item
-		for (int32 i = 0; i < GetActiveCraftingInputCount(); ++i)
-		{
-			if (!CraftingSlots[i].IsEmpty())
-			{
-				CraftingSlots[i].Quantity -= 1;
-				if (CraftingSlots[i].Quantity <= 0)
-				{
-					CraftingSlots[i].Clear();
-				}
-				BroadcastSlotChanged(CraftingInputStartIndex + i);
-			}
+			BroadcastSlotChanged(CraftingInputStartIndex + i);
 		}
 	}
 }
@@ -396,7 +357,7 @@ void UInventoryComponent::BroadcastSlotChanged(int32 SlotIndex)
 	// iste vrste nista ne dira.
 	if (SlotIndex == FurnaceInputIndex)
 	{
-		if (const FFurnaceData* Furnace = GetOpenFurnace())
+		if (const FBlockEntity* Furnace = GetOpenFurnace())
 		{
 			const FInventorySlot& Input = Furnace->Slots[FFurnaceData::SlotInput];
 			const EItemType Now = Input.IsEmpty() ? EItemType::None : Input.ItemType;
@@ -1196,7 +1157,7 @@ bool UInventoryComponent::QuickMove(int32 SlotIndex)
 	// Otvorena pec (AbstractFurnaceMenu.quickMoveStack): predmet koji se moze
 	// taliti ide na ulaz, inace gorivo ide u polje goriva. Ako u tom polju lezi
 	// druga vrsta ili je puno, predmet ostaje gdje je.
-	if (FFurnaceData* Furnace = GetOpenFurnace())
+	if (FBlockEntity* Furnace = GetOpenFurnace())
 	{
 		const EItemType Type = SourceSlot->ItemType;
 		const AVoxelWorld* World = FurnaceWorld.Get();

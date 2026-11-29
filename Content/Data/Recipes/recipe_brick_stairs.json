@@ -1,0 +1,19 @@
+{
+  "id": "brick_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Bricks"
+    }
+  },
+  "result": {
+    "item": "BrickStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,17 @@
+{
+  "id": "andesite_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Andesite"
+    }
+  },
+  "result": {
+    "item": "AndesiteSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

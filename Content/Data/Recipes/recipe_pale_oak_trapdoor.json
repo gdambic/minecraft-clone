@@ -1,0 +1,18 @@
+{
+  "id": "pale_oak_trapdoor",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "PaleOakPlanks"
+    }
+  },
+  "result": {
+    "item": "PaleOakTrapdoor",
+    "count": 2
+  },
+  "gridSize": 3
+}

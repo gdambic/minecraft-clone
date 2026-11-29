@@ -1,0 +1,18 @@
+{
+  "id": "stripped_acacia_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedAcaciaLog"
+    }
+  },
+  "result": {
+    "item": "StrippedAcaciaWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,17 @@
+{
+  "id": "smooth_red_sandstone_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "SmoothRedSandstone"
+    }
+  },
+  "result": {
+    "item": "SmoothRedSandstoneSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

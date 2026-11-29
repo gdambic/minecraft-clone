@@ -1,0 +1,19 @@
+{
+  "id": "mangrove_planks",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "items": [
+        "MangroveLog",
+        "MangroveWood",
+        "StrippedMangroveLog",
+        "StrippedMangroveWood"
+      ]
+    }
+  ],
+  "result": {
+    "item": "MangrovePlanks",
+    "count": 4
+  },
+  "gridSize": 2
+}

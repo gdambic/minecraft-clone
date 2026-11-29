@@ -1,0 +1,33 @@
+{
+  "id": "dye_white_carpet",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "WhiteDye"
+    },
+    {
+      "items": [
+        "BlackCarpet",
+        "BlueCarpet",
+        "BrownCarpet",
+        "CyanCarpet",
+        "GrayCarpet",
+        "GreenCarpet",
+        "LightBlueCarpet",
+        "LightGrayCarpet",
+        "LimeCarpet",
+        "MagentaCarpet",
+        "OrangeCarpet",
+        "PinkCarpet",
+        "PurpleCarpet",
+        "RedCarpet",
+        "YellowCarpet"
+      ]
+    }
+  ],
+  "result": {
+    "item": "WhiteCarpet",
+    "count": 1
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,18 @@
+{
+  "id": "oak_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "OakLog"
+    }
+  },
+  "result": {
+    "item": "OakWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

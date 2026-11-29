@@ -1,0 +1,18 @@
+{
+  "id": "mossy_cobblestone_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "MossyCobblestone"
+    }
+  },
+  "result": {
+    "item": "MossyCobblestoneWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

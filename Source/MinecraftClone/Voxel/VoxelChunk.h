@@ -43,6 +43,12 @@ namespace VoxelGrid
 	constexpr int32 BlocksPerChunk = ChunkSize * ChunkSize * WorldHeight;
 
 	/**
+	 * Velicina tablica svojstava po vrsti bloka (AVoxelWorld). Vrijednosti
+	 * EBlockType moraju biti manje od ovoga; provjerava se na startu svijeta.
+	 */
+	constexpr int32 MaxBlockTypes = 2048;
+
+	/**
 	 * Odsjecak chunka po visini za vizuale podzemlja (AVoxelWorld, BACKLOG 0e):
 	 * 16 blokova, kao stranica chunka, pa je odsjecak kocka 16x16x16.
 	 */
@@ -126,6 +132,25 @@ namespace VoxelGrid
 }
 
 /**
+ * Kljuc ISM seta u chunku: vrsta bloka i model. Stanja iste vrste koja imaju
+ * razlicit model (donja, gornja i dvostruka ploca; ograda s razlicitim
+ * spojevima) idu u razlicite setove, jer ISM komponenta crta jedan mesh.
+ * Vrsta s jednim modelom ima samo kljuc s modelom 0, pa se EBlockType
+ * pretvara u kljuc sam.
+ */
+struct FBlockVisualKey
+{
+	EBlockType Type = EBlockType::Air;
+	uint16 Model = 0;
+
+	FBlockVisualKey() = default;
+	FBlockVisualKey(EBlockType InType, uint16 InModel = 0) : Type(InType), Model(InModel) {}
+
+	bool operator==(const FBlockVisualKey& Other) const { return Type == Other.Type && Model == Other.Model; }
+	friend uint32 GetTypeHash(const FBlockVisualKey& Key) { return (uint32)Key.Type | ((uint32)Key.Model << 16); }
+};
+
+/**
  * Instance set jednog tipa bloka UNUTAR jednog chunka: ISM komponenta +
  * dvosmjerni bookkeeping grid pozicija <-> indeks instance. Komponenta radi
  * RemoveAtSwap pri uklanjanju (SetRemoveSwap) pa se indeksi mijenjaju -
@@ -153,7 +178,7 @@ struct FChunkInstanceSet
 struct FRetainedChunkData
 {
 	TArray<EBlockType> Blocks;
-	TArray<uint8> States;
+	TArray<uint16> States;
 };
 
 /** Zivotni ciklus chunka: podaci se generiraju (worker), pa primjenjuju (game thread = vizuali). */
@@ -173,7 +198,7 @@ struct FCompletedChunkData
 	TArray<EBlockType> Blocks;
 
 	/** Prazno ako su sva stanja pocetna (FChunkGenerator::GenerateChunkData) */
-	TArray<uint8> States;
+	TArray<uint16> States;
 	TArray<uint8> Biomes;
 };
 
@@ -195,7 +220,7 @@ struct FVoxelChunk
 	 * celija = vrsta bloka + vrijednosti njezinih svojstava. Generator pise
 	 * samo Blocks, pa generirani teren ima pocetno stanje 0.
 	 */
-	TArray<uint8> States;
+	TArray<uint16> States;
 
 	/**
 	 * Razina svjetla blokova po celiji, 0..15 (Minecraft block light). Prazno =
@@ -213,7 +238,7 @@ struct FVoxelChunk
 	 * Vizuali povrsine - ISM set SAMO za tipove prisutne u chunku (lazy
 	 * kreiranje). Sadrze izlozene blokove na ili iznad DeepThreshold stupca.
 	 */
-	TMap<EBlockType, FChunkInstanceSet> InstanceSets;
+	TMap<FBlockVisualKey, FChunkInstanceSet> InstanceSets;
 
 	/**
 	 * Vizuali podzemlja po odsjeccima visine (SectionsPerChunk elemenata, prazno
@@ -221,7 +246,7 @@ struct FVoxelChunk
 	 * Odsjecak se gradi tek kad mu se igrac priblizi i uklanja kad se udalji,
 	 * jer se spilja daleko od igraca ne moze ni vidjeti ni dotaknuti.
 	 */
-	TArray<TMap<EBlockType, FChunkInstanceSet>> DeepSets;
+	TArray<TMap<FBlockVisualKey, FChunkInstanceSet>> DeepSets;
 
 	/** Bit po odsjecku: jesu li njegovi vizuali podzemlja izgradeni. */
 	uint32 DeepBuiltMask = 0;
@@ -241,6 +266,14 @@ struct FVoxelChunk
 
 	/** Je li igrac mijenjao chunk - odreduje cuva li se sadrzaj pri unloadu (plan 3.1). */
 	bool bModified = false;
+
+	/**
+	 * Bit po odsjecku: ima li u njemu blok koji reagira na nasumicni tick
+	 * (Minecraftov LevelChunkSection.isRandomlyTicking). Racuna se kad zatreba;
+	 * svaka izmjena bloka ga ponistava.
+	 */
+	uint32 RandomTickMask = 0;
+	bool bRandomTickMaskValid = false;
 
 	/** Jesu li instance izgradene (chunk je u visual ringu). */
 	bool bVisualsBuilt = false;
@@ -270,16 +303,17 @@ struct FVoxelChunk
 		return Blocks[VoxelGrid::LocalIndex(Local)];
 	}
 
-	void SetBlock(const FIntVector& Local, EBlockType Type, uint8 BlockState = 0)
+	void SetBlock(const FIntVector& Local, EBlockType Type, uint16 BlockState = 0)
 	{
 		if (VoxelGrid::IsValidZ(Local.Z))
 		{
+			bRandomTickMaskValid = false;
 			Blocks[VoxelGrid::LocalIndex(Local)] = Type;
 			States[VoxelGrid::LocalIndex(Local)] = BlockState;
 		}
 	}
 
-	uint8 GetState(const FIntVector& Local) const
+	uint16 GetState(const FIntVector& Local) const
 	{
 		return VoxelGrid::IsValidZ(Local.Z) ? States[VoxelGrid::LocalIndex(Local)] : 0;
 	}

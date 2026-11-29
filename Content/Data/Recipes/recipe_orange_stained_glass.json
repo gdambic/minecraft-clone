@@ -1,0 +1,22 @@
+{
+  "id": "orange_stained_glass",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Glass"
+    },
+    "X": {
+      "item": "OrangeDye"
+    }
+  },
+  "result": {
+    "item": "OrangeStainedGlass",
+    "count": 8
+  },
+  "gridSize": 3
+}

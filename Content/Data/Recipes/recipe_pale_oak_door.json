@@ -1,0 +1,19 @@
+{
+  "id": "pale_oak_door",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "PaleOakPlanks"
+    }
+  },
+  "result": {
+    "item": "PaleOakDoor",
+    "count": 3
+  },
+  "gridSize": 3
+}

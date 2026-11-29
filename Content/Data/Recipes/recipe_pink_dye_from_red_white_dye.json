@@ -1,0 +1,17 @@
+{
+  "id": "pink_dye_from_red_white_dye",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "RedDye"
+    },
+    {
+      "item": "WhiteDye"
+    }
+  ],
+  "result": {
+    "item": "PinkDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

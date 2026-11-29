@@ -1,0 +1,18 @@
+{
+  "id": "bamboo_trapdoor",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "BambooPlanks"
+    }
+  },
+  "result": {
+    "item": "BambooTrapdoor",
+    "count": 2
+  },
+  "gridSize": 3
+}

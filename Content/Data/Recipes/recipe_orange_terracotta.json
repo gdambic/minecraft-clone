@@ -1,0 +1,22 @@
+{
+  "id": "orange_terracotta",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Terracotta"
+    },
+    "X": {
+      "item": "OrangeDye"
+    }
+  },
+  "result": {
+    "item": "OrangeTerracotta",
+    "count": 8
+  },
+  "gridSize": 3
+}

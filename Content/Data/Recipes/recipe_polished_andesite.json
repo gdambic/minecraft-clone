@@ -1,0 +1,18 @@
+{
+  "id": "polished_andesite",
+  "type": "shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "Andesite"
+    }
+  },
+  "result": {
+    "item": "PolishedAndesite",
+    "count": 4
+  },
+  "gridSize": 2
+}

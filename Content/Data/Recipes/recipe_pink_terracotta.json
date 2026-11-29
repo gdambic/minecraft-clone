@@ -1,0 +1,22 @@
+{
+  "id": "pink_terracotta",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Terracotta"
+    },
+    "X": {
+      "item": "PinkDye"
+    }
+  },
+  "result": {
+    "item": "PinkTerracotta",
+    "count": 8
+  },
+  "gridSize": 3
+}

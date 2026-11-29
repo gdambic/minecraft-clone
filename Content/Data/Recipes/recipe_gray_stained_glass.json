@@ -1,0 +1,22 @@
+{
+  "id": "gray_stained_glass",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Glass"
+    },
+    "X": {
+      "item": "GrayDye"
+    }
+  },
+  "result": {
+    "item": "GrayStainedGlass",
+    "count": 8
+  },
+  "gridSize": 3
+}

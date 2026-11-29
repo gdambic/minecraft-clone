@@ -1,0 +1,17 @@
+{
+  "id": "mangrove_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "MangrovePlanks"
+    }
+  },
+  "result": {
+    "item": "MangroveSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

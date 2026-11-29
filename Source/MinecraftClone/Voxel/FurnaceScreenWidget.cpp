@@ -10,7 +10,7 @@
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
 #include "Engine/Texture2D.h"
-#include "FurnaceData.h"
+#include "BlockEntity.h"
 #include "InventoryComponent.h"
 #include "InventorySlotWidget.h"
 #include "PlayerInventoryPanel.h"
@@ -221,12 +221,12 @@ UInventorySlotWidget* UFurnaceScreenWidget::FindExtraSlotWidget(int32 SlotIndex)
 
 void UFurnaceScreenWidget::UpdateProgress()
 {
-	const FFurnaceData* Furnace = InventoryComp ? InventoryComp->GetOpenFurnace() : nullptr;
+	const FBlockEntity* Furnace = InventoryComp ? InventoryComp->GetOpenFurnace() : nullptr;
 
 	// AbstractFurnaceScreen.renderBg: plamicak je visok ceil(udio * 13) + 1 piksela
 	// i crta se odozdo; strelica je siroka ceil(udio * 24) piksela, slijeva
-	const int32 FlameNow = Furnace && Furnace->IsLit() ? FMath::CeilToInt(Furnace->GetLitProgress() * 13.f) + 1 : 0;
-	const int32 ArrowNow = Furnace ? FMath::CeilToInt(Furnace->GetBurnProgress() * ArrowPixelsWide) : 0;
+	const int32 FlameNow = Furnace && Furnace->Furnace.IsLit() ? FMath::CeilToInt(Furnace->Furnace.GetLitProgress() * 13.f) + 1 : 0;
+	const int32 ArrowNow = Furnace ? FMath::CeilToInt(Furnace->Furnace.GetBurnProgress() * ArrowPixelsWide) : 0;
 
 	if (FlameImage && FlameTexture && FlameNow != ShownFlamePixels)
 	{

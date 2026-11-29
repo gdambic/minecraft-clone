@@ -1,0 +1,33 @@
+{
+  "id": "dye_orange_wool",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "OrangeDye"
+    },
+    {
+      "items": [
+        "BlackWool",
+        "BlueWool",
+        "BrownWool",
+        "CyanWool",
+        "GrayWool",
+        "GreenWool",
+        "LightBlueWool",
+        "LightGrayWool",
+        "LimeWool",
+        "MagentaWool",
+        "PinkWool",
+        "PurpleWool",
+        "RedWool",
+        "YellowWool",
+        "WhiteWool"
+      ]
+    }
+  ],
+  "result": {
+    "item": "OrangeWool",
+    "count": 1
+  },
+  "gridSize": 2
+}

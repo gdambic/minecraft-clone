@@ -1,0 +1,14 @@
+{
+  "id": "oak_button",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "OakPlanks"
+    }
+  ],
+  "result": {
+    "item": "OakButton",
+    "count": 1
+  },
+  "gridSize": 2
+}

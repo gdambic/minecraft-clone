@@ -1,0 +1,19 @@
+{
+  "id": "acacia_door",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "AcaciaPlanks"
+    }
+  },
+  "result": {
+    "item": "AcaciaDoor",
+    "count": 3
+  },
+  "gridSize": 3
+}

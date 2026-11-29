@@ -10,7 +10,7 @@
 class UDataTable;
 class AVoxelWorld;
 struct FCraftingRecipe;
-struct FFurnaceData;
+struct FBlockEntity;
 
 /** Struktura za pojedinačni slot inventara */
 USTRUCT(BlueprintType)
@@ -18,7 +18,7 @@ struct FInventorySlot
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
+	UPROPERTY(EditAnywhere, Category = "Inventory")
 	EItemType ItemType = EItemType::None;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
@@ -78,7 +78,7 @@ public:
 	FInventorySlot GetSlot(int32 SlotIndex) const;
 
 	/** Postavi slot na određeni tip i količinu */
-	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	UFUNCTION(Category = "Inventory")
 	void SetSlot(int32 SlotIndex, EItemType Type, int32 Quantity);
 
 	/** Premjesti item iz jednog slota u drugi (swap ako je destinacija zauzeta) */
@@ -121,7 +121,7 @@ public:
 	void CloseFurnace();
 
 	/** Sadrzaj otvorene peci (nullptr ako nijedna nije otvorena ili je razbijena) */
-	FFurnaceData* GetOpenFurnace() const;
+	FBlockEntity* GetOpenFurnace() const;
 
 	/**
 	 * Smije li se predmet staviti u polje (Minecraftov Slot.mayPlace): polje
@@ -154,45 +154,45 @@ public:
 	int32 FindFirstEmptySlot() const;
 
 	/** Pronađi slot s određenim itemom (vraća -1 ako nema) */
-	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	UFUNCTION(Category = "Inventory")
 	int32 FindSlotWithItem(EItemType Type) const;
 
 	// ==================== Utility Functions ====================
 
 	/** Dodaj item u inventar (pronalazi slobodan slot ili stacka). Vraca visak koji nije stao (0 = sve stalo). */
-	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	UFUNCTION(Category = "Inventory")
 	int32 AddItem(EItemType Type, int32 Amount = 1);
 
 	/** Makni item iz inventara, vraća koliko je stvarno maknuto */
-	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	UFUNCTION(Category = "Inventory")
 	int32 RemoveItem(EItemType Type, int32 Amount = 1);
 
 	/** Dohvati ukupnu količinu itema u svim slotovima */
-	UFUNCTION(BlueprintPure, Category = "Inventory")
+	UFUNCTION(Category = "Inventory")
 	int32 GetItemCount(EItemType Type) const;
 
 	/** Provjeri ima li dovoljno itema */
-	UFUNCTION(BlueprintPure, Category = "Inventory")
+	UFUNCTION(Category = "Inventory")
 	bool HasItem(EItemType Type, int32 Amount = 1) const;
 
 	/** Konvertira EItemType u EBlockType (vraća Air ako nije moguće postaviti) */
-	UFUNCTION(BlueprintPure, Category = "Inventory")
+	UFUNCTION(Category = "Inventory")
 	static EBlockType ItemTypeToBlockType(EItemType ItemType);
 
 	/** Konvertira EBlockType u EItemType (vraća None ako nema odgovarajući item) */
-	UFUNCTION(BlueprintPure, Category = "Inventory")
+	UFUNCTION(Category = "Inventory")
 	static EItemType BlockTypeToItemType(EBlockType BlockType);
 
 	/** Provjerava može li se ItemType postaviti kao blok */
-	UFUNCTION(BlueprintPure, Category = "Inventory")
+	UFUNCTION(Category = "Inventory")
 	static bool CanItemBePlaced(EItemType ItemType);
 
 	/** Maksimalna velicina stacka za item (iz Items.json preko BlockRegistry-ja; fallback 64) */
-	UFUNCTION(BlueprintPure, Category = "Inventory")
+	UFUNCTION(Category = "Inventory")
 	int32 GetMaxStackSize(EItemType ItemType) const;
 
 	/** Dohvati podatke o itemu iz Data Table */
-	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	UFUNCTION(Category = "Inventory")
 	static FItemData GetItemData(EItemType ItemType, UDataTable* ItemDataTable);
 
 	/** Event kada se pojedinačni slot promijeni */

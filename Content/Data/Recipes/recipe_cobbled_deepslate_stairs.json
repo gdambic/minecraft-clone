@@ -1,0 +1,19 @@
+{
+  "id": "cobbled_deepslate_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "CobbledDeepslate"
+    }
+  },
+  "result": {
+    "item": "CobbledDeepslateStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

@@ -148,11 +148,11 @@ public:
 	int32 SelectedItemIndex;
 
 	/** Vraća trenutno selektirani tip itema */
-	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	UFUNCTION(Category = "Inventory")
 	EItemType GetSelectedItemType() const;
 
 	/** Vraća trenutno selektirani tip bloka (konvertira iz ItemType) */
-	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	UFUNCTION(Category = "Inventory")
 	EBlockType GetSelectedBlockType() const;
 
 	/** Event koji se poziva kada se promijeni odabrani item */
@@ -224,6 +224,9 @@ protected:
 	UPROPERTY(BlueprintReadOnly, Category = "Block Interaction")
 	FVector CurrentHitNormal;
 
+	/** Tocka pogotka zrake nisana na bloku (svijet); ploca po njoj bira gornju ili donju polovicu */
+	FVector CurrentHitLocation = FVector::ZeroVector;
+
 	/** Referenca na VoxelWorld (pronađe se automatski) */
 	UPROPERTY(BlueprintReadOnly, Category = "Block Interaction")
 	AVoxelWorld* VoxelWorld;
@@ -274,6 +277,9 @@ protected:
 
 	void StartDescend();
 	void StopDescend();
+
+	/** Penjanje (LivingEntity.onClimbable): na ljestvama kretanje racuna UVoxelCharacterMovement */
+	void UpdateClimbing();
 
 	/** Posalji skok/Shift/sprint komponenti kretanja (racuna brzinu leta) */
 	void SyncFlyInput();

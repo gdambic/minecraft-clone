@@ -1,7 +1,12 @@
 {
-    "id": "deepslate",
-    "type": "smelting",
-    "ingredient": { "item": "CobbledDeepslate" },
-    "result": { "item": "Deepslate", "count": 1 },
-    "cookingTime": 200
+  "id": "deepslate",
+  "type": "smelting",
+  "ingredient": {
+    "item": "CobbledDeepslate"
+  },
+  "result": {
+    "item": "Deepslate",
+    "count": 1
+  },
+  "cookingTime": 200
 }

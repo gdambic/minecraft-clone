@@ -1,0 +1,18 @@
+{
+  "id": "magenta_stained_glass_pane",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "MagentaStainedGlass"
+    }
+  },
+  "result": {
+    "item": "MagentaStainedGlassPane",
+    "count": 16
+  },
+  "gridSize": 3
+}

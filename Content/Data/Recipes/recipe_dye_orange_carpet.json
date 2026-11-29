@@ -1,0 +1,33 @@
+{
+  "id": "dye_orange_carpet",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "OrangeDye"
+    },
+    {
+      "items": [
+        "BlackCarpet",
+        "BlueCarpet",
+        "BrownCarpet",
+        "CyanCarpet",
+        "GrayCarpet",
+        "GreenCarpet",
+        "LightBlueCarpet",
+        "LightGrayCarpet",
+        "LimeCarpet",
+        "MagentaCarpet",
+        "PinkCarpet",
+        "PurpleCarpet",
+        "RedCarpet",
+        "YellowCarpet",
+        "WhiteCarpet"
+      ]
+    }
+  ],
+  "result": {
+    "item": "OrangeCarpet",
+    "count": 1
+  },
+  "gridSize": 2
+}

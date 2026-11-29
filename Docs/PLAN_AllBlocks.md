@@ -1,0 +1,570 @@
+# Svi Minecraftovi blokovi
+
+Stanje: odluke su donesene, koraci 1 i 2 su gotovi (vidi "Što je napravljeno" na kraju).
+Sljedeći je korak 3. Otvoreno je jedno pitanje (stvaratelj mobova, na kraju drugog
+odjeljka).
+
+Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
+korak rada počinje čitanjem klase bloka i podataka iz jara, kao kod baklji i peći.
+
+## 1. Opseg
+
+Minecraft 1.21.11 ima 1166 vrsta bloka u registru. Igra ih ima 49 (i Limestone, kojeg u
+Minecraftu nema). Ne radi se 228: Nether 119, End 36, redstone 57 i 16 tehničkih
+blokova bez predmeta. Na neki sustav čeka 219. Napraviti treba 670, od čega su velika
+većina inačice istog bloka u drugom materijalu ili boji.
+
+Točan popis po skupinama je u `BLOCK_AUDIT.md`, koji piše
+`python Scripts/minecraft_block_audit.py --write`.
+
+Vrijedi jedno načelo, koje je proizašlo iz odluka: blok se dodaje samo ako u igri može
+imati svoju funkciju. Blok čija funkcija traži sustav koji igra nema čeka taj sustav
+kao poseban plan.
+
+## 2. Donesene odluke
+
+Odluka 1, lava. Lava ostaje po strani zajedno s vodom. Ne dodaju se lava ni blok
+magme. Obsidijan se dodaje samo kao blok, obična kocka koja ne nastaje ni iz čega.
+
+Odluka 2, blokovi kojima voda treba za jedno pravilo. Oranica, šećerna trska, beton u
+prahu i led ne dodaju se dok voda ne dođe na red. Ploče, stepenice i ograde se dodaju,
+ali se ne mogu potopiti. Posljedica je da čekaju i usjevi koji rastu samo na oranici
+(pšenica, mrkva, krumpir, cikla, stabljike bundeve i lubenice), motika i sjemenke.
+Beton se dodaje kao obična kocka bez recepta, jer nastaje samo iz praha.
+
+Odluka 3, blokovi čija funkcija ide kroz redstone. Poluga se prebacuje, gumb se
+pritisne i sam vrati, a drvena vrata, drveni poklopac i vrata ograde otvaraju se na
+klik. Nijedan ne šalje signal. Željezna vrata i željezni poklopac dodaju se kao ukras
+koji se ne otvara.
+
+Odluka 4, zdravlje igrača. Zdravlje ne ulazi u ovaj plan. Blokovi kojima je šteta
+igraču dio funkcije čekaju: kaktus, grm bobica, vatra, logorska vatra, TNT, nakovanj,
+stalaktit, bala sijena i krevet. S vatrom i TNT-om čeka i kresivo.
+
+Odluka 5, svjetlo neba. Ne uvodi se. Širenje trave, rast sadnica i gljive čekaju.
+Sadnica se može posaditi kao blok, ali ne izraste, pa nova drva postoje samo kao
+blokovi iz izložbe.
+
+Odluka 6, predmeti koje blokovi trebaju. Škare, boje, koštano brašno i hrana ulaze u
+plan, s receptima. Hrana su sirovo i pečeno meso svinje i ovce te jabuka iz hrastovog
+lišća; može se ispeći, ali se ne jede dok nema zdravlja i gladi. S hranom ulazi i
+dimilica. Kost, zelena boja i crna boja nemaju izvor u igri, pa postoje samo u izložbi.
+
+Odluka 7, radni blokovi iza kojih stoji sustav. Ne dodaju se dok njihov sustav ne dođe
+kao poseban plan. Čekaju brus, stol za začaravanje, stalak za napitke, kovački stol,
+tkalački stan, kartografski stol i stalak za knjigu. Polica s knjigama i strelarski
+stol dodaju se kao obične kocke.
+
+Odluka 8, blokovi koji trebaju stvorenje ili vozilo. Ne dodaju se dok to ne dođe kao
+poseban plan. Čekaju košnica, pčelinje gnijezdo, blok meda, blok saća i tračnice.
+
+Odluka 9, pojavljivanje u svijetu. Svi novi blokovi leže u izložbi kod spawna. Uz to
+se u postojeća četiri bioma dodaje ono što u njih po Minecraftu spada: pijesak i
+pješčenjak u pustinju, trava i cvijeće na ravnicu, pijesak i glina na obalu i dno mora,
+ametistne geode u podzemlje. Novi biomi se ne rade.
+
+Otvoreno: stvaratelj mobova. Sve što mu treba već postoji (ovca, svinja, zombi), pa je
+pretpostavka da se radi u cijelosti. To još nije potvrđeno.
+
+## 3. Što čeka i na što
+
+Ovo je popis budućih planova koje su odluke otvorile, s blokovima koji na svaki čekaju.
+
+Voda i lava: voda i lava kao blokovi, blok magme, kanta, spužva, kotao, lopoč, alge,
+morska trava, koralji, prizmarin, morska svjetiljka, oranica i usjevi, šećerna trska,
+beton u prahu, led, potapanje blokova.
+
+Zdravlje igrača: kaktus, grm bobica, vatra, logorska vatra, TNT, nakovanj, stalaktit,
+bala sijena, krevet, jedenje hrane.
+
+Svjetlo neba: širenje trave, rast sadnica u stabla, gljive.
+
+Trajnost alata, začaranja, napitci, zastave, karte, knjige: brus, stol za začaravanje,
+stalak za napitke, kovački stol, tkalački stan, kartografski stol, stalak za knjigu.
+
+Pčele i vagon: košnica, pčelinje gnijezdo, blok meda, blok saća, tračnice.
+
+Novi biomi: prirodno pojavljivanje ostalih drva, crvenog pijeska, snijega i terakote.
+
+## 4. Temelji u kodu
+
+Ovo se radi prije ijednog novog bloka.
+
+Igra danas ne može imati više od 256 vrsta bloka ni više od 256 vrsta predmeta, jer se
+spremaju u jedan bajt. Oboje prelazi na dva bajta, kao i stanje bloka.
+
+Blok danas ima jedan model za sva stanja, koji se samo zakreće i pomiče. Model se
+ubuduće bira po stanju, a uvodi se i Minecraftov način slaganja modela iz dijelova,
+kojim se crtaju ograda, zid i staklena ploča.
+
+Svijet dobiva nasumični tick, po kojem bakar oksidira i ametist raste, i odgođeni
+tick, po kojem pijesak pada i gumb se sam vraća.
+
+Desni klik na blok danas poznaje samo radni stol i peć, a postavljanje bloka ne zna
+točku pogotka na stranici. Oboje se poopćuje. Sadržaj peći poopćuje se u sadržaj bilo
+kojeg bloka, a drop u tablicu plijena s više vrsta predmeta.
+
+## 5. Redoslijed rada
+
+Korak 1: skripta koja iz jara pročita popis blokova, usporedi ga s našim i ispiše što
+nedostaje, a zatim piše podatke blokova, predmeta i recepata umjesto ruke. Čvrstoća,
+zvuk i razina svjetla u jaru nisu u podacima nego u kodu; njihovo čitanje još nije
+isprobano i prvi je rizik plana. Teksture svih blokova uvozi jedna naredba.
+
+Korak 2: temelji iz četvrtog odjeljka. Postojeći testovi moraju proći nepromijenjeni,
+a vrijeme izgradnje chunka ne smije porasti.
+
+Korak 3: obične kocke. Obrađeni kamen, pješčenjak, cigla, glina, terakota, beton, vuna
+u svim bojama, blokovi minerala, daske i debla svih drva, staklo, obsidijan, polica s
+knjigama, strelarski stol. Deblo i slični blokovi okreću se po osi, što se ispravlja i
+na postojećim deblima. Staklo traži proziran materijal. Ovdje dolaze i boje s
+receptima.
+
+Korak 4: oblici. Ploče s dvostrukim stanjem, stepenice s kutovima, ograde, zidovi,
+staklene ploče i rešetke koje se spajaju sa susjedima, vrata i poklopci, ljestve i
+skela s penjanjem, tepisi, stojeći i viseći znak s tekstom, poluga i gumb s funkcijom.
+
+Korak 5: blokovi koji padaju i tlo. Pijesak, crveni pijesak i šljunak padaju kad
+ostanu bez oslonca. Lopata pravi put. Snijeg se slaže u slojeve.
+
+Korak 6: biljke bez rasta. Sadnice kao blok, lišće svih drva, niska i visoka trava,
+paprat, suhi grm, cvijeće, bundeva i lubenica kao gotovi blokovi, povijuša s
+penjanjem, mahovina. Uz njih škare i koštano brašno. Za bambus, kakao i povijušu u
+jaru treba provjeriti ovisi li im rast o svjetlu; ako ovisi, ne rastu.
+
+Korak 7: spremnici i radni blokovi. Škrinja i dvostruka škrinja, bačva, visoka peć,
+dimilica s hranom, rezač kamena, kompostište, tegla za biljku, gramofon. Stvaratelj
+mobova, ako se potvrdi.
+
+Korak 8: svjetla. Fenjer, svijeće i izrezbarena bundeva sa svijećom, na postojećem
+sustavu svjetla blokova.
+
+Korak 9: ostatak. Bakar s oksidacijom i voštenjem, ametist koji raste u kristale, blok
+sluzi, paučina, zvono, glave mobova, ukrasna posuda.
+
+Korak 10: svijet. Pijesak i pješčenjak u pustinji, trava i cvijeće na ravnici, pijesak
+i glina na obali i dnu mora, ametistne geode. Izložba kod spawna dobiva sve nove
+blokove i predmete.
+
+## 5a. Korak 3 u pojedinostima
+
+Korak 3 dodaje 176 kocki. Ruke ih ne pišu: sve podatke piše jedna skripta,
+`Scripts/build_block_data.py`, iz registra koji daje Minecraftov kod i iz datoteka u
+jaru. Skripta za svaki blok koraka dopisuje vrstu na kraj enuma bloka i predmeta, a
+unose piše u zasebne datoteke `Content/Data/Generated/Blocks.json`, `Items.json` i
+`BlockSounds.json`, koje igra čita iza ručno pisanih. Generirane datoteke se svaki put
+prepišu cijele; ručno pisane skripta nikad ne dira.
+
+Iz registra dolaze čvrstoća (vrijeme kopanja rukom je čvrstoća puta 1.5), treba li
+blok alat, razina svjetla i propušta li blok svjetlo. Klasa alata i potrebna razina
+dolaze iz oznaka `mineable/*` i `needs_*_tool`, a ime iz `en_us.json`. Izgled dolazi
+iz blockstates JSON-a i modela: kocka s jednom teksturom, stup s gornjom i bočnom
+teksturom ili kocka s gornjom, bočnom i donjom.
+
+Tri vrste kocki traže i kod. Deblo, drvo, kost i slični stupovi imaju svojstvo `axis`
+i postavljaju se po osi kliknute stranice (`RotatedPillarBlock`); to dobivaju i
+postojeća hrastova i brezova debla. Glazirana terakota gleda suprotno od igrača i
+okreće se po stanju. Staklo je prozirno: dobiva prozirni materijal, ne sakriva
+susjede i propušta svjetlo, a obojeno staklo ima Minecraftovu teksturu svake boje.
+
+Zvukovi se također čitaju iz Minecrafta. Dump registra za svaki Minecraftov `SoundType`
+ispiše događaje loma, udarca i postavljanja, a skripta iz toga i iz Minecraftovog
+`sounds.json` napiše grupe u `BlockSounds.json` i popis za uvoz zvukova. Grupa koja
+igri još nedostaje (staklo, metal, blato, cigle od tufa) dodaje se kao nova vrijednost
+na kraj enuma grupa.
+
+Teksture svih kocki uvozi jedna naredba iz editora, koja čita isti popis kao skripta,
+pa materijale i ikone gradi postojeći `build_block_materials.py`.
+
+Recepti se prevode iz jara u format igre: oblikovani, bezoblični i taljenje, s
+oznakama razriješenim u popis predmeta. Recept se piše samo ako igra ima rezultat i
+svaki sastojak. Skripta piše cijelu mapu `Content/Data/Recipes`, i stare recepte, jer
+je svaki ručni recept imao svoj izvornik u jaru, samo s manje materijala. Boje ulaze kao predmeti: plava iz lapisa ima recept, a bojanje vune,
+stakla i terakote ima recepte s bojom. Beton nema recept (odluka 2), a izrezani i
+kameni blokovi koji se rade samo na rezaču kamena čekaju korak 7.
+
+Provjera je `voxel.cubetest`: za svaki novi blok podaci prema registru (vrijeme
+kopanja, alat, svjetlo, zvuk, plijen), postavljanje debla po svakoj osi i terakote
+po svakom smjeru, svjetlo kroz staklo i nekoliko recepata.
+
+## 5b. Korak 4 u pojedinostima
+
+Korak 4 ima 220 blokova u 19 Minecraftovih klasa. Igra već čita Minecraftov oblik
+modela i blockstates JSON-a, pa ih `build_block_data.py` prepisuje iz jara: razriješi
+roditelje modela, a teksture modela složi slijeva nadesno u jednu teksturu bloka i
+pomakne UV. Kad lice nema `uv`, skripta upiše Minecraftov zadani (`FaceBakery`), a igra
+dobiva zakret UV-a lica (`rotation`) i `uvlock`, koje trebaju stepenice. Korak ide u
+šest dijelova, svaki s testom.
+
+Dio 4a: prijevod modela i blokovi kojima ne treba novo ponašanje: ploče svih
+materijala, tepisi, lanac (os kao deblo) i drveni gumbi (30 tickova).
+
+Dio 4b: spajanje sa susjedima po Minecraftovom `updateShape`. Ograda, zid, staklena
+ploča i rešetke mijenjaju stanje kad se susjed promijeni; to dobiva i hrastova ograda.
+
+Dio 4c: stepenice. Oblik (ravne, unutarnji i vanjski kut) računa se iz susjednih
+stepenica, a kolizija se slaže od više kutija po stanju.
+
+Dio 4d: vrata, poklopci i vrata ograde otvaraju se desnim klikom. Vrata su dva bloka,
+a šarka se bira po susjedima kao u `DoorBlock`. Željezna vrata i poklopac se ne
+otvaraju (odluka 3).
+
+Dio 4e: ljestve s penjanjem. Dio 4e2: skela, kojoj kolizija ovisi o tome stoji li igrač
+iznad nje i spušta li se (`ScaffoldingBlock.getCollisionShape`), uz udaljenost od
+oslonca i padanje; to traži koliziju po liku, a ne po bloku, pa ide zasebno.
+
+Dio 4f: stojeći, zidni i viseći znakovi s tekstom koji igrač upiše. Znakovi nemaju
+model u blockstates JSON-u nego ih crta `SignRenderer`/`HangingSignRenderer` iz koda, pa
+dump pokreće Minecraftove `createSignLayer` i `createHangingSignLayer` i ispisuje
+kutije s UV-ovima (`entityModels` u `registry.json`); generator ih s transformacijama
+renderera (pomak, umanjenje 2/3 za obični znak, zrcaljenje osi y i z) pretvara u model
+bloka. Ide u dva dijela: 4f1 su blokovi (modeli za sva drva, postavljanje i oslonac po
+`StandingSignBlock`, `WallSignBlock`, `CeilingHangingSignBlock`, `WallHangingSignBlock`),
+a 4f2 tekst (sadržaj bloka s prednjom i stražnjom stranom, prozor za upis, crtanje
+teksta na znaku).
+
+## 6. Kako se provjerava
+
+Svaki korak dobiva konzolnu test komandu po uzoru na postojeće (`voxel.tooltest`,
+`voxel.furnacetest`), koja u headless runu ispiše broj neuspjelih provjera. Očekivane
+vrijednosti dolaze iz jara.
+
+Skripta iz prvog koraka nakon svakog koraka ispiše koliko blokova još nedostaje. Plan
+je gotov kad na popisu ostanu samo blokovi iz trećeg odjeljka te blokovi Nethera, Enda
+i redstonea.
+
+## 7. Što je napravljeno
+
+Korak 1, popis i podaci iz jara, gotov je. Rizik čitanja čvrstoće, zvuka i svjetla
+riješen je drukčije nego što je plan predviđao: umjesto čitanja bytecodea skripta
+pokrene sam Minecraftov kod. `Scripts/minecraft_dump/BlockDump.java` učita registar
+blokova i za svaki blok i svako njegovo stanje ispiše klasu, čvrstoću, zvuk, razinu
+svjetla, obris, koliziju, čvrste stranice i predmet. Pokreće ga
+`python Scripts/minecraft_data.py`, a rezultat je `Intermediate/MinecraftData/registry.json`
+(1166 blokova, 29671 stanje, 1505 predmeta). Provjereno na poznatim vrijednostima: kamen
+1.5, baklja svjetlo 14, peć 3.5 i svjetlo 13 dok gori.
+
+`Scripts/minecraft_block_audit.py` razvrsta svaki Minecraftov blok prema odlukama iz
+drugog odjeljka. Pravila su u tablici `RULES` na vrhu skripte. Pri razvrstavanju je
+trebalo protumačiti nekoliko blokova koje odluke ne spominju: zbijeni i plavi led ulaze
+kao obične kocke jer se ne tope; torta čeka zdravlje jer se jede; zastave čekaju
+tkalački stan; blokovi sa srebrnim ribicama, žablja svjetla i kipovi bakrenog golema
+čekaju svoja stvorenja; sumnjivi pijesak i šljunak čekaju arheologiju.
+
+Broj blokova po koraku: obične kocke 176, oblici 220, blokovi koji padaju i tlo 5,
+biljke 76, spremnici i radni blokovi 49, svjetla 19, ostatak 125.
+
+Korak 2, prvi dio, gotov je: vrsta bloka, vrsta predmeta i stanje bloka su dva bajta.
+Tablice svojstava po vrsti bloka primaju 2048 vrsta i žive izvan actora svijeta, jer
+Unreal položaj polja unutar objekta sprema u dva bajta.
+
+Unreal vrstu vidljivu Blueprintu ograničava na jedan bajt, pa vrsta bloka i vrsta
+predmeta više nisu vidljive Blueprintu, kao ni funkcije i polja koji ih koriste.
+Koristio ih je jedan graf: u `BP_FirstPersonCharacter` ispis inventara pretvarao je
+vrstu predmeta u tekst. Čvor `Enum to String` je uklonjen iz tog grafa, pa ispis više
+ne sadrži ime predmeta. Ostatak Blueprinta nije diran i prevodi se bez greške.
+
+Provjera: svi postojeći testovi daju isti rezultat kao prije izmjene (soak, baklje,
+peć, građevine, alati, krampe, čestice, svjetlo na stvorenjima, špilje, vizuali
+podzemlja, pukotine, pickup). Izgradnja vizuala chunka u streamingu mjerena je po dva
+puta na starom i na novom kodu u istim uvjetima: 2.22 i 2.25 ms prije, 2.22 i 2.19 ms
+poslije.
+
+Korak 2, drugi dio, gotov je: model bloka se bira po stanju. Blok u `Blocks.json` uz
+`"model"` smije imati imenovane modele u `"models"`, a varijanta stanja bira jedan od
+njih (`"model": "ime"`). Blok smije imati i `"multipart"`, isti oblik kao u Minecraftovom
+blockstates JSON-u: popis dijelova s uvjetom `"when"` i modelom koji se dodaje, po
+potrebi zakrenut. Za svaku različitu kombinaciju dijelova igra složi jedan model, pa
+ćelija i dalje ima jednu instancu jednog mesha. Model se gradi tek kad se prvi put
+pojavi u svijetu. Vizuali chunka grupiraju se po vrsti bloka i modelu, a promjena
+stanja seli blok iz jedne skupine u drugu.
+
+Na tome su napravljena dva bloka. Glatka kamena ploča ima tri Minecraftova modela
+(donja, gornja, dvostruka) umjesto jednog podignutog za osam piksela. Hrastova ograda
+je prvi blok složen iz dijelova: stup i do četiri prečke, 16 stanja i 16 modela. Ograda
+se još ne spaja sama sa susjedima i igrač još ne može složiti dvostruku ploču; to je
+korak 4.
+
+Provjera: `voxel.modeltest` (`[MODEL] test GOTOVO: neuspjelih provjera 0 -> OK`)
+provjeri obris svakog stanja ploče i ograde prema Minecraftovom obliku, selidbu
+instance pri promjeni stanja, fokusirani blok, ponovno učitavanje chunka i lom.
+Postojeći testovi daju isti rezultat kao prije. Brzina izgradnje vizuala mjerena je
+naizmjence na starom i novom kodu: 2.38 i 2.66 ms staro, 2.43 i 2.52 ms novo.
+
+Još nije napravljeno, a pripada modelima: `uvlock` (tekstura koja se ne zakreće s
+modelom, trebaju je stepenice), kolizija od više kutija po stanju (ograda je u
+Minecraftu visoka blok i pol) i svojstva po stanju umjesto po vrsti (dvostruka ploča
+bi trebala zaustavljati svjetlo i sakrivati susjede).
+
+Korak 2, treći dio, gotov je: tickovi blokova. Svijet 20 puta u sekundi odradi jedan
+tick, u kojem redom izvrši dospjele odgođene tickove, podijeli nasumične tickove i
+pomakne blokove koji padaju.
+
+Odgođeni tick prati Minecraftov `LevelTicks`: isti blok čeka najviše jedan tick, a kad
+rok dođe, tick se izvrši samo ako je na tom mjestu još uvijek ista vrsta bloka
+(`ServerLevel.tickBlock`). Tickovi chunka koji izađe iz memorije čekaju s preostalim
+vremenom i nastavljaju kad se chunk vrati.
+
+Nasumični tick prati `ServerLevel.tickChunk`: u svakom odsječku chunka tri nasumične
+ćelije po ticku (`random_tick_speed` je u jaru 3), a tick dobije samo blok vrste koja
+u `Blocks.json` ima `"randomTicks": true`. Odsječak bez takvog bloka se preskače. Takve
+vrste još ne postoje, pa nasumični tick zasad ne troši ništa.
+
+Prvi korisnik odgođenog ticka je šljunak, koji sada pada (`"behavior": "Falling"`).
+Kao u `FallingBlock`, dva ticka nakon postavljanja ili promjene susjeda provjeri je li
+ćelija ispod slobodna i ako jest, postane entitet koji pada: gravitacija 0.04 bloka po
+ticku, otpor zraka 0.98 (`FallingBlockEntity`). Kad sjedne, opet je blok; ako je mjesto
+zauzeto blokom bez kolizije (baklja), ispadne kao predmet. Kroz more pada do dna, jer
+more u podacima nije blok. Šljunak koji je generirao svijet miruje dok mu se ne
+promijeni susjed, kao u Minecraftu.
+
+Provjera: `voxel.ticktest` (`[TICK] test GOTOVO: neuspjelih provjera 0 -> OK`). Pad s
+pet blokova traje 17 tickova, koliko daje i formula. Nasumični tick je izmjeren na 4000
+tickova jednog chunka: 33151 dodijeljenih prema 33278 očekivanih. Postojeći testovi
+daju isti rezultat kao prije.
+
+Pojednostavljeno: blok koji pada sudara se s ćelijom kao s punom kockom, pa će na
+ploču sjesti kao da je puna, a ne ozljeđuje stvorenja.
+
+Korak 2, četvrti dio, gotov je: desni klik poznaje ponašanje bloka i točku pogotka.
+
+Blok koji na klik mijenja sam sebe dobiva klik prije postavljanja predmeta iz ruke
+(Minecraftov `useWithoutItem`). Poluga se svakim klikom prebaci. Kameni gumb se
+pritisne, klik dok je pritisnut ne radi ništa, a nakon 20 tickova se sam vrati; trajanje
+je pročitano iz jara (kameni 20, drveni 30) i zadaje ga `"pressTicks"`. Oba bloka imaju
+svojstvo `powered` i drugi model za uključeno stanje, prepisan iz jara, te Minecraftov
+zvuk klika (`random/click`, glasnoća 0.3, visina 0.6 pri uključivanju i 0.5 pri
+isključivanju). Signal ne šalju.
+
+Postavljanje predmeta dobiva točku u kojoj je zraka nišana pogodila blok. Ploča po njoj
+bira polovicu kao u `SlabBlock`: klik u gornju polovicu bočne stranice ili na donju
+stranicu bloka iznad daje gornju ploču. Ista ploča postavljena na polovicu daje
+dvostruku ploču na istom mjestu.
+
+Provjera: `voxel.usetest` (`[USE] test GOTOVO: neuspjelih provjera 0 -> OK`). Dio u
+liku (čitanje točke pogotka i poziv svijeta na desni klik) nije pokriven testom, jer
+headless run nema unos; to treba kliknuti u editoru.
+
+Još nije napravljeno: dvostruka ploča pri lomu daje jednu ploču umjesto dvije (čeka
+tablicu plijena), a zaustavljanje svjetla i sakrivanje susjeda vrijede po vrsti bloka,
+ne po stanju.
+
+Korak 2, peti dio, gotov je: tablica plijena i sadržaj bloka. Time je korak 2 gotov.
+
+Blok pri lomu ispusti ono što kaže njegova Minecraftova tablica plijena. Tablice su
+prepisane iz jara nepromijenjene u `Content/Data/LootTables`, po jedna za svaki blok
+igre (`python Scripts/build_loot_tables.py`). Koju tablicu blok ima čita se iz samog
+Minecraftovog koda (`BlockBehaviour.getLootTable`, dodano u `BlockDump.java`), jer
+zidna baklja, zidni znak i zidna redstone baklja nemaju svoju nego posuđuju tablicu
+stojeće inačice. Igra tablicu računa po pravilima iz jara: bazeni s brojem izvlačenja,
+unosi s težinom, uvjetima i granama (`alternatives`, `group`, `sequence`), te funkcije
+koje mijenjaju broj komada (`set_count`, `apply_bonus`, `limit_count`). Formule su
+provjerene u bytecodeu (`LootPool`, `UniformGenerator`, `BinomialDistributionGenerator`,
+`ApplyBonusCount`, `SetItemCountFunction`).
+
+Igra nema eksplozija ni začaranja, pa uvjet preživljavanja eksplozije uvijek prolazi,
+a Fortune i Silk Touch imaju razinu 0. Predmet ili alat iz tablice kojeg igra još nema
+(škare, jabuka, ruda kao predmet za Silk Touch) zauzme svoje mjesto u tablici, ali ne
+ispadne; pri učitavanju se ispiše u log. Kopiranje imena i stanja u predmet
+(`copy_components`, `copy_state`) ne radi ništa, jer predmeti to još ne nose.
+
+Polja `dropChance`, `dropCountMin`, `dropCountMax`, `rareDropItemType` i
+`rareDropChance` su uklonjena iz `Blocks.json`; `dropItemType` ostaje za blokove bez
+tablice (Limestone) i za pretvorbu bloka u predmet. Promjene u igri koje iz toga
+slijede: trava ispusti zemlju, lišće uz sadnicu ispusti i štap (2 %, jedan ili dva),
+a dvostruka ploča dvije ploče.
+
+Sadržaj peći je poopćen u sadržaj bloka (`FBlockEntity`, kao Minecraftov
+`BlockEntity`). Vrsta bloka s `"containerSize"` u `Blocks.json` dobije sadržaj s toliko
+polja pri prvom pristupu (peć 3). Sadržaj zna kojoj vrsti pripada: kad na mjestu više
+nije ta vrsta, nije dostupan i briše se u sljedećem ticku, pa novi blok ništa ne
+nasljeđuje. Pri lomu bloka sadržaj ispadne, i kad lom sam ne daje plijen. Prozori
+škrinje i bačve doći će u koraku 7.
+
+Provjera: `voxel.loottest` (`[LOOT] test GOTOVO: neuspjelih provjera 0 -> OK`). Svaki
+blok se razbije 20000 puta s istim sjemenom i udjeli se uspoređuju s vrijednostima iz
+jara unutar četiri standardne devijacije: kremen 0.0998 prema 0.1, sadnica hrasta
+0.0502 prema 0.05, štap 0.0180 prema 0.02, bakar od 2 do 5 komada po 0.25. U svijetu
+dvostruka ploča ispusti dvije ploče, a peć razbijena bez plijena ispusti svoj sadržaj.
+
+Korak 3, prvi dio, gotov je: 176 kocki iz jara s podacima, teksturama, materijalima,
+ikonama, zvukovima, tablicama plijena i receptima, te 16 boja kao predmeta.
+
+Podatke piše `python Scripts/build_block_data.py step3`. Vrijeme kopanja, alat i
+razina dolaze iz registra i oznaka, ime iz `en_us.json`, gorivo iz Minecraftovog koda
+(`FuelValues.vanillaBurnTimes`; popis je u bytecodeu, pa ga `minecraft_data.fuel_values`
+izvrši iz ispisa javapa). Zvučne grupe dolaze iz Minecraftovih `SoundType` (dump ih
+sada ispisuje s događajima), pa je igra dobila 17 novih grupa sa sampleovima iz
+`sounds.json`. Teksture, materijale i ikone uvozi Tools > MinecraftClone > Import
+Block Textures (`Scripts/import_block_textures.py`), zvukove Import Block Sounds.
+
+Svojstvo stanja koje zadaje izgled dobiva Minecraftovu zadanu vrijednost na prvo
+mjesto, jer svijet bez stanja upisuje stanje 0: deblo stoji uspravno (`axis=y`), a ne
+položeno. Deblo, drvo i kost postavljaju se po osi kliknute stranice
+(`RotatedPillarBlock`), što sada vrijedi i za hrastovo i brezovo deblo. Glazirana
+terakota gleda suprotno od pogleda igrača (`GlazedTerracottaBlock`). Svjetlo stranice
+zakrenutog bloka računa se s punim zakretom stanja, a ne samo s yawom, jer bi položeno
+deblo inače dobilo svjetlo krive stranice.
+
+Sjekira desnim klikom guli deblo i drvo u oguljenu inačicu iste osi (`AxeItem.useOn`).
+Popis parova pročitan je iz bytecodea `AxeItem` i jednak je pravilu imena
+`stripped_<ime>`, pa ga skripta upisuje kao `"strippedBlock"`. Zvuk guljenja
+(`item.axe.strip`) još se ne svira.
+
+Sva stakla su prozirna: `ItemBlockRenderTypes` u 1.21.11 svako staklo stavlja u sloj
+`TRANSLUCENT`, pa dobivaju novi materijal `M_VoxelBlock_Translucent` s prozirnošću iz
+alfe teksture. Staklo ne sakriva susjede, obično i obojeno propušta svjetlo, a
+zatamnjeno ne. Bez Silk Toucha razbijeno staklo ne ispusti ništa, kao u Minecraftu.
+
+Recepti bez oblika sada primaju popis predmeta po sastojku (bojanje vune prima svaku
+vunu osim one iste boje), a pridruživanje predmeta sastojcima traži se kao u
+Minecraftu. Izrada iz svakog zauzetog polja uzme po jedan predmet, i kod recepta bez
+oblika.
+
+Pojednostavljeno: kocka igre ima gornju, bočnu i donju teksturu. Stol za strijele ima
+u Minecraftu prednju i bočnu stranu različite, a ovdje sve četiri bočne nose prednju.
+Glazirana terakota u Minecraftu zakreće uzorak drukčije na svakoj stranici; ovdje se
+zakreće cijela kocka. Trešnjino i bambusovo deblo u Minecraftu ne zakreću bočnu
+teksturu (`uv_locked`); ovdje se zakreću kao ostala debla. Podzol i micelij nemaju
+svojstvo `snowy`, jer snijega još nema.
+
+Bez recepta za sada ostaju blokovi čiji sastojak igra još nema: cigle (cigla od gline),
+staklo (pijesak, korak 5), polica (knjiga), mahovinasti kamen (povijuša ili mahovina,
+korak 6), bambus, te izrezbareni blokovi kojima trebaju ploče (korak 4). Beton nema
+recept po odluci 2, a debla i opsidijan ga nemaju ni u Minecraftu.
+
+Provjera: `voxel.cubetest` (`[CUBE] test GOTOVO: neuspjelih provjera 0 -> OK`):
+potpunost svakog generiranog bloka, podaci prema jaru, os i postavljanje debla, smjer
+terakote, svjetlo kroz staklo (12 iza običnog, 0 u zatamnjenom), guljenje, recepti
+(krampa od smrekovih dasaka, bojanje vune, plava boja iz lapisa) i gorivo. Izgled u
+igri još treba pogledati u editoru.
+
+Korak 3 je završen dodatkom izložbe: kocke više ne stanu u chunk (0,0), pa izložba
+ondje zadržava prvih pet redova i stup sa zidnim bakljama, a ostali blokovi nastavljaju
+u chunkovima zapadno od spawna, (-1,0), (-2,0) i dalje, po osam redova u chunku.
+
+Korak 4, dio 4a, gotov je: 66 blokova s modelom (ploče svih materijala, tepisi, lanac,
+drveni gumbi). Generator sada piše sve gotove korake bez argumenata
+(`python Scripts/build_block_data.py`, popis `STEPS` u skripti) i prepisuje
+Minecraftove blockstates i modele: razriješi roditelje, teksture modela složi u jednu
+(`atlas`, uvoz ih slaže u T_<Blok>), lice bez `uv` dobiva Minecraftov zadani UV
+(`FaceBakery.defaultFaceUV`, provjereno u bytecodeu), a zakret UV-a lica (`rotation`)
+igra sada crta po `BlockElementFace.getU/getV` i `Quadrant`. Prijevod modela glatke
+kamene ploče ispada jednak modelu koji je u koraku 2 prepisan ručno.
+
+Tepih opstaje dok ispod njega nije zrak (`CarpetBlock.canSurvive`), lanac se postavlja
+po osi kao deblo, a drveni gumb ostaje pritisnut 30 tickova (`ticksToStayPressed` iz
+dumpa). Blok s jednim modelom bez zadanog obrisa sada ima obris oko modela, a ne punu
+kocku. Predmeti tih blokova dobivaju izometrijsku ikonu složenu iz Minecraftovog modela
+predmeta (`items/<id>.json`, npr. gumb crta `oak_button_inventory`), istom projekcijom i
+sjenčanjem kao ikone kocki; predmet koji je ravna slika (lanac) dobiva teksturu iz jara.
+
+Usput je popravljen `ensure` u engineu: ISM komponenta stvorena u istom frameu u kojem
+joj se instanca doda, makne i opet doda (guljenje debla, ponovno postavljanje bloka)
+navigaciji je predavala neizračunate granice. Komponente blokova su sada
+`UVoxelInstancedMesh`, koja granice izračuna prije svakog dodavanja instance.
+
+Bez recepta su lanac (treba željezni grumen) i mahovinasti tepih (mahovina, korak 6).
+
+Provjera: `voxel.shapetest` (`[SHAPE] test GOTOVO: neuspjelih provjera 0 -> OK`): model
+za svako stanje svakog bloka, hrastova ploča (donja visine 8, dvostruka, lom daje dvije),
+tepih (visina 1, na tepihu, otpada bez oslonca), os lanca, hrastov gumb 30 tickova i
+recepti (šest ploča od tri daske, tri tepiha od dvije vune).
+
+Korak 4, dio 4b, gotov je: 45 blokova koji se spajaju sa susjedima (ograde svih drva,
+zidovi, staklene ploče u svim bojama, rešetke), a hrastova ograda iz koraka 2 sada se
+također spaja i dobila je vlastiti materijal i ikonu.
+
+Stanje se računa po pravilima iz bytecodea: ograda se spaja s punom stranicom susjeda i
+s ogradom iste vrste (`FenceBlock.connectsTo`), ploča i rešetke s punom stranicom,
+pločom, rešetkama i zidom (`IronBarsBlock.attachsTo`), a zid sa zidom, punom stranicom,
+pločom i rešetkama (`WallBlock.connectsTo`). Lišće, barijera, bundeve, lubenica i
+shulker kutije nikad nisu oslonac za spajanje (`Block.isExceptionForConnection`). Strana
+zida je visoka kad tlocrt donje stranice bloka iznad pokriva Minecraftov testni
+pravokutnik, a stup se diže po `WallBlock.shouldRaisePost`: sam zid, kraj ili kut ima
+stup, ravan visok zid nema, a ravan nizak zid ga ima ispod zida sa stupom, ispod baklje
+ili znaka (oznaka `wall_post_override`) ili kad ga blok iznad pokriva u sredini. Stanje
+se računa pri postavljanju i pri svakoj promjeni susjeda, a promjena se javlja dalje.
+
+Oznake koje pravila trebaju (`walls`, `fences`, `wooden_fences`, `wall_post_override` i
+iznimke spajanja) generator piše u `Content/Data/Generated/BlockTags.json`, za sve
+blokove igre, i ručno pisane.
+
+Uz to: dijelovi multiparta s `uvlock` dobivaju zadani UV mjesta na kojem su nakon
+zakreta; staklene ploče imaju prozirni materijal modela (`M_BlockModel_Translucent`);
+slika predmeta koji je ravna slika čita se iz Minecraftovog modela predmeta (staklena
+ploča crta teksturu stakla). Baklja se sada drži i na bloku koji gornju stranicu nudi
+samo u sredini (zid, ograda, staklena ploča), po `canSupportCenter`; dump za to ispisuje
+i `SupportType.CENTER` za svako stanje. To vrijedi po vrsti bloka, po zadanom stanju.
+
+Provjera: `voxel.connecttest` (`[CONNECT] test GOTOVO: neuspjelih provjera 0 -> OK`):
+ograda uz ogradu, kamen, lišće i zid; ploča uz staklo, rešetke i zid; zid sam, ravan,
+pod kamenom (visok), pod bakljom (stup), u kutu i ispod zida sa stupom; odspajanje kad
+susjed nestane.
+
+Korak 4, dio 4c, gotov je: 35 stepenica. Stepenica gleda u smjeru pogleda igrača, a
+klik na donju stranicu bloka iznad ili u gornju polovicu bočne stranice daje gornju
+polovicu (`StairBlock.getStateForPlacement`). Oblik se računa iz stepenica ispred i iza
+po `getStairsShape` i `canTakeShape` (provjereno u bytecodeu): okomita stepenica ispred
+daje vanjski kut, iza unutarnji, a stepenica druge polovice se ne spaja. Varijanta s
+`uvlock` dobiva unaprijed zakrenut model s teksturom poravnatom sa svijetom.
+
+Igrač sada ima Minecraftovu visinu koraka 0.6 bloka (atribut `step_height`, provjereno
+u jaru), pa se na ploču i stepenicu zakorakne bez skoka, a na punu kocku ne.
+
+Provjera: `voxel.stairtest` (`[STAIRS] test GOTOVO: neuspjelih provjera 0 -> OK`).
+
+Korak 4, dio 4d, gotov je: 32 bloka (vrata, poklopci i vrata ograde svih drva te
+željezna vrata i poklopac).
+
+Vrata su dva bloka. Postavljaju se samo ako je iznad mjesta zrak, gledaju u smjeru
+pogleda, a šarka se bira po `DoorBlock.getHinge`: puni blokovi i vrata lijevo i desno,
+pa točka klika. Polovica kopira stanje druge polovice (`updateShape`), donja bez gornje
+nestaje i ispušta vrata, a gornja treba donju ispod sebe; zato lom bilo koje polovice
+daje jedna vrata, kao u Minecraftu. Poklopac na bočnoj stranici gleda od nje i bira
+polovicu po visini klika, a na podu ili stropu gleda suprotno od igrača
+(`TrapDoorBlock.getStateForPlacement`). Vrata ograde gledaju u smjeru pogleda, otvaraju
+se od igrača i pritom se okrenu prema njemu ako su gledala prema njemu, a `in_wall`
+dobivaju kad su između zidova. Ograda i zid se spajaju s vratima ograde okrenutima
+okomito na smjer spoja (`FenceGateBlock.connectsToDirection`). Željezna vrata i poklopac
+ne otvaraju se rukom (`BlockSetType.canOpenByHand`), kao po odluci 3.
+
+Kolizija blokova s posebnim oblikom sada je Minecraftova kolizija po stanju iz dumpa
+(`"collision"` u podacima bloka): ograda i zid visoki su 1.5 bloka, stepenice su dvije
+kutije, vrata i poklopac tanka ploča, a otvorena vrata ograde nemaju koliziju. Prolazno
+stanje zadržava kutiju za nišan, ali igrač, mobovi i navmesh kroz njega prolaze. Time
+je zamijenjena kolizija od elemenata modela iz dijela 4c.
+
+Zvuk desnog klika sada je Minecraftov događaj bloka: vrata, poklopci i gumbi iz
+`BlockSetType`, vrata ograde iz `WoodType`, poluga `block.lever.click`. Generator ih piše
+u `Generated/BlockUseSounds.json`, a sampleove svakog događaja, s glasnoćom i visinom
+koje zadaje Minecraftov `sounds.json`, u `Generated/SoundEvents.json`. Kameni gumb je do
+sada svirao zvuk poluge; sada svira `block.stone_button.click_on`, s istim sampleom ali
+iz pravog događaja, a drveni gumb svoj drveni klik.
+
+Provjera: `voxel.doortest` (`[DOOR] test GOTOVO: neuspjelih provjera 0 -> OK`): dvije
+polovice vrata, otvaranje obje, željezna se ne otvaraju, lom gornje polovice daje jedna
+vrata, šarka po susjednom bloku, poklopac na stranici i na podu, vrata ograde (smjer,
+otvaranje od igrača, prolaznost, spoj s ogradom, `in_wall`), visina kolizije ograde i
+zvukovi.
+
+Korak 4, dio 4e, gotov je: ljestve i penjanje. Ljestve se postavljaju uz čvrstu stranicu
+bloka iza sebe, prvim vodoravnim smjerom najbližim pogledu (`LadderBlock`), i otpadnu kad
+toga bloka nestane. Penjalica je blok s oznakom `climbable` ili otvoren poklopac iznad
+ljestava istog smjera (`LivingEntity.onClimbable`, `trapdoorUsableAsLadder`). Na
+penjalici je vodoravna brzina po osi najviše 0.15 bloka po ticku, a pad najviše 0.15;
+guranje u zid ili skok daje dizanje 0.2 bloka po ticku, što uz gravitaciju i otpor
+iznosi 0.1176 bloka po ticku (235.2 UU/s); Shift drži igrača na mjestu
+(`handleOnClimbable`, `travel`, sve provjereno u bytecodeu). Sudar s zidom računa se kao
+Minecraftov `horizontalCollision`: pomak po osi x ili z kraći od traženog.
+
+Usput su popravljene dvije stare greške. `WorldToGrid` je ćeliju računao odsijecanjem
+(`Floor`), a `GridToWorld` vraća središte ćelije, pa je svaka točka u gornjoj polovici
+ćelije završavala u susjednoj; sada zaokružuje. I `SetBlockType` u zrak nije davao
+instancu susjedima koji su time postali izloženi, pa su ostajali bez kolizije (igrač je
+propadao kroz tlo ispod uklonjenog bloka); sada ih otkriva kao `DestroyBlockAt`.
+
+Provjera: `voxel.climbtest` (`[CLIMB] test GOTOVO: neuspjelih provjera 0 -> OK`):
+postavljanje uz zid i ne u zraku, penjanje 235.2 UU/s, spuštanje 300 UU/s, Shift 0,
+silazak na tlo i otpadanje ljestava bez zida. Mobovi se po ljestvama još ne penju.
+

@@ -70,6 +70,20 @@ bool BlockModel::Parse(const TSharedPtr<FJsonObject>& Json, FBlockModel& OutMode
 		OutModel.TextureSize = FVector2f((float)TextureSize, (float)TextureSize);
 	}
 
+	const TArray<TSharedPtr<FJsonValue>>* Shape = nullptr;
+	if (Json->TryGetArrayField(TEXT("shape"), Shape))
+	{
+		if (Shape->Num() != 6)
+		{
+			OutError = TEXT("'shape' modela treba 6 brojeva");
+			return false;
+		}
+		const FVector A = McToLocal(FVector3f((float)(*Shape)[0]->AsNumber(), (float)(*Shape)[1]->AsNumber(), (float)(*Shape)[2]->AsNumber()), 1.f);
+		const FVector B = McToLocal(FVector3f((float)(*Shape)[3]->AsNumber(), (float)(*Shape)[4]->AsNumber(), (float)(*Shape)[5]->AsNumber()), 1.f);
+		OutModel.Shape = FBox(A.ComponentMin(B), A.ComponentMax(B));
+		OutModel.bHasShape = true;
+	}
+
 	for (const TSharedPtr<FJsonValue>& Value : *Elements)
 	{
 		const TSharedPtr<FJsonObject>* ElementJson = nullptr;
@@ -115,11 +129,108 @@ bool BlockModel::Parse(const TSharedPtr<FJsonObject>& Json, FBlockModel& OutMode
 					Element.Faces[Face].UV = FVector4f((float)(*UV)[0]->AsNumber(), (float)(*UV)[1]->AsNumber(),
 						(float)(*UV)[2]->AsNumber(), (float)(*UV)[3]->AsNumber());
 				}
+				double FaceRotation = 0.0;
+				if ((*FaceJson)->TryGetNumberField(TEXT("rotation"), FaceRotation))
+				{
+					Element.Faces[Face].RotationShift = (((int32)FaceRotation / 90) % 4 + 4) % 4;
+				}
 			}
 		}
 		OutModel.Elements.Add(Element);
 	}
 	return true;
+}
+
+void BlockModel::AppendRotated(FBlockModel& Target, const FBlockModel& Part, const FQuat& Rotation, bool bUvLock)
+{
+	if (Target.Elements.Num() == 0)
+	{
+		Target.TextureSize = Part.TextureSize;
+	}
+
+	// Smjer lica u nasim osima, redom down, up, north, south, west, east
+	static const FVector FaceNormals[6] = {
+		FVector(0, 0, -1), FVector(0, 0, 1), FVector(0, -1, 0), FVector(0, 1, 0), FVector(-1, 0, 0), FVector(1, 0, 0)
+	};
+	// Minecraftove koordinate (0..16) u nase oko sredista celije i natrag
+	const auto ToLocal = [](const FVector3f& Mc) { return FVector(Mc.X - 8.f, Mc.Z - 8.f, Mc.Y - 8.f); };
+	const auto ToMc = [](const FVector& Local) { return FVector3f(Local.X + 8.f, Local.Z + 8.f, Local.Y + 8.f); };
+
+	for (FBlockModelElement Element : Part.Elements)
+	{
+		if (bUvLock)
+		{
+			// Element nakon zakreta, kao kutija u Minecraftovim koordinatama
+			const FVector A = Rotation.RotateVector(ToLocal(Element.From));
+			const FVector B = Rotation.RotateVector(ToLocal(Element.To));
+			const FVector3f From = ToMc(A.ComponentMin(B));
+			const FVector3f To = ToMc(A.ComponentMax(B));
+			for (int32 Face = 0; Face < 6; Face++)
+			{
+				FBlockModelFace& Data = Element.Faces[Face];
+				if (!Data.bPresent)
+				{
+					continue;
+				}
+				const FVector World = Rotation.RotateVector(FaceNormals[Face]);
+				int32 WorldFace = 0;
+				for (int32 Candidate = 1; Candidate < 6; Candidate++)
+				{
+					if ((FaceNormals[Candidate] | World) > (FaceNormals[WorldFace] | World))
+					{
+						WorldFace = Candidate;
+					}
+				}
+				// FaceBakery.defaultFaceUV za lice na kojem je sada, pomaknut na isto mjesto u slozenoj teksturi
+				const float Slot = FMath::FloorToFloat(FMath::Min(Data.UV.X, Data.UV.Z) / 16.f) * 16.f;
+				FVector4f UV;
+				switch (WorldFace)
+				{
+				case 0: UV = FVector4f(From.X, 16.f - To.Z, To.X, 16.f - From.Z); break;
+				case 1: UV = FVector4f(From.X, From.Z, To.X, To.Z); break;
+				case 2: UV = FVector4f(16.f - To.X, 16.f - To.Y, 16.f - From.X, 16.f - From.Y); break;
+				case 3: UV = FVector4f(From.X, 16.f - To.Y, To.X, 16.f - From.Y); break;
+				case 4: UV = FVector4f(From.Z, 16.f - To.Y, To.Z, 16.f - From.Y); break;
+				default: UV = FVector4f(16.f - To.Z, 16.f - To.Y, 16.f - From.Z, 16.f - From.Y); break;
+				}
+				Data.UV = FVector4f(UV.X + Slot, UV.Y, UV.Z + Slot, UV.W);
+				Data.RotationShift = 0;
+			}
+		}
+		Element.PartRotation = FQuat4f(Rotation) * Element.PartRotation;
+		Target.Elements.Add(Element);
+	}
+}
+
+TArray<FBox> BlockModel::GetElementBoxes(const FBlockModel& Model, float BlockSize)
+{
+	TArray<FBox> Boxes;
+	for (const FBlockModelElement& Element : Model.Elements)
+	{
+		const FVector A = FQuat(Element.PartRotation).RotateVector(McToLocal(Element.From, BlockSize));
+		const FVector B = FQuat(Element.PartRotation).RotateVector(McToLocal(Element.To, BlockSize));
+		Boxes.Add(FBox(A.ComponentMin(B), A.ComponentMax(B)));
+	}
+	return Boxes;
+}
+
+FBox BlockModel::GetBounds(const FBlockModel& Model, float BlockSize)
+{
+	FBox Bounds(ForceInit);
+	for (const FBlockModelElement& Element : Model.Elements)
+	{
+		for (int32 Corner = 0; Corner < 8; Corner++)
+		{
+			FVector3f Point((Corner & 1) ? Element.To.X : Element.From.X, (Corner & 2) ? Element.To.Y : Element.From.Y,
+				(Corner & 4) ? Element.To.Z : Element.From.Z);
+			if (Element.bHasRotation)
+			{
+				Point = RotateMc(Point, Element.RotationOrigin, Element.RotationAxis, Element.RotationAngle);
+			}
+			Bounds += FVector(Element.PartRotation.RotateVector(FVector3f(McToLocal(Point, BlockSize))));
+		}
+	}
+	return Bounds;
 }
 
 FVector BlockModel::McToLocal(const FVector3f& McPoint, float BlockSize)
@@ -129,7 +240,7 @@ FVector BlockModel::McToLocal(const FVector3f& McPoint, float BlockSize)
 }
 
 UStaticMesh* BlockModel::BuildStaticMesh(UObject* Outer, FName Name, const FBlockModel& Model,
-	UMaterialInterface* Material, const FBox& CollisionBox, float BlockSize)
+	UMaterialInterface* Material, const FBox& CollisionBox, float BlockSize, const TArray<FBox>* CollisionBoxes)
 {
 	FMeshDescription MeshDescription;
 	FStaticMeshAttributes Attributes(MeshDescription);
@@ -174,9 +285,18 @@ UStaticMesh* BlockModel::BuildStaticMesh(UObject* Outer, FName Name, const FBloc
 				continue;
 			}
 
+			// BlockElementFace.getU/getV: kut c ima U = c < 2 ? u1 : u2 i V = (c == 0 || c == 3) ? v1 : v2,
+			// a vrh i dobiva kut (i + zakret) % 4. Nasi kutovi redom su Minecraftovi vrhovi 0, 3, 2, 1.
 			const FVector4f& UV = Element.Faces[Face].UV;
+			const auto McCorner = [&UV](int32 C)
+			{
+				return FVector2f(C < 2 ? UV.X : UV.Z, (C == 0 || C == 3) ? UV.Y : UV.W);
+			};
+			static const int32 McVertex[4] = { 0, 3, 2, 1 };
+			const int32 Shift = Element.Faces[Face].RotationShift;
 			const FVector2f CornerUVs[4] = {
-				FVector2f(UV.X, UV.Y), FVector2f(UV.Z, UV.Y), FVector2f(UV.Z, UV.W), FVector2f(UV.X, UV.W)
+				McCorner((McVertex[0] + Shift) % 4), McCorner((McVertex[1] + Shift) % 4),
+				McCorner((McVertex[2] + Shift) % 4), McCorner((McVertex[3] + Shift) % 4)
 			};
 
 			FVector3f LocalCorners[4];
@@ -188,7 +308,7 @@ UStaticMesh* BlockModel::BuildStaticMesh(UObject* Outer, FName Name, const FBloc
 				{
 					Point = RotateMc(Point, Element.RotationOrigin, Element.RotationAxis, Element.RotationAngle);
 				}
-				LocalCorners[Corner] = FVector3f(McToLocal(Point, BlockSize));
+				LocalCorners[Corner] = Element.PartRotation.RotateVector(FVector3f(McToLocal(Point, BlockSize)));
 			}
 
 			FVector3f Normal = FaceCorners[Face].Normal;
@@ -196,7 +316,7 @@ UStaticMesh* BlockModel::BuildStaticMesh(UObject* Outer, FName Name, const FBloc
 			{
 				Normal = RotateMc(Normal, FVector3f::ZeroVector, Element.RotationAxis, Element.RotationAngle);
 			}
-			Normal = McDirToLocal(Normal).GetSafeNormal();
+			Normal = Element.PartRotation.RotateVector(McDirToLocal(Normal)).GetSafeNormal();
 			const FVector3f Tangent = (LocalCorners[1] - LocalCorners[0]).GetSafeNormal();
 
 			for (int32 Corner = 0; Corner < 4; Corner++)
@@ -237,11 +357,17 @@ UStaticMesh* BlockModel::BuildStaticMesh(UObject* Outer, FName Name, const FBloc
 	}
 	if (UBodySetup* Body = Mesh->GetBodySetup())
 	{
-		const FVector Size = CollisionBox.GetSize();
-		FKBoxElem Box(Size.X, Size.Y, Size.Z);
-		Box.Center = CollisionBox.GetCenter();
 		Body->AggGeom.BoxElems.Reset();
-		Body->AggGeom.BoxElems.Add(Box);
+		// Minecraftova kolizija stanja (stepenice, ograda 1.5 bloka) ili kutija oko modela; prolazno
+		// stanje (otvorena vrata ograde) zadrzava kutiju za nisan, a prolaznost zadaje komponenta
+		const TArray<FBox> Boxes = CollisionBoxes && CollisionBoxes->Num() > 0 ? *CollisionBoxes : TArray<FBox>{ CollisionBox };
+		for (const FBox& Part : Boxes)
+		{
+			const FVector Size = Part.GetSize();
+			FKBoxElem Box(Size.X, Size.Y, Size.Z);
+			Box.Center = Part.GetCenter();
+			Body->AggGeom.BoxElems.Add(Box);
+		}
 		Body->CollisionTraceFlag = CTF_UseSimpleAsComplex;
 		Body->InvalidatePhysicsData();
 		Body->CreatePhysicsMeshes();

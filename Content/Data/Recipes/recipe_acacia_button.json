@@ -1,0 +1,14 @@
+{
+  "id": "acacia_button",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "AcaciaPlanks"
+    }
+  ],
+  "result": {
+    "item": "AcaciaButton",
+    "count": 1
+  },
+  "gridSize": 2
+}

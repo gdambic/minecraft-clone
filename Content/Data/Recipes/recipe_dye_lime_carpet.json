@@ -1,0 +1,33 @@
+{
+  "id": "dye_lime_carpet",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "LimeDye"
+    },
+    {
+      "items": [
+        "BlackCarpet",
+        "BlueCarpet",
+        "BrownCarpet",
+        "CyanCarpet",
+        "GrayCarpet",
+        "GreenCarpet",
+        "LightBlueCarpet",
+        "LightGrayCarpet",
+        "MagentaCarpet",
+        "OrangeCarpet",
+        "PinkCarpet",
+        "PurpleCarpet",
+        "RedCarpet",
+        "YellowCarpet",
+        "WhiteCarpet"
+      ]
+    }
+  ],
+  "result": {
+    "item": "LimeCarpet",
+    "count": 1
+  },
+  "gridSize": 2
+}

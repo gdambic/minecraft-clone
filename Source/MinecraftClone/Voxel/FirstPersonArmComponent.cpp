@@ -17,6 +17,26 @@
 
 namespace
 {
+	/**
+	 * Postavi materijal samo ako na slotu nije vec on ili njegova osvijetljena kopija.
+	 * UBlockLightReceiverComponent svjetlo baklje upisuje u vlastitu dinamicku kopiju
+	 * materijala; SetHeldItem se zove svaki frame, pa bi bezuvjetni SetMaterial tu kopiju
+	 * vratio na neosvijetljeni original i predmet bi blizu baklje treperio.
+	 */
+	void SetMaterialKeepingLight(UMeshComponent* Mesh, UMaterialInterface* Material)
+	{
+		UMaterialInterface* Current = Mesh->GetMaterial(0);
+		const UMaterialInstanceDynamic* MID = Cast<UMaterialInstanceDynamic>(Current);
+		if (Current == Material || (MID && MID->Parent == Material))
+		{
+			return;
+		}
+		Mesh->SetMaterial(0, Material);
+	}
+}
+
+namespace
+{
 	const FName GSpriteTextureParam(TEXT("SpriteTexture"));
 }
 
@@ -432,7 +452,7 @@ void UFirstPersonArmComponent::SetHeldItem(EItemType ItemType)
 	if (BlockMaterial)
 	{
 		ArmMesh->SetVisibility(true);
-		ArmMesh->SetMaterial(0, BlockMaterial);
+		SetMaterialKeepingLight(ArmMesh, BlockMaterial);
 		ArmMesh->SetRelativeScale3D(HeldBlockScale);
 		HeldItemMesh->SetVisibility(false);
 		HeldSpriteMesh->SetVisibility(false);
@@ -458,7 +478,7 @@ void UFirstPersonArmComponent::SetHeldItem(EItemType ItemType)
 
 	HeldSpriteMesh->SetVisibility(false);
 	ArmMesh->SetVisibility(true);
-	ArmMesh->SetMaterial(0, DefaultArmMaterial);
+	SetMaterialKeepingLight(ArmMesh, DefaultArmMaterial);
 	ArmMesh->SetRelativeScale3D(ArmScale);
 
 	// 3) Oruzje bez vlastitog sprite-a: stari placeholder mac
@@ -507,6 +527,6 @@ void UFirstPersonArmComponent::UpdateSwordAppearance(EItemType SwordType)
 
 	if (SwordMaterial)
 	{
-		HeldItemMesh->SetMaterial(0, SwordMaterial);
+		SetMaterialKeepingLight(HeldItemMesh, SwordMaterial);
 	}
 }

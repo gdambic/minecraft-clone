@@ -1,0 +1,29 @@
+{
+  "id": "stick",
+  "type": "shaped",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "items": [
+        "OakPlanks",
+        "SprucePlanks",
+        "BirchPlanks",
+        "JunglePlanks",
+        "AcaciaPlanks",
+        "DarkOakPlanks",
+        "PaleOakPlanks",
+        "MangrovePlanks",
+        "BambooPlanks",
+        "CherryPlanks"
+      ]
+    }
+  },
+  "result": {
+    "item": "Stick",
+    "count": 4
+  },
+  "gridSize": 2
+}

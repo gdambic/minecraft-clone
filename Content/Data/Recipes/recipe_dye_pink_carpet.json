@@ -1,0 +1,33 @@
+{
+  "id": "dye_pink_carpet",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "PinkDye"
+    },
+    {
+      "items": [
+        "BlackCarpet",
+        "BlueCarpet",
+        "BrownCarpet",
+        "CyanCarpet",
+        "GrayCarpet",
+        "GreenCarpet",
+        "LightBlueCarpet",
+        "LightGrayCarpet",
+        "LimeCarpet",
+        "MagentaCarpet",
+        "OrangeCarpet",
+        "PurpleCarpet",
+        "RedCarpet",
+        "YellowCarpet",
+        "WhiteCarpet"
+      ]
+    }
+  ],
+  "result": {
+    "item": "PinkCarpet",
+    "count": 1
+  },
+  "gridSize": 2
+}

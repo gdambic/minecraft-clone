@@ -1,0 +1,17 @@
+{
+  "id": "cyan_carpet",
+  "type": "shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "CyanWool"
+    }
+  },
+  "result": {
+    "item": "CyanCarpet",
+    "count": 3
+  },
+  "gridSize": 2
+}

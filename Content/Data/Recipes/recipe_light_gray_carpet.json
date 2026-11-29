@@ -1,0 +1,17 @@
+{
+  "id": "light_gray_carpet",
+  "type": "shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "LightGrayWool"
+    }
+  },
+  "result": {
+    "item": "LightGrayCarpet",
+    "count": 3
+  },
+  "gridSize": 2
+}

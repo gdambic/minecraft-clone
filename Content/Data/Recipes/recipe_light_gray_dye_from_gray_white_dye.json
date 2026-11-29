@@ -1,0 +1,17 @@
+{
+  "id": "light_gray_dye_from_gray_white_dye",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "GrayDye"
+    },
+    {
+      "item": "WhiteDye"
+    }
+  ],
+  "result": {
+    "item": "LightGrayDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

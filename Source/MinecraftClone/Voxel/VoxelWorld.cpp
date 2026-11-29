@@ -1,4 +1,5 @@
 #include "VoxelWorld.h"
+#include "VoxelInstancedMesh.h"
 #include "Block.h"
 #include "ItemDrop.h"
 #include "ChunkGenerator.h"
@@ -168,13 +169,14 @@ AVoxelWorld::AVoxelWorld()
 	SurfaceVisualDepth = 8;
 
 	// Dok registry ne popuni tablice, svaki blok osim zraka je puna kocka
-	for (int32 Type = 0; Type < 256; Type++)
+	for (int32 Type = 0; Type < VoxelGrid::MaxBlockTypes; Type++)
 	{
 		bFullCubeByType[Type] = Type != (int32)EBlockType::Air;
 		bBlocksLightByType[Type] = Type != (int32)EBlockType::Air;
 		EmissionByType[Type] = 0;
 		bStateTransformByType[Type] = false;
 		BehaviorByType[Type] = EBlockBehavior::None;
+		bRandomTicksByType[Type] = false;
 	}
 	WaterMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Water/MI_Water.MI_Water")));
 	WaterSubdivisions = 2;
@@ -233,6 +235,7 @@ void AVoxelWorld::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	ApplyPendingChunkVisuals();
 	TickFurnaces(DeltaSeconds);
+	TickBlocks(DeltaSeconds);
 	FlushLightDirty();
 	UpdateLightIntensity();
 	TickBlockParticles(DeltaSeconds);
@@ -356,7 +359,7 @@ EBlockType AVoxelWorld::GetBlockTypeAt(FIntVector GridPosition) const
 	return Chunk->GetBlock(GridToLocal(GridPosition));
 }
 
-uint8 AVoxelWorld::GetBlockStateAt(FIntVector GridPosition) const
+uint16 AVoxelWorld::GetBlockStateAt(FIntVector GridPosition) const
 {
 	const FVoxelChunk* Chunk = IsValidZ(GridPosition.Z) ? FindChunk(GridToChunk(GridPosition)) : nullptr;
 	if (!Chunk || Chunk->State == EChunkState::Generating)
@@ -366,7 +369,7 @@ uint8 AVoxelWorld::GetBlockStateAt(FIntVector GridPosition) const
 	return Chunk->GetState(GridToLocal(GridPosition));
 }
 
-bool AVoxelWorld::SetBlockData(const FIntVector& GridPos, EBlockType Type, bool bMarkModified, uint8 State)
+bool AVoxelWorld::SetBlockData(const FIntVector& GridPos, EBlockType Type, bool bMarkModified, uint16 State)
 {
 	if (!IsValidZ(GridPos.Z))
 	{
@@ -524,7 +527,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 		TArray<FBlockDefinition> Definitions = Registry->GetAllBlockDefinitions();
 		Definitions.Sort([](const FBlockDefinition& A, const FBlockDefinition& B)
 		{
-			return (uint8)A.BlockType < (uint8)B.BlockType;
+			return (uint16)A.BlockType < (uint16)B.BlockType;
 		});
 		for (const FBlockDefinition& Def : Definitions)
 		{
@@ -888,8 +891,10 @@ void AVoxelWorld::SoakSnapPlayerToGround()
 
 FIntVector AVoxelWorld::WorldToGrid(const FVector& WorldPos) const
 {
+	// GridToWorld je srediste celije (kocka centrirana na pivotu), pa celija k pokriva
+	// k - 0.5 .. k + 0.5 blokova od ishodista
 	const FVector Rel = (WorldPos - GetActorLocation()) / BlockSize;
-	return FIntVector(FMath::FloorToInt(Rel.X), FMath::FloorToInt(Rel.Y), FMath::FloorToInt(Rel.Z));
+	return FIntVector(FMath::FloorToInt(Rel.X + 0.5), FMath::FloorToInt(Rel.Y + 0.5), FMath::FloorToInt(Rel.Z + 0.5));
 }
 
 FVoxelChunk& AVoxelWorld::LoadChunkData(const FIntPoint& Coord)
@@ -912,7 +917,7 @@ FVoxelChunk& AVoxelWorld::LoadChunkData(const FIntPoint& Coord)
 	}
 	else
 	{
-		TArray<uint8> States;
+		TArray<uint16> States;
 		Chunk->Blocks = FChunkGenerator::GenerateChunkData(CachedGenParams, Coord, Chunk->Biomes, &States);
 		if (States.Num() == BlocksPerChunk)
 		{
@@ -1043,7 +1048,7 @@ void AVoxelWorld::UnloadChunk(const FIntPoint& Coord)
 	Chunk->WaterNavBoxes.Reset();
 
 	// ISM komponente + ComponentToChunk unosi zive tocno koliko i chunk
-	for (TPair<EBlockType, FChunkInstanceSet>& Pair : Chunk->InstanceSets)
+	for (TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Chunk->InstanceSets)
 	{
 		if (Pair.Value.Component)
 		{
@@ -1058,6 +1063,8 @@ void AVoxelWorld::UnloadChunk(const FIntPoint& Coord)
 
 	// Decay provjere za pozicije koje vise nisu ucitane su bespredmetne
 	LeavesToCheck.RemoveAll([&Coord](const FIntVector& P) { return GridToChunk(P) == Coord; });
+
+	StashBlockTicksOfChunk(Coord);
 
 	// "Samo memorija" perzistencija: izmijenjeni chunk ostavlja podatke,
 	// neizmijenjeni se baca u cijelosti (formula ga vraca identicnog)
@@ -1239,16 +1246,16 @@ int32 AVoxelWorld::CountChunkInstances(const FVoxelChunk& Chunk, bool bSurface, 
 	int32 Count = 0;
 	if (bSurface)
 	{
-		for (const TPair<EBlockType, FChunkInstanceSet>& Pair : Chunk.InstanceSets)
+		for (const TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Chunk.InstanceSets)
 		{
 			Count += Pair.Value.InstanceToGrid.Num();
 		}
 	}
 	if (bDeep)
 	{
-		for (const TMap<EBlockType, FChunkInstanceSet>& Sets : Chunk.DeepSets)
+		for (const TMap<FBlockVisualKey, FChunkInstanceSet>& Sets : Chunk.DeepSets)
 		{
-			for (const TPair<EBlockType, FChunkInstanceSet>& Pair : Sets)
+			for (const TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Sets)
 			{
 				Count += Pair.Value.InstanceToGrid.Num();
 			}
@@ -1274,7 +1281,7 @@ bool AVoxelWorld::HasBlockInstance(FIntVector Pos) const
 	{
 		return false;
 	}
-	for (const TPair<EBlockType, FChunkInstanceSet>& Pair : Chunk->InstanceSets)
+	for (const TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Chunk->InstanceSets)
 	{
 		if (Pair.Value.GridToInstance.Contains(Pos))
 		{
@@ -1284,7 +1291,7 @@ bool AVoxelWorld::HasBlockInstance(FIntVector Pos) const
 	const int32 Section = SectionIndex(Pos.Z);
 	if (Chunk->DeepSets.IsValidIndex(Section))
 	{
-		for (const TPair<EBlockType, FChunkInstanceSet>& Pair : Chunk->DeepSets[Section])
+		for (const TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Chunk->DeepSets[Section])
 		{
 			if (Pair.Value.GridToInstance.Contains(Pos))
 			{
@@ -1371,7 +1378,27 @@ void AVoxelWorld::BuildDeepSection(FVoxelChunk& Chunk, int32 Section)
 	const FIntVector Origin = ChunkOrigin(Chunk.Coord);
 	const int32 MinZ = WorldMinZ + (Section << SectionSizeLog2);
 	const int32 MaxZ = MinZ + (1 << SectionSizeLog2) - 1;
-	TMap<EBlockType, TArray<FIntVector>> ExposedByType;
+	TMap<FBlockVisualKey, TArray<FIntVector>> ExposedByType;
+
+	// Susjedne celije stupca su najcesce iste vrste, pa se popis te vrste pamti
+	// umjesto da se za svaki blok trazi u mapi. Vrsta s vise modela ide po stanju.
+	EBlockType LastType = EBlockType::Air;
+	TArray<FIntVector>* LastList = nullptr;
+	const auto AddExposed = [this, &Chunk, &Origin, &ExposedByType, &LastType, &LastList](EBlockType Type, const FIntVector& Local)
+	{
+		if (StateModelByType[(uint16)Type].Num() > 0)
+		{
+			ExposedByType.FindOrAdd(GetVisualKey(Type, Chunk.GetState(Local))).Add(Origin + Local);
+			LastList = nullptr;
+			return;
+		}
+		if (Type != LastType || !LastList)
+		{
+			LastList = &ExposedByType.FindOrAdd(FBlockVisualKey(Type));
+			LastType = Type;
+		}
+		LastList->Add(Origin + Local);
+	};
 
 	for (int32 LocalY = 0; LocalY < ChunkSize; LocalY++)
 	{
@@ -1386,13 +1413,13 @@ void AVoxelWorld::BuildDeepSection(FVoxelChunk& Chunk, int32 Section)
 				// Promovirani actor vec predstavlja svoj blok (instanca i actor nikad zajedno)
 				if (Type != EBlockType::Air && (!IsFullCube(Type) || IsBlockExposedInChunk(Chunk, Local)) && !Blocks.Contains(Origin + Local))
 				{
-					ExposedByType.FindOrAdd(Type).Add(Origin + Local);
+					AddExposed(Type, Local);
 				}
 			}
 		}
 	}
 
-	for (const TPair<EBlockType, TArray<FIntVector>>& Pair : ExposedByType)
+	for (const TPair<FBlockVisualKey, TArray<FIntVector>>& Pair : ExposedByType)
 	{
 		AddChunkInstancesBatch(Chunk, Pair.Key, Pair.Value, Section);
 	}
@@ -1405,7 +1432,7 @@ void AVoxelWorld::RemoveDeepSection(FVoxelChunk& Chunk, int32 Section)
 	{
 		return;
 	}
-	for (TPair<EBlockType, FChunkInstanceSet>& Pair : Chunk.DeepSets[Section])
+	for (TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Chunk.DeepSets[Section])
 	{
 		if (Pair.Value.Component)
 		{
@@ -1525,7 +1552,27 @@ void AVoxelWorld::ApplyChunkVisuals(FVoxelChunk& Chunk)
 
 	// ISM instance SAMO za izlozene blokove (zakopani ostaju samo podaci).
 	// Batch AddInstances po tipu - jedan poziv umjesto tisuca.
-	TMap<EBlockType, TArray<FIntVector>> ExposedByType;
+	TMap<FBlockVisualKey, TArray<FIntVector>> ExposedByType;
+
+	// Susjedne celije stupca su najcesce iste vrste, pa se popis te vrste pamti
+	// umjesto da se za svaki blok trazi u mapi. Vrsta s vise modela ide po stanju.
+	EBlockType LastType = EBlockType::Air;
+	TArray<FIntVector>* LastList = nullptr;
+	const auto AddExposed = [this, &Chunk, &Origin, &ExposedByType, &LastType, &LastList](EBlockType Type, const FIntVector& Local)
+	{
+		if (StateModelByType[(uint16)Type].Num() > 0)
+		{
+			ExposedByType.FindOrAdd(GetVisualKey(Type, Chunk.GetState(Local))).Add(Origin + Local);
+			LastList = nullptr;
+			return;
+		}
+		if (Type != LastType || !LastList)
+		{
+			LastList = &ExposedByType.FindOrAdd(FBlockVisualKey(Type));
+			LastType = Type;
+		}
+		LastList->Add(Origin + Local);
+	};
 
 	for (int32 LocalY = 0; LocalY < ChunkSize; LocalY++)
 	{
@@ -1540,13 +1587,13 @@ void AVoxelWorld::ApplyChunkVisuals(FVoxelChunk& Chunk)
 				}
 				if (!IsFullCube(Type) || IsBlockExposedInChunk(Chunk, FIntVector(LocalX, LocalY, Z)))
 				{
-					ExposedByType.FindOrAdd(Type).Add(Origin + FIntVector(LocalX, LocalY, Z));
+					AddExposed(Type, FIntVector(LocalX, LocalY, Z));
 				}
 			}
 		}
 	}
 
-	for (const TPair<EBlockType, TArray<FIntVector>>& Pair : ExposedByType)
+	for (const TPair<FBlockVisualKey, TArray<FIntVector>>& Pair : ExposedByType)
 	{
 		AddChunkInstancesBatch(Chunk, Pair.Key, Pair.Value);
 	}
@@ -2464,30 +2511,27 @@ bool AVoxelWorld::IsBlockExposedInChunk(const FVoxelChunk& Chunk, const FIntVect
 	return false;
 }
 
-FBox AVoxelWorld::GetBlockOutlineBox(EBlockType Type, uint8 State)
+FBox AVoxelWorld::GetBlockOutlineBox(EBlockType Type, uint16 State)
 {
 	// Blok s vlastitim obrisom (baklja): obris je zadan za stanje bez zakreta,
 	// a polozaj stanja ga zakrece i pomice (gumb na zidu, gornja ploca)
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (Def && Def->bHasShape)
+	if (Def && Def->Models.Num() > 0)
 	{
-		const FBox Shape(Def->Shape.Min * BlockSize, Def->Shape.Max * BlockSize);
-		return Shape.TransformBy(Def->GetStateTransform(State, BlockSize));
+		return GetModelShape(*Def, Def->GetStateModel(State)).TransformBy(Def->GetStateTransform(State, BlockSize));
 	}
 
 	// Mesh je izvor istine o tome gdje blok vizualno pocinje i gdje zavrsava:
 	// i ISM instanca i promovirani actor stoje na GridToWorld(Pos), pa su
 	// bounds mesha u lokalnom prostoru upravo kutija koju treba obrubiti.
 	BuildBlockAssetCache();
-	if (const FBlockAssets* Assets = BlockAssetCache.Find(Type))
+	if (const UStaticMesh* Mesh = GetModelMesh(Type, GetVisualKey(Type, State).Model))
 	{
-		if (Assets->Mesh)
-		{
-			// Izmjereno za /Engine/BasicShapes/Cube: min (-50,-50,-50),
-			// max (50,50,50) - kocka je centrirana na pivotu.
-			return Assets->Mesh->GetBoundingBox();
-		}
+		// Izmjereno za /Engine/BasicShapes/Cube: min (-50,-50,-50),
+		// max (50,50,50) - kocka je centrirana na pivotu.
+		const FBox Bounds = Mesh->GetBoundingBox();
+		return Def && Def->StateTransform.Num() > 0 ? Bounds.TransformBy(Def->GetStateTransform(State, BlockSize)) : Bounds;
 	}
 
 	const float Half = BlockSize * 0.5f;
@@ -2556,10 +2600,11 @@ ABlock* AVoxelWorld::PromoteToActor(FIntVector Pos)
 		}
 
 		NewBlock->SetGridPosition(Pos);
-		NewBlock->InitializeFromRegistry(Type, *BlockDefinition, BlockAssets.Mesh, Material);
+		NewBlock->InitializeFromRegistry(Type, *BlockDefinition,
+			GetModelMesh(Type, GetVisualKey(Type, GetBlockStateAt(Pos)).Model), Material);
 
 		// Blok bez kolizije: igrac prolazi, pogada ga samo zraka nisana
-		if (!BlockDefinition->bHasCollision && NewBlock->MeshComponent)
+		if (IsModelPassable(*BlockDefinition, GetVisualKey(Type, GetBlockStateAt(Pos)).Model) && NewBlock->MeshComponent)
 		{
 			NewBlock->MeshComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
 			NewBlock->MeshComponent->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
@@ -2594,16 +2639,18 @@ void AVoxelWorld::DemoteToInstance(FIntVector Pos)
 
 // === ISM INSTANCE ===
 
-FChunkInstanceSet* AVoxelWorld::EnsureChunkInstanceSet(FVoxelChunk& Chunk, EBlockType Type, int32 DeepSection)
+FChunkInstanceSet* AVoxelWorld::EnsureChunkInstanceSet(FVoxelChunk& Chunk, FBlockVisualKey Key, int32 DeepSection)
 {
-	// Povrsina ima jedan set po tipu, podzemlje jedan po tipu i odsjecku
+	const EBlockType Type = Key.Type;
+
+	// Povrsina ima jedan set po tipu i modelu, podzemlje jedan po tipu, modelu i odsjecku
 	if (DeepSection != INDEX_NONE && Chunk.DeepSets.Num() != SectionsPerChunk)
 	{
 		Chunk.DeepSets.SetNum(SectionsPerChunk);
 	}
-	TMap<EBlockType, FChunkInstanceSet>& Sets = DeepSection != INDEX_NONE ? Chunk.DeepSets[DeepSection] : Chunk.InstanceSets;
+	TMap<FBlockVisualKey, FChunkInstanceSet>& Sets = DeepSection != INDEX_NONE ? Chunk.DeepSets[DeepSection] : Chunk.InstanceSets;
 
-	if (FChunkInstanceSet* Existing = Sets.Find(Type))
+	if (FChunkInstanceSet* Existing = Sets.Find(Key))
 	{
 		// Component == nullptr je cache-irani negativni rezultat (tip bez mesha)
 		return Existing->Component ? Existing : nullptr;
@@ -2614,22 +2661,24 @@ FChunkInstanceSet* AVoxelWorld::EnsureChunkInstanceSet(FVoxelChunk& Chunk, EBloc
 	const FBlockAssets* Assets = BlockAssetCache.Find(Type);
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (!Assets || !Assets->Mesh || !Def)
+	UStaticMesh* Mesh = Assets && Def ? GetModelMesh(Type, Key.Model) : nullptr;
+	if (!Mesh)
 	{
-		UE_LOG(LogTemp, Error, TEXT("EnsureChunkInstanceSet: tip %d nema mesh/definiciju - bez vizuala"), (int32)Type);
-		Sets.Add(Type);   // marker da ne pokusavamo ponovno
+		UE_LOG(LogTemp, Error, TEXT("EnsureChunkInstanceSet: tip %d (model %d) nema mesh/definiciju - bez vizuala"), (int32)Type, (int32)Key.Model);
+		Sets.Add(Key);   // marker da ne pokusavamo ponovno
 		return nullptr;
 	}
 
 	// Lazy kreiranje: ISM komponenta nastaje kad chunk prvi put dobije blok
 	// ovog tipa. MakeUniqueObjectName jer ime unistene komponente ostaje
 	// zauzeto do GC-a (unload pa brzi reload istog chunka).
-	const FString BaseName = FString::Printf(TEXT("ISM_%s_%d_%d%s"),
-		*StaticEnum<EBlockType>()->GetNameStringByValue((int64)Type), Chunk.Coord.X, Chunk.Coord.Y,
+	const FString BaseName = FString::Printf(TEXT("ISM_%s%s_%d_%d%s"),
+		*StaticEnum<EBlockType>()->GetNameStringByValue((int64)Type),
+		Key.Model != 0 ? *FString::Printf(TEXT("_M%d"), (int32)Key.Model) : TEXT(""), Chunk.Coord.X, Chunk.Coord.Y,
 		DeepSection != INDEX_NONE ? *FString::Printf(TEXT("_S%d"), DeepSection) : TEXT(""));
-	UInstancedStaticMeshComponent* ISM = NewObject<UInstancedStaticMeshComponent>(
-		this, MakeUniqueObjectName(this, UInstancedStaticMeshComponent::StaticClass(), FName(*BaseName)));
-	ISM->SetStaticMesh(Assets->Mesh);
+	UVoxelInstancedMesh* ISM = NewObject<UVoxelInstancedMesh>(
+		this, MakeUniqueObjectName(this, UVoxelInstancedMesh::StaticClass(), FName(*BaseName)));
+	ISM->SetStaticMesh(Mesh);
 	if (Assets->Material)
 	{
 		ISM->SetMaterial(0, Assets->Material);
@@ -2638,10 +2687,10 @@ FChunkInstanceSet* AVoxelWorld::EnsureChunkInstanceSet(FVoxelChunk& Chunk, EBloc
 	ISM->SetCollisionProfileName(TEXT("BlockAll"));
 	ISM->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	ISM->SetCanEverAffectNavigation(true);
-	if (!Def->bHasCollision)
+	if (IsModelPassable(*Def, Key.Model))
 	{
-		// Blok bez kolizije (baklja): igrac, mobovi i dropovi prolaze, pogada
-		// ga samo zraka nisana (ECC_Visibility), a navmesh ga ne vidi
+		// Blok bez kolizije (baklja, otvorena vrata ograde): igrac, mobovi i dropovi
+		// prolaze, pogada ga samo zraka nisana (ECC_Visibility), a navmesh ga ne vidi
 		ISM->SetCollisionResponseToAllChannels(ECR_Ignore);
 		ISM->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 		ISM->SetCanEverAffectNavigation(false);
@@ -2658,10 +2707,10 @@ FChunkInstanceSet* AVoxelWorld::EnsureChunkInstanceSet(FVoxelChunk& Chunk, EBloc
 	ISM->SetupAttachment(GetRootComponent());
 	ISM->RegisterComponent();
 
-	FChunkInstanceSet& NewSet = Sets.Add(Type);
+	FChunkInstanceSet& NewSet = Sets.Add(Key);
 	NewSet.Component = ISM;
 	NewSet.BiomeTint = Def->BiomeTint;
-	ComponentToChunk.Add(ISM, TPair<FIntPoint, EBlockType>(Chunk.Coord, Type));
+	ComponentToChunk.Add(ISM, TPair<FIntPoint, FBlockVisualKey>(Chunk.Coord, Key));
 	return &NewSet;
 }
 
@@ -2685,12 +2734,16 @@ void AVoxelWorld::AddBlockInstance(FIntVector Pos, EBlockType Type)
 		}
 	}
 
-	FChunkInstanceSet* Set = EnsureChunkInstanceSet(*Chunk, Type, DeepSection);
+	FChunkInstanceSet* Set = EnsureChunkInstanceSet(*Chunk, GetVisualKey(Type, Chunk->GetState(GridToLocal(Pos))), DeepSection);
 	if (!Set || Set->GridToInstance.Contains(Pos))
 	{
 		return;
 	}
 
+	if (UVoxelInstancedMesh* VoxelMesh = Cast<UVoxelInstancedMesh>(Set->Component))
+	{
+		VoxelMesh->RefreshNavigationBounds();
+	}
 	const int32 Index = Set->Component->AddInstance(
 		GetBlockInstanceTransform(Pos, Type, Chunk->GetState(GridToLocal(Pos))), /*bWorldSpace=*/true);
 
@@ -2712,14 +2765,15 @@ void AVoxelWorld::AddBlockInstance(FIntVector Pos, EBlockType Type)
 	Set->InstanceToGrid.Add(Pos);
 }
 
-void AVoxelWorld::AddChunkInstancesBatch(FVoxelChunk& Chunk, EBlockType Type, const TArray<FIntVector>& Positions, int32 DeepSection)
+void AVoxelWorld::AddChunkInstancesBatch(FVoxelChunk& Chunk, FBlockVisualKey Key, const TArray<FIntVector>& Positions, int32 DeepSection)
 {
 	if (Positions.Num() == 0)
 	{
 		return;
 	}
 
-	FChunkInstanceSet* Set = EnsureChunkInstanceSet(Chunk, Type, DeepSection);
+	const EBlockType Type = Key.Type;
+	FChunkInstanceSet* Set = EnsureChunkInstanceSet(Chunk, Key, DeepSection);
 	if (!Set)
 	{
 		return;
@@ -2727,7 +2781,7 @@ void AVoxelWorld::AddChunkInstancesBatch(FVoxelChunk& Chunk, EBlockType Type, co
 
 	TArray<FTransform> Transforms;
 	Transforms.Reserve(Positions.Num());
-	const bool bStateTransform = bStateTransformByType[(uint8)Type];
+	const bool bStateTransform = bStateTransformByType[(uint16)Type];
 	for (const FIntVector& Pos : Positions)
 	{
 		Transforms.Add(bStateTransform
@@ -2752,7 +2806,7 @@ void AVoxelWorld::AddChunkInstancesBatch(FVoxelChunk& Chunk, EBlockType Type, co
 	// tinta (bijelo): AddInstances custom data puni nulama, a materijal gornju
 	// stranicu mnozi tintom, pa bi nula dala crnu plohu.
 	const bool bWithLight = ChunkMayHaveLight(Chunk);
-	const bool bWithVariant = StateVariantByType[(uint8)Type].Num() > 0;
+	const bool bWithVariant = StateVariantByType[(uint16)Type].Num() > 0;
 	{
 		TArray<float> Custom;
 		Custom.SetNumZeroed(Positions.Num() * NumBlockCustomFloats);
@@ -2792,9 +2846,9 @@ void AVoxelWorld::RemoveBlockInstance(FIntVector Pos)
 		return;
 	}
 
-	const auto RemoveFrom = [&Pos](TMap<EBlockType, FChunkInstanceSet>& Sets)
+	const auto RemoveFrom = [&Pos](TMap<FBlockVisualKey, FChunkInstanceSet>& Sets)
 	{
-		for (TPair<EBlockType, FChunkInstanceSet>& Pair : Sets)
+		for (TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Sets)
 		{
 			FChunkInstanceSet& Set = Pair.Value;
 			const int32* Found = Set.GridToInstance.Find(Pos);
@@ -2852,7 +2906,7 @@ bool AVoxelWorld::ResolveHitToGrid(const FHitResult& Hit, FIntVector& OutPos, EB
 	}
 
 	// ISM instanca: Hit.Item je indeks instance u pogodenoj komponenti
-	const TPair<FIntPoint, EBlockType>* Key = ComponentToChunk.Find(Hit.GetComponent());
+	const TPair<FIntPoint, FBlockVisualKey>* Key = ComponentToChunk.Find(Hit.GetComponent());
 	if (!Key)
 	{
 		return false;
@@ -2869,7 +2923,7 @@ bool AVoxelWorld::ResolveHitToGrid(const FHitResult& Hit, FIntVector& OutPos, EB
 	if (!Set || Set->Component.Get() != Hit.GetComponent())
 	{
 		Set = nullptr;
-		for (const TMap<EBlockType, FChunkInstanceSet>& Sets : Chunk->DeepSets)
+		for (const TMap<FBlockVisualKey, FChunkInstanceSet>& Sets : Chunk->DeepSets)
 		{
 			const FChunkInstanceSet* DeepSet = Sets.Find(Key->Value);
 			if (DeepSet && DeepSet->Component.Get() == Hit.GetComponent())
@@ -2885,11 +2939,11 @@ bool AVoxelWorld::ResolveHitToGrid(const FHitResult& Hit, FIntVector& OutPos, EB
 	}
 
 	OutPos = Set->InstanceToGrid[Hit.Item];
-	OutType = Key->Value;
+	OutType = Key->Value.Type;
 	return true;
 }
 
-void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems)
+void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems, EItemType Tool)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
 	if (Type == EBlockType::Air)
@@ -2897,30 +2951,57 @@ void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems)
 		return;
 	}
 
-	// Drop sansa iz registry definicije
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (bDropItems && Def && Def->DropItemType != EItemType::None && FMath::FRand() < Def->DropChance)
+	if (bDropItems)
 	{
-		// Rijedak drop zamjenjuje obicni (Gravel -> Flint); inace DropCountMin..Max komada
-		const bool bRare = Def->RareDropItemType != EItemType::None && FMath::FRand() < Def->RareDropChance;
-		const EItemType DropType = bRare ? Def->RareDropItemType : Def->DropItemType;
-		const int32 DropCount = bRare ? 1 : FMath::RandRange(Def->DropCountMin, FMath::Max(Def->DropCountMin, Def->DropCountMax));
+		TArray<FLootDrop> Drops;
+		GetBlockDrops(Type, GetBlockStateAt(Pos), Tool, Drops);
 
 		// GridToWorld je srediste bloka (kocka centrirana na pivotu). Kao u
 		// Minecraftu (Block.popResource) drop dobije pomak do ±0.25 bloka po osi.
 		const float Jitter = BlockSize * 0.25f;
-		for (int32 i = 0; i < DropCount; i++)
+		for (const FLootDrop& Drop : Drops)
 		{
-			const FVector DropLocation = GridToWorld(Pos.X, Pos.Y, Pos.Z)
-				+ FVector(FMath::FRandRange(-Jitter, Jitter),
-				          FMath::FRandRange(-Jitter, Jitter),
-				          FMath::FRandRange(-Jitter, Jitter));
-			AItemDrop::SpawnItemDrop(this, DropType, DropLocation);
+			for (int32 i = 0; i < Drop.Count; i++)
+			{
+				const FVector DropLocation = GridToWorld(Pos.X, Pos.Y, Pos.Z)
+					+ FVector(FMath::FRandRange(-Jitter, Jitter),
+					          FMath::FRandRange(-Jitter, Jitter),
+					          FMath::FRandRange(-Jitter, Jitter));
+				AItemDrop::SpawnItemDrop(this, Drop.Item, DropLocation);
+			}
 		}
 	}
 
 	NotifyBlockDestroyed(Pos, Type);
+}
+
+void AVoxelWorld::GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& OutDrops, FRandomStream* Random) const
+{
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+	if (!Def)
+	{
+		return;
+	}
+	const FLootTable* Table = Registry->GetLootTable(Type);
+	if (!Table)
+	{
+		// Blok kojeg u Minecraftu nema (Limestone); Bedrock nema ni tablicu ni predmet
+		if (Def->DropItemType != EItemType::None)
+		{
+			OutDrops.Add({ Def->DropItemType, 1 });
+		}
+		return;
+	}
+
+	FRandomStream LocalRandom(FMath::Rand());
+	FLootContext Context;
+	Context.Block = Type;
+	Context.State = State;
+	Context.BlockDef = Def;
+	Context.Tool = Tool;
+	Context.Random = Random ? Random : &LocalRandom;
+	Table->GetRandomItems(Context, OutDrops);
 }
 
 void AVoxelWorld::SetBlockCrack(uint32 BreakerId, FIntVector Pos, int32 Stage)
@@ -2931,6 +3012,20 @@ void AVoxelWorld::SetBlockCrack(uint32 BreakerId, FIntVector Pos, int32 Stage)
 	}
 }
 
+void AVoxelWorld::EnsureNeighborVisuals(const FIntVector& GridPosition)
+{
+	// No-op za pozicije bez podataka ili s vec postojecim vizualom
+	static const FIntVector Neighbors[6] = {
+		FIntVector(1, 0, 0), FIntVector(-1, 0, 0),
+		FIntVector(0, 1, 0), FIntVector(0, -1, 0),
+		FIntVector(0, 0, 1), FIntVector(0, 0, -1)
+	};
+	for (const FIntVector& Offset : Neighbors)
+	{
+		EnsureBlockVisual(GridPosition + Offset);
+	}
+}
+
 void AVoxelWorld::NotifyBlockDestroyed(FIntVector GridPosition, EBlockType DestroyedType)
 {
 	// Jedina tocka kroz koju prolazi svako unistenje (kopanje, DestroyBlockAt,
@@ -2938,9 +3033,9 @@ void AVoxelWorld::NotifyBlockDestroyed(FIntVector GridPosition, EBlockType Destr
 	UBlockSoundLibrary::PlayBlockSound(this, DestroyedType, EBlockSoundEvent::Break,
 		GridToWorld(GridPosition.X, GridPosition.Y, GridPosition.Z));
 
-	// Razbijena pec ispusti sve sto je u njoj, cime god bila razbijena
-	// (AbstractFurnaceBlockEntity.preRemoveSideEffects)
-	RemoveFurnaceAt(GridPosition, /*bDropContents=*/true);
+	// Razbijen blok sa sadrzajem (pec) ispusti sve sto je u njemu, cime god bio
+	// razbijen (BaseContainerBlockEntity.preRemoveSideEffects)
+	RemoveBlockEntityAt(GridPosition, /*bDropContents=*/true);
 
 	SetBlockData(GridPosition, EBlockType::Air, /*bMarkModified=*/true);
 	UpdateLightForBlockChange(GridPosition, EBlockType::Air);
@@ -2960,16 +3055,7 @@ void AVoxelWorld::NotifyBlockDestroyed(FIntVector GridPosition, EBlockType Destr
 	}
 
 	// Susjedi su mozda upravo postali izlozeni -> lazy instanca
-	// (no-op za pozicije bez podataka ili s vec postojecim vizualom)
-	static const FIntVector Neighbors[6] = {
-		FIntVector(1, 0, 0), FIntVector(-1, 0, 0),
-		FIntVector(0, 1, 0), FIntVector(0, -1, 0),
-		FIntVector(0, 0, 1), FIntVector(0, 0, -1)
-	};
-	for (const FIntVector& Offset : Neighbors)
-	{
-		EnsureBlockVisual(GridPosition + Offset);
-	}
+	EnsureNeighborVisuals(GridPosition);
 
 	// Leaf decay notifikacije
 	if (DestroyedType == EBlockType::OakLog || DestroyedType == EBlockType::BirchLog)
@@ -3038,14 +3124,14 @@ FLinearColor AVoxelWorld::GetBiomeTintAt(FIntVector Pos, EBiomeTintType TintType
 	return TintType == EBiomeTintType::Foliage ? Biome.FoliageTint : Biome.GrassTint;
 }
 
-void AVoxelWorld::SetBlockType(int32 X, int32 Y, int32 Z, EBlockType NewType)
+void AVoxelWorld::SetBlockType(int32 X, int32 Y, int32 Z, EBlockType NewType, uint16 NewState)
 {
 	FIntVector GridPos(X, Y, Z);
 
 	if (NewType == EBlockType::Air)
 	{
 		// Air = prazna celija - ukloni podatke i vizual
-		RemoveFurnaceAt(GridPos, /*bDropContents=*/false);
+		RemoveBlockEntityAt(GridPos, /*bDropContents=*/false);
 		SetBlockData(GridPos, EBlockType::Air, /*bMarkModified=*/true);
 		UpdateLightForBlockChange(GridPos, EBlockType::Air);
 		RemoveBlockInstance(GridPos);
@@ -3054,19 +3140,28 @@ void AVoxelWorld::SetBlockType(int32 X, int32 Y, int32 Z, EBlockType NewType)
 			Blocks.Remove(GridPos);
 			Actor->Destroy();
 		}
+		// Susjedi su mozda upravo postali izlozeni (kao u NotifyBlockDestroyed): bez
+		// instance nemaju ni koliziju, pa bi igrac propao kroz tlo ispod uklonjenog bloka
+		EnsureNeighborVisuals(GridPos);
 		NotifyNeighborsChanged(GridPos);
 		return;
 	}
 
-	if (!SetBlockData(GridPos, NewType, /*bMarkModified=*/true))
+	if (!SetBlockData(GridPos, NewType, /*bMarkModified=*/true, NewState))
 	{
 		return;
 	}
-	UpdateLightForBlockChange(GridPos, NewType);
+	UpdateLightForBlockChange(GridPos, NewType, NewState);
+
+	OnBlockPlacedForTicks(GridPos, NewType);
 
 	if (ABlock* Actor = Blocks.FindRef(GridPos))
 	{
-		Actor->SetBlockType(NewType);
+		// Promovirani blok (fokus) mora dobiti mesh, materijal i koliziju nove vrste:
+		// actor se gradi iznova kao pri fokusiranju (lik u sljedecem frameu fokusira novi)
+		Blocks.Remove(GridPos);
+		Actor->Destroy();
+		PromoteToActor(GridPos);
 		NotifyNeighborsChanged(GridPos);
 		return;
 	}
@@ -3077,6 +3172,10 @@ void AVoxelWorld::SetBlockType(int32 X, int32 Y, int32 Z, EBlockType NewType)
 	{
 		AddBlockInstance(GridPos, NewType);
 	}
+	if (!IsFullCube(NewType))
+	{
+		EnsureNeighborVisuals(GridPos);
+	}
 	NotifyNeighborsChanged(GridPos);
 }
 
@@ -3086,7 +3185,7 @@ FVector AVoxelWorld::GridToWorld(int32 X, int32 Y, int32 Z)
 	return GetActorLocation() + FVector(X * BlockSize, Y * BlockSize, Z * BlockSize);
 }
 
-bool AVoxelWorld::SetBlockStateAt(FIntVector GridPosition, uint8 NewState)
+bool AVoxelWorld::SetBlockStateAt(FIntVector GridPosition, uint16 NewState)
 {
 	const EBlockType Type = GetBlockTypeAt(GridPosition);
 	if (Type == EBlockType::Air || GetBlockStateAt(GridPosition) == NewState
@@ -3101,6 +3200,24 @@ bool AVoxelWorld::SetBlockStateAt(FIntVector GridPosition, uint8 NewState)
 	{
 		const FTransform StateTransform = GetBlockInstanceTransform(GridPosition, Type, NewState);
 		Actor->SetActorLocationAndRotation(StateTransform.GetLocation(), StateTransform.GetRotation());
+		// Stanje s drugim modelom (gornja ploca, ograda s novim spojem)
+		UStaticMesh* StateMesh = GetModelMesh(Type, GetVisualKey(Type, NewState).Model);
+		if (Actor->MeshComponent && StateMesh && Actor->MeshComponent->GetStaticMesh() != StateMesh)
+		{
+			Actor->MeshComponent->SetStaticMesh(StateMesh);
+			// Vrata ograde se otvore dok su u fokusu: prolaznost prati model stanja
+			const UBlockRegistry* StateRegistry = UBlockRegistry::Get(this);
+			const FBlockDefinition* StateDef = StateRegistry ? StateRegistry->GetBlockDefinition(Type) : nullptr;
+			if (StateDef && IsModelPassable(*StateDef, GetVisualKey(Type, NewState).Model))
+			{
+				Actor->MeshComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
+				Actor->MeshComponent->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+			}
+			else
+			{
+				Actor->MeshComponent->SetCollisionResponseToAllChannels(ECR_Block);
+			}
+		}
 		UMaterialInstanceDynamic* MID = Actor->MeshComponent
 			? Cast<UMaterialInstanceDynamic>(Actor->MeshComponent->GetMaterial(0)) : nullptr;
 		if (MID)
@@ -3117,7 +3234,7 @@ bool AVoxelWorld::SetBlockStateAt(FIntVector GridPosition, uint8 NewState)
 	return true;
 }
 
-bool AVoxelWorld::PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint8 State)
+bool AVoxelWorld::PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint16 State)
 {
 	if (!IsValidZ(GridPosition.Z))
 	{
@@ -3166,6 +3283,7 @@ bool AVoxelWorld::PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint8 S
 	UBlockSoundLibrary::PlayBlockSound(this, Type, EBlockSoundEvent::Place,
 		GridToWorld(GridPosition.X, GridPosition.Y, GridPosition.Z));
 
+	OnBlockPlacedForTicks(GridPosition, Type);
 	NotifyNeighborsChanged(GridPosition);
 	return true;
 }
@@ -3486,13 +3604,12 @@ void AVoxelWorld::BuildBlockAssetCache()
 		Assets.Material = Cast<UMaterialInterface>(Def.Material.TryLoad());
 		if (Def.Model.IsValid())
 		{
-			// Blok s modelom (baklja): mesh se gradi iz Blocks.json, a kolizija mu je obris za ciljanje
-			const float Half = BlockSize * 0.5f;
-			const FBox Shape = Def.bHasShape ? FBox(Def.Shape.Min * BlockSize, Def.Shape.Max * BlockSize)
-				: FBox(FVector(-Half), FVector(Half));
-			const FString MeshName = FString::Printf(TEXT("SM_BlockModel_%s"),
-				*StaticEnum<EBlockType>()->GetNameStringByValue((int64)Def.BlockType));
-			Assets.Mesh = BlockModel::BuildStaticMesh(this, FName(*MeshName), *Def.Model, Assets.Material, Shape, BlockSize);
+			// Blok s modelom (baklja): mesh se gradi iz Blocks.json. Ostali modeli
+			// bloka nastaju pri prvoj upotrebi (GetModelMesh)
+			Assets.ModelMeshes.SetNum(Def.Models.Num());
+			BlockAssetCache.Add(Def.BlockType, Assets);
+			Assets.Mesh = GetModelMesh(Def.BlockType, 0);
+			Assets.ModelMeshes[0] = Assets.Mesh;
 		}
 		else
 		{
@@ -3500,15 +3617,23 @@ void AVoxelWorld::BuildBlockAssetCache()
 		}
 		BlockAssetCache.Add(Def.BlockType, Assets);
 
-		const uint8 TypeIndex = (uint8)Def.BlockType;
+		const uint16 TypeIndex = (uint16)Def.BlockType;
+		checkf(TypeIndex < VoxelGrid::MaxBlockTypes, TEXT("EBlockType %d ne stane u tablice po vrsti (MaxBlockTypes)"), (int32)TypeIndex);
 		bFullCubeByType[TypeIndex] = Def.bFullCube;
 		bBlocksLightByType[TypeIndex] = Def.bBlocksLight;
 		EmissionByType[TypeIndex] = (uint8)FMath::Clamp(Def.LightLevel, 0, 15);
 		bStateTransformByType[TypeIndex] = Def.StateYaw.Num() > 0;
 		StateEmissionByType[TypeIndex] = Def.StateLightLevel;
 		StateVariantByType[TypeIndex] = Def.StateVariant;
-		StateYawByType[TypeIndex] = Def.StateYaw;
+		StateRotationByType[TypeIndex].Reset();
+		for (const FTransform& StateTransform : Def.StateTransform)
+		{
+			StateRotationByType[TypeIndex].Add(StateTransform.GetRotation());
+		}
+		StateModelByType[TypeIndex] = Def.StateModel;
 		BehaviorByType[TypeIndex] = Def.Behavior;
+		bRandomTicksByType[TypeIndex] = Def.bRandomTicks;
+		bAnyRandomTickTypes |= Def.bRandomTicks;
 
 		// Statistika za [PERF] log
 		const FSoftObjectPath* Paths[2] = { &Def.Mesh, &Def.Material };
@@ -3551,6 +3676,74 @@ void AVoxelWorld::BuildBlockAssetCache()
 	const double ElapsedMs = (FPlatformTime::Seconds() - Start) * 1000.0;
 	UE_LOG(LogTemp, Warning, TEXT("[PERF] 1/4 Assets     %8.1f ms   %6d ucitano, %d neuspjelo (%d definicija)"),
 		ElapsedMs, Resolved, Failed, AllBlocks.Num());
+}
+
+UStaticMesh* AVoxelWorld::GetModelMesh(EBlockType Type, int32 ModelIndex)
+{
+	FBlockAssets* Assets = BlockAssetCache.Find(Type);
+	if (!Assets)
+	{
+		return nullptr;
+	}
+	if (!Assets->ModelMeshes.IsValidIndex(ModelIndex))
+	{
+		// Blok bez modela (kocka) ili nepoznat indeks
+		return Assets->Mesh;
+	}
+	if (Assets->ModelMeshes[ModelIndex])
+	{
+		return Assets->ModelMeshes[ModelIndex];
+	}
+
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+	if (!Def || !Def->Models.IsValidIndex(ModelIndex))
+	{
+		return Assets->Mesh;
+	}
+
+	// Kolizija mesha je obris za ciljanje
+	const FBlockModel& Model = *Def->Models[ModelIndex];
+	const FBox Shape = GetModelShape(*Def, ModelIndex);
+	const FString MeshName = FString::Printf(TEXT("SM_BlockModel_%s%s"),
+		*StaticEnum<EBlockType>()->GetNameStringByValue((int64)Type),
+		ModelIndex != 0 ? *FString::Printf(TEXT("_%d"), ModelIndex) : TEXT(""));
+	// Kolizija prvog stanja koje koristi ovaj model (stanja istog modela imaju isti oblik)
+	TArray<FBox> Boxes;
+	for (int32 State = 0; State < Def->StateCollision.Num(); State++)
+	{
+		if (Def->GetStateModel(State) == ModelIndex)
+		{
+			for (const FBox& Box : Def->StateCollision[State])
+			{
+				Boxes.Add(FBox(Box.Min * BlockSize, Box.Max * BlockSize));
+			}
+			break;
+		}
+	}
+	UStaticMesh* Mesh = BlockModel::BuildStaticMesh(this, FName(*MeshName), Model, Assets->Material, Shape, BlockSize, &Boxes);
+	Assets->ModelMeshes[ModelIndex] = Mesh;
+	return Mesh;
+}
+
+FBox AVoxelWorld::GetModelShape(const FBlockDefinition& Def, int32 ModelIndex) const
+{
+	const FBlockModel* Model = Def.Models.IsValidIndex(ModelIndex) ? Def.Models[ModelIndex].Get() : nullptr;
+	if (Model && Model->bHasShape)
+	{
+		return FBox(Model->Shape.Min * BlockSize, Model->Shape.Max * BlockSize);
+	}
+	if (Def.bHasShape)
+	{
+		return FBox(Def.Shape.Min * BlockSize, Def.Shape.Max * BlockSize);
+	}
+	if (Model)
+	{
+		// Blok s modelom bez zadanog obrisa (ploca, ograda, tepih, lanac): kutija oko modela stanja
+		return BlockModel::GetBounds(*Model, BlockSize);
+	}
+	const float Half = BlockSize * 0.5f;
+	return FBox(FVector(-Half), FVector(Half));
 }
 
 const FBlockAssets& AVoxelWorld::GetBlockAssets(EBlockType Type, const FBlockDefinition& BlockDefinition)
@@ -3755,8 +3948,8 @@ void AVoxelWorld::ProcessLeafDecay()
 		// Provjeri ima li vezu s logom
 		if (!HasLogConnection(LeafPos))
 		{
-			// Nema veze - decay: instant unistenje s drop sansom (sapling)
-			// iz registry definicije, bez promoviranja u actor
+			// Nema veze - decay: instant unistenje bez promoviranja u actor; plijen
+			// iz tablice lisca bez alata (sadnica, stap, jabuka)
 			DestroyBlockAt(LeafPos);
 		}
 	}

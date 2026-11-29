@@ -1,0 +1,18 @@
+{
+  "id": "mossy_stone_brick_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "MossyStoneBricks"
+    }
+  },
+  "result": {
+    "item": "MossyStoneBrickWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

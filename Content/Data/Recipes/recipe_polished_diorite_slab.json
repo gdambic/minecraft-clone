@@ -1,0 +1,17 @@
+{
+  "id": "polished_diorite_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "PolishedDiorite"
+    }
+  },
+  "result": {
+    "item": "PolishedDioriteSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

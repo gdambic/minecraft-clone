@@ -212,7 +212,7 @@ void AVoxelWorld::SpawnBlockParticle(int32 Kind, const FVector& Position)
 bool AVoxelWorld::AnimateBlock(const FIntVector& Pos)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const EBlockBehavior Behavior = BehaviorByType[(uint8)Type];
+	const EBlockBehavior Behavior = BehaviorByType[(uint16)Type];
 	if (Behavior == EBlockBehavior::Furnace)
 	{
 		// FurnaceBlock.animateTick: samo dok gori. Dim i plamen nastaju na prednjoj
@@ -220,7 +220,7 @@ bool AVoxelWorld::AnimateBlock(const FIntVector& Pos)
 		// desno i do 6 piksela iznad dna celije. U svakom desetom pozivu pucketa.
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-		const uint8 State = GetBlockStateAt(Pos);
+		const uint16 State = GetBlockStateAt(Pos);
 		if (!Def || Def->GetStatePropertyValue(State, TEXT("lit")) != TEXT("true"))
 		{
 			return false;

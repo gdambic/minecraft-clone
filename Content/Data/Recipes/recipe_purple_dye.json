@@ -1,0 +1,17 @@
+{
+  "id": "purple_dye",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BlueDye"
+    },
+    {
+      "item": "RedDye"
+    }
+  ],
+  "result": {
+    "item": "PurpleDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

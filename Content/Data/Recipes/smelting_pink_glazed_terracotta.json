@@ -1,0 +1,12 @@
+{
+  "id": "pink_glazed_terracotta",
+  "type": "smelting",
+  "ingredient": {
+    "item": "PinkTerracotta"
+  },
+  "result": {
+    "item": "PinkGlazedTerracotta",
+    "count": 1
+  },
+  "cookingTime": 200
+}

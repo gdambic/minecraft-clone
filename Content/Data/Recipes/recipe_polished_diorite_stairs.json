@@ -1,0 +1,19 @@
+{
+  "id": "polished_diorite_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "PolishedDiorite"
+    }
+  },
+  "result": {
+    "item": "PolishedDioriteStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

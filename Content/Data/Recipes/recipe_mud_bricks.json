@@ -1,0 +1,18 @@
+{
+  "id": "mud_bricks",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "PackedMud"
+    }
+  },
+  "result": {
+    "item": "MudBricks",
+    "count": 4
+  },
+  "gridSize": 2
+}

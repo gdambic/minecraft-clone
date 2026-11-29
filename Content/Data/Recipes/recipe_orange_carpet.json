@@ -1,0 +1,17 @@
+{
+  "id": "orange_carpet",
+  "type": "shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "OrangeWool"
+    }
+  },
+  "result": {
+    "item": "OrangeCarpet",
+    "count": 3
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,19 @@
+{
+  "id": "polished_tuff_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "PolishedTuff"
+    }
+  },
+  "result": {
+    "item": "PolishedTuffStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,18 @@
+{
+  "id": "polished_tuff_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "PolishedTuff"
+    }
+  },
+  "result": {
+    "item": "PolishedTuffWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

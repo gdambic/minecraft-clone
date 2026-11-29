@@ -1,0 +1,14 @@
+{
+  "id": "birch_button",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BirchPlanks"
+    }
+  ],
+  "result": {
+    "item": "BirchButton",
+    "count": 1
+  },
+  "gridSize": 2
+}

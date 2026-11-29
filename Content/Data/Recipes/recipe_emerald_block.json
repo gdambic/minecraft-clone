@@ -1,0 +1,19 @@
+{
+  "id": "emerald_block",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Emerald"
+    }
+  },
+  "result": {
+    "item": "EmeraldBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,14 @@
+{
+  "id": "gold_ingot_from_gold_block",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "GoldBlock"
+    }
+  ],
+  "result": {
+    "item": "GoldIngot",
+    "count": 9
+  },
+  "gridSize": 2
+}

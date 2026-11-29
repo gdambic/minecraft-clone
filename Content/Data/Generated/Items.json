@@ -1,0 +1,3295 @@
+[
+  {
+    "itemType": "AcaciaButton",
+    "burnTime": 100,
+    "displayName": "Acacia Button",
+    "display": {
+      "type": "sprite",
+      "texture": "AcaciaButton"
+    }
+  },
+  {
+    "itemType": "AcaciaDoor",
+    "burnTime": 200,
+    "displayName": "Acacia Door",
+    "display": {
+      "type": "sprite",
+      "texture": "AcaciaDoor"
+    }
+  },
+  {
+    "itemType": "AcaciaFence",
+    "burnTime": 300,
+    "displayName": "Acacia Fence",
+    "display": {
+      "type": "sprite",
+      "texture": "AcaciaFence"
+    }
+  },
+  {
+    "itemType": "AcaciaFenceGate",
+    "burnTime": 300,
+    "displayName": "Acacia Fence Gate",
+    "display": {
+      "type": "sprite",
+      "texture": "AcaciaFenceGate"
+    }
+  },
+  {
+    "itemType": "AcaciaLog",
+    "burnTime": 300,
+    "displayName": "Acacia Log",
+    "material": "/Game/Blocks/Materials/MI_AcaciaLog.MI_AcaciaLog",
+    "display": {
+      "type": "block",
+      "block": "AcaciaLog"
+    }
+  },
+  {
+    "itemType": "AcaciaPlanks",
+    "burnTime": 300,
+    "displayName": "Acacia Planks",
+    "material": "/Game/Blocks/Materials/MI_AcaciaPlanks.MI_AcaciaPlanks",
+    "display": {
+      "type": "block",
+      "block": "AcaciaPlanks"
+    }
+  },
+  {
+    "itemType": "AcaciaSlab",
+    "burnTime": 150,
+    "displayName": "Acacia Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "AcaciaSlab"
+    }
+  },
+  {
+    "itemType": "AcaciaStairs",
+    "burnTime": 300,
+    "displayName": "Acacia Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "AcaciaStairs"
+    }
+  },
+  {
+    "itemType": "AcaciaTrapdoor",
+    "burnTime": 300,
+    "displayName": "Acacia Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "AcaciaTrapdoor"
+    }
+  },
+  {
+    "itemType": "AcaciaWood",
+    "burnTime": 300,
+    "displayName": "Acacia Wood",
+    "material": "/Game/Blocks/Materials/MI_AcaciaWood.MI_AcaciaWood",
+    "display": {
+      "type": "block",
+      "block": "AcaciaWood"
+    }
+  },
+  {
+    "itemType": "AndesiteSlab",
+    "displayName": "Andesite Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "AndesiteSlab"
+    }
+  },
+  {
+    "itemType": "AndesiteStairs",
+    "displayName": "Andesite Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "AndesiteStairs"
+    }
+  },
+  {
+    "itemType": "AndesiteWall",
+    "displayName": "Andesite Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "AndesiteWall"
+    }
+  },
+  {
+    "itemType": "BambooBlock",
+    "burnTime": 300,
+    "displayName": "Block of Bamboo",
+    "material": "/Game/Blocks/Materials/MI_BambooBlock.MI_BambooBlock",
+    "display": {
+      "type": "block",
+      "block": "BambooBlock"
+    }
+  },
+  {
+    "itemType": "BambooButton",
+    "burnTime": 100,
+    "displayName": "Bamboo Button",
+    "display": {
+      "type": "sprite",
+      "texture": "BambooButton"
+    }
+  },
+  {
+    "itemType": "BambooDoor",
+    "burnTime": 200,
+    "displayName": "Bamboo Door",
+    "display": {
+      "type": "sprite",
+      "texture": "BambooDoor"
+    }
+  },
+  {
+    "itemType": "BambooFence",
+    "burnTime": 300,
+    "displayName": "Bamboo Fence",
+    "display": {
+      "type": "sprite",
+      "texture": "BambooFence"
+    }
+  },
+  {
+    "itemType": "BambooFenceGate",
+    "burnTime": 300,
+    "displayName": "Bamboo Fence Gate",
+    "display": {
+      "type": "sprite",
+      "texture": "BambooFenceGate"
+    }
+  },
+  {
+    "itemType": "BambooMosaic",
+    "burnTime": 300,
+    "displayName": "Bamboo Mosaic",
+    "material": "/Game/Blocks/Materials/MI_BambooMosaic.MI_BambooMosaic",
+    "display": {
+      "type": "block",
+      "block": "BambooMosaic"
+    }
+  },
+  {
+    "itemType": "BambooMosaicSlab",
+    "burnTime": 150,
+    "displayName": "Bamboo Mosaic Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "BambooMosaicSlab"
+    }
+  },
+  {
+    "itemType": "BambooMosaicStairs",
+    "burnTime": 300,
+    "displayName": "Bamboo Mosaic Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "BambooMosaicStairs"
+    }
+  },
+  {
+    "itemType": "BambooPlanks",
+    "burnTime": 300,
+    "displayName": "Bamboo Planks",
+    "material": "/Game/Blocks/Materials/MI_BambooPlanks.MI_BambooPlanks",
+    "display": {
+      "type": "block",
+      "block": "BambooPlanks"
+    }
+  },
+  {
+    "itemType": "BambooSlab",
+    "burnTime": 150,
+    "displayName": "Bamboo Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "BambooSlab"
+    }
+  },
+  {
+    "itemType": "BambooStairs",
+    "burnTime": 300,
+    "displayName": "Bamboo Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "BambooStairs"
+    }
+  },
+  {
+    "itemType": "BambooTrapdoor",
+    "burnTime": 300,
+    "displayName": "Bamboo Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "BambooTrapdoor"
+    }
+  },
+  {
+    "itemType": "BirchButton",
+    "burnTime": 100,
+    "displayName": "Birch Button",
+    "display": {
+      "type": "sprite",
+      "texture": "BirchButton"
+    }
+  },
+  {
+    "itemType": "BirchDoor",
+    "burnTime": 200,
+    "displayName": "Birch Door",
+    "display": {
+      "type": "sprite",
+      "texture": "BirchDoor"
+    }
+  },
+  {
+    "itemType": "BirchFence",
+    "burnTime": 300,
+    "displayName": "Birch Fence",
+    "display": {
+      "type": "sprite",
+      "texture": "BirchFence"
+    }
+  },
+  {
+    "itemType": "BirchFenceGate",
+    "burnTime": 300,
+    "displayName": "Birch Fence Gate",
+    "display": {
+      "type": "sprite",
+      "texture": "BirchFenceGate"
+    }
+  },
+  {
+    "itemType": "BirchSlab",
+    "burnTime": 150,
+    "displayName": "Birch Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "BirchSlab"
+    }
+  },
+  {
+    "itemType": "BirchStairs",
+    "burnTime": 300,
+    "displayName": "Birch Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "BirchStairs"
+    }
+  },
+  {
+    "itemType": "BirchTrapdoor",
+    "burnTime": 300,
+    "displayName": "Birch Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "BirchTrapdoor"
+    }
+  },
+  {
+    "itemType": "BirchWood",
+    "burnTime": 300,
+    "displayName": "Birch Wood",
+    "material": "/Game/Blocks/Materials/MI_BirchWood.MI_BirchWood",
+    "display": {
+      "type": "block",
+      "block": "BirchWood"
+    }
+  },
+  {
+    "itemType": "BlackCarpet",
+    "burnTime": 67,
+    "displayName": "Black Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "BlackCarpet"
+    }
+  },
+  {
+    "itemType": "BlackConcrete",
+    "displayName": "Black Concrete",
+    "material": "/Game/Blocks/Materials/MI_BlackConcrete.MI_BlackConcrete",
+    "display": {
+      "type": "block",
+      "block": "BlackConcrete"
+    }
+  },
+  {
+    "itemType": "BlackGlazedTerracotta",
+    "displayName": "Black Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_BlackGlazedTerracotta.MI_BlackGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "BlackGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "BlackStainedGlass",
+    "displayName": "Black Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_BlackStainedGlass.MI_BlackStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "BlackStainedGlass"
+    }
+  },
+  {
+    "itemType": "BlackStainedGlassPane",
+    "displayName": "Black Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "BlackStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "BlackTerracotta",
+    "displayName": "Black Terracotta",
+    "material": "/Game/Blocks/Materials/MI_BlackTerracotta.MI_BlackTerracotta",
+    "display": {
+      "type": "block",
+      "block": "BlackTerracotta"
+    }
+  },
+  {
+    "itemType": "BlueCarpet",
+    "burnTime": 67,
+    "displayName": "Blue Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "BlueCarpet"
+    }
+  },
+  {
+    "itemType": "BlueConcrete",
+    "displayName": "Blue Concrete",
+    "material": "/Game/Blocks/Materials/MI_BlueConcrete.MI_BlueConcrete",
+    "display": {
+      "type": "block",
+      "block": "BlueConcrete"
+    }
+  },
+  {
+    "itemType": "BlueGlazedTerracotta",
+    "displayName": "Blue Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_BlueGlazedTerracotta.MI_BlueGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "BlueGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "BlueIce",
+    "displayName": "Blue Ice",
+    "material": "/Game/Blocks/Materials/MI_BlueIce.MI_BlueIce",
+    "display": {
+      "type": "block",
+      "block": "BlueIce"
+    }
+  },
+  {
+    "itemType": "BlueStainedGlass",
+    "displayName": "Blue Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_BlueStainedGlass.MI_BlueStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "BlueStainedGlass"
+    }
+  },
+  {
+    "itemType": "BlueStainedGlassPane",
+    "displayName": "Blue Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "BlueStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "BlueTerracotta",
+    "displayName": "Blue Terracotta",
+    "material": "/Game/Blocks/Materials/MI_BlueTerracotta.MI_BlueTerracotta",
+    "display": {
+      "type": "block",
+      "block": "BlueTerracotta"
+    }
+  },
+  {
+    "itemType": "BlueWool",
+    "burnTime": 100,
+    "displayName": "Blue Wool",
+    "material": "/Game/Blocks/Materials/MI_BlueWool.MI_BlueWool",
+    "display": {
+      "type": "block",
+      "block": "BlueWool"
+    }
+  },
+  {
+    "itemType": "BoneBlock",
+    "displayName": "Bone Block",
+    "material": "/Game/Blocks/Materials/MI_BoneBlock.MI_BoneBlock",
+    "display": {
+      "type": "block",
+      "block": "BoneBlock"
+    }
+  },
+  {
+    "itemType": "Bookshelf",
+    "burnTime": 300,
+    "displayName": "Bookshelf",
+    "material": "/Game/Blocks/Materials/MI_Bookshelf.MI_Bookshelf",
+    "display": {
+      "type": "block",
+      "block": "Bookshelf"
+    }
+  },
+  {
+    "itemType": "BrickSlab",
+    "displayName": "Brick Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "BrickSlab"
+    }
+  },
+  {
+    "itemType": "BrickStairs",
+    "displayName": "Brick Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "BrickStairs"
+    }
+  },
+  {
+    "itemType": "BrickWall",
+    "displayName": "Brick Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "BrickWall"
+    }
+  },
+  {
+    "itemType": "Bricks",
+    "displayName": "Bricks",
+    "material": "/Game/Blocks/Materials/MI_Bricks.MI_Bricks",
+    "display": {
+      "type": "block",
+      "block": "Bricks"
+    }
+  },
+  {
+    "itemType": "BrownCarpet",
+    "burnTime": 67,
+    "displayName": "Brown Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "BrownCarpet"
+    }
+  },
+  {
+    "itemType": "BrownConcrete",
+    "displayName": "Brown Concrete",
+    "material": "/Game/Blocks/Materials/MI_BrownConcrete.MI_BrownConcrete",
+    "display": {
+      "type": "block",
+      "block": "BrownConcrete"
+    }
+  },
+  {
+    "itemType": "BrownGlazedTerracotta",
+    "displayName": "Brown Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_BrownGlazedTerracotta.MI_BrownGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "BrownGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "BrownStainedGlass",
+    "displayName": "Brown Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_BrownStainedGlass.MI_BrownStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "BrownStainedGlass"
+    }
+  },
+  {
+    "itemType": "BrownStainedGlassPane",
+    "displayName": "Brown Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "BrownStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "BrownTerracotta",
+    "displayName": "Brown Terracotta",
+    "material": "/Game/Blocks/Materials/MI_BrownTerracotta.MI_BrownTerracotta",
+    "display": {
+      "type": "block",
+      "block": "BrownTerracotta"
+    }
+  },
+  {
+    "itemType": "BrownWool",
+    "burnTime": 100,
+    "displayName": "Brown Wool",
+    "material": "/Game/Blocks/Materials/MI_BrownWool.MI_BrownWool",
+    "display": {
+      "type": "block",
+      "block": "BrownWool"
+    }
+  },
+  {
+    "itemType": "CherryButton",
+    "burnTime": 100,
+    "displayName": "Cherry Button",
+    "display": {
+      "type": "sprite",
+      "texture": "CherryButton"
+    }
+  },
+  {
+    "itemType": "CherryDoor",
+    "burnTime": 200,
+    "displayName": "Cherry Door",
+    "display": {
+      "type": "sprite",
+      "texture": "CherryDoor"
+    }
+  },
+  {
+    "itemType": "CherryFence",
+    "burnTime": 300,
+    "displayName": "Cherry Fence",
+    "display": {
+      "type": "sprite",
+      "texture": "CherryFence"
+    }
+  },
+  {
+    "itemType": "CherryFenceGate",
+    "burnTime": 300,
+    "displayName": "Cherry Fence Gate",
+    "display": {
+      "type": "sprite",
+      "texture": "CherryFenceGate"
+    }
+  },
+  {
+    "itemType": "CherryLog",
+    "burnTime": 300,
+    "displayName": "Cherry Log",
+    "material": "/Game/Blocks/Materials/MI_CherryLog.MI_CherryLog",
+    "display": {
+      "type": "block",
+      "block": "CherryLog"
+    }
+  },
+  {
+    "itemType": "CherryPlanks",
+    "burnTime": 300,
+    "displayName": "Cherry Planks",
+    "material": "/Game/Blocks/Materials/MI_CherryPlanks.MI_CherryPlanks",
+    "display": {
+      "type": "block",
+      "block": "CherryPlanks"
+    }
+  },
+  {
+    "itemType": "CherrySlab",
+    "burnTime": 150,
+    "displayName": "Cherry Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "CherrySlab"
+    }
+  },
+  {
+    "itemType": "CherryStairs",
+    "burnTime": 300,
+    "displayName": "Cherry Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "CherryStairs"
+    }
+  },
+  {
+    "itemType": "CherryTrapdoor",
+    "burnTime": 300,
+    "displayName": "Cherry Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "CherryTrapdoor"
+    }
+  },
+  {
+    "itemType": "CherryWood",
+    "burnTime": 300,
+    "displayName": "Cherry Wood",
+    "material": "/Game/Blocks/Materials/MI_CherryWood.MI_CherryWood",
+    "display": {
+      "type": "block",
+      "block": "CherryWood"
+    }
+  },
+  {
+    "itemType": "ChiseledDeepslate",
+    "displayName": "Chiseled Deepslate",
+    "material": "/Game/Blocks/Materials/MI_ChiseledDeepslate.MI_ChiseledDeepslate",
+    "display": {
+      "type": "block",
+      "block": "ChiseledDeepslate"
+    }
+  },
+  {
+    "itemType": "ChiseledRedSandstone",
+    "displayName": "Chiseled Red Sandstone",
+    "material": "/Game/Blocks/Materials/MI_ChiseledRedSandstone.MI_ChiseledRedSandstone",
+    "display": {
+      "type": "block",
+      "block": "ChiseledRedSandstone"
+    }
+  },
+  {
+    "itemType": "ChiseledSandstone",
+    "displayName": "Chiseled Sandstone",
+    "material": "/Game/Blocks/Materials/MI_ChiseledSandstone.MI_ChiseledSandstone",
+    "display": {
+      "type": "block",
+      "block": "ChiseledSandstone"
+    }
+  },
+  {
+    "itemType": "ChiseledStoneBricks",
+    "displayName": "Chiseled Stone Bricks",
+    "material": "/Game/Blocks/Materials/MI_ChiseledStoneBricks.MI_ChiseledStoneBricks",
+    "display": {
+      "type": "block",
+      "block": "ChiseledStoneBricks"
+    }
+  },
+  {
+    "itemType": "ChiseledTuff",
+    "displayName": "Chiseled Tuff",
+    "material": "/Game/Blocks/Materials/MI_ChiseledTuff.MI_ChiseledTuff",
+    "display": {
+      "type": "block",
+      "block": "ChiseledTuff"
+    }
+  },
+  {
+    "itemType": "ChiseledTuffBricks",
+    "displayName": "Chiseled Tuff Bricks",
+    "material": "/Game/Blocks/Materials/MI_ChiseledTuffBricks.MI_ChiseledTuffBricks",
+    "display": {
+      "type": "block",
+      "block": "ChiseledTuffBricks"
+    }
+  },
+  {
+    "itemType": "Clay",
+    "displayName": "Clay",
+    "material": "/Game/Blocks/Materials/MI_Clay.MI_Clay",
+    "display": {
+      "type": "block",
+      "block": "Clay"
+    }
+  },
+  {
+    "itemType": "CoalBlock",
+    "burnTime": 16000,
+    "displayName": "Block of Coal",
+    "material": "/Game/Blocks/Materials/MI_CoalBlock.MI_CoalBlock",
+    "display": {
+      "type": "block",
+      "block": "CoalBlock"
+    }
+  },
+  {
+    "itemType": "CoarseDirt",
+    "displayName": "Coarse Dirt",
+    "material": "/Game/Blocks/Materials/MI_CoarseDirt.MI_CoarseDirt",
+    "display": {
+      "type": "block",
+      "block": "CoarseDirt"
+    }
+  },
+  {
+    "itemType": "CobbledDeepslateSlab",
+    "displayName": "Cobbled Deepslate Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "CobbledDeepslateSlab"
+    }
+  },
+  {
+    "itemType": "CobbledDeepslateStairs",
+    "displayName": "Cobbled Deepslate Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "CobbledDeepslateStairs"
+    }
+  },
+  {
+    "itemType": "CobbledDeepslateWall",
+    "displayName": "Cobbled Deepslate Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "CobbledDeepslateWall"
+    }
+  },
+  {
+    "itemType": "CobblestoneSlab",
+    "displayName": "Cobblestone Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "CobblestoneSlab"
+    }
+  },
+  {
+    "itemType": "CobblestoneStairs",
+    "displayName": "Cobblestone Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "CobblestoneStairs"
+    }
+  },
+  {
+    "itemType": "CobblestoneWall",
+    "displayName": "Cobblestone Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "CobblestoneWall"
+    }
+  },
+  {
+    "itemType": "CrackedDeepslateBricks",
+    "displayName": "Cracked Deepslate Bricks",
+    "material": "/Game/Blocks/Materials/MI_CrackedDeepslateBricks.MI_CrackedDeepslateBricks",
+    "display": {
+      "type": "block",
+      "block": "CrackedDeepslateBricks"
+    }
+  },
+  {
+    "itemType": "CrackedDeepslateTiles",
+    "displayName": "Cracked Deepslate Tiles",
+    "material": "/Game/Blocks/Materials/MI_CrackedDeepslateTiles.MI_CrackedDeepslateTiles",
+    "display": {
+      "type": "block",
+      "block": "CrackedDeepslateTiles"
+    }
+  },
+  {
+    "itemType": "CrackedStoneBricks",
+    "displayName": "Cracked Stone Bricks",
+    "material": "/Game/Blocks/Materials/MI_CrackedStoneBricks.MI_CrackedStoneBricks",
+    "display": {
+      "type": "block",
+      "block": "CrackedStoneBricks"
+    }
+  },
+  {
+    "itemType": "CutRedSandstone",
+    "displayName": "Cut Red Sandstone",
+    "material": "/Game/Blocks/Materials/MI_CutRedSandstone.MI_CutRedSandstone",
+    "display": {
+      "type": "block",
+      "block": "CutRedSandstone"
+    }
+  },
+  {
+    "itemType": "CutRedSandstoneSlab",
+    "displayName": "Cut Red Sandstone Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "CutRedSandstoneSlab"
+    }
+  },
+  {
+    "itemType": "CutSandstone",
+    "displayName": "Cut Sandstone",
+    "material": "/Game/Blocks/Materials/MI_CutSandstone.MI_CutSandstone",
+    "display": {
+      "type": "block",
+      "block": "CutSandstone"
+    }
+  },
+  {
+    "itemType": "CutSandstoneSlab",
+    "displayName": "Cut Sandstone Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "CutSandstoneSlab"
+    }
+  },
+  {
+    "itemType": "CyanCarpet",
+    "burnTime": 67,
+    "displayName": "Cyan Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "CyanCarpet"
+    }
+  },
+  {
+    "itemType": "CyanConcrete",
+    "displayName": "Cyan Concrete",
+    "material": "/Game/Blocks/Materials/MI_CyanConcrete.MI_CyanConcrete",
+    "display": {
+      "type": "block",
+      "block": "CyanConcrete"
+    }
+  },
+  {
+    "itemType": "CyanGlazedTerracotta",
+    "displayName": "Cyan Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_CyanGlazedTerracotta.MI_CyanGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "CyanGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "CyanStainedGlass",
+    "displayName": "Cyan Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_CyanStainedGlass.MI_CyanStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "CyanStainedGlass"
+    }
+  },
+  {
+    "itemType": "CyanStainedGlassPane",
+    "displayName": "Cyan Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "CyanStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "CyanTerracotta",
+    "displayName": "Cyan Terracotta",
+    "material": "/Game/Blocks/Materials/MI_CyanTerracotta.MI_CyanTerracotta",
+    "display": {
+      "type": "block",
+      "block": "CyanTerracotta"
+    }
+  },
+  {
+    "itemType": "CyanWool",
+    "burnTime": 100,
+    "displayName": "Cyan Wool",
+    "material": "/Game/Blocks/Materials/MI_CyanWool.MI_CyanWool",
+    "display": {
+      "type": "block",
+      "block": "CyanWool"
+    }
+  },
+  {
+    "itemType": "DarkOakButton",
+    "burnTime": 100,
+    "displayName": "Dark Oak Button",
+    "display": {
+      "type": "sprite",
+      "texture": "DarkOakButton"
+    }
+  },
+  {
+    "itemType": "DarkOakDoor",
+    "burnTime": 200,
+    "displayName": "Dark Oak Door",
+    "display": {
+      "type": "sprite",
+      "texture": "DarkOakDoor"
+    }
+  },
+  {
+    "itemType": "DarkOakFence",
+    "burnTime": 300,
+    "displayName": "Dark Oak Fence",
+    "display": {
+      "type": "sprite",
+      "texture": "DarkOakFence"
+    }
+  },
+  {
+    "itemType": "DarkOakFenceGate",
+    "burnTime": 300,
+    "displayName": "Dark Oak Fence Gate",
+    "display": {
+      "type": "sprite",
+      "texture": "DarkOakFenceGate"
+    }
+  },
+  {
+    "itemType": "DarkOakLog",
+    "burnTime": 300,
+    "displayName": "Dark Oak Log",
+    "material": "/Game/Blocks/Materials/MI_DarkOakLog.MI_DarkOakLog",
+    "display": {
+      "type": "block",
+      "block": "DarkOakLog"
+    }
+  },
+  {
+    "itemType": "DarkOakPlanks",
+    "burnTime": 300,
+    "displayName": "Dark Oak Planks",
+    "material": "/Game/Blocks/Materials/MI_DarkOakPlanks.MI_DarkOakPlanks",
+    "display": {
+      "type": "block",
+      "block": "DarkOakPlanks"
+    }
+  },
+  {
+    "itemType": "DarkOakSlab",
+    "burnTime": 150,
+    "displayName": "Dark Oak Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "DarkOakSlab"
+    }
+  },
+  {
+    "itemType": "DarkOakStairs",
+    "burnTime": 300,
+    "displayName": "Dark Oak Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "DarkOakStairs"
+    }
+  },
+  {
+    "itemType": "DarkOakTrapdoor",
+    "burnTime": 300,
+    "displayName": "Dark Oak Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "DarkOakTrapdoor"
+    }
+  },
+  {
+    "itemType": "DarkOakWood",
+    "burnTime": 300,
+    "displayName": "Dark Oak Wood",
+    "material": "/Game/Blocks/Materials/MI_DarkOakWood.MI_DarkOakWood",
+    "display": {
+      "type": "block",
+      "block": "DarkOakWood"
+    }
+  },
+  {
+    "itemType": "DeepslateBrickSlab",
+    "displayName": "Deepslate Brick Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "DeepslateBrickSlab"
+    }
+  },
+  {
+    "itemType": "DeepslateBrickStairs",
+    "displayName": "Deepslate Brick Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "DeepslateBrickStairs"
+    }
+  },
+  {
+    "itemType": "DeepslateBrickWall",
+    "displayName": "Deepslate Brick Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "DeepslateBrickWall"
+    }
+  },
+  {
+    "itemType": "DeepslateBricks",
+    "displayName": "Deepslate Bricks",
+    "material": "/Game/Blocks/Materials/MI_DeepslateBricks.MI_DeepslateBricks",
+    "display": {
+      "type": "block",
+      "block": "DeepslateBricks"
+    }
+  },
+  {
+    "itemType": "DeepslateTileSlab",
+    "displayName": "Deepslate Tile Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "DeepslateTileSlab"
+    }
+  },
+  {
+    "itemType": "DeepslateTileStairs",
+    "displayName": "Deepslate Tile Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "DeepslateTileStairs"
+    }
+  },
+  {
+    "itemType": "DeepslateTileWall",
+    "displayName": "Deepslate Tile Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "DeepslateTileWall"
+    }
+  },
+  {
+    "itemType": "DeepslateTiles",
+    "displayName": "Deepslate Tiles",
+    "material": "/Game/Blocks/Materials/MI_DeepslateTiles.MI_DeepslateTiles",
+    "display": {
+      "type": "block",
+      "block": "DeepslateTiles"
+    }
+  },
+  {
+    "itemType": "DiamondBlock",
+    "displayName": "Block of Diamond",
+    "material": "/Game/Blocks/Materials/MI_DiamondBlock.MI_DiamondBlock",
+    "display": {
+      "type": "block",
+      "block": "DiamondBlock"
+    }
+  },
+  {
+    "itemType": "DioriteSlab",
+    "displayName": "Diorite Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "DioriteSlab"
+    }
+  },
+  {
+    "itemType": "DioriteStairs",
+    "displayName": "Diorite Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "DioriteStairs"
+    }
+  },
+  {
+    "itemType": "DioriteWall",
+    "displayName": "Diorite Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "DioriteWall"
+    }
+  },
+  {
+    "itemType": "EmeraldBlock",
+    "displayName": "Block of Emerald",
+    "material": "/Game/Blocks/Materials/MI_EmeraldBlock.MI_EmeraldBlock",
+    "display": {
+      "type": "block",
+      "block": "EmeraldBlock"
+    }
+  },
+  {
+    "itemType": "FletchingTable",
+    "burnTime": 300,
+    "displayName": "Fletching Table",
+    "material": "/Game/Blocks/Materials/MI_FletchingTable.MI_FletchingTable",
+    "display": {
+      "type": "block",
+      "block": "FletchingTable"
+    }
+  },
+  {
+    "itemType": "Glass",
+    "displayName": "Glass",
+    "material": "/Game/Blocks/Materials/MI_Glass.MI_Glass",
+    "display": {
+      "type": "block",
+      "block": "Glass"
+    }
+  },
+  {
+    "itemType": "GlassPane",
+    "displayName": "Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "GlassPane"
+    }
+  },
+  {
+    "itemType": "GoldBlock",
+    "displayName": "Block of Gold",
+    "material": "/Game/Blocks/Materials/MI_GoldBlock.MI_GoldBlock",
+    "display": {
+      "type": "block",
+      "block": "GoldBlock"
+    }
+  },
+  {
+    "itemType": "GraniteSlab",
+    "displayName": "Granite Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "GraniteSlab"
+    }
+  },
+  {
+    "itemType": "GraniteStairs",
+    "displayName": "Granite Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "GraniteStairs"
+    }
+  },
+  {
+    "itemType": "GraniteWall",
+    "displayName": "Granite Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "GraniteWall"
+    }
+  },
+  {
+    "itemType": "GrayCarpet",
+    "burnTime": 67,
+    "displayName": "Gray Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "GrayCarpet"
+    }
+  },
+  {
+    "itemType": "GrayConcrete",
+    "displayName": "Gray Concrete",
+    "material": "/Game/Blocks/Materials/MI_GrayConcrete.MI_GrayConcrete",
+    "display": {
+      "type": "block",
+      "block": "GrayConcrete"
+    }
+  },
+  {
+    "itemType": "GrayGlazedTerracotta",
+    "displayName": "Gray Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_GrayGlazedTerracotta.MI_GrayGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "GrayGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "GrayStainedGlass",
+    "displayName": "Gray Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_GrayStainedGlass.MI_GrayStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "GrayStainedGlass"
+    }
+  },
+  {
+    "itemType": "GrayStainedGlassPane",
+    "displayName": "Gray Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "GrayStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "GrayTerracotta",
+    "displayName": "Gray Terracotta",
+    "material": "/Game/Blocks/Materials/MI_GrayTerracotta.MI_GrayTerracotta",
+    "display": {
+      "type": "block",
+      "block": "GrayTerracotta"
+    }
+  },
+  {
+    "itemType": "GreenCarpet",
+    "burnTime": 67,
+    "displayName": "Green Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "GreenCarpet"
+    }
+  },
+  {
+    "itemType": "GreenConcrete",
+    "displayName": "Green Concrete",
+    "material": "/Game/Blocks/Materials/MI_GreenConcrete.MI_GreenConcrete",
+    "display": {
+      "type": "block",
+      "block": "GreenConcrete"
+    }
+  },
+  {
+    "itemType": "GreenGlazedTerracotta",
+    "displayName": "Green Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_GreenGlazedTerracotta.MI_GreenGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "GreenGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "GreenStainedGlass",
+    "displayName": "Green Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_GreenStainedGlass.MI_GreenStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "GreenStainedGlass"
+    }
+  },
+  {
+    "itemType": "GreenStainedGlassPane",
+    "displayName": "Green Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "GreenStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "GreenTerracotta",
+    "displayName": "Green Terracotta",
+    "material": "/Game/Blocks/Materials/MI_GreenTerracotta.MI_GreenTerracotta",
+    "display": {
+      "type": "block",
+      "block": "GreenTerracotta"
+    }
+  },
+  {
+    "itemType": "IronBars",
+    "displayName": "Iron Bars",
+    "display": {
+      "type": "sprite",
+      "texture": "IronBars"
+    }
+  },
+  {
+    "itemType": "IronBlock",
+    "displayName": "Block of Iron",
+    "material": "/Game/Blocks/Materials/MI_IronBlock.MI_IronBlock",
+    "display": {
+      "type": "block",
+      "block": "IronBlock"
+    }
+  },
+  {
+    "itemType": "IronChain",
+    "displayName": "Iron Chain",
+    "display": {
+      "type": "sprite",
+      "texture": "IronChain"
+    }
+  },
+  {
+    "itemType": "IronDoor",
+    "displayName": "Iron Door",
+    "display": {
+      "type": "sprite",
+      "texture": "IronDoor"
+    }
+  },
+  {
+    "itemType": "IronTrapdoor",
+    "displayName": "Iron Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "IronTrapdoor"
+    }
+  },
+  {
+    "itemType": "JungleButton",
+    "burnTime": 100,
+    "displayName": "Jungle Button",
+    "display": {
+      "type": "sprite",
+      "texture": "JungleButton"
+    }
+  },
+  {
+    "itemType": "JungleDoor",
+    "burnTime": 200,
+    "displayName": "Jungle Door",
+    "display": {
+      "type": "sprite",
+      "texture": "JungleDoor"
+    }
+  },
+  {
+    "itemType": "JungleFence",
+    "burnTime": 300,
+    "displayName": "Jungle Fence",
+    "display": {
+      "type": "sprite",
+      "texture": "JungleFence"
+    }
+  },
+  {
+    "itemType": "JungleFenceGate",
+    "burnTime": 300,
+    "displayName": "Jungle Fence Gate",
+    "display": {
+      "type": "sprite",
+      "texture": "JungleFenceGate"
+    }
+  },
+  {
+    "itemType": "JungleLog",
+    "burnTime": 300,
+    "displayName": "Jungle Log",
+    "material": "/Game/Blocks/Materials/MI_JungleLog.MI_JungleLog",
+    "display": {
+      "type": "block",
+      "block": "JungleLog"
+    }
+  },
+  {
+    "itemType": "JunglePlanks",
+    "burnTime": 300,
+    "displayName": "Jungle Planks",
+    "material": "/Game/Blocks/Materials/MI_JunglePlanks.MI_JunglePlanks",
+    "display": {
+      "type": "block",
+      "block": "JunglePlanks"
+    }
+  },
+  {
+    "itemType": "JungleSlab",
+    "burnTime": 150,
+    "displayName": "Jungle Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "JungleSlab"
+    }
+  },
+  {
+    "itemType": "JungleStairs",
+    "burnTime": 300,
+    "displayName": "Jungle Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "JungleStairs"
+    }
+  },
+  {
+    "itemType": "JungleTrapdoor",
+    "burnTime": 300,
+    "displayName": "Jungle Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "JungleTrapdoor"
+    }
+  },
+  {
+    "itemType": "JungleWood",
+    "burnTime": 300,
+    "displayName": "Jungle Wood",
+    "material": "/Game/Blocks/Materials/MI_JungleWood.MI_JungleWood",
+    "display": {
+      "type": "block",
+      "block": "JungleWood"
+    }
+  },
+  {
+    "itemType": "Ladder",
+    "burnTime": 300,
+    "displayName": "Ladder",
+    "display": {
+      "type": "sprite",
+      "texture": "Ladder"
+    }
+  },
+  {
+    "itemType": "LapisBlock",
+    "displayName": "Block of Lapis Lazuli",
+    "material": "/Game/Blocks/Materials/MI_LapisBlock.MI_LapisBlock",
+    "display": {
+      "type": "block",
+      "block": "LapisBlock"
+    }
+  },
+  {
+    "itemType": "LightBlueCarpet",
+    "burnTime": 67,
+    "displayName": "Light Blue Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "LightBlueCarpet"
+    }
+  },
+  {
+    "itemType": "LightBlueConcrete",
+    "displayName": "Light Blue Concrete",
+    "material": "/Game/Blocks/Materials/MI_LightBlueConcrete.MI_LightBlueConcrete",
+    "display": {
+      "type": "block",
+      "block": "LightBlueConcrete"
+    }
+  },
+  {
+    "itemType": "LightBlueGlazedTerracotta",
+    "displayName": "Light Blue Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_LightBlueGlazedTerracotta.MI_LightBlueGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "LightBlueGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "LightBlueStainedGlass",
+    "displayName": "Light Blue Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_LightBlueStainedGlass.MI_LightBlueStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "LightBlueStainedGlass"
+    }
+  },
+  {
+    "itemType": "LightBlueStainedGlassPane",
+    "displayName": "Light Blue Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "LightBlueStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "LightBlueTerracotta",
+    "displayName": "Light Blue Terracotta",
+    "material": "/Game/Blocks/Materials/MI_LightBlueTerracotta.MI_LightBlueTerracotta",
+    "display": {
+      "type": "block",
+      "block": "LightBlueTerracotta"
+    }
+  },
+  {
+    "itemType": "LightBlueWool",
+    "burnTime": 100,
+    "displayName": "Light Blue Wool",
+    "material": "/Game/Blocks/Materials/MI_LightBlueWool.MI_LightBlueWool",
+    "display": {
+      "type": "block",
+      "block": "LightBlueWool"
+    }
+  },
+  {
+    "itemType": "LightGrayCarpet",
+    "burnTime": 67,
+    "displayName": "Light Gray Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "LightGrayCarpet"
+    }
+  },
+  {
+    "itemType": "LightGrayConcrete",
+    "displayName": "Light Gray Concrete",
+    "material": "/Game/Blocks/Materials/MI_LightGrayConcrete.MI_LightGrayConcrete",
+    "display": {
+      "type": "block",
+      "block": "LightGrayConcrete"
+    }
+  },
+  {
+    "itemType": "LightGrayGlazedTerracotta",
+    "displayName": "Light Gray Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_LightGrayGlazedTerracotta.MI_LightGrayGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "LightGrayGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "LightGrayStainedGlass",
+    "displayName": "Light Gray Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_LightGrayStainedGlass.MI_LightGrayStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "LightGrayStainedGlass"
+    }
+  },
+  {
+    "itemType": "LightGrayStainedGlassPane",
+    "displayName": "Light Gray Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "LightGrayStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "LightGrayTerracotta",
+    "displayName": "Light Gray Terracotta",
+    "material": "/Game/Blocks/Materials/MI_LightGrayTerracotta.MI_LightGrayTerracotta",
+    "display": {
+      "type": "block",
+      "block": "LightGrayTerracotta"
+    }
+  },
+  {
+    "itemType": "LightGrayWool",
+    "burnTime": 100,
+    "displayName": "Light Gray Wool",
+    "material": "/Game/Blocks/Materials/MI_LightGrayWool.MI_LightGrayWool",
+    "display": {
+      "type": "block",
+      "block": "LightGrayWool"
+    }
+  },
+  {
+    "itemType": "LimeCarpet",
+    "burnTime": 67,
+    "displayName": "Lime Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "LimeCarpet"
+    }
+  },
+  {
+    "itemType": "LimeConcrete",
+    "displayName": "Lime Concrete",
+    "material": "/Game/Blocks/Materials/MI_LimeConcrete.MI_LimeConcrete",
+    "display": {
+      "type": "block",
+      "block": "LimeConcrete"
+    }
+  },
+  {
+    "itemType": "LimeGlazedTerracotta",
+    "displayName": "Lime Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_LimeGlazedTerracotta.MI_LimeGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "LimeGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "LimeStainedGlass",
+    "displayName": "Lime Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_LimeStainedGlass.MI_LimeStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "LimeStainedGlass"
+    }
+  },
+  {
+    "itemType": "LimeStainedGlassPane",
+    "displayName": "Lime Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "LimeStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "LimeTerracotta",
+    "displayName": "Lime Terracotta",
+    "material": "/Game/Blocks/Materials/MI_LimeTerracotta.MI_LimeTerracotta",
+    "display": {
+      "type": "block",
+      "block": "LimeTerracotta"
+    }
+  },
+  {
+    "itemType": "LimeWool",
+    "burnTime": 100,
+    "displayName": "Lime Wool",
+    "material": "/Game/Blocks/Materials/MI_LimeWool.MI_LimeWool",
+    "display": {
+      "type": "block",
+      "block": "LimeWool"
+    }
+  },
+  {
+    "itemType": "MagentaCarpet",
+    "burnTime": 67,
+    "displayName": "Magenta Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "MagentaCarpet"
+    }
+  },
+  {
+    "itemType": "MagentaConcrete",
+    "displayName": "Magenta Concrete",
+    "material": "/Game/Blocks/Materials/MI_MagentaConcrete.MI_MagentaConcrete",
+    "display": {
+      "type": "block",
+      "block": "MagentaConcrete"
+    }
+  },
+  {
+    "itemType": "MagentaGlazedTerracotta",
+    "displayName": "Magenta Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_MagentaGlazedTerracotta.MI_MagentaGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "MagentaGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "MagentaStainedGlass",
+    "displayName": "Magenta Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_MagentaStainedGlass.MI_MagentaStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "MagentaStainedGlass"
+    }
+  },
+  {
+    "itemType": "MagentaStainedGlassPane",
+    "displayName": "Magenta Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "MagentaStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "MagentaTerracotta",
+    "displayName": "Magenta Terracotta",
+    "material": "/Game/Blocks/Materials/MI_MagentaTerracotta.MI_MagentaTerracotta",
+    "display": {
+      "type": "block",
+      "block": "MagentaTerracotta"
+    }
+  },
+  {
+    "itemType": "MagentaWool",
+    "burnTime": 100,
+    "displayName": "Magenta Wool",
+    "material": "/Game/Blocks/Materials/MI_MagentaWool.MI_MagentaWool",
+    "display": {
+      "type": "block",
+      "block": "MagentaWool"
+    }
+  },
+  {
+    "itemType": "MangroveButton",
+    "burnTime": 100,
+    "displayName": "Mangrove Button",
+    "display": {
+      "type": "sprite",
+      "texture": "MangroveButton"
+    }
+  },
+  {
+    "itemType": "MangroveDoor",
+    "burnTime": 200,
+    "displayName": "Mangrove Door",
+    "display": {
+      "type": "sprite",
+      "texture": "MangroveDoor"
+    }
+  },
+  {
+    "itemType": "MangroveFence",
+    "burnTime": 300,
+    "displayName": "Mangrove Fence",
+    "display": {
+      "type": "sprite",
+      "texture": "MangroveFence"
+    }
+  },
+  {
+    "itemType": "MangroveFenceGate",
+    "burnTime": 300,
+    "displayName": "Mangrove Fence Gate",
+    "display": {
+      "type": "sprite",
+      "texture": "MangroveFenceGate"
+    }
+  },
+  {
+    "itemType": "MangroveLog",
+    "burnTime": 300,
+    "displayName": "Mangrove Log",
+    "material": "/Game/Blocks/Materials/MI_MangroveLog.MI_MangroveLog",
+    "display": {
+      "type": "block",
+      "block": "MangroveLog"
+    }
+  },
+  {
+    "itemType": "MangrovePlanks",
+    "burnTime": 300,
+    "displayName": "Mangrove Planks",
+    "material": "/Game/Blocks/Materials/MI_MangrovePlanks.MI_MangrovePlanks",
+    "display": {
+      "type": "block",
+      "block": "MangrovePlanks"
+    }
+  },
+  {
+    "itemType": "MangroveSlab",
+    "burnTime": 150,
+    "displayName": "Mangrove Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "MangroveSlab"
+    }
+  },
+  {
+    "itemType": "MangroveStairs",
+    "burnTime": 300,
+    "displayName": "Mangrove Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "MangroveStairs"
+    }
+  },
+  {
+    "itemType": "MangroveTrapdoor",
+    "burnTime": 300,
+    "displayName": "Mangrove Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "MangroveTrapdoor"
+    }
+  },
+  {
+    "itemType": "MangroveWood",
+    "burnTime": 300,
+    "displayName": "Mangrove Wood",
+    "material": "/Game/Blocks/Materials/MI_MangroveWood.MI_MangroveWood",
+    "display": {
+      "type": "block",
+      "block": "MangroveWood"
+    }
+  },
+  {
+    "itemType": "MossCarpet",
+    "displayName": "Moss Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "MossCarpet"
+    }
+  },
+  {
+    "itemType": "MossyCobblestone",
+    "displayName": "Mossy Cobblestone",
+    "material": "/Game/Blocks/Materials/MI_MossyCobblestone.MI_MossyCobblestone",
+    "display": {
+      "type": "block",
+      "block": "MossyCobblestone"
+    }
+  },
+  {
+    "itemType": "MossyCobblestoneSlab",
+    "displayName": "Mossy Cobblestone Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "MossyCobblestoneSlab"
+    }
+  },
+  {
+    "itemType": "MossyCobblestoneStairs",
+    "displayName": "Mossy Cobblestone Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "MossyCobblestoneStairs"
+    }
+  },
+  {
+    "itemType": "MossyCobblestoneWall",
+    "displayName": "Mossy Cobblestone Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "MossyCobblestoneWall"
+    }
+  },
+  {
+    "itemType": "MossyStoneBrickSlab",
+    "displayName": "Mossy Stone Brick Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "MossyStoneBrickSlab"
+    }
+  },
+  {
+    "itemType": "MossyStoneBrickStairs",
+    "displayName": "Mossy Stone Brick Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "MossyStoneBrickStairs"
+    }
+  },
+  {
+    "itemType": "MossyStoneBrickWall",
+    "displayName": "Mossy Stone Brick Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "MossyStoneBrickWall"
+    }
+  },
+  {
+    "itemType": "MossyStoneBricks",
+    "displayName": "Mossy Stone Bricks",
+    "material": "/Game/Blocks/Materials/MI_MossyStoneBricks.MI_MossyStoneBricks",
+    "display": {
+      "type": "block",
+      "block": "MossyStoneBricks"
+    }
+  },
+  {
+    "itemType": "Mud",
+    "displayName": "Mud",
+    "material": "/Game/Blocks/Materials/MI_Mud.MI_Mud",
+    "display": {
+      "type": "block",
+      "block": "Mud"
+    }
+  },
+  {
+    "itemType": "MudBrickSlab",
+    "displayName": "Mud Brick Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "MudBrickSlab"
+    }
+  },
+  {
+    "itemType": "MudBrickStairs",
+    "displayName": "Mud Brick Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "MudBrickStairs"
+    }
+  },
+  {
+    "itemType": "MudBrickWall",
+    "displayName": "Mud Brick Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "MudBrickWall"
+    }
+  },
+  {
+    "itemType": "MudBricks",
+    "displayName": "Mud Bricks",
+    "material": "/Game/Blocks/Materials/MI_MudBricks.MI_MudBricks",
+    "display": {
+      "type": "block",
+      "block": "MudBricks"
+    }
+  },
+  {
+    "itemType": "Mycelium",
+    "displayName": "Mycelium",
+    "material": "/Game/Blocks/Materials/MI_Mycelium.MI_Mycelium",
+    "display": {
+      "type": "block",
+      "block": "Mycelium"
+    }
+  },
+  {
+    "itemType": "OakButton",
+    "burnTime": 100,
+    "displayName": "Oak Button",
+    "display": {
+      "type": "sprite",
+      "texture": "OakButton"
+    }
+  },
+  {
+    "itemType": "OakDoor",
+    "burnTime": 200,
+    "displayName": "Oak Door",
+    "display": {
+      "type": "sprite",
+      "texture": "OakDoor"
+    }
+  },
+  {
+    "itemType": "OakFenceGate",
+    "burnTime": 300,
+    "displayName": "Oak Fence Gate",
+    "display": {
+      "type": "sprite",
+      "texture": "OakFenceGate"
+    }
+  },
+  {
+    "itemType": "OakSlab",
+    "burnTime": 150,
+    "displayName": "Oak Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "OakSlab"
+    }
+  },
+  {
+    "itemType": "OakStairs",
+    "burnTime": 300,
+    "displayName": "Oak Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "OakStairs"
+    }
+  },
+  {
+    "itemType": "OakTrapdoor",
+    "burnTime": 300,
+    "displayName": "Oak Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "OakTrapdoor"
+    }
+  },
+  {
+    "itemType": "OakWood",
+    "burnTime": 300,
+    "displayName": "Oak Wood",
+    "material": "/Game/Blocks/Materials/MI_OakWood.MI_OakWood",
+    "display": {
+      "type": "block",
+      "block": "OakWood"
+    }
+  },
+  {
+    "itemType": "Obsidian",
+    "displayName": "Obsidian",
+    "material": "/Game/Blocks/Materials/MI_Obsidian.MI_Obsidian",
+    "display": {
+      "type": "block",
+      "block": "Obsidian"
+    }
+  },
+  {
+    "itemType": "OrangeCarpet",
+    "burnTime": 67,
+    "displayName": "Orange Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "OrangeCarpet"
+    }
+  },
+  {
+    "itemType": "OrangeConcrete",
+    "displayName": "Orange Concrete",
+    "material": "/Game/Blocks/Materials/MI_OrangeConcrete.MI_OrangeConcrete",
+    "display": {
+      "type": "block",
+      "block": "OrangeConcrete"
+    }
+  },
+  {
+    "itemType": "OrangeGlazedTerracotta",
+    "displayName": "Orange Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_OrangeGlazedTerracotta.MI_OrangeGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "OrangeGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "OrangeStainedGlass",
+    "displayName": "Orange Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_OrangeStainedGlass.MI_OrangeStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "OrangeStainedGlass"
+    }
+  },
+  {
+    "itemType": "OrangeStainedGlassPane",
+    "displayName": "Orange Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "OrangeStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "OrangeTerracotta",
+    "displayName": "Orange Terracotta",
+    "material": "/Game/Blocks/Materials/MI_OrangeTerracotta.MI_OrangeTerracotta",
+    "display": {
+      "type": "block",
+      "block": "OrangeTerracotta"
+    }
+  },
+  {
+    "itemType": "OrangeWool",
+    "burnTime": 100,
+    "displayName": "Orange Wool",
+    "material": "/Game/Blocks/Materials/MI_OrangeWool.MI_OrangeWool",
+    "display": {
+      "type": "block",
+      "block": "OrangeWool"
+    }
+  },
+  {
+    "itemType": "PackedIce",
+    "displayName": "Packed Ice",
+    "material": "/Game/Blocks/Materials/MI_PackedIce.MI_PackedIce",
+    "display": {
+      "type": "block",
+      "block": "PackedIce"
+    }
+  },
+  {
+    "itemType": "PackedMud",
+    "displayName": "Packed Mud",
+    "material": "/Game/Blocks/Materials/MI_PackedMud.MI_PackedMud",
+    "display": {
+      "type": "block",
+      "block": "PackedMud"
+    }
+  },
+  {
+    "itemType": "PaleOakButton",
+    "burnTime": 100,
+    "displayName": "Pale Oak Button",
+    "display": {
+      "type": "sprite",
+      "texture": "PaleOakButton"
+    }
+  },
+  {
+    "itemType": "PaleOakDoor",
+    "burnTime": 200,
+    "displayName": "Pale Oak Door",
+    "display": {
+      "type": "sprite",
+      "texture": "PaleOakDoor"
+    }
+  },
+  {
+    "itemType": "PaleOakFence",
+    "burnTime": 300,
+    "displayName": "Pale Oak Fence",
+    "display": {
+      "type": "sprite",
+      "texture": "PaleOakFence"
+    }
+  },
+  {
+    "itemType": "PaleOakFenceGate",
+    "burnTime": 300,
+    "displayName": "Pale Oak Fence Gate",
+    "display": {
+      "type": "sprite",
+      "texture": "PaleOakFenceGate"
+    }
+  },
+  {
+    "itemType": "PaleOakLog",
+    "burnTime": 300,
+    "displayName": "Pale Oak Log",
+    "material": "/Game/Blocks/Materials/MI_PaleOakLog.MI_PaleOakLog",
+    "display": {
+      "type": "block",
+      "block": "PaleOakLog"
+    }
+  },
+  {
+    "itemType": "PaleOakPlanks",
+    "burnTime": 300,
+    "displayName": "Pale Oak Planks",
+    "material": "/Game/Blocks/Materials/MI_PaleOakPlanks.MI_PaleOakPlanks",
+    "display": {
+      "type": "block",
+      "block": "PaleOakPlanks"
+    }
+  },
+  {
+    "itemType": "PaleOakSlab",
+    "burnTime": 150,
+    "displayName": "Pale Oak Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "PaleOakSlab"
+    }
+  },
+  {
+    "itemType": "PaleOakStairs",
+    "burnTime": 300,
+    "displayName": "Pale Oak Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "PaleOakStairs"
+    }
+  },
+  {
+    "itemType": "PaleOakTrapdoor",
+    "burnTime": 300,
+    "displayName": "Pale Oak Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "PaleOakTrapdoor"
+    }
+  },
+  {
+    "itemType": "PaleOakWood",
+    "burnTime": 300,
+    "displayName": "Pale Oak Wood",
+    "material": "/Game/Blocks/Materials/MI_PaleOakWood.MI_PaleOakWood",
+    "display": {
+      "type": "block",
+      "block": "PaleOakWood"
+    }
+  },
+  {
+    "itemType": "PetrifiedOakSlab",
+    "displayName": "Petrified Oak Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "PetrifiedOakSlab"
+    }
+  },
+  {
+    "itemType": "PinkCarpet",
+    "burnTime": 67,
+    "displayName": "Pink Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "PinkCarpet"
+    }
+  },
+  {
+    "itemType": "PinkConcrete",
+    "displayName": "Pink Concrete",
+    "material": "/Game/Blocks/Materials/MI_PinkConcrete.MI_PinkConcrete",
+    "display": {
+      "type": "block",
+      "block": "PinkConcrete"
+    }
+  },
+  {
+    "itemType": "PinkGlazedTerracotta",
+    "displayName": "Pink Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_PinkGlazedTerracotta.MI_PinkGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "PinkGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "PinkStainedGlass",
+    "displayName": "Pink Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_PinkStainedGlass.MI_PinkStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "PinkStainedGlass"
+    }
+  },
+  {
+    "itemType": "PinkStainedGlassPane",
+    "displayName": "Pink Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "PinkStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "PinkTerracotta",
+    "displayName": "Pink Terracotta",
+    "material": "/Game/Blocks/Materials/MI_PinkTerracotta.MI_PinkTerracotta",
+    "display": {
+      "type": "block",
+      "block": "PinkTerracotta"
+    }
+  },
+  {
+    "itemType": "PinkWool",
+    "burnTime": 100,
+    "displayName": "Pink Wool",
+    "material": "/Game/Blocks/Materials/MI_PinkWool.MI_PinkWool",
+    "display": {
+      "type": "block",
+      "block": "PinkWool"
+    }
+  },
+  {
+    "itemType": "Podzol",
+    "displayName": "Podzol",
+    "material": "/Game/Blocks/Materials/MI_Podzol.MI_Podzol",
+    "display": {
+      "type": "block",
+      "block": "Podzol"
+    }
+  },
+  {
+    "itemType": "PolishedAndesite",
+    "displayName": "Polished Andesite",
+    "material": "/Game/Blocks/Materials/MI_PolishedAndesite.MI_PolishedAndesite",
+    "display": {
+      "type": "block",
+      "block": "PolishedAndesite"
+    }
+  },
+  {
+    "itemType": "PolishedAndesiteSlab",
+    "displayName": "Polished Andesite Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "PolishedAndesiteSlab"
+    }
+  },
+  {
+    "itemType": "PolishedAndesiteStairs",
+    "displayName": "Polished Andesite Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "PolishedAndesiteStairs"
+    }
+  },
+  {
+    "itemType": "PolishedDeepslate",
+    "displayName": "Polished Deepslate",
+    "material": "/Game/Blocks/Materials/MI_PolishedDeepslate.MI_PolishedDeepslate",
+    "display": {
+      "type": "block",
+      "block": "PolishedDeepslate"
+    }
+  },
+  {
+    "itemType": "PolishedDeepslateSlab",
+    "displayName": "Polished Deepslate Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "PolishedDeepslateSlab"
+    }
+  },
+  {
+    "itemType": "PolishedDeepslateStairs",
+    "displayName": "Polished Deepslate Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "PolishedDeepslateStairs"
+    }
+  },
+  {
+    "itemType": "PolishedDeepslateWall",
+    "displayName": "Polished Deepslate Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "PolishedDeepslateWall"
+    }
+  },
+  {
+    "itemType": "PolishedDiorite",
+    "displayName": "Polished Diorite",
+    "material": "/Game/Blocks/Materials/MI_PolishedDiorite.MI_PolishedDiorite",
+    "display": {
+      "type": "block",
+      "block": "PolishedDiorite"
+    }
+  },
+  {
+    "itemType": "PolishedDioriteSlab",
+    "displayName": "Polished Diorite Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "PolishedDioriteSlab"
+    }
+  },
+  {
+    "itemType": "PolishedDioriteStairs",
+    "displayName": "Polished Diorite Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "PolishedDioriteStairs"
+    }
+  },
+  {
+    "itemType": "PolishedGranite",
+    "displayName": "Polished Granite",
+    "material": "/Game/Blocks/Materials/MI_PolishedGranite.MI_PolishedGranite",
+    "display": {
+      "type": "block",
+      "block": "PolishedGranite"
+    }
+  },
+  {
+    "itemType": "PolishedGraniteSlab",
+    "displayName": "Polished Granite Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "PolishedGraniteSlab"
+    }
+  },
+  {
+    "itemType": "PolishedGraniteStairs",
+    "displayName": "Polished Granite Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "PolishedGraniteStairs"
+    }
+  },
+  {
+    "itemType": "PolishedTuff",
+    "displayName": "Polished Tuff",
+    "material": "/Game/Blocks/Materials/MI_PolishedTuff.MI_PolishedTuff",
+    "display": {
+      "type": "block",
+      "block": "PolishedTuff"
+    }
+  },
+  {
+    "itemType": "PolishedTuffSlab",
+    "displayName": "Polished Tuff Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "PolishedTuffSlab"
+    }
+  },
+  {
+    "itemType": "PolishedTuffStairs",
+    "displayName": "Polished Tuff Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "PolishedTuffStairs"
+    }
+  },
+  {
+    "itemType": "PolishedTuffWall",
+    "displayName": "Polished Tuff Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "PolishedTuffWall"
+    }
+  },
+  {
+    "itemType": "PurpleCarpet",
+    "burnTime": 67,
+    "displayName": "Purple Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "PurpleCarpet"
+    }
+  },
+  {
+    "itemType": "PurpleConcrete",
+    "displayName": "Purple Concrete",
+    "material": "/Game/Blocks/Materials/MI_PurpleConcrete.MI_PurpleConcrete",
+    "display": {
+      "type": "block",
+      "block": "PurpleConcrete"
+    }
+  },
+  {
+    "itemType": "PurpleGlazedTerracotta",
+    "displayName": "Purple Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_PurpleGlazedTerracotta.MI_PurpleGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "PurpleGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "PurpleStainedGlass",
+    "displayName": "Purple Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_PurpleStainedGlass.MI_PurpleStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "PurpleStainedGlass"
+    }
+  },
+  {
+    "itemType": "PurpleStainedGlassPane",
+    "displayName": "Purple Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "PurpleStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "PurpleTerracotta",
+    "displayName": "Purple Terracotta",
+    "material": "/Game/Blocks/Materials/MI_PurpleTerracotta.MI_PurpleTerracotta",
+    "display": {
+      "type": "block",
+      "block": "PurpleTerracotta"
+    }
+  },
+  {
+    "itemType": "PurpleWool",
+    "burnTime": 100,
+    "displayName": "Purple Wool",
+    "material": "/Game/Blocks/Materials/MI_PurpleWool.MI_PurpleWool",
+    "display": {
+      "type": "block",
+      "block": "PurpleWool"
+    }
+  },
+  {
+    "itemType": "RawGoldBlock",
+    "displayName": "Block of Raw Gold",
+    "material": "/Game/Blocks/Materials/MI_RawGoldBlock.MI_RawGoldBlock",
+    "display": {
+      "type": "block",
+      "block": "RawGoldBlock"
+    }
+  },
+  {
+    "itemType": "RawIronBlock",
+    "displayName": "Block of Raw Iron",
+    "material": "/Game/Blocks/Materials/MI_RawIronBlock.MI_RawIronBlock",
+    "display": {
+      "type": "block",
+      "block": "RawIronBlock"
+    }
+  },
+  {
+    "itemType": "RedCarpet",
+    "burnTime": 67,
+    "displayName": "Red Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "RedCarpet"
+    }
+  },
+  {
+    "itemType": "RedConcrete",
+    "displayName": "Red Concrete",
+    "material": "/Game/Blocks/Materials/MI_RedConcrete.MI_RedConcrete",
+    "display": {
+      "type": "block",
+      "block": "RedConcrete"
+    }
+  },
+  {
+    "itemType": "RedGlazedTerracotta",
+    "displayName": "Red Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_RedGlazedTerracotta.MI_RedGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "RedGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "RedSandstone",
+    "displayName": "Red Sandstone",
+    "material": "/Game/Blocks/Materials/MI_RedSandstone.MI_RedSandstone",
+    "display": {
+      "type": "block",
+      "block": "RedSandstone"
+    }
+  },
+  {
+    "itemType": "RedSandstoneSlab",
+    "displayName": "Red Sandstone Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "RedSandstoneSlab"
+    }
+  },
+  {
+    "itemType": "RedSandstoneStairs",
+    "displayName": "Red Sandstone Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "RedSandstoneStairs"
+    }
+  },
+  {
+    "itemType": "RedSandstoneWall",
+    "displayName": "Red Sandstone Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "RedSandstoneWall"
+    }
+  },
+  {
+    "itemType": "RedStainedGlass",
+    "displayName": "Red Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_RedStainedGlass.MI_RedStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "RedStainedGlass"
+    }
+  },
+  {
+    "itemType": "RedStainedGlassPane",
+    "displayName": "Red Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "RedStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "RedTerracotta",
+    "displayName": "Red Terracotta",
+    "material": "/Game/Blocks/Materials/MI_RedTerracotta.MI_RedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "RedTerracotta"
+    }
+  },
+  {
+    "itemType": "RedWool",
+    "burnTime": 100,
+    "displayName": "Red Wool",
+    "material": "/Game/Blocks/Materials/MI_RedWool.MI_RedWool",
+    "display": {
+      "type": "block",
+      "block": "RedWool"
+    }
+  },
+  {
+    "itemType": "ReinforcedDeepslate",
+    "displayName": "Reinforced Deepslate",
+    "material": "/Game/Blocks/Materials/MI_ReinforcedDeepslate.MI_ReinforcedDeepslate",
+    "display": {
+      "type": "block",
+      "block": "ReinforcedDeepslate"
+    }
+  },
+  {
+    "itemType": "RootedDirt",
+    "displayName": "Rooted Dirt",
+    "material": "/Game/Blocks/Materials/MI_RootedDirt.MI_RootedDirt",
+    "display": {
+      "type": "block",
+      "block": "RootedDirt"
+    }
+  },
+  {
+    "itemType": "Sandstone",
+    "displayName": "Sandstone",
+    "material": "/Game/Blocks/Materials/MI_Sandstone.MI_Sandstone",
+    "display": {
+      "type": "block",
+      "block": "Sandstone"
+    }
+  },
+  {
+    "itemType": "SandstoneSlab",
+    "displayName": "Sandstone Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "SandstoneSlab"
+    }
+  },
+  {
+    "itemType": "SandstoneStairs",
+    "displayName": "Sandstone Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "SandstoneStairs"
+    }
+  },
+  {
+    "itemType": "SandstoneWall",
+    "displayName": "Sandstone Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "SandstoneWall"
+    }
+  },
+  {
+    "itemType": "SmoothRedSandstone",
+    "displayName": "Smooth Red Sandstone",
+    "material": "/Game/Blocks/Materials/MI_SmoothRedSandstone.MI_SmoothRedSandstone",
+    "display": {
+      "type": "block",
+      "block": "SmoothRedSandstone"
+    }
+  },
+  {
+    "itemType": "SmoothRedSandstoneSlab",
+    "displayName": "Smooth Red Sandstone Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "SmoothRedSandstoneSlab"
+    }
+  },
+  {
+    "itemType": "SmoothRedSandstoneStairs",
+    "displayName": "Smooth Red Sandstone Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "SmoothRedSandstoneStairs"
+    }
+  },
+  {
+    "itemType": "SmoothSandstone",
+    "displayName": "Smooth Sandstone",
+    "material": "/Game/Blocks/Materials/MI_SmoothSandstone.MI_SmoothSandstone",
+    "display": {
+      "type": "block",
+      "block": "SmoothSandstone"
+    }
+  },
+  {
+    "itemType": "SmoothSandstoneSlab",
+    "displayName": "Smooth Sandstone Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "SmoothSandstoneSlab"
+    }
+  },
+  {
+    "itemType": "SmoothSandstoneStairs",
+    "displayName": "Smooth Sandstone Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "SmoothSandstoneStairs"
+    }
+  },
+  {
+    "itemType": "SmoothStone",
+    "displayName": "Smooth Stone",
+    "material": "/Game/Blocks/Materials/MI_SmoothStone.MI_SmoothStone",
+    "display": {
+      "type": "block",
+      "block": "SmoothStone"
+    }
+  },
+  {
+    "itemType": "SpruceButton",
+    "burnTime": 100,
+    "displayName": "Spruce Button",
+    "display": {
+      "type": "sprite",
+      "texture": "SpruceButton"
+    }
+  },
+  {
+    "itemType": "SpruceDoor",
+    "burnTime": 200,
+    "displayName": "Spruce Door",
+    "display": {
+      "type": "sprite",
+      "texture": "SpruceDoor"
+    }
+  },
+  {
+    "itemType": "SpruceFence",
+    "burnTime": 300,
+    "displayName": "Spruce Fence",
+    "display": {
+      "type": "sprite",
+      "texture": "SpruceFence"
+    }
+  },
+  {
+    "itemType": "SpruceFenceGate",
+    "burnTime": 300,
+    "displayName": "Spruce Fence Gate",
+    "display": {
+      "type": "sprite",
+      "texture": "SpruceFenceGate"
+    }
+  },
+  {
+    "itemType": "SpruceLog",
+    "burnTime": 300,
+    "displayName": "Spruce Log",
+    "material": "/Game/Blocks/Materials/MI_SpruceLog.MI_SpruceLog",
+    "display": {
+      "type": "block",
+      "block": "SpruceLog"
+    }
+  },
+  {
+    "itemType": "SprucePlanks",
+    "burnTime": 300,
+    "displayName": "Spruce Planks",
+    "material": "/Game/Blocks/Materials/MI_SprucePlanks.MI_SprucePlanks",
+    "display": {
+      "type": "block",
+      "block": "SprucePlanks"
+    }
+  },
+  {
+    "itemType": "SpruceSlab",
+    "burnTime": 150,
+    "displayName": "Spruce Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "SpruceSlab"
+    }
+  },
+  {
+    "itemType": "SpruceStairs",
+    "burnTime": 300,
+    "displayName": "Spruce Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "SpruceStairs"
+    }
+  },
+  {
+    "itemType": "SpruceTrapdoor",
+    "burnTime": 300,
+    "displayName": "Spruce Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "SpruceTrapdoor"
+    }
+  },
+  {
+    "itemType": "SpruceWood",
+    "burnTime": 300,
+    "displayName": "Spruce Wood",
+    "material": "/Game/Blocks/Materials/MI_SpruceWood.MI_SpruceWood",
+    "display": {
+      "type": "block",
+      "block": "SpruceWood"
+    }
+  },
+  {
+    "itemType": "StoneBrickSlab",
+    "displayName": "Stone Brick Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "StoneBrickSlab"
+    }
+  },
+  {
+    "itemType": "StoneBrickStairs",
+    "displayName": "Stone Brick Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "StoneBrickStairs"
+    }
+  },
+  {
+    "itemType": "StoneBrickWall",
+    "displayName": "Stone Brick Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "StoneBrickWall"
+    }
+  },
+  {
+    "itemType": "StoneBricks",
+    "displayName": "Stone Bricks",
+    "material": "/Game/Blocks/Materials/MI_StoneBricks.MI_StoneBricks",
+    "display": {
+      "type": "block",
+      "block": "StoneBricks"
+    }
+  },
+  {
+    "itemType": "StoneSlab",
+    "displayName": "Stone Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "StoneSlab"
+    }
+  },
+  {
+    "itemType": "StoneStairs",
+    "displayName": "Stone Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "StoneStairs"
+    }
+  },
+  {
+    "itemType": "StrippedAcaciaLog",
+    "burnTime": 300,
+    "displayName": "Stripped Acacia Log",
+    "material": "/Game/Blocks/Materials/MI_StrippedAcaciaLog.MI_StrippedAcaciaLog",
+    "display": {
+      "type": "block",
+      "block": "StrippedAcaciaLog"
+    }
+  },
+  {
+    "itemType": "StrippedAcaciaWood",
+    "burnTime": 300,
+    "displayName": "Stripped Acacia Wood",
+    "material": "/Game/Blocks/Materials/MI_StrippedAcaciaWood.MI_StrippedAcaciaWood",
+    "display": {
+      "type": "block",
+      "block": "StrippedAcaciaWood"
+    }
+  },
+  {
+    "itemType": "StrippedBambooBlock",
+    "burnTime": 300,
+    "displayName": "Block of Stripped Bamboo",
+    "material": "/Game/Blocks/Materials/MI_StrippedBambooBlock.MI_StrippedBambooBlock",
+    "display": {
+      "type": "block",
+      "block": "StrippedBambooBlock"
+    }
+  },
+  {
+    "itemType": "StrippedBirchLog",
+    "burnTime": 300,
+    "displayName": "Stripped Birch Log",
+    "material": "/Game/Blocks/Materials/MI_StrippedBirchLog.MI_StrippedBirchLog",
+    "display": {
+      "type": "block",
+      "block": "StrippedBirchLog"
+    }
+  },
+  {
+    "itemType": "StrippedBirchWood",
+    "burnTime": 300,
+    "displayName": "Stripped Birch Wood",
+    "material": "/Game/Blocks/Materials/MI_StrippedBirchWood.MI_StrippedBirchWood",
+    "display": {
+      "type": "block",
+      "block": "StrippedBirchWood"
+    }
+  },
+  {
+    "itemType": "StrippedCherryLog",
+    "burnTime": 300,
+    "displayName": "Stripped Cherry Log",
+    "material": "/Game/Blocks/Materials/MI_StrippedCherryLog.MI_StrippedCherryLog",
+    "display": {
+      "type": "block",
+      "block": "StrippedCherryLog"
+    }
+  },
+  {
+    "itemType": "StrippedCherryWood",
+    "burnTime": 300,
+    "displayName": "Stripped Cherry Wood",
+    "material": "/Game/Blocks/Materials/MI_StrippedCherryWood.MI_StrippedCherryWood",
+    "display": {
+      "type": "block",
+      "block": "StrippedCherryWood"
+    }
+  },
+  {
+    "itemType": "StrippedDarkOakLog",
+    "burnTime": 300,
+    "displayName": "Stripped Dark Oak Log",
+    "material": "/Game/Blocks/Materials/MI_StrippedDarkOakLog.MI_StrippedDarkOakLog",
+    "display": {
+      "type": "block",
+      "block": "StrippedDarkOakLog"
+    }
+  },
+  {
+    "itemType": "StrippedDarkOakWood",
+    "burnTime": 300,
+    "displayName": "Stripped Dark Oak Wood",
+    "material": "/Game/Blocks/Materials/MI_StrippedDarkOakWood.MI_StrippedDarkOakWood",
+    "display": {
+      "type": "block",
+      "block": "StrippedDarkOakWood"
+    }
+  },
+  {
+    "itemType": "StrippedJungleLog",
+    "burnTime": 300,
+    "displayName": "Stripped Jungle Log",
+    "material": "/Game/Blocks/Materials/MI_StrippedJungleLog.MI_StrippedJungleLog",
+    "display": {
+      "type": "block",
+      "block": "StrippedJungleLog"
+    }
+  },
+  {
+    "itemType": "StrippedJungleWood",
+    "burnTime": 300,
+    "displayName": "Stripped Jungle Wood",
+    "material": "/Game/Blocks/Materials/MI_StrippedJungleWood.MI_StrippedJungleWood",
+    "display": {
+      "type": "block",
+      "block": "StrippedJungleWood"
+    }
+  },
+  {
+    "itemType": "StrippedMangroveLog",
+    "burnTime": 300,
+    "displayName": "Stripped Mangrove Log",
+    "material": "/Game/Blocks/Materials/MI_StrippedMangroveLog.MI_StrippedMangroveLog",
+    "display": {
+      "type": "block",
+      "block": "StrippedMangroveLog"
+    }
+  },
+  {
+    "itemType": "StrippedMangroveWood",
+    "burnTime": 300,
+    "displayName": "Stripped Mangrove Wood",
+    "material": "/Game/Blocks/Materials/MI_StrippedMangroveWood.MI_StrippedMangroveWood",
+    "display": {
+      "type": "block",
+      "block": "StrippedMangroveWood"
+    }
+  },
+  {
+    "itemType": "StrippedOakLog",
+    "burnTime": 300,
+    "displayName": "Stripped Oak Log",
+    "material": "/Game/Blocks/Materials/MI_StrippedOakLog.MI_StrippedOakLog",
+    "display": {
+      "type": "block",
+      "block": "StrippedOakLog"
+    }
+  },
+  {
+    "itemType": "StrippedOakWood",
+    "burnTime": 300,
+    "displayName": "Stripped Oak Wood",
+    "material": "/Game/Blocks/Materials/MI_StrippedOakWood.MI_StrippedOakWood",
+    "display": {
+      "type": "block",
+      "block": "StrippedOakWood"
+    }
+  },
+  {
+    "itemType": "StrippedPaleOakLog",
+    "burnTime": 300,
+    "displayName": "Stripped Pale Oak Log",
+    "material": "/Game/Blocks/Materials/MI_StrippedPaleOakLog.MI_StrippedPaleOakLog",
+    "display": {
+      "type": "block",
+      "block": "StrippedPaleOakLog"
+    }
+  },
+  {
+    "itemType": "StrippedPaleOakWood",
+    "burnTime": 300,
+    "displayName": "Stripped Pale Oak Wood",
+    "material": "/Game/Blocks/Materials/MI_StrippedPaleOakWood.MI_StrippedPaleOakWood",
+    "display": {
+      "type": "block",
+      "block": "StrippedPaleOakWood"
+    }
+  },
+  {
+    "itemType": "StrippedSpruceLog",
+    "burnTime": 300,
+    "displayName": "Stripped Spruce Log",
+    "material": "/Game/Blocks/Materials/MI_StrippedSpruceLog.MI_StrippedSpruceLog",
+    "display": {
+      "type": "block",
+      "block": "StrippedSpruceLog"
+    }
+  },
+  {
+    "itemType": "StrippedSpruceWood",
+    "burnTime": 300,
+    "displayName": "Stripped Spruce Wood",
+    "material": "/Game/Blocks/Materials/MI_StrippedSpruceWood.MI_StrippedSpruceWood",
+    "display": {
+      "type": "block",
+      "block": "StrippedSpruceWood"
+    }
+  },
+  {
+    "itemType": "Terracotta",
+    "displayName": "Terracotta",
+    "material": "/Game/Blocks/Materials/MI_Terracotta.MI_Terracotta",
+    "display": {
+      "type": "block",
+      "block": "Terracotta"
+    }
+  },
+  {
+    "itemType": "TintedGlass",
+    "displayName": "Tinted Glass",
+    "material": "/Game/Blocks/Materials/MI_TintedGlass.MI_TintedGlass",
+    "display": {
+      "type": "block",
+      "block": "TintedGlass"
+    }
+  },
+  {
+    "itemType": "TuffBrickSlab",
+    "displayName": "Tuff Brick Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "TuffBrickSlab"
+    }
+  },
+  {
+    "itemType": "TuffBrickStairs",
+    "displayName": "Tuff Brick Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "TuffBrickStairs"
+    }
+  },
+  {
+    "itemType": "TuffBrickWall",
+    "displayName": "Tuff Brick Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "TuffBrickWall"
+    }
+  },
+  {
+    "itemType": "TuffBricks",
+    "displayName": "Tuff Bricks",
+    "material": "/Game/Blocks/Materials/MI_TuffBricks.MI_TuffBricks",
+    "display": {
+      "type": "block",
+      "block": "TuffBricks"
+    }
+  },
+  {
+    "itemType": "TuffSlab",
+    "displayName": "Tuff Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "TuffSlab"
+    }
+  },
+  {
+    "itemType": "TuffStairs",
+    "displayName": "Tuff Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "TuffStairs"
+    }
+  },
+  {
+    "itemType": "TuffWall",
+    "displayName": "Tuff Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "TuffWall"
+    }
+  },
+  {
+    "itemType": "WhiteCarpet",
+    "burnTime": 67,
+    "displayName": "White Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "WhiteCarpet"
+    }
+  },
+  {
+    "itemType": "WhiteConcrete",
+    "displayName": "White Concrete",
+    "material": "/Game/Blocks/Materials/MI_WhiteConcrete.MI_WhiteConcrete",
+    "display": {
+      "type": "block",
+      "block": "WhiteConcrete"
+    }
+  },
+  {
+    "itemType": "WhiteGlazedTerracotta",
+    "displayName": "White Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_WhiteGlazedTerracotta.MI_WhiteGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "WhiteGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "WhiteStainedGlass",
+    "displayName": "White Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_WhiteStainedGlass.MI_WhiteStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "WhiteStainedGlass"
+    }
+  },
+  {
+    "itemType": "WhiteStainedGlassPane",
+    "displayName": "White Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "WhiteStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "WhiteTerracotta",
+    "displayName": "White Terracotta",
+    "material": "/Game/Blocks/Materials/MI_WhiteTerracotta.MI_WhiteTerracotta",
+    "display": {
+      "type": "block",
+      "block": "WhiteTerracotta"
+    }
+  },
+  {
+    "itemType": "WhiteWool",
+    "burnTime": 100,
+    "displayName": "White Wool",
+    "material": "/Game/Blocks/Materials/MI_WhiteWool.MI_WhiteWool",
+    "display": {
+      "type": "block",
+      "block": "WhiteWool"
+    }
+  },
+  {
+    "itemType": "YellowCarpet",
+    "burnTime": 67,
+    "displayName": "Yellow Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "YellowCarpet"
+    }
+  },
+  {
+    "itemType": "YellowConcrete",
+    "displayName": "Yellow Concrete",
+    "material": "/Game/Blocks/Materials/MI_YellowConcrete.MI_YellowConcrete",
+    "display": {
+      "type": "block",
+      "block": "YellowConcrete"
+    }
+  },
+  {
+    "itemType": "YellowGlazedTerracotta",
+    "displayName": "Yellow Glazed Terracotta",
+    "material": "/Game/Blocks/Materials/MI_YellowGlazedTerracotta.MI_YellowGlazedTerracotta",
+    "display": {
+      "type": "block",
+      "block": "YellowGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "YellowStainedGlass",
+    "displayName": "Yellow Stained Glass",
+    "material": "/Game/Blocks/Materials/MI_YellowStainedGlass.MI_YellowStainedGlass",
+    "display": {
+      "type": "block",
+      "block": "YellowStainedGlass"
+    }
+  },
+  {
+    "itemType": "YellowStainedGlassPane",
+    "displayName": "Yellow Stained Glass Pane",
+    "display": {
+      "type": "sprite",
+      "texture": "YellowStainedGlassPane"
+    }
+  },
+  {
+    "itemType": "YellowTerracotta",
+    "displayName": "Yellow Terracotta",
+    "material": "/Game/Blocks/Materials/MI_YellowTerracotta.MI_YellowTerracotta",
+    "display": {
+      "type": "block",
+      "block": "YellowTerracotta"
+    }
+  },
+  {
+    "itemType": "YellowWool",
+    "burnTime": 100,
+    "displayName": "Yellow Wool",
+    "material": "/Game/Blocks/Materials/MI_YellowWool.MI_YellowWool",
+    "display": {
+      "type": "block",
+      "block": "YellowWool"
+    }
+  },
+  {
+    "itemType": "WhiteDye",
+    "displayName": "White Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "WhiteDye"
+    }
+  },
+  {
+    "itemType": "OrangeDye",
+    "displayName": "Orange Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "OrangeDye"
+    }
+  },
+  {
+    "itemType": "MagentaDye",
+    "displayName": "Magenta Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "MagentaDye"
+    }
+  },
+  {
+    "itemType": "LightBlueDye",
+    "displayName": "Light Blue Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "LightBlueDye"
+    }
+  },
+  {
+    "itemType": "YellowDye",
+    "displayName": "Yellow Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "YellowDye"
+    }
+  },
+  {
+    "itemType": "LimeDye",
+    "displayName": "Lime Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "LimeDye"
+    }
+  },
+  {
+    "itemType": "PinkDye",
+    "displayName": "Pink Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "PinkDye"
+    }
+  },
+  {
+    "itemType": "GrayDye",
+    "displayName": "Gray Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "GrayDye"
+    }
+  },
+  {
+    "itemType": "LightGrayDye",
+    "displayName": "Light Gray Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "LightGrayDye"
+    }
+  },
+  {
+    "itemType": "CyanDye",
+    "displayName": "Cyan Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "CyanDye"
+    }
+  },
+  {
+    "itemType": "PurpleDye",
+    "displayName": "Purple Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "PurpleDye"
+    }
+  },
+  {
+    "itemType": "BlueDye",
+    "displayName": "Blue Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "BlueDye"
+    }
+  },
+  {
+    "itemType": "BrownDye",
+    "displayName": "Brown Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "BrownDye"
+    }
+  },
+  {
+    "itemType": "GreenDye",
+    "displayName": "Green Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "GreenDye"
+    }
+  },
+  {
+    "itemType": "RedDye",
+    "displayName": "Red Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "RedDye"
+    }
+  },
+  {
+    "itemType": "BlackDye",
+    "displayName": "Black Dye",
+    "display": {
+      "type": "sprite",
+      "texture": "BlackDye"
+    }
+  }
+]

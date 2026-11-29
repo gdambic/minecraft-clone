@@ -1,0 +1,19 @@
+{
+  "id": "spruce_planks",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "items": [
+        "SpruceLog",
+        "SpruceWood",
+        "StrippedSpruceLog",
+        "StrippedSpruceWood"
+      ]
+    }
+  ],
+  "result": {
+    "item": "SprucePlanks",
+    "count": 4
+  },
+  "gridSize": 2
+}

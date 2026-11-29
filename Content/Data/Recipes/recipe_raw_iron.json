@@ -1,0 +1,14 @@
+{
+  "id": "raw_iron",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "RawIronBlock"
+    }
+  ],
+  "result": {
+    "item": "RawIron",
+    "count": 9
+  },
+  "gridSize": 2
+}

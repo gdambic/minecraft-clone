@@ -1,0 +1,14 @@
+{
+  "id": "dark_oak_button",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "DarkOakPlanks"
+    }
+  ],
+  "result": {
+    "item": "DarkOakButton",
+    "count": 1
+  },
+  "gridSize": 2
+}

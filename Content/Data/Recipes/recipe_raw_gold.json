@@ -1,0 +1,14 @@
+{
+  "id": "raw_gold",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "RawGoldBlock"
+    }
+  ],
+  "result": {
+    "item": "RawGold",
+    "count": 9
+  },
+  "gridSize": 2
+}

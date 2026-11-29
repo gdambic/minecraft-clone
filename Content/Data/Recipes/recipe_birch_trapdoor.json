@@ -1,0 +1,18 @@
+{
+  "id": "birch_trapdoor",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "BirchPlanks"
+    }
+  },
+  "result": {
+    "item": "BirchTrapdoor",
+    "count": 2
+  },
+  "gridSize": 3
+}

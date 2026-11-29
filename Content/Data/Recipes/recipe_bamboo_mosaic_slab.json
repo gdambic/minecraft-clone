@@ -1,0 +1,17 @@
+{
+  "id": "bamboo_mosaic_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "BambooMosaic"
+    }
+  },
+  "result": {
+    "item": "BambooMosaicSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

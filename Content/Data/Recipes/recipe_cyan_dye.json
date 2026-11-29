@@ -1,0 +1,17 @@
+{
+  "id": "cyan_dye",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BlueDye"
+    },
+    {
+      "item": "GreenDye"
+    }
+  ],
+  "result": {
+    "item": "CyanDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

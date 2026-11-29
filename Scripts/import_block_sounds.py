@@ -20,6 +20,7 @@ Skripta je idempotentna - ponovni import gazi postojeci asset, pa reference
 iz BlockSounds.json prezive.
 """
 
+import json
 import os
 
 import unreal
@@ -85,8 +86,8 @@ def import_group(group, events):
     imported = 0
     package_path = "{0}/{1}".format(BLOCKS_ROOT, group)
 
-    for event, prefix in (("hit", "Hit"), ("break", "Break")):
-        for index, relative in enumerate(events[event], start=1):
+    for event, prefix in (("hit", "Hit"), ("break", "Break"), ("place", "Place")):
+        for index, relative in enumerate(events.get(event, []), start=1):
             source_file = os.path.join(SOURCE_DIR, relative.replace("/", os.sep))
             if not os.path.isfile(source_file):
                 unreal.log_warning(
@@ -139,11 +140,35 @@ def main():
             "[BlockSounds] nema {0} - pokreni prvo Scripts/extract_minecraft_sounds.py".format(SOURCE_DIR))
         return
 
+    # Grupe koje pise Scripts/build_block_data.py: sampleovi po Minecraftovom SoundType
+    # (dogadaji hit, break i place iz sounds.json), putanje kao u manifest.csv
+    groups = dict(SOUND_GROUPS)
+    generated = os.path.join(unreal.Paths.project_content_dir(), "Data", "Generated", "BlockSounds.json")
+    if os.path.isfile(generated):
+        with open(generated, encoding="utf-8") as handle:
+            for entry in json.load(handle):
+                groups[entry["group"]] = entry["sources"]
+
     total = 0
-    for group in sorted(SOUND_GROUPS):
-        count = import_group(group, SOUND_GROUPS[group])
+    for group in sorted(groups):
+        count = import_group(group, groups[group])
         unreal.log("[BlockSounds] {0}: {1} sampleova".format(group, count))
         total += count
+
+    # Zvucni dogadaji desnog klika (vrata, poklopci, vrata ograde, gumbi, poluga):
+    # Generated/SoundEvents.json, svaki sample u svoj asset
+    events = os.path.join(unreal.Paths.project_content_dir(), "Data", "Generated", "SoundEvents.json")
+    if os.path.isfile(events):
+        with open(events, encoding="utf-8") as handle:
+            for event, samples in sorted(json.load(handle).items()):
+                for sample in samples:
+                    package_path, asset_name = sample["asset"].rsplit("/", 1)
+                    source_file = os.path.join(SOURCE_DIR, sample["source"].replace("/", os.sep))
+                    if not os.path.isfile(source_file):
+                        unreal.log_warning("[BlockSounds] nema izvorne datoteke {0} - preskacem".format(source_file))
+                    elif import_sound(source_file, package_path, asset_name):
+                        total += 1
+                unreal.log("[BlockSounds] {0}: {1} sampleova".format(event, len(samples)))
 
     build_attenuation()
     unreal.log("[BlockSounds] gotovo - ukupno {0} sampleova u {1}".format(total, BLOCKS_ROOT))

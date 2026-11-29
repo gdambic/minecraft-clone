@@ -33,7 +33,7 @@ namespace
 		/** Pomak od ugla gradevine s najmanjim koordinatama */
 		FIntVector Offset = FIntVector::ZeroValue;
 		EBlockType Type = EBlockType::Air;
-		uint8 State = 0;
+		uint16 State = 0;
 	};
 
 	struct FVoxelStructure
@@ -74,7 +74,7 @@ namespace
 		return FPaths::ProjectContentDir() / TEXT("Data/Structures");
 	}
 
-	FString DescribeBlock(const UBlockRegistry* Registry, EBlockType Type, uint8 State)
+	FString DescribeBlock(const UBlockRegistry* Registry, EBlockType Type, uint16 State)
 	{
 		FString Text = StaticEnum<EBlockType>()->GetNameStringByValue((int64)Type);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
@@ -94,7 +94,7 @@ namespace
 	}
 
 	/** "svojstvo=vrijednost[,svojstvo=vrijednost]" -> indeks stanja; false ako blok nema to svojstvo ili vrijednost */
-	bool ParseBlockState(const FBlockDefinition& Def, const FString& Text, uint8& OutState)
+	bool ParseBlockState(const FBlockDefinition& Def, const FString& Text, uint16& OutState)
 	{
 		OutState = 0;
 		TArray<FString> Parts;
@@ -518,6 +518,8 @@ float AVoxelWorld::RunBuildTest(const FString& Name)
 				switch (Def->Behavior)
 				{
 				case EBlockBehavior::FaceAttached:
+				case EBlockBehavior::Lever:
+				case EBlockBehavior::Button:
 					Toward = Face == TEXT("floor") ? FIntVector(0, 0, -1) : Face == TEXT("ceiling") ? FIntVector(0, 0, 1) : Def->GetFacing(Block.State) * -1;
 					break;
 				case EBlockBehavior::WallSign:
@@ -587,7 +589,7 @@ float AVoxelWorld::RunBuildTest(const FString& Name)
 			{
 				const FIntVector Pos = Origin + Block.Offset;
 				const EBlockType Type = GetBlockTypeAt(Pos);
-				const uint8 State = GetBlockStateAt(Pos);
+				const uint16 State = GetBlockStateAt(Pos);
 				if (Type != Block.Type || State != Block.State)
 				{
 					Wrong++;

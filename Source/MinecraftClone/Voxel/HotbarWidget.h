@@ -75,7 +75,7 @@ public:
 	 * @param NewIndex - novi selektirani index (0-8)
 	 * @param NewItemType - tip novog itema (za informaciju)
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Hotbar")
+	UFUNCTION(Category = "Hotbar")
 	void SelectedItemChanged(int32 NewIndex, EItemType NewItemType);
 
 	/**

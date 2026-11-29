@@ -1,12 +1,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "InventoryComponent.h"   // FInventorySlot
 
 /**
- * Sadrzaj jedne peci (Minecraft AbstractFurnaceBlockEntity): tri polja i
- * cetiri brojaca u tickovima (1/20 s). Pripada bloku u svijetu, ne igracu -
- * cuva ga AVoxelWorld po polozaju bloka (Docs/PLAN_Furnace.md).
+ * Brojaci jedne peci (Minecraft AbstractFurnaceBlockEntity) u tickovima (1/20 s).
+ * Dio su sadrzaja bloka (FBlockEntity, BlockEntity.h), kojem pripadaju i tri
+ * polja peci (Docs/PLAN_Furnace.md).
  */
 struct FFurnaceData
 {
@@ -17,8 +16,6 @@ struct FFurnaceData
 
 	/** Trajanje taljenja kad recept ne kaze drukcije (BURN_TIME_STANDARD) */
 	static constexpr int32 DefaultCookingTime = 200;
-
-	FInventorySlot Slots[NumSlots];
 
 	/** Koliko jos gori upaljeni komad goriva */
 	int32 LitTimeRemaining = 0;

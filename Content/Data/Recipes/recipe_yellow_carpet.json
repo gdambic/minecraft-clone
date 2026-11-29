@@ -1,0 +1,17 @@
+{
+  "id": "yellow_carpet",
+  "type": "shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "YellowWool"
+    }
+  },
+  "result": {
+    "item": "YellowCarpet",
+    "count": 3
+  },
+  "gridSize": 2
+}

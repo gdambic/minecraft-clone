@@ -1,7 +1,0 @@
-{
-    "id": "copper_ingot_from_smelting_raw_copper",
-    "type": "smelting",
-    "ingredient": { "item": "RawCopper" },
-    "result": { "item": "CopperIngot", "count": 1 },
-    "cookingTime": 200
-}

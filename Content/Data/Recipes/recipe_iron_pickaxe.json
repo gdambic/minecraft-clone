@@ -1,15 +1,22 @@
 {
-    "id": "iron_pickaxe",
-    "type": "shaped",
-    "pattern": [
-        "XXX",
-        " S ",
-        " S "
-    ],
-    "key": {
-        "X": { "item": "IronIngot" },
-        "S": { "item": "Stick" }
+  "id": "iron_pickaxe",
+  "type": "shaped",
+  "pattern": [
+    "XXX",
+    " # ",
+    " # "
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "IronPickaxe", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "item": "IronIngot"
+    }
+  },
+  "result": {
+    "item": "IronPickaxe",
+    "count": 1
+  },
+  "gridSize": 3
 }

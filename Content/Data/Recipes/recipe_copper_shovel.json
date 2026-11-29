@@ -1,15 +1,22 @@
 {
-    "id": "copper_shovel",
-    "type": "shaped",
-    "pattern": [
-        "X",
-        "S",
-        "S"
-    ],
-    "key": {
-        "X": { "item": "CopperIngot" },
-        "S": { "item": "Stick" }
+  "id": "copper_shovel",
+  "type": "shaped",
+  "pattern": [
+    "X",
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "CopperShovel", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "item": "CopperIngot"
+    }
+  },
+  "result": {
+    "item": "CopperShovel",
+    "count": 1
+  },
+  "gridSize": 3
 }

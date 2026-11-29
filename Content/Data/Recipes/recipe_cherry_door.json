@@ -1,0 +1,19 @@
+{
+  "id": "cherry_door",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "CherryPlanks"
+    }
+  },
+  "result": {
+    "item": "CherryDoor",
+    "count": 3
+  },
+  "gridSize": 3
+}

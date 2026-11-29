@@ -1,0 +1,19 @@
+{
+  "id": "iron_door",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "IronIngot"
+    }
+  },
+  "result": {
+    "item": "IronDoor",
+    "count": 3
+  },
+  "gridSize": 3
+}

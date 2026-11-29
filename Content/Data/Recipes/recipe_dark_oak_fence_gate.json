@@ -1,0 +1,21 @@
+{
+  "id": "dark_oak_fence_gate",
+  "type": "shaped",
+  "pattern": [
+    "#W#",
+    "#W#"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
+    },
+    "W": {
+      "item": "DarkOakPlanks"
+    }
+  },
+  "result": {
+    "item": "DarkOakFenceGate",
+    "count": 1
+  },
+  "gridSize": 3
+}

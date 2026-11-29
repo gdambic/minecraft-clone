@@ -64,6 +64,9 @@ AFirstPersonCharacter::AFirstPersonCharacter(const FObjectInitializer& ObjectIni
 	// Configure character movement
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 	GetCharacterMovement()->AirControl = 0.5f;
+	// Minecraftov atribut step_height igraca je 0.6 bloka: na plocu i stepenicu se
+	// zakorakne bez skoka, na punu kocku ne
+	GetCharacterMovement()->MaxStepHeight = 60.0f;
 	// Plivanje (Docs/PLAN_Water.md, faza 4): Minecraft tone ~1.6 bloka/s. Uz
 	// kocenje vode 4.46 /s (AVoxelWaterVolume) tonjenje je g*(1-Buoyancy)/4.46,
 	// pa 160 UU/s pri g=980 daje Buoyancy 0.27. Vodoravno ~2 bloka/s.
@@ -481,6 +484,8 @@ void AFirstPersonCharacter::Tick(float DeltaTime)
 		DoMove(TestMoveInput.X, TestMoveInput.Y);
 	}
 
+	UpdateClimbing();
+
 	// U vodi skok ne radi (CanJump trazi tlo), pa drzanje skoka pliva prema gore
 	if (bJumpHeld && GetCharacterMovement()->IsSwimming())
 	{
@@ -505,6 +510,46 @@ void AFirstPersonCharacter::Tick(float DeltaTime)
 	}
 }
 
+void AFirstPersonCharacter::UpdateClimbing()
+{
+	UVoxelCharacterMovement* Move = Cast<UVoxelCharacterMovement>(GetCharacterMovement());
+	if (!Move || !VoxelWorld || bIsFlying || Move->IsSwimming())
+	{
+		return;
+	}
+
+	// Celija stopala (Entity.getInBlockState)
+	const FVector Feet = GetActorLocation() - FVector(0.f, 0.f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - 1.f);
+	FIntVector Facing = FIntVector::ZeroValue;
+	const bool bClimbable = VoxelWorld->IsClimbableAtWorld(Feet, &Facing);
+
+	if (!bClimbable)
+	{
+		if (Move->IsClimbing())
+		{
+			Move->SetClimbing(false);
+			if (Move->MovementMode == MOVE_Flying)
+			{
+				Move->SetMovementMode(MOVE_Falling);
+			}
+		}
+		return;
+	}
+	if (Move->IsClimbing())
+	{
+		return;
+	}
+
+	// Na tlu se penjanje pocinje skokom ili guranjem prema zidu na kojem su ljestve; u zraku odmah
+	const FVector Input = Move->GetCurrentAcceleration().GetSafeNormal2D();
+	const bool bTowardWall = (Input | FVector(Facing) * -1.f) > 0.5f;
+	if (!Move->IsMovingOnGround() || bJumpHeld || bTowardWall)
+	{
+		Move->SetClimbing(true);
+		Move->SetMovementMode(MOVE_Flying);
+	}
+}
+
 void AFirstPersonCharacter::UpdateBlockLookAt()
 {
 	if (!FirstPersonCameraComponent)
@@ -526,6 +571,7 @@ void AFirstPersonCharacter::UpdateBlockLookAt()
 	if (bHit)
 	{
 		CurrentHitNormal = HitResult.ImpactNormal;
+		CurrentHitLocation = HitResult.ImpactPoint;
 
 		// Svijet su ISM instance + najvise jedan promovirani ABlock (fokus).
 		// Hit se prevede u grid poziciju, a fokusirani blok se promovira u
@@ -656,6 +702,13 @@ void AFirstPersonCharacter::PlaceBlock()
 		return;
 	}
 
+	// Blok koji na klik mijenja sam sebe (poluga, gumb) takoder ima prednost
+	if (VoxelWorld->UseBlockAt(CurrentlyLookedAtBlock->GridPosition,
+		FirstPersonCameraComponent ? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector()))
+	{
+		return;
+	}
+
 	// Dohvati selektirani hotbar slot
 	int32 HotbarSlotIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
 	FInventorySlot Slot = InventoryComponent->GetSlot(HotbarSlotIndex);
@@ -663,6 +716,12 @@ void AFirstPersonCharacter::PlaceBlock()
 	if (Slot.IsEmpty())
 	{
 		return; // Prazan slot
+	}
+
+	// Predmet koji djeluje na blok (sjekira guli deblo), prije postavljanja
+	if (VoxelWorld->UseItemOnBlock(CurrentlyLookedAtBlock->GridPosition, Slot.ItemType))
+	{
+		return;
 	}
 
 	// Provjeri može li se item postaviti kao blok
@@ -684,7 +743,7 @@ void AFirstPersonCharacter::PlaceBlock()
 	// bira pod ili zid prema kliknutoj stranici i pogledu, kao u Minecraftu).
 	const FVector LookDirection = FirstPersonCameraComponent
 		? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector();
-	const bool bPlaced = VoxelWorld->PlaceItemAt(NewBlockPos, Slot.ItemType, NormalOffset, LookDirection);
+	const bool bPlaced = VoxelWorld->PlaceItemAt(NewBlockPos, Slot.ItemType, NormalOffset, LookDirection, &CurrentHitLocation);
 	if (bPlaced)
 	{
 		// Oduzmi item iz hotbar slota

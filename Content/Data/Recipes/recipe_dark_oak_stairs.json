@@ -1,0 +1,19 @@
+{
+  "id": "dark_oak_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "DarkOakPlanks"
+    }
+  },
+  "result": {
+    "item": "DarkOakStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

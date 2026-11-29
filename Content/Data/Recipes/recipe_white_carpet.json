@@ -1,0 +1,17 @@
+{
+  "id": "white_carpet",
+  "type": "shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "WhiteWool"
+    }
+  },
+  "result": {
+    "item": "WhiteCarpet",
+    "count": 3
+  },
+  "gridSize": 2
+}

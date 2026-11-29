@@ -12,13 +12,19 @@ struct FCraftingIngredient
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditAnywhere)
 	EItemType ItemType = EItemType::None;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	int32 Count = 1;
 
+	/** Svi predmeti koje sastojak prima (JSON "items", Minecraftova oznaka); prazno = samo ItemType */
+	UPROPERTY(EditAnywhere)
+	TArray<EItemType> Items;
+
 	bool IsValid() const { return ItemType != EItemType::None && Count > 0; }
+
+	bool Accepts(EItemType Item) const { return Items.Num() > 0 ? Items.Contains(Item) : Item == ItemType; }
 };
 
 /**
@@ -29,13 +35,19 @@ struct FCraftingResult
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditAnywhere)
 	EItemType ItemType = EItemType::None;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	int32 Count = 1;
 
+	/** Svi predmeti koje sastojak prima (JSON "items", Minecraftova oznaka); prazno = samo ItemType */
+	UPROPERTY(EditAnywhere)
+	TArray<EItemType> Items;
+
 	bool IsValid() const { return ItemType != EItemType::None && Count > 0; }
+
+	bool Accepts(EItemType Item) const { return Items.Num() > 0 ? Items.Contains(Item) : Item == ItemType; }
 };
 
 /**
@@ -85,7 +97,7 @@ struct FCraftingRecipe
 	TArray<FString> Pattern;
 
 	/** Mapiranje simbola na iteme (npr. "P" -> OakPlanks); kod popisa predmeta ovdje je prvi s popisa */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditAnywhere)
 	TMap<FString, EItemType> Key;
 
 	/**

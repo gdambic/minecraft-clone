@@ -1,0 +1,33 @@
+{
+  "id": "dye_blue_wool",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BlueDye"
+    },
+    {
+      "items": [
+        "BlackWool",
+        "BrownWool",
+        "CyanWool",
+        "GrayWool",
+        "GreenWool",
+        "LightBlueWool",
+        "LightGrayWool",
+        "LimeWool",
+        "MagentaWool",
+        "OrangeWool",
+        "PinkWool",
+        "PurpleWool",
+        "RedWool",
+        "YellowWool",
+        "WhiteWool"
+      ]
+    }
+  ],
+  "result": {
+    "item": "BlueWool",
+    "count": 1
+  },
+  "gridSize": 2
+}

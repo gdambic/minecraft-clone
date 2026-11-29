@@ -1,0 +1,21 @@
+{
+  "id": "jungle_fence",
+  "type": "shaped",
+  "pattern": [
+    "W#W",
+    "W#W"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
+    },
+    "W": {
+      "item": "JunglePlanks"
+    }
+  },
+  "result": {
+    "item": "JungleFence",
+    "count": 3
+  },
+  "gridSize": 3
+}

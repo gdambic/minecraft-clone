@@ -1,0 +1,17 @@
+{
+  "id": "orange_dye_from_red_yellow",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "RedDye"
+    },
+    {
+      "item": "YellowDye"
+    }
+  ],
+  "result": {
+    "item": "OrangeDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

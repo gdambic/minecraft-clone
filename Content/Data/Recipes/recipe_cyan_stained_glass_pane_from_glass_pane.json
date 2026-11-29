@@ -1,0 +1,22 @@
+{
+  "id": "cyan_stained_glass_pane_from_glass_pane",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#$#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "GlassPane"
+    },
+    "$": {
+      "item": "CyanDye"
+    }
+  },
+  "result": {
+    "item": "CyanStainedGlassPane",
+    "count": 8
+  },
+  "gridSize": 3
+}

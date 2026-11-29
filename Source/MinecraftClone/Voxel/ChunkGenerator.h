@@ -95,7 +95,7 @@ struct FChunkGenParams
 	TArray<EBlockType> ShowcaseBlocks;
 
 	/** Stanje svakog bloka iz ShowcaseBlocks (pec gleda prema igracu); prazno = sva stanja 0 */
-	TArray<uint8> ShowcaseStates;
+	TArray<uint16> ShowcaseStates;
 
 	/**
 	 * Zidni blok u showcaseu (zidna baklja): ne stoji u redu, nego po jedan na
@@ -104,7 +104,7 @@ struct FChunkGenParams
 	 */
 	EBlockType ShowcaseWallBlock = EBlockType::Air;
 	EBlockType ShowcaseWallSupport = EBlockType::Stone;
-	uint8 ShowcaseWallStates[4] = { 0, 0, 0, 0 };
+	uint16 ShowcaseWallStates[4] = { 0, 0, 0, 0 };
 };
 
 /** Deterministicki kandidat stabla - izracunljiv za BILO KOJI chunk samo iz seeda i koordinate. */
@@ -137,7 +137,7 @@ public:
 	 * stanju razlicitom od pocetnog (showcase); inace ostaje prazan = sve nule.
 	 */
 	static TArray<EBlockType> GenerateChunkData(const FChunkGenParams& Params, const FIntPoint& Coord,
-		TArray<uint8>& OutBiomes, TArray<uint8>* OutStates = nullptr);
+		TArray<uint8>& OutBiomes, TArray<uint16>* OutStates = nullptr);
 
 	/** Samo biomi stupaca chunka - za chunk ciji blokovi dolaze iz memorije (izmijenjeni chunk). */
 	static TArray<uint8> GenerateChunkBiomes(const FChunkGenParams& Params, const FIntPoint& Coord);

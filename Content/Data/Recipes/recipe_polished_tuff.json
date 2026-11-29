@@ -1,0 +1,18 @@
+{
+  "id": "polished_tuff",
+  "type": "shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "Tuff"
+    }
+  },
+  "result": {
+    "item": "PolishedTuff",
+    "count": 4
+  },
+  "gridSize": 2
+}

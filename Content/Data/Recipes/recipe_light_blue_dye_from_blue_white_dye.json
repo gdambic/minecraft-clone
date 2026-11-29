@@ -1,0 +1,17 @@
+{
+  "id": "light_blue_dye_from_blue_white_dye",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BlueDye"
+    },
+    {
+      "item": "WhiteDye"
+    }
+  ],
+  "result": {
+    "item": "LightBlueDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

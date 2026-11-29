@@ -1,0 +1,22 @@
+{
+  "id": "red_terracotta",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Terracotta"
+    },
+    "X": {
+      "item": "RedDye"
+    }
+  },
+  "result": {
+    "item": "RedTerracotta",
+    "count": 8
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,18 @@
+{
+  "id": "cobblestone_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Cobblestone"
+    }
+  },
+  "result": {
+    "item": "CobblestoneWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,12 @@
+{
+  "id": "terracotta",
+  "type": "smelting",
+  "ingredient": {
+    "item": "Clay"
+  },
+  "result": {
+    "item": "Terracotta",
+    "count": 1
+  },
+  "cookingTime": 200
+}

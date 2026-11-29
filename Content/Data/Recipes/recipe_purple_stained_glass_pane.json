@@ -1,0 +1,18 @@
+{
+  "id": "purple_stained_glass_pane",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "PurpleStainedGlass"
+    }
+  },
+  "result": {
+    "item": "PurpleStainedGlassPane",
+    "count": 16
+  },
+  "gridSize": 3
+}

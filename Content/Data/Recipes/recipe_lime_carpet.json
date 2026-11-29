@@ -1,0 +1,17 @@
+{
+  "id": "lime_carpet",
+  "type": "shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "LimeWool"
+    }
+  },
+  "result": {
+    "item": "LimeCarpet",
+    "count": 3
+  },
+  "gridSize": 2
+}

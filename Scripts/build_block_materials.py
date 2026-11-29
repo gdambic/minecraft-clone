@@ -42,6 +42,11 @@ ITEM_TEXTURE_DIR = "/Game/Items/Textures"
 
 MASTER_OPAQUE = "M_VoxelBlock"
 MASTER_MASKED = "M_VoxelBlock_Masked"
+# Prozirna kocka (staklo, "translucent" u Blocks.json): Minecraftov sloj TRANSLUCENT
+# (ItemBlockRenderTypes u 1.21.11 daje ga svakom staklu), prozirnost iz alfe teksture
+MASTER_TRANSLUCENT = "M_VoxelBlock_Translucent"
+# Isto za blok s modelom (staklena ploca)
+MASTER_MODEL_TRANSLUCENT = "M_BlockModel_Translucent"
 
 # Blokovi s "model" poljem u Blocks.json (baklja): jedna tekstura T_<ime MI-ja
 # bez "MI_">, UV dolazi iz modela. C++ gradi mesh iz Blocks.json.
@@ -169,7 +174,7 @@ def _pick_normal_space():
 
 def load_blocks_from_json():
     """
-    Vrati [(block_name, masked, mi_package_path, biome_tint, has_model, front_face)] iz
+    Vrati [(block_name, masked, mi_package_path, biome_tint, has_model, front_face, translucent)] iz
     Content/Data/Blocks.json.
 
     "material" polje odreduje putanju MI asseta koji se gradi - skripta time
@@ -184,6 +189,11 @@ def load_blocks_from_json():
     except (OSError, ValueError) as err:
         _fail("ne mogu procitati {0}: {1}".format(path, err))
         return []
+    # Blokovi koje pise Scripts/build_block_data.py iz Minecrafta
+    generated = os.path.join(unreal.Paths.project_content_dir(), "Data", "Generated", "Blocks.json")
+    if os.path.isfile(generated):
+        with open(generated, "r", encoding="utf-8") as handle:
+            entries += json.load(handle)
 
     blocks = []
     for entry in entries:
@@ -198,7 +208,9 @@ def load_blocks_from_json():
 
         # "/Game/.../MI_X.MI_X" -> package path "/Game/.../MI_X"
         blocks.append((name, bool(entry.get("masked", False)), material.split(".")[0],
-                       entry.get("biomeTint"), "model" in entry, bool(entry.get("frontFace", False))))
+                       entry.get("biomeTint"), any(k in entry for k in ("model", "models", "multipart")),
+                       bool(entry.get("frontFace", False)),
+                       bool(entry.get("translucent", False))))
 
     return blocks
 
@@ -366,7 +378,7 @@ def light_vector(material, data_index, fallback_name, x, y):
     return total
 
 
-def build_master_material(asset_name, masked, with_tint=False, light_collection=None, with_front=False):
+def build_master_material(asset_name, masked, with_tint=False, light_collection=None, with_front=False, translucent=False):
     """
     Graf:
 
@@ -420,7 +432,8 @@ def build_master_material(asset_name, masked, with_tint=False, light_collection=
 
     material.set_editor_property(
         "blend_mode",
-        unreal.BlendMode.BLEND_MASKED if masked else unreal.BlendMode.BLEND_OPAQUE)
+        unreal.BlendMode.BLEND_TRANSLUCENT if translucent
+        else unreal.BlendMode.BLEND_MASKED if masked else unreal.BlendMode.BLEND_OPAQUE)
     material.set_editor_property("two_sided", masked)
     if masked:
         material.set_editor_property("opacity_mask_clip_value", 0.333)
@@ -635,6 +648,10 @@ def build_master_material(asset_name, masked, with_tint=False, light_collection=
         # Sve tri strane lisca koriste istu teksturu, pa je alpha bocne dovoljna.
         _connect_property(samplers["Side"], "A", material,
                           unreal.MaterialProperty.MP_OPACITY_MASK)
+    # --- prozirnost stakla: sve strane imaju istu teksturu ---
+    if translucent:
+        _connect_property(samplers["Side"], "A", material,
+                          unreal.MaterialProperty.MP_OPACITY)
 
     MEL.recompile_material(material)
     EAL.save_loaded_asset(material, only_if_is_dirty=False)
@@ -645,7 +662,7 @@ def build_master_material(asset_name, masked, with_tint=False, light_collection=
 # 2a. Materijal blokova s modelom (baklja)
 # ---------------------------------------------------------------------------
 
-def build_model_master(light_collection):
+def build_model_master(light_collection, translucent=False):
     """
     Graf:
 
@@ -657,12 +674,13 @@ def build_model_master(light_collection):
     celije: C++ u svih 6 svjetlina upise istu vrijednost i materijal cita samo
     prvu (R). Dvostran je da model ne ovisi o redoslijedu vrhova trokuta.
     """
-    package_path = "{0}/{1}".format(MATERIAL_DIR, MASTER_MODEL)
+    asset_name = MASTER_MODEL_TRANSLUCENT if translucent else MASTER_MODEL
+    package_path = "{0}/{1}".format(MATERIAL_DIR, asset_name)
 
-    material = _load("{0}.{1}".format(package_path, MASTER_MODEL))
+    material = _load("{0}.{1}".format(package_path, asset_name))
     if material is None:
         material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
-            MASTER_MODEL, MATERIAL_DIR, unreal.Material, unreal.MaterialFactoryNew())
+            asset_name, MATERIAL_DIR, unreal.Material, unreal.MaterialFactoryNew())
         if material is None:
             _fail("ne mogu kreirati materijal {0}".format(package_path))
             return None
@@ -671,9 +689,10 @@ def build_model_master(light_collection):
         MEL.delete_all_material_expressions(material)
         _info("postojeci {0} - graf ocisen i gradi se ponovno".format(package_path))
 
-    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT if translucent else unreal.BlendMode.BLEND_MASKED)
     material.set_editor_property("two_sided", True)
-    material.set_editor_property("opacity_mask_clip_value", 0.333)
+    if not translucent:
+        material.set_editor_property("opacity_mask_clip_value", 0.333)
 
     sampler = _expr(material, unreal.MaterialExpressionTextureSampleParameter2D, -600, 0)
     sampler.set_editor_property("parameter_name", "Texture")
@@ -682,7 +701,8 @@ def build_model_master(light_collection):
         sampler.set_editor_property("texture", fallback)
 
     _connect_property(sampler, "", material, unreal.MaterialProperty.MP_BASE_COLOR)
-    _connect_property(sampler, "A", material, unreal.MaterialProperty.MP_OPACITY_MASK)
+    _connect_property(sampler, "A", material,
+                      unreal.MaterialProperty.MP_OPACITY if translucent else unreal.MaterialProperty.MP_OPACITY_MASK)
 
     own_light = light_vector(material, LIGHT_DATA_INDEX_POS, "LightFallbackPos", -1100, 500)
     mask_r = _expr(material, unreal.MaterialExpressionComponentMask, -700, 500)
@@ -820,18 +840,19 @@ def build_material_instances(masters, blocks):
     skipped = []
     built_model_instances = set()
 
-    for block_name, masked, mi_package, biome_tint, has_model, front_face in blocks:
+    for block_name, masked, mi_package, biome_tint, has_model, front_face, translucent in blocks:
         if has_model:
             # Vise blokova smije dijeliti isti MI (stojeca i zidna baklja)
             if mi_package not in built_model_instances:
                 built_model_instances.add(mi_package)
-                if build_model_instance(masters.get(MASTER_MODEL), mi_package):
+                if build_model_instance(masters.get(MASTER_MODEL_TRANSLUCENT if translucent else MASTER_MODEL), mi_package):
                     created += 1
                 else:
                     skipped.append((block_name, "MI modela nije izgraden"))
             continue
 
-        parent = masters[MASTER_FRONT if front_face else MASTER_MASKED if masked else MASTER_OPAQUE]
+        parent = masters[MASTER_FRONT if front_face else MASTER_TRANSLUCENT if translucent
+                         else MASTER_MASKED if masked else MASTER_OPAQUE]
         faces = FACES + (FRONT_FACES if front_face else ())
         if parent is None:
             skipped.append((block_name, "master materijal nije izgraden"))
@@ -919,7 +940,10 @@ def main():
                                              light_collection=light_collection),
         MASTER_MASKED: build_master_material(MASTER_MASKED, masked=True,
                                              light_collection=light_collection),
+        MASTER_TRANSLUCENT: build_master_material(MASTER_TRANSLUCENT, masked=False, translucent=True,
+                                                  light_collection=light_collection),
         MASTER_MODEL: build_model_master(light_collection),
+        MASTER_MODEL_TRANSLUCENT: build_model_master(light_collection, translucent=True),
         MASTER_FRONT: build_master_material(MASTER_FRONT, masked=False, light_collection=light_collection,
                                             with_front=True),
     }

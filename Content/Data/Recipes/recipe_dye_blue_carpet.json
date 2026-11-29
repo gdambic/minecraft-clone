@@ -1,0 +1,33 @@
+{
+  "id": "dye_blue_carpet",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BlueDye"
+    },
+    {
+      "items": [
+        "BlackCarpet",
+        "BrownCarpet",
+        "CyanCarpet",
+        "GrayCarpet",
+        "GreenCarpet",
+        "LightBlueCarpet",
+        "LightGrayCarpet",
+        "LimeCarpet",
+        "MagentaCarpet",
+        "OrangeCarpet",
+        "PinkCarpet",
+        "PurpleCarpet",
+        "RedCarpet",
+        "YellowCarpet",
+        "WhiteCarpet"
+      ]
+    }
+  ],
+  "result": {
+    "item": "BlueCarpet",
+    "count": 1
+  },
+  "gridSize": 2
+}

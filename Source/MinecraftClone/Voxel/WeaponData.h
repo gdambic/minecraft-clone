@@ -65,11 +65,11 @@ class MINECRAFTCLONE_API UWeaponDataLibrary : public UBlueprintFunctionLibrary
 
 public:
 	/** Get weapon data for an item type */
-	UFUNCTION(BlueprintPure, Category = "Weapons")
+	UFUNCTION(Category = "Weapons")
 	static FWeaponData GetWeaponData(EItemType ItemType);
 
 	/** Check if item type is a weapon */
-	UFUNCTION(BlueprintPure, Category = "Weapons")
+	UFUNCTION(Category = "Weapons")
 	static bool IsWeapon(EItemType ItemType);
 
 private:

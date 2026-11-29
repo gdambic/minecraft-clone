@@ -1,15 +1,22 @@
 {
-    "id": "diamond_pickaxe",
-    "type": "shaped",
-    "pattern": [
-        "XXX",
-        " S ",
-        " S "
-    ],
-    "key": {
-        "X": { "item": "Diamond" },
-        "S": { "item": "Stick" }
+  "id": "diamond_pickaxe",
+  "type": "shaped",
+  "pattern": [
+    "XXX",
+    " # ",
+    " # "
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "DiamondPickaxe", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "item": "Diamond"
+    }
+  },
+  "result": {
+    "item": "DiamondPickaxe",
+    "count": 1
+  },
+  "gridSize": 3
 }

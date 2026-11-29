@@ -1,0 +1,18 @@
+{
+  "id": "chiseled_tuff",
+  "type": "shaped",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "TuffSlab"
+    }
+  },
+  "result": {
+    "item": "ChiseledTuff",
+    "count": 1
+  },
+  "gridSize": 2
+}

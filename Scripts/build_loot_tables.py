@@ -1,0 +1,57 @@
+"""Tablice plijena blokova iz Minecraft jara (Docs/PLAN_AllBlocks.md, korak 2).
+
+Za svaki blok iz Content/Data/Blocks.json prepise njegovu tablicu plijena iz jara
+nepromijenjenu u Content/Data/LootTables/<id bloka>.json. Koja je tablica bloka
+pise u registry.json (BlockBehaviour.getLootTable iz scripts/minecraft_data.py):
+zidna baklja nema svoju nego dobiva tablicu baklje (dropsLike), pa wall_torch.json
+sadrzi tablicu torch. Igra ih cita u UBlockRegistry i racuna kao Minecraftov
+LootTable (LootTable.cpp). Blok bez tablice (Bedrock) ne ispusta nista, a blok
+kojeg u Minecraftu nema (Limestone) ispusta svoj "dropItemType".
+
+Pokretanje: python Scripts/build_loot_tables.py
+"""
+
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import minecraft_block_audit
+import minecraft_data
+
+OUT_DIR = os.path.join(minecraft_data.PROJECT_DIR, "Content", "Data", "LootTables")
+
+
+def main():
+    jar = minecraft_data.open_jar()
+    have = minecraft_block_audit.our_blocks()
+    with open(minecraft_data.REGISTRY_PATH, encoding="utf-8") as f:
+        registry = json.load(f)["blocks"]
+    by_our_name = {minecraft_block_audit.our_name(block_id): block_id for block_id in registry}
+
+    os.makedirs(OUT_DIR, exist_ok=True)
+    for old in os.listdir(OUT_DIR):
+        if old.endswith(".json"):
+            os.remove(os.path.join(OUT_DIR, old))
+
+    written, missing = [], []
+    for block in sorted(have):
+        block_id = by_our_name.get(block)
+        table_id = registry[block_id].get("lootTable") if block_id else None
+        if not table_id:
+            missing.append(block)
+            continue
+        table = minecraft_data.read_json(jar, "data/minecraft/loot_table/%s.json" % table_id.split(":")[-1])
+        name = block_id.split(":")[-1]
+        with open(os.path.join(OUT_DIR, name + ".json"), "w", encoding="utf-8", newline="\n") as f:
+            json.dump(table, f, indent=2)
+            f.write("\n")
+        written.append(name)
+
+    print("Zapisano tablica: %d u %s" % (len(written), OUT_DIR))
+    print("Bez tablice: %s" % (", ".join(missing) or "-"))
+
+
+if __name__ == "__main__":
+    main()

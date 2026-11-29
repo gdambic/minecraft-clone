@@ -1,0 +1,18 @@
+{
+  "id": "stripped_pale_oak_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedPaleOakLog"
+    }
+  },
+  "result": {
+    "item": "StrippedPaleOakWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

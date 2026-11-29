@@ -1,0 +1,12 @@
+{
+  "id": "cracked_deepslate_tiles",
+  "type": "smelting",
+  "ingredient": {
+    "item": "DeepslateTiles"
+  },
+  "result": {
+    "item": "CrackedDeepslateTiles",
+    "count": 1
+  },
+  "cookingTime": 200
+}

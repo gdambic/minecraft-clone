@@ -1,0 +1,17 @@
+{
+  "id": "red_carpet",
+  "type": "shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "RedWool"
+    }
+  },
+  "result": {
+    "item": "RedCarpet",
+    "count": 3
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,19 @@
+{
+  "id": "jungle_planks",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "items": [
+        "JungleLog",
+        "JungleWood",
+        "StrippedJungleLog",
+        "StrippedJungleWood"
+      ]
+    }
+  ],
+  "result": {
+    "item": "JunglePlanks",
+    "count": 4
+  },
+  "gridSize": 2
+}

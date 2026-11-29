@@ -1,0 +1,18 @@
+{
+  "id": "sandstone_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Sandstone"
+    }
+  },
+  "result": {
+    "item": "SandstoneWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

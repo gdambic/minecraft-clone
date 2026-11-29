@@ -1,0 +1,19 @@
+{
+  "id": "cobblestone_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Cobblestone"
+    }
+  },
+  "result": {
+    "item": "CobblestoneStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

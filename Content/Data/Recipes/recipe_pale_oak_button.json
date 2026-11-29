@@ -1,0 +1,14 @@
+{
+  "id": "pale_oak_button",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "PaleOakPlanks"
+    }
+  ],
+  "result": {
+    "item": "PaleOakButton",
+    "count": 1
+  },
+  "gridSize": 2
+}

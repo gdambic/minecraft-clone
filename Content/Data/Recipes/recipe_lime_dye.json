@@ -1,0 +1,17 @@
+{
+  "id": "lime_dye",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "GreenDye"
+    },
+    {
+      "item": "WhiteDye"
+    }
+  ],
+  "result": {
+    "item": "LimeDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

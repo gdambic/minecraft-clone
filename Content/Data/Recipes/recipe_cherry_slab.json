@@ -1,0 +1,17 @@
+{
+  "id": "cherry_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "CherryPlanks"
+    }
+  },
+  "result": {
+    "item": "CherrySlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

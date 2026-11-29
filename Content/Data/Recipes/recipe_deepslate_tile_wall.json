@@ -1,0 +1,18 @@
+{
+  "id": "deepslate_tile_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "DeepslateTiles"
+    }
+  },
+  "result": {
+    "item": "DeepslateTileWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

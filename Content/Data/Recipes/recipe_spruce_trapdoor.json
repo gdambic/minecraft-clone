@@ -1,0 +1,18 @@
+{
+  "id": "spruce_trapdoor",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "SprucePlanks"
+    }
+  },
+  "result": {
+    "item": "SpruceTrapdoor",
+    "count": 2
+  },
+  "gridSize": 3
+}

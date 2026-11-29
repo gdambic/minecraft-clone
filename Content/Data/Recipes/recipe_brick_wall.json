@@ -1,0 +1,18 @@
+{
+  "id": "brick_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Bricks"
+    }
+  },
+  "result": {
+    "item": "BrickWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

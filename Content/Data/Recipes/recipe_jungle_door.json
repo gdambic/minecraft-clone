@@ -1,0 +1,19 @@
+{
+  "id": "jungle_door",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "JunglePlanks"
+    }
+  },
+  "result": {
+    "item": "JungleDoor",
+    "count": 3
+  },
+  "gridSize": 3
+}

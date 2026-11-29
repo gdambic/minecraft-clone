@@ -1,0 +1,580 @@
+{
+  "block.bamboo_wood_button.click_off": [
+    {
+      "source": "block/bamboo_wood_button/bamboo_wood_button.ogg",
+      "volume": 0.3,
+      "pitch": 0.5,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_button_click_off/S_1"
+    }
+  ],
+  "block.bamboo_wood_button.click_on": [
+    {
+      "source": "block/bamboo_wood_button/bamboo_wood_button.ogg",
+      "volume": 0.3,
+      "pitch": 0.6,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_button_click_on/S_1"
+    }
+  ],
+  "block.bamboo_wood_door.close": [
+    {
+      "source": "block/bamboo_wood_door/toggle1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_door_close/S_1"
+    },
+    {
+      "source": "block/bamboo_wood_door/toggle2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_door_close/S_2"
+    },
+    {
+      "source": "block/bamboo_wood_door/toggle3.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_door_close/S_3"
+    },
+    {
+      "source": "block/bamboo_wood_door/toggle4.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_door_close/S_4"
+    }
+  ],
+  "block.bamboo_wood_door.open": [
+    {
+      "source": "block/bamboo_wood_door/toggle1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_door_open/S_1"
+    },
+    {
+      "source": "block/bamboo_wood_door/toggle2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_door_open/S_2"
+    },
+    {
+      "source": "block/bamboo_wood_door/toggle3.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_door_open/S_3"
+    },
+    {
+      "source": "block/bamboo_wood_door/toggle4.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_door_open/S_4"
+    }
+  ],
+  "block.bamboo_wood_fence_gate.close": [
+    {
+      "source": "block/bamboo_wood_fence/toggle1.ogg",
+      "volume": 0.9,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_fence_gate_close/S_1"
+    },
+    {
+      "source": "block/bamboo_wood_fence/toggle2.ogg",
+      "volume": 0.9,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_fence_gate_close/S_2"
+    },
+    {
+      "source": "block/bamboo_wood_fence/toggle3.ogg",
+      "volume": 0.9,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_fence_gate_close/S_3"
+    },
+    {
+      "source": "block/bamboo_wood_fence/toggle4.ogg",
+      "volume": 0.9,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_fence_gate_close/S_4"
+    }
+  ],
+  "block.bamboo_wood_fence_gate.open": [
+    {
+      "source": "block/bamboo_wood_fence/toggle1.ogg",
+      "volume": 0.9,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_fence_gate_open/S_1"
+    },
+    {
+      "source": "block/bamboo_wood_fence/toggle2.ogg",
+      "volume": 0.9,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_fence_gate_open/S_2"
+    },
+    {
+      "source": "block/bamboo_wood_fence/toggle3.ogg",
+      "volume": 0.9,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_fence_gate_open/S_3"
+    },
+    {
+      "source": "block/bamboo_wood_fence/toggle4.ogg",
+      "volume": 0.9,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_fence_gate_open/S_4"
+    }
+  ],
+  "block.bamboo_wood_trapdoor.close": [
+    {
+      "source": "block/bamboo_wood_trapdoor/toggle1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_trapdoor_close/S_1"
+    },
+    {
+      "source": "block/bamboo_wood_trapdoor/toggle2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_trapdoor_close/S_2"
+    },
+    {
+      "source": "block/bamboo_wood_trapdoor/toggle3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_trapdoor_close/S_3"
+    },
+    {
+      "source": "block/bamboo_wood_trapdoor/toggle4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_trapdoor_close/S_4"
+    }
+  ],
+  "block.bamboo_wood_trapdoor.open": [
+    {
+      "source": "block/bamboo_wood_trapdoor/toggle1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_trapdoor_open/S_1"
+    },
+    {
+      "source": "block/bamboo_wood_trapdoor/toggle2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_trapdoor_open/S_2"
+    },
+    {
+      "source": "block/bamboo_wood_trapdoor/toggle3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_trapdoor_open/S_3"
+    },
+    {
+      "source": "block/bamboo_wood_trapdoor/toggle4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_bamboo_wood_trapdoor_open/S_4"
+    }
+  ],
+  "block.cherry_wood_button.click_off": [
+    {
+      "source": "block/cherrywood_button/cherrywood_click.ogg",
+      "volume": 0.4,
+      "pitch": 0.5,
+      "asset": "/Game/Audio/Events/block_cherry_wood_button_click_off/S_1"
+    }
+  ],
+  "block.cherry_wood_button.click_on": [
+    {
+      "source": "block/cherrywood_button/cherrywood_click.ogg",
+      "volume": 0.4,
+      "pitch": 0.6,
+      "asset": "/Game/Audio/Events/block_cherry_wood_button_click_on/S_1"
+    }
+  ],
+  "block.cherry_wood_door.close": [
+    {
+      "source": "block/cherrywood_door/toggle1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_door_close/S_1"
+    },
+    {
+      "source": "block/cherrywood_door/toggle2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_door_close/S_2"
+    },
+    {
+      "source": "block/cherrywood_door/toggle3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_door_close/S_3"
+    },
+    {
+      "source": "block/cherrywood_door/toggle4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_door_close/S_4"
+    }
+  ],
+  "block.cherry_wood_door.open": [
+    {
+      "source": "block/cherrywood_door/toggle1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_door_open/S_1"
+    },
+    {
+      "source": "block/cherrywood_door/toggle2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_door_open/S_2"
+    },
+    {
+      "source": "block/cherrywood_door/toggle3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_door_open/S_3"
+    },
+    {
+      "source": "block/cherrywood_door/toggle4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_door_open/S_4"
+    }
+  ],
+  "block.cherry_wood_fence_gate.close": [
+    {
+      "source": "block/cherrywood_fence_gate/toggle1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_fence_gate_close/S_1"
+    },
+    {
+      "source": "block/cherrywood_fence_gate/toggle2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_fence_gate_close/S_2"
+    },
+    {
+      "source": "block/cherrywood_fence_gate/toggle3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_fence_gate_close/S_3"
+    }
+  ],
+  "block.cherry_wood_fence_gate.open": [
+    {
+      "source": "block/cherrywood_fence_gate/toggle1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_fence_gate_open/S_1"
+    },
+    {
+      "source": "block/cherrywood_fence_gate/toggle2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_fence_gate_open/S_2"
+    },
+    {
+      "source": "block/cherrywood_fence_gate/toggle3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_fence_gate_open/S_3"
+    }
+  ],
+  "block.cherry_wood_trapdoor.close": [
+    {
+      "source": "block/cherrywood_trapdoor/toggle1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_trapdoor_close/S_1"
+    },
+    {
+      "source": "block/cherrywood_trapdoor/toggle2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_trapdoor_close/S_2"
+    },
+    {
+      "source": "block/cherrywood_trapdoor/toggle3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_trapdoor_close/S_3"
+    }
+  ],
+  "block.cherry_wood_trapdoor.open": [
+    {
+      "source": "block/cherrywood_trapdoor/toggle1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_trapdoor_open/S_1"
+    },
+    {
+      "source": "block/cherrywood_trapdoor/toggle2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_trapdoor_open/S_2"
+    },
+    {
+      "source": "block/cherrywood_trapdoor/toggle3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cherry_wood_trapdoor_open/S_3"
+    }
+  ],
+  "block.fence_gate.close": [
+    {
+      "source": "block/fence_gate/close1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_fence_gate_close/S_1"
+    },
+    {
+      "source": "block/fence_gate/close2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_fence_gate_close/S_2"
+    }
+  ],
+  "block.fence_gate.open": [
+    {
+      "source": "block/fence_gate/open1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_fence_gate_open/S_1"
+    },
+    {
+      "source": "block/fence_gate/open2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_fence_gate_open/S_2"
+    }
+  ],
+  "block.iron_door.close": [
+    {
+      "source": "block/iron_door/close1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_door_close/S_1"
+    },
+    {
+      "source": "block/iron_door/close2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_door_close/S_2"
+    },
+    {
+      "source": "block/iron_door/close3.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_door_close/S_3"
+    },
+    {
+      "source": "block/iron_door/close4.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_door_close/S_4"
+    }
+  ],
+  "block.iron_door.open": [
+    {
+      "source": "block/iron_door/open1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_door_open/S_1"
+    },
+    {
+      "source": "block/iron_door/open2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_door_open/S_2"
+    },
+    {
+      "source": "block/iron_door/open3.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_door_open/S_3"
+    },
+    {
+      "source": "block/iron_door/open4.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_door_open/S_4"
+    }
+  ],
+  "block.iron_trapdoor.close": [
+    {
+      "source": "block/iron_trapdoor/close1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_trapdoor_close/S_1"
+    },
+    {
+      "source": "block/iron_trapdoor/close2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_trapdoor_close/S_2"
+    },
+    {
+      "source": "block/iron_trapdoor/close3.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_trapdoor_close/S_3"
+    },
+    {
+      "source": "block/iron_trapdoor/close4.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_trapdoor_close/S_4"
+    }
+  ],
+  "block.iron_trapdoor.open": [
+    {
+      "source": "block/iron_trapdoor/open1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_trapdoor_open/S_1"
+    },
+    {
+      "source": "block/iron_trapdoor/open2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_trapdoor_open/S_2"
+    },
+    {
+      "source": "block/iron_trapdoor/open3.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_trapdoor_open/S_3"
+    },
+    {
+      "source": "block/iron_trapdoor/open4.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_iron_trapdoor_open/S_4"
+    }
+  ],
+  "block.lever.click": [
+    {
+      "source": "random/click.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_lever_click/S_1"
+    }
+  ],
+  "block.stone_button.click_off": [
+    {
+      "source": "random/click.ogg",
+      "volume": 0.3,
+      "pitch": 0.5,
+      "asset": "/Game/Audio/Events/block_stone_button_click_off/S_1"
+    }
+  ],
+  "block.stone_button.click_on": [
+    {
+      "source": "random/click.ogg",
+      "volume": 0.3,
+      "pitch": 0.6,
+      "asset": "/Game/Audio/Events/block_stone_button_click_on/S_1"
+    }
+  ],
+  "block.wooden_button.click_off": [
+    {
+      "source": "random/wood_click.ogg",
+      "volume": 0.3,
+      "pitch": 0.5,
+      "asset": "/Game/Audio/Events/block_wooden_button_click_off/S_1"
+    }
+  ],
+  "block.wooden_button.click_on": [
+    {
+      "source": "random/wood_click.ogg",
+      "volume": 0.3,
+      "pitch": 0.6,
+      "asset": "/Game/Audio/Events/block_wooden_button_click_on/S_1"
+    }
+  ],
+  "block.wooden_door.close": [
+    {
+      "source": "block/wooden_door/close1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_wooden_door_close/S_1"
+    },
+    {
+      "source": "block/wooden_door/close2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_wooden_door_close/S_2"
+    },
+    {
+      "source": "block/wooden_door/close3.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_wooden_door_close/S_3"
+    }
+  ],
+  "block.wooden_door.open": [
+    {
+      "source": "block/wooden_door/open1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_wooden_door_open/S_1"
+    },
+    {
+      "source": "block/wooden_door/open2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_wooden_door_open/S_2"
+    }
+  ],
+  "block.wooden_trapdoor.close": [
+    {
+      "source": "block/wooden_trapdoor/close1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_wooden_trapdoor_close/S_1"
+    },
+    {
+      "source": "block/wooden_trapdoor/close2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_wooden_trapdoor_close/S_2"
+    },
+    {
+      "source": "block/wooden_trapdoor/close3.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_wooden_trapdoor_close/S_3"
+    }
+  ],
+  "block.wooden_trapdoor.open": [
+    {
+      "source": "block/wooden_trapdoor/open1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_wooden_trapdoor_open/S_1"
+    },
+    {
+      "source": "block/wooden_trapdoor/open2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_wooden_trapdoor_open/S_2"
+    },
+    {
+      "source": "block/wooden_trapdoor/open3.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_wooden_trapdoor_open/S_3"
+    },
+    {
+      "source": "block/wooden_trapdoor/open4.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_wooden_trapdoor_open/S_4"
+    },
+    {
+      "source": "block/wooden_trapdoor/open5.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_wooden_trapdoor_open/S_5"
+    }
+  ]
+}

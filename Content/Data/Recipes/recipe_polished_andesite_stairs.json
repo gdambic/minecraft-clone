@@ -1,0 +1,19 @@
+{
+  "id": "polished_andesite_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "PolishedAndesite"
+    }
+  },
+  "result": {
+    "item": "PolishedAndesiteStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,19 @@
+{
+  "id": "iron_block",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "IronIngot"
+    }
+  },
+  "result": {
+    "item": "IronBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}

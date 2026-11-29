@@ -1,7 +1,0 @@
-{
-    "id": "iron_ingot_from_smelting_raw_iron",
-    "type": "smelting",
-    "ingredient": { "item": "RawIron" },
-    "result": { "item": "IronIngot", "count": 1 },
-    "cookingTime": 200
-}

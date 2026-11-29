@@ -1,0 +1,14 @@
+{
+  "id": "diamond",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "DiamondBlock"
+    }
+  ],
+  "result": {
+    "item": "Diamond",
+    "count": 9
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,18 @@
+{
+  "id": "stripped_spruce_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedSpruceLog"
+    }
+  },
+  "result": {
+    "item": "StrippedSpruceWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

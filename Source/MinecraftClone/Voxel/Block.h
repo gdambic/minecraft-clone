@@ -23,13 +23,13 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Block")
 	UStaticMeshComponent* MeshComponent;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
+	UPROPERTY(EditAnywhere, Category = "Block")
 	EBlockType BlockType;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Block")
 	FIntVector GridPosition;
 
-	UFUNCTION(BlueprintCallable, Category = "Block")
+	UFUNCTION(Category = "Block")
 	void SetBlockType(EBlockType NewType);
 
 	UFUNCTION(BlueprintCallable, Category = "Block")
@@ -42,7 +42,7 @@ public:
 	 * Mesh/materijali dolaze kao gotovi pointeri (razrijeseni jednom u
 	 * AVoxelWorld::BuildBlockAssetCache) - bez TryLoad-a po bloku.
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Block")
+	UFUNCTION(Category = "Block")
 	void InitializeFromRegistry(EBlockType Type, const FBlockDefinition& BlockDefinition,
 		UStaticMesh* Mesh, UMaterialInterface* Material);
 

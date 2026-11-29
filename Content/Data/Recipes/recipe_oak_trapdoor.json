@@ -1,0 +1,18 @@
+{
+  "id": "oak_trapdoor",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "OakPlanks"
+    }
+  },
+  "result": {
+    "item": "OakTrapdoor",
+    "count": 2
+  },
+  "gridSize": 3
+}

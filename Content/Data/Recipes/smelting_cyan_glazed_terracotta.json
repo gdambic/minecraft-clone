@@ -1,0 +1,12 @@
+{
+  "id": "cyan_glazed_terracotta",
+  "type": "smelting",
+  "ingredient": {
+    "item": "CyanTerracotta"
+  },
+  "result": {
+    "item": "CyanGlazedTerracotta",
+    "count": 1
+  },
+  "cookingTime": 200
+}

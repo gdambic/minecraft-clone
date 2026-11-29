@@ -1,0 +1,22 @@
+{
+  "id": "magenta_terracotta",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Terracotta"
+    },
+    "X": {
+      "item": "MagentaDye"
+    }
+  },
+  "result": {
+    "item": "MagentaTerracotta",
+    "count": 8
+  },
+  "gridSize": 3
+}

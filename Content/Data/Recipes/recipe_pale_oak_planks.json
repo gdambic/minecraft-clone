@@ -1,0 +1,19 @@
+{
+  "id": "pale_oak_planks",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "items": [
+        "PaleOakLog",
+        "PaleOakWood",
+        "StrippedPaleOakLog",
+        "StrippedPaleOakWood"
+      ]
+    }
+  ],
+  "result": {
+    "item": "PaleOakPlanks",
+    "count": 4
+  },
+  "gridSize": 2
+}

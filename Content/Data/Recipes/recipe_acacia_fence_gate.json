@@ -1,0 +1,21 @@
+{
+  "id": "acacia_fence_gate",
+  "type": "shaped",
+  "pattern": [
+    "#W#",
+    "#W#"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
+    },
+    "W": {
+      "item": "AcaciaPlanks"
+    }
+  },
+  "result": {
+    "item": "AcaciaFenceGate",
+    "count": 1
+  },
+  "gridSize": 3
+}

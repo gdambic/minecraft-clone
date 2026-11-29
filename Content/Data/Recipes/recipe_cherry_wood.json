@@ -1,0 +1,18 @@
+{
+  "id": "cherry_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "CherryLog"
+    }
+  },
+  "result": {
+    "item": "CherryWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

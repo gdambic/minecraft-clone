@@ -1,0 +1,18 @@
+{
+  "id": "jungle_trapdoor",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "JunglePlanks"
+    }
+  },
+  "result": {
+    "item": "JungleTrapdoor",
+    "count": 2
+  },
+  "gridSize": 3
+}

@@ -80,11 +80,11 @@ class MINECRAFTCLONE_API UToolDataLibrary : public UBlueprintFunctionLibrary
 
 public:
 	/** Podaci alata za tip itema (item koji nije alat vraca default) */
-	UFUNCTION(BlueprintPure, Category = "Tools")
+	UFUNCTION(Category = "Tools")
 	static FToolData GetToolData(EItemType ItemType);
 
 	/** Je li item u ruci pravi alat za blok koji preferira BlockToolClass */
-	UFUNCTION(BlueprintPure, Category = "Tools")
+	UFUNCTION(Category = "Tools")
 	static bool IsCorrectTool(EItemType ItemType, EToolClass BlockToolClass);
 
 	/**
@@ -94,7 +94,7 @@ public:
 	static bool CanHarvest(EItemType ItemType, EToolClass BlockToolClass, bool bBlockRequiresTool, EToolTier RequiredTier);
 
 	/** Mining speed itema na bloku: pravi alat svoj multiplier, inace 1 */
-	UFUNCTION(BlueprintPure, Category = "Tools")
+	UFUNCTION(Category = "Tools")
 	static float GetMiningSpeed(EItemType ItemType, EToolClass BlockToolClass);
 
 private:

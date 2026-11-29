@@ -15,7 +15,7 @@ struct FItemData : public FTableRowBase
 	GENERATED_BODY()
 
 	/** Tip itema */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item")
+	UPROPERTY(EditAnywhere, Category = "Item")
 	EItemType ItemType = EItemType::None;
 
 	/** Naziv itema za prikaz u UI */

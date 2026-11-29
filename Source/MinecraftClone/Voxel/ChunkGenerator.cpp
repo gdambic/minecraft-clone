@@ -197,7 +197,7 @@ TArray<uint8> FChunkGenerator::GenerateChunkBiomes(const FChunkGenParams& Params
 }
 
 TArray<EBlockType> FChunkGenerator::GenerateChunkData(const FChunkGenParams& Params, const FIntPoint& Coord,
-	TArray<uint8>& OutBiomes, TArray<uint8>* OutStates)
+	TArray<uint8>& OutBiomes, TArray<uint16>* OutStates)
 {
 	using namespace VoxelGrid;
 
@@ -286,34 +286,48 @@ TArray<EBlockType> FChunkGenerator::GenerateChunkData(const FChunkGenParams& Par
 		FUndergroundGenerator::ApplyFeatures(Params, Coord, Blocks, MaxHeight);
 	}
 
-	// --- 2. Showcase (samo chunk (0,0)): po jedan blok svake definicije, 16 u
-	// redu, redovi na svakom drugom stupcu po Y da se blokovi vide sa strane ---
+	// --- 2. Showcase: po jedan blok svake definicije, 16 u redu, redovi na svakom
+	// drugom stupcu po Y da se blokovi vide sa strane. Chunk (0,0) ima prvih
+	// SpawnShowcaseRows redova i stup sa zidnim bakljama iza njih (izlozba predmeta je
+	// juznije, od Y=14); ostali blokovi nastavljaju u chunkovima zapadno od njega:
+	// (-1,0), (-2,0)... po ChunkSize/2 redova ---
+	constexpr int32 SpawnShowcaseRows = 5;
+	constexpr int32 SpawnShowcaseCount = ChunkSize * SpawnShowcaseRows;
+	constexpr int32 PerShowcaseChunk = ChunkSize * (ChunkSize / 2);
+	int32 ShowcaseFirst = INDEX_NONE;
+	int32 ShowcaseEnd = INDEX_NONE;
 	if (Coord == FIntPoint::ZeroValue)
 	{
-		constexpr int32 MaxShowcase = ChunkSize * (ChunkSize / 2);
-		const int32 Count = FMath::Min(Params.ShowcaseBlocks.Num(), MaxShowcase);
-		for (int32 i = 0; i < Count; i++)
+		ShowcaseFirst = 0;
+		ShowcaseEnd = FMath::Min(Params.ShowcaseBlocks.Num(), SpawnShowcaseCount);
+	}
+	else if (Coord.Y == 0 && Coord.X < 0)
+	{
+		ShowcaseFirst = SpawnShowcaseCount + (-Coord.X - 1) * PerShowcaseChunk;
+		ShowcaseEnd = FMath::Min(Params.ShowcaseBlocks.Num(), ShowcaseFirst + PerShowcaseChunk);
+	}
+	for (int32 i = ShowcaseFirst; ShowcaseFirst != INDEX_NONE && i < ShowcaseEnd; i++)
+	{
+		const int32 Local = i - ShowcaseFirst;
+		const int32 X = Coord.X * ChunkSize + Local % ChunkSize;
+		const int32 Y = (Local / ChunkSize) * 2;
+		const int32 Z = GetTerrainHeight(Params, X, Y) + 1;
+		const FIntVector Pos(X, Y, Z);
+		const bool bWasAir = IsValidZ(Z) && Blocks[LocalIndex(GridToLocal(Pos))] == EBlockType::Air;
+		WriteBlockIfAir(Blocks, Coord, Pos, Params.ShowcaseBlocks[i]);
+		if (bWasAir && OutStates && Params.ShowcaseStates.IsValidIndex(i) && Params.ShowcaseStates[i] != 0)
 		{
-			const int32 X = i % ChunkSize;
-			const int32 Y = (i / ChunkSize) * 2;
-			const int32 Z = GetTerrainHeight(Params, X, Y) + 1;
-			const FIntVector Pos(X, Y, Z);
-			const bool bWasAir = IsValidZ(Z) && Blocks[LocalIndex(Pos)] == EBlockType::Air;
-			WriteBlockIfAir(Blocks, Coord, Pos, Params.ShowcaseBlocks[i]);
-			if (bWasAir && OutStates && Params.ShowcaseStates.IsValidIndex(i) && Params.ShowcaseStates[i] != 0)
+			if (OutStates->Num() != BlocksPerChunk)
 			{
-				if (OutStates->Num() != BlocksPerChunk)
-				{
-					OutStates->SetNumZeroed(BlocksPerChunk);
-				}
-				(*OutStates)[LocalIndex(Pos)] = Params.ShowcaseStates[i];
+				OutStates->SetNumZeroed(BlocksPerChunk);
 			}
+			(*OutStates)[LocalIndex(GridToLocal(Pos))] = Params.ShowcaseStates[i];
 		}
-		if (Params.ShowcaseBlocks.Num() > MaxShowcase)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("ChunkGenerator: showcase ima %d definicija, stane %d - preskacem ostatak"),
-				Params.ShowcaseBlocks.Num(), MaxShowcase);
-		}
+	}
+
+	if (Coord == FIntPoint::ZeroValue)
+	{
+		const int32 Count = ShowcaseEnd;
 
 		// Zidni blok (zidna baklja) treba oslonac: iza redova stoji stup od
 		// ShowcaseWallSupport, a na svakoj bocnoj stranici njegovog vrha po jedan

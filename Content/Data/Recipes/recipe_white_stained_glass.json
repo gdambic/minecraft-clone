@@ -1,0 +1,22 @@
+{
+  "id": "white_stained_glass",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Glass"
+    },
+    "X": {
+      "item": "WhiteDye"
+    }
+  },
+  "result": {
+    "item": "WhiteStainedGlass",
+    "count": 8
+  },
+  "gridSize": 3
+}

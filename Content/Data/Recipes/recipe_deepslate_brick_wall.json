@@ -1,0 +1,18 @@
+{
+  "id": "deepslate_brick_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "DeepslateBricks"
+    }
+  },
+  "result": {
+    "item": "DeepslateBrickWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

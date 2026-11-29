@@ -1,15 +1,33 @@
 {
-    "id": "wooden_shovel",
-    "type": "shaped",
-    "pattern": [
-        "X",
-        "S",
-        "S"
-    ],
-    "key": {
-        "X": { "items": ["OakPlanks", "BirchPlanks"] },
-        "S": { "item": "Stick" }
+  "id": "wooden_shovel",
+  "type": "shaped",
+  "pattern": [
+    "X",
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "WoodenShovel", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "items": [
+        "OakPlanks",
+        "SprucePlanks",
+        "BirchPlanks",
+        "JunglePlanks",
+        "AcaciaPlanks",
+        "DarkOakPlanks",
+        "PaleOakPlanks",
+        "MangrovePlanks",
+        "BambooPlanks",
+        "CherryPlanks"
+      ]
+    }
+  },
+  "result": {
+    "item": "WoodenShovel",
+    "count": 1
+  },
+  "gridSize": 3
 }

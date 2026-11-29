@@ -40,11 +40,33 @@ public:
 
 	virtual void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration) override;
 
+	// === PENJANJE (LivingEntity.handleOnClimbable, provjereno u bytecodeu) ===
+
+	/** Vodoravno i prema dolje na penjalici najvise 0.15 bloka/tick = 300 UU/s */
+	UPROPERTY(EditAnywhere, Category = "Character Movement: Climbing")
+	float ClimbMaxSpeed = 300.0f;
+
+	/** Guranje u zid ili skok: 0.2 bloka/tick, pa gravitacija 0.08 i otpor 0.98 -> 0.1176 bloka/tick = 235.2 UU/s */
+	UPROPERTY(EditAnywhere, Category = "Character Movement: Climbing")
+	float ClimbUpSpeed = 235.2f;
+
+	/** Lik je na penjalici (odlucuje lik po celiji stopala); kretanje tada ide kroz MOVE_Flying */
+	void SetClimbing(bool bClimb) { bClimbing = bClimb; }
+	bool IsClimbing() const { return bClimbing; }
+
+	/** Je li zadnji pomak na penjalici udario vodoravno (Minecraftov horizontalCollision) */
+	bool HadHorizontalCollision() const { return bHorizontalCollision; }
+
 protected:
 	virtual void PhysFlying(float DeltaTime, int32 Iterations) override;
 
 private:
 	bool bCreativeFlying = false;
+	bool bClimbing = false;
+	bool bHorizontalCollision = false;
+
+	/** Brzina koju je CalcVelocity zadao na penjalici (Super::PhysFlying je zamijeni stvarnim pomakom) */
+	FVector ClimbWantedVelocity = FVector::ZeroVector;
 	bool bFlyUp = false;
 	bool bFlyDown = false;
 	bool bFlySprint = false;

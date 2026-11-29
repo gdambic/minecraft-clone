@@ -1,0 +1,19 @@
+{
+  "id": "gold_block",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "GoldIngot"
+    }
+  },
+  "result": {
+    "item": "GoldBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}

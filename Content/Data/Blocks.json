@@ -3,7 +3,6 @@
     "blockType": "Dirt",
     "dropItemType": "Dirt",
     "placeableFromItem": "Dirt",
-    "dropChance": 1.0,
     "timeToDestroy": 0.75,
     "toolClass": "shovel",
     "soundGroup": "Gravel",
@@ -14,7 +13,6 @@
     "blockType": "Andesite",
     "dropItemType": "Andesite",
     "placeableFromItem": "Andesite",
-    "dropChance": 1.0,
     "timeToDestroy": 2.25,
     "toolClass": "pickaxe",
     "soundGroup": "Stone",
@@ -26,7 +24,6 @@
     "blockType": "Basalt",
     "dropItemType": "Basalt",
     "placeableFromItem": "Basalt",
-    "dropChance": 1.0,
     "timeToDestroy": 1.875,
     "toolClass": "pickaxe",
     "soundGroup": "Basalt",
@@ -37,7 +34,6 @@
     "blockType": "Limestone",
     "dropItemType": "Limestone",
     "placeableFromItem": "Limestone",
-    "dropChance": 1.0,
     "timeToDestroy": 3.0,
     "toolClass": "pickaxe",
     "soundGroup": "Stone",
@@ -48,7 +44,6 @@
     "blockType": "Stone",
     "dropItemType": "Cobblestone",
     "placeableFromItem": "Stone",
-    "dropChance": 1.0,
     "timeToDestroy": 2.25,
     "toolClass": "pickaxe",
     "soundGroup": "Stone",
@@ -60,7 +55,6 @@
     "blockType": "Grass",
     "dropItemType": "Grass",
     "placeableFromItem": "Grass",
-    "dropChance": 1.0,
     "timeToDestroy": 0.9,
     "toolClass": "shovel",
     "soundGroup": "Grass",
@@ -72,23 +66,37 @@
     "blockType": "OakLog",
     "dropItemType": "OakLog",
     "placeableFromItem": "OakLog",
-    "dropChance": 1.0,
     "timeToDestroy": 3.0,
     "toolClass": "axe",
     "soundGroup": "Wood",
     "displayName": "Oak Log",
-    "material": "/Game/Blocks/Materials/MI_OakLog.MI_OakLog"
+    "material": "/Game/Blocks/Materials/MI_OakLog.MI_OakLog",
+    "behavior": "Pillar",
+    "strippedBlock": "StrippedOakLog",
+    "properties": { "axis": ["y", "x", "z"] },
+    "variants": {
+      "axis=x": { "x": 90, "yaw": 90 },
+      "axis=y": {},
+      "axis=z": { "x": 90 }
+    }
   },
   {
     "blockType": "BirchLog",
     "dropItemType": "BirchLog",
     "placeableFromItem": "BirchLog",
-    "dropChance": 1.0,
     "timeToDestroy": 3.0,
     "toolClass": "axe",
     "soundGroup": "Wood",
     "displayName": "Birch Log",
-    "material": "/Game/Blocks/Materials/MI_BirchLog.MI_BirchLog"
+    "material": "/Game/Blocks/Materials/MI_BirchLog.MI_BirchLog",
+    "behavior": "Pillar",
+    "strippedBlock": "StrippedBirchLog",
+    "properties": { "axis": ["y", "x", "z"] },
+    "variants": {
+      "axis=x": { "x": 90, "yaw": 90 },
+      "axis=y": {},
+      "axis=z": { "x": 90 }
+    }
   },
   {
     "blockType": "OakLeaves",
@@ -96,7 +104,6 @@
     "blocksLight": false,
     "dropItemType": "OakSapling",
     "placeableFromItem": "None",
-    "dropChance": 0.05,
     "timeToDestroy": 0.3,
     "displayName": "Oak Leaves",
     "masked": true,
@@ -109,7 +116,6 @@
     "blocksLight": false,
     "dropItemType": "BirchSapling",
     "placeableFromItem": "None",
-    "dropChance": 0.05,
     "timeToDestroy": 0.3,
     "displayName": "Birch Leaves",
     "masked": true,
@@ -120,7 +126,6 @@
     "blockType": "OakPlanks",
     "dropItemType": "OakPlanks",
     "placeableFromItem": "OakPlanks",
-    "dropChance": 1.0,
     "timeToDestroy": 3.0,
     "toolClass": "axe",
     "soundGroup": "Wood",
@@ -131,7 +136,6 @@
     "blockType": "BirchPlanks",
     "dropItemType": "BirchPlanks",
     "placeableFromItem": "BirchPlanks",
-    "dropChance": 1.0,
     "timeToDestroy": 3.0,
     "toolClass": "axe",
     "soundGroup": "Wood",
@@ -142,7 +146,6 @@
     "blockType": "CraftingTable",
     "dropItemType": "CraftingTable",
     "placeableFromItem": "CraftingTable",
-    "dropChance": 1.0,
     "timeToDestroy": 3.75,
     "toolClass": "axe",
     "soundGroup": "Wood",
@@ -154,7 +157,6 @@
     "blockType": "Calcite",
     "dropItemType": "Calcite",
     "placeableFromItem": "Calcite",
-    "dropChance": 1.0,
     "timeToDestroy": 1.125,
     "toolClass": "pickaxe",
     "soundGroup": "Stone",
@@ -165,20 +167,17 @@
     "blockType": "Gravel",
     "dropItemType": "Gravel",
     "placeableFromItem": "Gravel",
-    "dropChance": 1.0,
     "timeToDestroy": 0.9,
     "toolClass": "shovel",
     "soundGroup": "Gravel",
     "displayName": "Gravel",
     "material": "/Game/Blocks/Materials/MI_Gravel.MI_Gravel",
-    "rareDropItemType": "Flint",
-    "rareDropChance": 0.1
+    "behavior": "Falling"
   },
   {
     "blockType": "Cobblestone",
     "dropItemType": "Cobblestone",
     "placeableFromItem": "Cobblestone",
-    "dropChance": 1.0,
     "timeToDestroy": 3.0,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -190,7 +189,6 @@
     "blockType": "Deepslate",
     "dropItemType": "CobbledDeepslate",
     "placeableFromItem": "Deepslate",
-    "dropChance": 1.0,
     "timeToDestroy": 4.5,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -202,7 +200,6 @@
     "blockType": "CobbledDeepslate",
     "dropItemType": "CobbledDeepslate",
     "placeableFromItem": "CobbledDeepslate",
-    "dropChance": 1.0,
     "timeToDestroy": 5.25,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -214,7 +211,6 @@
     "blockType": "Bedrock",
     "dropItemType": "None",
     "placeableFromItem": "None",
-    "dropChance": 0.0,
     "timeToDestroy": -1.0,
     "soundGroup": "Stone",
     "displayName": "Bedrock",
@@ -224,7 +220,6 @@
     "blockType": "Granite",
     "dropItemType": "Granite",
     "placeableFromItem": "Granite",
-    "dropChance": 1.0,
     "timeToDestroy": 2.25,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -236,7 +231,6 @@
     "blockType": "Diorite",
     "dropItemType": "Diorite",
     "placeableFromItem": "Diorite",
-    "dropChance": 1.0,
     "timeToDestroy": 2.25,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -248,7 +242,6 @@
     "blockType": "Tuff",
     "dropItemType": "Tuff",
     "placeableFromItem": "Tuff",
-    "dropChance": 1.0,
     "timeToDestroy": 2.25,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -260,7 +253,6 @@
     "blockType": "CoalOre",
     "dropItemType": "Coal",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 4.5,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -272,7 +264,6 @@
     "blockType": "DeepslateCoalOre",
     "dropItemType": "Coal",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 6.75,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -284,7 +275,6 @@
     "blockType": "IronOre",
     "dropItemType": "RawIron",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 4.5,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -297,7 +287,6 @@
     "blockType": "DeepslateIronOre",
     "dropItemType": "RawIron",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 6.75,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -310,37 +299,30 @@
     "blockType": "CopperOre",
     "dropItemType": "RawCopper",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 4.5,
     "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Copper Ore",
     "material": "/Game/Blocks/Materials/MI_CopperOre.MI_CopperOre",
-    "requiredToolTier": "Stone",
-    "dropCountMin": 2,
-    "dropCountMax": 5
+    "requiredToolTier": "Stone"
   },
   {
     "blockType": "DeepslateCopperOre",
     "dropItemType": "RawCopper",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 6.75,
     "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Deepslate Copper Ore",
     "material": "/Game/Blocks/Materials/MI_DeepslateCopperOre.MI_DeepslateCopperOre",
-    "requiredToolTier": "Stone",
-    "dropCountMin": 2,
-    "dropCountMax": 5
+    "requiredToolTier": "Stone"
   },
   {
     "blockType": "GoldOre",
     "dropItemType": "RawGold",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 4.5,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -353,7 +335,6 @@
     "blockType": "DeepslateGoldOre",
     "dropItemType": "RawGold",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 6.75,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -366,67 +347,54 @@
     "blockType": "RedstoneOre",
     "dropItemType": "Redstone",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 4.5,
     "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Redstone Ore",
     "material": "/Game/Blocks/Materials/MI_RedstoneOre.MI_RedstoneOre",
-    "requiredToolTier": "Iron",
-    "dropCountMin": 4,
-    "dropCountMax": 5
+    "requiredToolTier": "Iron"
   },
   {
     "blockType": "DeepslateRedstoneOre",
     "dropItemType": "Redstone",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 6.75,
     "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Deepslate Redstone Ore",
     "material": "/Game/Blocks/Materials/MI_DeepslateRedstoneOre.MI_DeepslateRedstoneOre",
-    "requiredToolTier": "Iron",
-    "dropCountMin": 4,
-    "dropCountMax": 5
+    "requiredToolTier": "Iron"
   },
   {
     "blockType": "LapisOre",
     "dropItemType": "LapisLazuli",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 4.5,
     "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Lapis Lazuli Ore",
     "material": "/Game/Blocks/Materials/MI_LapisOre.MI_LapisOre",
-    "requiredToolTier": "Stone",
-    "dropCountMin": 4,
-    "dropCountMax": 9
+    "requiredToolTier": "Stone"
   },
   {
     "blockType": "DeepslateLapisOre",
     "dropItemType": "LapisLazuli",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 6.75,
     "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Deepslate Lapis Lazuli Ore",
     "material": "/Game/Blocks/Materials/MI_DeepslateLapisOre.MI_DeepslateLapisOre",
-    "requiredToolTier": "Stone",
-    "dropCountMin": 4,
-    "dropCountMax": 9
+    "requiredToolTier": "Stone"
   },
   {
     "blockType": "DiamondOre",
     "dropItemType": "Diamond",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 4.5,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -439,7 +407,6 @@
     "blockType": "DeepslateDiamondOre",
     "dropItemType": "Diamond",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 6.75,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -452,7 +419,6 @@
     "blockType": "EmeraldOre",
     "dropItemType": "Emerald",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 4.5,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -465,7 +431,6 @@
     "blockType": "DeepslateEmeraldOre",
     "dropItemType": "Emerald",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 6.75,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -478,7 +443,6 @@
     "blockType": "Torch",
     "dropItemType": "Torch",
     "placeableFromItem": "Torch",
-    "dropChance": 1.0,
     "timeToDestroy": 0.0,
     "soundGroup": "Wood",
     "displayName": "Torch",
@@ -510,7 +474,6 @@
     "blockType": "WallTorch",
     "dropItemType": "Torch",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 0.0,
     "soundGroup": "Wood",
     "displayName": "Torch",
@@ -550,9 +513,9 @@
   },
   {
     "blockType": "Furnace",
+    "containerSize": 3,
     "dropItemType": "Furnace",
     "placeableFromItem": "Furnace",
-    "dropChance": 1.0,
     "timeToDestroy": 5.25,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -581,7 +544,6 @@
     "blockType": "GreenWool",
     "dropItemType": "GreenWool",
     "placeableFromItem": "GreenWool",
-    "dropChance": 1.0,
     "timeToDestroy": 1.2,
     "soundGroup": "Wool",
     "displayName": "Green Wool",
@@ -591,7 +553,6 @@
     "blockType": "BlackWool",
     "dropItemType": "BlackWool",
     "placeableFromItem": "BlackWool",
-    "dropChance": 1.0,
     "timeToDestroy": 1.2,
     "soundGroup": "Wool",
     "displayName": "Black Wool",
@@ -601,7 +562,6 @@
     "blockType": "GrayWool",
     "dropItemType": "GrayWool",
     "placeableFromItem": "GrayWool",
-    "dropChance": 1.0,
     "timeToDestroy": 1.2,
     "soundGroup": "Wool",
     "displayName": "Gray Wool",
@@ -611,7 +571,6 @@
     "blockType": "SmoothStoneSlab",
     "dropItemType": "SmoothStoneSlab",
     "placeableFromItem": "SmoothStoneSlab",
-    "dropChance": 1.0,
     "timeToDestroy": 3.0,
     "toolClass": "pickaxe",
     "requiresTool": true,
@@ -622,12 +581,12 @@
     "fullCube": false,
     "blocksLight": false,
     "sturdy": false,
-    "properties": { "type": ["bottom", "top"] },
+    "properties": { "type": ["bottom", "top", "double"] },
     "variants": {
       "type=bottom": { "yaw": 0 },
-      "type=top": { "yaw": 0, "offset": [0, 8, 0] }
+      "type=top": { "yaw": 0, "model": "top" },
+      "type=double": { "yaw": 0, "model": "double" }
     },
-    "shape": [0, 0, 0, 16, 8, 16],
     "model": {
       "textureSize": [32, 16],
       "elements": [
@@ -644,36 +603,84 @@
           }
         }
       ]
+    },
+    "models": {
+      "top": {
+        "textureSize": [32, 16],
+        "elements": [
+          {
+            "from": [0, 8, 0],
+            "to": [16, 16, 16],
+            "faces": {
+              "down": { "uv": [0, 0, 16, 16] },
+              "up": { "uv": [0, 0, 16, 16] },
+              "north": { "uv": [16, 0, 32, 8] },
+              "south": { "uv": [16, 0, 32, 8] },
+              "west": { "uv": [16, 0, 32, 8] },
+              "east": { "uv": [16, 0, 32, 8] }
+            }
+          }
+        ]
+      },
+      "double": {
+        "textureSize": [32, 16],
+        "elements": [
+          {
+            "from": [0, 0, 0],
+            "to": [16, 16, 16],
+            "faces": {
+              "down": { "uv": [0, 0, 16, 16] },
+              "up": { "uv": [0, 0, 16, 16] },
+              "north": { "uv": [16, 0, 32, 16] },
+              "south": { "uv": [16, 0, 32, 16] },
+              "west": { "uv": [16, 0, 32, 16] },
+              "east": { "uv": [16, 0, 32, 16] }
+            }
+          }
+        ]
+      }
     }
   },
   {
     "blockType": "StoneButton",
     "dropItemType": "StoneButton",
     "placeableFromItem": "StoneButton",
-    "dropChance": 1.0,
     "timeToDestroy": 0.75,
     "toolClass": "pickaxe",
     "soundGroup": "Stone",
     "displayName": "Stone Button",
     "material": "/Game/Blocks/Materials/MI_StoneButton.MI_StoneButton",
-    "behavior": "FaceAttached",
+    "behavior": "Button",
+    "pressTicks": 20,
     "collision": false,
     "blocksLight": false,
     "sturdy": false,
-    "properties": { "face": ["floor", "wall", "ceiling"], "facing": ["north", "south", "west", "east"] },
+    "properties": { "face": ["floor", "wall", "ceiling"], "facing": ["north", "south", "west", "east"], "powered": ["false", "true"] },
     "variants": {
       "face=ceiling,facing=east": { "x": 180, "yaw": 270 },
+      "face=ceiling,facing=east,powered=true": { "x": 180, "yaw": 270, "model": "pressed" },
       "face=ceiling,facing=north": { "x": 180, "yaw": 180 },
+      "face=ceiling,facing=north,powered=true": { "x": 180, "yaw": 180, "model": "pressed" },
       "face=ceiling,facing=south": { "x": 180, "yaw": 0 },
+      "face=ceiling,facing=south,powered=true": { "x": 180, "yaw": 0, "model": "pressed" },
       "face=ceiling,facing=west": { "x": 180, "yaw": 90 },
+      "face=ceiling,facing=west,powered=true": { "x": 180, "yaw": 90, "model": "pressed" },
       "face=floor,facing=east": { "yaw": 90 },
+      "face=floor,facing=east,powered=true": { "yaw": 90, "model": "pressed" },
       "face=floor,facing=north": { "yaw": 0 },
+      "face=floor,facing=north,powered=true": { "yaw": 0, "model": "pressed" },
       "face=floor,facing=south": { "yaw": 180 },
+      "face=floor,facing=south,powered=true": { "yaw": 180, "model": "pressed" },
       "face=floor,facing=west": { "yaw": 270 },
+      "face=floor,facing=west,powered=true": { "yaw": 270, "model": "pressed" },
       "face=wall,facing=east": { "x": 90, "yaw": 90 },
+      "face=wall,facing=east,powered=true": { "x": 90, "yaw": 90, "model": "pressed" },
       "face=wall,facing=north": { "x": 90, "yaw": 0 },
+      "face=wall,facing=north,powered=true": { "x": 90, "yaw": 0, "model": "pressed" },
       "face=wall,facing=south": { "x": 90, "yaw": 180 },
-      "face=wall,facing=west": { "x": 90, "yaw": 270 }
+      "face=wall,facing=south,powered=true": { "x": 90, "yaw": 180, "model": "pressed" },
+      "face=wall,facing=west": { "x": 90, "yaw": 270 },
+      "face=wall,facing=west,powered=true": { "x": 90, "yaw": 270, "model": "pressed" }
     },
     "shape": [5, 0, 6, 11, 2, 10],
     "model": {
@@ -691,35 +698,65 @@
           }
         }
       ]
+    },
+    "models": {
+      "pressed": {
+        "shape": [5, 0, 6, 11, 1, 10],
+        "elements": [
+          {
+            "from": [5, 0, 6],
+            "to": [11, 1.02, 10],
+            "faces": {
+              "down": { "uv": [5, 6, 11, 10] },
+              "up": { "uv": [5, 6, 11, 10] },
+              "north": { "uv": [5, 14, 11, 15] },
+              "south": { "uv": [5, 14, 11, 15] },
+              "west": { "uv": [6, 14, 10, 15] },
+              "east": { "uv": [6, 14, 10, 15] }
+            }
+          }
+        ]
+      }
     }
   },
   {
     "blockType": "Lever",
     "dropItemType": "Lever",
     "placeableFromItem": "Lever",
-    "dropChance": 1.0,
     "timeToDestroy": 0.75,
     "soundGroup": "Stone",
     "displayName": "Lever",
     "material": "/Game/Blocks/Materials/MI_Lever.MI_Lever",
-    "behavior": "FaceAttached",
+    "behavior": "Lever",
     "collision": false,
     "blocksLight": false,
     "sturdy": false,
-    "properties": { "face": ["floor", "wall", "ceiling"], "facing": ["north", "south", "west", "east"] },
+    "properties": { "face": ["floor", "wall", "ceiling"], "facing": ["north", "south", "west", "east"], "powered": ["false", "true"] },
     "variants": {
       "face=ceiling,facing=east": { "x": 180, "yaw": 270 },
+      "face=ceiling,facing=east,powered=true": { "x": 180, "yaw": 270, "model": "powered" },
       "face=ceiling,facing=north": { "x": 180, "yaw": 180 },
+      "face=ceiling,facing=north,powered=true": { "x": 180, "yaw": 180, "model": "powered" },
       "face=ceiling,facing=south": { "x": 180, "yaw": 0 },
+      "face=ceiling,facing=south,powered=true": { "x": 180, "yaw": 0, "model": "powered" },
       "face=ceiling,facing=west": { "x": 180, "yaw": 90 },
+      "face=ceiling,facing=west,powered=true": { "x": 180, "yaw": 90, "model": "powered" },
       "face=floor,facing=east": { "yaw": 90 },
+      "face=floor,facing=east,powered=true": { "yaw": 90, "model": "powered" },
       "face=floor,facing=north": { "yaw": 0 },
+      "face=floor,facing=north,powered=true": { "yaw": 0, "model": "powered" },
       "face=floor,facing=south": { "yaw": 180 },
+      "face=floor,facing=south,powered=true": { "yaw": 180, "model": "powered" },
       "face=floor,facing=west": { "yaw": 270 },
+      "face=floor,facing=west,powered=true": { "yaw": 270, "model": "powered" },
       "face=wall,facing=east": { "x": 90, "yaw": 90 },
+      "face=wall,facing=east,powered=true": { "x": 90, "yaw": 90, "model": "powered" },
       "face=wall,facing=north": { "x": 90, "yaw": 0 },
+      "face=wall,facing=north,powered=true": { "x": 90, "yaw": 0, "model": "powered" },
       "face=wall,facing=south": { "x": 90, "yaw": 180 },
-      "face=wall,facing=west": { "x": 90, "yaw": 270 }
+      "face=wall,facing=south,powered=true": { "x": 90, "yaw": 180, "model": "powered" },
+      "face=wall,facing=west": { "x": 90, "yaw": 270 },
+      "face=wall,facing=west,powered=true": { "x": 90, "yaw": 270, "model": "powered" }
     },
     "shape": [5, 0, 4, 11, 6, 12],
     "model": {
@@ -750,13 +787,43 @@
           }
         }
       ]
+    },
+    "models": {
+      "powered": {
+        "textureSize": [32, 16],
+        "elements": [
+          {
+            "from": [5, -0.02, 4],
+            "to": [11, 2.98, 12],
+            "faces": {
+              "down": { "uv": [5, 4, 11, 12] },
+              "up": { "uv": [5, 4, 11, 12] },
+              "north": { "uv": [5, 0, 11, 3] },
+              "south": { "uv": [5, 0, 11, 3] },
+              "west": { "uv": [4, 0, 12, 3] },
+              "east": { "uv": [4, 0, 12, 3] }
+            }
+          },
+          {
+            "from": [7, 1, 7],
+            "to": [9, 11, 9],
+            "rotation": { "origin": [8, 1, 8], "axis": "x", "angle": -45 },
+            "faces": {
+              "up": { "uv": [23, 6, 25, 8] },
+              "north": { "uv": [23, 6, 25, 16] },
+              "south": { "uv": [23, 6, 25, 16] },
+              "west": { "uv": [23, 6, 25, 16] },
+              "east": { "uv": [23, 6, 25, 16] }
+            }
+          }
+        ]
+      }
     }
   },
   {
     "blockType": "OakWallSign",
     "dropItemType": "OakSign",
     "placeableFromItem": "OakSign",
-    "dropChance": 1.0,
     "timeToDestroy": 1.5,
     "toolClass": "axe",
     "soundGroup": "Wood",
@@ -796,7 +863,6 @@
     "blockType": "RedstoneTorch",
     "dropItemType": "RedstoneTorch",
     "placeableFromItem": "RedstoneTorch",
-    "dropChance": 1.0,
     "timeToDestroy": 0.0,
     "soundGroup": "Wood",
     "displayName": "Redstone Torch",
@@ -870,7 +936,6 @@
     "blockType": "RedstoneWallTorch",
     "dropItemType": "RedstoneTorch",
     "placeableFromItem": "None",
-    "dropChance": 1.0,
     "timeToDestroy": 0.0,
     "soundGroup": "Wood",
     "displayName": "Redstone Torch",
@@ -953,5 +1018,78 @@
         }
       ]
     }
+  },
+  {
+    "blockType": "OakFence",
+    "dropItemType": "OakFence",
+    "placeableFromItem": "OakFence",
+    "timeToDestroy": 3.0,
+    "toolClass": "axe",
+    "soundGroup": "Wood",
+    "displayName": "Oak Fence",
+    "behavior": "Fence",
+    "supportsCenter": true,
+    "collision": {"north=true,east=true,south=true,west=true": [[0, 0, 6, 16, 24, 10], [6, 0, 0, 10, 24, 6], [6, 0, 10, 10, 24, 16]], "north=true,east=true,south=true,west=false": [[6, 0, 0, 10, 24, 16], [10, 0, 6, 16, 24, 10]], "north=true,east=true,south=false,west=true": [[0, 0, 6, 16, 24, 10], [6, 0, 0, 10, 24, 6]], "north=true,east=true,south=false,west=false": [[6, 0, 0, 10, 24, 10], [10, 0, 6, 16, 24, 10]], "north=false,east=true,south=true,west=true": [[0, 0, 6, 16, 24, 10], [6, 0, 10, 10, 24, 16]], "north=false,east=true,south=true,west=false": [[6, 0, 6, 10, 24, 16], [10, 0, 6, 16, 24, 10]], "north=false,east=true,south=false,west=true": [[0, 0, 6, 16, 24, 10]], "north=false,east=true,south=false,west=false": [[6, 0, 6, 16, 24, 10]], "north=true,east=false,south=true,west=true": [[0, 0, 6, 10, 24, 10], [6, 0, 0, 10, 24, 6], [6, 0, 10, 10, 24, 16]], "north=true,east=false,south=true,west=false": [[6, 0, 0, 10, 24, 16]], "north=true,east=false,south=false,west=true": [[0, 0, 6, 10, 24, 10], [6, 0, 0, 10, 24, 6]], "north=true,east=false,south=false,west=false": [[6, 0, 0, 10, 24, 10]], "north=false,east=false,south=true,west=true": [[0, 0, 6, 10, 24, 10], [6, 0, 10, 10, 24, 16]], "north=false,east=false,south=true,west=false": [[6, 0, 6, 10, 24, 16]], "north=false,east=false,south=false,west=true": [[0, 0, 6, 10, 24, 10]], "north=false,east=false,south=false,west=false": [[6, 0, 6, 10, 24, 10]]},
+    "material": "/Game/Blocks/Materials/MI_OakFence.MI_OakFence",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "north": ["false", "true"],
+      "east": ["false", "true"],
+      "south": ["false", "true"],
+      "west": ["false", "true"]
+    },
+    "models": {
+      "post": {
+        "elements": [
+          {
+            "from": [6, 0, 6],
+            "to": [10, 16, 10],
+            "faces": {
+              "down": { "uv": [6, 6, 10, 10] },
+              "up": { "uv": [6, 6, 10, 10] },
+              "north": { "uv": [6, 0, 10, 16] },
+              "south": { "uv": [6, 0, 10, 16] },
+              "west": { "uv": [6, 0, 10, 16] },
+              "east": { "uv": [6, 0, 10, 16] }
+            }
+          }
+        ]
+      },
+      "side": {
+        "elements": [
+          {
+            "from": [7, 12, 0],
+            "to": [9, 15, 9],
+            "faces": {
+              "down": { "uv": [7, 0, 9, 9] },
+              "up": { "uv": [7, 0, 9, 9] },
+              "north": { "uv": [7, 1, 9, 4] },
+              "west": { "uv": [0, 1, 9, 4] },
+              "east": { "uv": [0, 1, 9, 4] }
+            }
+          },
+          {
+            "from": [7, 6, 0],
+            "to": [9, 9, 9],
+            "faces": {
+              "down": { "uv": [7, 0, 9, 9] },
+              "up": { "uv": [7, 0, 9, 9] },
+              "north": { "uv": [7, 7, 9, 10] },
+              "west": { "uv": [0, 7, 9, 10] },
+              "east": { "uv": [0, 7, 9, 10] }
+            }
+          }
+        ]
+      }
+    },
+    "multipart": [
+      { "apply": { "model": "post" } },
+      { "when": { "north": "true" }, "apply": { "model": "side" } },
+      { "when": { "east": "true" }, "apply": { "model": "side", "yaw": 90 } },
+      { "when": { "south": "true" }, "apply": { "model": "side", "yaw": 180 } },
+      { "when": { "west": "true" }, "apply": { "model": "side", "yaw": 270 } }
+    ]
   }
 ]

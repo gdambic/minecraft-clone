@@ -135,7 +135,7 @@ public:
 	// === HELD ITEM ===
 
 	/** Update held item display based on item type */
-	UFUNCTION(BlueprintCallable, Category = "Arm|Item")
+	UFUNCTION(Category = "Arm|Item")
 	void SetHeldItem(EItemType ItemType);
 
 	/** Clear held item (show empty hand) */

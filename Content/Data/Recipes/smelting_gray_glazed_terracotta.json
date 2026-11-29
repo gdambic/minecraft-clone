@@ -1,0 +1,12 @@
+{
+  "id": "gray_glazed_terracotta",
+  "type": "smelting",
+  "ingredient": {
+    "item": "GrayTerracotta"
+  },
+  "result": {
+    "item": "GrayGlazedTerracotta",
+    "count": 1
+  },
+  "cookingTime": 200
+}

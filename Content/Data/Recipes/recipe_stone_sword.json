@@ -1,15 +1,25 @@
 {
-    "id": "stone_sword",
-    "type": "shaped",
-    "pattern": [
-        "X",
-        "X",
-        "S"
-    ],
-    "key": {
-        "X": { "items": ["Cobblestone", "CobbledDeepslate"] },
-        "S": { "item": "Stick" }
+  "id": "stone_sword",
+  "type": "shaped",
+  "pattern": [
+    "X",
+    "X",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "StoneSword", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "items": [
+        "Cobblestone",
+        "CobbledDeepslate"
+      ]
+    }
+  },
+  "result": {
+    "item": "StoneSword",
+    "count": 1
+  },
+  "gridSize": 3
 }

@@ -1,0 +1,33 @@
+{
+  "id": "dye_magenta_wool",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "MagentaDye"
+    },
+    {
+      "items": [
+        "BlackWool",
+        "BlueWool",
+        "BrownWool",
+        "CyanWool",
+        "GrayWool",
+        "GreenWool",
+        "LightBlueWool",
+        "LightGrayWool",
+        "LimeWool",
+        "OrangeWool",
+        "PinkWool",
+        "PurpleWool",
+        "RedWool",
+        "YellowWool",
+        "WhiteWool"
+      ]
+    }
+  ],
+  "result": {
+    "item": "MagentaWool",
+    "count": 1
+  },
+  "gridSize": 2
+}

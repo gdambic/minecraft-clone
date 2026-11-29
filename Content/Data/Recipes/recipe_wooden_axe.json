@@ -1,15 +1,33 @@
 {
-    "id": "wooden_axe",
-    "type": "shaped",
-    "pattern": [
-        "XX",
-        "XS",
-        " S"
-    ],
-    "key": {
-        "X": { "items": ["OakPlanks", "BirchPlanks"] },
-        "S": { "item": "Stick" }
+  "id": "wooden_axe",
+  "type": "shaped",
+  "pattern": [
+    "XX",
+    "X#",
+    " #"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "WoodenAxe", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "items": [
+        "OakPlanks",
+        "SprucePlanks",
+        "BirchPlanks",
+        "JunglePlanks",
+        "AcaciaPlanks",
+        "DarkOakPlanks",
+        "PaleOakPlanks",
+        "MangrovePlanks",
+        "BambooPlanks",
+        "CherryPlanks"
+      ]
+    }
+  },
+  "result": {
+    "item": "WoodenAxe",
+    "count": 1
+  },
+  "gridSize": 3
 }

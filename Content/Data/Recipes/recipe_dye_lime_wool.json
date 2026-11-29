@@ -1,0 +1,33 @@
+{
+  "id": "dye_lime_wool",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "LimeDye"
+    },
+    {
+      "items": [
+        "BlackWool",
+        "BlueWool",
+        "BrownWool",
+        "CyanWool",
+        "GrayWool",
+        "GreenWool",
+        "LightBlueWool",
+        "LightGrayWool",
+        "MagentaWool",
+        "OrangeWool",
+        "PinkWool",
+        "PurpleWool",
+        "RedWool",
+        "YellowWool",
+        "WhiteWool"
+      ]
+    }
+  ],
+  "result": {
+    "item": "LimeWool",
+    "count": 1
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,38 @@
+{
+  "id": "blue_ice",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "PackedIce"
+    },
+    {
+      "item": "PackedIce"
+    },
+    {
+      "item": "PackedIce"
+    },
+    {
+      "item": "PackedIce"
+    },
+    {
+      "item": "PackedIce"
+    },
+    {
+      "item": "PackedIce"
+    },
+    {
+      "item": "PackedIce"
+    },
+    {
+      "item": "PackedIce"
+    },
+    {
+      "item": "PackedIce"
+    }
+  ],
+  "result": {
+    "item": "BlueIce",
+    "count": 1
+  },
+  "gridSize": 3
+}

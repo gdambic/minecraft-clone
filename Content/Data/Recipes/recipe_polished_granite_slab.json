@@ -1,0 +1,17 @@
+{
+  "id": "polished_granite_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "PolishedGranite"
+    }
+  },
+  "result": {
+    "item": "PolishedGraniteSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

@@ -53,8 +53,9 @@ osam piksela. Zidni znak nema tekst ni stojeću inačicu. Igrač gornju ploču
 postavlja samo klikom na donju stranicu bloka, jer `PlaceItemAt` ne dobiva
 mjesto pogotka.
 
-**Mogući fix:** model po stanju traži da ISM set chunka ne bude po vrsti bloka
-nego po paru vrsta i model.
+**Stanje 2026-11-29:** model po stanju postoji (Docs/PLAN_AllBlocks.md), ploča ima
+donji, gornji i dvostruki model. Poluga i gumb rade na klik, ploča se slaže u dvostruku i bira
+polovicu po mjestu klika. Ostaje tekst znaka i stojeći znak.
 
 ## 0g. Game target se ne prevodi
 

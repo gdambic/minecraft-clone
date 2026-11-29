@@ -1,0 +1,18 @@
+{
+  "id": "dark_oak_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "DarkOakLog"
+    }
+  },
+  "result": {
+    "item": "DarkOakWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

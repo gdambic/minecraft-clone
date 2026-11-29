@@ -1,0 +1,12 @@
+{
+  "id": "lime_glazed_terracotta",
+  "type": "smelting",
+  "ingredient": {
+    "item": "LimeTerracotta"
+  },
+  "result": {
+    "item": "LimeGlazedTerracotta",
+    "count": 1
+  },
+  "cookingTime": 200
+}

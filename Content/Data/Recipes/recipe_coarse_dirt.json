@@ -1,0 +1,21 @@
+{
+  "id": "coarse_dirt",
+  "type": "shaped",
+  "pattern": [
+    "DG",
+    "GD"
+  ],
+  "key": {
+    "D": {
+      "item": "Dirt"
+    },
+    "G": {
+      "item": "Gravel"
+    }
+  },
+  "result": {
+    "item": "CoarseDirt",
+    "count": 4
+  },
+  "gridSize": 2
+}

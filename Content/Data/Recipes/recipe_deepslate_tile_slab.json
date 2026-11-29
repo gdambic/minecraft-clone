@@ -1,0 +1,17 @@
+{
+  "id": "deepslate_tile_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "DeepslateTiles"
+    }
+  },
+  "result": {
+    "item": "DeepslateTileSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

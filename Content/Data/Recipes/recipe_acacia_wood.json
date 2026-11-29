@@ -1,0 +1,18 @@
+{
+  "id": "acacia_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "AcaciaLog"
+    }
+  },
+  "result": {
+    "item": "AcaciaWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

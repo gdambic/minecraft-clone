@@ -1,0 +1,17 @@
+{
+  "id": "cobblestone_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Cobblestone"
+    }
+  },
+  "result": {
+    "item": "CobblestoneSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

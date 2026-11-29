@@ -1,0 +1,18 @@
+{
+  "id": "andesite_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Andesite"
+    }
+  },
+  "result": {
+    "item": "AndesiteWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

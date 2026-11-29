@@ -119,7 +119,7 @@ void AVoxelWorld::PropagateLight(TArray<FIntVector>& Queue)
 				continue;
 			}
 			const FIntVector Local = GridToLocal(Neighbor);
-			if (bBlocksLightByType[(uint8)Chunk->GetBlock(Local)] || Chunk->GetLight(Local) >= Level - 1)
+			if (bBlocksLightByType[(uint16)Chunk->GetBlock(Local)] || Chunk->GetLight(Local) >= Level - 1)
 			{
 				continue;
 			}
@@ -181,7 +181,7 @@ void AVoxelWorld::RemoveLight(const FIntVector& Pos, TArray<FIntVector>& OutReli
 	}
 }
 
-void AVoxelWorld::UpdateLightForBlockChange(const FIntVector& Pos, EBlockType NewType, uint8 NewState)
+void AVoxelWorld::UpdateLightForBlockChange(const FIntVector& Pos, EBlockType NewType, uint16 NewState)
 {
 	TArray<FIntVector> Relight;
 	RemoveLight(Pos, Relight);
@@ -194,7 +194,7 @@ void AVoxelWorld::UpdateLightForBlockChange(const FIntVector& Pos, EBlockType Ne
 	}
 
 	// Celija koja propusta svjetlo puni se iz osvijetljenih susjeda
-	if (!bBlocksLightByType[(uint8)NewType])
+	if (!bBlocksLightByType[(uint16)NewType])
 	{
 		for (const FIntVector& Direction : GLightDirections)
 		{
@@ -302,17 +302,18 @@ void AVoxelWorld::ComputeFaceLights(const FIntVector& Pos, EBlockType Type, floa
 
 	// Stranica pune kocke je svijetla koliko i celija ispred nje. Materijal
 	// stranicu bira po normali u prostoru instance, pa se za zakrenuti blok
-	// (pec) smjer stranice prvo zakrece u smjer svijeta.
-	const TArray<float>& Yaws = StateYawByType[(uint8)Type];
-	const uint8 State = Yaws.Num() > 0 ? GetBlockStateAt(Pos) : 0;
-	const float Yaw = Yaws.IsValidIndex(State) ? Yaws[State] : 0.f;
+	// (pec, polozeno deblo) smjer stranice prvo zakrece u smjer svijeta.
+	const TArray<FQuat>& Rotations = StateRotationByType[(uint16)Type];
+	const uint16 State = Rotations.Num() > 0 ? GetBlockStateAt(Pos) : 0;
+	const FQuat Rotation = Rotations.IsValidIndex(State) ? Rotations[State] : FQuat::Identity;
+	const bool bRotated = !Rotation.Equals(FQuat::Identity, 1e-4f);
 	for (int32 Face = 0; Face < 6; Face++)
 	{
 		FIntVector Direction = GLightDirections[Face];
-		if (Yaw != 0.f && Direction.Z == 0)
+		if (bRotated)
 		{
-			const FVector Rotated = FRotator(0.f, Yaw, 0.f).RotateVector(FVector(Direction));
-			Direction = FIntVector(FMath::RoundToInt(Rotated.X), FMath::RoundToInt(Rotated.Y), 0);
+			const FVector Rotated = Rotation.RotateVector(FVector(Direction));
+			Direction = FIntVector(FMath::RoundToInt(Rotated.X), FMath::RoundToInt(Rotated.Y), FMath::RoundToInt(Rotated.Z));
 		}
 		OutSix[Face] = LightLevelToBrightness(GetBlockLightAt(Pos + Direction));
 	}
@@ -349,11 +350,12 @@ void AVoxelWorld::RefreshBlockLightVisual(const FIntVector& Pos)
 	}
 
 	// Instanca je u povrsinskom setu svoje vrste ili u setu svog odsjecka podzemlja
-	FChunkInstanceSet* Set = Chunk->InstanceSets.Find(Type);
+	const FBlockVisualKey Key = GetVisualKey(Type, Chunk->GetState(GridToLocal(Pos)));
+	FChunkInstanceSet* Set = Chunk->InstanceSets.Find(Key);
 	const int32* Index = Set && Set->Component ? Set->GridToInstance.Find(Pos) : nullptr;
 	if (!Index && Chunk->DeepSets.IsValidIndex(SectionIndex(Pos.Z)))
 	{
-		Set = Chunk->DeepSets[SectionIndex(Pos.Z)].Find(Type);
+		Set = Chunk->DeepSets[SectionIndex(Pos.Z)].Find(Key);
 		Index = Set && Set->Component ? Set->GridToInstance.Find(Pos) : nullptr;
 	}
 	if (!Index)

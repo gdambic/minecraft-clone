@@ -1,0 +1,14 @@
+{
+  "id": "lapis_lazuli",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "LapisBlock"
+    }
+  ],
+  "result": {
+    "item": "LapisLazuli",
+    "count": 9
+  },
+  "gridSize": 2
+}

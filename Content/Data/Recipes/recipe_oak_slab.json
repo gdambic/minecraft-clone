@@ -1,0 +1,17 @@
+{
+  "id": "oak_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "OakPlanks"
+    }
+  },
+  "result": {
+    "item": "OakSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

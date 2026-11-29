@@ -1,0 +1,19 @@
+{
+  "id": "cherry_planks",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "items": [
+        "CherryLog",
+        "CherryWood",
+        "StrippedCherryLog",
+        "StrippedCherryWood"
+      ]
+    }
+  ],
+  "result": {
+    "item": "CherryPlanks",
+    "count": 4
+  },
+  "gridSize": 2
+}

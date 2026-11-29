@@ -1,0 +1,33 @@
+{
+  "id": "dye_magenta_carpet",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "MagentaDye"
+    },
+    {
+      "items": [
+        "BlackCarpet",
+        "BlueCarpet",
+        "BrownCarpet",
+        "CyanCarpet",
+        "GrayCarpet",
+        "GreenCarpet",
+        "LightBlueCarpet",
+        "LightGrayCarpet",
+        "LimeCarpet",
+        "OrangeCarpet",
+        "PinkCarpet",
+        "PurpleCarpet",
+        "RedCarpet",
+        "YellowCarpet",
+        "WhiteCarpet"
+      ]
+    }
+  ],
+  "result": {
+    "item": "MagentaCarpet",
+    "count": 1
+  },
+  "gridSize": 2
+}

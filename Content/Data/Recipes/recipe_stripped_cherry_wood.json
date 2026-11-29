@@ -1,0 +1,18 @@
+{
+  "id": "stripped_cherry_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedCherryLog"
+    }
+  },
+  "result": {
+    "item": "StrippedCherryWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,17 @@
+{
+  "id": "pale_oak_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "PaleOakPlanks"
+    }
+  },
+  "result": {
+    "item": "PaleOakSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

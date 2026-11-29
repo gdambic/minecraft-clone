@@ -1,0 +1,22 @@
+{
+  "id": "gray_terracotta",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Terracotta"
+    },
+    "X": {
+      "item": "GrayDye"
+    }
+  },
+  "result": {
+    "item": "GrayTerracotta",
+    "count": 8
+  },
+  "gridSize": 3
+}

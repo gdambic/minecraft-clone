@@ -1,14 +1,22 @@
 {
-    "id": "furnace",
-    "type": "shaped",
-    "pattern": [
-        "XXX",
-        "X X",
-        "XXX"
-    ],
-    "key": {
-        "X": { "items": ["Cobblestone", "CobbledDeepslate"] }
-    },
-    "result": { "item": "Furnace", "count": 1 },
-    "gridSize": 3
+  "id": "furnace",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "# #",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "items": [
+        "Cobblestone",
+        "CobbledDeepslate"
+      ]
+    }
+  },
+  "result": {
+    "item": "Furnace",
+    "count": 1
+  },
+  "gridSize": 3
 }

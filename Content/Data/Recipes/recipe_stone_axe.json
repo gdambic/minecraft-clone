@@ -1,15 +1,25 @@
 {
-    "id": "stone_axe",
-    "type": "shaped",
-    "pattern": [
-        "XX",
-        "XS",
-        " S"
-    ],
-    "key": {
-        "X": { "items": ["Cobblestone", "CobbledDeepslate"] },
-        "S": { "item": "Stick" }
+  "id": "stone_axe",
+  "type": "shaped",
+  "pattern": [
+    "XX",
+    "X#",
+    " #"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "StoneAxe", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "items": [
+        "Cobblestone",
+        "CobbledDeepslate"
+      ]
+    }
+  },
+  "result": {
+    "item": "StoneAxe",
+    "count": 1
+  },
+  "gridSize": 3
 }

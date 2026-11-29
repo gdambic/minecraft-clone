@@ -33,7 +33,7 @@ public:
 	 * koja svira (nullptr ako blok nema sample ili je potrosen budzet frame-a) -
 	 * pozivatelj je moze ugasiti prije sljedeceg zvuka.
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Block|Sound", meta = (WorldContext = "WorldContextObject"))
+	UFUNCTION(Category = "Block|Sound", meta = (WorldContext = "WorldContextObject"))
 	static UAudioComponent* PlayBlockSound(const UObject* WorldContextObject, EBlockType BlockType,
 		EBlockSoundEvent Event, const FVector& Location);
 

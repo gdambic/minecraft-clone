@@ -1,0 +1,17 @@
+{
+  "id": "polished_tuff_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "PolishedTuff"
+    }
+  },
+  "result": {
+    "item": "PolishedTuffSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,19 @@
+{
+  "id": "mangrove_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "MangrovePlanks"
+    }
+  },
+  "result": {
+    "item": "MangroveStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

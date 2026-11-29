@@ -21,6 +21,9 @@ struct FBlockModelFace
 
 	/** u1, v1, u2, v2 u pikselima teksture (v raste prema dolje) */
 	FVector4f UV = FVector4f(0.f, 0.f, 16.f, 16.f);
+
+	/** Zakret teksture na licu u cetvrtinama kruga (JSON "rotation": 0/90/180/270, Minecraftov Quadrant) */
+	int32 RotationShift = 0;
 };
 
 struct FBlockModelElement
@@ -39,6 +42,13 @@ struct FBlockModelElement
 
 	/** Redom: down, up, north, south, west, east */
 	FBlockModelFace Faces[6];
+
+	/**
+	 * Zakret cijelog elementa oko sredista celije, u nasim osima, nakon vlastite
+	 * rotacije elementa. Postavlja ga slaganje modela iz dijelova (JSON
+	 * "multipart"): bocna precka ograde je isti model zakrenut na cetiri strane.
+	 */
+	FQuat4f PartRotation = FQuat4f::Identity;
 };
 
 struct FBlockModel
@@ -51,12 +61,32 @@ struct FBlockModel
 	 * vise Minecraftovih (poluga: kamen i rucka jedno do drugog, 32 x 16).
 	 */
 	FVector2f TextureSize = FVector2f(16.f, 16.f);
+
+	/**
+	 * Vlastiti obris modela za ciljanje (JSON "shape" unutar modela), kad se
+	 * razlikuje od obrisa bloka: pritisnut gumb je nizi od otpustenog. U nasim
+	 * osima i u jedinici "blok", kao FBlockDefinition::Shape.
+	 */
+	bool bHasShape = false;
+	FBox Shape = FBox(ForceInit);
 };
 
 namespace BlockModel
 {
 	/** Procitaj "model" objekt iz Blocks.json. Vraca false i opis greske ako unos nije ispravan. */
 	bool Parse(const TSharedPtr<FJsonObject>& Json, FBlockModel& OutModel, FString& OutError);
+
+	/** Dodaj elemente modela Part u Target, zakrenute oko sredista celije (nase osi). */
+	/**
+	 * Dodaj dio modela zakrenut za Rotation (multipart). bUvLock: tekstura ostaje
+	 * poravnata sa svijetom (Minecraftov "uvlock") - lice dobiva zadani UV
+	 * (FaceBakery.defaultFaceUV) mjesta na kojem je nakon zakreta, unutar istog
+	 * mjesta u slozenoj teksturi.
+	 */
+	void AppendRotated(FBlockModel& Target, const FBlockModel& Part, const FQuat& Rotation, bool bUvLock = false);
+
+	/** Kutija oko svih elemenata modela u lokalnom prostoru bloka. */
+	FBox GetBounds(const FBlockModel& Model, float BlockSize);
 
 	/** Tocka u Minecraftovim koordinatama celije (0..16) -> lokalni prostor bloka (ishodiste = srediste celije). */
 	FVector McToLocal(const FVector3f& McPoint, float BlockSize);
@@ -66,5 +96,8 @@ namespace BlockModel
 	 * jedna kutija CollisionBox (obris za ciljanje), u lokalnom prostoru bloka.
 	 */
 	UStaticMesh* BuildStaticMesh(UObject* Outer, FName Name, const FBlockModel& Model,
-		UMaterialInterface* Material, const FBox& CollisionBox, float BlockSize);
+		UMaterialInterface* Material, const FBox& CollisionBox, float BlockSize, const TArray<FBox>* CollisionBoxes = nullptr);
+
+	/** Kutije elemenata modela nakon zakreta dijela, u lokalnom prostoru bloka */
+	TArray<FBox> GetElementBoxes(const FBlockModel& Model, float BlockSize);
 }

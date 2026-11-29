@@ -1,15 +1,22 @@
 {
-    "id": "golden_shovel",
-    "type": "shaped",
-    "pattern": [
-        "X",
-        "S",
-        "S"
-    ],
-    "key": {
-        "X": { "item": "GoldIngot" },
-        "S": { "item": "Stick" }
+  "id": "golden_shovel",
+  "type": "shaped",
+  "pattern": [
+    "X",
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "GoldenShovel", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "item": "GoldIngot"
+    }
+  },
+  "result": {
+    "item": "GoldenShovel",
+    "count": 1
+  },
+  "gridSize": 3
 }

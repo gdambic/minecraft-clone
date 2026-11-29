@@ -1,0 +1,22 @@
+{
+  "id": "magenta_stained_glass",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Glass"
+    },
+    "X": {
+      "item": "MagentaDye"
+    }
+  },
+  "result": {
+    "item": "MagentaStainedGlass",
+    "count": 8
+  },
+  "gridSize": 3
+}

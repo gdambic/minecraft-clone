@@ -1,0 +1,18 @@
+{
+  "id": "stone_bricks",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "Stone"
+    }
+  },
+  "result": {
+    "item": "StoneBricks",
+    "count": 4
+  },
+  "gridSize": 2
+}

@@ -1,15 +1,14 @@
 {
-    "id": "stone_button",
-    "type": "shapeless",
-    "ingredients": [
-        {
-            "item": "Stone",
-            "count": 1
-        }
-    ],
-    "result": {
-        "item": "StoneButton",
-        "count": 1
-    },
-    "gridSize": 2
+  "id": "stone_button",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Stone"
+    }
+  ],
+  "result": {
+    "item": "StoneButton",
+    "count": 1
+  },
+  "gridSize": 2
 }

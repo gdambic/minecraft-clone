@@ -20,7 +20,29 @@ enum class EBlockSoundGroup : uint8
 	Gravel,
 	Grass,
 	Basalt,
-	Wool
+	Wool,
+
+	// Generirano: Scripts/build_block_data.py (zvuk po Minecraftovom SoundType)
+	BambooWood,
+	BoneBlock,
+	CherryWood,
+	Deepslate,
+	DeepslateBricks,
+	DeepslateTiles,
+	Glass,
+	Iron,
+	Metal,
+	Mud,
+	MudBricks,
+	PackedMud,
+	PolishedDeepslate,
+	PolishedTuff,
+	RootedDirt,
+	Tuff,
+	TuffBricks,
+	Chain,
+	MossCarpet,
+	Ladder
 };
 
 /** Dogadaj koji se cuje - svaki ima vlastitu listu sampleova u grupi. */

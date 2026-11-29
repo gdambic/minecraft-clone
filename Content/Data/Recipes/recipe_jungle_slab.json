@@ -1,0 +1,17 @@
+{
+  "id": "jungle_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "JunglePlanks"
+    }
+  },
+  "result": {
+    "item": "JungleSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

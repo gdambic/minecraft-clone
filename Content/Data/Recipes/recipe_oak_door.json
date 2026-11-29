@@ -1,0 +1,19 @@
+{
+  "id": "oak_door",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "OakPlanks"
+    }
+  },
+  "result": {
+    "item": "OakDoor",
+    "count": 3
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,18 @@
+{
+  "id": "deepslate_bricks",
+  "type": "shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "PolishedDeepslate"
+    }
+  },
+  "result": {
+    "item": "DeepslateBricks",
+    "count": 4
+  },
+  "gridSize": 2
+}

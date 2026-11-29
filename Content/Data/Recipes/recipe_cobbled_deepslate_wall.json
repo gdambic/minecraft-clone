@@ -1,0 +1,18 @@
+{
+  "id": "cobbled_deepslate_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "CobbledDeepslate"
+    }
+  },
+  "result": {
+    "item": "CobbledDeepslateWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

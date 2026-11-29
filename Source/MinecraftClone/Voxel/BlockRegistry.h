@@ -19,6 +19,8 @@ class USoundAttenuation;
  *   UBlockRegistry* Registry = GetGameInstance()->GetSubsystem<UBlockRegistry>();
  *   FBlockDefinition* Def = Registry->GetBlockDefinition(EBlockType::Dirt);
  */
+class FLootTable;
+
 UCLASS()
 class MINECRAFTCLONE_API UBlockRegistry : public UGameInstanceSubsystem
 {
@@ -34,14 +36,14 @@ public:
 	const FBlockDefinition* GetBlockDefinition(EBlockType BlockType) const;
 
 	/** Dohvati definiciju bloka po tipu (Blueprint verzija - vraća kopiju, IsValid() za provjeru) */
-	UFUNCTION(BlueprintCallable, Category = "BlockRegistry")
+	UFUNCTION(Category = "BlockRegistry")
 	FBlockDefinition GetBlockDefinitionCopy(EBlockType BlockType) const;
 
 	/** Dohvati definiciju bloka koji se može postaviti iz danog itema - samo C++ */
 	const FBlockDefinition* GetBlockForItem(EItemType ItemType) const;
 
 	/** Dohvati tip bloka za item (za placement) - vraća Air ako se ne može postaviti */
-	UFUNCTION(BlueprintPure, Category = "BlockRegistry")
+	UFUNCTION(Category = "BlockRegistry")
 	EBlockType GetBlockTypeForItem(EItemType ItemType) const;
 
 	/** Dohvati sve registrirane blokove */
@@ -54,15 +56,15 @@ public:
 	const FItemDefinition* GetItemDefinition(EItemType ItemType) const;
 
 	/** Dohvati definiciju itema po tipu (Blueprint verzija - vraća kopiju, IsValid() za provjeru) */
-	UFUNCTION(BlueprintCallable, Category = "BlockRegistry")
+	UFUNCTION(Category = "BlockRegistry")
 	FItemDefinition GetItemDefinitionCopy(EItemType ItemType) const;
 
 	/** Dohvati tip itema koji pada iz bloka - vraća None ako blok ne droppa ništa */
-	UFUNCTION(BlueprintPure, Category = "BlockRegistry")
+	UFUNCTION(Category = "BlockRegistry")
 	EItemType GetItemTypeForBlock(EBlockType BlockType) const;
 
 	/** Provjeri može li se item postaviti kao blok */
-	UFUNCTION(BlueprintPure, Category = "BlockRegistry")
+	UFUNCTION(Category = "BlockRegistry")
 	bool CanItemBePlaced(EItemType ItemType) const;
 
 	/** Dohvati sve registrirane iteme */
@@ -76,7 +78,7 @@ public:
 	 * inventory UI i prikaz itema u ruci.
 	 * Vraća nullptr ako item nema block prikaz ili tekstura ne postoji.
 	 */
-	UFUNCTION(BlueprintCallable, Category = "BlockRegistry")
+	UFUNCTION(Category = "BlockRegistry")
 	UTexture2D* GetItemIconTexture(EItemType ItemType);
 
 	/**
@@ -84,7 +86,7 @@ public:
 	 * koristi teren, pa item u ruci izgleda točno kao blok u svijetu.
 	 * Vraća nullptr ako item nije placeable blok ili materijal ne postoji.
 	 */
-	UFUNCTION(BlueprintCallable, Category = "BlockRegistry")
+	UFUNCTION(Category = "BlockRegistry")
 	UMaterialInterface* GetBlockMaterialForItem(EItemType ItemType);
 
 	/**
@@ -116,7 +118,7 @@ public:
 	USoundBase* GetRandomBlockSound(EBlockType BlockType, EBlockSoundEvent Event);
 
 	/** Grupa bloka nakon fallbacka (nikad None ako BlockSounds.json postoji) */
-	UFUNCTION(BlueprintPure, Category = "BlockRegistry")
+	UFUNCTION(Category = "BlockRegistry")
 	EBlockSoundGroup GetBlockSoundGroup(EBlockType BlockType) const;
 
 	/** Attenuation za zvukove blokova (/Game/Audio/SA_BlockSounds); nullptr ako asset ne postoji */
@@ -151,6 +153,18 @@ public:
 	// === Static Helper ===
 
 	/** Dohvati registry iz bilo kojeg UObject konteksta */
+	/** Ima li blok Minecraftovu oznaku (Content/Data/Generated/BlockTags.json: walls, fences, wall_post_override...) */
+	bool HasBlockTag(EBlockType BlockType, FName Tag) const;
+
+	/**
+	 * Zvuk desnog klika bloka (Generated/BlockUseSounds.json: vrata, poklopac, vrata ograde,
+	 * gumb, poluga): slucajni sample Minecraftovog dogadaja s glasnocom i visinom iz sounds.json
+	 */
+	USoundBase* GetUseSound(EBlockType BlockType, bool bOn, float& OutVolume, float& OutPitch);
+
+	/** Minecraftova tablica plijena bloka (Content/Data/LootTables); nullptr = blok je nema */
+	const FLootTable* GetLootTable(EBlockType BlockType) const;
+
 	UFUNCTION(BlueprintCallable, Category = "BlockRegistry", meta = (WorldContext = "WorldContextObject"))
 	static UBlockRegistry* Get(const UObject* WorldContextObject);
 
@@ -179,6 +193,15 @@ protected:
 	 */
 	void LoadBiomesFromJson();
 
+	/** Content/Data/LootTables/<id bloka>.json; datoteku pise Scripts/build_loot_tables.py iz jara */
+	void LoadLootTablesFromJson();
+
+	/** Content/Data/Generated/BlockTags.json (pise ga Scripts/build_block_data.py) */
+	void LoadBlockTagsFromJson();
+
+	/** Generated/SoundEvents.json i BlockUseSounds.json */
+	void LoadUseSoundsFromJson();
+
 	/**
 	 * Za svaku EBlockType/EItemType vrijednost bez JSON definicije registrira
 	 * fallback (defaultna kocka bez materijala = siva) + UE_LOG(Error).
@@ -191,6 +214,25 @@ private:
 	/** Mapa svih blok definicija */
 	UPROPERTY()
 	TMap<EBlockType, FBlockDefinition> BlockDefinitions;
+
+	struct FSoundEventSample
+	{
+		FSoftObjectPath Asset;
+		float Volume = 1.f;
+		float Pitch = 1.f;
+	};
+
+	/** Sampleovi po Minecraftovom zvucnom dogadaju (Generated/SoundEvents.json) */
+	TMap<FName, TArray<FSoundEventSample>> SoundEvents;
+
+	/** Dogadaj ukljucivanja i iskljucivanja po vrsti bloka */
+	TMap<EBlockType, TPair<FName, FName>> UseSounds;
+
+	/** Oznake blokova: ime oznake -> vrste */
+	TMap<FName, TSet<EBlockType>> BlockTags;
+
+	/** Tablice plijena po vrsti bloka */
+	TMap<EBlockType, TSharedPtr<FLootTable>> LootTables;
 
 	/** Mapa svih item definicija */
 	UPROPERTY()

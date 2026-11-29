@@ -1,0 +1,18 @@
+{
+  "id": "acacia_trapdoor",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "AcaciaPlanks"
+    }
+  },
+  "result": {
+    "item": "AcaciaTrapdoor",
+    "count": 2
+  },
+  "gridSize": 3
+}

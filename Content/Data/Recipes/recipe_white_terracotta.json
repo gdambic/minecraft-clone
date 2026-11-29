@@ -1,0 +1,22 @@
+{
+  "id": "white_terracotta",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Terracotta"
+    },
+    "X": {
+      "item": "WhiteDye"
+    }
+  },
+  "result": {
+    "item": "WhiteTerracotta",
+    "count": 8
+  },
+  "gridSize": 3
+}

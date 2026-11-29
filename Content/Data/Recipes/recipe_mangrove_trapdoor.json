@@ -1,0 +1,18 @@
+{
+  "id": "mangrove_trapdoor",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "MangrovePlanks"
+    }
+  },
+  "result": {
+    "item": "MangroveTrapdoor",
+    "count": 2
+  },
+  "gridSize": 3
+}

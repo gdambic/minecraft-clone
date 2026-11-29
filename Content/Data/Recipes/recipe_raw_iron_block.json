@@ -1,0 +1,19 @@
+{
+  "id": "raw_iron_block",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "RawIron"
+    }
+  },
+  "result": {
+    "item": "RawIronBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,18 @@
+{
+  "id": "spruce_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "SpruceLog"
+    }
+  },
+  "result": {
+    "item": "SpruceWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

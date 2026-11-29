@@ -1,0 +1,19 @@
+{
+  "id": "bamboo_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "BambooPlanks"
+    }
+  },
+  "result": {
+    "item": "BambooStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

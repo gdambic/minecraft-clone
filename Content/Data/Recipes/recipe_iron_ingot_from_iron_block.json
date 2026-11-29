@@ -1,0 +1,14 @@
+{
+  "id": "iron_ingot_from_iron_block",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "IronBlock"
+    }
+  ],
+  "result": {
+    "item": "IronIngot",
+    "count": 9
+  },
+  "gridSize": 2
+}

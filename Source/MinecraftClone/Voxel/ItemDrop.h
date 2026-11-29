@@ -38,7 +38,7 @@ public:
 	USphereComponent* PickupCollision;
 
 	/** Tip itema - postavlja se u BP */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ItemDrop")
+	UPROPERTY(EditAnywhere, Category = "ItemDrop")
 	EItemType ItemType;
 
 	/** Vrijeme do nestanka (sekunde) */
@@ -80,11 +80,11 @@ public:
 	// === REGISTRY INITIALIZATION ===
 
 	/** Inicijaliziraj item drop iz registry-a (postavlja mesh, materijal, ItemType) */
-	UFUNCTION(BlueprintCallable, Category = "ItemDrop")
+	UFUNCTION(Category = "ItemDrop")
 	void InitializeFromRegistry(EItemType Type);
 
 	/** Statički helper za spawn item dropa - koristi registry */
-	UFUNCTION(BlueprintCallable, Category = "ItemDrop", meta = (WorldContext = "WorldContextObject"))
+	UFUNCTION(Category = "ItemDrop", meta = (WorldContext = "WorldContextObject"))
 	static AItemDrop* SpawnItemDrop(const UObject* WorldContextObject, EItemType Type, FVector Location);
 
 private:

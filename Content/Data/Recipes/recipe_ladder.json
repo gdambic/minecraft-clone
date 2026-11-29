@@ -1,0 +1,19 @@
+{
+  "id": "ladder",
+  "type": "shaped",
+  "pattern": [
+    "# #",
+    "###",
+    "# #"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
+    }
+  },
+  "result": {
+    "item": "Ladder",
+    "count": 3
+  },
+  "gridSize": 3
+}

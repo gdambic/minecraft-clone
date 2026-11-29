@@ -1,0 +1,12 @@
+{
+  "id": "cracked_deepslate_bricks",
+  "type": "smelting",
+  "ingredient": {
+    "item": "DeepslateBricks"
+  },
+  "result": {
+    "item": "CrackedDeepslateBricks",
+    "count": 1
+  },
+  "cookingTime": 200
+}

@@ -1,0 +1,19 @@
+{
+  "id": "polished_granite_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "PolishedGranite"
+    }
+  },
+  "result": {
+    "item": "PolishedGraniteStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

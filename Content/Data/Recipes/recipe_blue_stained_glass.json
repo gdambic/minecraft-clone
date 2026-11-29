@@ -1,0 +1,22 @@
+{
+  "id": "blue_stained_glass",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Glass"
+    },
+    "X": {
+      "item": "BlueDye"
+    }
+  },
+  "result": {
+    "item": "BlueStainedGlass",
+    "count": 8
+  },
+  "gridSize": 3
+}

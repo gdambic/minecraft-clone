@@ -1,0 +1,12 @@
+{
+  "id": "orange_glazed_terracotta",
+  "type": "smelting",
+  "ingredient": {
+    "item": "OrangeTerracotta"
+  },
+  "result": {
+    "item": "OrangeGlazedTerracotta",
+    "count": 1
+  },
+  "cookingTime": 200
+}

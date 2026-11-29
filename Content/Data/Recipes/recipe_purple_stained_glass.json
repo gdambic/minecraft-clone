@@ -1,0 +1,22 @@
+{
+  "id": "purple_stained_glass",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Glass"
+    },
+    "X": {
+      "item": "PurpleDye"
+    }
+  },
+  "result": {
+    "item": "PurpleStainedGlass",
+    "count": 8
+  },
+  "gridSize": 3
+}

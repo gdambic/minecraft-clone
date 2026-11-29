@@ -1,0 +1,22 @@
+{
+  "id": "brown_terracotta",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Terracotta"
+    },
+    "X": {
+      "item": "BrownDye"
+    }
+  },
+  "result": {
+    "item": "BrownTerracotta",
+    "count": 8
+  },
+  "gridSize": 3
+}

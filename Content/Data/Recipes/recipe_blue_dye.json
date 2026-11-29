@@ -1,0 +1,14 @@
+{
+  "id": "blue_dye",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "LapisLazuli"
+    }
+  ],
+  "result": {
+    "item": "BlueDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

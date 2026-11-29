@@ -1,0 +1,178 @@
+{
+  "AcaciaButton": {
+    "on": "block.wooden_button.click_on",
+    "off": "block.wooden_button.click_off"
+  },
+  "AcaciaDoor": {
+    "on": "block.wooden_door.open",
+    "off": "block.wooden_door.close"
+  },
+  "AcaciaFenceGate": {
+    "on": "block.fence_gate.open",
+    "off": "block.fence_gate.close"
+  },
+  "AcaciaTrapdoor": {
+    "on": "block.wooden_trapdoor.open",
+    "off": "block.wooden_trapdoor.close"
+  },
+  "BambooButton": {
+    "on": "block.bamboo_wood_button.click_on",
+    "off": "block.bamboo_wood_button.click_off"
+  },
+  "BambooDoor": {
+    "on": "block.bamboo_wood_door.open",
+    "off": "block.bamboo_wood_door.close"
+  },
+  "BambooFenceGate": {
+    "on": "block.bamboo_wood_fence_gate.open",
+    "off": "block.bamboo_wood_fence_gate.close"
+  },
+  "BambooTrapdoor": {
+    "on": "block.bamboo_wood_trapdoor.open",
+    "off": "block.bamboo_wood_trapdoor.close"
+  },
+  "BirchButton": {
+    "on": "block.wooden_button.click_on",
+    "off": "block.wooden_button.click_off"
+  },
+  "BirchDoor": {
+    "on": "block.wooden_door.open",
+    "off": "block.wooden_door.close"
+  },
+  "BirchFenceGate": {
+    "on": "block.fence_gate.open",
+    "off": "block.fence_gate.close"
+  },
+  "BirchTrapdoor": {
+    "on": "block.wooden_trapdoor.open",
+    "off": "block.wooden_trapdoor.close"
+  },
+  "CherryButton": {
+    "on": "block.cherry_wood_button.click_on",
+    "off": "block.cherry_wood_button.click_off"
+  },
+  "CherryDoor": {
+    "on": "block.cherry_wood_door.open",
+    "off": "block.cherry_wood_door.close"
+  },
+  "CherryFenceGate": {
+    "on": "block.cherry_wood_fence_gate.open",
+    "off": "block.cherry_wood_fence_gate.close"
+  },
+  "CherryTrapdoor": {
+    "on": "block.cherry_wood_trapdoor.open",
+    "off": "block.cherry_wood_trapdoor.close"
+  },
+  "DarkOakButton": {
+    "on": "block.wooden_button.click_on",
+    "off": "block.wooden_button.click_off"
+  },
+  "DarkOakDoor": {
+    "on": "block.wooden_door.open",
+    "off": "block.wooden_door.close"
+  },
+  "DarkOakFenceGate": {
+    "on": "block.fence_gate.open",
+    "off": "block.fence_gate.close"
+  },
+  "DarkOakTrapdoor": {
+    "on": "block.wooden_trapdoor.open",
+    "off": "block.wooden_trapdoor.close"
+  },
+  "IronDoor": {
+    "on": "block.iron_door.open",
+    "off": "block.iron_door.close"
+  },
+  "IronTrapdoor": {
+    "on": "block.iron_trapdoor.open",
+    "off": "block.iron_trapdoor.close"
+  },
+  "JungleButton": {
+    "on": "block.wooden_button.click_on",
+    "off": "block.wooden_button.click_off"
+  },
+  "JungleDoor": {
+    "on": "block.wooden_door.open",
+    "off": "block.wooden_door.close"
+  },
+  "JungleFenceGate": {
+    "on": "block.fence_gate.open",
+    "off": "block.fence_gate.close"
+  },
+  "JungleTrapdoor": {
+    "on": "block.wooden_trapdoor.open",
+    "off": "block.wooden_trapdoor.close"
+  },
+  "Lever": {
+    "on": "block.lever.click",
+    "off": "block.lever.click"
+  },
+  "MangroveButton": {
+    "on": "block.wooden_button.click_on",
+    "off": "block.wooden_button.click_off"
+  },
+  "MangroveDoor": {
+    "on": "block.wooden_door.open",
+    "off": "block.wooden_door.close"
+  },
+  "MangroveFenceGate": {
+    "on": "block.fence_gate.open",
+    "off": "block.fence_gate.close"
+  },
+  "MangroveTrapdoor": {
+    "on": "block.wooden_trapdoor.open",
+    "off": "block.wooden_trapdoor.close"
+  },
+  "OakButton": {
+    "on": "block.wooden_button.click_on",
+    "off": "block.wooden_button.click_off"
+  },
+  "OakDoor": {
+    "on": "block.wooden_door.open",
+    "off": "block.wooden_door.close"
+  },
+  "OakFenceGate": {
+    "on": "block.fence_gate.open",
+    "off": "block.fence_gate.close"
+  },
+  "OakTrapdoor": {
+    "on": "block.wooden_trapdoor.open",
+    "off": "block.wooden_trapdoor.close"
+  },
+  "PaleOakButton": {
+    "on": "block.wooden_button.click_on",
+    "off": "block.wooden_button.click_off"
+  },
+  "PaleOakDoor": {
+    "on": "block.wooden_door.open",
+    "off": "block.wooden_door.close"
+  },
+  "PaleOakFenceGate": {
+    "on": "block.fence_gate.open",
+    "off": "block.fence_gate.close"
+  },
+  "PaleOakTrapdoor": {
+    "on": "block.wooden_trapdoor.open",
+    "off": "block.wooden_trapdoor.close"
+  },
+  "SpruceButton": {
+    "on": "block.wooden_button.click_on",
+    "off": "block.wooden_button.click_off"
+  },
+  "SpruceDoor": {
+    "on": "block.wooden_door.open",
+    "off": "block.wooden_door.close"
+  },
+  "SpruceFenceGate": {
+    "on": "block.fence_gate.open",
+    "off": "block.fence_gate.close"
+  },
+  "SpruceTrapdoor": {
+    "on": "block.wooden_trapdoor.open",
+    "off": "block.wooden_trapdoor.close"
+  },
+  "StoneButton": {
+    "on": "block.stone_button.click_on",
+    "off": "block.stone_button.click_off"
+  }
+}

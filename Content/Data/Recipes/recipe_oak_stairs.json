@@ -1,0 +1,19 @@
+{
+  "id": "oak_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "OakPlanks"
+    }
+  },
+  "result": {
+    "item": "OakStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

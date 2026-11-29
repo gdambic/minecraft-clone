@@ -1,0 +1,18 @@
+{
+  "id": "mud_brick_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "MudBricks"
+    }
+  },
+  "result": {
+    "item": "MudBrickWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,19 @@
+{
+  "id": "diamond_block",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Diamond"
+    }
+  },
+  "result": {
+    "item": "DiamondBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}

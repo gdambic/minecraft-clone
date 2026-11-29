@@ -1,0 +1,18 @@
+{
+  "id": "chiseled_sandstone",
+  "type": "shaped",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "SandstoneSlab"
+    }
+  },
+  "result": {
+    "item": "ChiseledSandstone",
+    "count": 1
+  },
+  "gridSize": 2
+}

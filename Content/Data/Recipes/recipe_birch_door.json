@@ -1,0 +1,19 @@
+{
+  "id": "birch_door",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "BirchPlanks"
+    }
+  },
+  "result": {
+    "item": "BirchDoor",
+    "count": 3
+  },
+  "gridSize": 3
+}

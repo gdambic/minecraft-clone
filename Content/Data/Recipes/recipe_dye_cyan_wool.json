@@ -1,0 +1,33 @@
+{
+  "id": "dye_cyan_wool",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "CyanDye"
+    },
+    {
+      "items": [
+        "BlackWool",
+        "BlueWool",
+        "BrownWool",
+        "GrayWool",
+        "GreenWool",
+        "LightBlueWool",
+        "LightGrayWool",
+        "LimeWool",
+        "MagentaWool",
+        "OrangeWool",
+        "PinkWool",
+        "PurpleWool",
+        "RedWool",
+        "YellowWool",
+        "WhiteWool"
+      ]
+    }
+  ],
+  "result": {
+    "item": "CyanWool",
+    "count": 1
+  },
+  "gridSize": 2
+}

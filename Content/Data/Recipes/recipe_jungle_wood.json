@@ -1,0 +1,18 @@
+{
+  "id": "jungle_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "JungleLog"
+    }
+  },
+  "result": {
+    "item": "JungleWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

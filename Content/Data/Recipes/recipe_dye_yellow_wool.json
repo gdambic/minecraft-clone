@@ -1,0 +1,33 @@
+{
+  "id": "dye_yellow_wool",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "YellowDye"
+    },
+    {
+      "items": [
+        "BlackWool",
+        "BlueWool",
+        "BrownWool",
+        "CyanWool",
+        "GrayWool",
+        "GreenWool",
+        "LightBlueWool",
+        "LightGrayWool",
+        "LimeWool",
+        "MagentaWool",
+        "OrangeWool",
+        "PinkWool",
+        "PurpleWool",
+        "RedWool",
+        "WhiteWool"
+      ]
+    }
+  ],
+  "result": {
+    "item": "YellowWool",
+    "count": 1
+  },
+  "gridSize": 2
+}

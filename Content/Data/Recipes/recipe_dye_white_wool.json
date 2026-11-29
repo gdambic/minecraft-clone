@@ -1,0 +1,33 @@
+{
+  "id": "dye_white_wool",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "WhiteDye"
+    },
+    {
+      "items": [
+        "BlackWool",
+        "BlueWool",
+        "BrownWool",
+        "CyanWool",
+        "GrayWool",
+        "GreenWool",
+        "LightBlueWool",
+        "LightGrayWool",
+        "LimeWool",
+        "MagentaWool",
+        "OrangeWool",
+        "PinkWool",
+        "PurpleWool",
+        "RedWool",
+        "YellowWool"
+      ]
+    }
+  ],
+  "result": {
+    "item": "WhiteWool",
+    "count": 1
+  },
+  "gridSize": 2
+}

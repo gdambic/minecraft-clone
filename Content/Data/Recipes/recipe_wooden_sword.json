@@ -1,15 +1,33 @@
 {
-    "id": "wooden_sword",
-    "type": "shaped",
-    "pattern": [
-        "X",
-        "X",
-        "S"
-    ],
-    "key": {
-        "X": { "items": ["OakPlanks", "BirchPlanks"] },
-        "S": { "item": "Stick" }
+  "id": "wooden_sword",
+  "type": "shaped",
+  "pattern": [
+    "X",
+    "X",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "WoodenSword", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "items": [
+        "OakPlanks",
+        "SprucePlanks",
+        "BirchPlanks",
+        "JunglePlanks",
+        "AcaciaPlanks",
+        "DarkOakPlanks",
+        "PaleOakPlanks",
+        "MangrovePlanks",
+        "BambooPlanks",
+        "CherryPlanks"
+      ]
+    }
+  },
+  "result": {
+    "item": "WoodenSword",
+    "count": 1
+  },
+  "gridSize": 3
 }

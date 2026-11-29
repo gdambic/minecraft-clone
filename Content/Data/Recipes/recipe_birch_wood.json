@@ -1,0 +1,18 @@
+{
+  "id": "birch_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "BirchLog"
+    }
+  },
+  "result": {
+    "item": "BirchWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

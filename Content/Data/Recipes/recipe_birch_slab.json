@@ -1,0 +1,17 @@
+{
+  "id": "birch_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "BirchPlanks"
+    }
+  },
+  "result": {
+    "item": "BirchSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

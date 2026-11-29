@@ -1,0 +1,18 @@
+{
+  "id": "granite_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Granite"
+    }
+  },
+  "result": {
+    "item": "GraniteWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

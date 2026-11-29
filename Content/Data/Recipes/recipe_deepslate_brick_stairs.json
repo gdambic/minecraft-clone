@@ -1,0 +1,19 @@
+{
+  "id": "deepslate_brick_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "DeepslateBricks"
+    }
+  },
+  "result": {
+    "item": "DeepslateBrickStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

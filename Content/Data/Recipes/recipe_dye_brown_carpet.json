@@ -1,0 +1,33 @@
+{
+  "id": "dye_brown_carpet",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BrownDye"
+    },
+    {
+      "items": [
+        "BlackCarpet",
+        "BlueCarpet",
+        "CyanCarpet",
+        "GrayCarpet",
+        "GreenCarpet",
+        "LightBlueCarpet",
+        "LightGrayCarpet",
+        "LimeCarpet",
+        "MagentaCarpet",
+        "OrangeCarpet",
+        "PinkCarpet",
+        "PurpleCarpet",
+        "RedCarpet",
+        "YellowCarpet",
+        "WhiteCarpet"
+      ]
+    }
+  ],
+  "result": {
+    "item": "BrownCarpet",
+    "count": 1
+  },
+  "gridSize": 2
+}

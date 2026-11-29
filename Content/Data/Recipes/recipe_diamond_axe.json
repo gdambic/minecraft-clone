@@ -1,15 +1,22 @@
 {
-    "id": "diamond_axe",
-    "type": "shaped",
-    "pattern": [
-        "XX",
-        "XS",
-        " S"
-    ],
-    "key": {
-        "X": { "item": "Diamond" },
-        "S": { "item": "Stick" }
+  "id": "diamond_axe",
+  "type": "shaped",
+  "pattern": [
+    "XX",
+    "X#",
+    " #"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "DiamondAxe", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "item": "Diamond"
+    }
+  },
+  "result": {
+    "item": "DiamondAxe",
+    "count": 1
+  },
+  "gridSize": 3
 }

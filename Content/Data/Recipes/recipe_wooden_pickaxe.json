@@ -1,15 +1,33 @@
 {
-    "id": "wooden_pickaxe",
-    "type": "shaped",
-    "pattern": [
-        "XXX",
-        " S ",
-        " S "
-    ],
-    "key": {
-        "X": { "items": ["OakPlanks", "BirchPlanks"] },
-        "S": { "item": "Stick" }
+  "id": "wooden_pickaxe",
+  "type": "shaped",
+  "pattern": [
+    "XXX",
+    " # ",
+    " # "
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "WoodenPickaxe", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "items": [
+        "OakPlanks",
+        "SprucePlanks",
+        "BirchPlanks",
+        "JunglePlanks",
+        "AcaciaPlanks",
+        "DarkOakPlanks",
+        "PaleOakPlanks",
+        "MangrovePlanks",
+        "BambooPlanks",
+        "CherryPlanks"
+      ]
+    }
+  },
+  "result": {
+    "item": "WoodenPickaxe",
+    "count": 1
+  },
+  "gridSize": 3
 }

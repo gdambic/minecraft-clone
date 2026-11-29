@@ -1,0 +1,19 @@
+{
+  "id": "diorite_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Diorite"
+    }
+  },
+  "result": {
+    "item": "DioriteStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

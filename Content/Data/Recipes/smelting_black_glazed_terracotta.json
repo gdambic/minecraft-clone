@@ -1,0 +1,12 @@
+{
+  "id": "black_glazed_terracotta",
+  "type": "smelting",
+  "ingredient": {
+    "item": "BlackTerracotta"
+  },
+  "result": {
+    "item": "BlackGlazedTerracotta",
+    "count": 1
+  },
+  "cookingTime": 200
+}

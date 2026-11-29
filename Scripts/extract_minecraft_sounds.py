@@ -33,8 +33,9 @@ PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTPUT_DIR = os.path.join(PROJECT_DIR, "Saved", "MinecraftSounds")
 
 # Zanimaju nas samo blok eventi; hit/break su za kopanje, place/step dolaze
-# "besplatno" jer koriste iste sampleove.
-EVENT_PATTERN = re.compile(r"^block\.[a-z_0-9]+\.(hit|break|place|step)$")
+# "besplatno" jer koriste iste sampleove; open/close i click su vrata, poklopci,
+# vrata ograde, gumbi i poluga.
+EVENT_PATTERN = re.compile(r"^block\.[a-z_0-9]+\.(hit|break|place|step|open|close|click|click_on|click_off)$")
 
 SOUND_PREFIX = "minecraft/sounds/"
 

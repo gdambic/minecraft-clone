@@ -1,0 +1,19 @@
+{
+  "id": "andesite_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Andesite"
+    }
+  },
+  "result": {
+    "item": "AndesiteStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

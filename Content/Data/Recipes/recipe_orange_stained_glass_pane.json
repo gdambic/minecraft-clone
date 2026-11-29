@@ -1,0 +1,18 @@
+{
+  "id": "orange_stained_glass_pane",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "OrangeStainedGlass"
+    }
+  },
+  "result": {
+    "item": "OrangeStainedGlassPane",
+    "count": 16
+  },
+  "gridSize": 3
+}

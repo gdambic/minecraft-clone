@@ -1,0 +1,753 @@
+"""Podaci blokova iz Minecrafta (Docs/PLAN_AllBlocks.md, odjeljak 5a).
+
+Za svaki Minecraftov blok koji audit (minecraft_block_audit.py) stavi u zadani korak
+skripta napise sve sto igra o njemu treba, umjesto ruke:
+
+  1. vrstu bloka i predmeta na kraj enuma (BlockType.h, ItemType.h) i zvucnu grupu
+     na kraj EBlockSoundGroup (BlockSoundTypes.h); postojece vrijednosti ne dira
+  2. Content/Data/Generated/Blocks.json i Items.json: cvrstoca, alat, svjetlo,
+     prozirnost, zvucna grupa, ime, materijal, stanja i zakret po stanju (iz
+     blockstates JSON-a), gorivo
+  3. Content/Data/Generated/BlockSounds.json: sampleovi po zvucnoj grupi iz
+     Minecraftovog sounds.json (uvozi ih import_block_sounds.py)
+  4. Content/Data/Recipes/: svi recepti iz jara (oblikovani, bezoblicni, taljenje)
+     ciji rezultat igra ima i za koje ima sastojke; mapa se svaki put prepise
+     cijela, pa recepte ne pise ruka
+  5. Intermediate/MinecraftData/block_textures.json: teksture svake kocke (gornja,
+     bocna, donja) za uvoz tekstura
+
+Rucno pisani Content/Data/Blocks.json i Items.json se ne diraju; generirane
+datoteke se svaki put prepisu cijele. Nakon nje: python Scripts/build_loot_tables.py.
+
+Pokretanje: python Scripts/build_block_data.py
+(napise sve korake iz STEPS; generirane datoteke uvijek sadrze sve gotove korake)
+"""
+
+import csv
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import minecraft_block_audit as audit
+import minecraft_data
+
+PROJECT_DIR = minecraft_data.PROJECT_DIR
+DATA_DIR = os.path.join(PROJECT_DIR, "Content", "Data")
+GENERATED_DIR = os.path.join(DATA_DIR, "Generated")
+SOURCE_DIR = os.path.join(PROJECT_DIR, "Source", "MinecraftClone", "Voxel")
+TEXTURES_PATH = os.path.join(minecraft_data.CACHE_DIR, "block_textures.json")
+SOUND_MANIFEST = os.path.join(PROJECT_DIR, "Saved", "MinecraftSounds", "manifest.csv")
+
+MATERIAL = "/Game/Blocks/Materials/MI_{0}.MI_{0}"
+
+# Gotovi koraci plana. Korak s klasama je dio koraka audita: samo blokovi tih Minecraftovih klasa.
+STEPS = [
+    ("step3", None),
+    ("step4", {"SlabBlock", "WoolCarpetBlock", "CarpetBlock", "ChainBlock", "ButtonBlock",     # dio 4a
+               "FenceBlock", "WallBlock", "IronBarsBlock", "StainedGlassPaneBlock",             # dio 4b
+               "StairBlock",                                                                      # dio 4c
+               "DoorBlock", "TrapDoorBlock", "FenceGateBlock",                                    # dio 4d
+               "LadderBlock"}),                                                                   # dio 4e
+]
+
+# Ponasanje bloka s modelom po Minecraftovoj klasi
+MODEL_BEHAVIORS = {
+    "SlabBlock": "Slab",
+    "ButtonBlock": "Button",
+    "ChainBlock": "Pillar",
+    "WoolCarpetBlock": "Carpet",
+    "CarpetBlock": "Carpet",
+    "FenceBlock": "Fence",
+    "WallBlock": "Wall",
+    "IronBarsBlock": "Pane",
+    "StainedGlassPaneBlock": "Pane",
+    "StairBlock": "Stairs",
+    "DoorBlock": "Door",
+    "TrapDoorBlock": "Trapdoor",
+    "FenceGateBlock": "FenceGate",
+    "LadderBlock": "Ladder",
+}
+
+# Ponasanja kojima Minecraftova kolizija nije kutija oko modela: kolizija po stanju iz dumpa
+# (ograda i zid su visoki 1.5 bloka, otvorena vrata ograde nemaju koliziju)
+STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder"}
+
+# Zvuk desnog klika po klasi: (BlockSetType ili WoodType, dogadaj ukljucivanja, iskljucivanja)
+USE_SOUNDS = {
+    "DoorBlock": ("setType", "doorOpen", "doorClose"),
+    "TrapDoorBlock": ("setType", "trapdoorOpen", "trapdoorClose"),
+    "ButtonBlock": ("setType", "buttonClickOn", "buttonClickOff"),
+    "FenceGateBlock": ("woodType", "fenceGateOpen", "fenceGateClose"),
+    "LeverBlock": (None, "minecraft:block.lever.click", "minecraft:block.lever.click"),
+}
+
+# Oznake blokova koje pravila igre citaju (Content/Data/Generated/BlockTags.json). Uz
+# Minecraftove oznake "connection_exception" je Block.isExceptionForConnection (provjereno
+# u bytecodeu): lisce, barijera, bundeve, lubenica i shulker kutije.
+GAME_TAGS = ("walls", "fences", "wooden_fences", "wall_post_override", "climbable")
+CONNECTION_EXCEPTIONS = ("barrier", "carved_pumpkin", "jack_o_lantern", "melon", "pumpkin")
+
+# Predmeti koje korak donosi uz blokove (odluka 6): boje
+EXTRA_ITEMS = {
+    "step3": ["white_dye", "orange_dye", "magenta_dye", "light_blue_dye", "yellow_dye", "lime_dye", "pink_dye",
+              "gray_dye", "light_gray_dye", "cyan_dye", "purple_dye", "blue_dye", "brown_dye", "green_dye",
+              "red_dye", "black_dye"],
+}
+
+# Recepti koji se ne prevode: beton nastaje samo iz praha (odluka 2)
+SKIP_RECIPE = re.compile(r"concrete")
+
+TOOL_TAGS = (("pickaxe", "pickaxe"), ("axe", "axe"), ("shovel", "shovel"))
+TIER_TAGS = (("needs_diamond_tool", "Diamond"), ("needs_iron_tool", "Iron"), ("needs_stone_tool", "Stone"))
+
+# Kocka iz modela: roditelj -> (gornja, bocna, donja) kljuc teksture u modelu
+CUBE_PARENTS = {
+    "block/cube_all": ("all", "all", "all"),
+    "block/cube_column": ("end", "side", "end"),
+    "block/cube_column_horizontal": ("end", "side", "end"),
+    "block/cube_column_uv_locked_x": ("end", "side", "end"),
+    "block/cube_column_uv_locked_y": ("end", "side", "end"),
+    "block/cube_column_uv_locked_z": ("end", "side", "end"),
+    "block/cube_bottom_top": ("top", "side", "bottom"),
+    "block/cube_north_west_mirrored_all": ("all", "all", "all"),
+    "block/template_glazed_terracotta": ("pattern", "pattern", "pattern"),
+    "block/cube": ("up", "north", "down"),
+}
+
+
+def camel(identifier):
+    return audit.our_name(identifier)
+
+
+def snake_of_sound(name):
+    return "".join(part.capitalize() for part in name.lower().split("_"))
+
+
+def load_json(path, default):
+    if not os.path.isfile(path):
+        return default
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def write_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+def append_enum(header, enum_name, names, comment):
+    """Dopisi vrijednosti kojih jos nema na kraj enuma; vraca dopisane."""
+    path = os.path.join(SOURCE_DIR, header)
+    with open(path, encoding="utf-8", newline="") as f:
+        text = f.read()
+    eol = "\r\n" if "\r\n" in text else "\n"
+    text = text.replace("\r\n", "\n")
+    start = text.index("enum class " + enum_name)
+    end = text.index("};", start)
+    body = text[start:end]
+    existing = set(re.findall(r"^\s*(\w+)\s*(?:=\s*\w+\s*)?,?\s*(?://.*)?$", body, re.M))
+    new = [n for n in names if n not in existing]
+    if not new:
+        return []
+    stripped = body.rstrip()
+    if not stripped.endswith(","):
+        # Zadnja vrijednost moze imati komentar iza sebe: zarez ide prije komentara
+        last_line_start = stripped.rfind("\n") + 1
+        last_line = stripped[last_line_start:]
+        code, sep, rest = last_line.partition("//")
+        last_line = code.rstrip() + "," + ((" " + sep + rest) if sep else "")
+        stripped = stripped[:last_line_start] + last_line
+    if comment not in text:
+        stripped += "\n\n\t" + comment
+    stripped += "\n" + ",\n".join("\t" + n for n in new) + "\n"
+    text = text[:start] + stripped + text[end:]
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(text.replace("\n", eol))
+    return new
+
+
+class Jar:
+    def __init__(self):
+        self.jar = minecraft_data.open_jar()
+        self.lang = minecraft_data.read_json(self.jar, "assets/minecraft/lang/en_us.json")
+        self.tags = {}
+
+    def json(self, path):
+        return minecraft_data.read_json(self.jar, path)
+
+    def block_tag(self, name):
+        if name not in self.tags:
+            self.tags[name] = set(minecraft_data.read_tag(self.jar, "block", name))
+        return self.tags[name]
+
+    def item_tag(self, name):
+        key = "item:" + name
+        if key not in self.tags:
+            self.tags[key] = minecraft_data.read_tag(self.jar, "item", name)
+        return self.tags[key]
+
+    def model_textures(self, model):
+        """(lanac roditelja, teksture) modela, teksture razrijesene kroz roditelje i #reference."""
+        chain, textures = [], {}
+        while model:
+            name = model.split(":")[-1]
+            data = self.json("assets/minecraft/models/%s.json" % name)
+            if data is None:
+                break
+            chain.append(name)
+            for key, value in data.get("textures", {}).items():
+                textures.setdefault(key, value)
+            model = data.get("parent")
+        for _ in range(4):
+            for key, value in textures.items():
+                if value.startswith("#"):
+                    textures[key] = textures.get(value[1:], value)
+        return chain, textures
+
+
+def cube_textures(jar, block_id):
+    """{"top", "side", "bottom"} -> ime teksture u assets/minecraft/textures/block, ili None ako nije kocka."""
+    states = jar.json("assets/minecraft/blockstates/%s.json" % block_id)
+    if not states or "variants" not in states:
+        return None
+    variants = states["variants"]
+    # Stanje kojim blok stoji uspravno (axis=y) ili prvo
+    key = "axis=y" if "axis=y" in variants else next(iter(variants))
+    variant = variants[key][0] if isinstance(variants[key], list) else variants[key]
+    chain, textures = jar.model_textures(variant["model"])
+    parent = next((c for c in chain if c in CUBE_PARENTS), None)
+    if not parent:
+        return None
+    top, side, bottom = CUBE_PARENTS[parent]
+    pick = lambda key: textures.get(key, "").split(":")[-1].replace("block/", "")
+    return {"top": pick(top), "side": pick(side), "bottom": pick(bottom), "parent": parent}
+
+
+# Stup s modelom po osi umjesto zakreta (tresnja, bambus: cube_column_uv_locked_*):
+# isti zakret kao obicno deblo. Razlika je samo u zakretu bocne teksture (uvlock).
+UV_LOCKED_AXIS = {"axis=x": {"x": 90, "y": 90}, "axis=y": {}, "axis=z": {"x": 90}}
+
+
+def state_variants(jar, block_id, properties):
+    """Zakret po stanju iz blockstates JSON-a: {"axis=x": {"x": 90, "yaw": 90}}."""
+    states = jar.json("assets/minecraft/blockstates/%s.json" % block_id)
+    result = {}
+    for key, variant in (states or {}).get("variants", {}).items():
+        variant = variant[0] if isinstance(variant, list) else variant
+        if "uv_locked" in "".join(jar.model_textures(variant["model"])[0]):
+            variant = UV_LOCKED_AXIS.get(key, variant)
+        if not key or not all(part.split("=")[0] in properties for part in key.split(",")):
+            continue
+        entry = {}
+        if variant.get("x"):
+            entry["x"] = variant["x"]
+        if variant.get("y"):
+            entry["yaw"] = variant["y"]
+        result[key] = entry
+    return result
+
+
+FACES = ("down", "up", "north", "south", "west", "east")
+
+
+def default_face_uv(face, start, end):
+    """FaceBakery.defaultFaceUV (provjereno u bytecodeu): UV lica bez "uv" iz polozaja elementa."""
+    fx, fy, fz = start
+    tx, ty, tz = end
+    return {
+        "down": [fx, 16 - tz, tx, 16 - fz],
+        "up": [fx, fz, tx, tz],
+        "north": [16 - tx, 16 - ty, 16 - fx, 16 - fy],
+        "south": [fx, 16 - ty, tx, 16 - fy],
+        "west": [fz, 16 - ty, tz, 16 - fy],
+        "east": [16 - tz, 16 - ty, 16 - fz, 16 - fy],
+    }[face]
+
+
+def resolve_model(jar, model):
+    """(elementi, teksture) modela: elementi najblizeg modela u lancu koji ih ima, teksture djeteta gaze roditeljeve."""
+    elements, textures = None, {}
+    while model:
+        data = jar.json("assets/minecraft/models/%s.json" % model.split(":")[-1])
+        if data is None:
+            break
+        for key, value in data.get("textures", {}).items():
+            textures.setdefault(key, value)
+        if elements is None and "elements" in data:
+            elements = data["elements"]
+        model = data.get("parent")
+    for _ in range(6):
+        for key, value in list(textures.items()):
+            if value.startswith("#"):
+                textures[key] = textures.get(value[1:], value)
+    return elements or [], textures
+
+
+def translate_models(jar, short):
+    """
+    Blockstates i modeli bloka u format igre: "model" (prvi), "models" (ostali po imenu),
+    "variants" ili "multipart", te popis tekstura koje se slijeva nadesno slazu u T_<Blok>.
+    """
+    states = jar.json("assets/minecraft/blockstates/%s.json" % short)
+    names = []
+
+    def pick(variant):
+        variant = variant[0] if isinstance(variant, list) else variant
+        if variant["model"] not in names:
+            names.append(variant["model"])
+        return variant
+
+    for variant in states.get("variants", {}).values():
+        pick(variant)
+    for part in states.get("multipart", []):
+        pick(part["apply"])
+
+    atlas = []
+    models = {model: translate_model(jar, model, atlas) for model in names}
+    # Model predmeta (ikona): Minecraftov items/<id>.json, npr. gumb crta oak_button_inventory
+    item_model = (jar.json("assets/minecraft/items/%s.json" % short) or {}).get("model", {}).get("model")
+    icon = translate_model(jar, item_model, atlas) if item_model else models[names[0]]
+    if not icon["elements"]:
+        icon = None   # predmet je ravna slika (item/generated): ikona je tekstura predmeta
+    if len(atlas) > 1:
+        for model in models.values():
+            model["textureSize"] = [16 * len(atlas), 16]
+
+    def short_name(model):
+        return model.split("/")[-1]
+
+    # Multipart dijelove trazi po imenu, pa su tada svi modeli imenovani; inace je prvi "model"
+    multipart = "multipart" in states
+    if multipart:
+        result = {"models": {short_name(m): models[m] for m in names}}
+    else:
+        result = {"model": models[names[0]]}
+        if len(names) > 1:
+            result["models"] = {short_name(m): models[m] for m in names[1:]}
+
+    def apply(variant):
+        out = {}
+        if variant.get("x"):
+            out["x"] = variant["x"]
+        if variant.get("y"):
+            out["yaw"] = variant["y"]
+        if multipart or variant["model"] != names[0]:
+            out["model"] = short_name(variant["model"])
+        if variant.get("uvlock"):
+            out["uvlock"] = True
+        return out
+
+    if "variants" in states:
+        variants = {key: apply(pick(v)) for key, v in states["variants"].items() if key}
+        if variants:
+            result["variants"] = variants
+    if "multipart" in states:
+        parts = []
+        for part in states["multipart"]:
+            out = {"when": part["when"]} if "when" in part else {}
+            out["apply"] = apply(pick(part["apply"]))
+            parts.append(out)
+        result["multipart"] = parts
+    return result, {"atlas": atlas, "icon": icon}
+
+
+def translate_model(jar, model, atlas):
+    """Jedan Minecraftov model u format igre; teksture se dodaju u atlas, UV se pomakne na njihovo mjesto."""
+    elements, textures = resolve_model(jar, model)
+    out = []
+    for element in elements:
+        faces = {}
+        for face in FACES:
+            data = element.get("faces", {}).get(face)
+            if data is None:
+                continue
+            texture = textures.get(data["texture"].lstrip("#"), data["texture"]).split(":")[-1]
+            if texture not in atlas:
+                atlas.append(texture)
+            uv = list(data.get("uv") or default_face_uv(face, element["from"], element["to"]))
+            slot = atlas.index(texture) * 16
+            uv[0] += slot
+            uv[2] += slot
+            faces[face] = {"uv": uv}
+            if data.get("rotation"):
+                faces[face]["rotation"] = data["rotation"]
+        out_element = {"from": element["from"], "to": element["to"], "faces": faces}
+        if "rotation" in element:
+            rotation = element["rotation"]
+            out_element["rotation"] = {"origin": rotation["origin"], "axis": rotation["axis"], "angle": rotation["angle"]}
+        out.append(out_element)
+    return {"elements": out}
+
+
+def state_collision(block, properties):
+    """Minecraftova kolizija svakog stanja (kutije u pikselima) po kljucu stanja igre; waterlogged=true se preskace."""
+    result = {}
+    for state in block["states"]:
+        values = dict(part.split("=") for part in state["state"].split(",") if part)
+        if values.get("waterlogged") == "true":
+            continue
+        key = ",".join("%s=%s" % (k, values[k]) for k in properties if k in values)
+        result[key] = state["collision"]
+    return result
+
+
+def use_sounds(block):
+    """(dogadaj ukljucivanja, iskljucivanja) desnog klika ili None"""
+    for cls in block["class"]:
+        spec = USE_SOUNDS.get(cls)
+        if spec:
+            source, on, off = spec
+            if source is None:
+                return on, off
+            if source in block:
+                return block[source][on], block[source][off]
+    return None
+
+
+def block_entry(jar, block_id, block, item_name, sound_group):
+    name = camel(block_id)
+    short = block_id.split(":")[-1]
+    state = next((s for s in block["states"] if s.get("default")), block["states"][0])
+    entry = {
+        "blockType": name,
+        "dropItemType": item_name,
+        "placeableFromItem": item_name,
+        "timeToDestroy": round(block["hardness"] * 1.5, 4) if block["hardness"] >= 0 else -1,
+    }
+    for tag, tool in TOOL_TAGS:
+        if short in jar.block_tag("mineable/" + tag):
+            entry["toolClass"] = tool
+            break
+    if state["requiresTool"]:
+        entry["requiresTool"] = True
+        for tag, tier in TIER_TAGS:
+            if short in jar.block_tag(tag):
+                entry["requiredToolTier"] = tier
+                break
+    entry["soundGroup"] = sound_group
+    entry["displayName"] = jar.lang.get("block.minecraft." + short, name)
+    entry["material"] = MATERIAL.format(name)
+    if state["light"]:
+        entry["lightLevel"] = state["light"]
+    # Prozirna kocka (staklo): ne sakriva susjede; propusta svjetlo ako mu je lightBlock 0
+    if not state["occlude"]:
+        entry["fullCube"] = False
+        entry["translucent"] = True
+        if state["lightBlock"] == 0:
+            entry["blocksLight"] = False
+
+    # AxeItem.STRIPPABLES: deblo i drvo -> oguljena inacica (provjereno u jaru: isto pravilo imena)
+    if "minecraft:stripped_" + short in jar.registry_blocks and not short.startswith("stripped_"):
+        entry["strippedBlock"] = camel("stripped_" + short)
+
+    # Blok s modelom (ploca, tepih, gumb, lanac): stanja i modeli iz jara, svojstva po zadanom stanju
+    behavior = MODEL_BEHAVIORS.get(block["class"][0])
+    if behavior:
+        defaults = dict(part.split("=") for part in state["state"].split(",") if part)
+        entry.pop("translucent", None)
+        entry.pop("blocksLight", None)
+        # ItemBlockRenderTypes u 1.21.11: svako staklo i staklena ploca su u sloju TRANSLUCENT
+        if "glass" in short:
+            entry["translucent"] = True
+        entry["behavior"] = behavior
+        entry["fullCube"] = False
+        entry["blocksLight"] = state["lightBlock"] > 0
+        entry["sturdy"] = state["sturdy"] == "111111"
+        # BaseTorchBlock.canSurvive: canSupportCenter gornje stranice ("center" iz dumpa, redom down, up, ...)
+        if state.get("center", "00")[1] == "1":
+            entry["supportsCenter"] = True
+        if not state["collision"]:
+            entry["collision"] = False
+        if "setType" in block and behavior in ("Door", "Trapdoor"):
+            entry["openByHand"] = block["setType"]["canOpenByHand"]
+        if "ticksToStayPressed" in block:
+            entry["pressTicks"] = block["ticksToStayPressed"]
+        properties = {k: sorted(v, key=lambda value: value != defaults.get(k))
+                      for k, v in block["properties"].items() if k != "waterlogged"}
+        if properties:
+            entry["properties"] = properties
+        if behavior in STATE_COLLISION:
+            entry["collision"] = state_collision(block, properties)
+        models, textures = translate_models(jar, short)
+        entry.update(models)
+        entry["atlas"] = textures
+        return entry
+
+    # Stanja koja mijenjaju izgled: os stupa i smjer glazirane terakote
+    # Stanje 0 je ono koje svijet upisuje bez stanja: zadana vrijednost ide prva (deblo axis=y)
+    defaults = dict(part.split("=") for part in state["state"].split(",") if part)
+    properties = {k: sorted(v, key=lambda value: value != defaults.get(k))
+                  for k, v in block["properties"].items() if k in ("axis", "facing")}
+    if properties:
+        entry["properties"] = properties
+        entry["variants"] = state_variants(jar, short, properties)
+        entry["behavior"] = "Pillar" if "axis" in properties else "Facing"
+    return entry
+
+
+def item_texture(jar, item_id):
+    """Tekstura ravnog predmeta (item/generated): layer0 iz Minecraftovog modela predmeta."""
+    short = item_id.split(":")[-1]
+    model = (jar.json("assets/minecraft/items/%s.json" % short) or {}).get("model", {}).get("model")
+    _elements, textures = resolve_model(jar, model) if model else ([], {})
+    return textures.get("layer0", "item/" + short).split(":")[-1]
+
+
+def item_entry(jar, item_id, fuel, display_block=None):
+    name = camel(item_id)
+    short = item_id.split(":")[-1]
+    entry = {"itemType": name}
+    if short in fuel:
+        entry["burnTime"] = fuel[short]
+    entry["displayName"] = jar.lang.get("block.minecraft." + short) or jar.lang.get("item.minecraft." + short, name)
+    if display_block:
+        entry["material"] = MATERIAL.format(display_block)
+        entry["display"] = {"type": "block", "block": display_block}
+    else:
+        entry["display"] = {"type": "sprite", "texture": name}
+    return entry
+
+
+def resolve_ingredient(jar, ingredient, known):
+    """Sastojak iz jara -> popis predmeta igre (prazno = igra ga nema)."""
+    options = ingredient if isinstance(ingredient, list) else [ingredient]
+    result = []
+    for option in options:
+        if isinstance(option, dict):
+            option = option.get("item") or ("#" + option["tag"])
+        ids = jar.item_tag(option[1:].split(":")[-1]) if option.startswith("#") else [option.split(":")[-1]]
+        result += [camel(i) for i in ids if camel(i) in known and camel(i) not in result]
+    return result
+
+
+def translate_recipe(jar, recipe_id, recipe, known):
+    """Recept iz jara u formatu igre ili None (nepodrzana vrsta ili sastojak kojeg igra nema)."""
+    kind = recipe["type"].split(":")[-1]
+    result = recipe.get("result", {})
+    result_item = camel(result.get("id", ""))
+    if result_item not in known:
+        return None
+    out_result = {"item": result_item, "count": result.get("count", 1)}
+
+    def ingredient(value):
+        items = resolve_ingredient(jar, value, known)
+        if not items:
+            return None
+        return {"item": items[0]} if len(items) == 1 else {"items": items}
+
+    if kind == "crafting_shaped":
+        key = {}
+        for symbol, value in recipe["key"].items():
+            key[symbol] = ingredient(value)
+            if key[symbol] is None:
+                return None
+        pattern = recipe["pattern"]
+        size = 2 if len(pattern) <= 2 and all(len(row) <= 2 for row in pattern) else 3
+        return {"id": recipe_id, "type": "shaped", "pattern": pattern, "key": key, "result": out_result, "gridSize": size}
+    if kind == "crafting_shapeless":
+        ingredients = []
+        for value in recipe["ingredients"]:
+            item = ingredient(value)
+            if item is None:
+                return None
+            ingredients.append(item)
+        return {"id": recipe_id, "type": "shapeless", "ingredients": ingredients, "result": out_result,
+                "gridSize": 2 if len(ingredients) <= 4 else 3}
+    if kind == "smelting":
+        item = ingredient(recipe["ingredient"])
+        if item is None:
+            return None
+        return {"id": recipe_id, "type": "smelting", "ingredient": item, "result": out_result,
+                "cookingTime": recipe.get("cookingtime", 200)}
+    return None
+
+
+def sound_events(events):
+    """{dogadaj: [{"asset", "source", "volume", "pitch"}]} iz Minecraftovog sounds.json (assets index)."""
+    assets_dir = os.path.join(minecraft_data.MINECRAFT_DIR, "assets")
+    index_dir = os.path.join(assets_dir, "indexes")
+    index = max((os.path.join(index_dir, f) for f in os.listdir(index_dir) if f.endswith(".json")), key=os.path.getmtime)
+    with open(index, encoding="utf-8") as f:
+        objects = json.load(f)["objects"]
+    digest = objects["minecraft/sounds.json"]["hash"]
+    with open(os.path.join(assets_dir, "objects", digest[:2], digest), encoding="utf-8") as f:
+        sounds = json.load(f)
+
+    def resolve(event, depth=0):
+        entries = []
+        for entry in sounds.get(event, {}).get("sounds", []) if depth < 4 else []:
+            entry = {"name": entry} if isinstance(entry, str) else entry
+            if entry.get("type") == "event":
+                entries += resolve(entry["name"], depth + 1)
+            else:
+                entries.append({"source": entry["name"].split(":")[-1] + ".ogg",
+                                "volume": entry.get("volume", 1.0), "pitch": entry.get("pitch", 1.0)})
+        return entries
+
+    result = {}
+    for event in events:
+        folder = "/Game/Audio/Events/" + event.replace(".", "_")
+        result[event] = [dict(entry, asset="%s/S_%d" % (folder, i)) for i, entry in enumerate(resolve(event), start=1)]
+    return result
+
+
+def sound_sources(registry, sound_type):
+    """{"hit": [...], "break": [...], "place": [...]} datoteke iz manifest.csv (extract_minecraft_sounds.py)."""
+    events = registry["soundTypes"][sound_type]
+    by_event = {}
+    with open(SOUND_MANIFEST, encoding="utf-8") as f:
+        for row in csv.reader(f):
+            by_event.setdefault(row[0], []).append(row[1])
+    return {kind: by_event.get(events[kind].split(":")[-1], []) for kind in ("hit", "break", "place")}
+
+
+def main():
+    steps = {step for step, _classes in STEPS}
+    if not os.path.isfile(SOUND_MANIFEST):
+        sys.exit("Nema %s - prvo python Scripts/extract_minecraft_sounds.py" % SOUND_MANIFEST)
+
+    registry = minecraft_data.load_registry()
+    jar = Jar()
+    jar.registry_blocks = registry["blocks"]
+    fuel = minecraft_data.fuel_values()
+    hand_blocks = {e["blockType"] for e in load_json(os.path.join(DATA_DIR, "Blocks.json"), [])}
+    hand_items = {e["itemType"] for e in load_json(os.path.join(DATA_DIR, "Items.json"), [])}
+    hand_groups = {e["group"] for e in load_json(os.path.join(DATA_DIR, "BlockSounds.json"), [])}
+
+    def selected(block_id, block):
+        group = audit.classify(block_id, block, hand_blocks)
+        return any(group == step and (classes is None or block["class"][0] in classes) for step, classes in STEPS)
+
+    chosen = sorted(block_id for block_id, block in registry["blocks"].items() if selected(block_id, block))
+
+    blocks, items, textures, sound_types = [], [], {}, {}
+    skipped = []
+    for block_id in chosen:
+        block = registry["blocks"][block_id]
+        cube = None
+        if block["class"][0] not in MODEL_BEHAVIORS:
+            cube = cube_textures(jar, block_id.split(":")[-1])
+            if not cube:
+                skipped.append(block_id.split(":")[-1] + " (nije kocka)")
+                continue
+        group = snake_of_sound(block["sound"])
+        sound_types[group] = block["sound"]
+        item_id = block["item"]
+        entry = block_entry(jar, block_id, block, camel(item_id), group)
+        # Model: teksture slozene u jednu (T_<Blok>), u istom popisu kao kocke
+        textures[camel(block_id)] = cube or dict(entry.pop("atlas"), item=camel(item_id))
+        blocks.append(entry)
+        if camel(item_id) not in hand_items:
+            # Kocka: ikonu slaze generate_item_sprites.py; model: import_block_textures.py iz modela ikone
+            items.append(item_entry(jar, item_id, fuel, display_block=camel(block_id) if cube else None))
+
+    # Rucno pisane kocke kojima tekstura jos nije uvezena (BirchPlanks): ista pravila iz jara
+    texture_dir = os.path.join(PROJECT_DIR, "Content", "Blocks", "Textures")
+    by_name = {camel(block_id): block_id for block_id in registry["blocks"]}
+    for entry in load_json(os.path.join(DATA_DIR, "Blocks.json"), []):
+        name = entry["blockType"]
+        if (name in by_name and not any(k in entry for k in ("model", "models", "multipart", "frontFace"))
+                and not os.path.isfile(os.path.join(texture_dir, "T_%s_Top.uasset" % name))):
+            cube = cube_textures(jar, by_name[name].split(":")[-1])
+            if cube:
+                textures[name] = cube
+        # Rucno pisan blok s modelom (hrastova ograda): tekstura i ikona kao generiranom
+        if (name in by_name and any(k in entry for k in ("models", "multipart"))
+                and not os.path.isfile(os.path.join(texture_dir, "T_%s.uasset" % name))):
+            _models, atlas = translate_models(jar, by_name[name].split(":")[-1])
+            if len(atlas["atlas"]) == 1:
+                textures[name] = dict(atlas, item=entry.get("placeableFromItem", name))
+
+    for step in steps:
+        for item_id in EXTRA_ITEMS.get(step, []):
+            if camel(item_id) not in hand_items:
+                items.append(item_entry(jar, item_id, fuel))
+
+    # Recepti: rezultat i sastojci su predmeti koje igra ima (stari i novi)
+    known_items = hand_items | {e["itemType"] for e in items}
+    new_items = {e["itemType"] for e in items}
+    recipes = {}
+    for recipe_id in minecraft_data.list_names(jar.jar, "data/minecraft/recipe"):
+        recipe = jar.json("data/minecraft/recipe/%s.json" % recipe_id)
+        if SKIP_RECIPE.search(recipe_id):
+            continue
+        translated = translate_recipe(jar, recipe_id, recipe, known_items)
+        if translated:
+            prefix = "smelting_" if translated["type"] == "smelting" else "recipe_"
+            recipes[prefix + recipe_id] = translated
+
+    # Zvucne grupe koje igra jos nema
+    groups = []
+    for group, sound_type in sorted(sound_types.items()):
+        if group in hand_groups:
+            continue
+        sources = sound_sources(registry, sound_type)
+        groups.append({
+            "group": group,
+            "hit": ["/Game/Audio/Blocks/%s/Hit_%d" % (group, i) for i in range(1, len(sources["hit"]) + 1)],
+            "break": ["/Game/Audio/Blocks/%s/Break_%d" % (group, i) for i in range(1, len(sources["break"]) + 1)],
+            "place": ["/Game/Audio/Blocks/%s/Place_%d" % (group, i) for i in range(1, len(sources["place"]) + 1)],
+            "sources": sources,
+        })
+
+    added_blocks = append_enum("BlockType.h", "EBlockType", [e["blockType"] for e in blocks],
+                               "// Generirano: Scripts/build_block_data.py (Docs/PLAN_AllBlocks.md)")
+    added_items = append_enum("ItemType.h", "EItemType", [e["itemType"] for e in items],
+                              "// Generirano: Scripts/build_block_data.py (Docs/PLAN_AllBlocks.md)")
+    added_groups = append_enum("BlockSoundTypes.h", "EBlockSoundGroup", [g["group"] for g in groups],
+                               "// Generirano: Scripts/build_block_data.py (zvuk po Minecraftovom SoundType)")
+
+    write_json(os.path.join(GENERATED_DIR, "Blocks.json"), blocks)
+    write_json(os.path.join(GENERATED_DIR, "Items.json"), items)
+    write_json(os.path.join(GENERATED_DIR, "BlockSounds.json"), groups)
+
+    # Oznake: samo blokovi koje igra ima (rucno pisani i generirani)
+    game_blocks = hand_blocks | {e["blockType"] for e in blocks}
+    tags = {}
+    for tag in GAME_TAGS:
+        tags[tag] = sorted(camel(b) for b in minecraft_data.read_tag(jar.jar, "block", tag) if camel(b) in game_blocks)
+    exceptions = [block_id.split(":")[-1] for block_id, block in registry["blocks"].items()
+                  if "LeavesBlock" in block["class"] or block_id.split(":")[-1] in CONNECTION_EXCEPTIONS]
+    exceptions += minecraft_data.read_tag(jar.jar, "block", "shulker_boxes")
+    tags["connection_exception"] = sorted(camel(b) for b in exceptions if camel(b) in game_blocks)
+    write_json(os.path.join(GENERATED_DIR, "BlockTags.json"), tags)
+
+    # Zvuk desnog klika svakog bloka igre (i rucno pisanih: kameni gumb, poluga) i sampleovi
+    # dogadaja iz Minecraftovog sounds.json, s glasnocom i visinom koje sounds.json zadaje po sampleu
+    by_our_name = {camel(block_id): block for block_id, block in registry["blocks"].items()}
+    clicks = {}
+    for name in sorted(game_blocks):
+        sounds = use_sounds(by_our_name[name]) if name in by_our_name else None
+        if sounds:
+            clicks[name] = {"on": sounds[0].split(":")[-1], "off": sounds[1].split(":")[-1]}
+    write_json(os.path.join(GENERATED_DIR, "BlockUseSounds.json"), clicks)
+    events = sorted({event for pair in clicks.values() for event in pair.values()})
+    write_json(os.path.join(GENERATED_DIR, "SoundEvents.json"), sound_events(events))
+    recipe_dir = os.path.join(DATA_DIR, "Recipes")
+    os.makedirs(recipe_dir, exist_ok=True)
+    for old in os.listdir(recipe_dir):
+        if old.endswith(".json"):
+            os.remove(os.path.join(recipe_dir, old))
+    for name, recipe in sorted(recipes.items()):
+        write_json(os.path.join(recipe_dir, name + ".json"), recipe)
+    write_json(TEXTURES_PATH, textures)
+    # Slika predmeta koji se crta kao ravna slika (boje, lanac, staklena ploca)
+    write_json(os.path.join(minecraft_data.CACHE_DIR, "item_textures.json"),
+               {e["itemType"]: item_texture(jar, "minecraft:" + re.sub(r"(?<!^)(?=[A-Z])", "_", e["itemType"]).lower())
+                for e in items if e["display"]["type"] == "sprite"})
+
+    print("Blokova %d (novih u enumu %d), predmeta %d (novih %d), recepata %d, zvucnih grupa %d (novih %d)" % (
+        len(blocks), len(added_blocks), len(items), len(added_items), len(recipes), len(groups), len(added_groups)))
+    if skipped:
+        print("Preskoceno: " + ", ".join(skipped))
+    without_recipe = sorted(new_items - {r["result"]["item"] for r in recipes.values()})
+    print("Bez recepta (%d): %s" % (len(without_recipe), ", ".join(without_recipe)))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,17 @@
+{
+  "id": "stone_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Stone"
+    }
+  },
+  "result": {
+    "item": "StoneSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

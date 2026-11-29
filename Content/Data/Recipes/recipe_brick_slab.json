@@ -1,0 +1,17 @@
+{
+  "id": "brick_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Bricks"
+    }
+  },
+  "result": {
+    "item": "BrickSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

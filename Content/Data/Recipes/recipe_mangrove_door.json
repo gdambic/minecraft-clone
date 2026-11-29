@@ -1,0 +1,19 @@
+{
+  "id": "mangrove_door",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "MangrovePlanks"
+    }
+  },
+  "result": {
+    "item": "MangroveDoor",
+    "count": 3
+  },
+  "gridSize": 3
+}

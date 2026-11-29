@@ -1,15 +1,22 @@
 {
-    "id": "iron_shovel",
-    "type": "shaped",
-    "pattern": [
-        "X",
-        "S",
-        "S"
-    ],
-    "key": {
-        "X": { "item": "IronIngot" },
-        "S": { "item": "Stick" }
+  "id": "iron_shovel",
+  "type": "shaped",
+  "pattern": [
+    "X",
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "IronShovel", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "item": "IronIngot"
+    }
+  },
+  "result": {
+    "item": "IronShovel",
+    "count": 1
+  },
+  "gridSize": 3
 }

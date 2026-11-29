@@ -1,0 +1,12 @@
+{
+  "id": "cracked_stone_bricks",
+  "type": "smelting",
+  "ingredient": {
+    "item": "StoneBricks"
+  },
+  "result": {
+    "item": "CrackedStoneBricks",
+    "count": 1
+  },
+  "cookingTime": 200
+}

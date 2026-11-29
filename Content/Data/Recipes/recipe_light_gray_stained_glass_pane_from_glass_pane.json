@@ -1,0 +1,22 @@
+{
+  "id": "light_gray_stained_glass_pane_from_glass_pane",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#$#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "GlassPane"
+    },
+    "$": {
+      "item": "LightGrayDye"
+    }
+  },
+  "result": {
+    "item": "LightGrayStainedGlassPane",
+    "count": 8
+  },
+  "gridSize": 3
+}

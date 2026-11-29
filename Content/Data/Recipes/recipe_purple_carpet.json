@@ -1,0 +1,17 @@
+{
+  "id": "purple_carpet",
+  "type": "shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "PurpleWool"
+    }
+  },
+  "result": {
+    "item": "PurpleCarpet",
+    "count": 3
+  },
+  "gridSize": 2
+}

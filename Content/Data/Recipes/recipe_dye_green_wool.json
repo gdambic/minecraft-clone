@@ -1,0 +1,33 @@
+{
+  "id": "dye_green_wool",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "GreenDye"
+    },
+    {
+      "items": [
+        "BlackWool",
+        "BlueWool",
+        "BrownWool",
+        "CyanWool",
+        "GrayWool",
+        "LightBlueWool",
+        "LightGrayWool",
+        "LimeWool",
+        "MagentaWool",
+        "OrangeWool",
+        "PinkWool",
+        "PurpleWool",
+        "RedWool",
+        "YellowWool",
+        "WhiteWool"
+      ]
+    }
+  ],
+  "result": {
+    "item": "GreenWool",
+    "count": 1
+  },
+  "gridSize": 2
+}

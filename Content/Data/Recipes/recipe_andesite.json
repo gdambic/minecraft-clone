@@ -1,0 +1,17 @@
+{
+  "id": "andesite",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Diorite"
+    },
+    {
+      "item": "Cobblestone"
+    }
+  ],
+  "result": {
+    "item": "Andesite",
+    "count": 2
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,22 @@
+{
+  "id": "lime_terracotta",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Terracotta"
+    },
+    "X": {
+      "item": "LimeDye"
+    }
+  },
+  "result": {
+    "item": "LimeTerracotta",
+    "count": 8
+  },
+  "gridSize": 3
+}

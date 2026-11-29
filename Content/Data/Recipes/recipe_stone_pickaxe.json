@@ -1,15 +1,25 @@
 {
-    "id": "stone_pickaxe",
-    "type": "shaped",
-    "pattern": [
-        "XXX",
-        " S ",
-        " S "
-    ],
-    "key": {
-        "X": { "items": ["Cobblestone", "CobbledDeepslate"] },
-        "S": { "item": "Stick" }
+  "id": "stone_pickaxe",
+  "type": "shaped",
+  "pattern": [
+    "XXX",
+    " # ",
+    " # "
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "StonePickaxe", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "items": [
+        "Cobblestone",
+        "CobbledDeepslate"
+      ]
+    }
+  },
+  "result": {
+    "item": "StonePickaxe",
+    "count": 1
+  },
+  "gridSize": 3
 }

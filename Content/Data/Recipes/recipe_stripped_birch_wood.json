@@ -1,0 +1,18 @@
+{
+  "id": "stripped_birch_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedBirchLog"
+    }
+  },
+  "result": {
+    "item": "StrippedBirchWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

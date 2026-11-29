@@ -1,0 +1,58 @@
+{
+  "walls": [
+    "AndesiteWall",
+    "BrickWall",
+    "CobbledDeepslateWall",
+    "CobblestoneWall",
+    "DeepslateBrickWall",
+    "DeepslateTileWall",
+    "DioriteWall",
+    "GraniteWall",
+    "MossyCobblestoneWall",
+    "MossyStoneBrickWall",
+    "MudBrickWall",
+    "PolishedDeepslateWall",
+    "PolishedTuffWall",
+    "RedSandstoneWall",
+    "SandstoneWall",
+    "StoneBrickWall",
+    "TuffBrickWall",
+    "TuffWall"
+  ],
+  "fences": [
+    "AcaciaFence",
+    "BambooFence",
+    "BirchFence",
+    "CherryFence",
+    "DarkOakFence",
+    "JungleFence",
+    "MangroveFence",
+    "OakFence",
+    "PaleOakFence",
+    "SpruceFence"
+  ],
+  "wooden_fences": [
+    "AcaciaFence",
+    "BambooFence",
+    "BirchFence",
+    "CherryFence",
+    "DarkOakFence",
+    "JungleFence",
+    "MangroveFence",
+    "OakFence",
+    "PaleOakFence",
+    "SpruceFence"
+  ],
+  "wall_post_override": [
+    "OakWallSign",
+    "RedstoneTorch",
+    "Torch"
+  ],
+  "climbable": [
+    "Ladder"
+  ],
+  "connection_exception": [
+    "BirchLeaves",
+    "OakLeaves"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "iron_trapdoor",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "IronIngot"
+    }
+  },
+  "result": {
+    "item": "IronTrapdoor",
+    "count": 1
+  },
+  "gridSize": 2
+}

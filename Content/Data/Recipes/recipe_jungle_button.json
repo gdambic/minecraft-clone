@@ -1,0 +1,14 @@
+{
+  "id": "jungle_button",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "JunglePlanks"
+    }
+  ],
+  "result": {
+    "item": "JungleButton",
+    "count": 1
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,18 @@
+{
+  "id": "chiseled_stone_bricks",
+  "type": "shaped",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "StoneBrickSlab"
+    }
+  },
+  "result": {
+    "item": "ChiseledStoneBricks",
+    "count": 1
+  },
+  "gridSize": 2
+}

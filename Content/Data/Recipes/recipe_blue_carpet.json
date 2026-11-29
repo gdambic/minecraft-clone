@@ -1,0 +1,17 @@
+{
+  "id": "blue_carpet",
+  "type": "shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "BlueWool"
+    }
+  },
+  "result": {
+    "item": "BlueCarpet",
+    "count": 3
+  },
+  "gridSize": 2
+}

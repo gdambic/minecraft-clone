@@ -1,0 +1,17 @@
+{
+  "id": "bamboo_planks",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "items": [
+        "BambooBlock",
+        "StrippedBambooBlock"
+      ]
+    }
+  ],
+  "result": {
+    "item": "BambooPlanks",
+    "count": 2
+  },
+  "gridSize": 2
+}

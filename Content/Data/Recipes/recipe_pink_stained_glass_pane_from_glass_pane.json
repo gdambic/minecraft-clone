@@ -1,0 +1,22 @@
+{
+  "id": "pink_stained_glass_pane_from_glass_pane",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#$#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "GlassPane"
+    },
+    "$": {
+      "item": "PinkDye"
+    }
+  },
+  "result": {
+    "item": "PinkStainedGlassPane",
+    "count": 8
+  },
+  "gridSize": 3
+}

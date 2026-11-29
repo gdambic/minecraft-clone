@@ -1,0 +1,14 @@
+{
+  "id": "bamboo_button",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BambooPlanks"
+    }
+  ],
+  "result": {
+    "item": "BambooButton",
+    "count": 1
+  },
+  "gridSize": 2
+}

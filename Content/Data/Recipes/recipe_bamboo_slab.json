@@ -1,0 +1,17 @@
+{
+  "id": "bamboo_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "BambooPlanks"
+    }
+  },
+  "result": {
+    "item": "BambooSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,33 @@
+{
+  "id": "dye_black_carpet",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BlackDye"
+    },
+    {
+      "items": [
+        "BlueCarpet",
+        "BrownCarpet",
+        "CyanCarpet",
+        "GrayCarpet",
+        "GreenCarpet",
+        "LightBlueCarpet",
+        "LightGrayCarpet",
+        "LimeCarpet",
+        "MagentaCarpet",
+        "OrangeCarpet",
+        "PinkCarpet",
+        "PurpleCarpet",
+        "RedCarpet",
+        "YellowCarpet",
+        "WhiteCarpet"
+      ]
+    }
+  ],
+  "result": {
+    "item": "BlackCarpet",
+    "count": 1
+  },
+  "gridSize": 2
+}

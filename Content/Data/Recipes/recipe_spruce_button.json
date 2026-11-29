@@ -1,0 +1,14 @@
+{
+  "id": "spruce_button",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "SprucePlanks"
+    }
+  ],
+  "result": {
+    "item": "SpruceButton",
+    "count": 1
+  },
+  "gridSize": 2
+}

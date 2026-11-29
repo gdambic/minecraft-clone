@@ -1,0 +1,14 @@
+{
+  "id": "emerald",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "EmeraldBlock"
+    }
+  ],
+  "result": {
+    "item": "Emerald",
+    "count": 9
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,22 @@
+{
+  "id": "cyan_stained_glass",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Glass"
+    },
+    "X": {
+      "item": "CyanDye"
+    }
+  },
+  "result": {
+    "item": "CyanStainedGlass",
+    "count": 8
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,18 @@
+{
+  "id": "stripped_dark_oak_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedDarkOakLog"
+    }
+  },
+  "result": {
+    "item": "StrippedDarkOakWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

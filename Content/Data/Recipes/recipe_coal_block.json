@@ -1,0 +1,19 @@
+{
+  "id": "coal_block",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Coal"
+    }
+  },
+  "result": {
+    "item": "CoalBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}

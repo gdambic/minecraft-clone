@@ -7,7 +7,8 @@
 #include "BlockDefinition.h"
 #include "VoxelChunk.h"
 #include "ChunkGenerator.h"
-#include "FurnaceData.h"
+#include "BlockEntity.h"
+#include "LootTable.h"
 #include "Math/RandomStream.h"
 #include "VoxelWorld.generated.h"
 
@@ -17,6 +18,7 @@ class AMobBase;
 class UInstancedStaticMeshComponent;
 class ANavMeshBoundsVolume;
 class UBlockCrackComponent;
+class AFallingBlock;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UMaterialParameterCollection;
@@ -318,7 +320,7 @@ public:
 	 * Blok s poljem "shape" u Blocks.json (baklja) vraca taj obris, zakrenut
 	 * prema stanju bloka.
 	 */
-	FBox GetBlockOutlineBox(EBlockType Type, uint8 State = 0);
+	FBox GetBlockOutlineBox(EBlockType Type, uint16 State = 0);
 
 	/**
 	 * Ukloni instancu i spawnaj ABlock actor za fokusirani blok. Vraca
@@ -331,11 +333,80 @@ public:
 	void DemoteToInstance(FIntVector Pos);
 
 	/**
-	 * Unisti blok na poziciji s drop sansom iz registry definicije - bez
-	 * promoviranja u actor. Koriste ga kopanje i leaf decay. bDropItems=false
-	 * je lom bez dropa (kopanje bez alata koji blok zahtijeva).
+	 * Unisti blok na poziciji bez promoviranja u actor; ispadne ono sto kaze
+	 * tablica plijena bloka (GetBlockDrops) za predmet Tool. Koriste ga kopanje i
+	 * leaf decay. bDropItems=false je lom bez dropa (kopanje bez alata koji blok
+	 * zahtijeva). Sadrzaj bloka (pec) ispadne uvijek.
 	 */
-	void DestroyBlockAt(FIntVector Pos, bool bDropItems = true);
+	void DestroyBlockAt(FIntVector Pos, bool bDropItems = true, EItemType Tool = EItemType::None);
+
+	/**
+	 * Plijen bloka razbijenog predmetom Tool (Block.getDrops): Minecraftova tablica
+	 * plijena iz Content/Data/LootTables, a za blok bez nje jedan "dropItemType".
+	 * Random je za voxel.loottest; nullptr = nasumicno.
+	 */
+	void GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& OutDrops, FRandomStream* Random = nullptr) const;
+
+	/** Provjera tablica plijena i sadrzaja bloka ([LOOT] u logu). Vraca trajanje testa. */
+	float RunLootTest();
+
+	/** Provjera kocaka iz Minecrafta ([CUBE] u logu, VoxelWorldCubes.cpp). Vraca trajanje testa. */
+	float RunCubeTest();
+
+	/** Provjera blokova s modelom iz koraka 4 ([SHAPE] u logu, VoxelWorldShapes.cpp). Vraca trajanje testa. */
+	float RunShapeTest();
+
+	/** Provjera spajanja ograda, zidova i ploca ([CONNECT] u logu, VoxelWorldConnections.cpp). */
+	float RunConnectTest();
+
+	/** Provjera stepenica ([STAIRS] u logu, VoxelWorldConnections.cpp). */
+	float RunStairTest();
+
+	/** Provjera vrata, poklopaca i vrata ograde ([DOOR] u logu, VoxelWorldDoors.cpp). */
+	float RunDoorTest();
+
+	/** Provjera ljestava i penjanja ([CLIMB] u logu, VoxelWorldClimb.cpp). */
+	float RunClimbTest();
+
+	/** Pocetak voxel.climbtest kad igrac stoji na tlu */
+	void StartClimbTest();
+
+	/** IsClimbableAt za svjetsku poziciju (stopala lika) */
+	bool IsClimbableAtWorld(const FVector& WorldPosition, FIntVector* OutFacing = nullptr) const;
+
+	/** WorldToGrid za kod izvan svijeta (testovi) */
+	FIntVector WorldToGridPublic(const FVector& WorldPosition) const;
+
+	/**
+	 * Stanje ograde, zida ili ploce na Pos po susjedima (Minecraftov updateShape);
+	 * za ostale blokove vraca State.
+	 */
+	uint16 GetConnectedState(const FIntVector& Pos, EBlockType Type, uint16 State) const;
+
+	/** Oblik stepenica na Pos u stanju State: straight, inner_left/right, outer_left/right */
+	FString GetStairsShape(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State) const;
+
+	/**
+	 * Je li celija penjalica (LivingEntity.onClimbable): blok s oznakom climbable (ljestve) ili
+	 * otvoren poklopac iznad ljestava istog smjera (trapdoorUsableAsLadder). OutFacing = smjer
+	 * od zida na kojem penjalica stoji (nula kad je nema).
+	 */
+	bool IsClimbableAt(const FIntVector& Pos, FIntVector* OutFacing = nullptr) const;
+
+	/** Je li model bloka prolazan: blok bez kolizije ili stanje s praznom Minecraftovom kolizijom */
+	bool IsModelPassable(const FBlockDefinition& Def, int32 ModelIndex) const;
+
+	/** DoorBlock.getHinge: lijeva ili desna sarka po punim blokovima i vratima uz mjesto, pa po tocki klika */
+	bool IsDoorHingeRight(const FIntVector& Pos, const FIntVector& Horizontal, const FVector* HitLocation) const;
+
+	/** Zvuk desnog klika bloka (vrata, poklopac, vrata ograde, gumb, poluga) s Minecraftovom glasnocom i visinom */
+	void PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn, float Volume, float Pitch);
+
+	/** Postavi blok na Pos u stanje po susjedima; promjena se javlja susjedima */
+	void UpdateConnections(const FIntVector& Pos);
+
+	/** Pokriva li donja stranica bloka na Pos pravokutnik Rect (x1, z1, x2, z2 u Minecraftovim pikselima) */
+	bool IsBottomFaceCovering(const FIntVector& Pos, const float Rect[4]) const;
 
 	/**
 	 * Pukotina kopaca na bloku: Stage 0..9, -1 je brise. BreakerId razlikuje
@@ -344,14 +415,14 @@ public:
 	void SetBlockCrack(uint32 BreakerId, FIntVector Pos, int32 Stage);
 
 	/** Tip bloka iz podataka chunka; Air ako chunk nije ucitan ili je celija prazna. */
-	UFUNCTION(BlueprintPure, Category = "World")
+	UFUNCTION(Category = "World")
 	EBlockType GetBlockTypeAt(FIntVector GridPosition) const;
 
 	/**
 	 * Stanje bloka na poziciji: indeks stanja unutar njegove vrste (npr. smjer
 	 * zidne baklje). 0 ako chunk nije ucitan ili blok nema svojstava.
 	 */
-	uint8 GetBlockStateAt(FIntVector GridPosition) const;
+	uint16 GetBlockStateAt(FIntVector GridPosition) const;
 
 	/**
 	 * Razina svjetla blokova u celiji, 0..15 (Minecraft block light): baklja
@@ -377,7 +448,7 @@ public:
 	bool IsFaceSturdy(FIntVector GridPosition, FIntVector Face) const;
 
 	/** Moze li blok te vrste i stanja opstati na poziciji (Minecraft canSurvive): baklja treba oslonac. */
-	bool CanBlockSurvive(EBlockType Type, uint8 State, FIntVector GridPosition) const;
+	bool CanBlockSurvive(EBlockType Type, uint16 State, FIntVector GridPosition) const;
 
 	/**
 	 * Visina površine na stupcu (X,Y) PRIJE špilja - FChunkGenerator::GetTerrainHeight
@@ -433,8 +504,11 @@ public:
 	 */
 	void NotifyBlockDestroyed(FIntVector GridPosition, EBlockType DestroyedType);
 
-	UFUNCTION(BlueprintCallable, Category = "World")
-	void SetBlockType(int32 X, int32 Y, int32 Z, EBlockType NewType);
+	/** Susjedi koji su upravo postali izlozeni dobivaju instancu (i koliziju) */
+	void EnsureNeighborVisuals(const FIntVector& GridPosition);
+
+	UFUNCTION(Category = "World")
+	void SetBlockType(int32 X, int32 Y, int32 Z, EBlockType NewType, uint16 NewState = 0);
 
 	UFUNCTION(BlueprintCallable, Category = "World")
 	FVector GridToWorld(int32 X, int32 Y, int32 Z);
@@ -443,8 +517,8 @@ public:
 	 * Postavi novi blok na zadanu grid poziciju (kao instancu). Vraca false ako
 	 * je pozicija zauzeta, chunk nije ucitan ili blok tu ne moze opstati.
 	 */
-	UFUNCTION(BlueprintCallable, Category = "World")
-	bool PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint8 State = 0);
+	UFUNCTION(Category = "World")
+	bool PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint16 State = 0);
 
 	/**
 	 * Postavi blok iz predmeta u celiju GridPosition, kao Minecraftov BlockItem.
@@ -452,13 +526,42 @@ public:
 	 * redom smjerova najblizih pogledu, s tim da je smjer suprotan kliknutoj
 	 * stranici prvi (StandingAndWallBlockItem). Vraca false ako nista nije postavljeno.
 	 */
-	bool PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection);
+	bool PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection, const FVector* HitLocation = nullptr);
+
+	/**
+	 * Desni klik na blok bez postavljanja (Minecraftov useWithoutItem): poluga
+	 * se prebaci, gumb pritisne. Vraca true ako je blok klik potrosio; tada se
+	 * predmet iz ruke ne postavlja.
+	 */
+	bool UseBlockAt(FIntVector Pos, FVector LookDirection = FVector::ZeroVector);
+
+	/**
+	 * Desni klik predmetom na blok (Minecraftov Item.useOn): sjekira oguli deblo i
+	 * drvo u "strippedBlock" istog stanja (AxeItem). Vraca true ako je klik potrosen.
+	 */
+	bool UseItemOnBlock(FIntVector Pos, EItemType Item);
+
+	/**
+	 * Provjera desnog klika ([USE] u logu, Docs/PLAN_AllBlocks.md): poluga, gumb
+	 * koji se sam vraca i slaganje ploca prema mjestu klika. Vraca trajanje testa.
+	 */
+	float RunUseTest();
 
 	/**
 	 * Promijeni stanje bloka na Pos (vrsta ostaje ista): podaci, svjetlo koje
 	 * blok daje i izgled. Pec time pali i gasi vatru. Vraca false ako se nista nije promijenilo.
 	 */
-	bool SetBlockStateAt(FIntVector GridPosition, uint8 NewState);
+	bool SetBlockStateAt(FIntVector GridPosition, uint16 NewState);
+
+	// === SADRZAJ BLOKA (VoxelWorldFurnace.cpp) ===
+
+	/**
+	 * Sadrzaj bloka na Pos (Minecraft BlockEntity). Nastaje pri prvom pristupu
+	 * (bCreate) s brojem polja iz "containerSize"; nullptr ako vrsta bloka na Pos
+	 * nema sadrzaj ili chunk nije ucitan. Pokazivac vrijedi dok se ne doda ili ne
+	 * ukloni neki drugi sadrzaj.
+	 */
+	FBlockEntity* GetBlockEntity(FIntVector GridPosition, bool bCreate = true);
 
 	// === PEC (VoxelWorldFurnace.cpp, Docs/PLAN_Furnace.md) ===
 
@@ -467,7 +570,7 @@ public:
 	 * Pos nije pec ili chunk nije ucitan. Pokazivac vrijedi dok se ne doda ili
 	 * ne ukloni neka druga pec.
 	 */
-	FFurnaceData* GetFurnaceData(FIntVector GridPosition, bool bCreate = true);
+	FBlockEntity* GetFurnaceData(FIntVector GridPosition, bool bCreate = true);
 
 	/**
 	 * Predmet na ulazu peci je zamijenjen drugim ili uzet (Minecraft
@@ -482,9 +585,9 @@ public:
 	bool CanSmeltItem(EItemType Item) const;
 
 	/** Jedan tick (1/20 s) jedne peci, po AbstractFurnaceBlockEntity.serverTick */
-	void StepFurnace(const FIntVector& Pos, FFurnaceData& Data);
+	void StepFurnace(const FIntVector& Pos, FBlockEntity& Data);
 
-	/** Jedan tick svih peci ciji je chunk ucitan; vraca koliko ih je izracunato */
+	/** Jedan tick sadrzaja blokova ciji je chunk ucitan; vraca koliko je peci izracunato */
 	int32 StepLoadedFurnaces();
 
 	/**
@@ -516,13 +619,40 @@ public:
 	float RunTorchTest();
 
 	/**
+	 * Provjera modela po stanju ([MODEL] u logu, Docs/PLAN_AllBlocks.md): ploca s tri
+	 * modela, ograda slozena iz dijelova, selidba instance izmedu setova pri promjeni
+	 * stanja i ponovno ucitavanje chunka. Vraca trajanje testa u sekundama.
+	 */
+	float RunModelTest();
+
+	/**
+	 * Provjera tickova blokova ([TICK] u logu, Docs/PLAN_AllBlocks.md): odgodeni
+	 * tick, pad sljunka po Minecraftovoj formuli, stupac bez oslonca, pad na
+	 * baklju, chunk izvan memorije i nasumicni tick. Vraca trajanje testa.
+	 */
+	float RunTickTest();
+
+	// === TICKOVI BLOKOVA (Docs/PLAN_AllBlocks.md) ===
+
+	/**
+	 * Odgodeni tick (Minecraftov LevelTicks): blok na Pos bit ce pozvan za
+	 * DelayTicks tickova (20 u sekundi), ako tada na tom mjestu jos bude ista
+	 * vrsta bloka. Isti blok ceka najvise jedan tick.
+	 */
+	void ScheduleBlockTick(const FIntVector& Pos, int32 DelayTicks);
+
+	/** Koliko nasumicnih celija po odsjecku chunka dobije priliku u svakom ticku (Minecraftov randomTickSpeed) */
+	UPROPERTY(EditAnywhere, Category = "World|Ticks")
+	int32 RandomTickSpeed = 3;
+
+	/**
 	 * Provjera cestica baklje ([PARTICLE] u logu): mjesto nastanka plamena i
 	 * dima, trajanje, gibanje i ucestalost. Vraca trajanje testa u sekundama.
 	 */
 	float RunParticleTest();
 
 	/** Vraća listu svih tipova blokova koji se mogu postaviti (bez Air) */
-	UFUNCTION(BlueprintCallable, Category = "World")
+	UFUNCTION(Category = "World")
 	TArray<EBlockType> GetPlaceableBlockTypes() const;
 
 	/**
@@ -574,7 +704,7 @@ private:
 	TMap<FIntPoint, FRetainedChunkData> RetainedModifiedChunks;
 
 	/** Hit komponenta -> (chunk, tip) za ResolveHitToGrid. Unosi zive tocno koliko i komponente. */
-	TMap<const UPrimitiveComponent*, TPair<FIntPoint, EBlockType>> ComponentToChunk;
+	TMap<const UPrimitiveComponent*, TPair<FIntPoint, FBlockVisualKey>> ComponentToChunk;
 
 	/** Promovirani actori - u praksi najvise 1 (blok koji igrac gleda). */
 	UPROPERTY()
@@ -588,7 +718,7 @@ private:
 	const FVoxelChunk* FindChunk(const FIntPoint& Coord) const;
 
 	/** Upisi tip u podatke chunka (bez vizuala). Vraca false ako chunk nije ucitan ili je Z izvan svijeta. */
-	bool SetBlockData(const FIntVector& GridPos, EBlockType Type, bool bMarkModified, uint8 State = 0);
+	bool SetBlockData(const FIntVector& GridPos, EBlockType Type, bool bMarkModified, uint16 State = 0);
 
 	// === GENERACIJA ===
 
@@ -865,38 +995,78 @@ private:
 	/**
 	 * Tablice po vrsti bloka, popunjene iz registryja u BuildBlockAssetCache.
 	 * Citaju ih vruce petlje (izlozenost, svjetlo) pa ne idu kroz mapu definicija.
+	 * Zive na heapu: unutar actora bi polja iza njih dobila pomak veci od 64 KB,
+	 * a Unreal pomak UPROPERTY-ja sprema u dva bajta.
 	 */
-	bool bFullCubeByType[256];        // puna kocka: sakriva stranice susjeda (JSON "fullCube")
-	bool bBlocksLightByType[256];     // ne propusta svjetlo blokova
-	uint8 EmissionByType[256];        // razina svjetla koju blok daje
-	bool bStateTransformByType[256];  // stanje bloka zakrece model
-	EBlockBehavior BehaviorByType[256];
+	struct FBlockTypeTables
+	{
+		bool bFullCube[VoxelGrid::MaxBlockTypes];
+		bool bBlocksLight[VoxelGrid::MaxBlockTypes];
+		uint8 Emission[VoxelGrid::MaxBlockTypes];
+		bool bStateTransform[VoxelGrid::MaxBlockTypes];
+		EBlockBehavior Behavior[VoxelGrid::MaxBlockTypes];
+		TArray<uint8> StateEmission[VoxelGrid::MaxBlockTypes];
+		TArray<float> StateVariant[VoxelGrid::MaxBlockTypes];
+		TArray<FQuat> StateRotation[VoxelGrid::MaxBlockTypes];
+		TArray<uint16> StateModel[VoxelGrid::MaxBlockTypes];
+		bool bRandomTicks[VoxelGrid::MaxBlockTypes];
+	};
+	TUniquePtr<FBlockTypeTables> BlockTypeTables = MakeUnique<FBlockTypeTables>();
+
+	bool* bFullCubeByType = BlockTypeTables->bFullCube;                // puna kocka: sakriva stranice susjeda (JSON "fullCube")
+	bool* bBlocksLightByType = BlockTypeTables->bBlocksLight;          // ne propusta svjetlo blokova
+	uint8* EmissionByType = BlockTypeTables->Emission;                 // razina svjetla koju blok daje
+	bool* bStateTransformByType = BlockTypeTables->bStateTransform;    // stanje bloka zakrece model
+	EBlockBehavior* BehaviorByType = BlockTypeTables->Behavior;
 
 	/** Po stanju, samo za vrste kojima se to mijenja sa stanjem (pec); prazno = vrijedi tablica po vrsti */
-	TArray<uint8> StateEmissionByType[256];
-	TArray<float> StateVariantByType[256];
-	TArray<float> StateYawByType[256];
+	TArray<uint8>* StateEmissionByType = BlockTypeTables->StateEmission;
+	TArray<float>* StateVariantByType = BlockTypeTables->StateVariant;
+	TArray<FQuat>* StateRotationByType = BlockTypeTables->StateRotation;   // zakret modela po stanju (yaw i x iz "variants")
+
+	/** Indeks modela po stanju, samo za vrste s vise modela (ploca, ograda); prazno = model 0 */
+	TArray<uint16>* StateModelByType = BlockTypeTables->StateModel;
+
+	/** Reagira li vrsta na nasumicni tick (JSON "randomTicks") */
+	bool* bRandomTicksByType = BlockTypeTables->bRandomTicks;
+
+	/** Postoji li ijedna takva vrsta; dok ne postoji, nasumicni tick se ne vrti */
+	bool bAnyRandomTickTypes = false;
+
+	/** Kljuc ISM seta u kojem je blok vrste Type u stanju State */
+	FBlockVisualKey GetVisualKey(EBlockType Type, uint16 State) const
+	{
+		const TArray<uint16>& ByState = StateModelByType[(uint16)Type];
+		return FBlockVisualKey(Type, ByState.IsValidIndex(State) ? ByState[State] : 0);
+	}
+
+	/**
+	 * Mesh modela ModelIndex vrste Type (FBlockDefinition::Models). Model 0 gradi
+	 * BuildBlockAssetCache, ostali nastaju pri prvoj upotrebi: zid ima vise od sto
+	 * slozenih modela, a u svijetu ih se pojavi nekoliko.
+	 */
+	UStaticMesh* GetModelMesh(EBlockType Type, int32 ModelIndex);
 
 	/** Razina svjetla koju daje blok vrste Type u stanju State */
-	uint8 GetEmission(EBlockType Type, uint8 State) const
+	uint8 GetEmission(EBlockType Type, uint16 State) const
 	{
-		const TArray<uint8>& ByState = StateEmissionByType[(uint8)Type];
-		return ByState.IsValidIndex(State) ? ByState[State] : EmissionByType[(uint8)Type];
+		const TArray<uint8>& ByState = StateEmissionByType[(uint16)Type];
+		return ByState.IsValidIndex(State) ? ByState[State] : EmissionByType[(uint16)Type];
 	}
 
 	uint8 GetEmissionAt(const FIntVector& Pos) const { return GetEmission(GetBlockTypeAt(Pos), GetBlockStateAt(Pos)); }
 
 	/** Inacica izgleda (custom data 9): materijal njome bira slicicu, npr. prednju stranicu peci koja gori */
-	float GetVariant(EBlockType Type, uint8 State) const
+	float GetVariant(EBlockType Type, uint16 State) const
 	{
-		const TArray<float>& ByState = StateVariantByType[(uint8)Type];
+		const TArray<float>& ByState = StateVariantByType[(uint16)Type];
 		return ByState.IsValidIndex(State) ? ByState[State] : 0.f;
 	}
 
-	bool IsFullCube(EBlockType Type) const { return bFullCubeByType[(uint8)Type]; }
+	bool IsFullCube(EBlockType Type) const { return bFullCubeByType[(uint16)Type]; }
 
 	/** Transformacija ISM instance bloka: pozicija celije i zakret prema stanju. */
-	FTransform GetBlockInstanceTransform(const FIntVector& Pos, EBlockType Type, uint8 State);
+	FTransform GetBlockInstanceTransform(const FIntVector& Pos, EBlockType Type, uint16 State);
 
 	/**
 	 * Nakon promjene bloka na Pos pitaj 6 susjeda mogu li jos opstati (Minecraft
@@ -922,7 +1092,7 @@ private:
 	void RemoveLight(const FIntVector& Pos, TArray<FIntVector>& OutRelight);
 
 	/** Preracunaj svjetlo nakon sto je blok na Pos zamijenjen blokom NewType u stanju NewState. */
-	void UpdateLightForBlockChange(const FIntVector& Pos, EBlockType NewType, uint8 NewState = 0);
+	void UpdateLightForBlockChange(const FIntVector& Pos, EBlockType NewType, uint16 NewState = 0);
 
 	/** Svjetlo tek ucitanog chunka: iz izvora u njemu i iz svjetla na rubu susjednih chunkova. */
 	void InitChunkLight(FVoxelChunk& Chunk);
@@ -957,16 +1127,103 @@ private:
 
 	// === PEC ===
 
-	/** Sadrzaj svih peci po polozaju bloka. Prezivi unload chunka; pec u neucitanom chunku miruje. */
-	TMap<FIntVector, FFurnaceData> Furnaces;
+	/** Sadrzaj blokova po polozaju. Prezivi unload chunka; pec u neucitanom chunku miruje. */
+	TMap<FIntVector, FBlockEntity> BlockEntities;
 
 	float FurnaceTickAccumulator = 0.f;
+
+	// === TICKOVI BLOKOVA ===
+
+	struct FScheduledBlockTick
+	{
+		FIntVector Pos = FIntVector::ZeroValue;
+		EBlockType Type = EBlockType::Air;
+		int64 DueTick = 0;
+		int64 Order = 0;
+
+		/** Prvo raniji rok, pa redoslijed kojim su zatrazeni */
+		bool operator<(const FScheduledBlockTick& Other) const
+		{
+			return DueTick != Other.DueTick ? DueTick < Other.DueTick : Order < Other.Order;
+		}
+	};
+
+	struct FScheduledTickKey
+	{
+		FIntVector Pos;
+		EBlockType Type;
+
+		bool operator==(const FScheduledTickKey& Other) const { return Pos == Other.Pos && Type == Other.Type; }
+		friend uint32 GetTypeHash(const FScheduledTickKey& Key) { return HashCombine(GetTypeHash(Key.Pos), (uint32)Key.Type); }
+	};
+
+	/** Nakupi vrijeme framea i izvrsi dospjele tickove (20 u sekundi) */
+	void TickBlocks(float DeltaSeconds);
+
+	/** Jedan tick: odgodeni tickovi, nasumicni tickovi, blokovi koji padaju */
+	void StepBlockTick();
+
+	void RunDueScheduledTicks();
+	void RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, uint16 State);
+
+	/** Tickovi chunka koji izlazi iz memorije cekaju njegov povratak */
+	void StashBlockTicksOfChunk(const FIntPoint& Coord);
+	void RestoreStashedBlockTicks();
+
+	void RunRandomTicks();
+	int32 RunRandomTicksInChunk(FVoxelChunk& Chunk);
+	void RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uint16 State);
+	void UpdateRandomTickMask(FVoxelChunk& Chunk) const;
+
+	/** Blok je upravo postavljen (onPlace) ili mu se promijenio susjed (updateShape) */
+	void OnBlockPlacedForTicks(const FIntVector& Pos, EBlockType Type);
+	void OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Type);
+
+	/** Smije li blok koji pada uci u celiju (FallingBlock.isFree) */
+	bool IsFreeForFalling(const FIntVector& Pos) const;
+
+	/** Pretvori blok u entitet koji pada (FallingBlockEntity.fall) */
+	void StartFalling(const FIntVector& Pos);
+
+	float BlockTickAccumulator = 0.f;
+
+	/** Vrati pritisnut gumb (ButtonBlock.tick) */
+	void ReleaseButton(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State);
+
+	/** Klik poluge i gumba (Minecraftov dogadaj bloka iz BlockUseSounds.json); bOn = ukljucivanje */
+	void PlayClickSound(const FIntVector& Pos, EBlockType Type, bool bOn);
+
+	/** Obris modela u lokalnom prostoru bloka, bez zakreta stanja: vlastiti obris modela, obris bloka, kutija oko modela ili cijela celija */
+	FBox GetModelShape(const FBlockDefinition& Def, int32 ModelIndex) const;
+
+	/** Broj odradenih tickova od pocetka igre */
+	int64 BlockTickCount = 0;
+
+	/** Hrpa po roku */
+	TArray<FScheduledBlockTick> ScheduledTicks;
+	TSet<FScheduledTickKey> ScheduledTickKeys;
+	int64 NextScheduledTickOrder = 0;
+
+	/** Tickovi neucitanih chunkova; DueTick je ovdje preostali broj tickova */
+	TMap<FIntPoint, TArray<FScheduledBlockTick>> StashedBlockTicks;
+
+	/** Brojaci za voxel.ticktest */
+	int64 ScheduledTicksRun = 0;
+	int64 ScheduledTicksSkipped = 0;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<AFallingBlock>> FallingBlocks;
+
+	FRandomStream BlockTickRandom;
+
+	/** Samo za voxel.ticktest: broji nasumicne tickove po celiji */
+	TMap<FIntVector, int32>* RandomTickProbe = nullptr;
 
 	/** Svaki frame: tickovi peci (20 u sekundi) */
 	void TickFurnaces(float DeltaSeconds);
 
-	/** Blok peci je nestao: sadrzaj ispada kao dropovi (bDropContents) i podaci se brisu */
-	void RemoveFurnaceAt(const FIntVector& Pos, bool bDropContents);
+	/** Blok je nestao: njegov sadrzaj ispada kao dropovi (bDropContents) i brise se */
+	void RemoveBlockEntityAt(const FIntVector& Pos, bool bDropContents);
 
 	/** Pucketanje vatre (Minecraft block.furnace.fire_crackle) */
 	void PlayFurnaceCrackle(const FVector& WorldLocation);
@@ -1018,16 +1275,16 @@ private:
 	// === ISM INSTANCE (vizuali) ===
 
 	/**
-	 * Dohvati/kreiraj instance set tipa u chunku (lazy: ISM komponenta nastaje
-	 * kad chunk prvi put dobije blok tog tipa). nullptr ako tip nema mesh.
+	 * Dohvati/kreiraj instance set tipa i modela u chunku (lazy: ISM komponenta
+	 * nastaje kad chunk prvi put dobije takav blok). nullptr ako tip nema mesh.
 	 */
-	FChunkInstanceSet* EnsureChunkInstanceSet(FVoxelChunk& Chunk, EBlockType Type, int32 DeepSection = INDEX_NONE);
+	FChunkInstanceSet* EnsureChunkInstanceSet(FVoxelChunk& Chunk, FBlockVisualKey Key, int32 DeepSection = INDEX_NONE);
 
 	/** Dodaj instancu za poziciju (no-op ako vec postoji, chunk nije ucitan ili tip nema mesh). */
 	void AddBlockInstance(FIntVector Pos, EBlockType Type);
 
-	/** Batch dodavanje instanci jednog tipa u jedan chunk (jedan AddInstances poziv) - za generaciju. */
-	void AddChunkInstancesBatch(FVoxelChunk& Chunk, EBlockType Type, const TArray<FIntVector>& Positions, int32 DeepSection = INDEX_NONE);
+	/** Batch dodavanje instanci jednog tipa i modela u jedan chunk (jedan AddInstances poziv) - za generaciju. */
+	void AddChunkInstancesBatch(FVoxelChunk& Chunk, FBlockVisualKey Key, const TArray<FIntVector>& Positions, int32 DeepSection = INDEX_NONE);
 
 	/** Ukloni instancu za poziciju (no-op ako ne postoji). Odrzava swap bookkeeping. */
 	void RemoveBlockInstance(FIntVector Pos);

@@ -1,0 +1,12 @@
+{
+  "id": "magenta_glazed_terracotta",
+  "type": "smelting",
+  "ingredient": {
+    "item": "MagentaTerracotta"
+  },
+  "result": {
+    "item": "MagentaGlazedTerracotta",
+    "count": 1
+  },
+  "cookingTime": 200
+}

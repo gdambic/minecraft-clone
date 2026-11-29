@@ -1,0 +1,33 @@
+{
+  "id": "dye_cyan_carpet",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "CyanDye"
+    },
+    {
+      "items": [
+        "BlackCarpet",
+        "BlueCarpet",
+        "BrownCarpet",
+        "GrayCarpet",
+        "GreenCarpet",
+        "LightBlueCarpet",
+        "LightGrayCarpet",
+        "LimeCarpet",
+        "MagentaCarpet",
+        "OrangeCarpet",
+        "PinkCarpet",
+        "PurpleCarpet",
+        "RedCarpet",
+        "YellowCarpet",
+        "WhiteCarpet"
+      ]
+    }
+  ],
+  "result": {
+    "item": "CyanCarpet",
+    "count": 1
+  },
+  "gridSize": 2
+}

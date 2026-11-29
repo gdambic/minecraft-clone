@@ -1,0 +1,18 @@
+{
+  "id": "polished_granite",
+  "type": "shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "Granite"
+    }
+  },
+  "result": {
+    "item": "PolishedGranite",
+    "count": 4
+  },
+  "gridSize": 2
+}

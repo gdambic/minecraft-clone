@@ -1,0 +1,19 @@
+{
+  "id": "jungle_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "JunglePlanks"
+    }
+  },
+  "result": {
+    "item": "JungleStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,14 @@
+{
+  "id": "coal",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "CoalBlock"
+    }
+  ],
+  "result": {
+    "item": "Coal",
+    "count": 9
+  },
+  "gridSize": 2
+}

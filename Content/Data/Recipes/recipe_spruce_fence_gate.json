@@ -1,0 +1,21 @@
+{
+  "id": "spruce_fence_gate",
+  "type": "shaped",
+  "pattern": [
+    "#W#",
+    "#W#"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
+    },
+    "W": {
+      "item": "SprucePlanks"
+    }
+  },
+  "result": {
+    "item": "SpruceFenceGate",
+    "count": 1
+  },
+  "gridSize": 3
+}

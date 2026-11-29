@@ -1,7 +1,49 @@
 {
-    "id": "charcoal",
-    "type": "smelting",
-    "ingredient": { "items": ["OakLog", "BirchLog"] },
-    "result": { "item": "Charcoal", "count": 1 },
-    "cookingTime": 200
+  "id": "charcoal",
+  "type": "smelting",
+  "ingredient": {
+    "items": [
+      "DarkOakLog",
+      "DarkOakWood",
+      "StrippedDarkOakLog",
+      "StrippedDarkOakWood",
+      "PaleOakLog",
+      "PaleOakWood",
+      "StrippedPaleOakLog",
+      "StrippedPaleOakWood",
+      "OakLog",
+      "OakWood",
+      "StrippedOakLog",
+      "StrippedOakWood",
+      "AcaciaLog",
+      "AcaciaWood",
+      "StrippedAcaciaLog",
+      "StrippedAcaciaWood",
+      "BirchLog",
+      "BirchWood",
+      "StrippedBirchLog",
+      "StrippedBirchWood",
+      "JungleLog",
+      "JungleWood",
+      "StrippedJungleLog",
+      "StrippedJungleWood",
+      "SpruceLog",
+      "SpruceWood",
+      "StrippedSpruceLog",
+      "StrippedSpruceWood",
+      "MangroveLog",
+      "MangroveWood",
+      "StrippedMangroveLog",
+      "StrippedMangroveWood",
+      "CherryLog",
+      "CherryWood",
+      "StrippedCherryLog",
+      "StrippedCherryWood"
+    ]
+  },
+  "result": {
+    "item": "Charcoal",
+    "count": 1
+  },
+  "cookingTime": 200
 }

@@ -1,0 +1,19 @@
+{
+  "id": "granite_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Granite"
+    }
+  },
+  "result": {
+    "item": "GraniteStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,33 @@
+{
+  "id": "dye_purple_wool",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "PurpleDye"
+    },
+    {
+      "items": [
+        "BlackWool",
+        "BlueWool",
+        "BrownWool",
+        "CyanWool",
+        "GrayWool",
+        "GreenWool",
+        "LightBlueWool",
+        "LightGrayWool",
+        "LimeWool",
+        "MagentaWool",
+        "OrangeWool",
+        "PinkWool",
+        "RedWool",
+        "YellowWool",
+        "WhiteWool"
+      ]
+    }
+  ],
+  "result": {
+    "item": "PurpleWool",
+    "count": 1
+  },
+  "gridSize": 2
+}

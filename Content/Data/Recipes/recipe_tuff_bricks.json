@@ -1,0 +1,18 @@
+{
+  "id": "tuff_bricks",
+  "type": "shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "PolishedTuff"
+    }
+  },
+  "result": {
+    "item": "TuffBricks",
+    "count": 4
+  },
+  "gridSize": 2
+}

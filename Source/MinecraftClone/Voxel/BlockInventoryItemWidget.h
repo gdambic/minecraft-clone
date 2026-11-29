@@ -47,7 +47,7 @@ public:
 	 * Postavlja tip itema i ažurira prikaz naziva.
 	 * @param NewItemType - novi tip itema
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Block Inventory Item")
+	UFUNCTION(Category = "Block Inventory Item")
 	void SetItemType(EItemType NewItemType);
 
 	/**
@@ -67,7 +67,7 @@ public:
 	// ==================== Stanje ====================
 
 	/** Vraća trenutni tip itema */
-	UFUNCTION(BlueprintPure, Category = "Block Inventory Item")
+	UFUNCTION(Category = "Block Inventory Item")
 	EItemType GetItemType() const { return ItemType; }
 
 	/** Vraća trenutnu količinu */
@@ -80,7 +80,7 @@ public:
 
 protected:
 	/** Trenutni tip itema */
-	UPROPERTY(BlueprintReadOnly, Category = "Block Inventory Item|State")
+	UPROPERTY()
 	EItemType ItemType = EItemType::None;
 
 	/** Trenutna količina */

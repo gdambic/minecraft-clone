@@ -1,22 +1,22 @@
 {
-    "id": "oak_sign",
-    "type": "shaped",
-    "pattern": [
-        "PPP",
-        "PPP",
-        " S "
-    ],
-    "key": {
-        "P": {
-            "item": "OakPlanks"
-        },
-        "S": {
-            "item": "Stick"
-        }
+  "id": "oak_sign",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    " X "
+  ],
+  "key": {
+    "#": {
+      "item": "OakPlanks"
     },
-    "result": {
-        "item": "OakSign",
-        "count": 3
-    },
-    "gridSize": 3
+    "X": {
+      "item": "Stick"
+    }
+  },
+  "result": {
+    "item": "OakSign",
+    "count": 3
+  },
+  "gridSize": 3
 }

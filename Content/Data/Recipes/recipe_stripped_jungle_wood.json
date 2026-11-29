@@ -1,0 +1,18 @@
+{
+  "id": "stripped_jungle_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedJungleLog"
+    }
+  },
+  "result": {
+    "item": "StrippedJungleWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

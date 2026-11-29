@@ -1,21 +1,21 @@
 {
-    "id": "lever",
-    "type": "shaped",
-    "pattern": [
-        "S",
-        "C"
-    ],
-    "key": {
-        "S": {
-            "item": "Stick"
-        },
-        "C": {
-            "item": "Cobblestone"
-        }
+  "id": "lever",
+  "type": "shaped",
+  "pattern": [
+    "X",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "Cobblestone"
     },
-    "result": {
-        "item": "Lever",
-        "count": 1
-    },
-    "gridSize": 2
+    "X": {
+      "item": "Stick"
+    }
+  },
+  "result": {
+    "item": "Lever",
+    "count": 1
+  },
+  "gridSize": 2
 }

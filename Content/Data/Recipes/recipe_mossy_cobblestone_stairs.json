@@ -1,0 +1,19 @@
+{
+  "id": "mossy_cobblestone_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "MossyCobblestone"
+    }
+  },
+  "result": {
+    "item": "MossyCobblestoneStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

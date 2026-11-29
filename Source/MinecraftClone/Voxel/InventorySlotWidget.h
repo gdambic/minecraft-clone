@@ -112,7 +112,7 @@ public:
 	 * @param ItemType - tip itema za prikaz (None = prazan slot)
 	 * @param Quantity - količina itema
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Inventory Slot")
+	UFUNCTION(Category = "Inventory Slot")
 	void SetSlotData(EItemType ItemType, int32 Quantity);
 
 	/**
@@ -121,7 +121,7 @@ public:
 	 * @param ItemType - tip itema
 	 * @return Tekstura ikone ili nullptr ako item nema block prikaz
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Inventory Slot")
+	UFUNCTION(Category = "Inventory Slot")
 	UTexture2D* GetItemIcon(EItemType ItemType) const;
 
 	/**
@@ -129,7 +129,7 @@ public:
 	 * @param ItemType - tip itema
 	 * @return FItemDefinition struktura s podacima
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Inventory Slot")
+	UFUNCTION(Category = "Inventory Slot")
 	FItemDefinition GetItemData(EItemType ItemType) const;
 
 	// ==================== Stanje slota ====================
@@ -143,7 +143,7 @@ public:
 	bool IsSlotSelected() const { return bIsSelected; }
 
 	/** Vraća trenutni tip itema u slotu */
-	UFUNCTION(BlueprintPure, Category = "Inventory Slot")
+	UFUNCTION(Category = "Inventory Slot")
 	EItemType GetCurrentItemType() const { return CurrentItemType; }
 
 	/** Vraća trenutnu količinu u slotu */
@@ -172,7 +172,7 @@ protected:
 	bool bIsSelected = false;
 
 	/** Trenutni tip itema */
-	UPROPERTY(BlueprintReadOnly, Category = "Inventory Slot|State")
+	UPROPERTY()
 	EItemType CurrentItemType = EItemType::None;
 
 	/** Trenutna količina */

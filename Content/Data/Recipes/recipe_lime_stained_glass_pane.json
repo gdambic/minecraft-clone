@@ -1,0 +1,18 @@
+{
+  "id": "lime_stained_glass_pane",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "LimeStainedGlass"
+    }
+  },
+  "result": {
+    "item": "LimeStainedGlassPane",
+    "count": 16
+  },
+  "gridSize": 3
+}

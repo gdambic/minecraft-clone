@@ -1,0 +1,20 @@
+{
+  "id": "magenta_dye_from_blue_red_pink",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BlueDye"
+    },
+    {
+      "item": "RedDye"
+    },
+    {
+      "item": "PinkDye"
+    }
+  ],
+  "result": {
+    "item": "MagentaDye",
+    "count": 3
+  },
+  "gridSize": 2
+}

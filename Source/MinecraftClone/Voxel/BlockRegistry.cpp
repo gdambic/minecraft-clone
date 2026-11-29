@@ -1,4 +1,5 @@
 #include "BlockRegistry.h"
+#include "LootTable.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Engine/Texture2D.h"
@@ -7,6 +8,7 @@
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Kismet/GameplayStatics.h"
+#include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "JsonObjectConverter.h"
@@ -71,6 +73,17 @@ namespace
 		Entry->TryGetBoolField(TEXT("fullCube"), Def.bFullCube);
 		Entry->TryGetBoolField(TEXT("blocksLight"), Def.bBlocksLight);
 		Entry->TryGetBoolField(TEXT("sturdy"), Def.bSturdy);
+		Entry->TryGetBoolField(TEXT("randomTicks"), Def.bRandomTicks);
+		Entry->TryGetNumberField(TEXT("pressTicks"), Def.PressTicks);
+		Entry->TryGetNumberField(TEXT("containerSize"), Def.ContainerSize);
+		Entry->TryGetBoolField(TEXT("supportsCenter"), Def.bSupportsCenter);
+		Entry->TryGetBoolField(TEXT("openByHand"), Def.bOpenByHand);
+		FString Stripped;
+		if (Entry->TryGetStringField(TEXT("strippedBlock"), Stripped))
+		{
+			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Stripped);
+			Def.StrippedBlock = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
+		}
 
 		// "properties": { "facing": ["north", "south", "west", "east"] }
 		const TSharedPtr<FJsonObject>* Properties = nullptr;
@@ -93,15 +106,68 @@ namespace
 					Def.StateProperties.Add(Property);
 				}
 			}
-			if (Def.GetNumStates() > 256)
+			if (Def.GetNumStates() > 65535)
 			{
-				UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s' ima vise od 256 stanja - svojstva odbacena"), *BlockName);
+				UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s' ima vise od 65535 stanja - svojstva odbacena"), *BlockName);
 				Def.StateProperties.Reset();
 			}
 		}
 
+		// "model" (prvi, bez imena) i "models": { "ime": { model }, ... } - modeli na koje se
+		// pozivaju "variants" i "multipart"
+		TMap<FString, int32> ModelNames;
+		const auto AddModel = [&Def, &ModelNames, &BlockName](const FString& Name, const TSharedPtr<FJsonObject>& Json)
+		{
+			TSharedPtr<FBlockModel> Model = MakeShared<FBlockModel>();
+			FString Error;
+			if (BlockModel::Parse(Json, *Model, Error))
+			{
+				ModelNames.Add(Name, Def.Models.Add(Model));
+			}
+			else
+			{
+				UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s' - %s"), *BlockName, *Error);
+			}
+		};
+		const TSharedPtr<FJsonObject>* ModelJson = nullptr;
+		if (Entry->TryGetObjectField(TEXT("model"), ModelJson))
+		{
+			AddModel(FString(), *ModelJson);
+		}
+		const TSharedPtr<FJsonObject>* ModelsJson = nullptr;
+		if (Entry->TryGetObjectField(TEXT("models"), ModelsJson))
+		{
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : (*ModelsJson)->Values)
+			{
+				const TSharedPtr<FJsonObject>* Named = nullptr;
+				if (Pair.Value.IsValid() && Pair.Value->TryGetObject(Named))
+				{
+					AddModel(Pair.Key, *Named);
+				}
+			}
+		}
+		if (Def.Models.Num() > 0)
+		{
+			Def.Model = Def.Models[0];
+		}
+
+		// Zakret modela kao u blockstates JSON-u: prvo oko Minecraftove osi x (istok),
+		// pa oko okomite osi. Za x = 90 donja strana modela dode na juznu stranu celije
+		// (blockstates/lever.json: face=wall,facing=north), dakle nas +Z ide u -Y.
+		const auto ModelRotation = [](double Pitch, double Yaw)
+		{
+			const float PitchRad = FMath::DegreesToRadians((float)Pitch);
+			const float C = FMath::Cos(PitchRad);
+			const float S = FMath::Sin(PitchRad);
+			const FQuat AroundX(FMatrix(FVector(1., 0., 0.), FVector(0., C, S), FVector(0., -S, C), FVector::ZeroVector));
+			return FQuat(FRotator(0., Yaw, 0.)) * AroundX;
+		};
+
 		// "variants": { "facing=east": { "yaw": 0 }, ... } - kao Minecraftov blockstates JSON
 		const TSharedPtr<FJsonObject>* Variants = nullptr;
+		// Varijanta s "uvlock": model se zakrene unaprijed (tekstura ostaje poravnata sa svijetom),
+		// pa stanje nema zakreta; isti model i zakret dijele zakrenuti model
+		TMap<FString, int32> UvLockModels;
 		if (Entry->TryGetObjectField(TEXT("variants"), Variants))
 		{
 			Def.StateYaw.Init(0.f, Def.GetNumStates());
@@ -115,7 +181,7 @@ namespace
 				}
 
 				// Kljuc "svojstvo=vrijednost[,svojstvo=vrijednost]" -> indeks stanja
-				uint8 State = 0;
+				uint16 State = 0;
 				bool bKeyOk = true;
 				TArray<FString> Parts;
 				Pair.Key.ParseIntoArray(Parts, TEXT(","));
@@ -127,7 +193,7 @@ namespace
 						bKeyOk = false;
 						break;
 					}
-					const uint8 Before = State;
+					const uint16 Before = State;
 					State = Def.WithStatePropertyValue(State, Name, Value);
 					bKeyOk &= State != Before || Def.GetStatePropertyValue(State, Name) == Value;
 				}
@@ -141,15 +207,51 @@ namespace
 				(*Variant)->TryGetNumberField(TEXT("yaw"), Yaw);
 				Def.StateYaw[State] = (float)Yaw;
 
-				// Zakret oko Minecraftove osi x (istok) dolazi prije zakreta oko okomite
-				// osi. Za 90 stupnjeva donja strana modela dode na juznu stranu celije
-				// (blockstates/lever.json: face=wall,facing=north), dakle nas +Z ide u -Y.
 				double Pitch = 0.0;
 				(*Variant)->TryGetNumberField(TEXT("x"), Pitch);
-				const float PitchRad = FMath::DegreesToRadians((float)Pitch);
-				const float C = FMath::Cos(PitchRad);
-				const float S = FMath::Sin(PitchRad);
-				const FQuat AroundX(FMatrix(FVector(1., 0., 0.), FVector(0., C, S), FVector(0., -S, C), FVector::ZeroVector));
+
+				// Model stanja ("model": ime iz "models"); bez njega stanje koristi prvi model
+				FString ModelName;
+				if ((*Variant)->TryGetStringField(TEXT("model"), ModelName))
+				{
+					if (const int32* ModelIndex = ModelNames.Find(ModelName))
+					{
+						if (Def.StateModel.Num() == 0)
+						{
+							Def.StateModel.Init(0, Def.GetNumStates());
+						}
+						Def.StateModel[State] = (uint16)*ModelIndex;
+					}
+					else
+					{
+						UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s', varijanta '%s' - nepoznat model '%s'"), *BlockName, *Pair.Key, *ModelName);
+					}
+				}
+
+				bool bUvLock = false;
+				(*Variant)->TryGetBoolField(TEXT("uvlock"), bUvLock);
+				if (bUvLock && (Pitch != 0.0 || Yaw != 0.0) && Def.Models.Num() > 0)
+				{
+					if (Def.StateModel.Num() == 0)
+					{
+						Def.StateModel.Init(0, Def.GetNumStates());
+					}
+					const int32 BaseModel = Def.StateModel[State];
+					const FString Key = FString::Printf(TEXT("%d:%d:%d"), BaseModel, FMath::RoundToInt32(Pitch), FMath::RoundToInt32(Yaw));
+					int32* Baked = UvLockModels.Find(Key);
+					if (!Baked)
+					{
+						TSharedPtr<FBlockModel> Rotated = MakeShared<FBlockModel>();
+						BlockModel::AppendRotated(*Rotated, *Def.Models[BaseModel], ModelRotation(Pitch, Yaw), /*bUvLock=*/true);
+						Rotated->Shape = Def.Models[BaseModel]->Shape;
+						Rotated->bHasShape = Def.Models[BaseModel]->bHasShape;
+						Baked = &UvLockModels.Add(Key, Def.Models.Add(Rotated));
+					}
+					Def.StateModel[State] = (uint16)*Baked;
+					Pitch = 0.0;
+					Yaw = 0.0;
+					Def.StateYaw[State] = 0.f;
+				}
 
 				FVector Offset = FVector::ZeroVector;
 				const TArray<TSharedPtr<FJsonValue>>* OffsetJson = nullptr;
@@ -158,7 +260,7 @@ namespace
 					// Minecraftove osi (x, y gore, z) -> nase (X, Y, Z gore), pikseli -> blok
 					Offset = FVector((*OffsetJson)[0]->AsNumber(), (*OffsetJson)[2]->AsNumber(), (*OffsetJson)[1]->AsNumber()) / 16.0;
 				}
-				Def.StateTransform[State] = FTransform(FQuat(FRotator(0., Yaw, 0.)) * AroundX, Offset);
+				Def.StateTransform[State] = FTransform(ModelRotation(Pitch, Yaw), Offset);
 
 				// Svjetlo i inacica izgleda po stanju (pec koja gori); nizovi nastaju tek kad ih neka varijanta zada
 				double Light = 0.0;
@@ -182,6 +284,42 @@ namespace
 			}
 		}
 
+		// "collision": { "kljuc stanja": [[x1, y1, z1, x2, y2, z2], ...] } - Minecraftova kolizija
+		// u svijetu; u prostor modela se vraca obrnutim zakretom stanja (mesh je zakrenut instancom)
+		const TSharedPtr<FJsonObject>* CollisionJson = nullptr;
+		if (Entry->TryGetObjectField(TEXT("collision"), CollisionJson))
+		{
+			Def.StateCollision.SetNum(Def.GetNumStates());
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : (*CollisionJson)->Values)
+			{
+				uint16 State = 0;
+				TArray<FString> Parts;
+				Pair.Key.ParseIntoArray(Parts, TEXT(","));
+				for (const FString& Part : Parts)
+				{
+					FString Name, Value;
+					if (Part.Split(TEXT("="), &Name, &Value))
+					{
+						State = Def.WithStatePropertyValue(State, Name, Value);
+					}
+				}
+				const FQuat Inverse = Def.StateTransform.IsValidIndex(State) ? Def.StateTransform[State].GetRotation().Inverse() : FQuat::Identity;
+				TArray<FBox>& Boxes = Def.StateCollision[State];
+				Boxes.Reset();
+				for (const TSharedPtr<FJsonValue>& BoxJson : Pair.Value->AsArray())
+				{
+					const TArray<TSharedPtr<FJsonValue>>& V = BoxJson->AsArray();
+					if (V.Num() != 6)
+					{
+						continue;
+					}
+					const FVector A = Inverse.RotateVector(BlockModel::McToLocal(FVector3f((float)V[0]->AsNumber(), (float)V[1]->AsNumber(), (float)V[2]->AsNumber()), 1.f));
+					const FVector B = Inverse.RotateVector(BlockModel::McToLocal(FVector3f((float)V[3]->AsNumber(), (float)V[4]->AsNumber(), (float)V[5]->AsNumber()), 1.f));
+					Boxes.Add(FBox(A.ComponentMin(B), A.ComponentMax(B)));
+				}
+			}
+		}
+
 		// "shape": [x1, y1, z1, x2, y2, z2] u Minecraftovim pikselima celije
 		const TArray<TSharedPtr<FJsonValue>>* Shape = nullptr;
 		if (Entry->TryGetArrayField(TEXT("shape"), Shape))
@@ -199,18 +337,109 @@ namespace
 			}
 		}
 
-		const TSharedPtr<FJsonObject>* ModelJson = nullptr;
-		if (Entry->TryGetObjectField(TEXT("model"), ModelJson))
+		// "multipart": [ { "when": { "north": "true" }, "apply": { "model": "side", "yaw": 0 } }, ... ]
+		// - kao Minecraftov blockstates JSON: stanje dobije sve dijelove ciji uvjet zadovoljava.
+		// Za svaku razlicitu kombinaciju dijelova slaze se jedan model, pa celija i dalje
+		// ima jednu instancu jednog mesha.
+		const TArray<TSharedPtr<FJsonValue>>* Multipart = nullptr;
+		if (Entry->TryGetArrayField(TEXT("multipart"), Multipart))
 		{
-			TSharedPtr<FBlockModel> Model = MakeShared<FBlockModel>();
-			FString Error;
-			if (BlockModel::Parse(*ModelJson, *Model, Error))
+			struct FPart
 			{
-				Def.Model = Model;
+				TSharedPtr<FJsonObject> When;
+				int32 Model = INDEX_NONE;
+				double Pitch = 0.0;
+				double Yaw = 0.0;
+				bool bUvLock = false;
+			};
+			TArray<FPart> Parts;
+			for (const TSharedPtr<FJsonValue>& Value : *Multipart)
+			{
+				const TSharedPtr<FJsonObject>* PartJson = nullptr;
+				const TSharedPtr<FJsonObject>* Apply = nullptr;
+				FString ModelName;
+				if (!Value.IsValid() || !Value->TryGetObject(PartJson) || !(*PartJson)->TryGetObjectField(TEXT("apply"), Apply)
+					|| !(*Apply)->TryGetStringField(TEXT("model"), ModelName) || !ModelNames.Contains(ModelName))
+				{
+					UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s' - dio 'multipart' nema 'apply' s poznatim modelom"), *BlockName);
+					continue;
+				}
+				FPart Part;
+				Part.Model = ModelNames[ModelName];
+				(*Apply)->TryGetNumberField(TEXT("x"), Part.Pitch);
+				(*Apply)->TryGetNumberField(TEXT("yaw"), Part.Yaw);
+				(*Apply)->TryGetBoolField(TEXT("uvlock"), Part.bUvLock);
+				const TSharedPtr<FJsonObject>* When = nullptr;
+				if ((*PartJson)->TryGetObjectField(TEXT("when"), When))
+				{
+					Part.When = *When;
+				}
+				Parts.Add(Part);
 			}
-			else
+
+			// Uvjet: sva navedena svojstva imaju jednu od vrijednosti ("a|b"); "OR" i
+			// "AND" su popisi takvih uvjeta
+			TFunction<bool(const TSharedPtr<FJsonObject>&, uint16)> Matches;
+			Matches = [&Def, &Matches](const TSharedPtr<FJsonObject>& When, uint16 State)
 			{
-				UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s' - %s"), *BlockName, *Error);
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& Condition : When->Values)
+				{
+					const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+					if ((Condition.Key == TEXT("OR") || Condition.Key == TEXT("AND")) && Condition.Value->TryGetArray(List))
+					{
+						const bool bAny = Condition.Key == TEXT("OR");
+						bool bResult = !bAny;
+						for (const TSharedPtr<FJsonValue>& Item : *List)
+						{
+							const TSharedPtr<FJsonObject>* Sub = nullptr;
+							const bool bSub = Item.IsValid() && Item->TryGetObject(Sub) && Matches(*Sub, State);
+							bResult = bAny ? (bResult || bSub) : (bResult && bSub);
+						}
+						if (!bResult)
+						{
+							return false;
+						}
+						continue;
+					}
+					TArray<FString> Allowed;
+					Condition.Value->AsString().ParseIntoArray(Allowed, TEXT("|"));
+					if (!Allowed.Contains(Def.GetStatePropertyValue(State, Condition.Key)))
+					{
+						return false;
+					}
+				}
+				return true;
+			};
+
+			TMap<FString, int32> Composites;
+			Def.StateModel.Init(0, Def.GetNumStates());
+			for (int32 State = 0; State < Def.GetNumStates(); State++)
+			{
+				FString Signature;
+				TArray<const FPart*> Active;
+				for (const FPart& Part : Parts)
+				{
+					if (!Part.When.IsValid() || Matches(Part.When, (uint16)State))
+					{
+						Active.Add(&Part);
+						Signature += FString::Printf(TEXT("%d:%d:%d:%d;"), Part.Model, FMath::RoundToInt32(Part.Pitch), FMath::RoundToInt32(Part.Yaw), Part.bUvLock ? 1 : 0);
+					}
+				}
+				if (Active.Num() == 0)
+				{
+					continue;
+				}
+				int32* Existing = Composites.Find(Signature);
+				if (!Existing)
+				{
+					TSharedPtr<FBlockModel> Composite = MakeShared<FBlockModel>();
+					for (const FPart* Part : Active)
+					{
+						BlockModel::AppendRotated(*Composite, *Def.Models[Part->Model], ModelRotation(Part->Pitch, Part->Yaw), Part->bUvLock);
+					}
+					Existing = &Composites.Add(Signature, Def.Models.Add(Composite));
+				}
+				Def.StateModel[State] = (uint16)*Existing;
 			}
 		}
 	}
@@ -236,6 +465,21 @@ namespace
 
 		return true;
 	}
+
+	/**
+	 * Dodaj unose iz Content/Data/Generated/<FileName> (pise ih Scripts/build_block_data.py
+	 * iz Minecrafta) iza rucno pisanih. Datoteke smije i ne biti.
+	 */
+	void AppendGeneratedEntries(const FString& FileName, TArray<TSharedPtr<FJsonValue>>& InOutEntries)
+	{
+		const FString Generated = TEXT("Generated/") + FileName;
+		TArray<TSharedPtr<FJsonValue>> Entries;
+		if (FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data") / Generated)
+			&& LoadJsonArrayFromContentData(Generated, Entries))
+		{
+			InOutEntries.Append(Entries);
+		}
+	}
 }
 
 void UBlockRegistry::Initialize(FSubsystemCollectionBase& Collection)
@@ -246,13 +490,16 @@ void UBlockRegistry::Initialize(FSubsystemCollectionBase& Collection)
 	LoadItemsFromJson();
 	LoadBiomesFromJson();
 	LoadBlockSoundsFromJson();
+	LoadLootTablesFromJson();
+	LoadBlockTagsFromJson();
+	LoadUseSoundsFromJson();
 
 	// Fallback nakon oba loadera - rupa u JSON-u ne smije znaciti rupu u igri
 	RegisterFallbackBlocks();
 	RegisterFallbackItems();
 
-	UE_LOG(LogTemp, Log, TEXT("BlockRegistry: Initialized with %d blocks, %d items, %d biomes and %d sound grupa"),
-		BlockDefinitions.Num(), ItemDefinitions.Num(), BiomeDefinitions.Num(), BlockSoundSets.Num());
+	UE_LOG(LogTemp, Log, TEXT("BlockRegistry: Initialized with %d blocks, %d items, %d biomes, %d sound grupa and %d tablica plijena"),
+		BlockDefinitions.Num(), ItemDefinitions.Num(), BiomeDefinitions.Num(), BlockSoundSets.Num(), LootTables.Num());
 }
 
 void UBlockRegistry::RegisterBlock(const FBlockDefinition& Definition)
@@ -293,6 +540,7 @@ void UBlockRegistry::LoadBlocksFromJson()
 	{
 		return;
 	}
+	AppendGeneratedEntries(TEXT("Blocks.json"), Entries);
 
 	for (int32 Index = 0; Index < Entries.Num(); ++Index)
 	{
@@ -340,6 +588,7 @@ void UBlockRegistry::LoadItemsFromJson()
 	{
 		return;
 	}
+	AppendGeneratedEntries(TEXT("Items.json"), Entries);
 
 	for (int32 Index = 0; Index < Entries.Num(); ++Index)
 	{
@@ -382,6 +631,7 @@ void UBlockRegistry::LoadBlockSoundsFromJson()
 		UE_LOG(LogTemp, Error, TEXT("BlockRegistry: bez BlockSounds.json blokovi nemaju zvuk"));
 		return;
 	}
+	AppendGeneratedEntries(TEXT("BlockSounds.json"), Entries);
 
 	const UEnum* GroupEnum = StaticEnum<EBlockSoundGroup>();
 
@@ -520,6 +770,138 @@ void UBlockRegistry::LoadBiomesFromJson()
 		Fallback.DisplayName = FText::FromString(TEXT("Fallback"));
 		BiomeDefinitions.Add(Fallback);
 	}
+}
+
+void UBlockRegistry::LoadLootTablesFromJson()
+{
+	const FString Folder = FPaths::ProjectContentDir() / TEXT("Data") / TEXT("LootTables");
+	TArray<FString> Files;
+	IFileManager::Get().FindFiles(Files, *(Folder / TEXT("*.json")), /*Files=*/true, /*Directories=*/false);
+	Files.Sort();
+
+	for (const FString& File : Files)
+	{
+		const FString BlockId = FPaths::GetBaseFilename(File);
+		const EBlockType Block = FLootTable::BlockFromId(BlockId);
+		FString JsonString;
+		TSharedPtr<FJsonObject> Json;
+		if (Block == EBlockType::Air)
+		{
+			UE_LOG(LogTemp, Error, TEXT("[LOOT] %s: igra nema blok %s - preskacem"), *File, *BlockId);
+			continue;
+		}
+		if (!FFileHelper::LoadFileToString(JsonString, *(Folder / File))
+			|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) || !Json.IsValid())
+		{
+			UE_LOG(LogTemp, Error, TEXT("[LOOT] %s: neispravan JSON - preskacem"), *File);
+			continue;
+		}
+
+		// Ono sto igra ne zna (predmet, alat, uvjet) ne daje nista; ispis jednom po tablici
+		TArray<FString> Problems;
+		LootTables.Add(Block, FLootTable::Parse(*Json, Problems));
+		if (Problems.Num() > 0)
+		{
+			UE_LOG(LogTemp, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *BlockId, *FString::Join(Problems, TEXT(", ")));
+		}
+	}
+}
+
+void UBlockRegistry::LoadBlockTagsFromJson()
+{
+	const FString Path = FPaths::ProjectContentDir() / TEXT("Data") / TEXT("Generated") / TEXT("BlockTags.json");
+	FString JsonString;
+	TSharedPtr<FJsonObject> Json;
+	if (!FFileHelper::LoadFileToString(JsonString, *Path)
+		|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) || !Json.IsValid())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("BlockRegistry: nema %s - blokovi nemaju oznake"), *Path);
+		return;
+	}
+	for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Json->Values)
+	{
+		TSet<EBlockType>& Members = BlockTags.FindOrAdd(FName(*Pair.Key));
+		for (const TSharedPtr<FJsonValue>& Name : Pair.Value->AsArray())
+		{
+			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Name->AsString());
+			if (Value != INDEX_NONE)
+			{
+				Members.Add((EBlockType)Value);
+			}
+		}
+	}
+}
+
+void UBlockRegistry::LoadUseSoundsFromJson()
+{
+	const FString Folder = FPaths::ProjectContentDir() / TEXT("Data") / TEXT("Generated");
+	FString JsonString;
+	TSharedPtr<FJsonObject> Json;
+	if (FFileHelper::LoadFileToString(JsonString, *(Folder / TEXT("SoundEvents.json")))
+		&& FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) && Json.IsValid())
+	{
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Json->Values)
+		{
+			TArray<FSoundEventSample>& Samples = SoundEvents.FindOrAdd(FName(*Pair.Key));
+			for (const TSharedPtr<FJsonValue>& Value : Pair.Value->AsArray())
+			{
+				const TSharedPtr<FJsonObject> Sample = Value->AsObject();
+				Samples.Add({ FSoftObjectPath(Sample->GetStringField(TEXT("asset"))),
+					(float)Sample->GetNumberField(TEXT("volume")), (float)Sample->GetNumberField(TEXT("pitch")) });
+			}
+		}
+	}
+	Json.Reset();
+	if (FFileHelper::LoadFileToString(JsonString, *(Folder / TEXT("BlockUseSounds.json")))
+		&& FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) && Json.IsValid())
+	{
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Json->Values)
+		{
+			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Pair.Key);
+			if (Value != INDEX_NONE)
+			{
+				const TSharedPtr<FJsonObject> Sounds = Pair.Value->AsObject();
+				UseSounds.Add((EBlockType)Value, TPair<FName, FName>(FName(*Sounds->GetStringField(TEXT("on"))), FName(*Sounds->GetStringField(TEXT("off")))));
+			}
+		}
+	}
+}
+
+USoundBase* UBlockRegistry::GetUseSound(EBlockType BlockType, bool bOn, float& OutVolume, float& OutPitch)
+{
+	const TPair<FName, FName>* Events = UseSounds.Find(BlockType);
+	const TArray<FSoundEventSample>* Samples = Events ? SoundEvents.Find(bOn ? Events->Key : Events->Value) : nullptr;
+	if (!Samples || Samples->Num() == 0)
+	{
+		return nullptr;
+	}
+	const FSoundEventSample& Sample = (*Samples)[FMath::RandRange(0, Samples->Num() - 1)];
+	OutVolume = Sample.Volume;
+	OutPitch = Sample.Pitch;
+	const FName CacheKey(*Sample.Asset.ToString());
+	if (const TObjectPtr<USoundBase>* Cached = BlockSoundCache.Find(CacheKey))
+	{
+		return *Cached;
+	}
+	USoundBase* Sound = Cast<USoundBase>(Sample.Asset.TryLoad());
+	if (!Sound)
+	{
+		UE_LOG(LogTemp, Error, TEXT("BlockRegistry: zvuk ne postoji na %s"), *Sample.Asset.ToString());
+	}
+	BlockSoundCache.Add(CacheKey, Sound);
+	return Sound;
+}
+
+bool UBlockRegistry::HasBlockTag(EBlockType BlockType, FName Tag) const
+{
+	const TSet<EBlockType>* Members = BlockTags.Find(Tag);
+	return Members && Members->Contains(BlockType);
+}
+
+const FLootTable* UBlockRegistry::GetLootTable(EBlockType BlockType) const
+{
+	const TSharedPtr<FLootTable>* Table = LootTables.Find(BlockType);
+	return Table ? Table->Get() : nullptr;
 }
 
 void UBlockRegistry::RegisterFallbackBlocks()

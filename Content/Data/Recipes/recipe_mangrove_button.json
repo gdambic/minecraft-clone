@@ -1,0 +1,14 @@
+{
+  "id": "mangrove_button",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "MangrovePlanks"
+    }
+  ],
+  "result": {
+    "item": "MangroveButton",
+    "count": 1
+  },
+  "gridSize": 2
+}

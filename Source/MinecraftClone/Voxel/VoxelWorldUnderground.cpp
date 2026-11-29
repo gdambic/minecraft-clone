@@ -62,7 +62,7 @@ namespace
 		case EBlockType::BirchLeaves: return FColor(40, 110, 40);
 		default:
 		{
-			const uint32 Hash = GetTypeHash((uint8)Type) * 2654435761u;
+			const uint32 Hash = GetTypeHash((uint16)Type) * 2654435761u;
 			return FColor(64 + (Hash & 127), 64 + ((Hash >> 8) & 127), 64 + ((Hash >> 16) & 127));
 		}
 		}
@@ -553,7 +553,8 @@ void AVoxelWorld::RunCaveTest()
 	}
 
 	// --- Slojevi kamena i nakupine: broj blokova svakog tipa i pravila slojeva ---
-	int64 TypeCounts[256] = {};
+	TArray<int64> TypeCounts;
+	TypeCounts.SetNumZeroed(VoxelGrid::MaxBlockTypes);
 	int32 BedrockFloorErrors = 0;
 	int32 DeepLayerErrors = 0;
 	const FStoneLayers StoneLayers = Params.Underground ? Params.Underground->Layers : FStoneLayers();
@@ -565,7 +566,7 @@ void AVoxelWorld::RunCaveTest()
 			for (int32 Z = WorldMinZ; Z <= Height; Z++)
 			{
 				const EBlockType Type = BlockAt(RX, RY, Z);
-				TypeCounts[(uint8)Type]++;
+				TypeCounts[(uint16)Type]++;
 				if (StoneLayers.DeepBlock != EBlockType::Air && Z <= StoneLayers.DeepFullAtAndBelow && Type == StoneLayers.DeepReplaces)
 				{
 					DeepLayerErrors++;
@@ -578,7 +579,7 @@ void AVoxelWorld::RunCaveTest()
 		}
 	}
 	const UEnum* BlockEnum = StaticEnum<EBlockType>();
-	for (int32 Type = 1; Type < 256; Type++)
+	for (int32 Type = 1; Type < VoxelGrid::MaxBlockTypes; Type++)
 	{
 		if (TypeCounts[Type] > 0)
 		{

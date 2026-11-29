@@ -1,0 +1,18 @@
+{
+  "id": "brown_stained_glass_pane",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "BrownStainedGlass"
+    }
+  },
+  "result": {
+    "item": "BrownStainedGlassPane",
+    "count": 16
+  },
+  "gridSize": 3
+}

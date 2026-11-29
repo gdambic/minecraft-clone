@@ -1,0 +1,17 @@
+{
+  "id": "acacia_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "AcaciaPlanks"
+    }
+  },
+  "result": {
+    "item": "AcaciaSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,17 @@
+{
+  "id": "magenta_dye_from_purple_and_pink",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "PurpleDye"
+    },
+    {
+      "item": "PinkDye"
+    }
+  ],
+  "result": {
+    "item": "MagentaDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

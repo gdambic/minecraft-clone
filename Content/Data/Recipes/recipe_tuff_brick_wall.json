@@ -1,0 +1,18 @@
+{
+  "id": "tuff_brick_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "TuffBricks"
+    }
+  },
+  "result": {
+    "item": "TuffBrickWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

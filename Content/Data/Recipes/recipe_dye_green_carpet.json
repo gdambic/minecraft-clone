@@ -1,0 +1,33 @@
+{
+  "id": "dye_green_carpet",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "GreenDye"
+    },
+    {
+      "items": [
+        "BlackCarpet",
+        "BlueCarpet",
+        "BrownCarpet",
+        "CyanCarpet",
+        "GrayCarpet",
+        "LightBlueCarpet",
+        "LightGrayCarpet",
+        "LimeCarpet",
+        "MagentaCarpet",
+        "OrangeCarpet",
+        "PinkCarpet",
+        "PurpleCarpet",
+        "RedCarpet",
+        "YellowCarpet",
+        "WhiteCarpet"
+      ]
+    }
+  ],
+  "result": {
+    "item": "GreenCarpet",
+    "count": 1
+  },
+  "gridSize": 2
+}

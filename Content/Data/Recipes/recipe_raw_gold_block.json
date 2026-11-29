@@ -1,0 +1,19 @@
+{
+  "id": "raw_gold_block",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "RawGold"
+    }
+  },
+  "result": {
+    "item": "RawGoldBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}

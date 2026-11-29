@@ -1,0 +1,17 @@
+{
+  "id": "cut_red_sandstone_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "CutRedSandstone"
+    }
+  },
+  "result": {
+    "item": "CutRedSandstoneSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

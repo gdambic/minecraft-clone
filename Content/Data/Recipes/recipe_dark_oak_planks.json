@@ -1,0 +1,19 @@
+{
+  "id": "dark_oak_planks",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "items": [
+        "DarkOakLog",
+        "DarkOakWood",
+        "StrippedDarkOakLog",
+        "StrippedDarkOakWood"
+      ]
+    }
+  ],
+  "result": {
+    "item": "DarkOakPlanks",
+    "count": 4
+  },
+  "gridSize": 2
+}

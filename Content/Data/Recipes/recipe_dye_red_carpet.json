@@ -1,0 +1,33 @@
+{
+  "id": "dye_red_carpet",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "RedDye"
+    },
+    {
+      "items": [
+        "BlackCarpet",
+        "BlueCarpet",
+        "BrownCarpet",
+        "CyanCarpet",
+        "GrayCarpet",
+        "GreenCarpet",
+        "LightBlueCarpet",
+        "LightGrayCarpet",
+        "LimeCarpet",
+        "MagentaCarpet",
+        "OrangeCarpet",
+        "PinkCarpet",
+        "PurpleCarpet",
+        "YellowCarpet",
+        "WhiteCarpet"
+      ]
+    }
+  ],
+  "result": {
+    "item": "RedCarpet",
+    "count": 1
+  },
+  "gridSize": 2
+}

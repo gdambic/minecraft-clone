@@ -1,0 +1,19 @@
+{
+  "id": "dark_oak_door",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "DarkOakPlanks"
+    }
+  },
+  "result": {
+    "item": "DarkOakDoor",
+    "count": 3
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,14 @@
+{
+  "id": "cherry_button",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "CherryPlanks"
+    }
+  ],
+  "result": {
+    "item": "CherryButton",
+    "count": 1
+  },
+  "gridSize": 2
+}

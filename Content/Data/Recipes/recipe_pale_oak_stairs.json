@@ -1,0 +1,19 @@
+{
+  "id": "pale_oak_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "PaleOakPlanks"
+    }
+  },
+  "result": {
+    "item": "PaleOakStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,17 @@
+{
+  "id": "gray_carpet",
+  "type": "shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "GrayWool"
+    }
+  },
+  "result": {
+    "item": "GrayCarpet",
+    "count": 3
+  },
+  "gridSize": 2
+}

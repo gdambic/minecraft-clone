@@ -1,9 +1,19 @@
 {
-    "id": "oak_planks",
-    "type": "shapeless",
-    "ingredients": [
-        { "item": "OakLog", "count": 1 }
-    ],
-    "result": { "item": "OakPlanks", "count": 4 },
-    "gridSize": 2
+  "id": "oak_planks",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "items": [
+        "OakLog",
+        "OakWood",
+        "StrippedOakLog",
+        "StrippedOakWood"
+      ]
+    }
+  ],
+  "result": {
+    "item": "OakPlanks",
+    "count": 4
+  },
+  "gridSize": 2
 }

@@ -1,0 +1,33 @@
+{
+  "id": "dye_red_wool",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "RedDye"
+    },
+    {
+      "items": [
+        "BlackWool",
+        "BlueWool",
+        "BrownWool",
+        "CyanWool",
+        "GrayWool",
+        "GreenWool",
+        "LightBlueWool",
+        "LightGrayWool",
+        "LimeWool",
+        "MagentaWool",
+        "OrangeWool",
+        "PinkWool",
+        "PurpleWool",
+        "YellowWool",
+        "WhiteWool"
+      ]
+    }
+  ],
+  "result": {
+    "item": "RedWool",
+    "count": 1
+  },
+  "gridSize": 2
+}

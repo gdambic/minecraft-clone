@@ -1,0 +1,19 @@
+{
+  "id": "deepslate_tile_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "DeepslateTiles"
+    }
+  },
+  "result": {
+    "item": "DeepslateTileStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

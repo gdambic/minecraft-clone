@@ -1,0 +1,12 @@
+{
+  "id": "purple_glazed_terracotta",
+  "type": "smelting",
+  "ingredient": {
+    "item": "PurpleTerracotta"
+  },
+  "result": {
+    "item": "PurpleGlazedTerracotta",
+    "count": 1
+  },
+  "cookingTime": 200
+}

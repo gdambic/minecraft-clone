@@ -1,0 +1,21 @@
+{
+  "id": "oak_fence_gate",
+  "type": "shaped",
+  "pattern": [
+    "#W#",
+    "#W#"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
+    },
+    "W": {
+      "item": "OakPlanks"
+    }
+  },
+  "result": {
+    "item": "OakFenceGate",
+    "count": 1
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,19 @@
+{
+  "id": "lapis_block",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "LapisLazuli"
+    }
+  },
+  "result": {
+    "item": "LapisBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}

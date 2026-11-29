@@ -1,0 +1,18 @@
+{
+  "id": "deepslate_tiles",
+  "type": "shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "DeepslateBricks"
+    }
+  },
+  "result": {
+    "item": "DeepslateTiles",
+    "count": 4
+  },
+  "gridSize": 2
+}

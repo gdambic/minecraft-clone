@@ -1,0 +1,18 @@
+{
+  "id": "polished_deepslate",
+  "type": "shaped",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "CobbledDeepslate"
+    }
+  },
+  "result": {
+    "item": "PolishedDeepslate",
+    "count": 4
+  },
+  "gridSize": 2
+}

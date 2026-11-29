@@ -1,14 +1,24 @@
 {
-    "id": "torch",
-    "type": "shaped",
-    "pattern": [
-        "C",
-        "S"
-    ],
-    "key": {
-        "C": { "items": ["Coal", "Charcoal"] },
-        "S": { "item": "Stick" }
+  "id": "torch",
+  "type": "shaped",
+  "pattern": [
+    "X",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "Torch", "count": 4 },
-    "gridSize": 2
+    "X": {
+      "items": [
+        "Coal",
+        "Charcoal"
+      ]
+    }
+  },
+  "result": {
+    "item": "Torch",
+    "count": 4
+  },
+  "gridSize": 2
 }

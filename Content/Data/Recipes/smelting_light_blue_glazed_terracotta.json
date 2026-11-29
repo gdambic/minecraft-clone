@@ -1,0 +1,12 @@
+{
+  "id": "light_blue_glazed_terracotta",
+  "type": "smelting",
+  "ingredient": {
+    "item": "LightBlueTerracotta"
+  },
+  "result": {
+    "item": "LightBlueGlazedTerracotta",
+    "count": 1
+  },
+  "cookingTime": 200
+}

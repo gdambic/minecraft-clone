@@ -1,15 +1,22 @@
 {
-    "id": "golden_pickaxe",
-    "type": "shaped",
-    "pattern": [
-        "XXX",
-        " S ",
-        " S "
-    ],
-    "key": {
-        "X": { "item": "GoldIngot" },
-        "S": { "item": "Stick" }
+  "id": "golden_pickaxe",
+  "type": "shaped",
+  "pattern": [
+    "XXX",
+    " # ",
+    " # "
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
     },
-    "result": { "item": "GoldenPickaxe", "count": 1 },
-    "gridSize": 3
+    "X": {
+      "item": "GoldIngot"
+    }
+  },
+  "result": {
+    "item": "GoldenPickaxe",
+    "count": 1
+  },
+  "gridSize": 3
 }

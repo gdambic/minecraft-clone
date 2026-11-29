@@ -1,0 +1,12 @@
+{
+  "id": "smooth_red_sandstone",
+  "type": "smelting",
+  "ingredient": {
+    "item": "RedSandstone"
+  },
+  "result": {
+    "item": "SmoothRedSandstone",
+    "count": 1
+  },
+  "cookingTime": 200
+}

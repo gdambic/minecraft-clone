@@ -37,8 +37,28 @@ enum class EBlockBehavior : uint8
 	RedstoneWallTorch,  // Oslonac kao WallTorch, bez plamena i dima
 	FaceAttached,       // FaceAttachedHorizontalDirectionalBlock (gumb, poluga): svojstva face (floor/wall/ceiling) i facing; treba cvrstu stranicu bloka na koji je pricvrscen
 	WallSign,           // WallSignBlock: treba blok s kolizijom iza sebe (svojstvo facing)
-	Slab                // SlabBlock: svojstvo type (bottom/top); bez uvjeta opstanka
+	Slab,               // SlabBlock: svojstvo type (bottom/top/double); bez uvjeta opstanka
+	Falling,            // FallingBlock (sljunak, pijesak): bez oslonca ispod sebe pada nakon 2 ticka
+	Lever,              // LeverBlock: oslonac i postavljanje kao FaceAttached; desni klik prebacuje svojstvo powered
+	Button,             // ButtonBlock: oslonac i postavljanje kao FaceAttached; desni klik ga pritisne, vraca se sam nakon PressTicks
+	Pillar,             // RotatedPillarBlock (deblo, kost): svojstvo axis po osi kliknute stranice
+	Facing,             // GlazedTerracottaBlock: svojstvo facing suprotno od vodoravnog smjera pogleda igraca
+	Carpet,             // CarpetBlock: opstaje dok ispod nije zrak
+	Fence,              // FenceBlock: north/east/south/west po susjedima (updateShape)
+	Wall,               // WallBlock: strane none/low/tall i stup up po susjedima i bloku iznad
+	Pane,               // IronBarsBlock (resetke, staklena ploca): north/east/south/west po susjedima
+	Stairs,             // StairBlock: facing po pogledu, half po kliku, shape po susjednim stepenicama
+	Door,               // DoorBlock: dva bloka (half), hinge po susjedima, desni klik otvara (openByHand)
+	Trapdoor,           // TrapDoorBlock: facing i half po kliknutoj stranici, desni klik otvara (openByHand)
+	FenceGate,          // FenceGateBlock: otvara se prema igracu, in_wall izmedu zidova
+	Ladder              // LadderBlock: na cvrstoj stranici bloka iza sebe; penjalica (oznaka climbable)
 };
+
+/** Blokovi pricvrsceni na stranicu susjeda (Minecraftov FaceAttachedHorizontalDirectionalBlock) */
+inline bool IsFaceAttachedBehavior(EBlockBehavior Behavior)
+{
+	return Behavior == EBlockBehavior::FaceAttached || Behavior == EBlockBehavior::Lever || Behavior == EBlockBehavior::Button;
+}
 
 /**
  * Svojstvo stanja bloka (Minecraft block state property), npr. facing s
@@ -86,20 +106,20 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	GENERATED_BODY()
 
 	/** Tip bloka */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
+	UPROPERTY(EditAnywhere, Category = "Block")
 	EBlockType BlockType = EBlockType::Air;
 
-	/** Item koji pada kad se blok uništi */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
+	/**
+	 * Predmet bloka za BlockTypeToItemType. Pri lomu ispada ono sto kaze
+	 * Minecraftova tablica plijena (Content/Data/LootTables, LootTable.h); samo blok
+	 * bez tablice (Limestone) ispusti jedan komad ovog predmeta.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Block")
 	EItemType DropItemType = EItemType::None;
 
 	/** Item iz kojeg se može postaviti ovaj blok (None = ne može se postaviti) */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
+	UPROPERTY(EditAnywhere, Category = "Block")
 	EItemType PlaceableFromItem = EItemType::None;
-
-	/** Šansa za drop (0.0-1.0), default 1.0 = uvijek */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block", meta = (ClampMin = "0.0", ClampMax = "1.0"))
-	float DropChance = 1.0f;
 
 	/**
 	 * Vrijeme potrebno za uništenje bloka golom rukom (sekunde). Kao u Minecraftu:
@@ -130,23 +150,6 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
 	EToolTier RequiredToolTier = EToolTier::None;
-
-	/** Koliko komada DropItemType ispadne: nasumicno izmedu Min i Max, ukljucivo (JSON "dropCountMin"/"dropCountMax"). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block", meta = (ClampMin = "1"))
-	int32 DropCountMin = 1;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block", meta = (ClampMin = "1"))
-	int32 DropCountMax = 1;
-
-	/**
-	 * Rijedak drop koji ZAMJENJUJE obicni (JSON "rareDropItemType" i
-	 * "rareDropChance") - Gravel u 10 % slucajeva ispusti Flint umjesto sebe.
-	 */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
-	EItemType RareDropItemType = EItemType::None;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block", meta = (ClampMin = "0.0", ClampMax = "1.0"))
-	float RareDropChance = 0.0f;
 
 	/**
 	 * Sound grupa bloka (JSON "soundGroup": "stone"/"wood"/"gravel"/"grass"/
@@ -208,6 +211,38 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
 	bool bSturdy = true;
 
+	/**
+	 * Reagira li blok na nasumicni tick (JSON "randomTicks", Minecraftov
+	 * isRandomlyTicking): svijet ga povremeno izabere i pusti da napravi korak
+	 */
+	bool bRandomTicks = false;
+
+	/** Koliko tickova gumb ostaje pritisnut (JSON "pressTicks"; kameni 20, drveni 30) */
+	int32 PressTicks = 20;
+
+	/** Broj polja sadrzaja bloka (JSON "containerSize", FBlockEntity); 0 = blok nema sadrzaj. Pec 3. */
+	int32 ContainerSize = 0;
+
+	/**
+	 * Gornja stranica drzi baklju u sredini (JSON "supportsCenter", Minecraftov
+	 * SupportType.CENTER): zid, ograda, staklena ploca. Puna stranica (sturdy) to ukljucuje.
+	 */
+	bool bSupportsCenter = false;
+
+	/**
+	 * Minecraftova kolizija po stanju (JSON "collision": kljuc stanja -> kutije u pikselima),
+	 * u prostoru modela stanja (bez zakreta stanja), u jedinicama bloka (-0.5..0.5).
+	 * Prazno polje = blok koristi kutiju oko modela; prazan popis stanja = stanje je prolazno
+	 * (otvorena vrata ograde). Ograda i zid su visoki 1.5 bloka, stepenice dvije kutije.
+	 */
+	TArray<TArray<FBox>> StateCollision;
+
+	/** Otvara li ga desni klik (JSON "openByHand", BlockSetType.canOpenByHand); zeljezna vrata ne */
+	bool bOpenByHand = true;
+
+	/** Blok u koji ga sjekira pretvori desnim klikom (JSON "strippedBlock", AxeItem.STRIPPABLES); Air = nijedan */
+	EBlockType StrippedBlock = EBlockType::Air;
+
 	/** Svojstva stanja (JSON "properties"); prazno = blok ima jedno stanje */
 	TArray<FBlockStateProperty> StateProperties;
 
@@ -240,8 +275,24 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	bool bHasShape = false;
 	FBox Shape = FBox(ForceInit);
 
-	/** Model bloka koji nije kocka (JSON "model"); nullptr = Mesh */
+	/** Model bloka koji nije kocka (JSON "model"); nullptr = Mesh. Isto sto i Models[0]. */
 	TSharedPtr<const FBlockModel> Model;
+
+	/**
+	 * Svi modeli bloka, kao u Minecraftovom blockstates JSON-u: "model" je prvi,
+	 * slijede imenovani iz "models", pa modeli slozeni iz dijelova ("multipart":
+	 * po jedan za svaku razlicitu kombinaciju dijelova). Prazno = Mesh.
+	 */
+	TArray<TSharedPtr<const FBlockModel>> Models;
+
+	/** Indeks u Models po stanju (JSON "variants" -> "model", "multipart"); prazno = svako stanje koristi model 0 */
+	TArray<uint16> StateModel;
+
+	/** Model koji blok ima u stanju State */
+	int32 GetStateModel(uint16 State) const
+	{
+		return StateModel.IsValidIndex(State) ? StateModel[State] : 0;
+	}
 
 	/** Broj stanja = umnozak broja vrijednosti svih svojstava (najmanje 1) */
 	int32 GetNumStates() const
@@ -255,7 +306,7 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	}
 
 	/** Vrijednost svojstva u stanju; prazno ako svojstvo ne postoji */
-	FString GetStatePropertyValue(uint8 State, const FString& Name) const
+	FString GetStatePropertyValue(uint16 State, const FString& Name) const
 	{
 		int32 Remaining = State;
 		for (const FBlockStateProperty& Property : StateProperties)
@@ -271,7 +322,7 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	}
 
 	/** Stanje jednako State, osim sto svojstvo Name ima vrijednost Value. Nepoznato svojstvo ili vrijednost vraca State. */
-	uint8 WithStatePropertyValue(uint8 State, const FString& Name, const FString& Value) const
+	uint16 WithStatePropertyValue(uint16 State, const FString& Name, const FString& Value) const
 	{
 		int32 Multiplier = 1;
 		int32 Remaining = State;
@@ -281,7 +332,7 @@ struct MINECRAFTCLONE_API FBlockDefinition
 			if (Property.Name == Name)
 			{
 				const int32 NewIndex = Property.Values.IndexOfByKey(Value);
-				return NewIndex == INDEX_NONE ? State : (uint8)(State + (NewIndex - Remaining % Count) * Multiplier);
+				return NewIndex == INDEX_NONE ? State : (uint16)(State + (NewIndex - Remaining % Count) * Multiplier);
 			}
 			Remaining /= Count;
 			Multiplier *= Count;
@@ -290,13 +341,13 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	}
 
 	/** Zakret modela za stanje (0 ako blok nema varijante) */
-	float GetStateYaw(uint8 State) const
+	float GetStateYaw(uint16 State) const
 	{
 		return StateYaw.IsValidIndex(State) ? StateYaw[State] : 0.f;
 	}
 
 	/** Polozaj modela za stanje u lokalnom prostoru bloka; pomak pomnozen s BlockSize */
-	FTransform GetStateTransform(uint8 State, float BlockSize) const
+	FTransform GetStateTransform(uint16 State, float BlockSize) const
 	{
 		if (!StateTransform.IsValidIndex(State))
 		{
@@ -308,19 +359,19 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	}
 
 	/** Razina svjetla koju blok daje u stanju State */
-	int32 GetStateLightLevel(uint8 State) const
+	int32 GetStateLightLevel(uint16 State) const
 	{
 		return StateLightLevel.IsValidIndex(State) ? StateLightLevel[State] : LightLevel;
 	}
 
 	/** Inacica izgleda za stanje (0 ako blok ima jedan izgled) */
-	float GetStateVariant(uint8 State) const
+	float GetStateVariant(uint16 State) const
 	{
 		return StateVariant.IsValidIndex(State) ? StateVariant[State] : 0.f;
 	}
 
 	/** Smjer u koji blok gleda (svojstvo "facing"); nula ako ga nema */
-	FIntVector GetFacing(uint8 State) const
+	FIntVector GetFacing(uint16 State) const
 	{
 		return BlockFacing::DirectionFromName(GetStatePropertyValue(State, TEXT("facing")));
 	}
@@ -346,6 +397,13 @@ struct MINECRAFTCLONE_API FBlockAssets
 
 	UPROPERTY()
 	UMaterialInterface* Material = nullptr;
+
+	/**
+	 * Mesh po modelu bloka (FBlockDefinition::Models); [0] je Mesh. Ostali
+	 * nastaju kad zatrebaju (AVoxelWorld::GetModelMesh), nullptr = jos nije izgraden.
+	 */
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMesh>> ModelMeshes;
 };
 
 /**
@@ -384,7 +442,7 @@ struct MINECRAFTCLONE_API FItemDefinition
 	GENERATED_BODY()
 
 	/** Tip itema */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item")
+	UPROPERTY(EditAnywhere, Category = "Item")
 	EItemType ItemType = EItemType::None;
 
 	/** Ime itema za prikaz */
@@ -411,7 +469,7 @@ struct MINECRAFTCLONE_API FItemDefinition
 	 * Zidna inacica bloka koji predmet postavlja (JSON "wallBlock"; Minecraft
 	 * StandingAndWallBlockItem). Air = predmet postavlja samo jedan blok.
 	 */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item")
+	UPROPERTY(EditAnywhere, Category = "Item")
 	EBlockType WallBlock = EBlockType::Air;
 
 	/**

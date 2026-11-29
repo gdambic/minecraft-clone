@@ -1,0 +1,17 @@
+{
+  "id": "dark_oak_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "DarkOakPlanks"
+    }
+  },
+  "result": {
+    "item": "DarkOakSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

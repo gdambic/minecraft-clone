@@ -1,0 +1,17 @@
+{
+  "id": "smooth_stone_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "SmoothStone"
+    }
+  },
+  "result": {
+    "item": "SmoothStoneSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

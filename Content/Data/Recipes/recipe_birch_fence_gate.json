@@ -1,0 +1,21 @@
+{
+  "id": "birch_fence_gate",
+  "type": "shaped",
+  "pattern": [
+    "#W#",
+    "#W#"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
+    },
+    "W": {
+      "item": "BirchPlanks"
+    }
+  },
+  "result": {
+    "item": "BirchFenceGate",
+    "count": 1
+  },
+  "gridSize": 3
+}

@@ -119,7 +119,8 @@ bool UCraftingRecipeRegistry::ParseRecipeFromJson(const FString& JsonString, FCr
 				if (IngObject.IsValid())
 				{
 					FCraftingIngredient Ingredient;
-					Ingredient.ItemType = StringToItemType(IngObject->GetStringField(TEXT("item")));
+					Ingredient.Items = ParseItemList(IngObject);
+					Ingredient.ItemType = Ingredient.Items.Num() > 0 ? Ingredient.Items[0] : EItemType::None;
 					Ingredient.Count = IngObject->HasField(TEXT("count"))
 						? IngObject->GetIntegerField(TEXT("count"))
 						: 1;
@@ -267,39 +268,53 @@ const FCraftingRecipe* UCraftingRecipeRegistry::FindMatchingRecipe(const TArray<
 
 bool UCraftingRecipeRegistry::MatchesShapelessRecipe(const FCraftingRecipe& Recipe, const TArray<EItemType>& CraftingGrid) const
 {
-	// Prebroji iteme u gridu
-	TMap<EItemType, int32> GridItemCounts;
+	// ShapelessRecipe.matches: svaki predmet u mrezi pripada tocno jednom sastojku i
+	// svaki sastojak dobije tocno jedan predmet. Sastojak moze primati vise predmeta
+	// (oznaka), pa se trazi pridruzivanje (StackedContents) pretrazivanjem unatrag.
+	TArray<EItemType> Placed;
 	for (EItemType Item : CraftingGrid)
 	{
 		if (Item != EItemType::None)
 		{
-			GridItemCounts.FindOrAdd(Item)++;
+			Placed.Add(Item);
 		}
 	}
-
-	// Prebroji potrebne ingredijente
-	TMap<EItemType, int32> RequiredCounts;
+	TArray<const FCraftingIngredient*> Needed;
 	for (const FCraftingIngredient& Ingredient : Recipe.Ingredients)
 	{
-		RequiredCounts.FindOrAdd(Ingredient.ItemType) += Ingredient.Count;
+		for (int32 i = 0; i < Ingredient.Count; i++)
+		{
+			Needed.Add(&Ingredient);
+		}
 	}
-
-	// Provjeri da grid ima točno potrebne iteme
-	if (GridItemCounts.Num() != RequiredCounts.Num())
+	if (Placed.Num() != Needed.Num())
 	{
 		return false;
 	}
 
-	for (const auto& Pair : RequiredCounts)
+	TArray<bool> Used;
+	Used.Init(false, Placed.Num());
+	TFunction<bool(int32)> Assign = [&](int32 Index) -> bool
 	{
-		const int32* GridCount = GridItemCounts.Find(Pair.Key);
-		if (!GridCount || *GridCount != Pair.Value)
+		if (Index == Needed.Num())
 		{
-			return false;
+			return true;
 		}
-	}
-
-	return true;
+		for (int32 Slot = 0; Slot < Placed.Num(); Slot++)
+		{
+			if (!Used[Slot] && Needed[Index]->Accepts(Placed[Slot]))
+			{
+				Used[Slot] = true;
+				if (Assign(Index + 1))
+				{
+					return true;
+				}
+				Used[Slot] = false;
+			}
+		}
+		return false;
+	};
+	return Assign(0);
 }
 
 bool UCraftingRecipeRegistry::MatchesShapedRecipe(const FCraftingRecipe& Recipe, const TArray<EItemType>& CraftingGrid, int32 GridSize) const

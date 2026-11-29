@@ -1,0 +1,18 @@
+{
+  "id": "mangrove_wood",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "MangroveLog"
+    }
+  },
+  "result": {
+    "item": "MangroveWood",
+    "count": 3
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,19 @@
+{
+  "id": "smooth_sandstone_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "SmoothSandstone"
+    }
+  },
+  "result": {
+    "item": "SmoothSandstoneStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

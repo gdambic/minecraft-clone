@@ -1,0 +1,18 @@
+{
+  "id": "diorite_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Diorite"
+    }
+  },
+  "result": {
+    "item": "DioriteWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

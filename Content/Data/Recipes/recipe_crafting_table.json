@@ -1,13 +1,29 @@
 {
-    "id": "crafting_table",
-    "type": "shaped",
-    "pattern": [
-        "PP",
-        "PP"
-    ],
-    "key": {
-        "P": { "items": ["OakPlanks", "BirchPlanks"] }
-    },
-    "result": { "item": "CraftingTable", "count": 1 },
-    "gridSize": 2
+  "id": "crafting_table",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "items": [
+        "OakPlanks",
+        "SprucePlanks",
+        "BirchPlanks",
+        "JunglePlanks",
+        "AcaciaPlanks",
+        "DarkOakPlanks",
+        "PaleOakPlanks",
+        "MangrovePlanks",
+        "BambooPlanks",
+        "CherryPlanks"
+      ]
+    }
+  },
+  "result": {
+    "item": "CraftingTable",
+    "count": 1
+  },
+  "gridSize": 2
 }

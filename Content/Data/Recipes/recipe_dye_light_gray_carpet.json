@@ -1,0 +1,33 @@
+{
+  "id": "dye_light_gray_carpet",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "LightGrayDye"
+    },
+    {
+      "items": [
+        "BlackCarpet",
+        "BlueCarpet",
+        "BrownCarpet",
+        "CyanCarpet",
+        "GrayCarpet",
+        "GreenCarpet",
+        "LightBlueCarpet",
+        "LimeCarpet",
+        "MagentaCarpet",
+        "OrangeCarpet",
+        "PinkCarpet",
+        "PurpleCarpet",
+        "RedCarpet",
+        "YellowCarpet",
+        "WhiteCarpet"
+      ]
+    }
+  ],
+  "result": {
+    "item": "LightGrayCarpet",
+    "count": 1
+  },
+  "gridSize": 2
+}

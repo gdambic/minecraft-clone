@@ -1,0 +1,23 @@
+{
+  "id": "sandstone_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "items": [
+        "Sandstone",
+        "ChiseledSandstone",
+        "CutSandstone"
+      ]
+    }
+  },
+  "result": {
+    "item": "SandstoneStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

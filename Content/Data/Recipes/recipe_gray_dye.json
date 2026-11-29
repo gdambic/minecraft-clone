@@ -1,0 +1,17 @@
+{
+  "id": "gray_dye",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BlackDye"
+    },
+    {
+      "item": "WhiteDye"
+    }
+  ],
+  "result": {
+    "item": "GrayDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

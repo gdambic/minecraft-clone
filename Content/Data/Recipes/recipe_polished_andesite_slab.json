@@ -1,0 +1,17 @@
+{
+  "id": "polished_andesite_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "PolishedAndesite"
+    }
+  },
+  "result": {
+    "item": "PolishedAndesiteSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

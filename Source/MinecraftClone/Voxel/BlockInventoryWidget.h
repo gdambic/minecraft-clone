@@ -33,7 +33,7 @@ public:
 	 * @param OldCount - stara količina
 	 * @param NewCount - nova količina
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Block Inventory")
+	UFUNCTION(Category = "Block Inventory")
 	void HandleInventoryChanged(EItemType ItemType, int32 OldCount, int32 NewCount);
 
 	/**
@@ -41,7 +41,7 @@ public:
 	 * @param NewIndex - novi selektirani index
 	 * @param NewItemType - novi tip itema
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Block Inventory")
+	UFUNCTION(Category = "Block Inventory")
 	void HandleSelectedItemChanged(int32 NewIndex, EItemType NewItemType);
 
 	/**

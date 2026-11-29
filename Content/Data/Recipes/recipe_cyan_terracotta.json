@@ -1,0 +1,22 @@
+{
+  "id": "cyan_terracotta",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Terracotta"
+    },
+    "X": {
+      "item": "CyanDye"
+    }
+  },
+  "result": {
+    "item": "CyanTerracotta",
+    "count": 8
+  },
+  "gridSize": 3
+}

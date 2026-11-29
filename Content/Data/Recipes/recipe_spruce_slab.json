@@ -1,0 +1,17 @@
+{
+  "id": "spruce_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "SprucePlanks"
+    }
+  },
+  "result": {
+    "item": "SpruceSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

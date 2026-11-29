@@ -1,0 +1,19 @@
+{
+  "id": "acacia_planks",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "items": [
+        "AcaciaLog",
+        "AcaciaWood",
+        "StrippedAcaciaLog",
+        "StrippedAcaciaWood"
+      ]
+    }
+  ],
+  "result": {
+    "item": "AcaciaPlanks",
+    "count": 4
+  },
+  "gridSize": 2
+}
