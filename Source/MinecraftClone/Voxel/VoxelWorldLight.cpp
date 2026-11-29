@@ -160,7 +160,7 @@ void AVoxelWorld::RemoveLight(const FIntVector& Pos, TArray<FIntVector>& OutReli
 				// Slabije svjetlo je moglo doci iz celije koja se gasi
 				SetBlockLightAt(Neighbor, 0);
 				Queue.Emplace(Neighbor, NeighborLevel);
-				if (EmissionByType[(uint8)GetBlockTypeAt(Neighbor)] > 0)
+				if (GetEmissionAt(Neighbor) > 0)
 				{
 					Emitters.Add(Neighbor);
 				}
@@ -176,17 +176,17 @@ void AVoxelWorld::RemoveLight(const FIntVector& Pos, TArray<FIntVector>& OutReli
 	// Izvor koji je usput ugasen opet svijetli svojom razinom
 	for (const FIntVector& Emitter : Emitters)
 	{
-		SetBlockLightAt(Emitter, EmissionByType[(uint8)GetBlockTypeAt(Emitter)]);
+		SetBlockLightAt(Emitter, GetEmissionAt(Emitter));
 		OutRelight.Add(Emitter);
 	}
 }
 
-void AVoxelWorld::UpdateLightForBlockChange(const FIntVector& Pos, EBlockType NewType)
+void AVoxelWorld::UpdateLightForBlockChange(const FIntVector& Pos, EBlockType NewType, uint8 NewState)
 {
 	TArray<FIntVector> Relight;
 	RemoveLight(Pos, Relight);
 
-	const uint8 Emission = EmissionByType[(uint8)NewType];
+	const uint8 Emission = GetEmission(NewType, NewState);
 	if (Emission > 0)
 	{
 		SetBlockLightAt(Pos, Emission);
@@ -225,7 +225,7 @@ void AVoxelWorld::InitChunkLight(FVoxelChunk& Chunk)
 			for (int32 LocalX = 0; LocalX < ChunkSize; LocalX++)
 			{
 				const FIntVector Local(LocalX, LocalY, Z);
-				const uint8 Emission = EmissionByType[(uint8)Chunk.Blocks[LocalIndex(Local)]];
+				const uint8 Emission = GetEmission(Chunk.Blocks[LocalIndex(Local)], Chunk.GetState(Local));
 				if (Emission > 0)
 				{
 					Chunk.SetLight(Local, Emission);
@@ -300,10 +300,21 @@ void AVoxelWorld::ComputeFaceLights(const FIntVector& Pos, EBlockType Type, floa
 		return;
 	}
 
-	// Stranica pune kocke je svijetla koliko i celija ispred nje
+	// Stranica pune kocke je svijetla koliko i celija ispred nje. Materijal
+	// stranicu bira po normali u prostoru instance, pa se za zakrenuti blok
+	// (pec) smjer stranice prvo zakrece u smjer svijeta.
+	const TArray<float>& Yaws = StateYawByType[(uint8)Type];
+	const uint8 State = Yaws.Num() > 0 ? GetBlockStateAt(Pos) : 0;
+	const float Yaw = Yaws.IsValidIndex(State) ? Yaws[State] : 0.f;
 	for (int32 Face = 0; Face < 6; Face++)
 	{
-		OutSix[Face] = LightLevelToBrightness(GetBlockLightAt(Pos + GLightDirections[Face]));
+		FIntVector Direction = GLightDirections[Face];
+		if (Yaw != 0.f && Direction.Z == 0)
+		{
+			const FVector Rotated = FRotator(0.f, Yaw, 0.f).RotateVector(FVector(Direction));
+			Direction = FIntVector(FMath::RoundToInt(Rotated.X), FMath::RoundToInt(Rotated.Y), 0);
+		}
+		OutSix[Face] = LightLevelToBrightness(GetBlockLightAt(Pos + Direction));
 	}
 }
 

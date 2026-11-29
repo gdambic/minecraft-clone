@@ -94,6 +94,9 @@ struct FChunkGenParams
 	/** Showcase za chunk (0,0): po jedan blok svake registrirane definicije, u redovima po 16. Prazno = bez showcasea. */
 	TArray<EBlockType> ShowcaseBlocks;
 
+	/** Stanje svakog bloka iz ShowcaseBlocks (pec gleda prema igracu); prazno = sva stanja 0 */
+	TArray<uint8> ShowcaseStates;
+
 	/**
 	 * Zidni blok u showcaseu (zidna baklja): ne stoji u redu, nego po jedan na
 	 * svakoj bocnoj stranici bloka ShowcaseWallSupport iza redova. Air = nema ga.

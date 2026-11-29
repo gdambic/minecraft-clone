@@ -65,7 +65,7 @@ void UInventoryScreenWidget::InitializeScreen()
 	// tiho zavrsi kao nullptr - ovaj log to cini vidljivim
 	UE_LOG(LogTemp, Log, TEXT("InventoryScreen '%s': CraftingPanel=%s, InventoryPanel=%s"),
 		*GetName(),
-		CraftingPanel ? TEXT("OK") : TEXT("NIJE PRONADEN (ime instance mora biti 'CraftingPanel')"),
+		CraftingPanel ? TEXT("OK") : TEXT("nema (ekran bez mreze za izradu, ili ime instance nije 'CraftingPanel')"),
 		InventoryPanel ? TEXT("OK") : TEXT("NIJE PRONADEN (ime instance mora biti 'InventoryPanel')"));
 
 	if (CraftingPanel)
@@ -94,6 +94,7 @@ void UInventoryScreenWidget::RefreshAll()
 	{
 		InventoryPanel->Refresh(InventoryComp);
 	}
+	RefreshExtraPanels();
 	UpdateCursorSlot();
 
 	if (bDragActive)
@@ -109,14 +110,26 @@ bool UInventoryScreenWidget::CanDragInto(int32 SlotIndex) const
 		return false;
 	}
 
-	// Crafting slot izvan aktivnog grida (3x3 slotovi dok je aktivan 2x2)
-	const bool bCraftingIndex = SlotIndex >= UInventoryComponent::CraftingInputStartIndex;
-	if (bCraftingIndex && !InventoryComp->IsCraftingInputSlot(SlotIndex))
+	const FInventorySlot Held = InventoryComp->GetHeldItem();
+
+	if (InventoryComp->IsFurnaceSlotIndex(SlotIndex))
 	{
-		return false;
+		// Polje peci: rezultat ne prima nista, gorivo samo ono sto gori
+		if (!InventoryComp->CanPlaceInSlot(SlotIndex, Held.ItemType))
+		{
+			return false;
+		}
+	}
+	else
+	{
+		// Crafting slot izvan aktivnog grida (3x3 slotovi dok je aktivan 2x2)
+		const bool bCraftingIndex = SlotIndex >= UInventoryComponent::CraftingInputStartIndex;
+		if (bCraftingIndex && !InventoryComp->IsCraftingInputSlot(SlotIndex))
+		{
+			return false;
+		}
 	}
 
-	const FInventorySlot Held = InventoryComp->GetHeldItem();
 	const FInventorySlot Target = InventoryComp->GetSlot(SlotIndex);
 	if (Target.IsEmpty())
 	{
@@ -240,9 +253,19 @@ void UInventoryScreenWidget::QuickMoveAllOfType(int32 ClickedSlot)
 	}
 }
 
+UInventorySlotWidget* UInventoryScreenWidget::FindExtraSlotWidget(int32 SlotIndex) const
+{
+	return nullptr;
+}
+
 UInventorySlotWidget* UInventoryScreenWidget::FindSlotWidget(int32 SlotIndex) const
 {
-	UInventorySlotWidget* SlotWidget = CraftingPanel ? CraftingPanel->FindSlotWidget(SlotIndex) : nullptr;
+	UInventorySlotWidget* SlotWidget = FindExtraSlotWidget(SlotIndex);
+	if (SlotWidget)
+	{
+		return SlotWidget;
+	}
+	SlotWidget = CraftingPanel ? CraftingPanel->FindSlotWidget(SlotIndex) : nullptr;
 	if (!SlotWidget && InventoryPanel)
 	{
 		SlotWidget = InventoryPanel->FindSlotWidget(SlotIndex);

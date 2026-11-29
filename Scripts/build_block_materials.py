@@ -47,6 +47,15 @@ MASTER_MASKED = "M_VoxelBlock_Masked"
 # bez "MI_">, UV dolazi iz modela. C++ gradi mesh iz Blocks.json.
 MASTER_MODEL = "M_BlockModel"
 
+# Kocka s posebnom prednjom stranicom u dvije inacice (pec: ugasena i upaljena).
+# Blok ga dobiva poljem "frontFace": true u Blocks.json; teksture su
+# T_<Blok>_Front i T_<Blok>_FrontLit uz uobicajene tri.
+MASTER_FRONT = "M_VoxelBlock_Front"
+FRONT_FACES = ("Front", "FrontLit")
+
+# Custom data float s inacicom izgleda (AVoxelWorld::VariantCustomFloat)
+VARIANT_DATA_INDEX = 9
+
 # Jacina svjetla blokova za sve materijale odjednom. C++ je postavlja iz
 # konzolne varijable voxel.light.intensity (AVoxelWorld::UpdateLightIntensity).
 LIGHT_COLLECTION = "MPC_BlockLight"
@@ -160,7 +169,7 @@ def _pick_normal_space():
 
 def load_blocks_from_json():
     """
-    Vrati [(block_name, masked, mi_package_path, biome_tint, has_model)] iz
+    Vrati [(block_name, masked, mi_package_path, biome_tint, has_model, front_face)] iz
     Content/Data/Blocks.json.
 
     "material" polje odreduje putanju MI asseta koji se gradi - skripta time
@@ -189,7 +198,7 @@ def load_blocks_from_json():
 
         # "/Game/.../MI_X.MI_X" -> package path "/Game/.../MI_X"
         blocks.append((name, bool(entry.get("masked", False)), material.split(".")[0],
-                       entry.get("biomeTint"), "model" in entry))
+                       entry.get("biomeTint"), "model" in entry, bool(entry.get("frontFace", False))))
 
     return blocks
 
@@ -357,7 +366,7 @@ def light_vector(material, data_index, fallback_name, x, y):
     return total
 
 
-def build_master_material(asset_name, masked, with_tint=False, light_collection=None):
+def build_master_material(asset_name, masked, with_tint=False, light_collection=None, with_front=False):
     """
     Graf:
 
@@ -382,6 +391,14 @@ def build_master_material(asset_name, masked, with_tint=False, light_collection=
                                SideOverlay.A * "SideOverlayStrength")
         SideOverlay je tintani rub trave PREKO netintane zemlje; strength je
         0 po defaultu pa blokovi bez overlay teksture ostaju netaknuti.
+
+    with_front dodaje prednju stranicu (Docs/PLAN_Furnace.md). Prednja je ona
+    kojoj normala u prostoru instance gleda u -Y (Minecraftov sjever; zakret
+    stanja bloka je okrece na pravu stranu svijeta):
+
+        Inacica = PerInstanceCustomData[9] + ScalarParameter "VariantFallback"
+        Prednja = Lerp(Front, FrontLit, saturate(Inacica))
+        Side ulaz postaje Lerp(Side, Prednja, maska prednje stranice)
 
     Na ISM putu boju daje custom data (TintFallback bijel); na actor/item putu
     custom data pada na bijeli default a boju daje TintFallback - uvijek mnozi
@@ -516,6 +533,56 @@ def build_master_material(asset_name, masked, with_tint=False, light_collection=
         _connect(tinted_overlay, "", side_with_overlay, "B")
         _connect(overlay_alpha, "", side_with_overlay, "Alpha")
         side_source = side_with_overlay
+
+    # --- prednja stranica u dvije inacice (pec) ---
+    if with_front:
+        front_samplers = {}
+        for index, face in enumerate(FRONT_FACES):
+            node = _expr(material, unreal.MaterialExpressionTextureSampleParameter2D,
+                         -1500, -300 + index * 300)
+            node.set_editor_property("parameter_name", face)
+            if fallback is not None:
+                node.set_editor_property("texture", fallback)
+            front_samplers[face] = node
+
+        variant_data = _expr(material, unreal.MaterialExpressionPerInstanceCustomData, -1500, 400)
+        variant_data.set_editor_property("const_default_value", 0.0)
+        variant_data.set_editor_property("data_index", VARIANT_DATA_INDEX)
+        variant_fallback = _expr(material, unreal.MaterialExpressionScalarParameter, -1500, 550)
+        variant_fallback.set_editor_property("parameter_name", "VariantFallback")
+        variant_fallback.set_editor_property("default_value", 0.0)
+        variant = _expr(material, unreal.MaterialExpressionAdd, -1300, 450)
+        _connect(variant_data, "", variant, "A")
+        _connect(variant_fallback, "", variant, "B")
+        variant_alpha = _expr(material, unreal.MaterialExpressionClamp, -1150, 450)
+        variant_alpha.set_editor_property("min_default", 0.0)
+        variant_alpha.set_editor_property("max_default", 1.0)
+        _connect(variant, "", variant_alpha, "")
+
+        front_color = _expr(material, unreal.MaterialExpressionLinearInterpolate, -1300, -150)
+        _connect(front_samplers["Front"], "", front_color, "A")
+        _connect(front_samplers["FrontLit"], "", front_color, "B")
+        _connect(variant_alpha, "", front_color, "Alpha")
+
+        mask_g = _expr(material, unreal.MaterialExpressionComponentMask, -700, 750)
+        mask_g.set_editor_property("r", False)
+        mask_g.set_editor_property("g", True)
+        mask_g.set_editor_property("b", False)
+        mask_g.set_editor_property("a", False)
+        _connect(normal_source, "", mask_g, "")
+        front_scaled = _expr(material, unreal.MaterialExpressionMultiply, -500, 750)
+        front_scaled.set_editor_property("const_b", -10.0)
+        _connect(mask_g, "", front_scaled, "A")
+        front_mask = _expr(material, unreal.MaterialExpressionClamp, -350, 750)
+        front_mask.set_editor_property("min_default", 0.0)
+        front_mask.set_editor_property("max_default", 1.0)
+        _connect(front_scaled, "", front_mask, "")
+
+        side_with_front = _expr(material, unreal.MaterialExpressionLinearInterpolate, -300, -150)
+        _connect(side_source, "", side_with_front, "A")
+        _connect(front_color, "", side_with_front, "B")
+        _connect(front_mask, "", side_with_front, "Alpha")
+        side_source = side_with_front
 
     # --- dva lerpa: prvo gornja, pa donja strana ---
     lerp_top = _expr(material, unreal.MaterialExpressionLinearInterpolate, -150, 0)
@@ -753,7 +820,7 @@ def build_material_instances(masters, blocks):
     skipped = []
     built_model_instances = set()
 
-    for block_name, masked, mi_package, biome_tint, has_model in blocks:
+    for block_name, masked, mi_package, biome_tint, has_model, front_face in blocks:
         if has_model:
             # Vise blokova smije dijeliti isti MI (stojeca i zidna baklja)
             if mi_package not in built_model_instances:
@@ -764,14 +831,15 @@ def build_material_instances(masters, blocks):
                     skipped.append((block_name, "MI modela nije izgraden"))
             continue
 
-        parent = masters[MASTER_MASKED if masked else MASTER_OPAQUE]
+        parent = masters[MASTER_FRONT if front_face else MASTER_MASKED if masked else MASTER_OPAQUE]
+        faces = FACES + (FRONT_FACES if front_face else ())
         if parent is None:
             skipped.append((block_name, "master materijal nije izgraden"))
             continue
 
         resolved = {}
         missing = []
-        for face in FACES:
+        for face in faces:
             texture, texture_name = _resolve_face_texture(block_name, face)
             if texture is None:
                 missing.append(texture_name)
@@ -817,7 +885,7 @@ def build_material_instances(masters, blocks):
         EAL.save_loaded_asset(instance, only_if_is_dirty=False)
         created += 1
         _info("{0}  <-  {1}".format(
-            mi_name, ", ".join("{0}={1}".format(f, resolved[f][1]) for f in FACES)))
+            mi_name, ", ".join("{0}={1}".format(f, resolved[f][1]) for f in faces)))
 
     for block_name, reason in skipped:
         _info("preskocen MI_{0}: {1}".format(block_name, reason))
@@ -852,6 +920,8 @@ def main():
         MASTER_MASKED: build_master_material(MASTER_MASKED, masked=True,
                                              light_collection=light_collection),
         MASTER_MODEL: build_model_master(light_collection),
+        MASTER_FRONT: build_master_material(MASTER_FRONT, masked=False, light_collection=light_collection,
+                                            with_front=True),
     }
 
     sprite_material = build_item_sprite_material(light_collection)

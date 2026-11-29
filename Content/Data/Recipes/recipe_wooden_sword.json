@@ -7,7 +7,7 @@
         "S"
     ],
     "key": {
-        "L": { "item": "OakPlanks" },
+        "L": { "items": ["OakPlanks", "BirchPlanks"] },
         "S": { "item": "Stick" }
     },
     "result": { "item": "WoodenSword", "count": 1 },

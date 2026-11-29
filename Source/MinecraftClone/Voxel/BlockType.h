@@ -52,5 +52,8 @@ enum class EBlockType : uint8
 	// Baklje (Docs/PLAN_Torches.md): stojeca i zidna su dvije vrste bloka kao u
 	// Minecraftu; smjer zidne je u stanju bloka (svojstvo facing)
 	Torch,
-	WallTorch
+	WallTorch,
+
+	// Pec (Docs/PLAN_Furnace.md): strana na koju gleda i gori li su u stanju bloka
+	Furnace
 };

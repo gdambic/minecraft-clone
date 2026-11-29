@@ -12,7 +12,7 @@ void UCraftingRecipeRegistry::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	LoadAllRecipes();
-	UE_LOG(LogTemp, Log, TEXT("CraftingRecipeRegistry: Initialized with %d recipes"), Recipes.Num());
+	UE_LOG(LogTemp, Log, TEXT("CraftingRecipeRegistry: Initialized with %d recipes and %d smelting recipes"), Recipes.Num(), SmeltingRecipes.Num());
 }
 
 void UCraftingRecipeRegistry::LoadAllRecipes()
@@ -31,6 +31,25 @@ void UCraftingRecipeRegistry::LoadAllRecipes()
 
 		if (FFileHelper::LoadFileToString(JsonString, *FullPath))
 		{
+			// Recept taljenja je druga vrsta recepta i ide u svoj popis
+			TSharedPtr<FJsonObject> Peek;
+			TSharedRef<TJsonReader<>> PeekReader = TJsonReaderFactory<>::Create(JsonString);
+			if (FJsonSerializer::Deserialize(PeekReader, Peek) && Peek.IsValid()
+				&& Peek->GetStringField(TEXT("type")).Equals(TEXT("smelting"), ESearchCase::IgnoreCase))
+			{
+				FSmeltingRecipe Smelting;
+				if (ParseSmeltingRecipe(Peek, Smelting))
+				{
+					SmeltingRecipes.Add(Smelting);
+					UE_LOG(LogTemp, Log, TEXT("CraftingRecipeRegistry: Loaded smelting recipe '%s' from %s"), *Smelting.RecipeId, *FileName);
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("CraftingRecipeRegistry: Invalid smelting recipe in %s"), *FileName);
+				}
+				continue;
+			}
+
 			FCraftingRecipe Recipe;
 			if (ParseRecipeFromJson(JsonString, Recipe))
 			{
@@ -125,17 +144,95 @@ bool UCraftingRecipeRegistry::ParseRecipeFromJson(const FString& JsonString, FCr
 		{
 			for (const auto& Pair : (*KeyObject)->Values)
 			{
-				const TSharedPtr<FJsonObject>& ItemObject = Pair.Value->AsObject();
-				if (ItemObject.IsValid())
+				// "item": jedan predmet, ili "items": popis predmeta koji vrijede jednako
+				const TArray<EItemType> Items = ParseItemList(Pair.Value->AsObject());
+				if (Items.Num() > 0)
 				{
-					FString ItemName = ItemObject->GetStringField(TEXT("item"));
-					OutRecipe.Key.Add(Pair.Key, StringToItemType(ItemName));
+					OutRecipe.Key.Add(Pair.Key, Items[0]);
+					if (Items.Num() > 1)
+					{
+						OutRecipe.Alternatives.Add(Items[0], Items);
+					}
 				}
 			}
 		}
 	}
 
 	return true;
+}
+
+TArray<EItemType> UCraftingRecipeRegistry::ParseItemList(const TSharedPtr<FJsonObject>& Object) const
+{
+	TArray<EItemType> Items;
+	if (!Object.IsValid())
+	{
+		return Items;
+	}
+
+	const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+	FString Single;
+	if (Object->TryGetArrayField(TEXT("items"), List))
+	{
+		for (const TSharedPtr<FJsonValue>& Value : *List)
+		{
+			const EItemType Item = StringToItemType(Value->AsString());
+			if (Item != EItemType::None)
+			{
+				Items.AddUnique(Item);
+			}
+		}
+	}
+	else if (Object->TryGetStringField(TEXT("item"), Single))
+	{
+		const EItemType Item = StringToItemType(Single);
+		if (Item != EItemType::None)
+		{
+			Items.Add(Item);
+		}
+	}
+	return Items;
+}
+
+bool UCraftingRecipeRegistry::ParseSmeltingRecipe(const TSharedPtr<FJsonObject>& JsonObject, FSmeltingRecipe& OutRecipe) const
+{
+	OutRecipe.RecipeId = JsonObject->GetStringField(TEXT("id"));
+
+	const TSharedPtr<FJsonObject>* Ingredient = nullptr;
+	if (JsonObject->TryGetObjectField(TEXT("ingredient"), Ingredient))
+	{
+		OutRecipe.Ingredients = ParseItemList(*Ingredient);
+	}
+
+	const TSharedPtr<FJsonObject>* ResultObject = nullptr;
+	if (JsonObject->TryGetObjectField(TEXT("result"), ResultObject))
+	{
+		OutRecipe.Result.ItemType = StringToItemType((*ResultObject)->GetStringField(TEXT("item")));
+		int32 Count = 1;
+		(*ResultObject)->TryGetNumberField(TEXT("count"), Count);
+		OutRecipe.Result.Count = Count;
+	}
+
+	int32 CookingTime = 200;
+	JsonObject->TryGetNumberField(TEXT("cookingTime"), CookingTime);
+	OutRecipe.CookingTime = FMath::Max(CookingTime, 1);
+
+	return !OutRecipe.RecipeId.IsEmpty() && OutRecipe.Ingredients.Num() > 0 && OutRecipe.Result.IsValid();
+}
+
+const FSmeltingRecipe* UCraftingRecipeRegistry::FindSmeltingRecipe(EItemType Input) const
+{
+	if (Input == EItemType::None)
+	{
+		return nullptr;
+	}
+	for (const FSmeltingRecipe& Recipe : SmeltingRecipes)
+	{
+		if (Recipe.Ingredients.Contains(Input))
+		{
+			return &Recipe;
+		}
+	}
+	return nullptr;
 }
 
 const FCraftingRecipe* UCraftingRecipeRegistry::FindMatchingRecipe(const TArray<EItemType>& CraftingGrid, int32 GridSize) const
@@ -247,10 +344,11 @@ bool UCraftingRecipeRegistry::MatchesShapedRecipe(const FCraftingRecipe& Recipe,
 	}
 
 	// Pokušaj matchati pattern na offsetu (MinCol, MinRow)
-	return TryMatchPatternAtOffset(Pattern, CraftingGrid, GridSize, MinCol, MinRow);
+	return TryMatchPatternAtOffset(Recipe, Pattern, CraftingGrid, GridSize, MinCol, MinRow);
 }
 
 bool UCraftingRecipeRegistry::TryMatchPatternAtOffset(
+	const FCraftingRecipe& Recipe,
 	const TArray<TArray<EItemType>>& Pattern,
 	const TArray<EItemType>& CraftingGrid,
 	int32 GridSize,
@@ -285,7 +383,8 @@ bool UCraftingRecipeRegistry::TryMatchPatternAtOffset(
 				int32 PatternCol = Col - OffsetX;
 				EItemType PatternItem = Pattern[PatternRow][PatternCol];
 
-				if (GridItem != PatternItem)
+				// Mjesto prima predmet iz recepta ili bilo koju njegovu zamjenu
+				if (!Recipe.Accepts(PatternItem, GridItem))
 				{
 					return false;
 				}

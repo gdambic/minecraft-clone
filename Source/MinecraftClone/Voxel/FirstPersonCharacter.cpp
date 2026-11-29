@@ -17,6 +17,7 @@
 #include "InventoryComponent.h"
 #include "FirstPersonPlayerController.h"
 #include "InventoryScreenWidget.h"
+#include "FurnaceScreenWidget.h"
 #include "Blueprint/UserWidget.h"
 #include "CreatureBase.h"
 #include "MobBase.h"
@@ -388,6 +389,7 @@ void AFirstPersonCharacter::BeginPlay()
 	// OpenScreen/CloseCurrentScreen im pale/gase vidljivost
 	InventoryScreen = CreateScreen(InventoryScreenClass);
 	CraftingTableScreen = CreateScreen(CraftingTableScreenClass);
+	FurnaceScreen = CreateScreen(UFurnaceScreenWidget::StaticClass());
 
 	if (FirstPersonCameraComponent)
 	{
@@ -425,6 +427,7 @@ UInventoryScreenWidget* AFirstPersonCharacter::GetScreenWidget(EOpenScreen Scree
 	{
 	case EOpenScreen::Inventory:     return InventoryScreen;
 	case EOpenScreen::CraftingTable: return CraftingTableScreen;
+	case EOpenScreen::Furnace:       return FurnaceScreen;
 	default:                         return nullptr;
 	}
 }
@@ -802,6 +805,12 @@ void AFirstPersonCharacter::OpenScreen(EOpenScreen Screen)
 	if (InventoryComponent)
 	{
 		InventoryComponent->SetActiveCraftingGridSize(Screen == EOpenScreen::CraftingTable ? 3 : 2);
+
+		// Polja peci postoje samo dok je njezin prozor otvoren
+		if (Screen == EOpenScreen::Furnace)
+		{
+			InventoryComponent->OpenFurnace(VoxelWorld, OpenCraftingTablePos);
+		}
 	}
 
 	if (UInventoryScreenWidget* Widget = GetScreenWidget(Screen))
@@ -828,6 +837,7 @@ void AFirstPersonCharacter::CloseCurrentScreen()
 		// Redoslijed je bitan: held item prvo (dok je njegov originalni slot
 		// jos aktivan), pa tek onda povrat/smanjenje crafting grida
 		InventoryComponent->ReturnHeldItem();
+		InventoryComponent->CloseFurnace();
 
 		if (ClosedScreen == EOpenScreen::CraftingTable)
 		{
@@ -910,6 +920,13 @@ bool AFirstPersonCharacter::TryInteractWithFocusedBlock()
 			OpenCraftingTablePos.X, OpenCraftingTablePos.Y, OpenCraftingTablePos.Z);
 		return true;
 
+	case EBlockInteraction::Furnace:
+		OpenCraftingTablePos = CurrentlyLookedAtBlock->GridPosition;
+		OpenScreen(EOpenScreen::Furnace);
+		UE_LOG(LogMinecraftClone, Log, TEXT("Interact: Furnace na (%d,%d,%d)"),
+			OpenCraftingTablePos.X, OpenCraftingTablePos.Y, OpenCraftingTablePos.Z);
+		return true;
+
 	default:
 		return false;
 	}
@@ -917,13 +934,14 @@ bool AFirstPersonCharacter::TryInteractWithFocusedBlock()
 
 void AFirstPersonCharacter::TickOpenScreenSafety()
 {
-	if (CurrentOpenScreen != EOpenScreen::CraftingTable || !VoxelWorld)
+	if ((CurrentOpenScreen != EOpenScreen::CraftingTable && CurrentOpenScreen != EOpenScreen::Furnace) || !VoxelWorld)
 	{
 		return;
 	}
 
-	// Stol unisten (npr. izvana) -> zatvori ekran
-	if (VoxelWorld->GetBlockTypeAt(OpenCraftingTablePos) != EBlockType::CraftingTable)
+	// Blok unisten (npr. izvana) -> zatvori ekran
+	const EBlockType Expected = CurrentOpenScreen == EOpenScreen::Furnace ? EBlockType::Furnace : EBlockType::CraftingTable;
+	if (VoxelWorld->GetBlockTypeAt(OpenCraftingTablePos) != Expected)
 	{
 		CloseCurrentScreen();
 		return;

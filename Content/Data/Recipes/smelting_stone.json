@@ -1,0 +1,7 @@
+{
+    "id": "stone",
+    "type": "smelting",
+    "ingredient": { "item": "Cobblestone" },
+    "result": { "item": "Stone", "count": 1 },
+    "cookingTime": 200
+}

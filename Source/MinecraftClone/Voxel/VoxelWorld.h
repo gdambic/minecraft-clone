@@ -7,6 +7,7 @@
 #include "BlockDefinition.h"
 #include "VoxelChunk.h"
 #include "ChunkGenerator.h"
+#include "FurnaceData.h"
 #include "Math/RandomStream.h"
 #include "VoxelWorld.generated.h"
 
@@ -21,6 +22,7 @@ class UMaterialInstanceDynamic;
 class UMaterialParameterCollection;
 class UStaticMesh;
 class UPostProcessComponent;
+class USoundBase;
 class AVoxelWaterVolume;
 struct FHitResult;
 
@@ -453,6 +455,45 @@ public:
 	bool PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection);
 
 	/**
+	 * Promijeni stanje bloka na Pos (vrsta ostaje ista): podaci, svjetlo koje
+	 * blok daje i izgled. Pec time pali i gasi vatru. Vraca false ako se nista nije promijenilo.
+	 */
+	bool SetBlockStateAt(FIntVector GridPosition, uint8 NewState);
+
+	// === PEC (VoxelWorldFurnace.cpp, Docs/PLAN_Furnace.md) ===
+
+	/**
+	 * Sadrzaj peci na Pos. Nastaje pri prvom pristupu (bCreate); nullptr ako na
+	 * Pos nije pec ili chunk nije ucitan. Pokazivac vrijedi dok se ne doda ili
+	 * ne ukloni neka druga pec.
+	 */
+	FFurnaceData* GetFurnaceData(FIntVector GridPosition, bool bCreate = true);
+
+	/**
+	 * Predmet na ulazu peci je zamijenjen drugim ili uzet (Minecraft
+	 * AbstractFurnaceBlockEntity.setItem): taljenje krece ispocetka.
+	 */
+	void ResetFurnaceCooking(FIntVector GridPosition);
+
+	/** Koliko tickova predmet gori u peci (0 = nije gorivo) */
+	int32 GetFuelBurnTime(EItemType Item) const;
+
+	/** Postoji li recept taljenja za predmet */
+	bool CanSmeltItem(EItemType Item) const;
+
+	/** Jedan tick (1/20 s) jedne peci, po AbstractFurnaceBlockEntity.serverTick */
+	void StepFurnace(const FIntVector& Pos, FFurnaceData& Data);
+
+	/** Jedan tick svih peci ciji je chunk ucitan; vraca koliko ih je izracunato */
+	int32 StepLoadedFurnaces();
+
+	/**
+	 * Provjera peci ([FURNACE] u logu): recepti, postavljanje, taljenje, gorivo,
+	 * pravila polja, ispadanje sadrzaja i ponovno ucitavanje chunka. Vraca trajanje testa.
+	 */
+	float RunFurnaceTest();
+
+	/**
 	 * Provjera baklji ([TORCH] u logu, Docs/PLAN_Torches.md): postavljanje na pod
 	 * i zid, odbijanje bez oslonca i na liscu, prolaznost, razine svjetla i
 	 * otpadanje kad nestane oslonac. Vraca trajanje testa u sekundama.
@@ -810,6 +851,27 @@ private:
 	bool bStateTransformByType[256];  // stanje bloka zakrece model
 	EBlockBehavior BehaviorByType[256];
 
+	/** Po stanju, samo za vrste kojima se to mijenja sa stanjem (pec); prazno = vrijedi tablica po vrsti */
+	TArray<uint8> StateEmissionByType[256];
+	TArray<float> StateVariantByType[256];
+	TArray<float> StateYawByType[256];
+
+	/** Razina svjetla koju daje blok vrste Type u stanju State */
+	uint8 GetEmission(EBlockType Type, uint8 State) const
+	{
+		const TArray<uint8>& ByState = StateEmissionByType[(uint8)Type];
+		return ByState.IsValidIndex(State) ? ByState[State] : EmissionByType[(uint8)Type];
+	}
+
+	uint8 GetEmissionAt(const FIntVector& Pos) const { return GetEmission(GetBlockTypeAt(Pos), GetBlockStateAt(Pos)); }
+
+	/** Inacica izgleda (custom data 9): materijal njome bira slicicu, npr. prednju stranicu peci koja gori */
+	float GetVariant(EBlockType Type, uint8 State) const
+	{
+		const TArray<float>& ByState = StateVariantByType[(uint8)Type];
+		return ByState.IsValidIndex(State) ? ByState[State] : 0.f;
+	}
+
 	bool IsFullCube(EBlockType Type) const { return bFullCubeByType[(uint8)Type]; }
 
 	/** Transformacija ISM instance bloka: pozicija celije i zakret prema stanju. */
@@ -823,8 +885,12 @@ private:
 
 	// === SVJETLO BLOKOVA ===
 
-	/** Broj custom data floatova po instanci: 3 tint + 6 svjetlina stranica (+X +Y +Z -X -Y -Z). */
-	static constexpr int32 NumBlockCustomFloats = 9;
+	/**
+	 * Broj custom data floatova po instanci: 3 tint + 6 svjetlina stranica
+	 * (+X +Y +Z -X -Y -Z, u prostoru instance) + inacica izgleda.
+	 */
+	static constexpr int32 NumBlockCustomFloats = 10;
+	static constexpr int32 VariantCustomFloat = 9;
 
 	void SetBlockLightAt(const FIntVector& Pos, uint8 Level);
 
@@ -834,8 +900,8 @@ private:
 	/** Ugasi svjetlo celije i svega sto je iz nje dobilo svjetlo; celije s drugim izvorom idu u OutRelight. */
 	void RemoveLight(const FIntVector& Pos, TArray<FIntVector>& OutRelight);
 
-	/** Preracunaj svjetlo nakon sto je blok na Pos zamijenjen blokom NewType. */
-	void UpdateLightForBlockChange(const FIntVector& Pos, EBlockType NewType);
+	/** Preracunaj svjetlo nakon sto je blok na Pos zamijenjen blokom NewType u stanju NewState. */
+	void UpdateLightForBlockChange(const FIntVector& Pos, EBlockType NewType, uint8 NewState = 0);
 
 	/** Svjetlo tek ucitanog chunka: iz izvora u njemu i iz svjetla na rubu susjednih chunkova. */
 	void InitChunkLight(FVoxelChunk& Chunk);
@@ -865,8 +931,29 @@ private:
 	/** ClientLevel.animateTick: nasumicne celije oko Center; vraca koliko ih je ispustilo cestice. */
 	int32 AnimateTickAround(const FIntVector& Center);
 
-	/** animateTick bloka: baklja ispusti cesticu dima i cesticu plamena. Vraca false za blok bez cestica. */
+	/** animateTick bloka: baklja i pec koja gori ispuste cesticu dima i cesticu plamena. Vraca false za blok bez cestica. */
 	bool AnimateBlock(const FIntVector& Pos);
+
+	// === PEC ===
+
+	/** Sadrzaj svih peci po polozaju bloka. Prezivi unload chunka; pec u neucitanom chunku miruje. */
+	TMap<FIntVector, FFurnaceData> Furnaces;
+
+	float FurnaceTickAccumulator = 0.f;
+
+	/** Svaki frame: tickovi peci (20 u sekundi) */
+	void TickFurnaces(float DeltaSeconds);
+
+	/** Blok peci je nestao: sadrzaj ispada kao dropovi (bDropContents) i podaci se brisu */
+	void RemoveFurnaceAt(const FIntVector& Pos, bool bDropContents);
+
+	/** Pucketanje vatre (Minecraft block.furnace.fire_crackle) */
+	void PlayFurnaceCrackle(const FVector& WorldLocation);
+
+	UPROPERTY()
+	TArray<TObjectPtr<USoundBase>> FurnaceCrackleSounds;
+
+	bool bFurnaceCrackleLoaded = false;
 
 	/** Stvori cesticu (0 = plamen, 1 = dim) na poziciji u blokovima. */
 	void SpawnBlockParticle(int32 Kind, const FVector& Position);

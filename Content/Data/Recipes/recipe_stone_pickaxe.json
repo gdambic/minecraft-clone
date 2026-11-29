@@ -7,7 +7,7 @@
         " S "
     ],
     "key": {
-        "X": { "item": "Cobblestone" },
+        "X": { "items": ["Cobblestone", "CobbledDeepslate"] },
         "S": { "item": "Stick" }
     },
     "result": { "item": "StonePickaxe", "count": 1 },

@@ -84,9 +84,28 @@ struct FCraftingRecipe
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<FString> Pattern;
 
-	/** Mapiranje simbola na iteme (npr. "P" -> OakPlanks) */
+	/** Mapiranje simbola na iteme (npr. "P" -> OakPlanks); kod popisa predmeta ovdje je prvi s popisa */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TMap<FString, EItemType> Key;
+
+	/**
+	 * Zamjene: predmeti koji na mjestu simbola vrijede jednako kao onaj iz Key
+	 * (JSON "items": ["OakPlanks", "BirchPlanks"], kao Minecraftov popis ili
+	 * oznaka u kljucu recepta). Kljuc mape je predmet iz Key. Miješanje je
+	 * dopusteno: svako mjesto se provjerava zasebno.
+	 */
+	TMap<EItemType, TArray<EItemType>> Alternatives;
+
+	/** Smije li GridItem stajati na mjestu na kojem recept trazi PatternItem */
+	bool Accepts(EItemType PatternItem, EItemType GridItem) const
+	{
+		if (PatternItem == GridItem)
+		{
+			return true;
+		}
+		const TArray<EItemType>* Others = GridItem != EItemType::None ? Alternatives.Find(PatternItem) : nullptr;
+		return Others && Others->Contains(GridItem);
+	}
 
 	/** Provjeri je li recept validan */
 	bool IsValid() const;
@@ -99,4 +118,17 @@ struct FCraftingRecipe
 	 * Vraća pattern kao 2D grid EItemType vrijednosti
 	 */
 	TArray<TArray<EItemType>> GetNormalizedPattern() const;
+};
+
+/**
+ * Recept taljenja u peci (Minecraft "minecraft:smelting"): jedan predmet ulazi,
+ * jedan izlazi. JSON: "type": "smelting", "ingredient" (item ili items),
+ * "result", "cookingTime" u tickovima (200 = 10 s).
+ */
+struct FSmeltingRecipe
+{
+	FString RecipeId;
+	TArray<EItemType> Ingredients;
+	FCraftingResult Result;
+	int32 CookingTime = 200;
 };

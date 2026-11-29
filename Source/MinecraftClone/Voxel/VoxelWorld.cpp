@@ -232,6 +232,7 @@ void AVoxelWorld::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	ApplyPendingChunkVisuals();
+	TickFurnaces(DeltaSeconds);
 	FlushLightDirty();
 	UpdateLightIntensity();
 	TickBlockParticles(DeltaSeconds);
@@ -541,6 +542,10 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 				continue;
 			}
 			Params.ShowcaseBlocks.Add(Def.BlockType);
+
+			// Redovi izlozbe su sjeverno od mjesta na kojem igrac pocinje, pa pec gleda na jug, prema njemu
+			Params.ShowcaseStates.Add(Def.Behavior == EBlockBehavior::Furnace
+				? Def.WithStatePropertyValue(0, TEXT("facing"), TEXT("south")) : 0);
 		}
 	}
 
@@ -2540,6 +2545,7 @@ ABlock* AVoxelWorld::PromoteToActor(FIntVector Pos)
 			{
 				MID->SetVectorParameterValue(TEXT("TintFallback"), GetBiomeTintAt(Pos, BlockDefinition->BiomeTint));
 			}
+			MID->SetScalarParameterValue(TEXT("VariantFallback"), GetVariant(Type, GetBlockStateAt(Pos)));
 			Material = MID;
 		}
 
@@ -2639,7 +2645,7 @@ FChunkInstanceSet* AVoxelWorld::EnsureChunkInstanceSet(FVoxelChunk& Chunk, EBloc
 	ISM->SetRemoveSwap();
 
 	// Custom data po instanci: RGB tint bioma (0-2) i svjetlina 6 stranica od
-	// svjetla blokova (3-8). Mora se postaviti PRIJE prve AddInstance. Engine
+	// svjetla blokova (3-8) i inacica izgleda (9). Mora se postaviti PRIJE prve AddInstance. Engine
 	// pri RemoveAtSwap sam premjesta i custom data (InstancedStaticMesh.cpp:3827).
 	ISM->SetNumCustomDataFloats(NumBlockCustomFloats);
 
@@ -2693,6 +2699,7 @@ void AVoxelWorld::AddBlockInstance(FIntVector Pos, EBlockType Type)
 	const FLinearColor Tint = GetBiomeTintAt(Pos, Set->BiomeTint);
 	float Custom[NumBlockCustomFloats] = { Tint.R, Tint.G, Tint.B };
 	ComputeFaceLights(Pos, Type, Custom + 3);
+	Custom[VariantCustomFloat] = GetVariant(Type, Chunk->GetState(GridToLocal(Pos)));
 	Set->Component->SetCustomData(Index, MakeArrayView(Custom, NumBlockCustomFloats));
 
 	Set->GridToInstance.Add(Pos, Index);
@@ -2739,6 +2746,7 @@ void AVoxelWorld::AddChunkInstancesBatch(FVoxelChunk& Chunk, EBlockType Type, co
 	// tinta (bijelo): AddInstances custom data puni nulama, a materijal gornju
 	// stranicu mnozi tintom, pa bi nula dala crnu plohu.
 	const bool bWithLight = ChunkMayHaveLight(Chunk);
+	const bool bWithVariant = StateVariantByType[(uint8)Type].Num() > 0;
 	{
 		TArray<float> Custom;
 		Custom.SetNumZeroed(Positions.Num() * NumBlockCustomFloats);
@@ -2752,6 +2760,10 @@ void AVoxelWorld::AddChunkInstancesBatch(FVoxelChunk& Chunk, EBlockType Type, co
 			if (bWithLight)
 			{
 				ComputeFaceLights(Pos, Type, Out + 3);
+			}
+			if (bWithVariant)
+			{
+				Out[VariantCustomFloat] = GetVariant(Type, Chunk.GetState(GridToLocal(Pos)));
 			}
 			Out += NumBlockCustomFloats;
 		}
@@ -2920,6 +2932,10 @@ void AVoxelWorld::NotifyBlockDestroyed(FIntVector GridPosition, EBlockType Destr
 	UBlockSoundLibrary::PlayBlockSound(this, DestroyedType, EBlockSoundEvent::Break,
 		GridToWorld(GridPosition.X, GridPosition.Y, GridPosition.Z));
 
+	// Razbijena pec ispusti sve sto je u njoj, cime god bila razbijena
+	// (AbstractFurnaceBlockEntity.preRemoveSideEffects)
+	RemoveFurnaceAt(GridPosition, /*bDropContents=*/true);
+
 	SetBlockData(GridPosition, EBlockType::Air, /*bMarkModified=*/true);
 	UpdateLightForBlockChange(GridPosition, EBlockType::Air);
 
@@ -3023,6 +3039,7 @@ void AVoxelWorld::SetBlockType(int32 X, int32 Y, int32 Z, EBlockType NewType)
 	if (NewType == EBlockType::Air)
 	{
 		// Air = prazna celija - ukloni podatke i vizual
+		RemoveFurnaceAt(GridPos, /*bDropContents=*/false);
 		SetBlockData(GridPos, EBlockType::Air, /*bMarkModified=*/true);
 		UpdateLightForBlockChange(GridPos, EBlockType::Air);
 		RemoveBlockInstance(GridPos);
@@ -3061,6 +3078,37 @@ FVector AVoxelWorld::GridToWorld(int32 X, int32 Y, int32 Z)
 {
 	// X i Y su širina/duljina, Z je visina
 	return GetActorLocation() + FVector(X * BlockSize, Y * BlockSize, Z * BlockSize);
+}
+
+bool AVoxelWorld::SetBlockStateAt(FIntVector GridPosition, uint8 NewState)
+{
+	const EBlockType Type = GetBlockTypeAt(GridPosition);
+	if (Type == EBlockType::Air || GetBlockStateAt(GridPosition) == NewState
+		|| !SetBlockData(GridPosition, Type, /*bMarkModified=*/true, NewState))
+	{
+		return false;
+	}
+	UpdateLightForBlockChange(GridPosition, Type, NewState);
+
+	// Izgled: promovirani actor dobiva zakret i inacicu kroz parametar, instanca se stvara iznova
+	if (ABlock* Actor = Blocks.FindRef(GridPosition))
+	{
+		const TArray<float>& Yaws = StateYawByType[(uint8)Type];
+		Actor->SetActorRotation(FRotator(0.f, Yaws.IsValidIndex(NewState) ? Yaws[NewState] : 0.f, 0.f));
+		UMaterialInstanceDynamic* MID = Actor->MeshComponent
+			? Cast<UMaterialInstanceDynamic>(Actor->MeshComponent->GetMaterial(0)) : nullptr;
+		if (MID)
+		{
+			MID->SetScalarParameterValue(TEXT("VariantFallback"), GetVariant(Type, NewState));
+		}
+		RefreshBlockLightVisual(GridPosition);
+	}
+	else if (HasBlockInstance(GridPosition))
+	{
+		RemoveBlockInstance(GridPosition);
+		AddBlockInstance(GridPosition, Type);
+	}
+	return true;
 }
 
 bool AVoxelWorld::PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint8 State)
@@ -3104,7 +3152,7 @@ bool AVoxelWorld::PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint8 S
 
 	Chunk->SetBlock(GridToLocal(GridPosition), Type, State);
 	Chunk->bModified = true;
-	UpdateLightForBlockChange(GridPosition, Type);
+	UpdateLightForBlockChange(GridPosition, Type, State);
 
 	// Postavljeni blok je po definiciji izlozen - odmah dodaj instancu
 	AddBlockInstance(GridPosition, Type);
@@ -3451,6 +3499,9 @@ void AVoxelWorld::BuildBlockAssetCache()
 		bBlocksLightByType[TypeIndex] = Def.bBlocksLight;
 		EmissionByType[TypeIndex] = (uint8)FMath::Clamp(Def.LightLevel, 0, 15);
 		bStateTransformByType[TypeIndex] = Def.StateYaw.Num() > 0;
+		StateEmissionByType[TypeIndex] = Def.StateLightLevel;
+		StateVariantByType[TypeIndex] = Def.StateVariant;
+		StateYawByType[TypeIndex] = Def.StateYaw;
 		BehaviorByType[TypeIndex] = Def.Behavior;
 
 		// Statistika za [PERF] log

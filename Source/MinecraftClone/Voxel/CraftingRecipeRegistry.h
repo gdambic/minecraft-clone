@@ -9,6 +9,8 @@
  * Registar svih crafting recepata.
  * Učitava recepte iz JSON fajlova i omogućuje pretragu recepata po gridu.
  */
+class FJsonObject;
+
 UCLASS()
 class MINECRAFTCLONE_API UCraftingRecipeRegistry : public UGameInstanceSubsystem
 {
@@ -25,6 +27,11 @@ public:
 	 * @return Pointer na recept ako postoji match, nullptr inače
 	 */
 	const FCraftingRecipe* FindMatchingRecipe(const TArray<EItemType>& CraftingGrid, int32 GridSize) const;
+
+	/** Recept taljenja za predmet (nullptr = predmet se ne moze taliti) */
+	const FSmeltingRecipe* FindSmeltingRecipe(EItemType Input) const;
+
+	const TArray<FSmeltingRecipe>& GetSmeltingRecipes() const { return SmeltingRecipes; }
 
 	/** Dohvati sve učitane recepte */
 	UFUNCTION(BlueprintCallable, Category = "Crafting")
@@ -61,6 +68,7 @@ protected:
 	 * @return true ako pattern odgovara na tom offsetu
 	 */
 	bool TryMatchPatternAtOffset(
+		const FCraftingRecipe& Recipe,
 		const TArray<TArray<EItemType>>& Pattern,
 		const TArray<EItemType>& CraftingGrid,
 		int32 GridSize,
@@ -74,4 +82,12 @@ private:
 	/** Svi učitani recepti */
 	UPROPERTY()
 	TArray<FCraftingRecipe> Recipes;
+
+	TArray<FSmeltingRecipe> SmeltingRecipes;
+
+	/** "item": "X" ili "items": ["X", "Y"] -> popis predmeta (prazan ako nista nije ispravno) */
+	TArray<EItemType> ParseItemList(const TSharedPtr<FJsonObject>& Object) const;
+
+	/** Procitaj recept taljenja; false ako nije potpun */
+	bool ParseSmeltingRecipe(const TSharedPtr<FJsonObject>& JsonObject, FSmeltingRecipe& OutRecipe) const;
 };

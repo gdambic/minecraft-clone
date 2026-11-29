@@ -28,6 +28,7 @@
   },
   {
     "itemType": "OakLog",
+    "burnTime": 300,
     "displayName": "Oak Log",
     "material": "/Game/Blocks/Materials/MI_OakLog.MI_OakLog",
     "display": {
@@ -37,6 +38,7 @@
   },
   {
     "itemType": "BirchLog",
+    "burnTime": 300,
     "displayName": "Birch Log",
     "material": "/Game/Blocks/Materials/MI_BirchLog.MI_BirchLog",
     "display": {
@@ -46,6 +48,7 @@
   },
   {
     "itemType": "OakSapling",
+    "burnTime": 100,
     "displayName": "Oak Sapling",
     "material": "/Game/Blocks/Materials/MI_OakLeaves.MI_OakLeaves",
     "display": {
@@ -54,6 +57,7 @@
   },
   {
     "itemType": "BirchSapling",
+    "burnTime": 100,
     "displayName": "Birch Sapling",
     "material": "/Game/Blocks/Materials/MI_BirchLeaves.MI_BirchLeaves",
     "display": {
@@ -62,6 +66,7 @@
   },
   {
     "itemType": "OakPlanks",
+    "burnTime": 300,
     "displayName": "Oak Planks",
     "material": "/Game/Blocks/Materials/MI_OakPlanks.MI_OakPlanks",
     "display": {
@@ -71,6 +76,7 @@
   },
   {
     "itemType": "BirchPlanks",
+    "burnTime": 300,
     "displayName": "Birch Planks",
     "material": "/Game/Blocks/Materials/MI_BirchPlanks.MI_BirchPlanks",
     "display": {
@@ -80,6 +86,7 @@
   },
   {
     "itemType": "Stick",
+    "burnTime": 100,
     "displayName": "Stick",
     "material": "/Game/Blocks/Materials/MI_OakLog.MI_OakLog",
     "display": {
@@ -89,6 +96,7 @@
   },
   {
     "itemType": "CraftingTable",
+    "burnTime": 300,
     "displayName": "Crafting Table",
     "material": "/Game/Blocks/Materials/MI_CraftingTable.MI_CraftingTable",
     "display": {
@@ -98,6 +106,7 @@
   },
   {
     "itemType": "Wool",
+    "burnTime": 100,
     "displayName": "Wool",
     "display": {
       "type": "none"
@@ -105,6 +114,7 @@
   },
   {
     "itemType": "WoodenSword",
+    "burnTime": 200,
     "displayName": "Wooden Sword",
     "display": {
       "type": "sprite",
@@ -113,6 +123,7 @@
   },
   {
     "itemType": "WoodenAxe",
+    "burnTime": 200,
     "displayName": "Wooden Axe",
     "display": {
       "type": "sprite",
@@ -121,6 +132,7 @@
   },
   {
     "itemType": "WoodenPickaxe",
+    "burnTime": 200,
     "displayName": "Wooden Pickaxe",
     "display": {
       "type": "sprite",
@@ -272,6 +284,7 @@
   },
   {
     "itemType": "Coal",
+    "burnTime": 1600,
     "displayName": "Coal",
     "display": {
       "type": "sprite",
@@ -405,6 +418,24 @@
     "display": {
       "type": "sprite",
       "texture": "GoldIngot"
+    }
+  },
+  {
+    "itemType": "Furnace",
+    "displayName": "Furnace",
+    "material": "/Game/Blocks/Materials/MI_Furnace.MI_Furnace",
+    "display": {
+      "type": "block",
+      "block": "Furnace"
+    }
+  },
+  {
+    "itemType": "Charcoal",
+    "burnTime": 1600,
+    "displayName": "Charcoal",
+    "display": {
+      "type": "sprite",
+      "texture": "Charcoal"
     }
   }
 ]

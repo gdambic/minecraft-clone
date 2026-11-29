@@ -6,7 +6,7 @@
         "S"
     ],
     "key": {
-        "C": { "item": "Coal" },
+        "C": { "items": ["Coal", "Charcoal"] },
         "S": { "item": "Stick" }
     },
     "result": { "item": "Torch", "count": 4 },

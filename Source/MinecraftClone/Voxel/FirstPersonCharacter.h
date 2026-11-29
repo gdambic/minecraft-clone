@@ -36,7 +36,8 @@ enum class EOpenScreen : uint8
 {
 	None,
 	Inventory,
-	CraftingTable
+	CraftingTable,
+	Furnace
 };
 
 /**
@@ -331,7 +332,7 @@ protected:
 	/** Auto-close provjere dok je blok ekran otvoren (stol unisten / igrac predaleko) */
 	void TickOpenScreenSafety();
 
-	/** Grid pozicija stola nad kojim je crafting table ekran otvoren */
+	/** Grid pozicija bloka (radni stol ili pec) nad kojim je ekran otvoren */
 	FIntVector OpenCraftingTablePos = FIntVector::ZeroValue;
 
 	/** Instance ekrana (kreirane u BeginPlay iz *ScreenClass, skrivene dok se ne otvore) */
@@ -340,6 +341,10 @@ protected:
 
 	UPROPERTY()
 	TObjectPtr<UInventoryScreenWidget> CraftingTableScreen;
+
+	/** Prozor peci nema WBP: UFurnaceScreenWidget se slaze u C++-u */
+	UPROPERTY()
+	TObjectPtr<UInventoryScreenWidget> FurnaceScreen;
 
 	/** Kreiraj i pripremi instancu ekrana (CreateWidget + AddToViewport + Init) */
 	UInventoryScreenWidget* CreateScreen(TSubclassOf<UInventoryScreenWidget> ScreenClass);

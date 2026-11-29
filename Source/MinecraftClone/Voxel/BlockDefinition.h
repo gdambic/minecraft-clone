@@ -17,8 +17,9 @@ UENUM(BlueprintType)
 enum class EBlockInteraction : uint8
 {
 	None,
-	CraftingTable
-	// Buduci interaktivni blokovi: Furnace, Chest...
+	CraftingTable,
+	Furnace
+	// Buduci interaktivni blokovi: Chest...
 };
 
 /**
@@ -30,7 +31,8 @@ enum class EBlockBehavior : uint8
 {
 	None,
 	Torch,      // TorchBlock: treba cvrstu gornju stranicu bloka ispod sebe
-	WallTorch   // WallTorchBlock: treba cvrstu stranicu bloka iza sebe (svojstvo facing)
+	WallTorch,  // WallTorchBlock: treba cvrstu stranicu bloka iza sebe (svojstvo facing)
+	Furnace     // AbstractFurnaceBlock: prednja stranica gleda prema igracu koji ga postavlja; dok gori ispusta dim i plamen
 };
 
 /**
@@ -200,6 +202,15 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	/** Zakret modela oko okomite osi po stanju, u stupnjevima (JSON "variants" -> "yaw"); prazno = bez zakreta */
 	TArray<float> StateYaw;
 
+	/** Razina svjetla po stanju (JSON "variants" -> "lightLevel"; pec koja gori 13); prazno = LightLevel u svim stanjima */
+	TArray<uint8> StateLightLevel;
+
+	/**
+	 * Inacica izgleda po stanju (JSON "variants" -> "variant"): broj koji materijal
+	 * bloka dobije uz instancu i njime bira slicicu (pec koja gori = 1). Prazno = 0.
+	 */
+	TArray<float> StateVariant;
+
 	/**
 	 * Obris za ciljanje za stanje bez zakreta (JSON "shape": x1, y1, z1, x2, y2, z2
 	 * u Minecraftovim pikselima). Spremljen u nasim osima i u jedinici "blok":
@@ -261,6 +272,18 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	float GetStateYaw(uint8 State) const
 	{
 		return StateYaw.IsValidIndex(State) ? StateYaw[State] : 0.f;
+	}
+
+	/** Razina svjetla koju blok daje u stanju State */
+	int32 GetStateLightLevel(uint8 State) const
+	{
+		return StateLightLevel.IsValidIndex(State) ? StateLightLevel[State] : LightLevel;
+	}
+
+	/** Inacica izgleda za stanje (0 ako blok ima jedan izgled) */
+	float GetStateVariant(uint8 State) const
+	{
+		return StateVariant.IsValidIndex(State) ? StateVariant[State] : 0.f;
 	}
 
 	/** Smjer u koji blok gleda (svojstvo "facing"); nula ako ga nema */
@@ -357,6 +380,13 @@ struct MINECRAFTCLONE_API FItemDefinition
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item")
 	EBlockType WallBlock = EBlockType::Air;
+
+	/**
+	 * Koliko tickova (1/20 s) predmet gori kao gorivo u peci (JSON "burnTime";
+	 * Minecraft FuelValues: ugljen 1600, daske 300, stap 100). 0 = nije gorivo.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item")
+	int32 BurnTime = 0;
 
 	/** Je li definicija validna */
 	bool IsValid() const { return ItemType != EItemType::None; }

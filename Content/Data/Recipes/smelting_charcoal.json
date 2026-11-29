@@ -1,0 +1,7 @@
+{
+    "id": "charcoal",
+    "type": "smelting",
+    "ingredient": { "items": ["OakLog", "BirchLog"] },
+    "result": { "item": "Charcoal", "count": 1 },
+    "cookingTime": 200
+}

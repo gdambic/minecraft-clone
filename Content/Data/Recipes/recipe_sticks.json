@@ -6,7 +6,7 @@
         "P"
     ],
     "key": {
-        "P": { "item": "OakPlanks" }
+        "P": { "items": ["OakPlanks", "BirchPlanks"] }
     },
     "result": { "item": "Stick", "count": 4 },
     "gridSize": 2

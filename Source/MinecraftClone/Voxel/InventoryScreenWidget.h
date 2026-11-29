@@ -78,6 +78,12 @@ protected:
 	/** Ažurira prikaz cursor slota (vidljivost + sadrzaj held itema) */
 	void UpdateCursorSlot();
 
+	/** Ekran s vlastitim poljima (pec) ovdje osvjezava njihov prikaz; poziva ga RefreshAll */
+	virtual void RefreshExtraPanels() {}
+
+	/** Ekran s vlastitim poljima (pec) ovdje vraca widget polja s danim indexom */
+	virtual UInventorySlotWidget* FindExtraSlotWidget(int32 SlotIndex) const;
+
 	UPROPERTY(BlueprintReadOnly, Category = "Screen")
 	TObjectPtr<UInventoryComponent> InventoryComp;
 

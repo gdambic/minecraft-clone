@@ -249,8 +249,14 @@ def _read_texture_pixels(texture, tmp_dir, kismet_rendering):
 # Koordinate platna: x desno, y dolje. F = prednji-gornji vrh kocke (centar).
 # ---------------------------------------------------------------------------
 
-def _compose_icon(top_pixels, side_pixels):
-    """Vrati CANVAS x CANVAS RGBA piksele slozene izometrijske kocke."""
+def _compose_icon(top_pixels, side_pixels, left_pixels=None):
+    """
+    Vrati CANVAS x CANVAS RGBA piksele slozene izometrijske kocke. left_pixels
+    je tekstura lijeve plohe ako se razlikuje od bocne: blok s prednjom
+    stranicom (pec) je na ikoni okrenut njome ulijevo, kao u Minecraftu.
+    """
+    if left_pixels is None:
+        left_pixels = side_pixels
     fx, fy = CANVAS / 2.0, CANVAS / 2.0 - EDGE * 0.0  # F u sredini platna
 
     # Bridovi u screen prostoru
@@ -262,7 +268,7 @@ def _compose_icon(top_pixels, side_pixels):
     faces = [
         ("top", u_vec, v_vec, top_pixels, SHADE_TOP),
         ("right", u_vec, w_vec, side_pixels, SHADE_RIGHT),
-        ("left", v_vec, w_vec, side_pixels, SHADE_LEFT),
+        ("left", v_vec, w_vec, left_pixels, SHADE_LEFT),
     ]
 
     canvas = [[(0, 0, 0, 0)] * CANVAS for _ in range(CANVAS)]
@@ -410,7 +416,14 @@ def main():
                 top_pixels = _apply_tint(top_pixels, tint)
                 side_pixels = _apply_tint(side_pixels, tint, gray_only=True)
 
-        canvas = _compose_icon(top_pixels, side_pixels)
+        # Blok s prednjom stranicom ("frontFace" u Blocks.json): na lijevoj plohi je prednja
+        left_pixels = None
+        if blocks_by_type[block_name].get("frontFace"):
+            front_tex = MEL.get_material_instance_texture_parameter_value(material, "Front")
+            if front_tex is not None:
+                left_pixels = _read_texture_pixels(front_tex, tmp_dir, kismet_rendering)
+
+        canvas = _compose_icon(top_pixels, side_pixels, left_pixels)
 
         texture_name = "T_Item_{0}".format(block_name)
         png_path = os.path.join(tmp_dir, texture_name + ".png")

@@ -6,7 +6,7 @@
         "PP"
     ],
     "key": {
-        "P": { "item": "OakPlanks" }
+        "P": { "items": ["OakPlanks", "BirchPlanks"] }
     },
     "result": { "item": "CraftingTable", "count": 1 },
     "gridSize": 2

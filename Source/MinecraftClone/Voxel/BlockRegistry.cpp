@@ -137,6 +137,26 @@ namespace
 				double Yaw = 0.0;
 				(*Variant)->TryGetNumberField(TEXT("yaw"), Yaw);
 				Def.StateYaw[State] = (float)Yaw;
+
+				// Svjetlo i inacica izgleda po stanju (pec koja gori); nizovi nastaju tek kad ih neka varijanta zada
+				double Light = 0.0;
+				if ((*Variant)->TryGetNumberField(TEXT("lightLevel"), Light))
+				{
+					if (Def.StateLightLevel.Num() == 0)
+					{
+						Def.StateLightLevel.Init((uint8)FMath::Clamp(Def.LightLevel, 0, 15), Def.GetNumStates());
+					}
+					Def.StateLightLevel[State] = (uint8)FMath::Clamp((int32)Light, 0, 15);
+				}
+				double Look = 0.0;
+				if ((*Variant)->TryGetNumberField(TEXT("variant"), Look))
+				{
+					if (Def.StateVariant.Num() == 0)
+					{
+						Def.StateVariant.Init(0.f, Def.GetNumStates());
+					}
+					Def.StateVariant[State] = (float)Look;
+				}
 			}
 		}
 

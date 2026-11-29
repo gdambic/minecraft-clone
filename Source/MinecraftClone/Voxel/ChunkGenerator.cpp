@@ -297,7 +297,17 @@ TArray<EBlockType> FChunkGenerator::GenerateChunkData(const FChunkGenParams& Par
 			const int32 X = i % ChunkSize;
 			const int32 Y = (i / ChunkSize) * 2;
 			const int32 Z = GetTerrainHeight(Params, X, Y) + 1;
-			WriteBlockIfAir(Blocks, Coord, FIntVector(X, Y, Z), Params.ShowcaseBlocks[i]);
+			const FIntVector Pos(X, Y, Z);
+			const bool bWasAir = IsValidZ(Z) && Blocks[LocalIndex(Pos)] == EBlockType::Air;
+			WriteBlockIfAir(Blocks, Coord, Pos, Params.ShowcaseBlocks[i]);
+			if (bWasAir && OutStates && Params.ShowcaseStates.IsValidIndex(i) && Params.ShowcaseStates[i] != 0)
+			{
+				if (OutStates->Num() != BlocksPerChunk)
+				{
+					OutStates->SetNumZeroed(BlocksPerChunk);
+				}
+				(*OutStates)[LocalIndex(Pos)] = Params.ShowcaseStates[i];
+			}
 		}
 		if (Params.ShowcaseBlocks.Num() > MaxShowcase)
 		{

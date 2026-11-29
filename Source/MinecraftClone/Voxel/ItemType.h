@@ -60,7 +60,7 @@ enum class EItemType : uint8
 	Torch,          // Baklja (postavlja blok Torch ili WallTorch)
 
 	// Krampe po Minecraftu (WoodenPickaxe je gore) i poluge od kojih se rade.
-	// Poluge se dobivaju taljenjem u peci, koje jos nema.
+	// Poluge se dobivaju taljenjem u peci.
 	StonePickaxe,
 	CopperPickaxe,
 	IronPickaxe,
@@ -68,5 +68,8 @@ enum class EItemType : uint8
 	DiamondPickaxe,
 	CopperIngot,
 	IronIngot,
-	GoldIngot
+	GoldIngot,
+
+	Furnace,        // Pec
+	Charcoal        // Drveni ugljen: deblo istaljeno u peci, gori i sluzi kao ugljen
 };

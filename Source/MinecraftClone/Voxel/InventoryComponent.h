@@ -8,7 +8,9 @@
 #include "InventoryComponent.generated.h"
 
 class UDataTable;
+class AVoxelWorld;
 struct FCraftingRecipe;
+struct FFurnaceData;
 
 /** Struktura za pojedinačni slot inventara */
 USTRUCT(BlueprintType)
@@ -58,6 +60,15 @@ public:
 	static constexpr int32 CraftingOutputIndex = 45;
 	static constexpr int32 TotalCraftingSlots = 10;       // 9 input + 1 output
 
+	/**
+	 * Polja peci (Docs/PLAN_Furnace.md). Sadrzaj ne pripada igracu nego peci u
+	 * svijetu; indeksi vrijede samo dok je prozor peci otvoren (OpenFurnace).
+	 */
+	static constexpr int32 FurnaceSlotStartIndex = 46;
+	static constexpr int32 FurnaceInputIndex = 46;        // ono sto se tali
+	static constexpr int32 FurnaceFuelIndex = 47;         // gorivo
+	static constexpr int32 FurnaceResultIndex = 48;       // rezultat
+
 	UInventoryComponent();
 
 	// ==================== Slot-based API ====================
@@ -97,6 +108,26 @@ public:
 	/** Provjeri je li slot index crafting output slot (45) */
 	UFUNCTION(BlueprintPure, Category = "Inventory")
 	bool IsCraftingOutputSlot(int32 SlotIndex) const;
+
+	/** Je li index jedno od tri polja peci (46-48) */
+	UFUNCTION(BlueprintPure, Category = "Inventory|Furnace")
+	bool IsFurnaceSlotIndex(int32 SlotIndex) const { return SlotIndex >= FurnaceSlotStartIndex && SlotIndex <= FurnaceResultIndex; }
+
+	/** Poveze polja 46-48 s peci na Pos (prozor peci se otvara) */
+	void OpenFurnace(AVoxelWorld* World, FIntVector GridPosition);
+
+	/** Prozor peci je zatvoren: polja 46-48 vise ne postoje */
+	UFUNCTION(BlueprintCallable, Category = "Inventory|Furnace")
+	void CloseFurnace();
+
+	/** Sadrzaj otvorene peci (nullptr ako nijedna nije otvorena ili je razbijena) */
+	FFurnaceData* GetOpenFurnace() const;
+
+	/**
+	 * Smije li se predmet staviti u polje (Minecraftov Slot.mayPlace): polje
+	 * rezultata ne prima nista, polje goriva samo gorivo; sva ostala primaju sve.
+	 */
+	bool CanPlaceInSlot(int32 SlotIndex, EItemType ItemType) const;
 
 	/** Ažuriraj crafting output na temelju inputa (kopira prvi pronađeni item) */
 	UFUNCTION(BlueprintCallable, Category = "Inventory|Crafting")
@@ -236,6 +267,20 @@ private:
 
 	/** Pretvori crafting slot index (36-45) u array index (0-9) */
 	int32 CraftingSlotToArrayIndex(int32 SlotIndex) const;
+
+	/** Slot po indexu, gdje god bio spremljen: inventar, crafting grid ili otvorena pec. nullptr = index ne vrijedi. */
+	FInventorySlot* FindSlotPtr(int32 SlotIndex);
+
+	/** Svijet i polozaj peci ciji je prozor otvoren */
+	TWeakObjectPtr<AVoxelWorld> FurnaceWorld;
+	FIntVector FurnacePos = FIntVector::ZeroValue;
+	bool bFurnaceOpen = false;
+
+	/** Vrsta predmeta koja je zadnji put videna na ulazu peci - po njoj se prepoznaje zamjena predmeta */
+	EItemType FurnaceInputShadow = EItemType::None;
+
+	/** Klik na polje rezultata punom rukom: isti predmet prelazi u ruku ako stane (u polje se nista ne stavlja) */
+	bool TakeFurnaceResult();
 
 	/** Item koji igrač trenutno drži (za UI drag & drop) */
 	UPROPERTY(VisibleAnywhere, Category = "Inventory")

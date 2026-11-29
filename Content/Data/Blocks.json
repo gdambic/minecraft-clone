@@ -547,5 +547,34 @@
         }
       ]
     }
+  },
+  {
+    "blockType": "Furnace",
+    "dropItemType": "Furnace",
+    "placeableFromItem": "Furnace",
+    "dropChance": 1.0,
+    "timeToDestroy": 5.25,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "Stone",
+    "displayName": "Furnace",
+    "material": "/Game/Blocks/Materials/MI_Furnace.MI_Furnace",
+    "frontFace": true,
+    "interaction": "Furnace",
+    "behavior": "Furnace",
+    "properties": {
+      "facing": ["north", "south", "west", "east"],
+      "lit": ["false", "true"]
+    },
+    "variants": {
+      "facing=north,lit=false": { "yaw": 0 },
+      "facing=south,lit=false": { "yaw": 180 },
+      "facing=west,lit=false": { "yaw": 270 },
+      "facing=east,lit=false": { "yaw": 90 },
+      "facing=north,lit=true": { "yaw": 0, "lightLevel": 13, "variant": 1 },
+      "facing=south,lit=true": { "yaw": 180, "lightLevel": 13, "variant": 1 },
+      "facing=west,lit=true": { "yaw": 270, "lightLevel": 13, "variant": 1 },
+      "facing=east,lit=true": { "yaw": 90, "lightLevel": 13, "variant": 1 }
+    }
   }
 ]

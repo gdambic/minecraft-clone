@@ -213,6 +213,33 @@ bool AVoxelWorld::AnimateBlock(const FIntVector& Pos)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
 	const EBlockBehavior Behavior = BehaviorByType[(uint8)Type];
+	if (Behavior == EBlockBehavior::Furnace)
+	{
+		// FurnaceBlock.animateTick: samo dok gori. Dim i plamen nastaju na prednjoj
+		// stranici: 0.52 bloka od sredine prema naprijed, do 0.3 bloka lijevo ili
+		// desno i do 6 piksela iznad dna celije. U svakom desetom pozivu pucketa.
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+		const uint8 State = GetBlockStateAt(Pos);
+		if (!Def || Def->GetStatePropertyValue(State, TEXT("lit")) != TEXT("true"))
+		{
+			return false;
+		}
+		if (ParticleRandom.FRand() < 0.1f)
+		{
+			PlayFurnaceCrackle(GridToWorld(Pos.X, Pos.Y, Pos.Z));
+		}
+		const FIntVector Facing = Def->GetFacing(State);
+		const double Sideways = ParticleRandom.FRand() * 0.6 - 0.3;
+		const double Up = ParticleRandom.FRand() * 6.0 / 16.0;
+		const FVector Position(
+			Pos.X + (Facing.X != 0 ? Facing.X * 0.52 : Sideways),
+			Pos.Y + (Facing.Y != 0 ? Facing.Y * 0.52 : Sideways),
+			Pos.Z - 0.5 + Up);
+		SpawnBlockParticle(1, Position);
+		SpawnBlockParticle(0, Position);
+		return true;
+	}
 	if (Behavior != EBlockBehavior::Torch && Behavior != EBlockBehavior::WallTorch)
 	{
 		return false;

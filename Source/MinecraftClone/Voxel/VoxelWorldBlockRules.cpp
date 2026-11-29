@@ -288,7 +288,17 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 	const FBlockDefinition* WallDef = WallType != EBlockType::Air ? Registry->GetBlockDefinition(WallType) : nullptr;
 	if (!WallDef)
 	{
-		return PlaceBlockAt(GridPosition, BlockDef->BlockType, 0);
+		uint8 State = 0;
+		if (BlockDef->Behavior == EBlockBehavior::Furnace)
+		{
+			// AbstractFurnaceBlock.getStateForPlacement: prednja stranica gleda
+			// suprotno od vodoravnog smjera u kojem igrac gleda, dakle prema njemu
+			const FIntVector Horizontal = FMath::Abs(LookDirection.X) >= FMath::Abs(LookDirection.Y)
+				? FIntVector(LookDirection.X >= 0. ? 1 : -1, 0, 0)
+				: FIntVector(0, LookDirection.Y >= 0. ? 1 : -1, 0);
+			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal * -1));
+		}
+		return PlaceBlockAt(GridPosition, BlockDef->BlockType, State);
 	}
 
 	// BlockPlaceContext.getNearestLookingDirections: 6 smjerova od najblizeg
