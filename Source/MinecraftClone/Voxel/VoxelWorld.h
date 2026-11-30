@@ -30,7 +30,7 @@ class AVoxelWaterVolume;
 struct FHitResult;
 
 /**
- * Cestica bloka (plamen ili dim baklje), u Minecraftovim jedinicama: pozicija
+ * Cestica bloka (plamen ili dim baklje, iskra kostanog brasna), u Minecraftovim jedinicama: pozicija
  * i brzina u blokovima (srediste celije je cijeli broj), vrijeme u tickovima.
  */
 struct FBlockParticle
@@ -42,9 +42,14 @@ struct FBlockParticle
 	int32 Lifetime = 1;
 	float QuadSize = 0.1f;
 	float Gravity = 0.f;
+	/** Brzina se po ticku mnozi s ovim (plamen i dim 0.96, SuspendedTownParticle.tick 0.99) */
+	float Friction = 0.96f;
 	bool bCollides = false;
 	FLinearColor Color = FLinearColor::White;
 };
+
+/** Vrste cestica blokova: plamen, dim, iskra kostanog brasna */
+constexpr int32 NumBlockParticleKinds = 3;
 
 /** Jedan unos u spawn listi pasivnih mobova: koja klasa i koliko komada. */
 USTRUCT(BlueprintType)
@@ -395,6 +400,16 @@ public:
 
 	/** Provjera dijela 6b: trava, cvijece, dvostruke biljke, skare ([PLANT] u logu, VoxelWorldPlants.cpp). */
 	float RunPlantTest();
+
+	/**
+	 * Kostano brasno na blok (BoneMealItem.useOn -> growCrop, Docs/PLAN_AllBlocks.md, dio 6c): blok s
+	 * pravilom "bonemeal" naraste, a cestice i zvuk dolaze kao Minecraftov dogadaj 1505. Vraca true ako se
+	 * brasno potrosilo. Voda (morska trava, koralji) nije blok u igri, pa je growWaterPlant izostavljen.
+	 */
+	bool ApplyBoneMeal(FIntVector Pos);
+
+	/** Provjera dijela 6c: kostano brasno ([BONEMEAL] u logu, VoxelWorldBoneMeal.cpp). */
+	float RunBoneMealTest();
 
 	/**
 	 * Nasumicni pomak modela biljke na Pos u jedinicama svijeta (Minecraftov OffsetType, lambde u
@@ -1327,6 +1342,32 @@ private:
 	 */
 	void TickEyeblossom(const FIntVector& Pos, EBlockType Type, bool bLongSound);
 
+	// === KOSTANO BRASNO (VoxelWorldBoneMeal.cpp) ===
+
+	/** BonemealableBlock.isValidBonemealTarget */
+	bool IsValidBoneMealTarget(const FIntVector& Pos, EBlockType Type, uint16 State) const;
+
+	/** BonemealableBlock.performBonemeal */
+	void PerformBoneMeal(const FIntVector& Pos, EBlockType Type, uint16 State);
+
+	/** GrassBlock.performBonemeal: 128 pokusaja niske trave i cvijeca oko bloka */
+	void GrowGrassBoneMeal(const FIntVector& Pos);
+
+	/** Cvijet koji brasno stvori na Pos u biomu Biome (Biome.getFlowerFeatures); Air = biom nema cvijeca */
+	EBlockType PickBoneMealFlower(FName Biome, const FIntVector& Pos);
+
+	/** Block.isCollisionShapeFullBlock: kolizija bloka na Pos je puna kocka */
+	bool IsCollisionFullBlock(const FIntVector& Pos) const;
+
+	/** SimpleBlockFeature.place: blok samo gdje opstaje, dvostruka biljka s obje polovice */
+	bool PlaceFeatureBlock(const FIntVector& Pos, EBlockType Type, uint16 State = 0);
+
+	/** BoneMealItem.addGrowthParticles po bloku prije rasta (klijent dogadaj dobije prije promjene bloka) */
+	void SpawnBoneMealParticles(const FIntVector& Pos, EBlockType Type, uint16 State, int32 Count);
+
+	/** Slucajnost brasna (Minecraftov level.random); test ga postavlja za ponovljive brojke */
+	FRandomStream BoneMealRandom;
+
 	float BlockTickAccumulator = 0.f;
 
 	/** Vrati pritisnut gumb (ButtonBlock.tick) */
@@ -1375,8 +1416,8 @@ private:
 
 	bool bFurnaceCrackleLoaded = false;
 
-	/** Stvori cesticu (0 = plamen, 1 = dim) na poziciji u blokovima. */
-	void SpawnBlockParticle(int32 Kind, const FVector& Position);
+	/** Stvori cesticu (0 = plamen, 1 = dim, 2 = iskra brasna) na poziciji u blokovima; Velocity je Minecraftov xa, ya, za. */
+	void SpawnBlockParticle(int32 Kind, const FVector& Position, const FVector& Velocity = FVector::ZeroVector);
 
 	/** Jedan tick gibanja i starenja svih cestica. */
 	void StepBlockParticles();
@@ -1386,11 +1427,11 @@ private:
 
 	void EnsureParticleComponents();
 
-	/** 0 = plamen, 1 = dim */
-	TArray<FBlockParticle> BlockParticles[2];
+	/** 0 = plamen, 1 = dim, 2 = iskra kostanog brasna (HAPPY_VILLAGER) */
+	TArray<FBlockParticle> BlockParticles[NumBlockParticleKinds];
 
 	UPROPERTY(Transient)
-	TObjectPtr<UInstancedStaticMeshComponent> ParticleComponents[2];
+	TObjectPtr<UInstancedStaticMeshComponent> ParticleComponents[3];  // NumBlockParticleKinds (UHT trazi broj)
 
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMesh> ParticleQuadMesh = nullptr;

@@ -97,6 +97,30 @@ struct FSignTextParams
 	FString GuiTexture;
 };
 
+/** Sto kostano brasno radi s blokom (JSON "bonemeal" "type"; Minecraftov BonemealableBlock po klasi) */
+enum class EBoneMealType : uint8
+{
+	None,
+	Grass,   // GrassBlock: niska trava i cvijece oko bloka
+	Grow,    // blok postaje Block (TallGrassBlock, ShortDryGrassBlock)
+	Spread,  // Block na slobodnog vodoravnog susjeda (BushBlock, TallDryGrassBlock)
+	Drop,    // ispusti svoj predmet (TallFlowerBlock)
+	Below,   // Block ispod, ako je ondje zrak (MangroveLeavesBlock, RootedDirtBlock)
+	Age      // viseca sadnica mangrove odraste za jedan (MangrovePropaguleBlock)
+};
+
+/** Pravilo kostanog brasna bloka (JSON "bonemeal", Docs/PLAN_AllBlocks.md, dio 6c) */
+struct FBoneMealRule
+{
+	EBoneMealType Type = EBoneMealType::None;
+
+	/** Blok koji brasno stvara (Grow, Spread, Below); Air = blok kojeg igra jos nema, pravilo ne vrijedi */
+	EBlockType Block = EBlockType::Air;
+
+	/** Svojstva stanja stvorenog bloka (viseca sadnica mangrove: hanging=true) */
+	TMap<FString, FString> Properties;
+};
+
 /** Blokovi pricvrsceni na stranicu susjeda (Minecraftov FaceAttachedHorizontalDirectionalBlock) */
 inline bool IsFaceAttachedBehavior(EBlockBehavior Behavior)
 {
@@ -294,6 +318,9 @@ struct MINECRAFTCLONE_API FBlockDefinition
 
 	/** Blok u koji ga sjekira pretvori desnim klikom (JSON "strippedBlock", AxeItem.STRIPPABLES); Air = nijedan */
 	EBlockType StrippedBlock = EBlockType::Air;
+
+	/** Kostano brasno (JSON "bonemeal"); Type None = blok ne reagira na brasno */
+	FBoneMealRule BoneMeal;
 
 	/** Biljka stoji i na ovim blokovima, uz oznaku dirt (JSON "placeOn"; azaleja i sadnica mangrove na glini) */
 	TArray<EBlockType> PlaceOn;

@@ -14,8 +14,10 @@ najnovija verzija koja ima jar):
      M_VoxelBlock i M_VoxelBlock_Masked, M_BlockModel i MI_Torch
   4. cestice: `textures/particle/flame.png` uveze kao T_Particle_Flame, a osam
      slicica dima (generic_7 ... generic_0, redom iz particles/smoke.json)
-     slozi u jednu traku 64x8 i uveze kao T_Particle_Smoke; izgradi
-     M_BlockParticle te MI_ParticleFlame i MI_ParticleSmoke u /Game/Blocks/Particles
+     slozi u jednu traku 64x8 i uveze kao T_Particle_Smoke, a iskru kostanog
+     brasna (`textures/particle/glint.png`) kao T_Particle_Glint; izgradi
+     M_BlockParticle te MI_ParticleFlame, MI_ParticleSmoke i MI_ParticleGlint
+     u /Game/Blocks/Particles
 
 Model baklje nije asset: C++ ga gradi iz polja "model" u Blocks.json.
 
@@ -243,7 +245,7 @@ def build_particle_material():
 
 
 def import_particles(jar):
-    """Teksture i materijali plamena i dima."""
+    """Teksture i materijali plamena, dima i iskre kostanog brasna."""
     if not EAL.does_directory_exist(PARTICLE_DIR):
         EAL.make_directory(PARTICLE_DIR)
 
@@ -266,6 +268,12 @@ def import_particles(jar):
         with open(smoke_png, "wb") as handle:
             handle.write(encode_png(width * len(frames), height, bytes(strip)))
         sources["T_Particle_Smoke"] = smoke_png
+
+        # Iskra kostanog brasna (particles/happy_villager.json: glint)
+        glint_png = os.path.join(OUTPUT_DIR, "particle_glint.png")
+        with open(glint_png, "wb") as handle:
+            handle.write(jar.read("assets/minecraft/textures/particle/glint.png"))
+        sources["T_Particle_Glint"] = glint_png
     except (KeyError, ValueError) as error:
         _fail("cestice: {0}".format(error))
         return
@@ -302,7 +310,8 @@ def import_particles(jar):
         return
     for instance_name, texture_name, frame_count in (
             ("MI_ParticleFlame", "T_Particle_Flame", 1.0),
-            ("MI_ParticleSmoke", "T_Particle_Smoke", float(len(SMOKE_FRAMES)))):
+            ("MI_ParticleSmoke", "T_Particle_Smoke", float(len(SMOKE_FRAMES))),
+            ("MI_ParticleGlint", "T_Particle_Glint", 1.0)):
         if texture_name not in textures:
             continue
         instance = _load("{0}/{1}.{1}".format(PARTICLE_DIR, instance_name))

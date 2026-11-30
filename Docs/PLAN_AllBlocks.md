@@ -1,7 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 5 i dijelovi 6a i 6b su gotovi (vidi "Što je napravljeno" na kraju).
-Sljedeći je korak 6, dio 6c (odjeljak 5c). Otvoreno je
+Stanje: odluke su donesene, koraci 1 do 5 i dijelovi 6a, 6b i 6c su gotovi (vidi "Što je napravljeno" na kraju).
+Sljedeći je korak 6, dio 6d (odjeljak 5c). Otvoreno je
 jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
@@ -843,3 +843,43 @@ Provjera: `voxel.planttest` (`[PLANT] test GOTOVO: neuspjelih provjera 0 -> OK`)
 (model, kolizija, zamjenjive, boja trave), pomak prema dumpu na četiri položaja, širina križnog modela i
 svijetli elementi krijesnica, podloga, zamjena trave, dvostruke biljke i njihov plijen, plijen sa
 škarama, škare (recept, brzina, hrpa) i oko-cvijet po dobu dana i u valu.
+
+
+Korak 6, dio 6c, gotov je: koštano brašno i kost. Oba predmeta i recepti (kost daje tri brašna, blok kosti
+devet, devet brašna blok kosti, brašno bijelu boju) došli su iz jara. Kost se još ne može dobiti, jer je
+ispušta kostur.
+
+Desni klik brašnom radi kao `BoneMealItem.useOn`: brašno se troši samo kad je blok valjana meta, a tada
+blok naraste, pojave se zelene iskre i čuje se zvuk `item.bone_meal.use`. Što brašno radi s blokom piše
+generator u polje `"bonemeal"` po Minecraftovoj klasi (provjereno u bytecodeu `performBonemeal` svake klase).
+Niska trava i paprat narastu u visoku travu i veliku paprat ako iznad imaju zrak. Niska suha trava postane
+visoka, a visoka suha trava širi nisku na susjeda. Grm i grm s krijesnicama šire se na slobodnog vodoravnog
+susjeda na kojem mogu stajati. Suncokret, jorgovan, ružin grm i božur ispuste svoj predmet. Lišće mangrove
+pusti viseću sadnicu ispod sebe, a viseća sadnica odraste za jedan, do dobi 4.
+
+Travnati blok ponavlja `GrassBlock.performBonemeal`: 128 pokušaja od bloka iznad, pokušaj i napravi i / 16
+nasumičnih koraka po travnatom bloku, na niskoj travi je jedan od deset da i ona dobije brašno, a u
+praznu ćeliju ide u jednom od osam slučajeva cvijet bioma, inače niska trava. Cvijet je iz biomovog
+`flower` featurea u jaru: ravnica po šumu bira tulipane, jedan od četiri cvijeta ili maslačak
+(`flower_plain`), pustinja i ocean mak i maslačak 2 : 1 (`flower_default`), kameni vrhovi ništa. Šum
+ravnice je Minecraftov `NormalNoise` sa sjemenom iz `FRandomStream`, kao kod špilja, pa su mrlje tulipana
+na drugim mjestima nego u Minecraftu.
+
+Iskre su Minecraftova čestica `HAPPY_VILLAGER` (`SuspendedTownParticle`, tekstura `particle/glint`, uvozi je
+Import Torch). Travnati blok ih baci 45 iznad sebe u kvadru 6 × 1 × 6, samo nad blokom koji nije zrak, a
+ostali blokovi 15 u svojoj ćeliji do vrha obrisa. Iskre se crtaju po bloku kakav je bio prije rasta: Minecraft
+događaj 1505 šalje odmah, a promjenu bloka tek na kraju ticka (`ChunkHolder.broadcastChanges`).
+
+Usput je ispravljen obris biljaka iz dijelova 6a i 6b. Igra je dosad uzimala kutiju oko modela, a sada uzima
+Minecraftov `getShape` iz dumpa: niska trava je visoka 13 piksela, cvijet 10, sadnica 12, a sadnica mangrove
+ima obris po dobi.
+
+Pojednostavljeno: brašno na vodi (morska trava i koralji, `growWaterPlant`) ne radi, jer voda nije blok u igri.
+Sadnice, azaleje i stojeća sadnica mangrove rastu u stablo, kojeg igra još nema, pa brašno na njima ne radi
+ništa i ne troši se. Korijen (`RootedDirtBlock`) ima pravilo za viseći korijen, ali ono vrijedi tek kad viseći
+korijen dođe u dijelu 6e. Mahovina dobiva brašno u dijelu 6d.
+
+Provjera: `voxel.bonemealtest` (`[BONEMEAL] test GOTOVO: neuspjelih provjera 0 -> OK`): pravila 22 bloka,
+predmeti, recepti i zvuk, niska trava i paprat (iskre u obrisu), širenje grmova i suhe trave, dvostruko
+cvijeće, mangrova, travnati blok (položaji, iskre, prosjek 50 brašna prema simulaciji istog algoritma:
+17.7 niskih trava i 2.87 cvijeta), cvijeće po biomu i iskre (materijal, usporavanje 0.99 po ticku).

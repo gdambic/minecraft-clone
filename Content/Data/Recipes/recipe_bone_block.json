@@ -1,0 +1,19 @@
+{
+  "id": "bone_block",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "BoneMeal"
+    }
+  },
+  "result": {
+    "item": "BoneBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}

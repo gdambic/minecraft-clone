@@ -108,6 +108,36 @@ namespace
 			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Stripped);
 			Def.StrippedBlock = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
 		}
+		const TSharedPtr<FJsonObject>* BoneMealJson = nullptr;
+		if (Entry->TryGetObjectField(TEXT("bonemeal"), BoneMealJson))
+		{
+			const FString Kind = (*BoneMealJson)->GetStringField(TEXT("type"));
+			Def.BoneMeal.Type = Kind == TEXT("Grass") ? EBoneMealType::Grass
+				: Kind == TEXT("Grow") ? EBoneMealType::Grow
+				: Kind == TEXT("Spread") ? EBoneMealType::Spread
+				: Kind == TEXT("Drop") ? EBoneMealType::Drop
+				: Kind == TEXT("Below") ? EBoneMealType::Below
+				: Kind == TEXT("Age") ? EBoneMealType::Age : EBoneMealType::None;
+			FString Grown;
+			if ((*BoneMealJson)->TryGetStringField(TEXT("block"), Grown))
+			{
+				// Blok kojeg igra jos nema (viseci korijen) gasi pravilo dok ne dode
+				const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Grown);
+				Def.BoneMeal.Block = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
+				if (Def.BoneMeal.Block == EBlockType::Air)
+				{
+					Def.BoneMeal.Type = EBoneMealType::None;
+				}
+			}
+			const TSharedPtr<FJsonObject>* Properties = nullptr;
+			if ((*BoneMealJson)->TryGetObjectField(TEXT("properties"), Properties))
+			{
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& Property : (*Properties)->Values)
+				{
+					Def.BoneMeal.Properties.Add(Property.Key, Property.Value->AsString());
+				}
+			}
+		}
 		Entry->TryGetStringField(TEXT("placeOnTag"), Def.PlaceOnTag);
 		Entry->TryGetBoolField(TEXT("replaceable"), Def.bReplaceable);
 		const TSharedPtr<FJsonObject>* PlantOffset = nullptr;

@@ -1,0 +1,14 @@
+{
+  "id": "white_dye",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BoneMeal"
+    }
+  ],
+  "result": {
+    "item": "WhiteDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

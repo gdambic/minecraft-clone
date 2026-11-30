@@ -3859,6 +3859,31 @@
     }
   },
   {
+    "itemType": "Shears",
+    "maxStackSize": 1,
+    "displayName": "Shears",
+    "display": {
+      "type": "sprite",
+      "texture": "Shears"
+    }
+  },
+  {
+    "itemType": "BoneMeal",
+    "displayName": "Bone Meal",
+    "display": {
+      "type": "sprite",
+      "texture": "BoneMeal"
+    }
+  },
+  {
+    "itemType": "Bone",
+    "displayName": "Bone",
+    "display": {
+      "type": "sprite",
+      "texture": "Bone"
+    }
+  },
+  {
     "itemType": "Snowball",
     "maxStackSize": 16,
     "displayName": "Snowball",
@@ -4009,15 +4034,6 @@
     "display": {
       "type": "sprite",
       "texture": "BlackDye"
-    }
-  },
-  {
-    "itemType": "Shears",
-    "maxStackSize": 1,
-    "displayName": "Shears",
-    "display": {
-      "type": "sprite",
-      "texture": "Shears"
     }
   }
 ]

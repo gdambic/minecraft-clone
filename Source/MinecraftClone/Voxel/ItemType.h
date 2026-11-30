@@ -553,5 +553,7 @@ enum class EItemType : uint16
 	TallGrass,
 	Torchflower,
 	WhiteTulip,
-	Shears
+	Shears,
+	BoneMeal,
+	Bone
 };

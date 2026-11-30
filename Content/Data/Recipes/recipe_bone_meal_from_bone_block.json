@@ -1,0 +1,14 @@
+{
+  "id": "bone_meal_from_bone_block",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BoneBlock"
+    }
+  ],
+  "result": {
+    "item": "BoneMeal",
+    "count": 9
+  },
+  "gridSize": 2
+}

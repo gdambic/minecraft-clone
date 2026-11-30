@@ -60,7 +60,8 @@
     "soundGroup": "Grass",
     "displayName": "Grass",
     "biomeTint": "grass",
-    "material": "/Game/Blocks/Materials/MI_Grass.MI_Grass"
+    "material": "/Game/Blocks/Materials/MI_Grass.MI_Grass",
+    "bonemeal": { "type": "Grass" }
   },
   {
     "blockType": "OakLog",

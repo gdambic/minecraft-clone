@@ -746,6 +746,16 @@ void AFirstPersonCharacter::PlaceBlock()
 		return; // Prazan slot
 	}
 
+	// Kostano brasno (BoneMealItem.useOn): blok koji naraste potrosi jedno, inace se nista ne dogodi
+	if (Slot.ItemType == EItemType::BoneMeal)
+	{
+		if (VoxelWorld->ApplyBoneMeal(CurrentlyLookedAtBlock->GridPosition))
+		{
+			InventoryComponent->SetSlot(HotbarSlotIndex, Slot.Quantity > 1 ? Slot.ItemType : EItemType::None, Slot.Quantity - 1);
+		}
+		return;
+	}
+
 	// Predmet koji djeluje na blok (sjekira guli deblo), prije postavljanja
 	const FIntVector UseFace(FMath::RoundToInt(CurrentHitNormal.X), FMath::RoundToInt(CurrentHitNormal.Y), FMath::RoundToInt(CurrentHitNormal.Z));
 	if (VoxelWorld->UseItemOnBlock(CurrentlyLookedAtBlock->GridPosition, Slot.ItemType, UseFace))

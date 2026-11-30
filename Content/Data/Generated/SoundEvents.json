@@ -639,6 +639,98 @@
       "asset": "/Game/Audio/Events/block_wooden_trapdoor_open/S_5"
     }
   ],
+  "item.bone_meal.use": [
+    {
+      "source": "item/bonemeal/bonemeal1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_1"
+    },
+    {
+      "source": "item/bonemeal/bonemeal1.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_2"
+    },
+    {
+      "source": "item/bonemeal/bonemeal1.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_3"
+    },
+    {
+      "source": "item/bonemeal/bonemeal2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_4"
+    },
+    {
+      "source": "item/bonemeal/bonemeal2.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_5"
+    },
+    {
+      "source": "item/bonemeal/bonemeal2.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_6"
+    },
+    {
+      "source": "item/bonemeal/bonemeal3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_7"
+    },
+    {
+      "source": "item/bonemeal/bonemeal3.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_8"
+    },
+    {
+      "source": "item/bonemeal/bonemeal3.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_9"
+    },
+    {
+      "source": "item/bonemeal/bonemeal4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_10"
+    },
+    {
+      "source": "item/bonemeal/bonemeal4.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_11"
+    },
+    {
+      "source": "item/bonemeal/bonemeal4.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_12"
+    },
+    {
+      "source": "item/bonemeal/bonemeal5.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_13"
+    },
+    {
+      "source": "item/bonemeal/bonemeal5.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_14"
+    },
+    {
+      "source": "item/bonemeal/bonemeal5.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_bone_meal_use/S_15"
+    }
+  ],
   "item.dye.use": [
     {
       "source": "item/dye/dye.ogg",

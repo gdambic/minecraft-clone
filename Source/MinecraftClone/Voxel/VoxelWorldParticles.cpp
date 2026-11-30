@@ -1,7 +1,8 @@
-// Cestice blokova po Minecraftu (Docs/PLAN_Torches.md): plamen i dim baklje.
-// Koji blok i koliko cesto ispusta cestice ponavlja ClientLevel.animateTick,
-// a gibanje cestica klase Particle, RisingParticle, FlameParticle i
-// BaseAshSmokeParticle (procitano iz 1.21.11 jara). Dio AVoxelWorld-a.
+// Cestice blokova po Minecraftu (Docs/PLAN_Torches.md): plamen i dim baklje,
+// te iskre kostanog brasna (Docs/PLAN_AllBlocks.md, dio 6c). Koji blok i koliko
+// cesto ispusta cestice ponavlja ClientLevel.animateTick, a gibanje cestica klase
+// Particle, RisingParticle, FlameParticle, BaseAshSmokeParticle i
+// SuspendedTownParticle (procitano iz 1.21.11 jara). Dio AVoxelWorld-a.
 
 #include "VoxelWorld.h"
 #include "BlockRegistry.h"
@@ -33,9 +34,14 @@ namespace
 	/** Custom data cestice: slicica, pa RGB boja */
 	constexpr int32 NumParticleCustomFloats = 4;
 
-	const TCHAR* GParticleMaterialPaths[2] = {
+	const TCHAR* GParticleMaterialPaths[NumBlockParticleKinds] = {
 		TEXT("/Game/Blocks/Particles/MI_ParticleFlame.MI_ParticleFlame"),
-		TEXT("/Game/Blocks/Particles/MI_ParticleSmoke.MI_ParticleSmoke")
+		TEXT("/Game/Blocks/Particles/MI_ParticleSmoke.MI_ParticleSmoke"),
+		TEXT("/Game/Blocks/Particles/MI_ParticleGlint.MI_ParticleGlint")
+	};
+
+	const TCHAR* GParticleComponentNames[NumBlockParticleKinds] = {
+		TEXT("ISM_ParticleFlame"), TEXT("ISM_ParticleSmoke"), TEXT("ISM_ParticleGlint")
 	};
 
 	TAutoConsoleVariable<int32> CVarVoxelParticles(
@@ -123,7 +129,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelParticleTestCmd(
 
 void AVoxelWorld::EnsureParticleComponents()
 {
-	if (ParticleComponents[0])
+	if (ParticleComponents[NumBlockParticleKinds - 1])
 	{
 		return;
 	}
@@ -132,17 +138,23 @@ void AVoxelWorld::EnsureParticleComponents()
 		BuildBlockAssetCache();
 	}
 
-	ParticleQuadMesh = BuildParticleQuad(this);
-	for (int32 Kind = 0; Kind < 2; Kind++)
+	if (!ParticleQuadMesh)
 	{
+		ParticleQuadMesh = BuildParticleQuad(this);
+	}
+	for (int32 Kind = 0; Kind < NumBlockParticleKinds; Kind++)
+	{
+		if (ParticleComponents[Kind])
+		{
+			continue;
+		}
 		UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, GParticleMaterialPaths[Kind]);
 		if (!Material)
 		{
 			UE_LOG(LogTemp, Error, TEXT("VoxelWorld: nema %s - pokreni Tools > MinecraftClone > Import Torch"), GParticleMaterialPaths[Kind]);
 		}
 
-		UInstancedStaticMeshComponent* ISM = NewObject<UInstancedStaticMeshComponent>(
-			this, Kind == 0 ? TEXT("ISM_ParticleFlame") : TEXT("ISM_ParticleSmoke"));
+		UInstancedStaticMeshComponent* ISM = NewObject<UInstancedStaticMeshComponent>(this, GParticleComponentNames[Kind]);
 		ISM->SetStaticMesh(ParticleQuadMesh);
 		if (Material)
 		{
@@ -159,15 +171,16 @@ void AVoxelWorld::EnsureParticleComponents()
 	}
 }
 
-void AVoxelWorld::SpawnBlockParticle(int32 Kind, const FVector& Position)
+void AVoxelWorld::SpawnBlockParticle(int32 Kind, const FVector& Position, const FVector& InitialVelocity)
 {
 	FBlockParticle Particle;
 
-	// Particle(level, x, y, z, 0, 0, 0): nasumican smjer, brzina (r + r + 1) * 0.15 * 0.4, plus 0.1 prema gore
+	// Particle(level, x, y, z, xa, ya, za): zadana brzina plus nasumican smjer, pa duljina
+	// (r + r + 1) * 0.15 * 0.4 i 0.1 prema gore
 	FVector Velocity(
-		(ParticleRandom.FRand() * 2.f - 1.f) * 0.4f,
-		(ParticleRandom.FRand() * 2.f - 1.f) * 0.4f,
-		(ParticleRandom.FRand() * 2.f - 1.f) * 0.4f);
+		InitialVelocity.X + (ParticleRandom.FRand() * 2.f - 1.f) * 0.4f,
+		InitialVelocity.Y + (ParticleRandom.FRand() * 2.f - 1.f) * 0.4f,
+		InitialVelocity.Z + (ParticleRandom.FRand() * 2.f - 1.f) * 0.4f);
 	const double Speed = (ParticleRandom.FRand() + ParticleRandom.FRand() + 1.f) * 0.15f;
 	const double Length = FMath::Max(Velocity.Size(), UE_DOUBLE_SMALL_NUMBER);
 	Velocity = Velocity / Length * Speed * 0.4;
@@ -187,6 +200,19 @@ void AVoxelWorld::SpawnBlockParticle(int32 Kind, const FVector& Position)
 			(ParticleRandom.FRand() - ParticleRandom.FRand()) * 0.05f);
 		Particle.Lifetime = (int32)(8.0 / (ParticleRandom.FRand() * 0.8 + 0.2)) + 4;
 		Particle.Gravity = 0.f;
+		Particle.bCollides = false;
+		Particle.Color = FLinearColor::White;
+	}
+	else if (Kind == 2)
+	{
+		// SuspendedTownParticle (HAPPY_VILLAGER): brzina na 0.02, velicina * (r * 0.6 + 0.5),
+		// trajanje 20 / (r * 0.8 + 0.2) tickova, bez gravitacije i bez sudara (move samo pomakne
+		// kutiju), brzina se po ticku mnozi s 0.99; HappyVillagerProvider boju postavi na bijelu
+		Velocity *= 0.02;
+		Particle.QuadSize *= ParticleRandom.FRand() * 0.6f + 0.5f;
+		Particle.Lifetime = (int32)(20.0 / (ParticleRandom.FRand() * 0.8 + 0.2));
+		Particle.Gravity = 0.f;
+		Particle.Friction = 0.99f;
 		Particle.bCollides = false;
 		Particle.Color = FLinearColor::White;
 	}
@@ -283,7 +309,7 @@ int32 AVoxelWorld::AnimateTickAround(const FIntVector& Center)
 
 void AVoxelWorld::StepBlockParticles()
 {
-	for (int32 Kind = 0; Kind < 2; Kind++)
+	for (int32 Kind = 0; Kind < NumBlockParticleKinds; Kind++)
 	{
 		TArray<FBlockParticle>& Particles = BlockParticles[Kind];
 		for (int32 Index = Particles.Num() - 1; Index >= 0; Index--)
@@ -327,7 +353,7 @@ void AVoxelWorld::StepBlockParticles()
 				Particle.Velocity.X *= 1.1;
 				Particle.Velocity.Y *= 1.1;
 			}
-			Particle.Velocity *= 0.96;
+			Particle.Velocity *= Particle.Friction;
 		}
 	}
 }
@@ -338,7 +364,7 @@ void AVoxelWorld::UpdateBlockParticleVisuals(float PartialTick)
 	const FQuat CameraRotation = Camera ? Camera->GetCameraRotation().Quaternion() : FQuat::Identity;
 	const FVector WorldOrigin = GetActorLocation();
 
-	for (int32 Kind = 0; Kind < 2; Kind++)
+	for (int32 Kind = 0; Kind < NumBlockParticleKinds; Kind++)
 	{
 		UInstancedStaticMeshComponent* ISM = ParticleComponents[Kind];
 		const TArray<FBlockParticle>& Particles = BlockParticles[Kind];
@@ -373,14 +399,15 @@ void AVoxelWorld::UpdateBlockParticleVisuals(float PartialTick)
 
 			// FlameParticle.getQuadSize: smanjuje se na pola; BaseAshSmokeParticle: naraste u prvoj 1/32 trajanja.
 			// SingleQuadParticle crta kvadrat od -size do +size, pa je stranica dvostruka.
-			const float Size = Kind == 0
-				? Particle.QuadSize * (1.f - Progress * Progress * 0.5f)
-				: Particle.QuadSize * FMath::Clamp(Progress * 32.f, 0.f, 1.f);
+			// SuspendedTownParticle ne mijenja velicinu
+			const float Size = Kind == 0 ? Particle.QuadSize * (1.f - Progress * Progress * 0.5f)
+				: Kind == 1 ? Particle.QuadSize * FMath::Clamp(Progress * 32.f, 0.f, 1.f)
+				: Particle.QuadSize;
 			const FVector Position = FMath::Lerp(Particle.PreviousPosition, Particle.Position, (double)PartialTick);
 			Transforms.Emplace(CameraRotation, WorldOrigin + Position * BlockSize, FVector(2.f * Size * BlockSize));
 
 			// SpriteSet.get(age, lifetime): slicica = age * (broj - 1) / lifetime
-			const int32 Frame = Kind == 0 ? 0 : FMath::Min(Particle.Age * (SmokeFrames - 1) / FMath::Max(Particle.Lifetime, 1), SmokeFrames - 1);
+			const int32 Frame = Kind != 1 ? 0 : FMath::Min(Particle.Age * (SmokeFrames - 1) / FMath::Max(Particle.Lifetime, 1), SmokeFrames - 1);
 			Custom.Add((float)Frame);
 			Custom.Add(Particle.Color.R);
 			Custom.Add(Particle.Color.G);
@@ -400,10 +427,12 @@ void AVoxelWorld::TickBlockParticles(float DeltaSeconds)
 	}
 	if (CVarVoxelParticles.GetValueOnGameThread() == 0)
 	{
-		if (BlockParticles[0].Num() + BlockParticles[1].Num() > 0)
+		if (BlockParticles[0].Num() + BlockParticles[1].Num() + BlockParticles[2].Num() > 0)
 		{
-			BlockParticles[0].Reset();
-			BlockParticles[1].Reset();
+			for (TArray<FBlockParticle>& Particles : BlockParticles)
+			{
+				Particles.Reset();
+			}
 			UpdateBlockParticleVisuals(0.f);
 		}
 		return;

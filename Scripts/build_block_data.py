@@ -74,6 +74,28 @@ VEGETATION_ALSO_ON = {"AzaleaBlock": ["clay"], "MangrovePropaguleBlock": ["clay"
 VEGETATION_TAG = {"DryVegetationBlock": "dry_vegetation_may_place_on", "ShortDryGrassBlock": "dry_vegetation_may_place_on",
                   "TallDryGrassBlock": "dry_vegetation_may_place_on"}
 
+# Kostano brasno (BonemealableBlock, dio 6c; provjereno u bytecodeu): sto performBonemeal radi po klasi.
+#   Grow = blok postaje "block" (TallGrassBlock.getGrownBlock: paprat velika paprat, ostalo visoka trava;
+#          dvostruka biljka samo ako opstaje i iznad je zrak), Spread = "block" na slobodnog vodoravnog
+#          susjeda gdje opstaje (findSpreadableNeighbourPos), Drop = ispusti svoj predmet (TallFlowerBlock),
+#   Below = "block" ispod ako je ondje zrak (MangroveLeavesBlock.createNewHangingPropagule, RootedDirtBlock),
+#   Age = viseca sadnica mangrove odraste za jedan. Travnati blok (GrassBlock) je rucno pisan u Blocks.json.
+# Sadnica, azaleja i stojeca sadnica mangrove rastu u stablo, kojeg igra nema: brasno na njima ne radi nista.
+BONEMEAL = {
+    "TallGrassBlock": lambda short: {"type": "Grow", "block": "LargeFern" if short == "fern" else "TallGrass"},
+    "ShortDryGrassBlock": lambda short: {"type": "Grow", "block": "TallDryGrass"},
+    "BushBlock": lambda short: {"type": "Spread", "block": camel(short)},
+    "FireflyBushBlock": lambda short: {"type": "Spread", "block": camel(short)},
+    "TallDryGrassBlock": lambda short: {"type": "Spread", "block": "ShortDryGrass"},
+    "TallFlowerBlock": lambda short: {"type": "Drop"},
+    "MangroveLeavesBlock": lambda short: {"type": "Below", "block": "MangrovePropagule", "properties": {"hanging": "true"}},
+    "RootedDirtBlock": lambda short: {"type": "Below", "block": "HangingRoots"},
+    "MangrovePropaguleBlock": lambda short: {"type": "Age"},
+}
+
+# Biljke kojima je obris Minecraftov getShape iz dumpa (plant_shape)
+PLANT_BEHAVIORS = ("Vegetation", "MangrovePropagule", "Eyeblossom", "DoublePlant")
+
 # BlockColors (provjereno u bytecodeu): boja trave bioma na plohama s tintindex; ostale biljke bez boje
 GRASS_TINTS = ("short_grass", "fern", "bush", "tall_grass", "large_fern")
 
@@ -174,7 +196,8 @@ EXTRA_ITEMS = {
     # Grumen snijega: plijen i sastojak snijega (bacanje ceka projektile)
     "step5": ["snowball"],
     # Skare (ShearsItem): kopaju lisce i vunu, s njima trava i lisce ispustaju sebe
-    "step6": ["shears"],
+    # Kostano brasno (BoneMealItem) i kost, od koje se pravi (kost ce ispustati kostur)
+    "step6": ["shears", "bone_meal", "bone"],
     "step3": ["white_dye", "orange_dye", "magenta_dye", "light_blue_dye", "yellow_dye", "lime_dye", "pink_dye",
               "gray_dye", "light_gray_dye", "cyan_dye", "purple_dye", "blue_dye", "brown_dye", "green_dye",
               "red_dye", "black_dye"],
@@ -655,6 +678,26 @@ def use_sounds(block):
     return None
 
 
+def plant_shape(entry, block):
+    """
+    Obris biljke iz dumpa (getShape; niska trava 13 piksela, cvijet 10), ne kutija oko modela. Isti u svim
+    stanjima ide na blok, inace na svaku varijantu (sadnica mangrove po dobi). Vise kutija (azaleja) -> kutija oko njih.
+    """
+    def union(boxes):
+        return [min(b[i] for b in boxes) for i in range(3)] + [max(b[i] for b in boxes) for i in range(3, 6)]
+
+    states = [s for s in block["states"] if "waterlogged=true" not in s["state"]]
+    shapes = {tuple(union(s["shape"])) for s in states if s["shape"]}
+    if len(shapes) == 1:
+        entry["shape"] = list(shapes.pop())
+        return
+    for key, variant in entry.get("variants", {}).items():
+        wanted = set(key.split(","))
+        state = next((s for s in states if wanted <= set(s["state"].split(","))), None)
+        if state and state["shape"]:
+            variant["shape"] = union(state["shape"])
+
+
 def block_entry(jar, block_id, block, item_name, sound_group):
     name = camel(block_id)
     short = block_id.split(":")[-1]
@@ -701,6 +744,8 @@ def block_entry(jar, block_id, block, item_name, sound_group):
     # AxeItem.STRIPPABLES: deblo i drvo -> oguljena inacica (provjereno u jaru: isto pravilo imena)
     if "minecraft:stripped_" + short in jar.registry_blocks and not short.startswith("stripped_"):
         entry["strippedBlock"] = camel("stripped_" + short)
+    if block["class"][0] in BONEMEAL:
+        entry["bonemeal"] = BONEMEAL[block["class"][0]](short)
 
     # Blok s modelom (ploca, tepih, gumb, lanac): stanja i modeli iz jara, svojstva po zadanom stanju
     behavior = MODEL_BEHAVIORS.get(block["class"][0])
@@ -756,6 +801,8 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         models, textures = translate_models(jar, short)
         entry.update(models)
         entry["atlas"] = textures
+        if behavior in PLANT_BEHAVIORS:
+            plant_shape(entry, block)
         return entry
 
     # LeavesBlock: kocka s izrezanim pikselima i stanjem koje ne mijenja izgled (udaljenost do debla,
@@ -1065,6 +1112,7 @@ def main():
     write_json(os.path.join(GENERATED_DIR, "BlockUseSounds.json"), clicks)
     events = sorted({event for pair in clicks.values() for event in pair.values()}
                     | {"item.dye.use", "item.shovel.flatten",   # DyeItem.tryApplyToSign, ShovelItem.useOn
+                       "item.bone_meal.use",   # LevelEventHandler, dogadaj 1505 (BoneMealItem.useOn)
                        # EyeblossomBlock.Type: randomTick svira dugi zvuk, odgodeni tick (val prema susjedima) kratki
                        "block.eyeblossom.open_long", "block.eyeblossom.open", "block.eyeblossom.close_long", "block.eyeblossom.close"})
     write_json(os.path.join(GENERATED_DIR, "SoundEvents.json"), sound_events(events))

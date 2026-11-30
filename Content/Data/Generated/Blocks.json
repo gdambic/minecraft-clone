@@ -5550,7 +5550,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      12,
+      14
+    ]
   },
   {
     "blockType": "AcaciaSign",
@@ -9964,7 +9972,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "AndesiteSlab",
@@ -16542,7 +16558,15 @@
         48,
         16
       ]
-    }
+    },
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ]
   },
   {
     "blockType": "AzaleaLeaves",
@@ -16675,7 +16699,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "BambooBlock",
@@ -33978,7 +34010,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      12,
+      14
+    ]
   },
   {
     "blockType": "BirchSign",
@@ -39251,7 +39291,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "BlueStainedGlass",
@@ -46942,6 +46990,10 @@
     "material": "/Game/Blocks/Materials/MI_Bush.MI_Bush",
     "replaceable": true,
     "fullCube": false,
+    "bonemeal": {
+      "type": "Spread",
+      "block": "Bush"
+    },
     "behavior": "Vegetation",
     "blocksLight": false,
     "sturdy": false,
@@ -47034,7 +47086,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      13,
+      16
+    ]
   },
   {
     "blockType": "CherryButton",
@@ -52586,7 +52646,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      12,
+      14
+    ]
   },
   {
     "blockType": "CherrySign",
@@ -57077,7 +57145,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "CoalBlock",
@@ -69760,7 +69836,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "CrackedDeepslateBricks",
@@ -71141,7 +71225,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "DarkOakButton",
@@ -76694,7 +76786,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      12,
+      14
+    ]
   },
   {
     "blockType": "DarkOakSign",
@@ -81089,7 +81189,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      13,
+      14
+    ]
   },
   {
     "blockType": "DeepslateBrickSlab",
@@ -100073,6 +100181,10 @@
       "maxVertical": 0.2
     },
     "fullCube": false,
+    "bonemeal": {
+      "type": "Grow",
+      "block": "LargeFern"
+    },
     "behavior": "Vegetation",
     "blocksLight": false,
     "sturdy": false,
@@ -100165,7 +100277,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      13,
+      14
+    ]
   },
   {
     "blockType": "FireflyBush",
@@ -100177,6 +100297,10 @@
     "material": "/Game/Blocks/Materials/MI_FireflyBush.MI_FireflyBush",
     "lightLevel": 2,
     "fullCube": false,
+    "bonemeal": {
+      "type": "Spread",
+      "block": "FireflyBush"
+    },
     "behavior": "Vegetation",
     "blocksLight": false,
     "sturdy": false,
@@ -100350,7 +100474,15 @@
         32,
         16
       ]
-    }
+    },
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ]
   },
   {
     "blockType": "FletchingTable",
@@ -100659,7 +100791,15 @@
         48,
         16
       ]
-    }
+    },
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ]
   },
   {
     "blockType": "FloweringAzaleaLeaves",
@@ -117505,7 +117645,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      12,
+      14
+    ]
   },
   {
     "blockType": "JungleSign",
@@ -122156,7 +122304,15 @@
       "half=upper": {
         "model": "large_fern_top"
       }
-    }
+    },
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ]
   },
   {
     "blockType": "LightBlueCarpet",
@@ -123644,6 +123800,9 @@
       "maxVertical": 0.2
     },
     "fullCube": false,
+    "bonemeal": {
+      "type": "Drop"
+    },
     "behavior": "DoublePlant",
     "blocksLight": false,
     "sturdy": false,
@@ -123837,7 +123996,15 @@
       "half=upper": {
         "model": "lilac_top"
       }
-    }
+    },
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ]
   },
   {
     "blockType": "LilyOfTheValley",
@@ -123941,7 +124108,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "LimeCarpet",
@@ -130803,6 +130978,13 @@
     "displayName": "Mangrove Leaves",
     "randomTicks": true,
     "material": "/Game/Blocks/Materials/MI_MangroveLeaves.MI_MangroveLeaves",
+    "bonemeal": {
+      "type": "Below",
+      "block": "MangrovePropagule",
+      "properties": {
+        "hanging": "true"
+      }
+    },
     "blocksLight": false,
     "sturdy": false,
     "masked": true,
@@ -130879,6 +131061,9 @@
     },
     "shapeOffset": true,
     "fullCube": false,
+    "bonemeal": {
+      "type": "Age"
+    },
     "behavior": "MangrovePropagule",
     "blocksLight": false,
     "sturdy": false,
@@ -134345,25 +134530,110 @@
       }
     },
     "variants": {
-      "age=0,hanging=false": {},
+      "age=0,hanging=false": {
+        "shape": [
+          7,
+          0,
+          7,
+          9,
+          16,
+          9
+        ]
+      },
       "age=0,hanging=true": {
-        "model": "mangrove_propagule_hanging_0"
+        "model": "mangrove_propagule_hanging_0",
+        "shape": [
+          7,
+          13,
+          7,
+          9,
+          16,
+          9
+        ]
       },
-      "age=1,hanging=false": {},
+      "age=1,hanging=false": {
+        "shape": [
+          7,
+          0,
+          7,
+          9,
+          16,
+          9
+        ]
+      },
       "age=1,hanging=true": {
-        "model": "mangrove_propagule_hanging_1"
+        "model": "mangrove_propagule_hanging_1",
+        "shape": [
+          7,
+          10,
+          7,
+          9,
+          16,
+          9
+        ]
       },
-      "age=2,hanging=false": {},
+      "age=2,hanging=false": {
+        "shape": [
+          7,
+          0,
+          7,
+          9,
+          16,
+          9
+        ]
+      },
       "age=2,hanging=true": {
-        "model": "mangrove_propagule_hanging_2"
+        "model": "mangrove_propagule_hanging_2",
+        "shape": [
+          7,
+          7,
+          7,
+          9,
+          16,
+          9
+        ]
       },
-      "age=3,hanging=false": {},
+      "age=3,hanging=false": {
+        "shape": [
+          7,
+          0,
+          7,
+          9,
+          16,
+          9
+        ]
+      },
       "age=3,hanging=true": {
-        "model": "mangrove_propagule_hanging_3"
+        "model": "mangrove_propagule_hanging_3",
+        "shape": [
+          7,
+          3,
+          7,
+          9,
+          16,
+          9
+        ]
       },
-      "age=4,hanging=false": {},
+      "age=4,hanging=false": {
+        "shape": [
+          7,
+          0,
+          7,
+          9,
+          16,
+          9
+        ]
+      },
       "age=4,hanging=true": {
-        "model": "mangrove_propagule_hanging_4"
+        "model": "mangrove_propagule_hanging_4",
+        "shape": [
+          7,
+          0,
+          7,
+          9,
+          16,
+          9
+        ]
       }
     }
   },
@@ -162650,7 +162920,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      12,
+      14
+    ]
   },
   {
     "blockType": "OakSign",
@@ -167148,7 +167426,15 @@
         32,
         16
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "OrangeCarpet",
@@ -167979,7 +168265,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "OrangeWool",
@@ -168092,7 +168386,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "PackedIce",
@@ -173664,7 +173966,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      12,
+      14
+    ]
   },
   {
     "blockType": "PaleOakSign",
@@ -177990,6 +178300,9 @@
       "maxVertical": 0.2
     },
     "fullCube": false,
+    "bonemeal": {
+      "type": "Drop"
+    },
     "behavior": "DoublePlant",
     "blocksLight": false,
     "sturdy": false,
@@ -178183,7 +178496,15 @@
       "half=upper": {
         "model": "peony_top"
       }
-    }
+    },
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ]
   },
   {
     "blockType": "PetrifiedOakSlab",
@@ -179245,7 +179566,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "PinkWool",
@@ -179591,7 +179920,15 @@
       "half=upper": {
         "model": "pitcher_plant_top"
       }
-    }
+    },
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ]
   },
   {
     "blockType": "Podzol",
@@ -197646,7 +197983,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "PurpleCarpet",
@@ -205562,7 +205907,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "RedWool",
@@ -205590,7 +205943,11 @@
     "toolClass": "shovel",
     "soundGroup": "RootedDirt",
     "displayName": "Rooted Dirt",
-    "material": "/Game/Blocks/Materials/MI_RootedDirt.MI_RootedDirt"
+    "material": "/Game/Blocks/Materials/MI_RootedDirt.MI_RootedDirt",
+    "bonemeal": {
+      "type": "Below",
+      "block": "HangingRoots"
+    }
   },
   {
     "blockType": "RoseBush",
@@ -205606,6 +205963,9 @@
       "maxVertical": 0.2
     },
     "fullCube": false,
+    "bonemeal": {
+      "type": "Drop"
+    },
     "behavior": "DoublePlant",
     "blocksLight": false,
     "sturdy": false,
@@ -205799,7 +206159,15 @@
       "half=upper": {
         "model": "rose_bush_top"
       }
-    }
+    },
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ]
   },
   {
     "blockType": "Sand",
@@ -213191,6 +213559,10 @@
       "maxVertical": 0.2
     },
     "fullCube": false,
+    "bonemeal": {
+      "type": "Grow",
+      "block": "TallDryGrass"
+    },
     "behavior": "Vegetation",
     "blocksLight": false,
     "sturdy": false,
@@ -213279,7 +213651,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      10,
+      14
+    ]
   },
   {
     "blockType": "ShortGrass",
@@ -213296,6 +213676,10 @@
       "maxVertical": 0.2
     },
     "fullCube": false,
+    "bonemeal": {
+      "type": "Grow",
+      "block": "TallGrass"
+    },
     "behavior": "Vegetation",
     "blocksLight": false,
     "sturdy": false,
@@ -213388,7 +213772,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      13,
+      14
+    ]
   },
   {
     "blockType": "SmoothRedSandstone",
@@ -223193,7 +223585,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      12,
+      14
+    ]
   },
   {
     "blockType": "SpruceSign",
@@ -236117,6 +236517,9 @@
       "maxVertical": 0.2
     },
     "fullCube": false,
+    "bonemeal": {
+      "type": "Drop"
+    },
     "behavior": "DoublePlant",
     "blocksLight": false,
     "sturdy": false,
@@ -236350,7 +236753,15 @@
       "half=upper": {
         "model": "sunflower_top"
       }
-    }
+    },
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ]
   },
   {
     "blockType": "TallDryGrass",
@@ -236367,6 +236778,10 @@
       "maxVertical": 0.2
     },
     "fullCube": false,
+    "bonemeal": {
+      "type": "Spread",
+      "block": "ShortDryGrass"
+    },
     "behavior": "Vegetation",
     "blocksLight": false,
     "sturdy": false,
@@ -236455,7 +236870,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      1,
+      0,
+      1,
+      15,
+      16,
+      15
+    ]
   },
   {
     "blockType": "TallGrass",
@@ -236674,7 +237097,15 @@
       "half=upper": {
         "model": "tall_grass_top"
       }
-    }
+    },
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ]
   },
   {
     "blockType": "Terracotta",
@@ -236800,7 +237231,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "TuffBrickSlab",
@@ -250200,7 +250639,15 @@
           }
         }
       ]
-    }
+    },
+    "shape": [
+      5,
+      0,
+      5,
+      11,
+      10,
+      11
+    ]
   },
   {
     "blockType": "WhiteWool",
