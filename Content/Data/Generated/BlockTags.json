@@ -68,7 +68,8 @@
     "Torch"
   ],
   "climbable": [
-    "Ladder"
+    "Ladder",
+    "Scaffolding"
   ],
   "all_hanging_signs": [
     "AcaciaHangingSign",

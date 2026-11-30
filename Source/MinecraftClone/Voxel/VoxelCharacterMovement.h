@@ -52,17 +52,36 @@ public:
 
 	/** Lik je na penjalici (odlucuje lik po celiji stopala); kretanje tada ide kroz MOVE_Flying */
 	void SetClimbing(bool bClimb) { bClimbing = bClimb; }
+
+	/** Penjalica je skela: Shift na njoj ne drzi lika na mjestu (handleOnClimbable) */
+	void SetClimbingScaffolding(bool bScaffolding) { bClimbingScaffolding = bScaffolding; }
 	bool IsClimbing() const { return bClimbing; }
 
 	/** Je li zadnji pomak na penjalici udario vodoravno (Minecraftov horizontalCollision) */
 	bool HadHorizontalCollision() const { return bHorizontalCollision; }
 
+	/**
+	 * Pod skele (ScaffoldingBlock.getCollisionShape po liku): skela nema kolizije u svijetu, pa pod
+	 * pod stopalima daje AVoxelWorld::FindScaffoldingFloorZ. Uz pravi pod vrijedi visi od dva.
+	 */
+	virtual void FindFloor(const FVector& CapsuleLocation, FFindFloorResult& OutFloorResult, bool bCanUseCachedLocation,
+		const FHitResult* DownwardSweepResult = nullptr) const override;
+
 protected:
 	virtual void PhysFlying(float DeltaTime, int32 Iterations) override;
 
+	/** Pad kroz vrh skele (stopala prijedu vrh) bez Shifta zavrsi na vrhu, kao sudar s njim */
+	virtual void PhysFalling(float DeltaTime, int32 Iterations) override;
+
 private:
+	/** Pod skele ispod stopala na CapsuleLocation, ili -MAX_flt */
+	float GetScaffoldingFloor(const FVector& CapsuleLocation, float MinZ) const;
+
+	mutable TWeakObjectPtr<class AVoxelWorld> VoxelWorld;
+
 	bool bCreativeFlying = false;
 	bool bClimbing = false;
+	bool bClimbingScaffolding = false;
 	bool bHorizontalCollision = false;
 
 	/** Brzina koju je CalcVelocity zadao na penjalici (Super::PhysFlying je zamijeni stvarnim pomakom) */

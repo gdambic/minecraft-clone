@@ -1,7 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 3 i dijelovi koraka 4 do 4f2 su gotovi (vidi "Što
-je napravljeno" na kraju). Sljedeća je skela (4e2), a zatim korak 5. Otvoreno je
+Stanje: odluke su donesene, koraci 1 do 4 su gotovi (vidi "Što je napravljeno" na kraju).
+Sljedeći je korak 5. Otvoreno je
 jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
@@ -641,4 +641,31 @@ Provjera: `voxel.signtexttest` (`[SIGNTEXT] test GOTOVO: neuspjelih provjera 0 -
 širine slova prema slici fonta, hrvatska slova, upis (širina retka, kružni retci, brisanje,
 odbijeni znakovi), položaj teksta na obje strane znaka, strana prema igraču, boja i brisanje
 teksta pri lomu. Prozor za upis treba isprobati u editoru.
+
+Korak 4, dio 4e2, gotov je: skela. Time je korak 4 gotov.
+
+Skela nosi udaljenost do oslonca (`distance`, 0 do 7) i `bottom`, po `ScaffoldingBlock`
+(provjereno u bytecodeu). Skela na punoj gornjoj stranici ima 0, skela na skeli preuzme
+udaljenost one ispod, a vodoravni susjed daje svoju plus jedan. Pri postavljanju i svakoj
+promjeni susjeda skela dobije tick sljedeći tick, u kojem se udaljenost izračuna iznova i
+javi susjedima. Kad dođe do 7, skela koja je već bila na 7 postane blok koji pada, a ostala
+se razbije i ispusti sebe; zato se skela bez oslonca ruši tick po tick. Skela se razbija
+trenutno. Klik skelom na skelu (`ScaffoldingBlockItem`) traži prvo slobodno mjesto prema
+gore od kliknute skele, a klik na njezin vrh vodoravno u smjeru pogleda, najviše 7 koraka;
+uz Shift ide u smjeru kliknute stranice.
+
+Kolizija skele u Minecraftu ovisi o liku (`EntityCollisionContext`), pa skela u svijetu nema
+kolizije, a pod pod nogama igrača računa `UVoxelCharacterMovement`: vrh skele drži igrača
+čija su stopala iznad njega i koji ne drži Shift, a skela bez oslonca (`bottom`) ima još i
+donju ploču od dva piksela. Skela je penjalica (oznaka `climbable`), ali Shift u njoj ne drži
+igrača na mjestu kao na ljestvama (`handleOnClimbable` iznimka za skelu), pa se uz Shift kroz
+toranj spušta brzinom 300 UU/s, a skokom penje.
+
+Pojednostavljeno: pod skele postoji samo za igrača; mobovi kroz skelu prolaze, kao što se
+ni po ljestvama još ne penju. Recept (bambus i konac) čeka bambus i paukove.
+
+Provjera: `voxel.scaffoldtest` (`[SCAFFOLD] test GOTOVO: neuspjelih provjera 0 -> OK`):
+toranj i vodoravni krak (udaljenosti 0 do 7, `bottom`), pod na vrhu, uz Shift, unutar tornja
+i u skeli bez oslonca, postavljanje uz Shift, rušenje bez oslonca (deset skela ispadne), pad
+skele koja je već na 7, te igrač koji stoji na vrhu tornja i uz Shift se kroz njega spušta.
 

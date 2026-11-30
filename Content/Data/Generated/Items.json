@@ -2760,6 +2760,15 @@
     }
   },
   {
+    "itemType": "Scaffolding",
+    "burnTime": 50,
+    "displayName": "Scaffolding",
+    "display": {
+      "type": "sprite",
+      "texture": "Scaffolding"
+    }
+  },
+  {
     "itemType": "SmoothRedSandstone",
     "displayName": "Smooth Red Sandstone",
     "material": "/Game/Blocks/Materials/MI_SmoothRedSandstone.MI_SmoothRedSandstone",

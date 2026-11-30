@@ -149,6 +149,10 @@ void AVoxelWorld::RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, 
 		}
 		break;
 
+	case EBlockBehavior::Scaffolding:
+		TickScaffolding(Pos, State);
+		break;
+
 	case EBlockBehavior::Button:
 		if (const UBlockRegistry* Registry = UBlockRegistry::Get(this))
 		{
@@ -262,6 +266,11 @@ void AVoxelWorld::OnBlockPlacedForTicks(const FIntVector& Pos, EBlockType Type)
 	{
 		ScheduleBlockTick(Pos, GFallingDelayTicks);
 	}
+	// ScaffoldingBlock.onPlace: tick za jedan tick
+	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Scaffolding)
+	{
+		ScheduleBlockTick(Pos, 1);
+	}
 }
 
 void AVoxelWorld::OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Type)
@@ -270,6 +279,11 @@ void AVoxelWorld::OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Ty
 	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Falling)
 	{
 		ScheduleBlockTick(Pos, GFallingDelayTicks);
+	}
+	// ScaffoldingBlock.updateShape: tick za jedan tick
+	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Scaffolding)
+	{
+		ScheduleBlockTick(Pos, 1);
 	}
 }
 

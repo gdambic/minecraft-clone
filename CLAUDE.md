@@ -223,6 +223,11 @@ atlas `/Game/UI/Signs/T_FontAtlas`), upis (širina retka 90, viseći 60), polož
 strana prema igraču, boja (dye) i brisanje pri lomu; `[SIGNTEXT] test GOTOVO: neuspjelih provjera 0 -> OK`
 = prolaz. Proces se nakon testa sam ugasi.
 
+Skelu provjerava `voxel.scaffoldtest`: udaljenost do oslonca (0-7) i `bottom`, postavljanje skelom na skelu
+(gore, vodoravno, uz Shift), rušenje bez oslonca i pad, pod skele po liku (`FindScaffoldingFloorZ`, vrh samo
+iznad i bez Shifta) i igrač koji stoji na tornju i uz Shift se spušta 300 UU/s; `[SCAFFOLD] test GOTOVO:
+neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
+
 Ljestve i penjanje provjerava `voxel.climbtest` (počinje 4 s nakon starta, kad igrač stoji na
 tlu): postavljanje, penjanje 235.2 UU/s, spuštanje 300 UU/s, Shift 0, otpadanje bez zida;
 `[CLIMB] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
@@ -457,7 +462,7 @@ Detailed docs in Croatian available in `Docs/`:
 - `PLAN_Torches.md` - Baklje po Minecraftu: stanje bloka po ćeliji, svojstva bloka (kolizija, obris, oslonac), postavljanje, razine svjetla blokova, plamen i dim, svjetlo na stvorenjima, dropovima i ruci (implementirano)
 - `PLAN_Furnace.md` - Peć po Minecraftu: blok s osam stanja, sadržaj peći u svijetu, taljenje, gorivo, prozor peći, čestice i zvuk (implementirano, čeka pregled u editoru)
 - `PLAN_Structures.md` - Građevine po nacrtu s Grabcrafta: uvoz nacrta, slaganje sloj po sloj, blokovi koji nisu kocke (ploča, gumb, poluga, znak, redstone baklja) i položaj modela po stanju (implementirano za Green ATV)
-- `PLAN_AllBlocks.md` - Svi preostali Minecraftovi blokovi osim Nethera, Enda i redstonea: donesene odluke, što čeka koji sustav i deset koraka rada (koraci 1-3 i 4a-4f2 gotovi)
+- `PLAN_AllBlocks.md` - Svi preostali Minecraftovi blokovi osim Nethera, Enda i redstonea: donesene odluke, što čeka koji sustav i deset koraka rada (koraci 1-4 gotovi)
 - `BLOCK_AUDIT.md` - Generirani popis svih Minecraftovih blokova po skupinama (ima ga, koji korak, što čeka); piše ga `python Scripts/minecraft_block_audit.py --write`
 - `PLAN_Chunks.md` - Chunk sustav i beskonačan svijet (streaming oko igrača, async generacija)
 - `PLAN_BlockOutline.md` - Minecraft obrub fokusiranog bloka (screen-space linije u vlastitom scene proxyju)

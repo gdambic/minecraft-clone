@@ -523,6 +523,7 @@ void AFirstPersonCharacter::UpdateClimbing()
 	const FVector Feet = GetActorLocation() - FVector(0.f, 0.f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - 1.f);
 	FIntVector Facing = FIntVector::ZeroValue;
 	const bool bClimbable = VoxelWorld->IsClimbableAtWorld(Feet, &Facing);
+	Move->SetClimbingScaffolding(VoxelWorld->GetBlockTypeAt(VoxelWorld->WorldToGridPublic(Feet)) == EBlockType::Scaffolding);
 
 	if (!bClimbable)
 	{

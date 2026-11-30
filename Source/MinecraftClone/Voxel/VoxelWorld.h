@@ -377,6 +377,31 @@ public:
 	/** Provjera ljestava i penjanja ([CLIMB] u logu, VoxelWorldClimb.cpp). */
 	float RunClimbTest();
 
+	// === SKELA (VoxelWorldScaffolding.cpp, Docs/PLAN_AllBlocks.md, dio 4e2) ===
+
+	/**
+	 * ScaffoldingBlock.getDistance: 0 na skeli ispod koje je puna gornja stranica, inace skela
+	 * ispod daje svoju udaljenost, a vodoravna susjedna skela svoju + 1; najvise 7
+	 */
+	int32 GetScaffoldingDistance(const FIntVector& Pos) const;
+
+	/** ScaffoldingBlock.isBottom: udaljenost > 0 i ispod nije skela */
+	bool IsScaffoldingBottom(const FIntVector& Pos, int32 Distance) const;
+
+	/**
+	 * Pod koji skela daje liku (ScaffoldingBlock.getCollisionShape po EntityCollisionContext): vrh
+	 * skele ako su stopala iznad njega i lik se ne spusta (Shift), donja ploca (2 piksela) skele
+	 * bez oslonca ako su stopala iznad dna celije. Vraca najvisi takav pod izmedu MinZ i stopala
+	 * za lika s tlocrtom polumjera Radius, ili -MAX_flt ako ga nema.
+	 */
+	float FindScaffoldingFloorZ(const FVector& Feet, float Radius, bool bDescending, float MinZ) const;
+
+	/** Provjera skele ([SCAFFOLD] u logu, VoxelWorldScaffolding.cpp). */
+	float RunScaffoldTest();
+
+	/** Drugi dio voxel.scaffoldtest: igrac na tornju skele i spustanje Shiftom */
+	void RunScaffoldMovementTest(TFunction<void(bool, const FString&)> Check, TSharedRef<int32> Failures);
+
 	/** Provjera stojecih, zidnih i visecih znakova ([SIGN] u logu, VoxelWorldSigns.cpp). */
 	float RunSignTest();
 
@@ -1245,6 +1270,9 @@ private:
 
 	/** Pretvori blok u entitet koji pada (FallingBlockEntity.fall) */
 	void StartFalling(const FIntVector& Pos);
+
+	/** ScaffoldingBlock.tick: nova udaljenost i bottom; na 7 skela pada (ako je vec bila 7) ili se lomi */
+	void TickScaffolding(const FIntVector& Pos, uint16 State);
 
 	float BlockTickAccumulator = 0.f;
 

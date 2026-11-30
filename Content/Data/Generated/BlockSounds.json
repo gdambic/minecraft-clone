@@ -1003,6 +1003,53 @@
     }
   },
   {
+    "group": "Scaffolding",
+    "hit": [
+      "/Game/Audio/Blocks/Scaffolding/Hit_1",
+      "/Game/Audio/Blocks/Scaffolding/Hit_2",
+      "/Game/Audio/Blocks/Scaffolding/Hit_3",
+      "/Game/Audio/Blocks/Scaffolding/Hit_4",
+      "/Game/Audio/Blocks/Scaffolding/Hit_5",
+      "/Game/Audio/Blocks/Scaffolding/Hit_6",
+      "/Game/Audio/Blocks/Scaffolding/Hit_7"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Scaffolding/Break_1",
+      "/Game/Audio/Blocks/Scaffolding/Break_2",
+      "/Game/Audio/Blocks/Scaffolding/Break_3",
+      "/Game/Audio/Blocks/Scaffolding/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Scaffolding/Place_1",
+      "/Game/Audio/Blocks/Scaffolding/Place_2",
+      "/Game/Audio/Blocks/Scaffolding/Place_3",
+      "/Game/Audio/Blocks/Scaffolding/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "step/scaffold1.ogg",
+        "step/scaffold2.ogg",
+        "step/scaffold3.ogg",
+        "step/scaffold4.ogg",
+        "step/scaffold5.ogg",
+        "step/scaffold6.ogg",
+        "step/scaffold7.ogg"
+      ],
+      "break": [
+        "block/scaffold/place1.ogg",
+        "block/scaffold/place2.ogg",
+        "block/scaffold/place3.ogg",
+        "block/scaffold/place4.ogg"
+      ],
+      "place": [
+        "block/scaffold/place1.ogg",
+        "block/scaffold/place2.ogg",
+        "block/scaffold/place3.ogg",
+        "block/scaffold/place4.ogg"
+      ]
+    }
+  },
+  {
     "group": "Tuff",
     "hit": [
       "/Game/Audio/Blocks/Tuff/Hit_1",

@@ -52,7 +52,8 @@ STEPS = [
                "StairBlock",                                                                      # dio 4c
                "DoorBlock", "TrapDoorBlock", "FenceGateBlock",                                    # dio 4d
                "LadderBlock",                                                                     # dio 4e
-               "StandingSignBlock", "WallSignBlock", "CeilingHangingSignBlock", "WallHangingSignBlock"}),  # dio 4f1
+               "StandingSignBlock", "WallSignBlock", "CeilingHangingSignBlock", "WallHangingSignBlock",  # dio 4f1
+               "ScaffoldingBlock"}),                                                              # dio 4e2
 ]
 
 # Ponasanje bloka s modelom po Minecraftovoj klasi
@@ -75,6 +76,7 @@ MODEL_BEHAVIORS = {
     "WallSignBlock": "WallSign",
     "CeilingHangingSignBlock": "CeilingHangingSign",
     "WallHangingSignBlock": "WallHangingSign",
+    "ScaffoldingBlock": "Scaffolding",
 }
 
 # Ponasanja kojima Minecraftova kolizija nije kutija oko modela: kolizija po stanju iz dumpa
@@ -664,6 +666,10 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry["properties"] = properties
         if behavior in STATE_COLLISION:
             entry["collision"] = state_collision(block, properties)
+        # ScaffoldingBlock.getCollisionShape ovisi o liku (iznad skele, Shift), pa blok nema kolizije
+        # u svijetu, a kutiju za nisan zadrzava; pod pod nogama racuna UVoxelCharacterMovement
+        if behavior == "Scaffolding":
+            entry["collision"] = {key: [] for key in state_collision(block, properties)}
         if behavior in SIGN_RENDER:
             # Zidni znak se ne postavlja sam: predmet postavlja stojeci (ili stropni) i nosi zidni kao wallBlock
             if behavior in ("WallSign", "WallHangingSign"):

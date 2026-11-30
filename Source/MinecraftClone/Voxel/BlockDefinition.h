@@ -54,7 +54,8 @@ enum class EBlockBehavior : uint8
 	Ladder,             // LadderBlock: na cvrstoj stranici bloka iza sebe; penjalica (oznaka climbable)
 	StandingSign,       // StandingSignBlock: rotation (16 smjerova) po pogledu, na cvrstoj tvari ispod sebe (isSolid)
 	CeilingHangingSign, // CeilingHangingSignBlock: rotation i attached, visi o sredini donje stranice bloka iznad
-	WallHangingSign     // WallHangingSignBlock: greda uz blok ili viseci znak lijevo ili desno; ne otpada
+	WallHangingSign,    // WallHangingSignBlock: greda uz blok ili viseci znak lijevo ili desno; ne otpada
+	Scaffolding         // ScaffoldingBlock: distance do oslonca (0-7) i bottom; na 7 pada ili se lomi; kolizija po liku
 };
 
 /** Znakovi (Minecraftov SignBlock): imaju tekst s dvije strane */

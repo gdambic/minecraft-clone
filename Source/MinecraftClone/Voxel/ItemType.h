@@ -496,5 +496,6 @@ enum class EItemType : uint16
 	PaleOakHangingSign,
 	PaleOakSign,
 	SpruceHangingSign,
-	SpruceSign
+	SpruceSign,
+	Scaffolding
 };

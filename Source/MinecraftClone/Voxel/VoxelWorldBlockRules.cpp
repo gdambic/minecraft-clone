@@ -572,6 +572,48 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 		? FIntVector(LookDirection.X >= 0. ? 1 : -1, 0, 0)
 		: FIntVector(0, LookDirection.Y >= 0. ? 1 : -1, 0);
 
+	if (BlockDef->Behavior == EBlockBehavior::Scaffolding)
+	{
+		// ScaffoldingBlockItem.updatePlacementContext (provjereno u bytecodeu): klik skelom na skelu
+		// trazi prvo slobodno mjesto od kliknute skele prema gore, ili vodoravno u smjeru pogleda kad
+		// se klikne gornja stranica; uz Shift u smjeru kliknute stranice. Vodoravno najvise 7 koraka.
+		const EBlockType Type = BlockDef->BlockType;
+		FIntVector Target = GridPosition;
+		const FIntVector Clicked = GridPosition - ClickedFace;
+		if (ClickedFace != FIntVector::ZeroValue && GetBlockTypeAt(Clicked) == Type)
+		{
+			const FIntVector Direction = bSecondaryUse ? ClickedFace : ClickedFace.Z > 0 ? Horizontal : FIntVector(0, 0, 1);
+			FIntVector Cursor = Clicked + Direction;
+			bool bFound = false;
+			for (int32 Steps = 0; Steps < 7 && IsValidZ(Cursor.Z);)
+			{
+				const EBlockType At = GetBlockTypeAt(Cursor);
+				if (At != Type)
+				{
+					bFound = At == EBlockType::Air;
+					break;
+				}
+				Cursor += Direction;
+				Steps += Direction.Z == 0 ? 1 : 0;
+			}
+			if (!bFound)
+			{
+				return false;
+			}
+			Target = Cursor;
+		}
+		else if (GetScaffoldingDistance(GridPosition) == 7)
+		{
+			// Skela bez oslonca u dosegu se ne postavlja
+			return false;
+		}
+		// ScaffoldingBlock.getStateForPlacement; predmet ne trazi canSurvive (mustSurvive je false)
+		const int32 Distance = GetScaffoldingDistance(Target);
+		uint16 State = BlockDef->WithStatePropertyValue(0, TEXT("distance"), FString::FromInt(Distance));
+		State = BlockDef->WithStatePropertyValue(State, TEXT("bottom"), IsScaffoldingBottom(Target, Distance) ? TEXT("true") : TEXT("false"));
+		return PlaceBlockAt(Target, Type, State);
+	}
+
 	const FItemDefinition* ItemDef = Registry->GetItemDefinition(Item);
 	const EBlockType WallType = ItemDef ? ItemDef->WallBlock : EBlockType::Air;
 	const FBlockDefinition* WallDef = WallType != EBlockType::Air ? Registry->GetBlockDefinition(WallType) : nullptr;
