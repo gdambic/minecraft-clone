@@ -48,8 +48,10 @@ struct FBlockParticle
 	FLinearColor Color = FLinearColor::White;
 };
 
-/** Vrste cestica blokova: plamen, dim, iskra kostanog brasna */
-constexpr int32 NumBlockParticleKinds = 3;
+/** Vrste cestica blokova: plamen, dim, iskra kostanog brasna, spora koja pada i spora u zraku (cvijet spora) */
+constexpr int32 NumBlockParticleKinds = 5;
+constexpr int32 SporeFallParticleKind = 3;
+constexpr int32 SporeAirParticleKind = 4;
 
 /** Jedan unos u spawn listi pasivnih mobova: koja klasa i koliko komada. */
 USTRUCT(BlueprintType)
@@ -411,6 +413,12 @@ public:
 	/** Provjera dijela 6c: kostano brasno ([BONEMEAL] u logu, VoxelWorldBoneMeal.cpp). */
 	float RunBoneMealTest();
 
+	/** voxel.plantblocktest: bundeva i skare, lubenica, gljive, mahovina s brasnom, korijenje mangrove ([PLANTBLOCK]) */
+	float RunPlantBlockTest();
+
+	/** voxel.flatplanttest: latice, lisce na tlu, blijedi tepih, lisaj, povijusa i visece biljke ([FLATPLANT]) */
+	float RunFlatPlantTest();
+
 	/**
 	 * Nasumicni pomak modela biljke na Pos u jedinicama svijeta (Minecraftov OffsetType, lambde u
 	 * BlockBehaviour.Properties.offsetType): Mth.getSeed(x, 0, z), pa obje polovice visoke trave imaju isti.
@@ -423,8 +431,11 @@ public:
 	 */
 	FIntVector GetPlacePosition(const FIntVector& Clicked, const FIntVector& ClickedFace, EItemType Item) const;
 
-	/** BlockBehaviour.canBeReplaced(context): zamjenjiv blok (trava) osim kad se postavlja predmet tog istog bloka */
-	bool IsReplaceableFor(const FIntVector& Pos, EItemType Item) const;
+	/**
+	 * BlockBehaviour.canBeReplaced(context): zamjenjiv blok (trava) osim kad se postavlja predmet tog istog bloka;
+	 * latice primaju komad svog predmeta (bez Shifta), lisaj i povijusa stranicu
+	 */
+	bool IsReplaceableFor(const FIntVector& Pos, EItemType Item, bool bSecondaryUse = false) const;
 
 	/**
 	 * Doba dana u tickovima (Minecraftov dayTime, 24000 po danu, 0 = jutro). Igra nema sunce po Minecraftu
@@ -632,9 +643,10 @@ public:
 
 	/**
 	 * Desni klik predmetom na blok (Minecraftov Item.useOn): sjekira oguli deblo i
-	 * drvo u "strippedBlock" istog stanja (AxeItem). Vraca true ako je klik potrosen.
+	 * drvo u "strippedBlock" istog stanja (AxeItem), skare izrezbare bundevu ("shearsCarve",
+	 * PumpkinBlock.useItemOn). Vraca true ako je klik potrosen.
 	 */
-	bool UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector ClickedFace = FIntVector::ZeroValue);
+	bool UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector ClickedFace = FIntVector::ZeroValue, FVector LookDirection = FVector::ZeroVector);
 
 	/**
 	 * Provjera desnog klika ([USE] u logu, Docs/PLAN_AllBlocks.md): poluga, gumb
@@ -1362,8 +1374,66 @@ private:
 	/** SimpleBlockFeature.place: blok samo gdje opstaje, dvostruka biljka s obje polovice */
 	bool PlaceFeatureBlock(const FIntVector& Pos, EBlockType Type, uint16 State = 0);
 
+	/**
+	 * VegetationPatchFeature.place s povrsinom floor (mahovina): podloga na stupcima oko Origin, pa vegetacija.
+	 * Vraca polozaje podloge (Set<BlockPos> iz placeGroundPatch); prazno = feature nije uspio.
+	 */
+	TArray<FIntVector> PlaceVegetationPatch(const FIntVector& Origin, const FBoneMealFeature& Feature);
+
 	/** BoneMealItem.addGrowthParticles po bloku prije rasta (klijent dogadaj dobije prije promjene bloka) */
 	void SpawnBoneMealParticles(const FIntVector& Pos, EBlockType Type, uint16 State, int32 Count);
+
+	// === PLOSNATE I VISECE BILJKE (VoxelWorldFlatPlants.cpp, dio 6e) ===
+
+	/** Block.isFaceFull kolizije: pokriva li kolizija bloka na Pos cijelu stranicu Face (vanjska normala stranice) */
+	bool IsCollisionFaceFull(const FIntVector& Pos, const FIntVector& Face) const;
+
+	/** MultifaceBlock.canAttachTo: blok u smjeru Direction od Pos ima punu stranicu okrenutu prema Pos */
+	bool CanMultifaceAttach(const FIntVector& Pos, const FIntVector& Direction) const;
+
+	/** VineBlock.canSupportAtFace: stranica Direction povijuse na Pos ima oslonac (susjed ili povijusa iznad) */
+	bool CanVineSupportAtFace(const FIntVector& Pos, const FIntVector& Direction) const;
+
+	/**
+	 * Stanje bloka slozenog iz stranica nakon promjene susjeda: VineBlock.getUpdatedState, MultifaceBlock.updateShape
+	 * (stranica bez oslonca otpada), MossyCarpetBlock.getUpdatedState (bCreateSides pri postavljanju).
+	 */
+	uint16 GetFacesUpdatedState(const FBlockDefinition& Def, const FIntVector& Pos, uint16 State, bool bCreateSides = false) const;
+
+	/** Ima li stanje ijednu stranicu (VineBlock.hasFaces, MultifaceBlock.hasAnyFace, MossyCarpetBlock.hasFaces) */
+	bool HasAnyFace(const FBlockDefinition& Def, uint16 State) const;
+
+	/** MossyCarpetBlock.createTopperWithSideChance: stanje tepiha za celiju iznad Pos ili -1 (zrak) */
+	int32 GetMossyCarpetTopper(const FBlockDefinition& Def, const FIntVector& Pos, TFunctionRef<bool()> KeepSide) const;
+
+	/**
+	 * getStateForPlacement latica i lisca na tlu (SegmentableBlock: komad vise na istom bloku, facing prema igracu),
+	 * lisaja (MultifaceBlock) i povijuse (VineBlock): prvi smjer s popisa na kojem stranica ima oslonac. -1 = ne moze.
+	 */
+	int32 GetFlatPlantPlacementState(const FBlockDefinition& Def, const FIntVector& Pos, const TArray<FIntVector>& Directions,
+		const FIntVector& Horizontal) const;
+
+	/** Predmet se na celiji Pos spaja s istim blokom (komad latica, stranica lisaja ili povijuse) umjesto da ga zamijeni */
+	bool IsMergingPlacement(const FIntVector& Pos, EItemType Item, bool bSecondaryUse) const;
+
+	/** MultifaceSpreader.getSpreadFromFaceTowardDirection s DefaultSpreaderConfig.canSpreadInto: celija i stranica ili false */
+	bool GetMultifaceSpreadTarget(const FBlockDefinition& Def, const FIntVector& Pos, uint16 State, int32 StartFace, int32 SpreadFace,
+		FIntVector& OutPos, int32& OutFace) const;
+
+	/** MultifaceSpreader.spreadFromRandomFaceTowardRandomDirection (lisaj s brasnom); true = dodana je stranica */
+	bool SpreadMultifaceRandomly(const FBlockDefinition& Def, const FIntVector& Pos, uint16 State);
+
+	/** VineBlock.randomTick: povijusa raste u stranu, gore i dolje */
+	void TickVine(const FIntVector& Pos, uint16 State);
+
+	/** HangingMossBlock.getTip: najnizi blok niza iste mahovine od Pos */
+	FIntVector GetHangingMossTip(const FIntVector& Pos) const;
+
+	/** animateTick cvijeta spora (cestice) i blijede visece mahovine (zvuk); true = ispustio je cestice */
+	bool AnimateFlatPlant(const FIntVector& Pos, EBlockType Type);
+
+	/** Koliko je puta blijeda viseca mahovina zasumjela (za voxel.flatplanttest) */
+	int32 PaleMossIdleSounds = 0;
 
 	/** Slucajnost brasna (Minecraftov level.random); test ga postavlja za ponovljive brojke */
 	FRandomStream BoneMealRandom;
@@ -1431,7 +1501,7 @@ private:
 	TArray<FBlockParticle> BlockParticles[NumBlockParticleKinds];
 
 	UPROPERTY(Transient)
-	TObjectPtr<UInstancedStaticMeshComponent> ParticleComponents[3];  // NumBlockParticleKinds (UHT trazi broj)
+	TObjectPtr<UInstancedStaticMeshComponent> ParticleComponents[5];  // NumBlockParticleKinds (UHT trazi broj)
 
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMesh> ParticleQuadMesh = nullptr;

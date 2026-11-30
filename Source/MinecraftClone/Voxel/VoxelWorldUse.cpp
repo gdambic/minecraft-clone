@@ -138,7 +138,7 @@ bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection)
 	}
 }
 
-bool AVoxelWorld::UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector ClickedFace)
+bool AVoxelWorld::UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector ClickedFace, FVector LookDirection)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
@@ -159,6 +159,30 @@ bool AVoxelWorld::UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector Clic
 		{
 			UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), Volume, Pitch);
 		}
+		return true;
+	}
+
+	// PumpkinBlock.useItemOn: skare izrezbare bundevu prema kliknutoj stranici, a klik odozgo ili odozdo prema
+	// igracu (player.getDirection().getOpposite()); svira block.pumpkin.carve. Sjemenke iz tablice carve/pumpkin
+	// ne ispadnu, jer ih igra nema (cekaju oranicu, odluka 2).
+	if (Def && Def->ShearsCarveBlock != EBlockType::Air && Item == EItemType::Shears)
+	{
+		FIntVector Facing = ClickedFace;
+		if (Facing.Z != 0 || Facing == FIntVector::ZeroValue)
+		{
+			const FIntVector Look = FMath::Abs(LookDirection.X) >= FMath::Abs(LookDirection.Y)
+				? FIntVector(LookDirection.X >= 0. ? 1 : -1, 0, 0) : FIntVector(0, LookDirection.Y >= 0. ? 1 : -1, 0);
+			Facing = Look * -1;
+		}
+		const FBlockDefinition* CarvedDef = Registry->GetBlockDefinition(Def->ShearsCarveBlock);
+		const uint16 State = CarvedDef ? CarvedDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Facing)) : 0;
+		float Volume = 1.f;
+		float Pitch = 1.f;
+		if (USoundBase* Sound = Registry->GetEventSound(TEXT("block.pumpkin.carve"), Volume, Pitch))
+		{
+			UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), Volume, Pitch);
+		}
+		SetBlockType(Pos.X, Pos.Y, Pos.Z, Def->ShearsCarveBlock, State);
 		return true;
 	}
 

@@ -1,0 +1,14 @@
+{
+  "id": "yellow_dye_from_wildflowers",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Wildflowers"
+    }
+  ],
+  "result": {
+    "item": "YellowDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

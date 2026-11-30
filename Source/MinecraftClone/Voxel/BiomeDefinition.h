@@ -8,6 +8,7 @@
  * Koji biome tint blok prima (JSON polje "biomeTint" u Blocks.json).
  * None = blok se ne boja po biomu (default). Evergreen i Birch nisu boja bioma
  * nego Minecraftova stalna boja lisca smreke i breze (BlockColors, FoliageColor).
+ * DryFoliage je boja suhog lisca bioma (lisce na tlu, BiomeColors.getAverageDryFoliageColor).
  */
 UENUM(BlueprintType)
 enum class EBiomeTintType : uint8
@@ -16,7 +17,8 @@ enum class EBiomeTintType : uint8
 	Grass,
 	Foliage,
 	Evergreen,
-	Birch
+	Birch,
+	DryFoliage
 };
 
 /** Stalna boja (FoliageColor.FOLIAGE_EVERGREEN 0x619961, FOLIAGE_BIRCH 0x80A755); false = boja ovisi o biomu */
@@ -73,6 +75,10 @@ struct MINECRAFTCLONE_API FBiomeDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Biome")
 	FLinearColor FoliageTint = FLinearColor::White;
 
+	/** Tint blokova s biomeTint "dryFoliage" (colormap/dry_foliage.png po temperaturi i vlazi bioma iz jara) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Biome")
+	FLinearColor DryFoliageTint = FLinearColor::White;
+
 	/** Mnozitelj sanse za stablo na stupcima ovog bioma (1 = puna gustoca, 0 = bez stabala) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Biome")
 	float TreeDensity = 1.0f;
@@ -110,4 +116,10 @@ struct MINECRAFTCLONE_API FBiomeDefinition
 	EBiomePlacement Placement = EBiomePlacement::Noise;
 
 	bool IsValid() const { return !Name.IsNone(); }
+
+	/** Boja bioma za tint koji ovisi o biomu (trava, lisce, suho lisce) */
+	FLinearColor GetTint(EBiomeTintType TintType) const
+	{
+		return TintType == EBiomeTintType::Foliage ? FoliageTint : TintType == EBiomeTintType::DryFoliage ? DryFoliageTint : GrassTint;
+	}
 };

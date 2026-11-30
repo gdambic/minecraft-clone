@@ -108,6 +108,12 @@ namespace
 			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Stripped);
 			Def.StrippedBlock = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
 		}
+		FString Carved;
+		if (Entry->TryGetStringField(TEXT("shearsCarve"), Carved))
+		{
+			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Carved);
+			Def.ShearsCarveBlock = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
+		}
 		const TSharedPtr<FJsonObject>* BoneMealJson = nullptr;
 		if (Entry->TryGetObjectField(TEXT("bonemeal"), BoneMealJson))
 		{
@@ -117,7 +123,12 @@ namespace
 				: Kind == TEXT("Spread") ? EBoneMealType::Spread
 				: Kind == TEXT("Drop") ? EBoneMealType::Drop
 				: Kind == TEXT("Below") ? EBoneMealType::Below
-				: Kind == TEXT("Age") ? EBoneMealType::Age : EBoneMealType::None;
+				: Kind == TEXT("Age") ? EBoneMealType::Age
+				: Kind == TEXT("Feature") ? EBoneMealType::Feature
+				: Kind == TEXT("Segment") ? EBoneMealType::Segment
+				: Kind == TEXT("Multiface") ? EBoneMealType::Multiface
+				: Kind == TEXT("HangingMoss") ? EBoneMealType::HangingMoss
+				: Kind == TEXT("MossyCarpet") ? EBoneMealType::MossyCarpet : EBoneMealType::None;
 			FString Grown;
 			if ((*BoneMealJson)->TryGetStringField(TEXT("block"), Grown))
 			{
@@ -135,6 +146,57 @@ namespace
 				for (const TPair<FString, TSharedPtr<FJsonValue>>& Property : (*Properties)->Values)
 				{
 					Def.BoneMeal.Properties.Add(Property.Key, Property.Value->AsString());
+				}
+			}
+			if (Def.BoneMeal.Type == EBoneMealType::Feature)
+			{
+				// VegetationPatchConfiguration iz jara (build_block_data.py bonemeal_feature)
+				const TSharedPtr<FJsonObject>& Json = *BoneMealJson;
+				FBoneMealFeature& Feature = Def.BoneMeal.Feature;
+				const auto BlockByName = [](const FString& Name)
+				{
+					const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Name);
+					return Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
+				};
+				const auto Range = [&Json](const TCHAR* Field, FIntPoint& Out)
+				{
+					const TArray<TSharedPtr<FJsonValue>>* Values = nullptr;
+					if (Json->TryGetArrayField(Field, Values) && Values->Num() == 2)
+					{
+						Out = FIntPoint((int32)(*Values)[0]->AsNumber(), (int32)(*Values)[1]->AsNumber());
+					}
+				};
+				Feature.Ground = BlockByName(Json->GetStringField(TEXT("ground")));
+				Feature.ReplaceableTag = Json->GetStringField(TEXT("replaceable"));
+				Range(TEXT("depth"), Feature.Depth);
+				Range(TEXT("xzRadius"), Feature.XZRadius);
+				Feature.ExtraBottomBlockChance = (float)Json->GetNumberField(TEXT("extraBottomBlockChance"));
+				Feature.ExtraEdgeColumnChance = (float)Json->GetNumberField(TEXT("extraEdgeColumnChance"));
+				Feature.VerticalRange = (int32)Json->GetNumberField(TEXT("verticalRange"));
+				Feature.VegetationChance = (float)Json->GetNumberField(TEXT("vegetationChance"));
+				const TArray<TSharedPtr<FJsonValue>>* Entries = nullptr;
+				if (Json->TryGetArrayField(TEXT("vegetation"), Entries))
+				{
+					for (const TSharedPtr<FJsonValue>& Value : *Entries)
+					{
+						const TSharedPtr<FJsonObject> Plant = Value->AsObject();
+						FBoneMealVegetation& Out = Feature.Vegetation.AddDefaulted_GetRef();
+						// Blok kojeg igra jos nema (blijedi mahovinasti tepih, dio 6e) zadrzi tezinu, a ne postavi se
+						Out.Block = BlockByName(Plant->GetStringField(TEXT("block")));
+						Out.Weight = (int32)Plant->GetNumberField(TEXT("weight"));
+						const TSharedPtr<FJsonObject>* PlantProperties = nullptr;
+						if (Plant->TryGetObjectField(TEXT("properties"), PlantProperties))
+						{
+							for (const TPair<FString, TSharedPtr<FJsonValue>>& Property : (*PlantProperties)->Values)
+							{
+								Out.Properties.Add(Property.Key, Property.Value->AsString());
+							}
+						}
+					}
+				}
+				if (Feature.Ground == EBlockType::Air)
+				{
+					Def.BoneMeal.Type = EBoneMealType::None;
 				}
 			}
 		}
@@ -427,6 +489,34 @@ namespace
 					const FVector A = Inverse.RotateVector(BlockModel::McToLocal(FVector3f((float)V[0]->AsNumber(), (float)V[1]->AsNumber(), (float)V[2]->AsNumber()), 1.f));
 					const FVector B = Inverse.RotateVector(BlockModel::McToLocal(FVector3f((float)V[3]->AsNumber(), (float)V[4]->AsNumber(), (float)V[5]->AsNumber()), 1.f));
 					Boxes.Add(FBox(A.ComponentMin(B), A.ComponentMax(B)));
+				}
+			}
+		}
+
+		// "stateShapes": { "kljuc stanja": [x1, y1, z1, x2, y2, z2] } - obris svakog stanja (latice, lisaj)
+		const TSharedPtr<FJsonObject>* StateShapesJson = nullptr;
+		if (Entry->TryGetObjectField(TEXT("stateShapes"), StateShapesJson))
+		{
+			Def.StateShapes.Init(FBox(ForceInit), Def.GetNumStates());
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : (*StateShapesJson)->Values)
+			{
+				uint16 State = 0;
+				TArray<FString> Parts;
+				Pair.Key.ParseIntoArray(Parts, TEXT(","));
+				for (const FString& Part : Parts)
+				{
+					FString Name, Value;
+					if (Part.Split(TEXT("="), &Name, &Value))
+					{
+						State = Def.WithStatePropertyValue(State, Name, Value);
+					}
+				}
+				const TArray<TSharedPtr<FJsonValue>>& V = Pair.Value->AsArray();
+				if (V.Num() == 6 && Def.StateShapes.IsValidIndex(State))
+				{
+					const FVector A = BlockModel::McToLocal(FVector3f((float)V[0]->AsNumber(), (float)V[1]->AsNumber(), (float)V[2]->AsNumber()), 1.f);
+					const FVector B = BlockModel::McToLocal(FVector3f((float)V[3]->AsNumber(), (float)V[4]->AsNumber(), (float)V[5]->AsNumber()), 1.f);
+					Def.StateShapes[State] = FBox(A.ComponentMin(B), A.ComponentMax(B));
 				}
 			}
 		}
@@ -1273,8 +1363,7 @@ FLinearColor UBlockRegistry::GetDefaultBiomeTint(EBiomeTintType TintType) const
 	{
 		return Fixed;
 	}
-	const FBiomeDefinition& Biome = GetBiome(0);
-	return TintType == EBiomeTintType::Foliage ? Biome.FoliageTint : Biome.GrassTint;
+	return GetBiome(0).GetTint(TintType);
 }
 
 // === Static Helper ===

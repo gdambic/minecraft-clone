@@ -248,6 +248,11 @@ def main():
                 continue
             for face, key in (("Top", "top"), ("Side", "side"), ("Bottom", "bottom")):
                 add("block/" + faces[key], BLOCK_TEXTURE_DIR, "T_{0}_{1}".format(block, face))
+            # Kocka s prednjom stranicom (izrezbarena bundeva): M_VoxelBlock_Front trazi i upaljenu
+            # inacicu (pec), a blok koji ne gori ima istu
+            if "front" in faces:
+                for face in ("Front", "FrontLit"):
+                    add("block/" + faces["front"], BLOCK_TEXTURE_DIR, "T_{0}_{1}".format(block, face))
         # Tekstura iz Minecraftovog modela predmeta (staklena ploca crta teksturu bloka)
         item_textures = {}
         if os.path.isfile(ITEM_TEXTURES_JSON):

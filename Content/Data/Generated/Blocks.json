@@ -46367,6 +46367,222 @@
     "behavior": "Facing"
   },
   {
+    "blockType": "BrownMushroomBlock",
+    "dropItemType": "BrownMushroomBlock",
+    "placeableFromItem": "BrownMushroomBlock",
+    "timeToDestroy": 0.3,
+    "toolClass": "axe",
+    "soundGroup": "Wood",
+    "displayName": "Brown Mushroom Block",
+    "material": "/Game/Blocks/Materials/MI_BrownMushroomBlock.MI_BrownMushroomBlock",
+    "behavior": "HugeMushroom",
+    "fullCube": true,
+    "blocksLight": true,
+    "sturdy": true,
+    "supportsCenter": true,
+    "properties": {
+      "down": [
+        "true",
+        "false"
+      ],
+      "east": [
+        "true",
+        "false"
+      ],
+      "north": [
+        "true",
+        "false"
+      ],
+      "south": [
+        "true",
+        "false"
+      ],
+      "up": [
+        "true",
+        "false"
+      ],
+      "west": [
+        "true",
+        "false"
+      ]
+    },
+    "models": {
+      "brown_mushroom_block": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              0
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      },
+      "mushroom_block_inside": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              0
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "multipart": [
+      {
+        "when": {
+          "north": "true"
+        },
+        "apply": {
+          "model": "brown_mushroom_block"
+        }
+      },
+      {
+        "when": {
+          "east": "true"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "brown_mushroom_block",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "south": "true"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "brown_mushroom_block",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "west": "true"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "brown_mushroom_block",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "up": "true"
+        },
+        "apply": {
+          "x": 270,
+          "model": "brown_mushroom_block",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "true"
+        },
+        "apply": {
+          "x": 90,
+          "model": "brown_mushroom_block",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "north": "false"
+        },
+        "apply": {
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "east": "false"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "south": "false"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "west": "false"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "up": "false"
+        },
+        "apply": {
+          "x": 270,
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "down": "false"
+        },
+        "apply": {
+          "x": 90,
+          "model": "mushroom_block_inside"
+        }
+      }
+    ]
+  },
+  {
     "blockType": "BrownStainedGlass",
     "dropItemType": "BrownStainedGlass",
     "placeableFromItem": "BrownStainedGlass",
@@ -47095,6 +47311,38 @@
       13,
       16
     ]
+  },
+  {
+    "blockType": "CarvedPumpkin",
+    "dropItemType": "CarvedPumpkin",
+    "placeableFromItem": "CarvedPumpkin",
+    "timeToDestroy": 1.5,
+    "toolClass": "axe",
+    "soundGroup": "Wood",
+    "displayName": "Carved Pumpkin",
+    "material": "/Game/Blocks/Materials/MI_CarvedPumpkin.MI_CarvedPumpkin",
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ]
+    },
+    "variants": {
+      "facing=east": {
+        "yaw": 90
+      },
+      "facing=north": {},
+      "facing=south": {
+        "yaw": 180
+      },
+      "facing=west": {
+        "yaw": 270
+      }
+    },
+    "behavior": "Facing",
+    "frontFace": true
   },
   {
     "blockType": "CherryButton",
@@ -101425,6 +101673,750 @@
     ]
   },
   {
+    "blockType": "GlowLichen",
+    "dropItemType": "GlowLichen",
+    "placeableFromItem": "GlowLichen",
+    "timeToDestroy": 0.3,
+    "toolClass": "axe",
+    "soundGroup": "GlowLichen",
+    "displayName": "Glow Lichen",
+    "material": "/Game/Blocks/Materials/MI_GlowLichen.MI_GlowLichen",
+    "replaceable": true,
+    "fullCube": false,
+    "bonemeal": {
+      "type": "Multiface"
+    },
+    "behavior": "Multiface",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "down": [
+        "false",
+        "true"
+      ],
+      "east": [
+        "false",
+        "true"
+      ],
+      "north": [
+        "false",
+        "true"
+      ],
+      "south": [
+        "false",
+        "true"
+      ],
+      "up": [
+        "false",
+        "true"
+      ],
+      "west": [
+        "false",
+        "true"
+      ]
+    },
+    "lightLevel": 7,
+    "models": {
+      "glow_lichen": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0.1
+            ],
+            "to": [
+              16,
+              16,
+              0.1
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  0,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "multipart": [
+      {
+        "when": {
+          "north": "true"
+        },
+        "apply": {
+          "model": "glow_lichen"
+        }
+      },
+      {
+        "when": {
+          "down": "false",
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "model": "glow_lichen"
+        }
+      },
+      {
+        "when": {
+          "east": "true"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "glow_lichen",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "false",
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "glow_lichen",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "south": "true"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "glow_lichen",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "false",
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "glow_lichen",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "west": "true"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "glow_lichen",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "false",
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "glow_lichen",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "up": "true"
+        },
+        "apply": {
+          "x": 270,
+          "model": "glow_lichen",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "false",
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "x": 270,
+          "model": "glow_lichen",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "true"
+        },
+        "apply": {
+          "x": 90,
+          "model": "glow_lichen",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "false",
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "x": 90,
+          "model": "glow_lichen",
+          "uvlock": true
+        }
+      }
+    ],
+    "stateShapes": {
+      "down=true,east=true,north=true,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        1,
+        16
+      ],
+      "down=false,east=true,north=true,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=false,up=false,west=false": [
+        15,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        1
+      ],
+      "down=false,east=false,north=false,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=true,up=false,west=false": [
+        0,
+        0,
+        15,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=false,up=true,west=false": [
+        0,
+        15,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        1,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ]
+    }
+  },
+  {
     "blockType": "GoldBlock",
     "dropItemType": "GoldBlock",
     "placeableFromItem": "GoldBlock",
@@ -109168,6 +110160,118 @@
     "soundGroup": "Stone",
     "displayName": "Green Terracotta",
     "material": "/Game/Blocks/Materials/MI_GreenTerracotta.MI_GreenTerracotta"
+  },
+  {
+    "blockType": "HangingRoots",
+    "dropItemType": "HangingRoots",
+    "placeableFromItem": "HangingRoots",
+    "timeToDestroy": 0.0,
+    "soundGroup": "HangingRoots",
+    "displayName": "Hanging Roots",
+    "material": "/Game/Blocks/Materials/MI_HangingRoots.MI_HangingRoots",
+    "replaceable": true,
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "fullCube": false,
+    "behavior": "HangingRoots",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    },
+    "shape": [
+      2,
+      10,
+      2,
+      14,
+      16,
+      14
+    ]
   },
   {
     "blockType": "IronBars",
@@ -122315,6 +123419,470 @@
     ]
   },
   {
+    "blockType": "LeafLitter",
+    "dropItemType": "LeafLitter",
+    "placeableFromItem": "LeafLitter",
+    "timeToDestroy": 0.0,
+    "soundGroup": "LeafLitter",
+    "displayName": "Leaf Litter",
+    "material": "/Game/Blocks/Materials/MI_LeafLitter.MI_LeafLitter",
+    "replaceable": true,
+    "fullCube": false,
+    "behavior": "LeafLitter",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "segment_amount": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    "biomeTint": "dryFoliage",
+    "models": {
+      "leaf_litter_1": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0.25,
+              0
+            ],
+            "to": [
+              8,
+              0.25,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  8,
+                  8,
+                  0
+                ],
+                "tint": true
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  8,
+                  8
+                ],
+                "tint": true
+              }
+            }
+          }
+        ]
+      },
+      "leaf_litter_2": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0.25,
+              0
+            ],
+            "to": [
+              8,
+              0.25,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  16,
+                  8,
+                  0
+                ],
+                "tint": true
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  8,
+                  16
+                ],
+                "tint": true
+              }
+            }
+          }
+        ]
+      },
+      "leaf_litter_3": {
+        "elements": [
+          {
+            "from": [
+              8,
+              0.25,
+              8
+            ],
+            "to": [
+              16,
+              0.25,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  8,
+                  16,
+                  16,
+                  8
+                ],
+                "tint": true
+              },
+              "up": {
+                "uv": [
+                  8,
+                  8,
+                  16,
+                  16
+                ],
+                "tint": true
+              }
+            }
+          }
+        ]
+      },
+      "leaf_litter_4": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0.25,
+              0
+            ],
+            "to": [
+              16,
+              0.25,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  16,
+                  16,
+                  0
+                ],
+                "tint": true
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ],
+                "tint": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "multipart": [
+      {
+        "when": {
+          "facing": "north",
+          "segment_amount": "1"
+        },
+        "apply": {
+          "model": "leaf_litter_1"
+        }
+      },
+      {
+        "when": {
+          "facing": "east",
+          "segment_amount": "1"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "leaf_litter_1"
+        }
+      },
+      {
+        "when": {
+          "facing": "south",
+          "segment_amount": "1"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "leaf_litter_1"
+        }
+      },
+      {
+        "when": {
+          "facing": "west",
+          "segment_amount": "1"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "leaf_litter_1"
+        }
+      },
+      {
+        "when": {
+          "facing": "north",
+          "segment_amount": "2|3"
+        },
+        "apply": {
+          "model": "leaf_litter_2"
+        }
+      },
+      {
+        "when": {
+          "facing": "east",
+          "segment_amount": "2|3"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "leaf_litter_2"
+        }
+      },
+      {
+        "when": {
+          "facing": "south",
+          "segment_amount": "2|3"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "leaf_litter_2"
+        }
+      },
+      {
+        "when": {
+          "facing": "west",
+          "segment_amount": "2|3"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "leaf_litter_2"
+        }
+      },
+      {
+        "when": {
+          "facing": "north",
+          "segment_amount": "3"
+        },
+        "apply": {
+          "model": "leaf_litter_3"
+        }
+      },
+      {
+        "when": {
+          "facing": "east",
+          "segment_amount": "3"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "leaf_litter_3"
+        }
+      },
+      {
+        "when": {
+          "facing": "south",
+          "segment_amount": "3"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "leaf_litter_3"
+        }
+      },
+      {
+        "when": {
+          "facing": "west",
+          "segment_amount": "3"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "leaf_litter_3"
+        }
+      },
+      {
+        "when": {
+          "facing": "north",
+          "segment_amount": "4"
+        },
+        "apply": {
+          "model": "leaf_litter_4"
+        }
+      },
+      {
+        "when": {
+          "facing": "east",
+          "segment_amount": "4"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "leaf_litter_4"
+        }
+      },
+      {
+        "when": {
+          "facing": "south",
+          "segment_amount": "4"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "leaf_litter_4"
+        }
+      },
+      {
+        "when": {
+          "facing": "west",
+          "segment_amount": "4"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "leaf_litter_4"
+        }
+      }
+    ],
+    "stateShapes": {
+      "facing=north,segment_amount=1": [
+        0,
+        0,
+        0,
+        8,
+        1,
+        8
+      ],
+      "facing=north,segment_amount=2": [
+        0,
+        0,
+        0,
+        8,
+        1,
+        16
+      ],
+      "facing=north,segment_amount=3": [
+        0,
+        0,
+        0,
+        16,
+        1,
+        16
+      ],
+      "facing=north,segment_amount=4": [
+        0,
+        0,
+        0,
+        16,
+        1,
+        16
+      ],
+      "facing=south,segment_amount=1": [
+        8,
+        0,
+        8,
+        16,
+        1,
+        16
+      ],
+      "facing=south,segment_amount=2": [
+        8,
+        0,
+        0,
+        16,
+        1,
+        16
+      ],
+      "facing=south,segment_amount=3": [
+        0,
+        0,
+        0,
+        16,
+        1,
+        16
+      ],
+      "facing=south,segment_amount=4": [
+        0,
+        0,
+        0,
+        16,
+        1,
+        16
+      ],
+      "facing=west,segment_amount=1": [
+        0,
+        0,
+        8,
+        8,
+        1,
+        16
+      ],
+      "facing=west,segment_amount=2": [
+        0,
+        0,
+        8,
+        16,
+        1,
+        16
+      ],
+      "facing=west,segment_amount=3": [
+        0,
+        0,
+        0,
+        16,
+        1,
+        16
+      ],
+      "facing=west,segment_amount=4": [
+        0,
+        0,
+        0,
+        16,
+        1,
+        16
+      ],
+      "facing=east,segment_amount=1": [
+        8,
+        0,
+        0,
+        16,
+        1,
+        8
+      ],
+      "facing=east,segment_amount=2": [
+        0,
+        0,
+        0,
+        16,
+        1,
+        8
+      ],
+      "facing=east,segment_amount=3": [
+        0,
+        0,
+        0,
+        16,
+        1,
+        16
+      ],
+      "facing=east,segment_amount=4": [
+        0,
+        0,
+        0,
+        16,
+        1,
+        16
+      ]
+    }
+  },
+  {
     "blockType": "LightBlueCarpet",
     "dropItemType": "LightBlueCarpet",
     "placeableFromItem": "LightBlueCarpet",
@@ -134638,6 +136206,400 @@
     }
   },
   {
+    "blockType": "MangroveRoots",
+    "dropItemType": "MangroveRoots",
+    "placeableFromItem": "MangroveRoots",
+    "timeToDestroy": 1.05,
+    "toolClass": "axe",
+    "soundGroup": "MangroveRoots",
+    "displayName": "Mangrove Roots",
+    "material": "/Game/Blocks/Materials/MI_MangroveRoots.MI_MangroveRoots",
+    "fullCube": false,
+    "behavior": "MangroveRoots",
+    "blocksLight": false,
+    "sturdy": true,
+    "supportsCenter": true,
+    "models": {
+      "core": {
+        "textureSize": [
+          32,
+          16
+        ],
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              8
+            ],
+            "to": [
+              16,
+              16,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              8,
+              0,
+              0
+            ],
+            "to": [
+              8,
+              16,
+              16
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "down": {
+        "textureSize": [
+          32,
+          16
+        ],
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              0.002,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  16,
+                  32,
+                  0
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "up": {
+        "textureSize": [
+          32,
+          16
+        ],
+        "elements": [
+          {
+            "from": [
+              0,
+              15.998,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  16,
+                  32,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "north": {
+        "textureSize": [
+          32,
+          16
+        ],
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              0.002
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  0,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "south": {
+        "textureSize": [
+          32,
+          16
+        ],
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              15.998
+            ],
+            "to": [
+              16,
+              16,
+              16
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  0,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "west": {
+        "textureSize": [
+          32,
+          16
+        ],
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              0.002,
+              16,
+              16
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  0,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "east": {
+        "textureSize": [
+          32,
+          16
+        ],
+        "elements": [
+          {
+            "from": [
+              15.998,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              16
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  0,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "multipart": [
+      {
+        "apply": {
+          "model": "core"
+        }
+      },
+      {
+        "when": {
+          "down": "true"
+        },
+        "apply": {
+          "model": "down"
+        }
+      },
+      {
+        "when": {
+          "up": "true"
+        },
+        "apply": {
+          "model": "up"
+        }
+      },
+      {
+        "when": {
+          "north": "true"
+        },
+        "apply": {
+          "model": "north"
+        }
+      },
+      {
+        "when": {
+          "south": "true"
+        },
+        "apply": {
+          "model": "south"
+        }
+      },
+      {
+        "when": {
+          "west": "true"
+        },
+        "apply": {
+          "model": "west"
+        }
+      },
+      {
+        "when": {
+          "east": "true"
+        },
+        "apply": {
+          "model": "east"
+        }
+      }
+    ],
+    "properties": {
+      "down": [
+        "true",
+        "false"
+      ],
+      "up": [
+        "true",
+        "false"
+      ],
+      "north": [
+        "true",
+        "false"
+      ],
+      "south": [
+        "true",
+        "false"
+      ],
+      "west": [
+        "true",
+        "false"
+      ],
+      "east": [
+        "true",
+        "false"
+      ]
+    }
+  },
+  {
     "blockType": "MangroveSign",
     "dropItemType": "MangroveSign",
     "placeableFromItem": "MangroveSign",
@@ -138946,6 +140908,67 @@
       }
     },
     "behavior": "Pillar"
+  },
+  {
+    "blockType": "Melon",
+    "dropItemType": "Melon",
+    "placeableFromItem": "Melon",
+    "timeToDestroy": 1.5,
+    "toolClass": "axe",
+    "soundGroup": "Wood",
+    "displayName": "Melon",
+    "material": "/Game/Blocks/Materials/MI_Melon.MI_Melon"
+  },
+  {
+    "blockType": "MossBlock",
+    "dropItemType": "MossBlock",
+    "placeableFromItem": "MossBlock",
+    "timeToDestroy": 0.15,
+    "soundGroup": "Moss",
+    "displayName": "Moss Block",
+    "material": "/Game/Blocks/Materials/MI_MossBlock.MI_MossBlock",
+    "bonemeal": {
+      "type": "Feature",
+      "ground": "MossBlock",
+      "replaceable": "moss_replaceable",
+      "depth": [
+        1,
+        1
+      ],
+      "extraBottomBlockChance": 0.0,
+      "extraEdgeColumnChance": 0.75,
+      "verticalRange": 5,
+      "xzRadius": [
+        1,
+        2
+      ],
+      "vegetationChance": 0.6,
+      "vegetation": [
+        {
+          "block": "FloweringAzalea",
+          "weight": 4
+        },
+        {
+          "block": "Azalea",
+          "weight": 7
+        },
+        {
+          "block": "MossCarpet",
+          "weight": 25
+        },
+        {
+          "block": "ShortGrass",
+          "weight": 50
+        },
+        {
+          "block": "TallGrass",
+          "properties": {
+            "half": "lower"
+          },
+          "weight": 10
+        }
+      ]
+    }
   },
   {
     "blockType": "MossCarpet",
@@ -157907,6 +159930,250 @@
     "material": "/Game/Blocks/Materials/MI_MudBricks.MI_MudBricks"
   },
   {
+    "blockType": "MuddyMangroveRoots",
+    "dropItemType": "MuddyMangroveRoots",
+    "placeableFromItem": "MuddyMangroveRoots",
+    "timeToDestroy": 1.05,
+    "toolClass": "shovel",
+    "soundGroup": "MuddyMangroveRoots",
+    "displayName": "Muddy Mangrove Roots",
+    "material": "/Game/Blocks/Materials/MI_MuddyMangroveRoots.MI_MuddyMangroveRoots",
+    "properties": {
+      "axis": [
+        "y",
+        "x",
+        "z"
+      ]
+    },
+    "variants": {
+      "axis=x": {
+        "x": 90,
+        "yaw": 90
+      },
+      "axis=y": {},
+      "axis=z": {
+        "x": 90
+      }
+    },
+    "behavior": "Pillar"
+  },
+  {
+    "blockType": "MushroomStem",
+    "dropItemType": "MushroomStem",
+    "placeableFromItem": "MushroomStem",
+    "timeToDestroy": 0.3,
+    "toolClass": "axe",
+    "soundGroup": "Wood",
+    "displayName": "Mushroom Stem",
+    "material": "/Game/Blocks/Materials/MI_MushroomStem.MI_MushroomStem",
+    "behavior": "HugeMushroom",
+    "fullCube": true,
+    "blocksLight": true,
+    "sturdy": true,
+    "supportsCenter": true,
+    "properties": {
+      "down": [
+        "true",
+        "false"
+      ],
+      "east": [
+        "true",
+        "false"
+      ],
+      "north": [
+        "true",
+        "false"
+      ],
+      "south": [
+        "true",
+        "false"
+      ],
+      "up": [
+        "true",
+        "false"
+      ],
+      "west": [
+        "true",
+        "false"
+      ]
+    },
+    "models": {
+      "mushroom_stem": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              0
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      },
+      "mushroom_block_inside": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              0
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "multipart": [
+      {
+        "when": {
+          "north": "true"
+        },
+        "apply": {
+          "model": "mushroom_stem"
+        }
+      },
+      {
+        "when": {
+          "east": "true"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "mushroom_stem",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "south": "true"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "mushroom_stem",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "west": "true"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "mushroom_stem",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "up": "true"
+        },
+        "apply": {
+          "x": 270,
+          "model": "mushroom_stem",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "true"
+        },
+        "apply": {
+          "x": 90,
+          "model": "mushroom_stem",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "north": "false"
+        },
+        "apply": {
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "east": "false"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "south": "false"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "west": "false"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "up": "false"
+        },
+        "apply": {
+          "x": 270,
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "down": "false"
+        },
+        "apply": {
+          "x": 90,
+          "model": "mushroom_block_inside"
+        }
+      }
+    ]
+  },
+  {
     "blockType": "Mycelium",
     "dropItemType": "Mycelium",
     "placeableFromItem": "Mycelium",
@@ -168417,6 +170684,2813 @@
     "material": "/Game/Blocks/Materials/MI_PackedMud.MI_PackedMud"
   },
   {
+    "blockType": "PaleHangingMoss",
+    "dropItemType": "PaleHangingMoss",
+    "placeableFromItem": "PaleHangingMoss",
+    "timeToDestroy": 0.0,
+    "soundGroup": "MossCarpet",
+    "displayName": "Pale Hanging Moss",
+    "material": "/Game/Blocks/Materials/MI_PaleHangingMoss.MI_PaleHangingMoss",
+    "fullCube": false,
+    "bonemeal": {
+      "type": "HangingMoss"
+    },
+    "behavior": "HangingMoss",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "tip": [
+        "true",
+        "false"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ],
+      "textureSize": [
+        32,
+        16
+      ]
+    },
+    "models": {
+      "pale_hanging_moss_tip": {
+        "elements": [
+          {
+            "from": [
+              0.8,
+              0,
+              8
+            ],
+            "to": [
+              15.2,
+              16,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          },
+          {
+            "from": [
+              8,
+              0,
+              0.8
+            ],
+            "to": [
+              8,
+              16,
+              15.2
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "tip=false": {
+        "shape": [
+          1,
+          0,
+          1,
+          15,
+          16,
+          15
+        ]
+      },
+      "tip=true": {
+        "model": "pale_hanging_moss_tip",
+        "shape": [
+          1,
+          2,
+          1,
+          15,
+          16,
+          15
+        ]
+      }
+    }
+  },
+  {
+    "blockType": "PaleMossBlock",
+    "dropItemType": "PaleMossBlock",
+    "placeableFromItem": "PaleMossBlock",
+    "timeToDestroy": 0.15,
+    "soundGroup": "Moss",
+    "displayName": "Pale Moss Block",
+    "material": "/Game/Blocks/Materials/MI_PaleMossBlock.MI_PaleMossBlock",
+    "bonemeal": {
+      "type": "Feature",
+      "ground": "PaleMossBlock",
+      "replaceable": "moss_replaceable",
+      "depth": [
+        1,
+        1
+      ],
+      "extraBottomBlockChance": 0.0,
+      "extraEdgeColumnChance": 0.75,
+      "verticalRange": 5,
+      "xzRadius": [
+        1,
+        2
+      ],
+      "vegetationChance": 0.6,
+      "vegetation": [
+        {
+          "block": "PaleMossCarpet",
+          "properties": {
+            "bottom": "true",
+            "east": "none",
+            "north": "none",
+            "south": "none",
+            "west": "none"
+          },
+          "weight": 25
+        },
+        {
+          "block": "ShortGrass",
+          "weight": 25
+        },
+        {
+          "block": "TallGrass",
+          "properties": {
+            "half": "lower"
+          },
+          "weight": 10
+        }
+      ]
+    }
+  },
+  {
+    "blockType": "PaleMossCarpet",
+    "dropItemType": "PaleMossCarpet",
+    "placeableFromItem": "PaleMossCarpet",
+    "timeToDestroy": 0.15,
+    "soundGroup": "MossCarpet",
+    "displayName": "Pale Moss Carpet",
+    "material": "/Game/Blocks/Materials/MI_PaleMossCarpet.MI_PaleMossCarpet",
+    "fullCube": false,
+    "bonemeal": {
+      "type": "MossyCarpet"
+    },
+    "behavior": "MossyCarpet",
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "bottom": [
+        "true",
+        "false"
+      ],
+      "east": [
+        "none",
+        "low",
+        "tall"
+      ],
+      "north": [
+        "none",
+        "low",
+        "tall"
+      ],
+      "south": [
+        "none",
+        "low",
+        "tall"
+      ],
+      "west": [
+        "none",
+        "low",
+        "tall"
+      ]
+    },
+    "collision": {
+      "bottom=true,east=none,north=none,south=none,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=none,south=none,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=none,south=none,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=none,south=low,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=none,south=low,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=none,south=low,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=none,south=tall,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=none,south=tall,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=none,south=tall,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=low,south=none,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=low,south=none,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=low,south=none,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=low,south=low,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=low,south=low,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=low,south=low,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=low,south=tall,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=low,south=tall,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=low,south=tall,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=tall,south=none,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=tall,south=none,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=tall,south=none,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=tall,south=low,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=tall,south=low,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=tall,south=low,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=tall,south=tall,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=tall,south=tall,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=none,north=tall,south=tall,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=none,south=none,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=none,south=none,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=none,south=none,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=none,south=low,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=none,south=low,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=none,south=low,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=none,south=tall,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=none,south=tall,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=none,south=tall,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=low,south=none,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=low,south=none,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=low,south=none,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=low,south=low,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=low,south=low,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=low,south=low,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=low,south=tall,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=low,south=tall,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=low,south=tall,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=tall,south=none,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=tall,south=none,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=tall,south=none,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=tall,south=low,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=tall,south=low,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=tall,south=low,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=tall,south=tall,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=tall,south=tall,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=low,north=tall,south=tall,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=none,south=none,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=none,south=none,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=none,south=none,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=none,south=low,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=none,south=low,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=none,south=low,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=none,south=tall,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=none,south=tall,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=none,south=tall,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=low,south=none,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=low,south=none,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=low,south=none,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=low,south=low,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=low,south=low,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=low,south=low,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=low,south=tall,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=low,south=tall,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=low,south=tall,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=tall,south=none,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=tall,south=none,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=tall,south=none,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=tall,south=low,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=tall,south=low,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=tall,south=low,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=tall,south=tall,west=none": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=tall,south=tall,west=low": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=true,east=tall,north=tall,south=tall,west=tall": [
+        [
+          0,
+          0,
+          0,
+          16,
+          1,
+          16
+        ]
+      ],
+      "bottom=false,east=none,north=none,south=none,west=none": [],
+      "bottom=false,east=none,north=none,south=none,west=low": [],
+      "bottom=false,east=none,north=none,south=none,west=tall": [],
+      "bottom=false,east=none,north=none,south=low,west=none": [],
+      "bottom=false,east=none,north=none,south=low,west=low": [],
+      "bottom=false,east=none,north=none,south=low,west=tall": [],
+      "bottom=false,east=none,north=none,south=tall,west=none": [],
+      "bottom=false,east=none,north=none,south=tall,west=low": [],
+      "bottom=false,east=none,north=none,south=tall,west=tall": [],
+      "bottom=false,east=none,north=low,south=none,west=none": [],
+      "bottom=false,east=none,north=low,south=none,west=low": [],
+      "bottom=false,east=none,north=low,south=none,west=tall": [],
+      "bottom=false,east=none,north=low,south=low,west=none": [],
+      "bottom=false,east=none,north=low,south=low,west=low": [],
+      "bottom=false,east=none,north=low,south=low,west=tall": [],
+      "bottom=false,east=none,north=low,south=tall,west=none": [],
+      "bottom=false,east=none,north=low,south=tall,west=low": [],
+      "bottom=false,east=none,north=low,south=tall,west=tall": [],
+      "bottom=false,east=none,north=tall,south=none,west=none": [],
+      "bottom=false,east=none,north=tall,south=none,west=low": [],
+      "bottom=false,east=none,north=tall,south=none,west=tall": [],
+      "bottom=false,east=none,north=tall,south=low,west=none": [],
+      "bottom=false,east=none,north=tall,south=low,west=low": [],
+      "bottom=false,east=none,north=tall,south=low,west=tall": [],
+      "bottom=false,east=none,north=tall,south=tall,west=none": [],
+      "bottom=false,east=none,north=tall,south=tall,west=low": [],
+      "bottom=false,east=none,north=tall,south=tall,west=tall": [],
+      "bottom=false,east=low,north=none,south=none,west=none": [],
+      "bottom=false,east=low,north=none,south=none,west=low": [],
+      "bottom=false,east=low,north=none,south=none,west=tall": [],
+      "bottom=false,east=low,north=none,south=low,west=none": [],
+      "bottom=false,east=low,north=none,south=low,west=low": [],
+      "bottom=false,east=low,north=none,south=low,west=tall": [],
+      "bottom=false,east=low,north=none,south=tall,west=none": [],
+      "bottom=false,east=low,north=none,south=tall,west=low": [],
+      "bottom=false,east=low,north=none,south=tall,west=tall": [],
+      "bottom=false,east=low,north=low,south=none,west=none": [],
+      "bottom=false,east=low,north=low,south=none,west=low": [],
+      "bottom=false,east=low,north=low,south=none,west=tall": [],
+      "bottom=false,east=low,north=low,south=low,west=none": [],
+      "bottom=false,east=low,north=low,south=low,west=low": [],
+      "bottom=false,east=low,north=low,south=low,west=tall": [],
+      "bottom=false,east=low,north=low,south=tall,west=none": [],
+      "bottom=false,east=low,north=low,south=tall,west=low": [],
+      "bottom=false,east=low,north=low,south=tall,west=tall": [],
+      "bottom=false,east=low,north=tall,south=none,west=none": [],
+      "bottom=false,east=low,north=tall,south=none,west=low": [],
+      "bottom=false,east=low,north=tall,south=none,west=tall": [],
+      "bottom=false,east=low,north=tall,south=low,west=none": [],
+      "bottom=false,east=low,north=tall,south=low,west=low": [],
+      "bottom=false,east=low,north=tall,south=low,west=tall": [],
+      "bottom=false,east=low,north=tall,south=tall,west=none": [],
+      "bottom=false,east=low,north=tall,south=tall,west=low": [],
+      "bottom=false,east=low,north=tall,south=tall,west=tall": [],
+      "bottom=false,east=tall,north=none,south=none,west=none": [],
+      "bottom=false,east=tall,north=none,south=none,west=low": [],
+      "bottom=false,east=tall,north=none,south=none,west=tall": [],
+      "bottom=false,east=tall,north=none,south=low,west=none": [],
+      "bottom=false,east=tall,north=none,south=low,west=low": [],
+      "bottom=false,east=tall,north=none,south=low,west=tall": [],
+      "bottom=false,east=tall,north=none,south=tall,west=none": [],
+      "bottom=false,east=tall,north=none,south=tall,west=low": [],
+      "bottom=false,east=tall,north=none,south=tall,west=tall": [],
+      "bottom=false,east=tall,north=low,south=none,west=none": [],
+      "bottom=false,east=tall,north=low,south=none,west=low": [],
+      "bottom=false,east=tall,north=low,south=none,west=tall": [],
+      "bottom=false,east=tall,north=low,south=low,west=none": [],
+      "bottom=false,east=tall,north=low,south=low,west=low": [],
+      "bottom=false,east=tall,north=low,south=low,west=tall": [],
+      "bottom=false,east=tall,north=low,south=tall,west=none": [],
+      "bottom=false,east=tall,north=low,south=tall,west=low": [],
+      "bottom=false,east=tall,north=low,south=tall,west=tall": [],
+      "bottom=false,east=tall,north=tall,south=none,west=none": [],
+      "bottom=false,east=tall,north=tall,south=none,west=low": [],
+      "bottom=false,east=tall,north=tall,south=none,west=tall": [],
+      "bottom=false,east=tall,north=tall,south=low,west=none": [],
+      "bottom=false,east=tall,north=tall,south=low,west=low": [],
+      "bottom=false,east=tall,north=tall,south=low,west=tall": [],
+      "bottom=false,east=tall,north=tall,south=tall,west=none": [],
+      "bottom=false,east=tall,north=tall,south=tall,west=low": [],
+      "bottom=false,east=tall,north=tall,south=tall,west=tall": []
+    },
+    "models": {
+      "pale_moss_carpet": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              1,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  15,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  15,
+                  16,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  15,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  15,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          48,
+          16
+        ]
+      },
+      "pale_moss_carpet_side_tall": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0.1
+            ],
+            "to": [
+              16,
+              16,
+              0.1
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  32,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          48,
+          16
+        ]
+      },
+      "pale_moss_carpet_side_small": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0.1
+            ],
+            "to": [
+              16,
+              16,
+              0.1
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  48,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  32,
+                  0,
+                  48,
+                  16
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          48,
+          16
+        ]
+      }
+    },
+    "multipart": [
+      {
+        "when": {
+          "bottom": "true"
+        },
+        "apply": {
+          "model": "pale_moss_carpet"
+        }
+      },
+      {
+        "when": {
+          "bottom": "false",
+          "east": "none",
+          "north": "none",
+          "south": "none",
+          "west": "none"
+        },
+        "apply": {
+          "model": "pale_moss_carpet"
+        }
+      },
+      {
+        "when": {
+          "north": "tall"
+        },
+        "apply": {
+          "model": "pale_moss_carpet_side_tall"
+        }
+      },
+      {
+        "when": {
+          "north": "low"
+        },
+        "apply": {
+          "model": "pale_moss_carpet_side_small"
+        }
+      },
+      {
+        "when": {
+          "bottom": "false",
+          "east": "none",
+          "north": "none",
+          "south": "none",
+          "west": "none"
+        },
+        "apply": {
+          "model": "pale_moss_carpet_side_tall"
+        }
+      },
+      {
+        "when": {
+          "east": "tall"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "pale_moss_carpet_side_tall",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "east": "low"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "pale_moss_carpet_side_small",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "bottom": "false",
+          "east": "none",
+          "north": "none",
+          "south": "none",
+          "west": "none"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "pale_moss_carpet_side_tall",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "south": "tall"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "pale_moss_carpet_side_tall",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "south": "low"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "pale_moss_carpet_side_small",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "bottom": "false",
+          "east": "none",
+          "north": "none",
+          "south": "none",
+          "west": "none"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "pale_moss_carpet_side_tall",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "west": "tall"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "pale_moss_carpet_side_tall",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "west": "low"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "pale_moss_carpet_side_small",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "bottom": "false",
+          "east": "none",
+          "north": "none",
+          "south": "none",
+          "west": "none"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "pale_moss_carpet_side_tall",
+          "uvlock": true
+        }
+      }
+    ],
+    "stateShapes": {
+      "bottom=true,east=none,north=none,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        1,
+        16
+      ],
+      "bottom=true,east=none,north=none,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=none,north=none,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=none,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=none,north=none,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=none,north=none,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=none,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=none,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=none,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=low,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=none,north=low,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=none,north=low,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=low,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=none,north=low,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=none,north=low,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=low,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=low,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=low,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=tall,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=tall,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=tall,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=tall,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=tall,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=tall,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=tall,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=tall,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=none,north=tall,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=none,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=low,north=none,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=low,north=none,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=none,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=low,north=none,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=low,north=none,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=none,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=none,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=none,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=low,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=low,north=low,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=low,north=low,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=low,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=low,north=low,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=true,east=low,north=low,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=low,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=low,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=low,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=tall,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=tall,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=tall,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=tall,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=tall,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=tall,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=tall,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=tall,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=low,north=tall,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=none,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=none,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=none,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=none,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=none,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=none,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=none,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=none,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=none,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=low,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=low,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=low,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=low,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=low,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=low,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=low,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=low,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=low,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=tall,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=tall,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=tall,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=tall,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=tall,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=tall,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=tall,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=tall,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=true,east=tall,north=tall,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=none,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=none,south=none,west=low": [
+        0,
+        0,
+        0,
+        1,
+        10,
+        16
+      ],
+      "bottom=false,east=none,north=none,south=none,west=tall": [
+        0,
+        0,
+        0,
+        1,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=none,south=low,west=none": [
+        0,
+        0,
+        15,
+        16,
+        10,
+        16
+      ],
+      "bottom=false,east=none,north=none,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=false,east=none,north=none,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=none,south=tall,west=none": [
+        0,
+        0,
+        15,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=none,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=none,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=low,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        1
+      ],
+      "bottom=false,east=none,north=low,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=false,east=none,north=low,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=low,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=false,east=none,north=low,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=false,east=none,north=low,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=low,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=low,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=low,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=tall,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        1
+      ],
+      "bottom=false,east=none,north=tall,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=tall,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=tall,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=tall,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=tall,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=tall,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=tall,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=none,north=tall,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=none,south=none,west=none": [
+        15,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=false,east=low,north=none,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=false,east=low,north=none,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=none,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=false,east=low,north=none,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=false,east=low,north=none,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=none,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=none,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=none,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=low,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=false,east=low,north=low,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=false,east=low,north=low,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=low,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=false,east=low,north=low,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        10,
+        16
+      ],
+      "bottom=false,east=low,north=low,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=low,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=low,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=low,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=tall,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=tall,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=tall,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=tall,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=tall,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=tall,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=tall,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=tall,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=low,north=tall,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=none,south=none,west=none": [
+        15,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=none,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=none,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=none,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=none,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=none,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=none,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=none,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=none,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=low,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=low,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=low,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=low,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=low,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=low,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=low,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=low,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=low,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=tall,south=none,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=tall,south=none,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=tall,south=none,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=tall,south=low,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=tall,south=low,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=tall,south=low,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=tall,south=tall,west=none": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=tall,south=tall,west=low": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "bottom=false,east=tall,north=tall,south=tall,west=tall": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ]
+    }
+  },
+  {
     "blockType": "PaleOakButton",
     "dropItemType": "PaleOakButton",
     "placeableFromItem": "PaleOakButton",
@@ -178858,6 +183932,1162 @@
       }
     },
     "behavior": "Facing"
+  },
+  {
+    "blockType": "PinkPetals",
+    "dropItemType": "PinkPetals",
+    "placeableFromItem": "PinkPetals",
+    "timeToDestroy": 0.0,
+    "soundGroup": "PinkPetals",
+    "displayName": "Pink Petals",
+    "material": "/Game/Blocks/Materials/MI_PinkPetals.MI_PinkPetals",
+    "fullCube": false,
+    "bonemeal": {
+      "type": "Segment"
+    },
+    "behavior": "FlowerBed",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "flower_amount": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    "biomeTint": "grass",
+    "models": {
+      "pink_petals_1": {
+        "elements": [
+          {
+            "from": [
+              0,
+              2.99,
+              0
+            ],
+            "to": [
+              8,
+              2.99,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  8,
+                  8,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  8,
+                  8
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              4.25,
+              0,
+              -2.6
+            ],
+            "to": [
+              4.25,
+              2.99,
+              -1.6
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              3.75,
+              0,
+              -2.1
+            ],
+            "to": [
+              4.75,
+              2.99,
+              -2.1
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              4.9,
+              0,
+              2.3
+            ],
+            "to": [
+              4.9,
+              2.99,
+              3.3
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              4.4,
+              0,
+              2.8
+            ],
+            "to": [
+              5.4,
+              2.99,
+              2.8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              9.15,
+              0,
+              -0.45
+            ],
+            "to": [
+              9.15,
+              2.99,
+              0.55
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              8.65,
+              0,
+              0.05
+            ],
+            "to": [
+              9.65,
+              2.99,
+              0.05
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      },
+      "pink_petals_2": {
+        "elements": [
+          {
+            "from": [
+              0,
+              1,
+              8
+            ],
+            "to": [
+              8,
+              1,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  16,
+                  8,
+                  8
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  8,
+                  8,
+                  16
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              0,
+              1,
+              8
+            ],
+            "to": [
+              8,
+              1,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  16,
+                  8,
+                  8
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  8,
+                  8,
+                  16
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              10.15,
+              0,
+              5.25
+            ],
+            "to": [
+              11.15,
+              1,
+              5.25
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  6,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  6,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                1
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              10.65,
+              0,
+              4.75
+            ],
+            "to": [
+              10.65,
+              1,
+              5.75
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  6,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  6,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                1
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      },
+      "pink_petals_3": {
+        "elements": [
+          {
+            "from": [
+              8,
+              2,
+              8
+            ],
+            "to": [
+              16,
+              2,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  8,
+                  16,
+                  16,
+                  8
+                ]
+              },
+              "up": {
+                "uv": [
+                  8,
+                  8,
+                  16,
+                  16
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              17.65,
+              0,
+              1.9
+            ],
+            "to": [
+              18.65,
+              2,
+              1.9
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0.5,
+                0,
+                0.5
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              18.15,
+              0,
+              1.4
+            ],
+            "to": [
+              18.15,
+              2,
+              2.4
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0.5,
+                0,
+                0.5
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              17.65,
+              0,
+              -3.35
+            ],
+            "to": [
+              17.65,
+              2,
+              -2.35
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              17.15,
+              0,
+              -2.85
+            ],
+            "to": [
+              18.15,
+              2,
+              -2.85
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              13.4,
+              0,
+              -0.5
+            ],
+            "to": [
+              13.4,
+              2,
+              0.5
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              12.9,
+              0,
+              0
+            ],
+            "to": [
+              13.9,
+              2,
+              0
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      },
+      "pink_petals_4": {
+        "elements": [
+          {
+            "from": [
+              8,
+              2,
+              0
+            ],
+            "to": [
+              16,
+              2,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  8,
+                  8,
+                  16,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  8,
+                  0,
+                  16,
+                  8
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              12.4,
+              0,
+              -7.7
+            ],
+            "to": [
+              12.4,
+              2,
+              -6.7
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                -1,
+                0,
+                -3
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              11.9,
+              0,
+              -7.2
+            ],
+            "to": [
+              12.9,
+              2,
+              -7.2
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                -1,
+                0,
+                -3
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "multipart": [
+      {
+        "when": {
+          "facing": "north"
+        },
+        "apply": {
+          "model": "pink_petals_1"
+        }
+      },
+      {
+        "when": {
+          "facing": "east"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "pink_petals_1"
+        }
+      },
+      {
+        "when": {
+          "facing": "south"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "pink_petals_1"
+        }
+      },
+      {
+        "when": {
+          "facing": "west"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "pink_petals_1"
+        }
+      },
+      {
+        "when": {
+          "facing": "north",
+          "flower_amount": "2|3|4"
+        },
+        "apply": {
+          "model": "pink_petals_2"
+        }
+      },
+      {
+        "when": {
+          "facing": "east",
+          "flower_amount": "2|3|4"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "pink_petals_2"
+        }
+      },
+      {
+        "when": {
+          "facing": "south",
+          "flower_amount": "2|3|4"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "pink_petals_2"
+        }
+      },
+      {
+        "when": {
+          "facing": "west",
+          "flower_amount": "2|3|4"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "pink_petals_2"
+        }
+      },
+      {
+        "when": {
+          "facing": "north",
+          "flower_amount": "3|4"
+        },
+        "apply": {
+          "model": "pink_petals_3"
+        }
+      },
+      {
+        "when": {
+          "facing": "east",
+          "flower_amount": "3|4"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "pink_petals_3"
+        }
+      },
+      {
+        "when": {
+          "facing": "south",
+          "flower_amount": "3|4"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "pink_petals_3"
+        }
+      },
+      {
+        "when": {
+          "facing": "west",
+          "flower_amount": "3|4"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "pink_petals_3"
+        }
+      },
+      {
+        "when": {
+          "facing": "north",
+          "flower_amount": "4"
+        },
+        "apply": {
+          "model": "pink_petals_4"
+        }
+      },
+      {
+        "when": {
+          "facing": "east",
+          "flower_amount": "4"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "pink_petals_4"
+        }
+      },
+      {
+        "when": {
+          "facing": "south",
+          "flower_amount": "4"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "pink_petals_4"
+        }
+      },
+      {
+        "when": {
+          "facing": "west",
+          "flower_amount": "4"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "pink_petals_4"
+        }
+      }
+    ],
+    "stateShapes": {
+      "facing=north,flower_amount=1": [
+        0,
+        0,
+        0,
+        8,
+        3,
+        8
+      ],
+      "facing=north,flower_amount=2": [
+        0,
+        0,
+        0,
+        8,
+        3,
+        16
+      ],
+      "facing=north,flower_amount=3": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=north,flower_amount=4": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=south,flower_amount=1": [
+        8,
+        0,
+        8,
+        16,
+        3,
+        16
+      ],
+      "facing=south,flower_amount=2": [
+        8,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=south,flower_amount=3": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=south,flower_amount=4": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=west,flower_amount=1": [
+        0,
+        0,
+        8,
+        8,
+        3,
+        16
+      ],
+      "facing=west,flower_amount=2": [
+        0,
+        0,
+        8,
+        16,
+        3,
+        16
+      ],
+      "facing=west,flower_amount=3": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=west,flower_amount=4": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=east,flower_amount=1": [
+        8,
+        0,
+        0,
+        16,
+        3,
+        8
+      ],
+      "facing=east,flower_amount=2": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        8
+      ],
+      "facing=east,flower_amount=3": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=east,flower_amount=4": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ]
+    }
   },
   {
     "blockType": "PinkStainedGlass",
@@ -197994,6 +204224,17 @@
     ]
   },
   {
+    "blockType": "Pumpkin",
+    "dropItemType": "Pumpkin",
+    "placeableFromItem": "Pumpkin",
+    "timeToDestroy": 1.5,
+    "toolClass": "axe",
+    "soundGroup": "Wood",
+    "displayName": "Pumpkin",
+    "material": "/Game/Blocks/Materials/MI_Pumpkin.MI_Pumpkin",
+    "shearsCarve": "CarvedPumpkin"
+  },
+  {
     "blockType": "PurpleCarpet",
     "dropItemType": "PurpleCarpet",
     "placeableFromItem": "PurpleCarpet",
@@ -198874,6 +205115,222 @@
       }
     },
     "behavior": "Facing"
+  },
+  {
+    "blockType": "RedMushroomBlock",
+    "dropItemType": "RedMushroomBlock",
+    "placeableFromItem": "RedMushroomBlock",
+    "timeToDestroy": 0.3,
+    "toolClass": "axe",
+    "soundGroup": "Wood",
+    "displayName": "Red Mushroom Block",
+    "material": "/Game/Blocks/Materials/MI_RedMushroomBlock.MI_RedMushroomBlock",
+    "behavior": "HugeMushroom",
+    "fullCube": true,
+    "blocksLight": true,
+    "sturdy": true,
+    "supportsCenter": true,
+    "properties": {
+      "down": [
+        "true",
+        "false"
+      ],
+      "east": [
+        "true",
+        "false"
+      ],
+      "north": [
+        "true",
+        "false"
+      ],
+      "south": [
+        "true",
+        "false"
+      ],
+      "up": [
+        "true",
+        "false"
+      ],
+      "west": [
+        "true",
+        "false"
+      ]
+    },
+    "models": {
+      "red_mushroom_block": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              0
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      },
+      "mushroom_block_inside": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              0
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "multipart": [
+      {
+        "when": {
+          "north": "true"
+        },
+        "apply": {
+          "model": "red_mushroom_block"
+        }
+      },
+      {
+        "when": {
+          "east": "true"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "red_mushroom_block",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "south": "true"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "red_mushroom_block",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "west": "true"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "red_mushroom_block",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "up": "true"
+        },
+        "apply": {
+          "x": 270,
+          "model": "red_mushroom_block",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "true"
+        },
+        "apply": {
+          "x": 90,
+          "model": "red_mushroom_block",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "north": "false"
+        },
+        "apply": {
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "east": "false"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "south": "false"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "west": "false"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "up": "false"
+        },
+        "apply": {
+          "x": 270,
+          "model": "mushroom_block_inside"
+        }
+      },
+      {
+        "when": {
+          "down": "false"
+        },
+        "apply": {
+          "x": 90,
+          "model": "mushroom_block_inside"
+        }
+      }
+    ]
   },
   {
     "blockType": "RedSand",
@@ -218033,6 +224490,226 @@
     "soundGroup": "Snow",
     "displayName": "Snow Block",
     "material": "/Game/Blocks/Materials/MI_SnowBlock.MI_SnowBlock"
+  },
+  {
+    "blockType": "SporeBlossom",
+    "dropItemType": "SporeBlossom",
+    "placeableFromItem": "SporeBlossom",
+    "timeToDestroy": 0.0,
+    "soundGroup": "SporeBlossom",
+    "displayName": "Spore Blossom",
+    "material": "/Game/Blocks/Materials/MI_SporeBlossom.MI_SporeBlossom",
+    "fullCube": false,
+    "behavior": "SporeBlossom",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            1,
+            15.9,
+            1
+          ],
+          "to": [
+            15,
+            15.9,
+            15
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                1,
+                1,
+                15,
+                15
+              ]
+            },
+            "up": {
+              "uv": [
+                1,
+                1,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            8,
+            15.7,
+            0
+          ],
+          "to": [
+            24,
+            15.7,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                16,
+                16,
+                32,
+                0
+              ],
+              "rotation": 270
+            },
+            "up": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ],
+              "rotation": 90
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              16,
+              0
+            ],
+            "axis": "z",
+            "angle": -22.5
+          }
+        },
+        {
+          "from": [
+            -8,
+            15.7,
+            0
+          ],
+          "to": [
+            8,
+            15.7,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                16,
+                16,
+                32,
+                0
+              ],
+              "rotation": 90
+            },
+            "up": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ],
+              "rotation": 270
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              16,
+              0
+            ],
+            "axis": "z",
+            "angle": 22.5
+          }
+        },
+        {
+          "from": [
+            0,
+            15.7,
+            8
+          ],
+          "to": [
+            16,
+            15.7,
+            24
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                32,
+                0,
+                16,
+                16
+              ]
+            },
+            "up": {
+              "uv": [
+                32,
+                16,
+                16,
+                0
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              0,
+              16,
+              8
+            ],
+            "axis": "x",
+            "angle": 22.5
+          }
+        },
+        {
+          "from": [
+            0,
+            15.7,
+            -8
+          ],
+          "to": [
+            16,
+            15.7,
+            8
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                16,
+                16,
+                32,
+                0
+              ]
+            },
+            "up": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              0,
+              16,
+              8
+            ],
+            "axis": "x",
+            "angle": -22.5
+          }
+        }
+      ],
+      "textureSize": [
+        32,
+        16
+      ]
+    },
+    "shape": [
+      2,
+      13,
+      2,
+      14,
+      16,
+      14
+    ]
   },
   {
     "blockType": "SpruceButton",
@@ -249811,6 +256488,460 @@
     ]
   },
   {
+    "blockType": "Vine",
+    "dropItemType": "Vine",
+    "placeableFromItem": "Vine",
+    "timeToDestroy": 0.3,
+    "toolClass": "axe",
+    "soundGroup": "Vine",
+    "displayName": "Vines",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_Vine.MI_Vine",
+    "replaceable": true,
+    "fullCube": false,
+    "behavior": "Vine",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "east": [
+        "false",
+        "true"
+      ],
+      "north": [
+        "false",
+        "true"
+      ],
+      "south": [
+        "false",
+        "true"
+      ],
+      "up": [
+        "false",
+        "true"
+      ],
+      "west": [
+        "false",
+        "true"
+      ]
+    },
+    "biomeTint": "foliage",
+    "models": {
+      "vine": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0.8
+            ],
+            "to": [
+              16,
+              16,
+              0.8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  0,
+                  16
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ],
+                "tint": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "multipart": [
+      {
+        "when": {
+          "north": "true"
+        },
+        "apply": {
+          "model": "vine"
+        }
+      },
+      {
+        "when": {
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "model": "vine"
+        }
+      },
+      {
+        "when": {
+          "east": "true"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "vine",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "vine",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "south": "true"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "vine",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "vine",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "west": "true"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "vine",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "vine",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "up": "true"
+        },
+        "apply": {
+          "x": 270,
+          "model": "vine",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "x": 270,
+          "model": "vine",
+          "uvlock": true
+        }
+      }
+    ],
+    "stateShapes": {
+      "east=true,north=true,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=true,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=true,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=true,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=true,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=true,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=true,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=true,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=false,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=false,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=false,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=false,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=false,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=false,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=false,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=true,north=false,south=false,up=false,west=false": [
+        15,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=true,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=true,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=true,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=true,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=true,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=true,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=true,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=true,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        1
+      ],
+      "east=false,north=false,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=false,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=false,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=false,south=true,up=false,west=false": [
+        0,
+        0,
+        15,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=false,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=false,south=false,up=true,west=false": [
+        0,
+        15,
+        0,
+        16,
+        16,
+        16
+      ],
+      "east=false,north=false,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        1,
+        16,
+        16
+      ],
+      "east=false,north=false,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ]
+    }
+  },
+  {
     "blockType": "WhiteCarpet",
     "dropItemType": "WhiteCarpet",
     "placeableFromItem": "WhiteCarpet",
@@ -250657,6 +257788,1162 @@
     "soundGroup": "Wool",
     "displayName": "White Wool",
     "material": "/Game/Blocks/Materials/MI_WhiteWool.MI_WhiteWool"
+  },
+  {
+    "blockType": "Wildflowers",
+    "dropItemType": "Wildflowers",
+    "placeableFromItem": "Wildflowers",
+    "timeToDestroy": 0.0,
+    "soundGroup": "PinkPetals",
+    "displayName": "Wildflowers",
+    "material": "/Game/Blocks/Materials/MI_Wildflowers.MI_Wildflowers",
+    "fullCube": false,
+    "bonemeal": {
+      "type": "Segment"
+    },
+    "behavior": "FlowerBed",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "flower_amount": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    "biomeTint": "grass",
+    "models": {
+      "wildflowers_1": {
+        "elements": [
+          {
+            "from": [
+              0,
+              2.99,
+              0
+            ],
+            "to": [
+              8,
+              2.99,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  8,
+                  8,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  8,
+                  8
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              4.25,
+              0,
+              -2.6
+            ],
+            "to": [
+              4.25,
+              2.99,
+              -1.6
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              3.75,
+              0,
+              -2.1
+            ],
+            "to": [
+              4.75,
+              2.99,
+              -2.1
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              4.9,
+              0,
+              2.3
+            ],
+            "to": [
+              4.9,
+              2.99,
+              3.3
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              4.4,
+              0,
+              2.8
+            ],
+            "to": [
+              5.4,
+              2.99,
+              2.8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              9.15,
+              0,
+              -0.45
+            ],
+            "to": [
+              9.15,
+              2.99,
+              0.55
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              8.65,
+              0,
+              0.05
+            ],
+            "to": [
+              9.65,
+              2.99,
+              0.05
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  4,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      },
+      "wildflowers_2": {
+        "elements": [
+          {
+            "from": [
+              0,
+              1,
+              8
+            ],
+            "to": [
+              8,
+              1,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  16,
+                  8,
+                  8
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  8,
+                  8,
+                  16
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              0,
+              1,
+              8
+            ],
+            "to": [
+              8,
+              1,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  16,
+                  8,
+                  8
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  8,
+                  8,
+                  16
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              10.15,
+              0,
+              5.25
+            ],
+            "to": [
+              11.15,
+              1,
+              5.25
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  6,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  6,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                1
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              10.65,
+              0,
+              4.75
+            ],
+            "to": [
+              10.65,
+              1,
+              5.75
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  6,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  6,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                1
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      },
+      "wildflowers_3": {
+        "elements": [
+          {
+            "from": [
+              8,
+              2,
+              8
+            ],
+            "to": [
+              16,
+              2,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  8,
+                  16,
+                  16,
+                  8
+                ]
+              },
+              "up": {
+                "uv": [
+                  8,
+                  8,
+                  16,
+                  16
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              17.65,
+              0,
+              1.9
+            ],
+            "to": [
+              18.65,
+              2,
+              1.9
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0.5,
+                0,
+                0.5
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              18.15,
+              0,
+              1.4
+            ],
+            "to": [
+              18.15,
+              2,
+              2.4
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0.5,
+                0,
+                0.5
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              17.65,
+              0,
+              -3.35
+            ],
+            "to": [
+              17.65,
+              2,
+              -2.35
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              17.15,
+              0,
+              -2.85
+            ],
+            "to": [
+              18.15,
+              2,
+              -2.85
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              13.4,
+              0,
+              -0.5
+            ],
+            "to": [
+              13.4,
+              2,
+              0.5
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              12.9,
+              0,
+              0
+            ],
+            "to": [
+              13.9,
+              2,
+              0
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                0,
+                0,
+                0
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      },
+      "wildflowers_4": {
+        "elements": [
+          {
+            "from": [
+              8,
+              2,
+              0
+            ],
+            "to": [
+              16,
+              2,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  8,
+                  8,
+                  16,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  8,
+                  0,
+                  16,
+                  8
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              12.4,
+              0,
+              -7.7
+            ],
+            "to": [
+              12.4,
+              2,
+              -6.7
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                -1,
+                0,
+                -3
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              11.9,
+              0,
+              -7.2
+            ],
+            "to": [
+              12.9,
+              2,
+              -7.2
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  5,
+                  17,
+                  7
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                -1,
+                0,
+                -3
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "multipart": [
+      {
+        "when": {
+          "facing": "north"
+        },
+        "apply": {
+          "model": "wildflowers_1"
+        }
+      },
+      {
+        "when": {
+          "facing": "east"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "wildflowers_1"
+        }
+      },
+      {
+        "when": {
+          "facing": "south"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "wildflowers_1"
+        }
+      },
+      {
+        "when": {
+          "facing": "west"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "wildflowers_1"
+        }
+      },
+      {
+        "when": {
+          "facing": "north",
+          "flower_amount": "2|3|4"
+        },
+        "apply": {
+          "model": "wildflowers_2"
+        }
+      },
+      {
+        "when": {
+          "facing": "east",
+          "flower_amount": "2|3|4"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "wildflowers_2"
+        }
+      },
+      {
+        "when": {
+          "facing": "south",
+          "flower_amount": "2|3|4"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "wildflowers_2"
+        }
+      },
+      {
+        "when": {
+          "facing": "west",
+          "flower_amount": "2|3|4"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "wildflowers_2"
+        }
+      },
+      {
+        "when": {
+          "facing": "north",
+          "flower_amount": "3|4"
+        },
+        "apply": {
+          "model": "wildflowers_3"
+        }
+      },
+      {
+        "when": {
+          "facing": "east",
+          "flower_amount": "3|4"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "wildflowers_3"
+        }
+      },
+      {
+        "when": {
+          "facing": "south",
+          "flower_amount": "3|4"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "wildflowers_3"
+        }
+      },
+      {
+        "when": {
+          "facing": "west",
+          "flower_amount": "3|4"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "wildflowers_3"
+        }
+      },
+      {
+        "when": {
+          "facing": "north",
+          "flower_amount": "4"
+        },
+        "apply": {
+          "model": "wildflowers_4"
+        }
+      },
+      {
+        "when": {
+          "facing": "east",
+          "flower_amount": "4"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "wildflowers_4"
+        }
+      },
+      {
+        "when": {
+          "facing": "south",
+          "flower_amount": "4"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "wildflowers_4"
+        }
+      },
+      {
+        "when": {
+          "facing": "west",
+          "flower_amount": "4"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "wildflowers_4"
+        }
+      }
+    ],
+    "stateShapes": {
+      "facing=north,flower_amount=1": [
+        0,
+        0,
+        0,
+        8,
+        3,
+        8
+      ],
+      "facing=north,flower_amount=2": [
+        0,
+        0,
+        0,
+        8,
+        3,
+        16
+      ],
+      "facing=north,flower_amount=3": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=north,flower_amount=4": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=south,flower_amount=1": [
+        8,
+        0,
+        8,
+        16,
+        3,
+        16
+      ],
+      "facing=south,flower_amount=2": [
+        8,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=south,flower_amount=3": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=south,flower_amount=4": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=west,flower_amount=1": [
+        0,
+        0,
+        8,
+        8,
+        3,
+        16
+      ],
+      "facing=west,flower_amount=2": [
+        0,
+        0,
+        8,
+        16,
+        3,
+        16
+      ],
+      "facing=west,flower_amount=3": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=west,flower_amount=4": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=east,flower_amount=1": [
+        8,
+        0,
+        0,
+        16,
+        3,
+        8
+      ],
+      "facing=east,flower_amount=2": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        8
+      ],
+      "facing=east,flower_amount=3": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ],
+      "facing=east,flower_amount=4": [
+        0,
+        0,
+        0,
+        16,
+        3,
+        16
+      ]
+    }
   },
   {
     "blockType": "YellowCarpet",

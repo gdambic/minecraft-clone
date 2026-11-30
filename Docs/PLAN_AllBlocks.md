@@ -1,7 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 5 i dijelovi 6a, 6b i 6c su gotovi (vidi "Što je napravljeno" na kraju).
-Sljedeći je korak 6, dio 6d (odjeljak 5c). Otvoreno je
+Stanje: odluke su donesene, koraci 1 do 5 i dijelovi 6a do 6e su gotovi (vidi "Što je napravljeno" na kraju).
+Sljedeći je korak 6, dio 6f (odjeljak 5c). Otvoreno je
 jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
@@ -877,9 +877,101 @@ ima obris po dobi.
 Pojednostavljeno: brašno na vodi (morska trava i koralji, `growWaterPlant`) ne radi, jer voda nije blok u igri.
 Sadnice, azaleje i stojeća sadnica mangrove rastu u stablo, kojeg igra još nema, pa brašno na njima ne radi
 ništa i ne troši se. Korijen (`RootedDirtBlock`) ima pravilo za viseći korijen, ali ono vrijedi tek kad viseći
-korijen dođe u dijelu 6e. Mahovina dobiva brašno u dijelu 6d.
+korijen dođe u dijelu 6e. Mahovina je brašno dobila u dijelu 6d.
 
 Provjera: `voxel.bonemealtest` (`[BONEMEAL] test GOTOVO: neuspjelih provjera 0 -> OK`): pravila 22 bloka,
 predmeti, recepti i zvuk, niska trava i paprat (iskre u obrisu), širenje grmova i suhe trave, dvostruko
 cvijeće, mangrova, travnati blok (položaji, iskre, prosjek 50 brašna prema simulaciji istog algoritma:
 17.7 niskih trava i 2.87 cvijeta), cvijeće po biomu i iskre (materijal, usporavanje 0.99 po ticku).
+
+Korak 6, dio 6d, gotov je: bundeva, izrezbarena bundeva, lubenica i kriška lubenice, smeđi i crveni blok gljive,
+stabljika gljive, mahovina, blijeda mahovina, korijenje mangrove i blatno korijenje mangrove, ukupno deset blokova.
+Svi su generirani iz jara. Mahovina je otvorila recepte za mahovinasti tepih, mahovinastu kaldrmu i mahovinaste
+kamene cigle, korijenje recept za blatno korijenje, a devet kriški daje lubenicu.
+
+Škare desnim klikom izrezbare bundevu kao `PumpkinBlock.useItemOn`: izrezbarena bundeva gleda na kliknutu stranicu,
+a kad je kliknuta odozgo ili odozdo, prema igraču. Svira `block.pumpkin.carve`. Izrezbarena bundeva je kocka s
+prednjom stranicom kao peć (`orientable` u jaru), a postavljena gleda prema igraču. Lubenica ispušta tri do sedam
+kriški.
+
+Blok gljive ima šest svojstava stranica. Postavljen blok zatvori stranicu do istog bloka, a susjed isto zatvori svoju;
+kad susjed ode, stranica ostaje zatvorena, jer `HugeMushroomBlock.updateShape` stranicu samo gasi. Model je
+Minecraftov multipart od dvanaest plošnih modela (vanjska i unutarnja tekstura po stranici), a blok je puna
+neprozirna kocka. Gljiva ne ispušta gljivu, jer smeđe i crvene gljive igra nema (odluka 5), a stabljika bez Silk
+Toucha ne ispušta ništa.
+
+Koštano brašno na mahovini radi kao `BonemealableFeaturePlacerBlock`: kad je iznad zrak, na bloku iznad postavi
+feature `moss_patch_bonemeal` (`VegetationPatchFeature`, prepisan iz bytecodea). Radijus je po osi 2 ili 3, kutovi
+kvadra se preskaču, a rubni stupci ostaju u tri od četiri slučaja. Svaki stupac traži tlo do pet blokova niže ili
+više, a blok s oznakom `moss_replaceable` (kamen, zemlja, blato i slično) postane mahovina. Na 60 % stupaca izraste
+biljka po težinama iz jara: niska trava, mahovinasti tepih, visoka trava, azaleja i cvjetna azaleja. Postavke
+featurea generator čita iz `configured_feature` u jaru i piše u polje `"bonemeal"`. Iskre su kao kod travnatog bloka
+(`NEIGHBOR_SPREADER`).
+
+Korijenje mangrove je Minecraftov model od ravnina s tankim plohama na rubu bloka. Minecraft rubnu plohu ne crta uz
+isto korijenje (`MangroveRootsBlock.skipRendering`) ni uz blok koji zaklanja stranicu (`cullface`). Igra crta blok kao
+jednu instancu modela, pa se to ne može odlučiti po plohi pri crtanju. Zato korijenje u igri ima šest svojstava
+stranica koja Minecraftov blok nema, a model je složen kao multipart: jezgra uvijek, rubna ploha dok je njena stranica
+otvorena. Stranica se zatvori uz isto korijenje i uz punu kocku koja zaustavlja svjetlo, a otvori se kad takav susjed
+ode. Bez toga bi se tanke plohe dvaju susjednih korijenja preklapale i treperile. Svjetlo kroz korijenje prolazi kao
+kroz lišće.
+
+Pojednostavljeno: rezbarenje ne ispušta četiri sjemenke bundeve, jer sjemenke čekaju oranicu (odluka 2), i ne troši
+škare, jer alati nemaju trajnost. Izrezbarena bundeva se ne može nositi na glavi i ne stvara golema. Blijeda mahovina
+brašnom širi podlogu i travu, ali ne i blijedi mahovinasti tepih, koji dolazi u dijelu 6e; njegova težina u izboru
+ostaje, pa tada brašno samo ne postavi ništa. Generator će ga uključiti sam kad blok postoji.
+
+Provjera: `voxel.plantblocktest` (`[PLANTBLOCK] test GOTOVO: neuspjelih provjera 0 -> OK`): podaci deset blokova i
+pravila brašna, recepti, plijen (lubenica u prosjeku 5 kriški), škare na bundevi, stranice gljive, rubne plohe
+korijenja, mahovina brašnom (150 pokušaja: 27.65 stupaca prema očekivanih 28, biljka na 0.594 stupaca prema 0.600,
+težine biljaka unutar 0.005), blijeda mahovina (0.348 prema 0.350), daske koje se ne zamijene i tlo tri bloka niže.
+
+Korak 6, dio 6e, gotov je: ružičaste latice, divlje cvijeće, lišće na tlu, blijedi mahovinasti tepih, svjetlucavi lišaj,
+povijuša, viseći korijen, blijeda viseća mahovina i cvijet spora, ukupno devet blokova. Svi su generirani iz jara, a pravila
+su prepisana iz bytecodea njihovih klasa (`VoxelWorldFlatPlants.cpp`).
+
+Latice, divlje cvijeće i lišće na tlu slažu se do četiri komada u bloku (`SegmentableBlock`). Prvi komad gleda prema igraču,
+a klik istim predmetom na blok doda komad, osim uz Shift. Latice stoje na zemlji kao cvijeće, lišće na tlu na svakoj čvrstoj
+gornjoj stranici. Brašno latici doda komad, a na četiri ispusti latice. Stabljike latica imaju boju trave, a lišće na tlu
+boju suhog lišća bioma, koju biomi sada imaju iz Minecraftove `colormap/dry_foliage.png` (`dryFoliageTint`). Pri lomu ispadne
+onoliko predmeta koliko je komada.
+
+Svjetlucavi lišaj i povijuša prianjaju na stranice susjeda koje su pune po osloncu ili koliziji (`MultifaceBlock.canAttachTo`),
+pa povijuša visi i s lišća. Isti predmet bloku doda stranicu, prvu u smjeru pogleda koja ima oslonac; drugi predmet ga
+zamijeni. Kad susjed nestane, otpada samo njegova stranica, a bez ijedne stranice blok nestaje. Lišaj svijetli razinom 7, a
+brašno ga proširi na jednu novu stranicu u istoj ćeliji, u susjednoj ili preko ruba bloka (`MultifaceSpreader`). Povijuša
+nema donju stranicu, drži se i povijuše iznad sebe, penjalica je i raste nasumičnim tickom (`VineBlock.randomTick`): u stranu
+uz zid, preko ugla, gore i dolje, dok u kvadru 9 × 3 × 9 nema pet povijuša. Lišaj i povijuša ispuštaju se samo škarama, koje ih
+kopaju dvostruko brže.
+
+Blijedi mahovinasti tepih ima dno i četiri stranice `none`, `low` i `tall` (`MossyCarpetBlock`). Postavljen tepih dobije niske
+stranice uz pune stranice susjeda, a na blok iznad u pola slučajeva dođe tepih bez dna sa stranicama koje se nastavljaju uz
+zid, svaka s vjerojatnošću pola. Ispod takvog tepiha stranica postane visoka. Tepih bez dna nema koliziju, ne ispada i nestaje
+kad ostane bez stranica. Brašno na tepihu s dnom postavi gornji tepih sa svim stranicama koje mogu nastati. Brašno na blijedoj
+mahovini sada postavlja i tepih (`SimpleBlockFeature` zove `MossyCarpetBlock.placeAt`), pa provjera dijela 6d očekuje biljku na
+0.6 stupaca kao kod obične mahovine.
+
+Viseći korijen visi s čvrste donje stranice, a cvijet spora sa sredine donje stranice (ograda i lanac ga drže). Blijeda
+viseća mahovina visi s pune stranice ili s iste mahovine, vrh niza ima svojstvo `tip`, brašno niz produži ispod vrha, a kad
+oslonac nestane, niz se ruši blok po blok svakim tickom (`HangingMossBlock.tick`). Pod deblom ili lišćem blijedog hrasta
+mahovina jednom u 500 `animateTickova` zašumi (`block.pale_hanging_moss.idle`). Korijen brašnom raste ispod korijenske zemlje
+(pravilo iz dijela 6c sad ima blok).
+
+Cvijet spora u svakom `animateTicku` ispusti sporu koja pada iz cvijeta i nestane na tlu (`DripParticle.FallingParticle`) i
+četrnaest pokušaja spore u zraku u praznim ćelijama do deset blokova okolo i devet ispod (`SuspendedParticle`, 500 do 1000
+tickova, najviše 1000 odjednom). Obje su tekstura `particle/drip_fall` u zelenoj boji 0.32, 0.5, 0.22; uvozi je Import Torch
+kao `MI_ParticleSpore`.
+
+Obris blokova složenih iz dijelova (latice, lišaj, povijuša, tepih) je Minecraftov obris svakog stanja iz dumpa (`stateShapes`),
+a ne kutija oko modela, jer stabljike latica izlaze iz svog kvadranta.
+
+Pojednostavljeno: voda nije blok, pa svojstvo `waterlogged` lišaja i korijena izostaje, a lišaj se ne širi u vodu. Povijuša
+raste po pravilu igre `doVinesSpread`, koje je uvijek uključeno. Dok blijedog hrasta nema u generatoru, mahovina šumi samo pod
+postavljenim deblom ili lišćem.
+
+Provjera: `voxel.flatplanttest` (`[FLATPLANT] test GOTOVO: neuspjelih provjera 0 -> OK`): podaci devet blokova, recepti (latice
+u ružičastu, divlje cvijeće u žutu boju, blijedi tepih, mahovinasta kaldrma od povijuše), plijen po komadima i stranicama,
+latice i lišće na tlu, lišaj (brašnom 40 novih stranica u 40 pokušaja, sve s osloncem), povijuša, rast povijuše (4800 tickova:
+dolje 173, u stranu 399 i gornja stranica 185 prema očekivanih 200, 400 i 200), blijedi tepih (tepih iznad u 212 od 400
+postavljanja), viseće biljke (niz mahovine 3, 2, 1, 0 po ticku) i spore (1 i 14 po animateTicku, spora na tlu nakon 37 tickova,
+mahovina zašumi 45 puta u 20000 prema očekivanih 40).

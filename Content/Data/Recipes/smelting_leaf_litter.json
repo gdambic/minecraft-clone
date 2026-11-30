@@ -1,0 +1,24 @@
+{
+  "id": "leaf_litter",
+  "type": "smelting",
+  "ingredient": {
+    "items": [
+      "JungleLeaves",
+      "OakLeaves",
+      "SpruceLeaves",
+      "PaleOakLeaves",
+      "DarkOakLeaves",
+      "AcaciaLeaves",
+      "BirchLeaves",
+      "AzaleaLeaves",
+      "FloweringAzaleaLeaves",
+      "MangroveLeaves",
+      "CherryLeaves"
+    ]
+  },
+  "result": {
+    "item": "LeafLitter",
+    "count": 1
+  },
+  "cookingTime": 200
+}

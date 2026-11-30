@@ -59,7 +59,11 @@ STEPS = [
     ("step6", {"TintedParticleLeavesBlock", "UntintedParticleLeavesBlock", "MangroveLeavesBlock",     # dio 6a
                "SaplingBlock", "MangrovePropaguleBlock", "AzaleaBlock",
                "TallGrassBlock", "BushBlock", "FireflyBushBlock", "DryVegetationBlock", "ShortDryGrassBlock",   # dio 6b
-               "TallDryGrassBlock", "FlowerBlock", "EyeblossomBlock", "DoublePlantBlock", "TallFlowerBlock"}),
+               "TallDryGrassBlock", "FlowerBlock", "EyeblossomBlock", "DoublePlantBlock", "TallFlowerBlock",
+               "PumpkinBlock", "CarvedPumpkinBlock", "Block", "HugeMushroomBlock",                  # dio 6d (Block: lubenica)
+               "BonemealableFeaturePlacerBlock", "MangroveRootsBlock", "RotatedPillarBlock",
+               "FlowerBedBlock", "LeafLitterBlock", "MossyCarpetBlock", "GlowLichenBlock", "VineBlock",   # dio 6e
+               "HangingRootsBlock", "HangingMossBlock", "SporeBlossomBlock"}),
 ]
 
 # Boja lisca po BlockColors (provjereno u bytecodeu): smreka i breza stalna boja (FoliageColor
@@ -91,13 +95,37 @@ BONEMEAL = {
     "MangroveLeavesBlock": lambda short: {"type": "Below", "block": "MangrovePropagule", "properties": {"hanging": "true"}},
     "RootedDirtBlock": lambda short: {"type": "Below", "block": "HangingRoots"},
     "MangrovePropaguleBlock": lambda short: {"type": "Age"},
+    # Dio 6e: FlowerBedBlock dobije komad vise (na cetiri ispusti sebe), GlowLichenBlock se sirenjem
+    # (MultifaceSpreader) prosiri na jednu stranicu, HangingMossBlock naraste ispod vrha,
+    # MossyCarpetBlock na sebi postavi tepih sa stranicama (createTopperWithSideChance)
+    "FlowerBedBlock": lambda short: {"type": "Segment"},
+    "GlowLichenBlock": lambda short: {"type": "Multiface"},
+    "HangingMossBlock": lambda short: {"type": "HangingMoss"},
+    "MossyCarpetBlock": lambda short: {"type": "MossyCarpet"},
 }
 
-# Biljke kojima je obris Minecraftov getShape iz dumpa (plant_shape)
-PLANT_BEHAVIORS = ("Vegetation", "MangrovePropagule", "Eyeblossom", "DoublePlant")
+# BonemealableFeaturePlacerBlock (dio 6d): configured_feature koji brasno postavi iznad bloka (Blocks: moss_block ima
+# CaveFeatures.MOSS_PATCH_BONEMEAL, provjereno u bytecodeu); feature je vegetation_patch iz jara (bonemeal_feature)
+BONEMEAL_FEATURES = {"moss_block": "moss_patch_bonemeal", "pale_moss_block": "pale_moss_patch_bonemeal"}
 
-# BlockColors (provjereno u bytecodeu): boja trave bioma na plohama s tintindex; ostale biljke bez boje
-GRASS_TINTS = ("short_grass", "fern", "bush", "tall_grass", "large_fern")
+# Skare desnim klikom izrezbare blok (PumpkinBlock.useItemOn): bundeva postaje izrezbarena bundeva
+SHEARS_CARVE = {"pumpkin": "carved_pumpkin"}
+
+# Biljke kojima je obris Minecraftov getShape iz dumpa (plant_shape)
+PLANT_BEHAVIORS = ("Vegetation", "MangrovePropagule", "Eyeblossom", "DoublePlant", "HangingRoots", "HangingMoss", "SporeBlossom")
+
+# Blokovi slozeni iz dijelova kojima je obris po stanju (state_shapes): komadi latica i lisca na tlu,
+# stranice lisaja, povijuse i blijedog mahovinastog tepiha
+STATE_SHAPE_BEHAVIORS = ("FlowerBed", "LeafLitter", "Multiface", "Vine", "MossyCarpet")
+
+# BlockColors (provjereno u bytecodeu): boja trave bioma na plohama s tintindex; ostale biljke bez boje.
+# Latice i divlje cvijece (dio 6e) boju trave daju samo plohama s tintindex 1 (stabljike), a model
+# druge plohe i nema s tintindex.
+GRASS_TINTS = ("short_grass", "fern", "bush", "tall_grass", "large_fern", "pink_petals", "wildflowers")
+
+# BlockColors za blokove s modelom koji nisu trava: povijusa ima boju lisca bioma, lisce na tlu boju
+# suhog lisca (BiomeColors.getAverageDryFoliageColor, colormap/dry_foliage.png)
+MODEL_TINTS = {"vine": "foliage", "leaf_litter": "dryFoliage"}
 
 # Ponasanje bloka s modelom po Minecraftovoj klasi
 MODEL_BEHAVIORS = {
@@ -135,11 +163,22 @@ MODEL_BEHAVIORS = {
     "MangrovePropaguleBlock": "MangrovePropagule",
     "SnowLayerBlock": "SnowLayer",
     "DirtPathBlock": "DirtPath",
+    "HugeMushroomBlock": "HugeMushroom",
+    "MangroveRootsBlock": "MangroveRoots",
+    "FlowerBedBlock": "FlowerBed",
+    "LeafLitterBlock": "LeafLitter",
+    "MossyCarpetBlock": "MossyCarpet",
+    "GlowLichenBlock": "Multiface",
+    "VineBlock": "Vine",
+    "HangingRootsBlock": "HangingRoots",
+    "HangingMossBlock": "HangingMoss",
+    "SporeBlossomBlock": "SporeBlossom",
 }
 
 # Ponasanja kojima Minecraftova kolizija nije kutija oko modela: kolizija po stanju iz dumpa
 # (ograda i zid su visoki 1.5 bloka, otvorena vrata ograde nemaju koliziju)
-STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder", "WallHangingSign", "SnowLayer"}
+STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder", "WallHangingSign", "SnowLayer",
+                   "MossyCarpet"}
 
 # Znakovi nemaju model u blockstates JSON-u: crta ih SignRenderer/HangingSignRenderer iz entitetskog
 # modela (entityModels u dumpu). Renderer modelu doda pomak, zakret oko y za -getYRotationDegrees,
@@ -185,7 +224,8 @@ USE_SOUNDS = {
 # Minecraftove oznake "connection_exception" je Block.isExceptionForConnection (provjereno
 # u bytecodeu): lisce, barijera, bundeve, lubenica i shulker kutije.
 GAME_TAGS = ("dirt", "logs", "leaves", "wool", "dry_vegetation_may_place_on", "walls", "fences", "wooden_fences", "wall_post_override", "climbable", "all_hanging_signs",
-             "wall_hanging_signs", "snow_layer_cannot_survive_on", "snow_layer_can_survive_on")
+             "wall_hanging_signs", "snow_layer_cannot_survive_on", "snow_layer_can_survive_on", "moss_replaceable",
+             "pale_oak_logs")
 
 # ShovelItem.FLATTENABLES (provjereno u bytecodeu): lopata desnim klikom pravi zemljani put
 FLATTENABLES = ("grass_block", "dirt", "podzol", "coarse_dirt", "mycelium", "rooted_dirt")
@@ -197,7 +237,9 @@ EXTRA_ITEMS = {
     "step5": ["snowball"],
     # Skare (ShearsItem): kopaju lisce i vunu, s njima trava i lisce ispustaju sebe
     # Kostano brasno (BoneMealItem) i kost, od koje se pravi (kost ce ispustati kostur)
-    "step6": ["shears", "bone_meal", "bone"],
+    "step6": ["shears", "bone_meal", "bone",
+              # Kriska lubenice: plijen i sastojak lubenice (hrana se ne jede dok nema gladi)
+              "melon_slice"],
     "step3": ["white_dye", "orange_dye", "magenta_dye", "light_blue_dye", "yellow_dye", "lime_dye", "pink_dye",
               "gray_dye", "light_gray_dye", "cyan_dye", "purple_dye", "blue_dye", "brown_dye", "green_dye",
               "red_dye", "black_dye"],
@@ -219,6 +261,8 @@ CUBE_PARENTS = {
     "block/cube_column_uv_locked_y": ("end", "side", "end"),
     "block/cube_column_uv_locked_z": ("end", "side", "end"),
     "block/cube_bottom_top": ("top", "side", "bottom"),
+    # Kocka s prednjom stranicom (izrezbarena bundeva): "front" uz tri obicne, materijal M_VoxelBlock_Front
+    "block/orientable": ("top", "side", "top"),
     "block/cube_north_west_mirrored_all": ("all", "all", "all"),
     "block/template_glazed_terracotta": ("pattern", "pattern", "pattern"),
     "block/cube": ("up", "north", "down"),
@@ -332,7 +376,10 @@ def cube_textures(jar, block_id):
         return None
     top, side, bottom = CUBE_PARENTS[parent]
     pick = lambda key: textures.get(key, "").split(":")[-1].replace("block/", "")
-    return {"top": pick(top), "side": pick(side), "bottom": pick(bottom), "parent": parent}
+    result = {"top": pick(top), "side": pick(side), "bottom": pick(bottom), "parent": parent}
+    if parent == "block/orientable":
+        result["front"] = pick("front")
+    return result
 
 
 # Stup s modelom po osi umjesto zakreta (tresnja, bambus: cube_column_uv_locked_*):
@@ -395,7 +442,7 @@ def resolve_model(jar, model):
     return elements or [], textures
 
 
-def translate_models(jar, short):
+def translate_models(jar, short, keep_cull=False):
     """
     Blockstates i modeli bloka u format igre: "model" (prvi), "models" (ostali po imenu),
     "variants" ili "multipart", te popis tekstura koje se slijeva nadesno slazu u T_<Blok>.
@@ -415,7 +462,7 @@ def translate_models(jar, short):
         pick(part["apply"])
 
     atlas = []
-    models = {model: translate_model(jar, model, atlas) for model in names}
+    models = {model: translate_model(jar, model, atlas, keep_cull) for model in names}
     # Model predmeta (ikona): Minecraftov items/<id>.json, npr. gumb crta oak_button_inventory
     item_model = (jar.json("assets/minecraft/items/%s.json" % short) or {}).get("model", {}).get("model")
     icon = translate_model(jar, item_model, atlas) if item_model else models[names[0]]
@@ -463,7 +510,7 @@ def translate_models(jar, short):
     return result, {"atlas": atlas, "icon": icon}
 
 
-def translate_model(jar, model, atlas):
+def translate_model(jar, model, atlas, keep_cull=False):
     """Jedan Minecraftov model u format igre; teksture se dodaju u atlas, UV se pomakne na njihovo mjesto."""
     elements, textures = resolve_model(jar, model)
     out = []
@@ -486,6 +533,8 @@ def translate_model(jar, model, atlas):
             # Ploha koju BlockColors boji (boja bioma, ako je blok ima)
             if "tintindex" in data:
                 faces[face]["tint"] = True
+            if keep_cull and "cullface" in data:
+                faces[face]["cullface"] = data["cullface"]
         out_element = {"from": element["from"], "to": element["to"], "faces": faces}
         if "rotation" in element:
             rotation = element["rotation"]
@@ -698,6 +747,90 @@ def plant_shape(entry, block):
             variant["shape"] = union(state["shape"])
 
 
+def state_shapes(block, properties):
+    """Obris svakog stanja iz dumpa (getShape) kao jedna kutija oko njegovih kutija, po kljucu stanja igre."""
+    result = {}
+    for state in block["states"]:
+        values = dict(part.split("=") for part in state["state"].split(",") if part)
+        if values.get("waterlogged") == "true" or not state["shape"]:
+            continue
+        boxes = state["shape"]
+        key = ",".join("%s=%s" % (k, values[k]) for k in properties if k in values)
+        result[key] = [min(b[i] for b in boxes) for i in range(3)] + [max(b[i] for b in boxes) for i in range(3, 6)]
+    return result
+
+
+def int_range(provider):
+    """IntProvider iz jara -> [najmanje, najvise] (constant ili uniform)"""
+    if isinstance(provider, int):
+        return [provider, provider]
+    if provider.get("type") == "minecraft:uniform":
+        return [provider["min_inclusive"], provider["max_inclusive"]]
+    sys.exit("Nepoznat IntProvider: %s" % provider)
+
+
+def state_of(data):
+    """BlockState iz jara ({"Name", "Properties"}) -> {"block", "properties"} igre"""
+    out = {"block": camel(data["Name"])}
+    if data.get("Properties"):
+        out["properties"] = data["Properties"]
+    return out
+
+
+def bonemeal_feature(jar, feature_id):
+    """
+    VegetationPatchFeature iz configured_feature (dio 6d): podloga iz ground_state na stupcima kvadra xz_radius,
+    vegetacija (simple_block s weighted_state_provider) na vegetation_chance stupaca. Bytecode je provjeren
+    za vegetation_patch s povrsinom floor; drugo se ne prevodi.
+    """
+    feature = jar.json("data/minecraft/worldgen/configured_feature/%s.json" % feature_id)
+    config = feature["config"]
+    if feature["type"] != "minecraft:vegetation_patch" or config["surface"] != "floor":
+        sys.exit("%s: nije vegetation_patch na podu" % feature_id)
+    if config["ground_state"]["type"] != "minecraft:simple_state_provider":
+        sys.exit("%s: ground_state nije simple_state_provider" % feature_id)
+    vegetation = jar.json("data/minecraft/worldgen/configured_feature/%s.json" % config["vegetation_feature"]["feature"].split(":")[-1])
+    to_place = vegetation["config"]["to_place"]
+    if vegetation["type"] != "minecraft:simple_block" or to_place["type"] != "minecraft:weighted_state_provider" or config["vegetation_feature"]["placement"]:
+        sys.exit("%s: vegetacija nije simple_block s weighted_state_provider" % feature_id)
+    return {
+        "type": "Feature",
+        "ground": state_of(config["ground_state"]["state"])["block"],
+        "replaceable": config["replaceable"].lstrip("#").split(":")[-1],
+        "depth": int_range(config["depth"]),
+        "extraBottomBlockChance": config["extra_bottom_block_chance"],
+        "extraEdgeColumnChance": config["extra_edge_column_chance"],
+        "verticalRange": config["vertical_range"],
+        "xzRadius": int_range(config["xz_radius"]),
+        "vegetationChance": config["vegetation_chance"],
+        "vegetation": [dict(state_of(e["data"]), weight=e["weight"]) for e in to_place["entries"]],
+    }
+
+
+def split_by_cullface(models):
+    """
+    Model korijenja mangrove (MangroveRootsBlock) po cullface: elementi bez njega su jezgra, a tanke plohe na rubu
+    bloka (cullface north, ...) idu u model svoje stranice, koji se crta dok je svojstvo te stranice true.
+    """
+    model = models["model"]
+    core, sides = [], {}
+    for element in model["elements"]:
+        culls = {face.pop("cullface", None) for face in element["faces"].values()}
+        if culls == {None}:
+            core.append(element)
+        elif len(culls) == 1:
+            sides.setdefault(culls.pop(), []).append(element)
+        else:
+            sys.exit("element s vise cullface: %s" % element)
+    base = {k: v for k, v in model.items() if k != "elements"}
+    result = {"models": {"core": dict(base, elements=core)}, "multipart": [{"apply": {"model": "core"}}]}
+    for side in FACES:
+        if side in sides:
+            result["models"][side] = dict(base, elements=sides[side])
+            result["multipart"].append({"when": {side: "true"}, "apply": {"model": side}})
+    return result
+
+
 def block_entry(jar, block_id, block, item_name, sound_group):
     name = camel(block_id)
     short = block_id.split(":")[-1]
@@ -746,6 +879,10 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         entry["strippedBlock"] = camel("stripped_" + short)
     if block["class"][0] in BONEMEAL:
         entry["bonemeal"] = BONEMEAL[block["class"][0]](short)
+    if short in BONEMEAL_FEATURES:
+        entry["bonemeal"] = bonemeal_feature(jar, BONEMEAL_FEATURES[short])
+    if short in SHEARS_CARVE:
+        entry["shearsCarve"] = camel(SHEARS_CARVE[short])
 
     # Blok s modelom (ploca, tepih, gumb, lanac): stanja i modeli iz jara, svojstva po zadanom stanju
     behavior = MODEL_BEHAVIORS.get(block["class"][0])
@@ -777,6 +914,11 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry["collision"] = state_collision(block, properties)
         if short in GRASS_TINTS:
             entry["biomeTint"] = "grass"
+        elif short in MODEL_TINTS:
+            entry["biomeTint"] = MODEL_TINTS[short]
+        # GlowLichenBlock.emission(7): svjetlo 7 dok ima ijednu stranicu, a lisaj bez stranica ne postoji
+        if behavior == "Multiface":
+            entry["lightLevel"] = max(s["light"] for s in block["states"])
         if behavior in ("Vegetation", "MangrovePropagule", "Eyeblossom", "DoublePlant"):
             also = VEGETATION_ALSO_ON.get(block["class"][0])
             if also:
@@ -790,6 +932,18 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         # u svijetu, a kutiju za nisan zadrzava; pod pod nogama racuna UVoxelCharacterMovement
         if behavior == "Scaffolding":
             entry["collision"] = {key: [] for key in state_collision(block, properties)}
+        # HugeMushroomBlock: puna neprozirna kocka (occlude u dumpu), stranice po susjedima istog bloka
+        if behavior == "HugeMushroom":
+            entry["fullCube"] = True
+        # MangroveRootsBlock: svjetlo prolazi kao kroz lisce (lightBlock 1); plohe na rubu bloka po svojstvima stranica
+        # (Block.shouldRenderFace s cullface i MangroveRootsBlock.skipRendering), koja nisu Minecraftova stanje bloka
+        if behavior == "MangroveRoots":
+            entry["blocksLight"] = state["lightBlock"] > 1
+            models, textures = translate_models(jar, short, keep_cull=True)
+            entry.update(split_by_cullface(models))
+            entry["properties"] = {side: ["true", "false"] for side in FACES}
+            entry["atlas"] = textures
+            return entry
         if behavior in SIGN_RENDER:
             # Zidni znak se ne postavlja sam: predmet postavlja stojeci (ili stropni) i nosi zidni kao wallBlock
             if behavior in ("WallSign", "WallHangingSign"):
@@ -803,6 +957,8 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         entry["atlas"] = textures
         if behavior in PLANT_BEHAVIORS:
             plant_shape(entry, block)
+        if behavior in STATE_SHAPE_BEHAVIORS:
+            entry["stateShapes"] = state_shapes(block, properties)
         return entry
 
     # LeavesBlock: kocka s izrezanim pikselima i stanjem koje ne mijenja izgled (udaljenost do debla,
@@ -858,6 +1014,10 @@ def item_texture(jar, item_id):
     tint = next((t for t in definition.get("tints", []) if t.get("type") == "minecraft:grass"), None)
     if tint:
         return {"texture": texture, "tint": grass_color(jar, tint["temperature"], tint["downfall"])}
+    # Stalna boja (povijusa: "minecraft:constant" -12012264, ARGB)
+    tint = next((t for t in definition.get("tints", []) if t.get("type") == "minecraft:constant"), None)
+    if tint:
+        return {"texture": texture, "tint": "%06X" % (tint["value"] & 0xFFFFFF)}
     return texture
 
 
@@ -1015,6 +1175,8 @@ def main():
         sound_types[group] = block["sound"]
         item_id = block["item"]
         entry = block_entry(jar, block_id, block, camel(item_id), group)
+        if cube and "front" in cube:
+            entry["frontFace"] = True
         # Model: teksture slozene u jednu (T_<Blok>), u istom popisu kao kocke
         textures[camel(block_id)] = cube or dict(entry.pop("atlas"), item=camel(item_id))
         blocks.append(entry)
@@ -1113,6 +1275,8 @@ def main():
     events = sorted({event for pair in clicks.values() for event in pair.values()}
                     | {"item.dye.use", "item.shovel.flatten",   # DyeItem.tryApplyToSign, ShovelItem.useOn
                        "item.bone_meal.use",   # LevelEventHandler, dogadaj 1505 (BoneMealItem.useOn)
+                       "block.pumpkin.carve",   # PumpkinBlock.useItemOn (skare)
+                       "block.pale_hanging_moss.idle",   # HangingMossBlock.animateTick ispod blijedog hrasta
                        # EyeblossomBlock.Type: randomTick svira dugi zvuk, odgodeni tick (val prema susjedima) kratki
                        "block.eyeblossom.open_long", "block.eyeblossom.open", "block.eyeblossom.close_long", "block.eyeblossom.close"})
     write_json(os.path.join(GENERATED_DIR, "SoundEvents.json"), sound_events(events))

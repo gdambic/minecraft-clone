@@ -1,8 +1,9 @@
 // Cestice blokova po Minecraftu (Docs/PLAN_Torches.md): plamen i dim baklje,
-// te iskre kostanog brasna (Docs/PLAN_AllBlocks.md, dio 6c). Koji blok i koliko
-// cesto ispusta cestice ponavlja ClientLevel.animateTick, a gibanje cestica klase
-// Particle, RisingParticle, FlameParticle, BaseAshSmokeParticle i
-// SuspendedTownParticle (procitano iz 1.21.11 jara). Dio AVoxelWorld-a.
+// iskre kostanog brasna (Docs/PLAN_AllBlocks.md, dio 6c) i spore cvijeta spora
+// (dio 6e). Koji blok i koliko cesto ispusta cestice ponavlja ClientLevel.animateTick,
+// a gibanje cestica klase Particle, RisingParticle, FlameParticle, BaseAshSmokeParticle,
+// SuspendedTownParticle, DripParticle i SuspendedParticle (procitano iz 1.21.11 jara).
+// Dio AVoxelWorld-a.
 
 #include "VoxelWorld.h"
 #include "BlockRegistry.h"
@@ -37,12 +38,23 @@ namespace
 	const TCHAR* GParticleMaterialPaths[NumBlockParticleKinds] = {
 		TEXT("/Game/Blocks/Particles/MI_ParticleFlame.MI_ParticleFlame"),
 		TEXT("/Game/Blocks/Particles/MI_ParticleSmoke.MI_ParticleSmoke"),
-		TEXT("/Game/Blocks/Particles/MI_ParticleGlint.MI_ParticleGlint")
+		TEXT("/Game/Blocks/Particles/MI_ParticleGlint.MI_ParticleGlint"),
+		TEXT("/Game/Blocks/Particles/MI_ParticleSpore.MI_ParticleSpore"),
+		TEXT("/Game/Blocks/Particles/MI_ParticleSpore.MI_ParticleSpore")
 	};
 
 	const TCHAR* GParticleComponentNames[NumBlockParticleKinds] = {
-		TEXT("ISM_ParticleFlame"), TEXT("ISM_ParticleSmoke"), TEXT("ISM_ParticleGlint")
+		TEXT("ISM_ParticleFlame"), TEXT("ISM_ParticleSmoke"), TEXT("ISM_ParticleGlint"), TEXT("ISM_ParticleSporeFall"), TEXT("ISM_ParticleSporeAir")
 	};
+
+	/**
+	 * Boja spore (SporeBlossomFallProvider i SporeBlossomAirProvider: setColor 0.32, 0.5, 0.22). Minecraft je mnozi
+	 * u prikaznom prostoru, a nas materijal u linearnom, pa se pretvara kao boja dima.
+	 */
+	FLinearColor SporeColor()
+	{
+		return FLinearColor(FMath::Pow(0.32f, 2.2f), FMath::Pow(0.5f, 2.2f), FMath::Pow(0.22f, 2.2f));
+	}
 
 	TAutoConsoleVariable<int32> CVarVoxelParticles(
 		TEXT("voxel.particles"), 1,
@@ -174,6 +186,21 @@ void AVoxelWorld::EnsureParticleComponents()
 void AVoxelWorld::SpawnBlockParticle(int32 Kind, const FVector& Position, const FVector& InitialVelocity)
 {
 	FBlockParticle Particle;
+	if (Kind == SporeFallParticleKind)
+	{
+		// SporeBlossomFallProvider: DripParticle.FallingParticle bez pocetne brzine (Particle(level, x, y, z)),
+		// velicina kao SingleQuadParticle, trajanje 64 / randomBetween(0.1, 0.9) tickova, gravitacija 0.005
+		Particle.QuadSize = 0.1f * (ParticleRandom.FRand() * 0.5f + 0.5f) * 2.f;
+		Particle.Position = Position;
+		Particle.PreviousPosition = Position;
+		Particle.Lifetime = (int32)(64.f / (0.1f + ParticleRandom.FRand() * 0.8f));
+		Particle.Gravity = 0.005f;
+		Particle.Friction = 0.98f;
+		Particle.bCollides = true;
+		Particle.Color = SporeColor();
+		BlockParticles[Kind].Add(Particle);
+		return;
+	}
 
 	// Particle(level, x, y, z, xa, ya, za): zadana brzina plus nasumican smjer, pa duljina
 	// (r + r + 1) * 0.15 * 0.4 i 0.1 prema gore
@@ -202,6 +229,18 @@ void AVoxelWorld::SpawnBlockParticle(int32 Kind, const FVector& Position, const 
 		Particle.Gravity = 0.f;
 		Particle.bCollides = false;
 		Particle.Color = FLinearColor::White;
+	}
+	else if (Kind == SporeAirParticleKind)
+	{
+		// SporeBlossomAirProvider: SuspendedParticle (y - 0.125, velicina * (r * 0.6 + 0.6), bez sudara, trenje 1),
+		// trajanje 500 do 1000 tickova, gravitacija 0.01
+		Particle.Position.Z -= 0.125;
+		Particle.QuadSize *= ParticleRandom.FRand() * 0.6f + 0.6f;
+		Particle.Lifetime = ParticleRandom.RandRange(500, 1000);
+		Particle.Gravity = 0.01f;
+		Particle.Friction = 1.f;
+		Particle.bCollides = false;
+		Particle.Color = SporeColor();
 	}
 	else if (Kind == 2)
 	{
@@ -239,6 +278,10 @@ bool AVoxelWorld::AnimateBlock(const FIntVector& Pos)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
 	const EBlockBehavior Behavior = BehaviorByType[(uint16)Type];
+	if (Behavior == EBlockBehavior::SporeBlossom || Behavior == EBlockBehavior::HangingMoss)
+	{
+		return AnimateFlatPlant(Pos, Type);
+	}
 	if (Behavior == EBlockBehavior::Furnace)
 	{
 		// FurnaceBlock.animateTick: samo dok gori. Dim i plamen nastaju na prednjoj
@@ -316,14 +359,15 @@ void AVoxelWorld::StepBlockParticles()
 		{
 			FBlockParticle& Particle = Particles[Index];
 
-			// Particle.tick
+			// Particle.tick; DripParticle.tick broji trajanje unatrag prije pomaka (preMoveUpdate) i gravitaciju
+			// oduzima cijelu
 			Particle.PreviousPosition = Particle.Position;
 			if (Particle.Age++ >= Particle.Lifetime)
 			{
 				Particles.RemoveAtSwap(Index);
 				continue;
 			}
-			Particle.Velocity.Z -= 0.04 * Particle.Gravity;
+			Particle.Velocity.Z -= (Kind == SporeFallParticleKind ? 1.0 : 0.04) * Particle.Gravity;
 
 			// Particle.move: os po os; puna kocka zaustavlja cesticu koja ima fiziku (dim)
 			bool bVerticalBlocked = false;
@@ -347,8 +391,15 @@ void AVoxelWorld::StepBlockParticles()
 				Particle.Position = Next;
 			}
 
+			// DripParticle.FallingParticle.postMoveUpdate: spora na tlu nestaje
+			if (Kind == SporeFallParticleKind && bVerticalBlocked && Particle.Velocity.Z < 0.0)
+			{
+				Particles.RemoveAtSwap(Index);
+				continue;
+			}
+
 			// speedUpWhenYMotionIsBlocked: dim se pod stropom razlijeva u stranu
-			if (Particle.bCollides && bVerticalBlocked)
+			if (Kind != SporeFallParticleKind && Particle.bCollides && bVerticalBlocked)
 			{
 				Particle.Velocity.X *= 1.1;
 				Particle.Velocity.Y *= 1.1;
@@ -427,7 +478,12 @@ void AVoxelWorld::TickBlockParticles(float DeltaSeconds)
 	}
 	if (CVarVoxelParticles.GetValueOnGameThread() == 0)
 	{
-		if (BlockParticles[0].Num() + BlockParticles[1].Num() + BlockParticles[2].Num() > 0)
+		int32 Alive = 0;
+		for (const TArray<FBlockParticle>& Particles : BlockParticles)
+		{
+			Alive += Particles.Num();
+		}
+		if (Alive > 0)
 		{
 			for (TArray<FBlockParticle>& Particles : BlockParticles)
 			{

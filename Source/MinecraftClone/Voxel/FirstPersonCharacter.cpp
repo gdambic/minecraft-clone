@@ -758,7 +758,8 @@ void AFirstPersonCharacter::PlaceBlock()
 
 	// Predmet koji djeluje na blok (sjekira guli deblo), prije postavljanja
 	const FIntVector UseFace(FMath::RoundToInt(CurrentHitNormal.X), FMath::RoundToInt(CurrentHitNormal.Y), FMath::RoundToInt(CurrentHitNormal.Z));
-	if (VoxelWorld->UseItemOnBlock(CurrentlyLookedAtBlock->GridPosition, Slot.ItemType, UseFace))
+	if (VoxelWorld->UseItemOnBlock(CurrentlyLookedAtBlock->GridPosition, Slot.ItemType, UseFace,
+		FirstPersonCameraComponent ? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector()))
 	{
 		return;
 	}

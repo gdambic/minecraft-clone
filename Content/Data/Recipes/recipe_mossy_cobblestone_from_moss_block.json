@@ -1,0 +1,17 @@
+{
+  "id": "mossy_cobblestone_from_moss_block",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Cobblestone"
+    },
+    {
+      "item": "MossBlock"
+    }
+  ],
+  "result": {
+    "item": "MossyCobblestone",
+    "count": 1
+  },
+  "gridSize": 2
+}

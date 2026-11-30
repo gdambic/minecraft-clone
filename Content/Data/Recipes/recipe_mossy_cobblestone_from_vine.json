@@ -1,0 +1,17 @@
+{
+  "id": "mossy_cobblestone_from_vine",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Cobblestone"
+    },
+    {
+      "item": "Vine"
+    }
+  ],
+  "result": {
+    "item": "MossyCobblestone",
+    "count": 1
+  },
+  "gridSize": 2
+}

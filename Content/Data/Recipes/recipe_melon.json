@@ -1,0 +1,38 @@
+{
+  "id": "melon",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "MelonSlice"
+    },
+    {
+      "item": "MelonSlice"
+    },
+    {
+      "item": "MelonSlice"
+    },
+    {
+      "item": "MelonSlice"
+    },
+    {
+      "item": "MelonSlice"
+    },
+    {
+      "item": "MelonSlice"
+    },
+    {
+      "item": "MelonSlice"
+    },
+    {
+      "item": "MelonSlice"
+    },
+    {
+      "item": "MelonSlice"
+    }
+  ],
+  "result": {
+    "item": "Melon",
+    "count": 1
+  },
+  "gridSize": 3
+}

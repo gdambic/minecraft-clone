@@ -792,6 +792,96 @@
     }
   },
   {
+    "group": "GlowLichen",
+    "hit": [
+      "/Game/Audio/Blocks/GlowLichen/Hit_1",
+      "/Game/Audio/Blocks/GlowLichen/Hit_2",
+      "/Game/Audio/Blocks/GlowLichen/Hit_3",
+      "/Game/Audio/Blocks/GlowLichen/Hit_4",
+      "/Game/Audio/Blocks/GlowLichen/Hit_5",
+      "/Game/Audio/Blocks/GlowLichen/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/GlowLichen/Break_1",
+      "/Game/Audio/Blocks/GlowLichen/Break_2",
+      "/Game/Audio/Blocks/GlowLichen/Break_3",
+      "/Game/Audio/Blocks/GlowLichen/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/GlowLichen/Place_1",
+      "/Game/Audio/Blocks/GlowLichen/Place_2",
+      "/Game/Audio/Blocks/GlowLichen/Place_3",
+      "/Game/Audio/Blocks/GlowLichen/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "step/grass1.ogg",
+        "step/grass2.ogg",
+        "step/grass3.ogg",
+        "step/grass4.ogg",
+        "step/grass5.ogg",
+        "step/grass6.ogg"
+      ],
+      "break": [
+        "dig/grass1.ogg",
+        "dig/grass2.ogg",
+        "dig/grass3.ogg",
+        "dig/grass4.ogg"
+      ],
+      "place": [
+        "dig/grass1.ogg",
+        "dig/grass2.ogg",
+        "dig/grass3.ogg",
+        "dig/grass4.ogg"
+      ]
+    }
+  },
+  {
+    "group": "HangingRoots",
+    "hit": [
+      "/Game/Audio/Blocks/HangingRoots/Hit_1",
+      "/Game/Audio/Blocks/HangingRoots/Hit_2",
+      "/Game/Audio/Blocks/HangingRoots/Hit_3",
+      "/Game/Audio/Blocks/HangingRoots/Hit_4",
+      "/Game/Audio/Blocks/HangingRoots/Hit_5",
+      "/Game/Audio/Blocks/HangingRoots/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/HangingRoots/Break_1",
+      "/Game/Audio/Blocks/HangingRoots/Break_2",
+      "/Game/Audio/Blocks/HangingRoots/Break_3",
+      "/Game/Audio/Blocks/HangingRoots/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/HangingRoots/Place_1",
+      "/Game/Audio/Blocks/HangingRoots/Place_2",
+      "/Game/Audio/Blocks/HangingRoots/Place_3",
+      "/Game/Audio/Blocks/HangingRoots/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/hanging_roots/step1.ogg",
+        "block/hanging_roots/step2.ogg",
+        "block/hanging_roots/step3.ogg",
+        "block/hanging_roots/step4.ogg",
+        "block/hanging_roots/step5.ogg",
+        "block/hanging_roots/step6.ogg"
+      ],
+      "break": [
+        "block/hanging_roots/break1.ogg",
+        "block/hanging_roots/break2.ogg",
+        "block/hanging_roots/break3.ogg",
+        "block/hanging_roots/break4.ogg"
+      ],
+      "place": [
+        "block/hanging_roots/break1.ogg",
+        "block/hanging_roots/break2.ogg",
+        "block/hanging_roots/break3.ogg",
+        "block/hanging_roots/break4.ogg"
+      ]
+    }
+  },
+  {
     "group": "HangingSign",
     "hit": [
       "/Game/Audio/Blocks/HangingSign/Hit_1",
@@ -933,6 +1023,108 @@
     }
   },
   {
+    "group": "LeafLitter",
+    "hit": [
+      "/Game/Audio/Blocks/LeafLitter/Hit_1",
+      "/Game/Audio/Blocks/LeafLitter/Hit_2",
+      "/Game/Audio/Blocks/LeafLitter/Hit_3",
+      "/Game/Audio/Blocks/LeafLitter/Hit_4",
+      "/Game/Audio/Blocks/LeafLitter/Hit_5",
+      "/Game/Audio/Blocks/LeafLitter/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/LeafLitter/Break_1",
+      "/Game/Audio/Blocks/LeafLitter/Break_2",
+      "/Game/Audio/Blocks/LeafLitter/Break_3",
+      "/Game/Audio/Blocks/LeafLitter/Break_4",
+      "/Game/Audio/Blocks/LeafLitter/Break_5"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/LeafLitter/Place_1",
+      "/Game/Audio/Blocks/LeafLitter/Place_2",
+      "/Game/Audio/Blocks/LeafLitter/Place_3",
+      "/Game/Audio/Blocks/LeafLitter/Place_4",
+      "/Game/Audio/Blocks/LeafLitter/Place_5"
+    ],
+    "sources": {
+      "hit": [
+        "block/leaf_litter/step1.ogg",
+        "block/leaf_litter/step2.ogg",
+        "block/leaf_litter/step3.ogg",
+        "block/leaf_litter/step4.ogg",
+        "block/leaf_litter/step5.ogg",
+        "block/leaf_litter/step6.ogg"
+      ],
+      "break": [
+        "block/leaf_litter/break1.ogg",
+        "block/leaf_litter/break2.ogg",
+        "block/leaf_litter/break3.ogg",
+        "block/leaf_litter/break4.ogg",
+        "block/leaf_litter/break5.ogg"
+      ],
+      "place": [
+        "block/leaf_litter/place1.ogg",
+        "block/leaf_litter/place2.ogg",
+        "block/leaf_litter/place3.ogg",
+        "block/leaf_litter/place4.ogg",
+        "block/leaf_litter/place5.ogg"
+      ]
+    }
+  },
+  {
+    "group": "MangroveRoots",
+    "hit": [
+      "/Game/Audio/Blocks/MangroveRoots/Hit_1",
+      "/Game/Audio/Blocks/MangroveRoots/Hit_2",
+      "/Game/Audio/Blocks/MangroveRoots/Hit_3",
+      "/Game/Audio/Blocks/MangroveRoots/Hit_4",
+      "/Game/Audio/Blocks/MangroveRoots/Hit_5",
+      "/Game/Audio/Blocks/MangroveRoots/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/MangroveRoots/Break_1",
+      "/Game/Audio/Blocks/MangroveRoots/Break_2",
+      "/Game/Audio/Blocks/MangroveRoots/Break_3",
+      "/Game/Audio/Blocks/MangroveRoots/Break_4",
+      "/Game/Audio/Blocks/MangroveRoots/Break_5",
+      "/Game/Audio/Blocks/MangroveRoots/Break_6"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/MangroveRoots/Place_1",
+      "/Game/Audio/Blocks/MangroveRoots/Place_2",
+      "/Game/Audio/Blocks/MangroveRoots/Place_3",
+      "/Game/Audio/Blocks/MangroveRoots/Place_4",
+      "/Game/Audio/Blocks/MangroveRoots/Place_5",
+      "/Game/Audio/Blocks/MangroveRoots/Place_6"
+    ],
+    "sources": {
+      "hit": [
+        "block/mangrove_roots/step1.ogg",
+        "block/mangrove_roots/step2.ogg",
+        "block/mangrove_roots/step3.ogg",
+        "block/mangrove_roots/step4.ogg",
+        "block/mangrove_roots/step5.ogg",
+        "block/mangrove_roots/step6.ogg"
+      ],
+      "break": [
+        "block/mangrove_roots/break1.ogg",
+        "block/mangrove_roots/break2.ogg",
+        "block/mangrove_roots/break3.ogg",
+        "block/mangrove_roots/break4.ogg",
+        "block/mangrove_roots/break5.ogg",
+        "block/mangrove_roots/break6.ogg"
+      ],
+      "place": [
+        "block/mangrove_roots/break1.ogg",
+        "block/mangrove_roots/break2.ogg",
+        "block/mangrove_roots/break3.ogg",
+        "block/mangrove_roots/break4.ogg",
+        "block/mangrove_roots/break5.ogg",
+        "block/mangrove_roots/break6.ogg"
+      ]
+    }
+  },
+  {
     "group": "Metal",
     "hit": [
       "/Game/Audio/Blocks/Metal/Hit_1",
@@ -974,6 +1166,55 @@
         "dig/stone2.ogg",
         "dig/stone3.ogg",
         "dig/stone4.ogg"
+      ]
+    }
+  },
+  {
+    "group": "Moss",
+    "hit": [
+      "/Game/Audio/Blocks/Moss/Hit_1",
+      "/Game/Audio/Blocks/Moss/Hit_2",
+      "/Game/Audio/Blocks/Moss/Hit_3",
+      "/Game/Audio/Blocks/Moss/Hit_4",
+      "/Game/Audio/Blocks/Moss/Hit_5",
+      "/Game/Audio/Blocks/Moss/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Moss/Break_1",
+      "/Game/Audio/Blocks/Moss/Break_2",
+      "/Game/Audio/Blocks/Moss/Break_3",
+      "/Game/Audio/Blocks/Moss/Break_4",
+      "/Game/Audio/Blocks/Moss/Break_5"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Moss/Place_1",
+      "/Game/Audio/Blocks/Moss/Place_2",
+      "/Game/Audio/Blocks/Moss/Place_3",
+      "/Game/Audio/Blocks/Moss/Place_4",
+      "/Game/Audio/Blocks/Moss/Place_5"
+    ],
+    "sources": {
+      "hit": [
+        "block/moss/step1.ogg",
+        "block/moss/step2.ogg",
+        "block/moss/step3.ogg",
+        "block/moss/step4.ogg",
+        "block/moss/step5.ogg",
+        "block/moss/step6.ogg"
+      ],
+      "break": [
+        "block/moss/break1.ogg",
+        "block/moss/break2.ogg",
+        "block/moss/break3.ogg",
+        "block/moss/break4.ogg",
+        "block/moss/break5.ogg"
+      ],
+      "place": [
+        "block/moss/break1.ogg",
+        "block/moss/break2.ogg",
+        "block/moss/break3.ogg",
+        "block/moss/break4.ogg",
+        "block/moss/break5.ogg"
       ]
     }
   },
@@ -1133,6 +1374,59 @@
     }
   },
   {
+    "group": "MuddyMangroveRoots",
+    "hit": [
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Hit_1",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Hit_2",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Hit_3",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Hit_4",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Hit_5",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Break_1",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Break_2",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Break_3",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Break_4",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Break_5",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Break_6"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Place_1",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Place_2",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Place_3",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Place_4",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Place_5",
+      "/Game/Audio/Blocks/MuddyMangroveRoots/Place_6"
+    ],
+    "sources": {
+      "hit": [
+        "block/muddy_mangrove_roots/step1.ogg",
+        "block/muddy_mangrove_roots/step2.ogg",
+        "block/muddy_mangrove_roots/step3.ogg",
+        "block/muddy_mangrove_roots/step4.ogg",
+        "block/muddy_mangrove_roots/step5.ogg",
+        "block/muddy_mangrove_roots/step6.ogg"
+      ],
+      "break": [
+        "block/muddy_mangrove_roots/break1.ogg",
+        "block/muddy_mangrove_roots/break2.ogg",
+        "block/muddy_mangrove_roots/break3.ogg",
+        "block/muddy_mangrove_roots/break4.ogg",
+        "block/muddy_mangrove_roots/break5.ogg",
+        "block/muddy_mangrove_roots/break6.ogg"
+      ],
+      "place": [
+        "block/muddy_mangrove_roots/break1.ogg",
+        "block/muddy_mangrove_roots/break2.ogg",
+        "block/muddy_mangrove_roots/break3.ogg",
+        "block/muddy_mangrove_roots/break4.ogg",
+        "block/muddy_mangrove_roots/break5.ogg",
+        "block/muddy_mangrove_roots/break6.ogg"
+      ]
+    }
+  },
+  {
     "group": "PackedMud",
     "hit": [
       "/Game/Audio/Blocks/PackedMud/Hit_1",
@@ -1182,6 +1476,53 @@
         "block/packed_mud/break4.ogg",
         "block/packed_mud/break5.ogg",
         "block/packed_mud/break6.ogg"
+      ]
+    }
+  },
+  {
+    "group": "PinkPetals",
+    "hit": [
+      "/Game/Audio/Blocks/PinkPetals/Hit_1",
+      "/Game/Audio/Blocks/PinkPetals/Hit_2",
+      "/Game/Audio/Blocks/PinkPetals/Hit_3",
+      "/Game/Audio/Blocks/PinkPetals/Hit_4",
+      "/Game/Audio/Blocks/PinkPetals/Hit_5"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/PinkPetals/Break_1",
+      "/Game/Audio/Blocks/PinkPetals/Break_2",
+      "/Game/Audio/Blocks/PinkPetals/Break_3",
+      "/Game/Audio/Blocks/PinkPetals/Break_4",
+      "/Game/Audio/Blocks/PinkPetals/Break_5"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/PinkPetals/Place_1",
+      "/Game/Audio/Blocks/PinkPetals/Place_2",
+      "/Game/Audio/Blocks/PinkPetals/Place_3",
+      "/Game/Audio/Blocks/PinkPetals/Place_4",
+      "/Game/Audio/Blocks/PinkPetals/Place_5"
+    ],
+    "sources": {
+      "hit": [
+        "block/cherry_leaves/step1.ogg",
+        "block/cherry_leaves/step2.ogg",
+        "block/cherry_leaves/step3.ogg",
+        "block/cherry_leaves/step4.ogg",
+        "block/cherry_leaves/step5.ogg"
+      ],
+      "break": [
+        "block/cherry_leaves/break1.ogg",
+        "block/cherry_leaves/break2.ogg",
+        "block/cherry_leaves/break3.ogg",
+        "block/cherry_leaves/break4.ogg",
+        "block/cherry_leaves/break5.ogg"
+      ],
+      "place": [
+        "block/cherry_leaves/break1.ogg",
+        "block/cherry_leaves/break2.ogg",
+        "block/cherry_leaves/break3.ogg",
+        "block/cherry_leaves/break4.ogg",
+        "block/cherry_leaves/break5.ogg"
       ]
     }
   },
@@ -1460,6 +1801,55 @@
     }
   },
   {
+    "group": "SporeBlossom",
+    "hit": [
+      "/Game/Audio/Blocks/SporeBlossom/Hit_1",
+      "/Game/Audio/Blocks/SporeBlossom/Hit_2",
+      "/Game/Audio/Blocks/SporeBlossom/Hit_3",
+      "/Game/Audio/Blocks/SporeBlossom/Hit_4",
+      "/Game/Audio/Blocks/SporeBlossom/Hit_5",
+      "/Game/Audio/Blocks/SporeBlossom/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/SporeBlossom/Break_1",
+      "/Game/Audio/Blocks/SporeBlossom/Break_2",
+      "/Game/Audio/Blocks/SporeBlossom/Break_3",
+      "/Game/Audio/Blocks/SporeBlossom/Break_4",
+      "/Game/Audio/Blocks/SporeBlossom/Break_5"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/SporeBlossom/Place_1",
+      "/Game/Audio/Blocks/SporeBlossom/Place_2",
+      "/Game/Audio/Blocks/SporeBlossom/Place_3",
+      "/Game/Audio/Blocks/SporeBlossom/Place_4",
+      "/Game/Audio/Blocks/SporeBlossom/Place_5"
+    ],
+    "sources": {
+      "hit": [
+        "block/spore_blossom/step1.ogg",
+        "block/spore_blossom/step2.ogg",
+        "block/spore_blossom/step3.ogg",
+        "block/spore_blossom/step4.ogg",
+        "block/spore_blossom/step5.ogg",
+        "block/spore_blossom/step6.ogg"
+      ],
+      "break": [
+        "block/spore_blossom/break1.ogg",
+        "block/spore_blossom/break2.ogg",
+        "block/spore_blossom/break3.ogg",
+        "block/spore_blossom/break4.ogg",
+        "block/spore_blossom/break5.ogg"
+      ],
+      "place": [
+        "block/spore_blossom/break1.ogg",
+        "block/spore_blossom/break2.ogg",
+        "block/spore_blossom/break3.ogg",
+        "block/spore_blossom/break4.ogg",
+        "block/spore_blossom/break5.ogg"
+      ]
+    }
+  },
+  {
     "group": "SweetBerryBush",
     "hit": [
       "/Game/Audio/Blocks/SweetBerryBush/Hit_1",
@@ -1599,6 +1989,51 @@
         "block/tuff_bricks/place3.ogg",
         "block/tuff_bricks/place4.ogg",
         "block/tuff_bricks/place5.ogg"
+      ]
+    }
+  },
+  {
+    "group": "Vine",
+    "hit": [
+      "/Game/Audio/Blocks/Vine/Hit_1",
+      "/Game/Audio/Blocks/Vine/Hit_2",
+      "/Game/Audio/Blocks/Vine/Hit_3",
+      "/Game/Audio/Blocks/Vine/Hit_4",
+      "/Game/Audio/Blocks/Vine/Hit_5",
+      "/Game/Audio/Blocks/Vine/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Vine/Break_1",
+      "/Game/Audio/Blocks/Vine/Break_2",
+      "/Game/Audio/Blocks/Vine/Break_3",
+      "/Game/Audio/Blocks/Vine/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Vine/Place_1",
+      "/Game/Audio/Blocks/Vine/Place_2",
+      "/Game/Audio/Blocks/Vine/Place_3",
+      "/Game/Audio/Blocks/Vine/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "step/grass1.ogg",
+        "step/grass2.ogg",
+        "step/grass3.ogg",
+        "step/grass4.ogg",
+        "step/grass5.ogg",
+        "step/grass6.ogg"
+      ],
+      "break": [
+        "block/vine/break1.ogg",
+        "block/vine/break2.ogg",
+        "block/vine/break3.ogg",
+        "block/vine/break4.ogg"
+      ],
+      "place": [
+        "block/vine/break1.ogg",
+        "block/vine/break2.ogg",
+        "block/vine/break3.ogg",
+        "block/vine/break4.ogg"
       ]
     }
   }

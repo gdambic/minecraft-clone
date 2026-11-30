@@ -649,6 +649,14 @@
     }
   },
   {
+    "itemType": "BrownMushroomBlock",
+    "displayName": "Brown Mushroom Block",
+    "display": {
+      "type": "sprite",
+      "texture": "BrownMushroomBlock"
+    }
+  },
+  {
     "itemType": "BrownStainedGlass",
     "displayName": "Brown Stained Glass",
     "material": "/Game/Blocks/Materials/MI_BrownStainedGlass.MI_BrownStainedGlass",
@@ -690,6 +698,15 @@
     "display": {
       "type": "sprite",
       "texture": "Bush"
+    }
+  },
+  {
+    "itemType": "CarvedPumpkin",
+    "displayName": "Carved Pumpkin",
+    "material": "/Game/Blocks/Materials/MI_CarvedPumpkin.MI_CarvedPumpkin",
+    "display": {
+      "type": "block",
+      "block": "CarvedPumpkin"
     }
   },
   {
@@ -1423,6 +1440,14 @@
     }
   },
   {
+    "itemType": "GlowLichen",
+    "displayName": "Glow Lichen",
+    "display": {
+      "type": "sprite",
+      "texture": "GlowLichen"
+    }
+  },
+  {
     "itemType": "GoldBlock",
     "displayName": "Block of Gold",
     "material": "/Game/Blocks/Materials/MI_GoldBlock.MI_GoldBlock",
@@ -1559,6 +1584,14 @@
     "display": {
       "type": "block",
       "block": "GreenTerracotta"
+    }
+  },
+  {
+    "itemType": "HangingRoots",
+    "displayName": "Hanging Roots",
+    "display": {
+      "type": "sprite",
+      "texture": "HangingRoots"
     }
   },
   {
@@ -1759,6 +1792,15 @@
     "display": {
       "type": "sprite",
       "texture": "LargeFern"
+    }
+  },
+  {
+    "itemType": "LeafLitter",
+    "burnTime": 100,
+    "displayName": "Leaf Litter",
+    "display": {
+      "type": "sprite",
+      "texture": "LeafLitter"
     }
   },
   {
@@ -2115,6 +2157,15 @@
     }
   },
   {
+    "itemType": "MangroveRoots",
+    "burnTime": 300,
+    "displayName": "Mangrove Roots",
+    "display": {
+      "type": "sprite",
+      "texture": "MangroveRoots"
+    }
+  },
+  {
     "itemType": "MangroveSign",
     "wallBlock": "MangroveWallSign",
     "maxStackSize": 16,
@@ -2160,6 +2211,24 @@
     "display": {
       "type": "block",
       "block": "MangroveWood"
+    }
+  },
+  {
+    "itemType": "Melon",
+    "displayName": "Melon",
+    "material": "/Game/Blocks/Materials/MI_Melon.MI_Melon",
+    "display": {
+      "type": "block",
+      "block": "Melon"
+    }
+  },
+  {
+    "itemType": "MossBlock",
+    "displayName": "Moss Block",
+    "material": "/Game/Blocks/Materials/MI_MossBlock.MI_MossBlock",
+    "display": {
+      "type": "block",
+      "block": "MossBlock"
     }
   },
   {
@@ -2276,6 +2345,23 @@
     "display": {
       "type": "block",
       "block": "MudBricks"
+    }
+  },
+  {
+    "itemType": "MuddyMangroveRoots",
+    "displayName": "Muddy Mangrove Roots",
+    "material": "/Game/Blocks/Materials/MI_MuddyMangroveRoots.MI_MuddyMangroveRoots",
+    "display": {
+      "type": "block",
+      "block": "MuddyMangroveRoots"
+    }
+  },
+  {
+    "itemType": "MushroomStem",
+    "displayName": "Mushroom Stem",
+    "display": {
+      "type": "sprite",
+      "texture": "MushroomStem"
     }
   },
   {
@@ -2495,6 +2581,31 @@
     }
   },
   {
+    "itemType": "PaleHangingMoss",
+    "displayName": "Pale Hanging Moss",
+    "display": {
+      "type": "sprite",
+      "texture": "PaleHangingMoss"
+    }
+  },
+  {
+    "itemType": "PaleMossBlock",
+    "displayName": "Pale Moss Block",
+    "material": "/Game/Blocks/Materials/MI_PaleMossBlock.MI_PaleMossBlock",
+    "display": {
+      "type": "block",
+      "block": "PaleMossBlock"
+    }
+  },
+  {
+    "itemType": "PaleMossCarpet",
+    "displayName": "Pale Moss Carpet",
+    "display": {
+      "type": "sprite",
+      "texture": "PaleMossCarpet"
+    }
+  },
+  {
     "itemType": "PaleOakButton",
     "burnTime": 100,
     "displayName": "Pale Oak Button",
@@ -2668,6 +2779,14 @@
     "display": {
       "type": "block",
       "block": "PinkGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "PinkPetals",
+    "displayName": "Pink Petals",
+    "display": {
+      "type": "sprite",
+      "texture": "PinkPetals"
     }
   },
   {
@@ -2881,6 +3000,15 @@
     }
   },
   {
+    "itemType": "Pumpkin",
+    "displayName": "Pumpkin",
+    "material": "/Game/Blocks/Materials/MI_Pumpkin.MI_Pumpkin",
+    "display": {
+      "type": "block",
+      "block": "Pumpkin"
+    }
+  },
+  {
     "itemType": "PurpleCarpet",
     "burnTime": 67,
     "displayName": "Purple Carpet",
@@ -2986,6 +3114,14 @@
     "display": {
       "type": "block",
       "block": "RedGlazedTerracotta"
+    }
+  },
+  {
+    "itemType": "RedMushroomBlock",
+    "displayName": "Red Mushroom Block",
+    "display": {
+      "type": "sprite",
+      "texture": "RedMushroomBlock"
     }
   },
   {
@@ -3242,6 +3378,14 @@
     "display": {
       "type": "block",
       "block": "SnowBlock"
+    }
+  },
+  {
+    "itemType": "SporeBlossom",
+    "displayName": "Spore Blossom",
+    "display": {
+      "type": "sprite",
+      "texture": "SporeBlossom"
     }
   },
   {
@@ -3725,6 +3869,14 @@
     }
   },
   {
+    "itemType": "Vine",
+    "displayName": "Vines",
+    "display": {
+      "type": "sprite",
+      "texture": "Vine"
+    }
+  },
+  {
     "itemType": "WhiteCarpet",
     "burnTime": 67,
     "displayName": "White Carpet",
@@ -3796,6 +3948,14 @@
     }
   },
   {
+    "itemType": "Wildflowers",
+    "displayName": "Wildflowers",
+    "display": {
+      "type": "sprite",
+      "texture": "Wildflowers"
+    }
+  },
+  {
     "itemType": "YellowCarpet",
     "burnTime": 67,
     "displayName": "Yellow Carpet",
@@ -3856,40 +4016,6 @@
     "display": {
       "type": "block",
       "block": "YellowWool"
-    }
-  },
-  {
-    "itemType": "Shears",
-    "maxStackSize": 1,
-    "displayName": "Shears",
-    "display": {
-      "type": "sprite",
-      "texture": "Shears"
-    }
-  },
-  {
-    "itemType": "BoneMeal",
-    "displayName": "Bone Meal",
-    "display": {
-      "type": "sprite",
-      "texture": "BoneMeal"
-    }
-  },
-  {
-    "itemType": "Bone",
-    "displayName": "Bone",
-    "display": {
-      "type": "sprite",
-      "texture": "Bone"
-    }
-  },
-  {
-    "itemType": "Snowball",
-    "maxStackSize": 16,
-    "displayName": "Snowball",
-    "display": {
-      "type": "sprite",
-      "texture": "Snowball"
     }
   },
   {
@@ -4034,6 +4160,48 @@
     "display": {
       "type": "sprite",
       "texture": "BlackDye"
+    }
+  },
+  {
+    "itemType": "Snowball",
+    "maxStackSize": 16,
+    "displayName": "Snowball",
+    "display": {
+      "type": "sprite",
+      "texture": "Snowball"
+    }
+  },
+  {
+    "itemType": "Shears",
+    "maxStackSize": 1,
+    "displayName": "Shears",
+    "display": {
+      "type": "sprite",
+      "texture": "Shears"
+    }
+  },
+  {
+    "itemType": "BoneMeal",
+    "displayName": "Bone Meal",
+    "display": {
+      "type": "sprite",
+      "texture": "BoneMeal"
+    }
+  },
+  {
+    "itemType": "Bone",
+    "displayName": "Bone",
+    "display": {
+      "type": "sprite",
+      "texture": "Bone"
+    }
+  },
+  {
+    "itemType": "MelonSlice",
+    "displayName": "Melon Slice",
+    "display": {
+      "type": "sprite",
+      "texture": "MelonSlice"
     }
   }
 ]

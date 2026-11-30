@@ -1,0 +1,17 @@
+{
+  "id": "pale_moss_carpet",
+  "type": "shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "PaleMossBlock"
+    }
+  },
+  "result": {
+    "item": "PaleMossCarpet",
+    "count": 3
+  },
+  "gridSize": 2
+}

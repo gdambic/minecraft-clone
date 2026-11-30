@@ -1,0 +1,17 @@
+{
+  "id": "muddy_mangrove_roots",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Mud"
+    },
+    {
+      "item": "MangroveRoots"
+    }
+  ],
+  "result": {
+    "item": "MuddyMangroveRoots",
+    "count": 1
+  },
+  "gridSize": 2
+}

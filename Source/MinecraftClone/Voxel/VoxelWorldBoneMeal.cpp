@@ -1,6 +1,7 @@
 // Kostano brasno (Docs/PLAN_AllBlocks.md, korak 6, dio 6c): BoneMealItem.useOn i growCrop, performBonemeal
 // blokova koje igra ima (GrassBlock, TallGrassBlock, BushBlock, FireflyBushBlock, ShortDryGrassBlock,
-// TallDryGrassBlock, TallFlowerBlock, MangroveLeavesBlock, MangrovePropaguleBlock), iskre
+// TallDryGrassBlock, TallFlowerBlock, MangroveLeavesBlock, MangrovePropaguleBlock, a u dijelu 6d
+// BonemealableFeaturePlacerBlock s VegetationPatchFeature), iskre
 // (BoneMealItem.addGrowthParticles, ParticleUtils) i voxel.bonemealtest. Prepisano iz bytecodea 1.21.11.
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
@@ -166,6 +167,38 @@ bool AVoxelWorld::IsValidBoneMealTarget(const FIntVector& Pos, EBlockType Type, 
 		return Def->GetStatePropertyValue(State, TEXT("hanging")) == TEXT("true")
 			&& Def->GetStatePropertyValue(State, TEXT("age")) != TEXT("4");
 
+	case EBoneMealType::Feature:
+		// BonemealableFeaturePlacerBlock: iznad je zrak
+		return GetBlockTypeAt(Pos + Up) == EBlockType::Air;
+
+	case EBoneMealType::Segment:
+		// FlowerBedBlock: uvijek
+		return true;
+
+	case EBoneMealType::Multiface:
+		// GlowLichenBlock: iz neke stranice se lisaj moze prosiriti (MultifaceSpreader.canSpreadInAnyDirection)
+		for (int32 Start = 0; Start < 6; Start++)
+		{
+			for (int32 Spread = 0; Spread < 6; Spread++)
+			{
+				FIntVector Target;
+				int32 TargetFace = INDEX_NONE;
+				if (GetMultifaceSpreadTarget(*Def, Pos, State, Start, Spread, Target, TargetFace))
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+
+	case EBoneMealType::HangingMoss:
+		// HangingMossBlock: ispod vrha niza je zrak
+		return GetBlockTypeAt(GetHangingMossTip(Pos) - Up) == EBlockType::Air;
+
+	case EBoneMealType::MossyCarpet:
+		// MossyCarpetBlock: tepih s dnom na koji stane tepih sa svim stranicama koje mogu nastati
+		return Def->GetStatePropertyValue(State, TEXT("bottom")) == TEXT("true") && GetMossyCarpetTopper(*Def, Pos, []() { return true; }) >= 0;
+
 	default:
 		return false;
 	}
@@ -249,6 +282,56 @@ void AVoxelWorld::PerformBoneMeal(const FIntVector& Pos, EBlockType Type, uint16
 		// MangrovePropaguleBlock: state.cycle(AGE)
 		const int32 Age = FCString::Atoi(*Def->GetStatePropertyValue(State, TEXT("age")));
 		SetBlockStateAt(Pos, Def->WithStatePropertyValue(State, TEXT("age"), FString::FromInt(Age + 1)));
+		break;
+	}
+
+	case EBoneMealType::Feature:
+		// BonemealableFeaturePlacerBlock.performBonemeal: feature na bloku iznad
+		PlaceVegetationPatch(Pos + Up, Rule.Feature);
+		break;
+
+	case EBoneMealType::Segment:
+	{
+		// FlowerBedBlock.performBonemeal: komad vise (setBlock bez obavijesti susjeda), na cetiri ispusti sebe
+		const int32 Amount = FCString::Atoi(*Def->GetStatePropertyValue(State, TEXT("flower_amount")));
+		if (Amount < 4)
+		{
+			SetBlockStateAt(Pos, Def->WithStatePropertyValue(State, TEXT("flower_amount"), FString::FromInt(Amount + 1)));
+		}
+		else
+		{
+			const float Jitter = BlockSize * 0.25f;
+			AItemDrop::SpawnItemDrop(this, UInventoryComponent::BlockTypeToItemType(Type), GridToWorld(Pos.X, Pos.Y, Pos.Z)
+				+ FVector(FMath::FRandRange(-Jitter, Jitter), FMath::FRandRange(-Jitter, Jitter), FMath::FRandRange(-Jitter, Jitter)));
+		}
+		break;
+	}
+
+	case EBoneMealType::Multiface:
+		// GlowLichenBlock.performBonemeal
+		SpreadMultifaceRandomly(*Def, Pos, State);
+		break;
+
+	case EBoneMealType::HangingMoss:
+	{
+		// HangingMossBlock.performBonemeal: ispod vrha nova mahovina s tip=true (setBlockAndUpdate), stari vrh
+		// to vise nije (updateShape)
+		const FIntVector Below = GetHangingMossTip(Pos) - Up;
+		if (GetBlockTypeAt(Below) == EBlockType::Air)
+		{
+			SetBlockType(Below.X, Below.Y, Below.Z, Type, Def->WithStatePropertyValue(0, TEXT("tip"), TEXT("true")));
+		}
+		break;
+	}
+
+	case EBoneMealType::MossyCarpet:
+	{
+		// MossyCarpetBlock.performBonemeal: tepih iznad sa svim stranicama koje mogu nastati
+		const int32 Topper = GetMossyCarpetTopper(*Def, Pos, []() { return true; });
+		if (Topper >= 0)
+		{
+			SetBlockType(Pos.X, Pos.Y, Pos.Z + 1, Type, (uint16)Topper);
+		}
 		break;
 	}
 
@@ -347,12 +430,27 @@ EBlockType AVoxelWorld::PickBoneMealFlower(FName Biome, const FIntVector& Pos)
 
 bool AVoxelWorld::PlaceFeatureBlock(const FIntVector& Pos, EBlockType Type, uint16 State)
 {
-	// SimpleBlockFeature.place: blok samo gdje opstaje; dvostruka biljka samo ako je iznad zrak (placeAt)
+	// SimpleBlockFeature.place: blok samo gdje opstaje; dvostruka biljka samo ako je iznad zrak (placeAt), blijedi
+	// tepih kao MossyCarpetBlock.placeAt
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || !CanBlockSurvive(Type, State, Pos))
 	{
 		return false;
+	}
+	if (Def->Behavior == EBlockBehavior::MossyCarpet)
+	{
+		// MossyCarpetBlock.placeAt: tepih sa stranicama, na njemu tepih sa stranicama po 50 %, pa stranice tepiha
+		// ispod jos jednom (iznad je sada tepih bez dna)
+		const uint16 Placed = GetFacesUpdatedState(*Def, Pos, State, /*bCreateSides=*/true);
+		SetBlockType(Pos.X, Pos.Y, Pos.Z, Type, Placed);
+		const int32 Topper = GetMossyCarpetTopper(*Def, Pos, [this]() { return BoneMealRandom.RandHelper(2) != 0; });
+		if (Topper >= 0)
+		{
+			SetBlockType(Pos.X, Pos.Y, Pos.Z + 1, Type, (uint16)Topper);
+			SetBlockStateAt(Pos, GetFacesUpdatedState(*Def, Pos, Placed, /*bCreateSides=*/true));
+		}
+		return true;
 	}
 	if (Def->Behavior == EBlockBehavior::DoublePlant)
 	{
@@ -366,6 +464,123 @@ bool AVoxelWorld::PlaceFeatureBlock(const FIntVector& Pos, EBlockType Type, uint
 	}
 	SetBlockType(Pos.X, Pos.Y, Pos.Z, Type, State);
 	return true;
+}
+
+TArray<FIntVector> AVoxelWorld::PlaceVegetationPatch(const FIntVector& Origin, const FBoneMealFeature& Feature)
+{
+	// Prepisano iz bytecodea VegetationPatchFeature (place, placeGroundPatch, placeGround, distributeVegetation)
+	// za povrsinu floor: smjer povrsine je dolje, suprotni gore
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	FRandomStream& Random = BoneMealRandom;
+	const FIntVector Down(0, 0, -1);
+	const FIntVector Up(0, 0, 1);
+	// IntProvider.sample: stalna vrijednost ne trosi slucajnost, uniform je nextIntBetweenInclusive
+	const auto Sample = [&Random](const FIntPoint& Range)
+	{
+		return Range.X == Range.Y ? Range.X : Range.X + Random.RandHelper(Range.Y - Range.X + 1);
+	};
+	const auto IsAir = [this](const FIntVector& Pos) { return GetBlockTypeAt(Pos) == EBlockType::Air; };
+
+	TArray<FIntVector> Surface;
+	if (!Registry)
+	{
+		return Surface;
+	}
+	const int32 RadiusX = Sample(Feature.XZRadius) + 1;
+	const int32 RadiusY = Sample(Feature.XZRadius) + 1;
+	for (int32 X = -RadiusX; X <= RadiusX; X++)
+	{
+		const bool bXEdge = X == -RadiusX || X == RadiusX;
+		for (int32 Y = -RadiusY; Y <= RadiusY; Y++)
+		{
+			const bool bYEdge = Y == -RadiusY || Y == RadiusY;
+			const bool bCorner = bXEdge && bYEdge;
+			const bool bEdgeNotCorner = (bXEdge || bYEdge) && !bCorner;
+			// Kutovi nikad, ostali rubni stupci uz extraEdgeColumnChance
+			if (bCorner || (bEdgeNotCorner && (Feature.ExtraEdgeColumnChance == 0.f || Random.FRand() > Feature.ExtraEdgeColumnChance)))
+			{
+				continue;
+			}
+			// Stupac: niz kroz zrak do tla, pa gore kroz puno do zraka, najvise verticalRange koraka svaki put
+			FIntVector Pos = Origin + FIntVector(X, Y, 0);
+			for (int32 Step = 0; IsAir(Pos) && Step < Feature.VerticalRange; Step++)
+			{
+				Pos += Down;
+			}
+			for (int32 Step = 0; !IsAir(Pos) && Step < Feature.VerticalRange; Step++)
+			{
+				Pos += Up;
+			}
+			const FIntVector Below = Pos + Down;
+			if (!IsAir(Pos) || !IsFaceSturdy(Below, Up))
+			{
+				continue;
+			}
+			const int32 Depth = Sample(Feature.Depth)
+				+ (Feature.ExtraBottomBlockChance > 0.f && Random.FRand() < Feature.ExtraBottomBlockChance ? 1 : 0);
+
+			// placeGround: podloga prema dolje; vec postavljena podloga se preskace, a blok koji se ne smije
+			// zamijeniti prekida (uspjeh ako je barem jedan sloj prosao)
+			FIntVector Ground = Below;
+			bool bPlaced = true;
+			for (int32 Layer = 0; Layer < Depth; Layer++)
+			{
+				const EBlockType Existing = GetBlockTypeAt(Ground);
+				if (Existing == Feature.Ground)
+				{
+					continue;
+				}
+				if (!Registry->HasBlockTag(Existing, FName(*Feature.ReplaceableTag)))
+				{
+					bPlaced = Layer != 0;
+					break;
+				}
+				SetBlockType(Ground.X, Ground.Y, Ground.Z, Feature.Ground);
+				Ground += Down;
+			}
+			if (bPlaced)
+			{
+				Surface.Add(Below);
+			}
+		}
+	}
+
+	// distributeVegetation: simple_block iznad podloge, biljka po tezini (weighted_state_provider)
+	int32 TotalWeight = 0;
+	for (const FBoneMealVegetation& Plant : Feature.Vegetation)
+	{
+		TotalWeight += Plant.Weight;
+	}
+	for (const FIntVector& Pos : Surface)
+	{
+		if (Feature.VegetationChance <= 0.f || Random.FRand() >= Feature.VegetationChance || TotalWeight <= 0)
+		{
+			continue;
+		}
+		int32 Pick = Random.RandHelper(TotalWeight);
+		const FBoneMealVegetation* Chosen = nullptr;
+		for (const FBoneMealVegetation& Plant : Feature.Vegetation)
+		{
+			Pick -= Plant.Weight;
+			if (Pick < 0)
+			{
+				Chosen = &Plant;
+				break;
+			}
+		}
+		if (!Chosen || Chosen->Block == EBlockType::Air)
+		{
+			continue;
+		}
+		const FBlockDefinition* PlantDef = Registry->GetBlockDefinition(Chosen->Block);
+		uint16 State = 0;
+		for (const TPair<FString, FString>& Property : Chosen->Properties)
+		{
+			State = PlantDef ? PlantDef->WithStatePropertyValue(State, Property.Key, Property.Value) : 0;
+		}
+		PlaceFeatureBlock(Pos + Up, Chosen->Block, State);
+	}
+	return Surface;
 }
 
 bool AVoxelWorld::IsCollisionFullBlock(const FIntVector& Pos) const
@@ -413,7 +628,7 @@ void AVoxelWorld::SpawnBoneMealParticles(const FIntVector& Pos, EBlockType Type,
 	{
 		return;
 	}
-	const bool bSpreader = Def->BoneMeal.Type == EBoneMealType::Grass;
+	const bool bSpreader = Def->BoneMeal.Type == EBoneMealType::Grass || Def->BoneMeal.Type == EBoneMealType::Feature;
 	const FIntVector Cell = bSpreader ? Pos + FIntVector(0, 0, 1)
 		: Def->BoneMeal.Type == EBoneMealType::Below ? Pos - FIntVector(0, 0, 1) : Pos;
 
@@ -513,8 +728,8 @@ float AVoxelWorld::RunBoneMealTest()
 	};
 	BoneMealRandom.Initialize(6203);
 
-	// 1. Podaci: pravilo brasna po klasi bloka; dvostruke trave, cvijece, sadnice i azaleja ga nemaju, a
-	//    korijen (RootedDirt) ga nema dok igra nema viseci korijen
+	// 1. Podaci: pravilo brasna po klasi bloka; dvostruke trave, cvijece, sadnice i azaleja ga nemaju; korijen
+	//    (RootedDirt) pusti viseci korijen (dio 6e)
 	{
 		struct FExpected { EBlockType Type; EBoneMealType Rule; EBlockType Block; };
 		const FExpected Expected[] = {
@@ -538,7 +753,7 @@ float AVoxelWorld::RunBoneMealTest()
 			{ EBlockType::DeadBush, EBoneMealType::None, EBlockType::Air },
 			{ EBlockType::OakSapling, EBoneMealType::None, EBlockType::Air },
 			{ EBlockType::Azalea, EBoneMealType::None, EBlockType::Air },
-			{ EBlockType::RootedDirt, EBoneMealType::None, EBlockType::Air },
+			{ EBlockType::RootedDirt, EBoneMealType::Below, EBlockType::HangingRoots },
 			{ EBlockType::Dirt, EBoneMealType::None, EBlockType::Air },
 		};
 		TArray<FString> Wrong;
@@ -702,7 +917,7 @@ float AVoxelWorld::RunBoneMealTest()
 	}
 
 	// 6. Mangrova: lisce nad zrakom pusti visecu sadnicu (age 0), koja brasnom odraste do 4; iskre su ispod
-	//    lisca. Stojeca sadnica mangrove, hrastova sadnica, azaleja i korijen nisu mete (stablo, viseci korijen)
+	//    lisca. Stojeca sadnica mangrove, hrastova sadnica i azaleja nisu mete (stablo); korijen pusti viseci korijen
 	{
 		const FIntVector Leaves = Base + North * 9 + Up * 4;
 		Set(Leaves, EBlockType::MangroveLeaves);
@@ -731,13 +946,14 @@ float AVoxelWorld::RunBoneMealTest()
 		Plant(Ground + East * 2, EBlockType::Grass, EBlockType::OakSapling);
 		Plant(Ground + East * 4, EBlockType::Grass, EBlockType::Azalea);
 		Set(Ground + East * 6 + Up * 2, EBlockType::RootedDirt);
-		const bool bTrees = ApplyBoneMeal(Ground + Up) || ApplyBoneMeal(Ground + East * 2 + Up) || ApplyBoneMeal(Ground + East * 4 + Up)
-			|| ApplyBoneMeal(Ground + East * 6 + Up * 2);
+		const bool bTrees = ApplyBoneMeal(Ground + Up) || ApplyBoneMeal(Ground + East * 2 + Up) || ApplyBoneMeal(Ground + East * 4 + Up);
+		const bool bRoots = ApplyBoneMeal(Ground + East * 6 + Up * 2) && GetBlockTypeAt(Ground + East * 6 + Up) == EBlockType::HangingRoots
+			&& !ApplyBoneMeal(Ground + East * 6 + Up * 2);
 		Check(bHung && Start == TEXT("MangrovePropagule hanging=true age=0") && LeafParticles == 15 && Outside == 0 && Grown == 4 && Age == TEXT("4")
-			&& !bLeavesAgain && !bTrees,
-			FString::Printf(TEXT("mangrova: lisce %s, ispod %s; iskri %d (15) u celiji ispod, izvan %d (0); odrasla %d puta (4), age %s (4); lisce iznad sadnice %s; stojeca, hrastova sadnica, azaleja i korijen %s"),
+			&& !bLeavesAgain && !bTrees && bRoots,
+			FString::Printf(TEXT("mangrova: lisce %s, ispod %s; iskri %d (15) u celiji ispod, izvan %d (0); odrasla %d puta (4), age %s (4); lisce iznad sadnice %s; stojeca, hrastova sadnica i azaleja %s; korijen pustio viseci korijen, pa nije meta %s"),
 				bHung ? TEXT("potrosilo") : TEXT("NE"), *Start, LeafParticles, Outside, Grown, *Age,
-				bLeavesAgain ? TEXT("POTROSILO") : TEXT("nije meta"), bTrees ? TEXT("NEKA POTROSILA") : TEXT("nisu mete")));
+				bLeavesAgain ? TEXT("POTROSILO") : TEXT("nije meta"), bTrees ? TEXT("NEKA POTROSILA") : TEXT("nisu mete"), bRoots ? TEXT("da") : TEXT("NE")));
 		ClearAll();
 	}
 

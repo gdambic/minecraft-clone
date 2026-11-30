@@ -15,9 +15,10 @@ najnovija verzija koja ima jar):
   4. cestice: `textures/particle/flame.png` uveze kao T_Particle_Flame, a osam
      slicica dima (generic_7 ... generic_0, redom iz particles/smoke.json)
      slozi u jednu traku 64x8 i uveze kao T_Particle_Smoke, a iskru kostanog
-     brasna (`textures/particle/glint.png`) kao T_Particle_Glint; izgradi
-     M_BlockParticle te MI_ParticleFlame, MI_ParticleSmoke i MI_ParticleGlint
-     u /Game/Blocks/Particles
+     brasna (`textures/particle/glint.png`) kao T_Particle_Glint, a sporu
+     cvijeta spora (particles/spore_blossom_air.json: drip_fall) kao
+     T_Particle_DripFall; izgradi M_BlockParticle te MI_ParticleFlame,
+     MI_ParticleSmoke, MI_ParticleGlint i MI_ParticleSpore u /Game/Blocks/Particles
 
 Model baklje nije asset: C++ ga gradi iz polja "model" u Blocks.json.
 
@@ -274,6 +275,12 @@ def import_particles(jar):
         with open(glint_png, "wb") as handle:
             handle.write(jar.read("assets/minecraft/textures/particle/glint.png"))
         sources["T_Particle_Glint"] = glint_png
+
+        # Spora cvijeta spora (falling_spore_blossom.json i spore_blossom_air.json: drip_fall)
+        drip_png = os.path.join(OUTPUT_DIR, "particle_drip_fall.png")
+        with open(drip_png, "wb") as handle:
+            handle.write(jar.read("assets/minecraft/textures/particle/drip_fall.png"))
+        sources["T_Particle_DripFall"] = drip_png
     except (KeyError, ValueError) as error:
         _fail("cestice: {0}".format(error))
         return
@@ -311,7 +318,8 @@ def import_particles(jar):
     for instance_name, texture_name, frame_count in (
             ("MI_ParticleFlame", "T_Particle_Flame", 1.0),
             ("MI_ParticleSmoke", "T_Particle_Smoke", float(len(SMOKE_FRAMES))),
-            ("MI_ParticleGlint", "T_Particle_Glint", 1.0)):
+            ("MI_ParticleGlint", "T_Particle_Glint", 1.0),
+            ("MI_ParticleSpore", "T_Particle_DripFall", 1.0)):
         if texture_name not in textures:
             continue
         instance = _load("{0}/{1}.{1}".format(PARTICLE_DIR, instance_name))

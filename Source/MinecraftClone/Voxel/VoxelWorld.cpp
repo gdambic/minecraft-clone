@@ -2518,6 +2518,11 @@ FBox AVoxelWorld::GetBlockOutlineBox(EBlockType Type, uint16 State)
 	// a polozaj stanja ga zakrece i pomice (gumb na zidu, gornja ploca)
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+	// Obris stanja bloka slozenog iz dijelova (latice, lisaj): Minecraftov getShape, ne kutija oko modela
+	if (Def && Def->StateShapes.IsValidIndex(State) && Def->StateShapes[State].IsValid)
+	{
+		return FBox(Def->StateShapes[State].Min * BlockSize, Def->StateShapes[State].Max * BlockSize);
+	}
 	if (Def && Def->Models.Num() > 0)
 	{
 		return GetModelShape(*Def, Def->GetStateModel(State)).TransformBy(Def->GetStateTransform(State, BlockSize));
@@ -3137,7 +3142,7 @@ FLinearColor AVoxelWorld::GetBiomeTintAt(FIntVector Pos, EBiomeTintType TintType
 		return Fixed;
 	}
 	const FBiomeDefinition Biome = GetBiomeAt(Pos.X, Pos.Y);
-	return TintType == EBiomeTintType::Foliage ? Biome.FoliageTint : Biome.GrassTint;
+	return Biome.GetTint(TintType);
 }
 
 void AVoxelWorld::SetBlockType(int32 X, int32 Y, int32 Z, EBlockType NewType, uint16 NewState)

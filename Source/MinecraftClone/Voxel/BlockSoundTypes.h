@@ -55,7 +55,16 @@ enum class EBlockSoundGroup : uint8
 	FloweringAzalea,
 	CherryLeaves,
 	Crop,
-	SweetBerryBush
+	SweetBerryBush,
+	MangroveRoots,
+	Moss,
+	MuddyMangroveRoots,
+	GlowLichen,
+	HangingRoots,
+	LeafLitter,
+	PinkPetals,
+	SporeBlossom,
+	Vine
 };
 
 /** Dogadaj koji se cuje - svaki ima vlastitu listu sampleova u grupi. */

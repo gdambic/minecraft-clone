@@ -43,8 +43,20 @@ namespace
 	{
 		return Behavior == EBlockBehavior::Fence || Behavior == EBlockBehavior::Wall || Behavior == EBlockBehavior::Pane
 			|| Behavior == EBlockBehavior::Stairs || Behavior == EBlockBehavior::Door || Behavior == EBlockBehavior::FenceGate
-			|| Behavior == EBlockBehavior::DoublePlant;
+			|| Behavior == EBlockBehavior::DoublePlant || Behavior == EBlockBehavior::HugeMushroom || Behavior == EBlockBehavior::MangroveRoots
+			|| Behavior == EBlockBehavior::Multiface || Behavior == EBlockBehavior::Vine || Behavior == EBlockBehavior::MossyCarpet
+			|| Behavior == EBlockBehavior::HangingMoss;
 	}
+
+	/** Svih sest stranica bloka, imenima svojstava HugeMushroomBlock (PROPERTY_BY_DIRECTION) */
+	const FSide GAllSides[6] = {
+		{ FIntVector(0, -1, 0), TEXT("north"), {} },
+		{ FIntVector(1, 0, 0), TEXT("east"), {} },
+		{ FIntVector(0, 1, 0), TEXT("south"), {} },
+		{ FIntVector(-1, 0, 0), TEXT("west"), {} },
+		{ FIntVector(0, 0, 1), TEXT("up"), {} },
+		{ FIntVector(0, 0, -1), TEXT("down"), {} },
+	};
 
 	/** Direction.getCounterClockWise gledano odozgo: north -> west -> south -> east -> north */
 	FIntVector CounterClockWise(const FIntVector& Direction)
@@ -144,6 +156,18 @@ bool AVoxelWorld::IsClimbableAt(const FIntVector& Pos, FIntVector* OutFacing) co
 		if (OutFacing)
 		{
 			*OutFacing = Def->GetFacing(State);
+			// Povijusa nema facing: zid je iza prve vodoravne stranice koju ima
+			if (Def->Behavior == EBlockBehavior::Vine)
+			{
+				for (const FSide& Side : GSides)
+				{
+					if (Def->GetStatePropertyValue(State, Side.Name) == TEXT("true"))
+					{
+						*OutFacing = Side.Direction * -1;
+						break;
+					}
+				}
+			}
 		}
 		return true;
 	}
@@ -249,6 +273,45 @@ uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, ui
 	{
 		// Polovica nema stanja po susjedima; UpdateConnections samo uklanja donju bez gornje
 		return State;
+	}
+	if (Def->Behavior == EBlockBehavior::HugeMushroom)
+	{
+		// HugeMushroomBlock.updateShape: stranica do istog bloka postaje false i takva ostaje kad susjed ode.
+		// Postavljen blok ima sve stranice true, pa ovo daje i getStateForPlacement (!susjed.is(this)).
+		uint16 Result = State;
+		for (const FSide& Side : GAllSides)
+		{
+			if (GetBlockTypeAt(Pos + Side.Direction) == Type)
+			{
+				Result = Def->WithStatePropertyValue(Result, Side.Name, TEXT("false"));
+			}
+		}
+		return Result;
+	}
+	if (Def->Behavior == EBlockBehavior::MangroveRoots)
+	{
+		// Ploha s cullface se ne crta (Block.shouldRenderFace) uz isti blok (MangroveRootsBlock.skipRendering)
+		// ili uz punu kocku koja zaklanja (canOcclude: lisce i staklo ne zaklanjaju; lisce kod nas ne zaustavlja svjetlo)
+		uint16 Result = State;
+		for (const FSide& Side : GAllSides)
+		{
+			const EBlockType Other = GetBlockTypeAt(Pos + Side.Direction);
+			const FBlockDefinition* OtherDef = Other != EBlockType::Air ? Registry->GetBlockDefinition(Other) : nullptr;
+			const bool bCulled = Other == Type || (OtherDef && OtherDef->bFullCube && OtherDef->bBlocksLight);
+			Result = Def->WithStatePropertyValue(Result, Side.Name, bCulled ? TEXT("false") : TEXT("true"));
+		}
+		return Result;
+	}
+	if (Def->Behavior == EBlockBehavior::Multiface || Def->Behavior == EBlockBehavior::Vine || Def->Behavior == EBlockBehavior::MossyCarpet)
+	{
+		// MultifaceBlock, VineBlock i MossyCarpetBlock.updateShape: stranice po osloncu (VoxelWorldFlatPlants.cpp);
+		// blok bez ijedne stranice uklanja CanBlockSurvive
+		return GetFacesUpdatedState(*Def, Pos, State);
+	}
+	if (Def->Behavior == EBlockBehavior::HangingMoss)
+	{
+		// HangingMossBlock.updateShape: vrh (tip) je mahovina ispod koje nije ista mahovina
+		return Def->WithStatePropertyValue(State, TEXT("tip"), GetBlockTypeAt(Pos + FIntVector(0, 0, -1)) == Type ? TEXT("false") : TEXT("true"));
 	}
 	if (Def->Behavior == EBlockBehavior::FenceGate)
 	{

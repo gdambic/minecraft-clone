@@ -521,6 +521,112 @@
       "asset": "/Game/Audio/Events/block_lever_click/S_1"
     }
   ],
+  "block.pale_hanging_moss.idle": [
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_1"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_2"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_3"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_4"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss5.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_5"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss6.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_6"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss7.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_7"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss8.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_8"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss9.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_9"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss10.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_10"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss11.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_11"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss12.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_12"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss13.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_13"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss14.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_14"
+    },
+    {
+      "source": "block/pale_hanging_moss/pale_hanging_moss15.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pale_hanging_moss_idle/S_15"
+    }
+  ],
+  "block.pumpkin.carve": [
+    {
+      "source": "block/pumpkin/carve1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pumpkin_carve/S_1"
+    },
+    {
+      "source": "block/pumpkin/carve2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_pumpkin_carve/S_2"
+    }
+  ],
   "block.stone_button.click_off": [
     {
       "source": "random/click.ogg",

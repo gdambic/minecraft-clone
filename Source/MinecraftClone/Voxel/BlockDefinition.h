@@ -62,7 +62,17 @@ enum class EBlockBehavior : uint8
 	Vegetation,         // VegetationBlock (sadnica, azaleja): stoji na bloku s oznakom dirt (ili PlaceOn); bez oslonca otpada
 	MangrovePropagule,  // MangrovePropaguleBlock: kao Vegetation (i na glini); viseca (hanging) treba lisce mangrove iznad
 	DoublePlant,        // DoublePlantBlock: donja polovica kao Vegetation, gornja na donjoj; predmet postavlja obje, polovice nestaju zajedno
-	Eyeblossom          // EyeblossomBlock: cvijet koji se otvara i zatvara po dobu dana (nasumicni tick, val prema susjedima)
+	Eyeblossom,         // EyeblossomBlock: cvijet koji se otvara i zatvara po dobu dana (nasumicni tick, val prema susjedima)
+	HugeMushroom,       // HugeMushroomBlock: stranica (north ... down) postaje false kad je do nje isti blok i takva ostaje
+	MangroveRoots,      // MangroveRootsBlock: ploha na rubu bloka se ne crta uz isti blok ili punu kocku (svojstva stranica)
+	FlowerBed,          // FlowerBedBlock (latice, divlje cvijece): do cetiri komada (flower_amount) i facing; stoji kao Vegetation
+	LeafLitter,         // LeafLitterBlock: do cetiri komada (segment_amount) i facing; na cvrstoj gornjoj stranici bloka ispod
+	MossyCarpet,        // MossyCarpetBlock (blijedi mahovinasti tepih): bottom i stranice none/low/tall po susjedima
+	Multiface,          // MultifaceBlock (svjetlucavi lisaj): stranice down ... east na punim stranicama susjeda
+	Vine,               // VineBlock: stranice up i vodoravne na susjedu ili povijusi iznad; penjalica, siri se nasumicnim tickom
+	HangingRoots,       // HangingRootsBlock: visi s cvrste donje stranice bloka iznad
+	HangingMoss,        // HangingMossBlock: visi s pune stranice bloka iznad ili s iste mahovine; tip na dnu niza
+	SporeBlossom        // SporeBlossomBlock: visi sa sredine donje stranice bloka iznad; ispusta spore
 };
 
 /** Znakovi (Minecraftov SignBlock): imaju tekst s dvije strane */
@@ -106,7 +116,34 @@ enum class EBoneMealType : uint8
 	Spread,  // Block na slobodnog vodoravnog susjeda (BushBlock, TallDryGrassBlock)
 	Drop,    // ispusti svoj predmet (TallFlowerBlock)
 	Below,   // Block ispod, ako je ondje zrak (MangroveLeavesBlock, RootedDirtBlock)
-	Age      // viseca sadnica mangrove odraste za jedan (MangrovePropaguleBlock)
+	Age,     // viseca sadnica mangrove odraste za jedan (MangrovePropaguleBlock)
+	Feature,     // VegetationPatchFeature iznad bloka (BonemealableFeaturePlacerBlock: mahovina)
+	Segment,     // komad vise, na cetiri ispusti svoj predmet (FlowerBedBlock)
+	Multiface,   // MultifaceSpreader.spreadFromRandomFaceTowardRandomDirection (GlowLichenBlock)
+	HangingMoss, // nova mahovina ispod vrha niza (HangingMossBlock)
+	MossyCarpet  // tepih sa stranicama na bloku iznad (MossyCarpetBlock.createTopperWithSideChance)
+};
+
+/** Biljka koju feature postavlja, s tezinom (weighted_state_provider) */
+struct FBoneMealVegetation
+{
+	EBlockType Block = EBlockType::Air;   // Air = blok kojeg igra jos nema: izvuce se, ali se nista ne postavi
+	TMap<FString, FString> Properties;
+	int32 Weight = 1;
+};
+
+/** VegetationPatchConfiguration (configured_feature iz jara, povrsina floor) */
+struct FBoneMealFeature
+{
+	EBlockType Ground = EBlockType::Air;
+	FString ReplaceableTag;
+	FIntPoint Depth = FIntPoint(1, 1);          // IntProvider: najmanje, najvise
+	float ExtraBottomBlockChance = 0.f;
+	float ExtraEdgeColumnChance = 0.f;
+	int32 VerticalRange = 0;
+	FIntPoint XZRadius = FIntPoint(1, 1);
+	float VegetationChance = 0.f;
+	TArray<FBoneMealVegetation> Vegetation;
 };
 
 /** Pravilo kostanog brasna bloka (JSON "bonemeal", Docs/PLAN_AllBlocks.md, dio 6c) */
@@ -119,6 +156,9 @@ struct FBoneMealRule
 
 	/** Svojstva stanja stvorenog bloka (viseca sadnica mangrove: hanging=true) */
 	TMap<FString, FString> Properties;
+
+	/** Feature: podloga i vegetacija (mahovina) */
+	FBoneMealFeature Feature;
 };
 
 /** Blokovi pricvrsceni na stranicu susjeda (Minecraftov FaceAttachedHorizontalDirectionalBlock) */
@@ -319,6 +359,9 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	/** Blok u koji ga sjekira pretvori desnim klikom (JSON "strippedBlock", AxeItem.STRIPPABLES); Air = nijedan */
 	EBlockType StrippedBlock = EBlockType::Air;
 
+	/** Blok u koji ga skare izrezbare desnim klikom (JSON "shearsCarve", PumpkinBlock.useItemOn); Air = nijedan */
+	EBlockType ShearsCarveBlock = EBlockType::Air;
+
 	/** Kostano brasno (JSON "bonemeal"); Type None = blok ne reagira na brasno */
 	FBoneMealRule BoneMeal;
 
@@ -376,6 +419,13 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	 */
 	bool bHasShape = false;
 	FBox Shape = FBox(ForceInit);
+
+	/**
+	 * Obris po stanju (JSON "stateShapes": kljuc stanja -> x1, y1, z1, x2, y2, z2 u Minecraftovim
+	 * pikselima), za blokove slozene iz dijelova (latice, lisaj, povijusa). Iste osi i jedinica kao
+	 * Shape; stanje bez obrisa ima nevaljanu kutiju.
+	 */
+	TArray<FBox> StateShapes;
 
 	/** Model bloka koji nije kocka (JSON "model"); nullptr = Mesh. Isto sto i Models[0]. */
 	TSharedPtr<const FBlockModel> Model;

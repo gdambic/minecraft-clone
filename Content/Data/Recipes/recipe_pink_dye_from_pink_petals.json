@@ -1,0 +1,14 @@
+{
+  "id": "pink_dye_from_pink_petals",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "PinkPetals"
+    }
+  ],
+  "result": {
+    "item": "PinkDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

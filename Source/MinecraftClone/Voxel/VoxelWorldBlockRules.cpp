@@ -423,39 +423,8 @@ bool AVoxelWorld::DirtPathCanSurvive(const FIntVector& GridPosition) const
 
 bool AVoxelWorld::IsCollisionTopFaceFull(const FIntVector& GridPosition) const
 {
-	// Block.isFaceFull(getCollisionShape, UP): kolizija stanja pokriva cijelu gornju stranicu celije.
-	// Blok s Minecraftovom kolizijom po stanju (stepenice, snijeg) gleda svoje kutije, ostali obris
-	// stanja (puna kocka, ploca); blok bez kolizije nema stranicu
-	const EBlockType Type = GetBlockTypeAt(GridPosition);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (!Def || !Def->bHasCollision)
-	{
-		return false;
-	}
-	const uint16 State = GetBlockStateAt(GridPosition);
-	const auto CoversTop = [](const FBox& Box, float Half)
-	{
-		return Box.Min.X <= -Half + 0.001f && Box.Min.Y <= -Half + 0.001f && Box.Max.X >= Half - 0.001f
-			&& Box.Max.Y >= Half - 0.001f && Box.Max.Z >= Half - 0.001f;
-	};
-	if (Def->StateCollision.IsValidIndex(State) && Def->StateCollision[State].Num() > 0)
-	{
-		const FQuat Rotation = Def->GetStateTransform(State, 1.f).GetRotation();
-		for (const FBox& Box : Def->StateCollision[State])
-		{
-			if (CoversTop(Box.TransformBy(FTransform(Rotation)), 0.5f))
-			{
-				return true;
-			}
-		}
-		return false;
-	}
-	if (Def->StateCollision.IsValidIndex(State))
-	{
-		return false;
-	}
-	return Def->bFullCube || CoversTop(const_cast<AVoxelWorld*>(this)->GetBlockOutlineBox(Type, State), BlockSize * 0.5f);
+	// Block.isFaceFull(getCollisionShape, UP)
+	return IsCollisionFaceFull(GridPosition, FIntVector(0, 0, 1));
 }
 
 bool AVoxelWorld::IsFaceSturdy(FIntVector GridPosition, FIntVector Face) const
@@ -532,6 +501,7 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	case EBlockBehavior::MangrovePropagule:
 	case EBlockBehavior::Eyeblossom:
 	case EBlockBehavior::DoublePlant:
+	case EBlockBehavior::FlowerBed:
 	{
 		// VegetationBlock.canSurvive -> mayPlaceOn(blok ispod): oznaka dirt ili oranica (igra je nema);
 		// AzaleaBlock i MangrovePropaguleBlock jos i glina, DryVegetationBlock oznaka dry_vegetation_may_place_on.
@@ -606,6 +576,54 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		return IsFaceSturdy(Above, FIntVector(0, 0, -1)) || (Registry && Registry->HasBlockTag(GetBlockTypeAt(Above), TEXT("center_support_down")));
 	}
 
+	case EBlockBehavior::LeafLitter:
+		// LeafLitterBlock.canSurvive: cvrsta gornja stranica bloka ispod
+		return IsFaceSturdy(GridPosition + FIntVector(0, 0, -1), FIntVector(0, 0, 1));
+
+	case EBlockBehavior::HangingRoots:
+		// HangingRootsBlock.canSurvive: cvrsta donja stranica bloka iznad
+		return IsFaceSturdy(GridPosition + FIntVector(0, 0, 1), FIntVector(0, 0, -1));
+
+	case EBlockBehavior::SporeBlossom:
+	{
+		// SporeBlossomBlock.canSurvive: Block.canSupportCenter(above, DOWN) - puna donja stranica ili njezina sredina
+		// (ograda, lanac); vode nema
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FIntVector Above = GridPosition + FIntVector(0, 0, 1);
+		return IsFaceSturdy(Above, FIntVector(0, 0, -1)) || (Registry && Registry->HasBlockTag(GetBlockTypeAt(Above), TEXT("center_support_down")));
+	}
+
+	case EBlockBehavior::HangingMoss:
+		// HangingMossBlock.canStayAtPosition: puna stranica bloka iznad (MultifaceBlock.canAttachTo) ili ista mahovina
+		return CanMultifaceAttach(GridPosition, FIntVector(0, 0, 1)) || GetBlockTypeAt(GridPosition + FIntVector(0, 0, 1)) == Type;
+
+	case EBlockBehavior::Multiface:
+	case EBlockBehavior::Vine:
+	case EBlockBehavior::MossyCarpet:
+	{
+		// VineBlock.canSurvive: nakon getUpdatedState ostaje ijedna stranica. MultifaceBlock.updateShape skida
+		// stranicu bez oslonca i bez stranica postaje zrak. MossyCarpetBlock: tepih s dnom stoji na bloku koji nije
+		// zrak, bez dna na tepihu s dnom (canSurvive), a bez ijedne stranice nestaje (updateShape)
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+		if (!Def)
+		{
+			return false;
+		}
+		if (Def->Behavior == EBlockBehavior::MossyCarpet)
+		{
+			const FIntVector Below = GridPosition + FIntVector(0, 0, -1);
+			const EBlockType BelowType = GetBlockTypeAt(Below);
+			const bool bOnGround = Def->GetStatePropertyValue(State, TEXT("bottom")) == TEXT("true") ? BelowType != EBlockType::Air
+				: BelowType == Type && Def->GetStatePropertyValue(GetBlockStateAt(Below), TEXT("bottom")) == TEXT("true");
+			if (!bOnGround)
+			{
+				return false;
+			}
+		}
+		return HasAnyFace(*Def, GetFacesUpdatedState(*Def, GridPosition, State));
+	}
+
 	case EBlockBehavior::WallTorch:
 	case EBlockBehavior::RedstoneWallTorch:
 	{
@@ -631,7 +649,8 @@ void AVoxelWorld::NotifyNeighborsChanged(const FIntVector& Pos)
 		{
 			continue;
 		}
-		if (!CanBlockSurvive(Type, GetBlockStateAt(Neighbor), Neighbor))
+		// HangingMossBlock.updateShape bez oslonca samo zakaze tick (OnNeighborChangedForTicks), a tick je razbije
+		if (BehaviorByType[(uint16)Type] != EBlockBehavior::HangingMoss && !CanBlockSurvive(Type, GetBlockStateAt(Neighbor), Neighbor))
 		{
 			DestroyBlockAt(Neighbor, /*bDropItems=*/true);
 			continue;
@@ -646,7 +665,7 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 {
 	// BlockPlaceContext: kliknuti blok koji se moze zamijeniti (trava) predmet zauzme sam (replaceClicked)
 	const FIntVector ClickedPos = GridPosition - ClickedFace;
-	const bool bReplacingClicked = ClickedFace != FIntVector::ZeroValue && IsReplaceableFor(ClickedPos, Item);
+	const bool bReplacingClicked = ClickedFace != FIntVector::ZeroValue && IsReplaceableFor(ClickedPos, Item, bSecondaryUse);
 	if (bReplacingClicked)
 	{
 		GridPosition = ClickedPos;
@@ -654,7 +673,8 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 
 	// BlockItem.place: zamjenjiv blok na ciljnoj celiji predmet prepise, bez plijena. Podaci se
 	// prije pokusaja obrisu bez obavijesti susjedima, pa neuspjelo postavljanje ne mijenja nista.
-	if (!IsReplaceableFor(GridPosition, Item))
+	// Isti blok koji predmet dopunjuje (komad latica, stranica lisaja) ostaje: getStateForPlacement ga cita.
+	if (!IsReplaceableFor(GridPosition, Item, bSecondaryUse) || IsMergingPlacement(GridPosition, Item, bSecondaryUse))
 	{
 		return PlaceItemInCell(GridPosition, Item, ClickedFace, LookDirection, HitLocation, bSecondaryUse, bReplacingClicked);
 	}
@@ -685,7 +705,7 @@ FIntVector AVoxelWorld::GetPlacePosition(const FIntVector& Clicked, const FIntVe
 	return IsReplaceableFor(Clicked, Item) ? Clicked : Clicked + ClickedFace;
 }
 
-bool AVoxelWorld::IsReplaceableFor(const FIntVector& Pos, EItemType Item) const
+bool AVoxelWorld::IsReplaceableFor(const FIntVector& Pos, EItemType Item, bool bSecondaryUse) const
 {
 	// BlockBehaviour.canBeReplaced(context): canBeReplaced stanja i predmet u ruci nije predmet tog bloka.
 	// Snijeg je zamjenjiv samo s jednim slojem i ima svoje pravilo u PlaceItemInCell.
@@ -696,7 +716,57 @@ bool AVoxelWorld::IsReplaceableFor(const FIntVector& Pos, EItemType Item) const
 	}
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	return Def && Def->bReplaceable && Def->PlaceableFromItem != Item;
+	if (!Def)
+	{
+		return false;
+	}
+	const uint16 State = GetBlockStateAt(Pos);
+	switch (Def->Behavior)
+	{
+	case EBlockBehavior::FlowerBed:
+	case EBlockBehavior::LeafLitter:
+	{
+		// SegmentableBlock.canBeReplaced: bez Shifta predmet istog bloka dodaje komad dok ih nije cetiri
+		const TCHAR* Amount = Def->Behavior == EBlockBehavior::FlowerBed ? TEXT("flower_amount") : TEXT("segment_amount");
+		if (!bSecondaryUse && Def->PlaceableFromItem == Item && FCString::Atoi(*Def->GetStatePropertyValue(State, Amount)) < 4)
+		{
+			return true;
+		}
+		break;
+	}
+
+	case EBlockBehavior::Multiface:
+	{
+		// MultifaceBlock.canBeReplaced: drugi predmet uvijek, isti dok ima slobodnu stranicu (hasAnyVacantFace)
+		if (Def->PlaceableFromItem != Item)
+		{
+			return true;
+		}
+		for (const TCHAR* Name : { TEXT("down"), TEXT("up"), TEXT("north"), TEXT("south"), TEXT("west"), TEXT("east") })
+		{
+			if (Def->GetStatePropertyValue(State, Name) != TEXT("true"))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	case EBlockBehavior::Vine:
+	{
+		// VineBlock.canBeReplaced: kliknuta celija je povijusa s manje od pet stranica (bilo koji predmet)
+		int32 Faces = 0;
+		for (const TCHAR* Name : { TEXT("up"), TEXT("north"), TEXT("east"), TEXT("south"), TEXT("west") })
+		{
+			Faces += Def->GetStatePropertyValue(State, Name) == TEXT("true") ? 1 : 0;
+		}
+		return Faces < 5;
+	}
+
+	default:
+		break;
+	}
+	return Def->bReplaceable && Def->PlaceableFromItem != Item;
 }
 
 bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection,
@@ -1034,6 +1104,50 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 				}
 			}
 			return false;
+
+		case EBlockBehavior::FlowerBed:
+		case EBlockBehavior::LeafLitter:
+		case EBlockBehavior::Multiface:
+		case EBlockBehavior::Vine:
+		{
+			// SegmentableBlock, MultifaceBlock i VineBlock.getStateForPlacement: na istom bloku se dodaje komad
+			// ili stranica (setBlock s novim stanjem), inace novi blok
+			const int32 Placed = GetFlatPlantPlacementState(*BlockDef, GridPosition, Directions, Horizontal);
+			if (Placed < 0)
+			{
+				return false;
+			}
+			if (GetBlockTypeAt(GridPosition) == Type)
+			{
+				if (!SetBlockStateAt(GridPosition, (uint16)Placed))
+				{
+					return false;
+				}
+				UBlockSoundLibrary::PlayBlockSound(this, Type, EBlockSoundEvent::Place, GridToWorld(GridPosition.X, GridPosition.Y, GridPosition.Z));
+				NotifyNeighborsChanged(GridPosition);
+				return true;
+			}
+			State = (uint16)Placed;
+			break;
+		}
+
+		case EBlockBehavior::MossyCarpet:
+		{
+			// MossyCarpetBlock.getStateForPlacement: tepih s dnom i niskim stranicama uz pune stranice susjeda;
+			// setPlacedBy na blok iznad stavi tepih bez dna, svaku stranicu u pola slucajeva
+			State = GetFacesUpdatedState(*BlockDef, GridPosition, 0, /*bCreateSides=*/true);
+			if (!CanBlockSurvive(Type, State, GridPosition) || !PlaceBlockAt(GridPosition, Type, State))
+			{
+				return false;
+			}
+			const int32 Topper = GetMossyCarpetTopper(*BlockDef, GridPosition, []() { return FMath::RandBool(); });
+			if (Topper >= 0)
+			{
+				const FIntVector Above = GridPosition + FIntVector(0, 0, 1);
+				SetBlockType(Above.X, Above.Y, Above.Z, Type, (uint16)Topper);
+			}
+			return true;
+		}
 
 		case EBlockBehavior::WallSign:
 			// WallSignBlock.getStateForPlacement: prvi vodoravni smjer s popisa u

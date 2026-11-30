@@ -163,6 +163,14 @@ void AVoxelWorld::RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, 
 		TickEyeblossom(Pos, Type, /*bLongSound=*/false);
 		break;
 
+	case EBlockBehavior::HangingMoss:
+		// HangingMossBlock.tick: bez oslonca level.destroyBlock(pos, true)
+		if (!CanBlockSurvive(Type, State, Pos))
+		{
+			DestroyBlockAt(Pos, /*bDropItems=*/true);
+		}
+		break;
+
 	case EBlockBehavior::DirtPath:
 		// DirtPathBlock.tick -> FarmBlock.turnToDirt: postane zemlja (bez guranja entiteta prema gore)
 		if (!DirtPathCanSurvive(Pos))
@@ -314,6 +322,11 @@ void AVoxelWorld::OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Ty
 			ScheduleBlockTick(Pos, 1);
 		}
 	}
+	// HangingMossBlock.updateShape: bez oslonca tick za jedan tick, koji je razbije
+	if (BehaviorByType[(uint16)Type] == EBlockBehavior::HangingMoss && !CanBlockSurvive(Type, GetBlockStateAt(Pos), Pos))
+	{
+		ScheduleBlockTick(Pos, 1);
+	}
 	// DirtPathBlock.updateShape: blok iznad je postao cvrst - za jedan tick postane zemlja
 	if (BehaviorByType[(uint16)Type] == EBlockBehavior::DirtPath && !DirtPathCanSurvive(Pos))
 	{
@@ -425,6 +438,11 @@ void AVoxelWorld::RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uin
 	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Eyeblossom)
 	{
 		TickEyeblossom(Pos, Type, /*bLongSound=*/true);
+	}
+	// VineBlock.randomTick: povijusa raste
+	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Vine)
+	{
+		TickVine(Pos, State);
 	}
 }
 

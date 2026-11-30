@@ -1,0 +1,17 @@
+{
+  "id": "moss_carpet",
+  "type": "shaped",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "MossBlock"
+    }
+  },
+  "result": {
+    "item": "MossCarpet",
+    "count": 3
+  },
+  "gridSize": 2
+}

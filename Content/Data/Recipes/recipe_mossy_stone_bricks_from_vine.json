@@ -1,0 +1,17 @@
+{
+  "id": "mossy_stone_bricks_from_vine",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "StoneBricks"
+    },
+    {
+      "item": "Vine"
+    }
+  ],
+  "result": {
+    "item": "MossyStoneBricks",
+    "count": 1
+  },
+  "gridSize": 2
+}
