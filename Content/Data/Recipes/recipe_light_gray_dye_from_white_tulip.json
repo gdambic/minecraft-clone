@@ -1,0 +1,14 @@
+{
+  "id": "light_gray_dye_from_white_tulip",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "WhiteTulip"
+    }
+  ],
+  "result": {
+    "item": "LightGrayDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

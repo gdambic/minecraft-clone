@@ -1,0 +1,14 @@
+{
+  "id": "light_blue_dye_from_blue_orchid",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "BlueOrchid"
+    }
+  ],
+  "result": {
+    "item": "LightBlueDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

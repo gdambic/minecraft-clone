@@ -685,6 +685,11 @@ def build_model_master(light_collection, translucent=False):
     Blok s modelom nije puna kocka, pa je cijeli osvijetljen razinom svoje
     celije: C++ u svih 6 svjetlina upise istu vrijednost i materijal cita samo
     prvu (R). Dvostran je da model ne ovisi o redoslijedu vrhova trokuta.
+
+    Drugi UV kanal mesha nosi podatke plohe iz Minecraftovog modela (BlockModel.cpp):
+    U = 1 za plohu s "tintindex" (boja bioma: custom data 0-2 * TintFallback, kao
+    kod kocki), V = svjetlina elementa s "light_emission" (krijesnice), koja se
+    uzima kad je veca od svjetline celije.
     """
     asset_name = MASTER_MODEL_TRANSLUCENT if translucent else MASTER_MODEL
     package_path = "{0}/{1}".format(MATERIAL_DIR, asset_name)
@@ -712,18 +717,43 @@ def build_model_master(light_collection, translucent=False):
     if fallback is not None:
         sampler.set_editor_property("texture", fallback)
 
-    _connect_property(sampler, "", material, unreal.MaterialProperty.MP_BASE_COLOR)
+    def channel(source, name, x, y):
+        mask = _expr(material, unreal.MaterialExpressionComponentMask, x, y)
+        for key in ("r", "g", "b", "a"):
+            mask.set_editor_property(key, key == name)
+        _connect(source, "", mask, "")
+        return mask
+
+    face_data = _expr(material, unreal.MaterialExpressionTextureCoordinate, -1500, -300)
+    face_data.set_editor_property("coordinate_index", 1)
+    tint_flag = channel(face_data, "r", -1300, -300)
+    emission = channel(face_data, "g", -1300, -150)
+
+    custom_tint = _expr(material, unreal.MaterialExpressionPerInstanceCustomData3Vector, -1500, -700)
+    custom_tint.set_editor_property("const_default_value", unreal.LinearColor(1.0, 1.0, 1.0, 1.0))
+    custom_tint.set_editor_property("data_index", 0)
+    tint_fallback = _expr(material, unreal.MaterialExpressionVectorParameter, -1500, -500)
+    tint_fallback.set_editor_property("parameter_name", "TintFallback")
+    tint_fallback.set_editor_property("default_value", unreal.LinearColor(1.0, 1.0, 1.0, 1.0))
+    final_tint = _product(material, custom_tint, tint_fallback, -1250, -600)
+    white = _expr(material, unreal.MaterialExpressionConstant3Vector, -1250, -750)
+    white.set_editor_property("constant", unreal.LinearColor(1.0, 1.0, 1.0, 1.0))
+    face_tint = _expr(material, unreal.MaterialExpressionLinearInterpolate, -1050, -600)
+    _connect(white, "", face_tint, "A")
+    _connect(final_tint, "", face_tint, "B")
+    _connect(tint_flag, "", face_tint, "Alpha")
+    base = _product(material, sampler, face_tint, -400, -200)
+
+    _connect_property(base, "", material, unreal.MaterialProperty.MP_BASE_COLOR)
     _connect_property(sampler, "A", material,
                       unreal.MaterialProperty.MP_OPACITY if translucent else unreal.MaterialProperty.MP_OPACITY_MASK)
 
     own_light = light_vector(material, LIGHT_DATA_INDEX_POS, "LightFallbackPos", -1100, 500)
-    mask_r = _expr(material, unreal.MaterialExpressionComponentMask, -700, 500)
-    mask_r.set_editor_property("r", True)
-    mask_r.set_editor_property("g", False)
-    mask_r.set_editor_property("b", False)
-    mask_r.set_editor_property("a", False)
-    _connect(own_light, "", mask_r, "")
-    connect_block_light(material, sampler, mask_r, light_collection, -500, 500)
+    mask_r = channel(own_light, "r", -700, 500)
+    brightness = _expr(material, unreal.MaterialExpressionMax, -600, 400)
+    _connect(mask_r, "", brightness, "A")
+    _connect(emission, "", brightness, "B")
+    connect_block_light(material, base, brightness, light_collection, -500, 500)
 
     roughness = _expr(material, unreal.MaterialExpressionScalarParameter, -600, 300)
     roughness.set_editor_property("parameter_name", "Roughness")

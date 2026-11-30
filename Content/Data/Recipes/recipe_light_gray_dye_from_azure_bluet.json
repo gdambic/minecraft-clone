@@ -1,0 +1,14 @@
+{
+  "id": "light_gray_dye_from_azure_bluet",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "AzureBluet"
+    }
+  ],
+  "result": {
+    "item": "LightGrayDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

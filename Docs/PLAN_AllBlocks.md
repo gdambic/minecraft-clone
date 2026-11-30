@@ -1,7 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 5 i dio 6a su gotovi (vidi "Što je napravljeno" na kraju).
-Sljedeći je korak 6, dio 6b (odjeljak 5c). Otvoreno je
+Stanje: odluke su donesene, koraci 1 do 5 i dijelovi 6a i 6b su gotovi (vidi "Što je napravljeno" na kraju).
+Sljedeći je korak 6, dio 6c (odjeljak 5c). Otvoreno je
 jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
@@ -790,3 +790,56 @@ Provjera: `voxel.leaftest` (`[LEAF] test GOTOVO: neuspjelih provjera 0 -> OK`): 
 biljaka, boja, udaljenost svakog lišća stabala oko igrača prema `updateDistance`, niz lišća uz deblo
 (1 do 6, pa 7), trulenje samo na 7, niz bez debla (sve 7, sve istrune, igračevo ostaje), postavljanje
 sadnica, viseća sadnica mangrove, otpadanje bez zemlje i kolizija azaleje.
+
+
+Korak 6, dio 6b, gotov je: niska trava, paprat, grm, mrtvi grm, niska i visoka suha trava, grm s
+krijesnicama, trinaest cvjetova, otvoreni i zatvoreni oko-cvijet te dvostruke biljke (visoka trava, velika
+paprat, suncokret, jorgovan, ružin grm, božur i vrčasta biljka), ukupno 29 blokova, i škare. Svi su
+generirani iz jara, a recepti za boje iz cvijeća došli su sami s predmetima.
+
+Biljke stoje na bloku s oznakom `dirt` kao sadnice. Mrtvi grm i suhe trave stoje na oznaci
+`dry_vegetation_may_place_on` (pijesak, terakota, zemlja), kao `DryVegetationBlock.mayPlaceOn`. Model
+biljke pomaknut je po položaju kao Minecraftov `OffsetType`: dump sada ispisuje vrstu pomaka (XZ ili XYZ),
+najveći pomak i pomak na četiri položaja, a igra ga računa formulom `Mth.getSeed` iz bytecodea. Obje
+polovice visoke trave imaju isti pomak jer seed ne gleda visinu. Obris cvijeta prati pomak, obris trave
+ne, kao u Minecraftu (`FlowerBlock.getShape` pomiče oblik, `TallGrassBlock.getShape` ne).
+
+Trava se može zamijeniti (`canBeReplaced`). Predmet kliknut na travu zauzme njeno mjesto, a predmet
+postavljen kraj trave prepiše travu na ciljnoj ćeliji, bez plijena. Predmet iste biljke je ne zamjenjuje.
+To je Minecraftov `BlockPlaceContext`: pri zamjeni kliknutog bloka smjerovi se ne preslažu po kliknutoj
+stranici, a ploča, stepenice i poklopac računaju polovicu po kliknutoj ćeliji.
+
+Dvostruka biljka postavlja obje polovice (`half`), samo ako je iznad zrak ili trava. Lom bilo koje
+polovice ukloni obje, kao `DoublePlantBlock.updateShape`; suncokret ispusti jedan predmet, a visoka trava
+škarama dvije niske trave. Za to je tablica plijena dobila uvjet `location_check` (blok na pomaku od
+razbijenog), jer visoka trava gleda svoju drugu polovicu.
+
+Boja trave dolazi samo na plohe s `tintindex` (`BlockColors`: niska trava, paprat, grm, visoka trava i
+velika paprat). Model bloka sada nosi drugi UV kanal: oznaku `tintindex` i svjetlinu elementa s
+`light_emission`, pa krijesnice i oko-cvijet svijetle i u mraku. Ikona trave obojena je bojom iz
+`colormap/grass.png` za temperaturu 0.5 i vlagu 1.0, kao `GrassColorSource` predmeta.
+
+Usput je ispravljen križni model: Minecraftov `rescale` u zakretu elementa (`BlockElementRotation`)
+rastegne element okomito na os za 1 / cos 45°, pa biljka ide od kuta do kuta ćelije. Igra to dosad nije
+čitala, pa su i sadnice iz 6a bile uže. Ispravljen je i generator: dodatni predmeti (gruda snijega, škare)
+dobivaju Minecraftovu veličinu hrpe (16 i 1).
+
+Oko-cvijet se otvara i zatvara po dobu dana. Igra nema Minecraftovo sunce (odluka 5), pa je dobila sat:
+`dayTime` raste za jedan po ticku blokova, 24000 po danu. Cvijet je otvoren od ticka 12600 do 23401
+(`timeline/day.json`). U nasumičnom ticku cvijet koji ne odgovara dobu promijeni vrstu uz dugi zvuk, a
+istim cvjetovima u kvadru 7 × 5 × 7 zakaže tick za 5 do 10 tickova po bloku udaljenosti, pa se promjena
+širi kao val s kratkim zvukom. `voxel.time [ticks]` ispiše ili postavi sat.
+
+Škare imaju recept i brzine iz `ShearsItem.createToolProperties`: lišće 15, vuna 5, ostalo kao ruka.
+Lišće škarama pada za jedan tick, vuna za 0.25 s.
+
+Pojednostavljeno: trava i sjemenke. Trava bez škara ne ispušta ništa, jer sjemenke čekaju oranicu
+(odluka 2). Grm s krijesnicama nema krijesnice ni zvuk noću, jer oboje ovisi o svjetlu neba (odluka 5);
+mrtvi grm, suhe trave i oko-cvijet nemaju ambijentalne zvukove, a promjena oko-cvijeta nema čestice.
+Fokusirani blok trave nosi koliziju za nišan pomaknutu s modelom, dok obris ostaje u sredini. Generator
+svijeta još ne sadi travu i cvijeće; to dolazi s biomima.
+
+Provjera: `voxel.planttest` (`[PLANT] test GOTOVO: neuspjelih provjera 0 -> OK`): podaci 29 biljaka
+(model, kolizija, zamjenjive, boja trave), pomak prema dumpu na četiri položaja, širina križnog modela i
+svijetli elementi krijesnica, podloga, zamjena trave, dvostruke biljke i njihov plijen, plijen sa
+škarama, škare (recept, brzina, hrpa) i oko-cvijet po dobu dana i u valu.

@@ -183,6 +183,36 @@ namespace
 					}
 				}
 			}
+			else if (Type == TEXT("location_check"))
+			{
+				// LocationCheck: samo predikat bloka (blocks i state) na pomaku; Minecraftov y je nas Z, z nas Y
+				Result.Kind = EKind::LocationCheck;
+				int32 X = 0, Y = 0, Z = 0;
+				Json->TryGetNumberField(TEXT("offsetX"), X);
+				Json->TryGetNumberField(TEXT("offsetY"), Y);
+				Json->TryGetNumberField(TEXT("offsetZ"), Z);
+				Result.Offset = FIntVector(X, Z, Y);
+				const TSharedPtr<FJsonObject>* Predicate = nullptr;
+				const TSharedPtr<FJsonObject>* BlockPredicate = nullptr;
+				FString Blocks;
+				if (!Json->TryGetObjectField(TEXT("predicate"), Predicate) || (*Predicate)->Values.Num() != 1
+					|| !(*Predicate)->TryGetObjectField(TEXT("block"), BlockPredicate)
+					|| !(*BlockPredicate)->TryGetStringField(TEXT("blocks"), Blocks))
+				{
+					Problem(TEXT("location_check bez jednog bloka"));
+					Result.Kind = EKind::Never;
+					return Result;
+				}
+				Result.Block = FLootTable::BlockFromId(Blocks);
+				const TSharedPtr<FJsonObject>* State = nullptr;
+				if ((*BlockPredicate)->TryGetObjectField(TEXT("state"), State))
+				{
+					for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : (*State)->Values)
+					{
+						Result.Properties.Emplace(Pair.Key, Pair.Value->AsString());
+					}
+				}
+			}
 			else if (Type == TEXT("match_tool"))
 			{
 				Result.Kind = EKind::MatchTool;
@@ -386,6 +416,8 @@ namespace
 			return false;
 		case EKind::Inverted:
 			return !TestCondition(Condition.Terms[0], Context);
+		case EKind::LocationCheck:
+			return Context.CheckLocation && Context.CheckLocation(Condition.Offset, Condition.Block, Condition.Properties);
 		case EKind::TableBonus:
 			// Razina zacaranja je 0: Chances[0]
 			return Condition.Chances.Num() > 0 && Context.Random->GetFraction() < Condition.Chances[0];

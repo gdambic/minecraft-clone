@@ -506,6 +506,45 @@
     }
   },
   {
+    "group": "Crop",
+    "hit": [
+      "/Game/Audio/Blocks/Crop/Hit_1",
+      "/Game/Audio/Blocks/Crop/Hit_2",
+      "/Game/Audio/Blocks/Crop/Hit_3",
+      "/Game/Audio/Blocks/Crop/Hit_4",
+      "/Game/Audio/Blocks/Crop/Hit_5",
+      "/Game/Audio/Blocks/Crop/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Crop/Break_1",
+      "/Game/Audio/Blocks/Crop/Break_2",
+      "/Game/Audio/Blocks/Crop/Break_3",
+      "/Game/Audio/Blocks/Crop/Break_4",
+      "/Game/Audio/Blocks/Crop/Break_5",
+      "/Game/Audio/Blocks/Crop/Break_6"
+    ],
+    "place": [],
+    "sources": {
+      "hit": [
+        "step/grass1.ogg",
+        "step/grass2.ogg",
+        "step/grass3.ogg",
+        "step/grass4.ogg",
+        "step/grass5.ogg",
+        "step/grass6.ogg"
+      ],
+      "break": [
+        "block/bamboo/sapling_place1.ogg",
+        "block/bamboo/sapling_place2.ogg",
+        "block/bamboo/sapling_place3.ogg",
+        "block/bamboo/sapling_place4.ogg",
+        "block/bamboo/sapling_place5.ogg",
+        "block/bamboo/sapling_place6.ogg"
+      ],
+      "place": []
+    }
+  },
+  {
     "group": "Deepslate",
     "hit": [
       "/Game/Audio/Blocks/Deepslate/Hit_1",
@@ -1417,6 +1456,55 @@
         "dig/snow2.ogg",
         "dig/snow3.ogg",
         "dig/snow4.ogg"
+      ]
+    }
+  },
+  {
+    "group": "SweetBerryBush",
+    "hit": [
+      "/Game/Audio/Blocks/SweetBerryBush/Hit_1",
+      "/Game/Audio/Blocks/SweetBerryBush/Hit_2",
+      "/Game/Audio/Blocks/SweetBerryBush/Hit_3",
+      "/Game/Audio/Blocks/SweetBerryBush/Hit_4",
+      "/Game/Audio/Blocks/SweetBerryBush/Hit_5",
+      "/Game/Audio/Blocks/SweetBerryBush/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/SweetBerryBush/Break_1",
+      "/Game/Audio/Blocks/SweetBerryBush/Break_2",
+      "/Game/Audio/Blocks/SweetBerryBush/Break_3",
+      "/Game/Audio/Blocks/SweetBerryBush/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/SweetBerryBush/Place_1",
+      "/Game/Audio/Blocks/SweetBerryBush/Place_2",
+      "/Game/Audio/Blocks/SweetBerryBush/Place_3",
+      "/Game/Audio/Blocks/SweetBerryBush/Place_4",
+      "/Game/Audio/Blocks/SweetBerryBush/Place_5",
+      "/Game/Audio/Blocks/SweetBerryBush/Place_6"
+    ],
+    "sources": {
+      "hit": [
+        "step/grass1.ogg",
+        "step/grass2.ogg",
+        "step/grass3.ogg",
+        "step/grass4.ogg",
+        "step/grass5.ogg",
+        "step/grass6.ogg"
+      ],
+      "break": [
+        "block/sweet_berry_bush/break1.ogg",
+        "block/sweet_berry_bush/break2.ogg",
+        "block/sweet_berry_bush/break3.ogg",
+        "block/sweet_berry_bush/break4.ogg"
+      ],
+      "place": [
+        "block/sweet_berry_bush/place1.ogg",
+        "block/sweet_berry_bush/place2.ogg",
+        "block/sweet_berry_bush/place3.ogg",
+        "block/sweet_berry_bush/place4.ogg",
+        "block/sweet_berry_bush/place5.ogg",
+        "block/sweet_berry_bush/place6.ogg"
       ]
     }
   },

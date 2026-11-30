@@ -71,6 +71,8 @@ void AVoxelWorld::TickBlocks(float DeltaSeconds)
 void AVoxelWorld::StepBlockTick()
 {
 	BlockTickCount++;
+	// ServerLevel.tickTime: doba dana raste za jedan po ticku
+	DayTime++;
 	RestoreStashedBlockTicks();
 	RunDueScheduledTicks();
 	RunRandomTicks();
@@ -155,6 +157,10 @@ void AVoxelWorld::RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, 
 
 	case EBlockBehavior::Leaves:
 		TickLeaves(Pos, State);
+		break;
+
+	case EBlockBehavior::Eyeblossom:
+		TickEyeblossom(Pos, Type, /*bLongSound=*/false);
 		break;
 
 	case EBlockBehavior::DirtPath:
@@ -414,6 +420,11 @@ void AVoxelWorld::RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uin
 	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Leaves && IsLeafDecaying(Type, State))
 	{
 		DestroyBlockAt(Pos, /*bDropItems=*/true);
+	}
+	// EyeblossomBlock.randomTick: otvori se ili zatvori po dobu dana
+	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Eyeblossom)
+	{
+		TickEyeblossom(Pos, Type, /*bLongSound=*/true);
 	}
 }
 

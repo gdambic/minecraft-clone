@@ -1,0 +1,18 @@
+{
+  "id": "shears",
+  "type": "shaped",
+  "pattern": [
+    " #",
+    "# "
+  ],
+  "key": {
+    "#": {
+      "item": "IronIngot"
+    }
+  },
+  "result": {
+    "item": "Shears",
+    "count": 1
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,14 @@
+{
+  "id": "light_gray_dye_from_oxeye_daisy",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "OxeyeDaisy"
+    }
+  ],
+  "result": {
+    "item": "LightGrayDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

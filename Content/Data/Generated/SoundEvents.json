@@ -319,6 +319,68 @@
       "asset": "/Game/Audio/Events/block_cherry_wood_trapdoor_open/S_3"
     }
   ],
+  "block.eyeblossom.close": [
+    {
+      "source": "block/eyeblossom/eyeblossom_close1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_eyeblossom_close/S_1"
+    },
+    {
+      "source": "block/eyeblossom/eyeblossom_close2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_eyeblossom_close/S_2"
+    },
+    {
+      "source": "block/eyeblossom/eyeblossom_close3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_eyeblossom_close/S_3"
+    }
+  ],
+  "block.eyeblossom.close_long": [
+    {
+      "source": "block/eyeblossom/eyeblossom_close_long.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_eyeblossom_close_long/S_1"
+    }
+  ],
+  "block.eyeblossom.open": [
+    {
+      "source": "block/eyeblossom/eyeblossom_open1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_eyeblossom_open/S_1"
+    },
+    {
+      "source": "block/eyeblossom/eyeblossom_open2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_eyeblossom_open/S_2"
+    },
+    {
+      "source": "block/eyeblossom/eyeblossom_open3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_eyeblossom_open/S_3"
+    },
+    {
+      "source": "block/eyeblossom/eyeblossom_open4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_eyeblossom_open/S_4"
+    }
+  ],
+  "block.eyeblossom.open_long": [
+    {
+      "source": "block/eyeblossom/eyeblossom_open_long.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_eyeblossom_open_long/S_1"
+    }
+  ],
   "block.fence_gate.close": [
     {
       "source": "block/fence_gate/close1.ogg",

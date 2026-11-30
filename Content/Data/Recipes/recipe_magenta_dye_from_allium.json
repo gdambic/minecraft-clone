@@ -1,0 +1,14 @@
+{
+  "id": "magenta_dye_from_allium",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Allium"
+    }
+  ],
+  "result": {
+    "item": "MagentaDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

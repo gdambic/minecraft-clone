@@ -1,0 +1,14 @@
+{
+  "id": "pink_dye_from_peony",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Peony"
+    }
+  ],
+  "result": {
+    "item": "PinkDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

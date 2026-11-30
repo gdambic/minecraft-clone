@@ -405,7 +405,7 @@ FTransform AVoxelWorld::GetBlockInstanceTransform(const FIntVector& Pos, EBlockT
 		if (const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr)
 		{
 			FTransform Result = Def->GetStateTransform(State, BlockSize);
-			Result.AddToTranslation(Location);
+			Result.AddToTranslation(Location + GetBlockOffset(*Def, Pos));
 			return Result;
 		}
 	}
@@ -530,9 +530,13 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 
 	case EBlockBehavior::Vegetation:
 	case EBlockBehavior::MangrovePropagule:
+	case EBlockBehavior::Eyeblossom:
+	case EBlockBehavior::DoublePlant:
 	{
 		// VegetationBlock.canSurvive -> mayPlaceOn(blok ispod): oznaka dirt ili oranica (igra je nema);
-		// AzaleaBlock i MangrovePropaguleBlock jos i glina. Viseca sadnica mangrove treba lisce mangrove iznad.
+		// AzaleaBlock i MangrovePropaguleBlock jos i glina, DryVegetationBlock oznaka dry_vegetation_may_place_on.
+		// Viseca sadnica mangrove treba lisce mangrove iznad. DoublePlantBlock.canSurvive: gornja polovica
+		// stoji na donjoj iste biljke, donja kao ostale biljke.
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		if (!Def)
@@ -543,8 +547,14 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		{
 			return GetBlockTypeAt(GridPosition + FIntVector(0, 0, 1)) == EBlockType::MangroveLeaves;
 		}
-		const EBlockType BelowType = GetBlockTypeAt(GridPosition + FIntVector(0, 0, -1));
-		return Registry->HasBlockTag(BelowType, TEXT("dirt")) || Def->PlaceOn.Contains(BelowType);
+		const FIntVector Below = GridPosition + FIntVector(0, 0, -1);
+		const EBlockType BelowType = GetBlockTypeAt(Below);
+		if (Def->Behavior == EBlockBehavior::DoublePlant && Def->GetStatePropertyValue(State, TEXT("half")) == TEXT("upper"))
+		{
+			return BelowType == Type && Def->GetStatePropertyValue(GetBlockStateAt(Below), TEXT("half")) == TEXT("lower");
+		}
+		const TCHAR* GroundTag = Def->PlaceOnTag.IsEmpty() ? TEXT("dirt") : *Def->PlaceOnTag;
+		return Registry->HasBlockTag(BelowType, GroundTag) || Def->PlaceOn.Contains(BelowType);
 	}
 
 	case EBlockBehavior::WallSign:
@@ -634,6 +644,64 @@ void AVoxelWorld::NotifyNeighborsChanged(const FIntVector& Pos)
 bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection,
 	const FVector* HitLocation, bool bSecondaryUse)
 {
+	// BlockPlaceContext: kliknuti blok koji se moze zamijeniti (trava) predmet zauzme sam (replaceClicked)
+	const FIntVector ClickedPos = GridPosition - ClickedFace;
+	const bool bReplacingClicked = ClickedFace != FIntVector::ZeroValue && IsReplaceableFor(ClickedPos, Item);
+	if (bReplacingClicked)
+	{
+		GridPosition = ClickedPos;
+	}
+
+	// BlockItem.place: zamjenjiv blok na ciljnoj celiji predmet prepise, bez plijena. Podaci se
+	// prije pokusaja obrisu bez obavijesti susjedima, pa neuspjelo postavljanje ne mijenja nista.
+	if (!IsReplaceableFor(GridPosition, Item))
+	{
+		return PlaceItemInCell(GridPosition, Item, ClickedFace, LookDirection, HitLocation, bSecondaryUse, bReplacingClicked);
+	}
+	const EBlockType OldType = GetBlockTypeAt(GridPosition);
+	const uint16 OldState = GetBlockStateAt(GridPosition);
+	ABlock* OldActor = Blocks.FindRef(GridPosition);
+	SetBlockData(GridPosition, EBlockType::Air, /*bMarkModified=*/true);
+	RemoveBlockInstance(GridPosition);
+	if (PlaceItemInCell(GridPosition, Item, ClickedFace, LookDirection, HitLocation, bSecondaryUse, bReplacingClicked))
+	{
+		if (OldActor && Blocks.FindRef(GridPosition) == OldActor)
+		{
+			Blocks.Remove(GridPosition);
+			OldActor->Destroy();
+		}
+		return true;
+	}
+	SetBlockData(GridPosition, OldType, /*bMarkModified=*/true, OldState);
+	if (!OldActor)
+	{
+		AddBlockInstance(GridPosition, OldType);
+	}
+	return false;
+}
+
+FIntVector AVoxelWorld::GetPlacePosition(const FIntVector& Clicked, const FIntVector& ClickedFace, EItemType Item) const
+{
+	return IsReplaceableFor(Clicked, Item) ? Clicked : Clicked + ClickedFace;
+}
+
+bool AVoxelWorld::IsReplaceableFor(const FIntVector& Pos, EItemType Item) const
+{
+	// BlockBehaviour.canBeReplaced(context): canBeReplaced stanja i predmet u ruci nije predmet tog bloka.
+	// Snijeg je zamjenjiv samo s jednim slojem i ima svoje pravilo u PlaceItemInCell.
+	const EBlockType Type = GetBlockTypeAt(Pos);
+	if (Type == EBlockType::Air || BehaviorByType[(uint16)Type] == EBlockBehavior::SnowLayer)
+	{
+		return false;
+	}
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+	return Def && Def->bReplaceable && Def->PlaceableFromItem != Item;
+}
+
+bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection,
+	const FVector* HitLocation, bool bSecondaryUse, bool bReplacingClicked)
+{
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* BlockDef = Registry ? Registry->GetBlockForItem(Item) : nullptr;
 	if (!BlockDef)
@@ -649,8 +717,9 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 	{
 		return (FVector(A) | Look) > (FVector(B) | Look);
 	});
+	// Kad zamjenjuje kliknuti blok, poredak ostaje samo po pogledu (BlockPlaceContext.getNearestLookingDirections)
 	const FIntVector Behind = ClickedFace * -1;
-	if (ClickedFace != FIntVector::ZeroValue && Directions.Remove(Behind) > 0)
+	if (!bReplacingClicked && ClickedFace != FIntVector::ZeroValue && Directions.Remove(Behind) > 0)
 	{
 		Directions.Insert(Behind, 0);
 	}
@@ -663,7 +732,7 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 	// SnowLayerBlock.canBeReplaced: snijeg na snijegu dodaje sloj (na kliknutom snijegu samo klikom
 	// na gornju stranicu); jedan sloj snijega zamijeni bilo koji drugi blok
 	{
-		const FIntVector Clicked = GridPosition - ClickedFace;
+		const FIntVector Clicked = bReplacingClicked ? GridPosition : GridPosition - ClickedFace;
 		const auto SnowLayers = [this, Registry](const FIntVector& At)
 		{
 			const EBlockType AtType = GetBlockTypeAt(At);
@@ -719,7 +788,7 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 		// se klikne gornja stranica; uz Shift u smjeru kliknute stranice. Vodoravno najvise 7 koraka.
 		const EBlockType Type = BlockDef->BlockType;
 		FIntVector Target = GridPosition;
-		const FIntVector Clicked = GridPosition - ClickedFace;
+		const FIntVector Clicked = bReplacingClicked ? GridPosition : GridPosition - ClickedFace;
 		if (ClickedFace != FIntVector::ZeroValue && GetBlockTypeAt(Clicked) == Type)
 		{
 			const FIntVector Direction = bSecondaryUse ? ClickedFace : ClickedFace.Z > 0 ? Horizontal : FIntVector(0, 0, 1);
@@ -788,11 +857,37 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 			return PlaceBlockAt(Above, Type, BlockDef->WithStatePropertyValue(State, TEXT("half"), TEXT("upper")));
 		}
 
+		case EBlockBehavior::DoublePlant:
+		{
+			// DoublePlantBlock.getStateForPlacement: celija iznad mora biti zamjenjiva (zrak, trava);
+			// setPlacedBy postavi gornju polovicu preko onoga sto je ondje
+			const FIntVector Above = GridPosition + FIntVector(0, 0, 1);
+			if (!IsValidZ(Above.Z) || (GetBlockTypeAt(Above) != EBlockType::Air && !IsReplaceableFor(Above, Item)))
+			{
+				return false;
+			}
+			if (!PlaceBlockAt(GridPosition, Type, BlockDef->WithStatePropertyValue(0, TEXT("half"), TEXT("lower"))))
+			{
+				return false;
+			}
+			if (GetBlockTypeAt(Above) != EBlockType::Air)
+			{
+				SetBlockData(Above, EBlockType::Air, /*bMarkModified=*/true);
+				RemoveBlockInstance(Above);
+				if (ABlock* Actor = Blocks.FindRef(Above))
+				{
+					Blocks.Remove(Above);
+					Actor->Destroy();
+				}
+			}
+			return PlaceBlockAt(Above, Type, BlockDef->WithStatePropertyValue(0, TEXT("half"), TEXT("upper")));
+		}
+
 		case EBlockBehavior::Trapdoor:
 		{
 			// TrapDoorBlock.getStateForPlacement: klik na bocnu stranicu - facing je ta stranica,
 			// half po visini klika; inace facing suprotno od pogleda, half po gornjoj/donjoj stranici
-			const FIntVector Clicked = GridPosition - ClickedFace;
+			const FIntVector Clicked = bReplacingClicked ? GridPosition : GridPosition - ClickedFace;
 			if (ClickedFace.Z == 0 && ClickedFace != FIntVector::ZeroValue)
 			{
 				const bool bUpperHalf = HitLocation && HitLocation->Z > GridToWorld(Clicked.X, Clicked.Y, Clicked.Z).Z;
@@ -833,7 +928,7 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 		{
 			// StairBlock.getStateForPlacement: facing = vodoravni smjer pogleda; half = TOP za klik
 			// na donju stranicu ili u gornju polovicu bocne; shape po susjedima (UpdateConnections)
-			const FIntVector Clicked = GridPosition - ClickedFace;
+			const FIntVector Clicked = bReplacingClicked ? GridPosition : GridPosition - ClickedFace;
 			const bool bUpperHalf = HitLocation && HitLocation->Z > GridToWorld(Clicked.X, Clicked.Y, Clicked.Z).Z;
 			const bool bTop = ClickedFace.Z < 0 || (ClickedFace.Z == 0 && bUpperHalf);
 			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal));
@@ -871,7 +966,7 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 		case EBlockBehavior::Slab:
 		{
 			// Je li klik u gornjoj polovici kliknute celije (clickLocation.y - pos.y > 0.5)
-			const FIntVector Clicked = GridPosition - ClickedFace;
+			const FIntVector Clicked = bReplacingClicked ? GridPosition : GridPosition - ClickedFace;
 			const bool bUpperHalf = HitLocation && HitLocation->Z > GridToWorld(Clicked.X, Clicked.Y, Clicked.Z).Z;
 			const auto SlabTypeAt = [this, BlockDef, Type](const FIntVector& Pos)
 			{

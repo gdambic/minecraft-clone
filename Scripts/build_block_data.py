@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import minecraft_block_audit as audit
 import minecraft_data
+import png_util
 
 PROJECT_DIR = minecraft_data.PROJECT_DIR
 DATA_DIR = os.path.join(PROJECT_DIR, "Content", "Data")
@@ -56,7 +57,9 @@ STEPS = [
                "ScaffoldingBlock"}),                                                              # dio 4e2
     ("step5", None),
     ("step6", {"TintedParticleLeavesBlock", "UntintedParticleLeavesBlock", "MangroveLeavesBlock",     # dio 6a
-               "SaplingBlock", "MangrovePropaguleBlock", "AzaleaBlock"}),
+               "SaplingBlock", "MangrovePropaguleBlock", "AzaleaBlock",
+               "TallGrassBlock", "BushBlock", "FireflyBushBlock", "DryVegetationBlock", "ShortDryGrassBlock",   # dio 6b
+               "TallDryGrassBlock", "FlowerBlock", "EyeblossomBlock", "DoublePlantBlock", "TallFlowerBlock"}),
 ]
 
 # Boja lisca po BlockColors (provjereno u bytecodeu): smreka i breza stalna boja (FoliageColor
@@ -66,6 +69,13 @@ LEAF_TINTS = {"spruce_leaves": "evergreen", "birch_leaves": "birch", "oak_leaves
 
 # Biljka uz VegetationBlock.mayPlaceOn (oznaka dirt) stoji jos i na ovim blokovima (AzaleaBlock, MangrovePropaguleBlock)
 VEGETATION_ALSO_ON = {"AzaleaBlock": ["clay"], "MangrovePropaguleBlock": ["clay"]}
+
+# Biljka koja ne stoji na oznaci dirt nego na drugoj (DryVegetationBlock.mayPlaceOn, provjereno u bytecodeu)
+VEGETATION_TAG = {"DryVegetationBlock": "dry_vegetation_may_place_on", "ShortDryGrassBlock": "dry_vegetation_may_place_on",
+                  "TallDryGrassBlock": "dry_vegetation_may_place_on"}
+
+# BlockColors (provjereno u bytecodeu): boja trave bioma na plohama s tintindex; ostale biljke bez boje
+GRASS_TINTS = ("short_grass", "fern", "bush", "tall_grass", "large_fern")
 
 # Ponasanje bloka s modelom po Minecraftovoj klasi
 MODEL_BEHAVIORS = {
@@ -90,6 +100,16 @@ MODEL_BEHAVIORS = {
     "ScaffoldingBlock": "Scaffolding",
     "SaplingBlock": "Vegetation",
     "AzaleaBlock": "Vegetation",
+    "TallGrassBlock": "Vegetation",
+    "BushBlock": "Vegetation",
+    "FireflyBushBlock": "Vegetation",
+    "DryVegetationBlock": "Vegetation",
+    "ShortDryGrassBlock": "Vegetation",
+    "TallDryGrassBlock": "Vegetation",
+    "FlowerBlock": "Vegetation",
+    "EyeblossomBlock": "Eyeblossom",
+    "DoublePlantBlock": "DoublePlant",
+    "TallFlowerBlock": "DoublePlant",
     "MangrovePropaguleBlock": "MangrovePropagule",
     "SnowLayerBlock": "SnowLayer",
     "DirtPathBlock": "DirtPath",
@@ -142,7 +162,7 @@ USE_SOUNDS = {
 # Oznake blokova koje pravila igre citaju (Content/Data/Generated/BlockTags.json). Uz
 # Minecraftove oznake "connection_exception" je Block.isExceptionForConnection (provjereno
 # u bytecodeu): lisce, barijera, bundeve, lubenica i shulker kutije.
-GAME_TAGS = ("dirt", "logs", "walls", "fences", "wooden_fences", "wall_post_override", "climbable", "all_hanging_signs",
+GAME_TAGS = ("dirt", "logs", "leaves", "wool", "dry_vegetation_may_place_on", "walls", "fences", "wooden_fences", "wall_post_override", "climbable", "all_hanging_signs",
              "wall_hanging_signs", "snow_layer_cannot_survive_on", "snow_layer_can_survive_on")
 
 # ShovelItem.FLATTENABLES (provjereno u bytecodeu): lopata desnim klikom pravi zemljani put
@@ -153,6 +173,8 @@ CONNECTION_EXCEPTIONS = ("barrier", "carved_pumpkin", "jack_o_lantern", "melon",
 EXTRA_ITEMS = {
     # Grumen snijega: plijen i sastojak snijega (bacanje ceka projektile)
     "step5": ["snowball"],
+    # Skare (ShearsItem): kopaju lisce i vunu, s njima trava i lisce ispustaju sebe
+    "step6": ["shears"],
     "step3": ["white_dye", "orange_dye", "magenta_dye", "light_blue_dye", "yellow_dye", "lime_dye", "pink_dye",
               "gray_dye", "light_gray_dye", "cyan_dye", "purple_dye", "blue_dye", "brown_dye", "green_dye",
               "red_dye", "black_dye"],
@@ -438,10 +460,19 @@ def translate_model(jar, model, atlas):
             faces[face] = {"uv": uv}
             if data.get("rotation"):
                 faces[face]["rotation"] = data["rotation"]
+            # Ploha koju BlockColors boji (boja bioma, ako je blok ima)
+            if "tintindex" in data:
+                faces[face]["tint"] = True
         out_element = {"from": element["from"], "to": element["to"], "faces": faces}
         if "rotation" in element:
             rotation = element["rotation"]
             out_element["rotation"] = {"origin": rotation["origin"], "axis": rotation["axis"], "angle": rotation["angle"]}
+            # BlockElementRotation.computeRescale: element se okomito na os rastegne za 1 / max(|cos|, |sin|)
+            if rotation.get("rescale"):
+                out_element["rotation"]["rescale"] = True
+        # Svijetli dio modela (krijesnice, oko-cvijet): crta se svjetlinom light_emission bez obzira na okolinu
+        if element.get("light_emission"):
+            out_element["lightEmission"] = element["light_emission"]
         out.append(out_element)
     return {"elements": out}
 
@@ -650,6 +681,14 @@ def block_entry(jar, block_id, block, item_name, sound_group):
     if state["randomTicks"]:
         entry["randomTicks"] = True
     entry["material"] = MATERIAL.format(name)
+    # BlockBehaviour.canBeReplaced (trava): predmet postavljen na nju ili kraj nje zauzme njeno mjesto
+    if state["replaceable"]:
+        entry["replaceable"] = True
+    # Nasumicni pomak modela po polozaju (OffsetType); obris ga prati samo kad ga getShape pomakne (cvijet)
+    if "offset" in block:
+        entry["offset"] = {k: v for k, v in block["offset"].items() if k != "samples"}
+        if block.get("shapeOffset"):
+            entry["shapeOffset"] = True
     if state["light"]:
         entry["lightLevel"] = state["light"]
     # Prozirna kocka (staklo): ne sakriva susjede; propusta svjetlo ako mu je lightBlock 0
@@ -691,10 +730,14 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry["properties"] = properties
         if behavior in STATE_COLLISION:
             entry["collision"] = state_collision(block, properties)
-        if behavior in ("Vegetation", "MangrovePropagule"):
+        if short in GRASS_TINTS:
+            entry["biomeTint"] = "grass"
+        if behavior in ("Vegetation", "MangrovePropagule", "Eyeblossom", "DoublePlant"):
             also = VEGETATION_ALSO_ON.get(block["class"][0])
             if also:
                 entry["placeOn"] = [camel(b) for b in also]
+            if block["class"][0] in VEGETATION_TAG:
+                entry["placeOnTag"] = VEGETATION_TAG[block["class"][0]]
             # Azaleja ima koliziju (grm), ostale biljke ne
             if state["collision"]:
                 entry["collision"] = state_collision(block, properties)
@@ -747,12 +790,28 @@ def block_entry(jar, block_id, block, item_name, sound_group):
     return entry
 
 
+def grass_color(jar, temperature, downfall):
+    """GrassColor.get -> ColorMapColorUtil.get (provjereno u bytecodeu): piksel iz colormap/grass.png."""
+    width, _height, rgba = png_util.decode_png(jar.jar.read("assets/minecraft/textures/colormap/grass.png"))
+    downfall *= temperature
+    index = (int((1.0 - downfall) * 255.0) << 8 | int((1.0 - temperature) * 255.0)) * 4
+    return "%02X%02X%02X" % tuple(rgba[index:index + 3])
+
+
 def item_texture(jar, item_id):
-    """Tekstura ravnog predmeta (item/generated): layer0 iz Minecraftovog modela predmeta."""
+    """
+    Tekstura ravnog predmeta (item/generated): layer0 iz Minecraftovog modela predmeta. Predmet
+    koji items/<id>.json boji (trava: "minecraft:grass" s temperaturom i vlagom) dobiva i boju.
+    """
     short = item_id.split(":")[-1]
-    model = (jar.json("assets/minecraft/items/%s.json" % short) or {}).get("model", {}).get("model")
+    definition = (jar.json("assets/minecraft/items/%s.json" % short) or {}).get("model", {})
+    model = definition.get("model")
     _elements, textures = resolve_model(jar, model) if model else ([], {})
-    return textures.get("layer0", "item/" + short).split(":")[-1]
+    texture = textures.get("layer0", "item/" + short).split(":")[-1]
+    tint = next((t for t in definition.get("tints", []) if t.get("type") == "minecraft:grass"), None)
+    if tint:
+        return {"texture": texture, "tint": grass_color(jar, tint["temperature"], tint["downfall"])}
+    return texture
 
 
 def item_entry(jar, item_id, fuel, display_block=None):
@@ -937,7 +996,7 @@ def main():
     for step in steps:
         for item_id in EXTRA_ITEMS.get(step, []):
             if camel(item_id) not in hand_items:
-                items.append(item_entry(jar, item_id, fuel))
+                items.append(item_entry(jar, "minecraft:" + item_id, fuel))
 
     # Recepti: rezultat i sastojci su predmeti koje igra ima (stari i novi)
     known_items = hand_items | {e["itemType"] for e in items}
@@ -1005,7 +1064,9 @@ def main():
             clicks[name] = {"on": sounds[0].split(":")[-1], "off": sounds[1].split(":")[-1]}
     write_json(os.path.join(GENERATED_DIR, "BlockUseSounds.json"), clicks)
     events = sorted({event for pair in clicks.values() for event in pair.values()}
-                    | {"item.dye.use", "item.shovel.flatten"})   # DyeItem.tryApplyToSign, ShovelItem.useOn
+                    | {"item.dye.use", "item.shovel.flatten",   # DyeItem.tryApplyToSign, ShovelItem.useOn
+                       # EyeblossomBlock.Type: randomTick svira dugi zvuk, odgodeni tick (val prema susjedima) kratki
+                       "block.eyeblossom.open_long", "block.eyeblossom.open", "block.eyeblossom.close_long", "block.eyeblossom.close"})
     write_json(os.path.join(GENERATED_DIR, "SoundEvents.json"), sound_events(events))
     recipe_dir = os.path.join(DATA_DIR, "Recipes")
     os.makedirs(recipe_dir, exist_ok=True)

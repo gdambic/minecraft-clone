@@ -1,0 +1,14 @@
+{
+  "id": "white_dye_from_lily_of_the_valley",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "LilyOfTheValley"
+    }
+  ],
+  "result": {
+    "item": "WhiteDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

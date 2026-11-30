@@ -1,0 +1,14 @@
+{
+  "id": "red_dye_from_rose_bush",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "RoseBush"
+    }
+  ],
+  "result": {
+    "item": "RedDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

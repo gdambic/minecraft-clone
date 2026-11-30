@@ -1,0 +1,14 @@
+{
+  "id": "blue_dye_from_cornflower",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Cornflower"
+    }
+  ],
+  "result": {
+    "item": "BlueDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

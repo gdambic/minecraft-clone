@@ -133,6 +133,14 @@
     }
   },
   {
+    "itemType": "Allium",
+    "displayName": "Allium",
+    "display": {
+      "type": "sprite",
+      "texture": "Allium"
+    }
+  },
+  {
     "itemType": "AndesiteSlab",
     "displayName": "Andesite Slab",
     "display": {
@@ -172,6 +180,14 @@
     "display": {
       "type": "block",
       "block": "AzaleaLeaves"
+    }
+  },
+  {
+    "itemType": "AzureBluet",
+    "displayName": "Azure Bluet",
+    "display": {
+      "type": "sprite",
+      "texture": "AzureBluet"
     }
   },
   {
@@ -510,6 +526,14 @@
     }
   },
   {
+    "itemType": "BlueOrchid",
+    "displayName": "Blue Orchid",
+    "display": {
+      "type": "sprite",
+      "texture": "BlueOrchid"
+    }
+  },
+  {
     "itemType": "BlueStainedGlass",
     "displayName": "Blue Stained Glass",
     "material": "/Game/Blocks/Materials/MI_BlueStainedGlass.MI_BlueStainedGlass",
@@ -658,6 +682,14 @@
     "display": {
       "type": "block",
       "block": "BrownWool"
+    }
+  },
+  {
+    "itemType": "Bush",
+    "displayName": "Bush",
+    "display": {
+      "type": "sprite",
+      "texture": "Bush"
     }
   },
   {
@@ -857,6 +889,14 @@
     }
   },
   {
+    "itemType": "ClosedEyeblossom",
+    "displayName": "Closed Eyeblossom",
+    "display": {
+      "type": "sprite",
+      "texture": "ClosedEyeblossom"
+    }
+  },
+  {
     "itemType": "CoalBlock",
     "burnTime": 16000,
     "displayName": "Block of Coal",
@@ -921,6 +961,14 @@
     "display": {
       "type": "sprite",
       "texture": "CobblestoneWall"
+    }
+  },
+  {
+    "itemType": "Cornflower",
+    "displayName": "Cornflower",
+    "display": {
+      "type": "sprite",
+      "texture": "Cornflower"
     }
   },
   {
@@ -1045,6 +1093,14 @@
     "display": {
       "type": "block",
       "block": "CyanWool"
+    }
+  },
+  {
+    "itemType": "Dandelion",
+    "displayName": "Dandelion",
+    "display": {
+      "type": "sprite",
+      "texture": "Dandelion"
     }
   },
   {
@@ -1181,6 +1237,15 @@
     }
   },
   {
+    "itemType": "DeadBush",
+    "burnTime": 100,
+    "displayName": "Dead Bush",
+    "display": {
+      "type": "sprite",
+      "texture": "DeadBush"
+    }
+  },
+  {
     "itemType": "DeepslateBrickSlab",
     "displayName": "Deepslate Brick Slab",
     "display": {
@@ -1294,6 +1359,22 @@
     "display": {
       "type": "block",
       "block": "EmeraldBlock"
+    }
+  },
+  {
+    "itemType": "Fern",
+    "displayName": "Fern",
+    "display": {
+      "type": "sprite",
+      "texture": "Fern"
+    }
+  },
+  {
+    "itemType": "FireflyBush",
+    "displayName": "Firefly Bush",
+    "display": {
+      "type": "sprite",
+      "texture": "FireflyBush"
     }
   },
   {
@@ -1673,6 +1754,14 @@
     }
   },
   {
+    "itemType": "LargeFern",
+    "displayName": "Large Fern",
+    "display": {
+      "type": "sprite",
+      "texture": "LargeFern"
+    }
+  },
+  {
     "itemType": "LightBlueCarpet",
     "burnTime": 67,
     "displayName": "Light Blue Carpet",
@@ -1796,6 +1885,22 @@
     "display": {
       "type": "block",
       "block": "LightGrayWool"
+    }
+  },
+  {
+    "itemType": "Lilac",
+    "displayName": "Lilac",
+    "display": {
+      "type": "sprite",
+      "texture": "Lilac"
+    }
+  },
+  {
+    "itemType": "LilyOfTheValley",
+    "displayName": "Lily of the Valley",
+    "display": {
+      "type": "sprite",
+      "texture": "LilyOfTheValley"
     }
   },
   {
@@ -2285,6 +2390,14 @@
     }
   },
   {
+    "itemType": "OpenEyeblossom",
+    "displayName": "Open Eyeblossom",
+    "display": {
+      "type": "sprite",
+      "texture": "OpenEyeblossom"
+    }
+  },
+  {
     "itemType": "OrangeCarpet",
     "burnTime": 67,
     "displayName": "Orange Carpet",
@@ -2338,6 +2451,14 @@
     }
   },
   {
+    "itemType": "OrangeTulip",
+    "displayName": "Orange Tulip",
+    "display": {
+      "type": "sprite",
+      "texture": "OrangeTulip"
+    }
+  },
+  {
     "itemType": "OrangeWool",
     "burnTime": 100,
     "displayName": "Orange Wool",
@@ -2345,6 +2466,14 @@
     "display": {
       "type": "block",
       "block": "OrangeWool"
+    }
+  },
+  {
+    "itemType": "OxeyeDaisy",
+    "displayName": "Oxeye Daisy",
+    "display": {
+      "type": "sprite",
+      "texture": "OxeyeDaisy"
     }
   },
   {
@@ -2499,6 +2628,14 @@
     }
   },
   {
+    "itemType": "Peony",
+    "displayName": "Peony",
+    "display": {
+      "type": "sprite",
+      "texture": "Peony"
+    }
+  },
+  {
     "itemType": "PetrifiedOakSlab",
     "displayName": "Petrified Oak Slab",
     "display": {
@@ -2560,6 +2697,14 @@
     }
   },
   {
+    "itemType": "PinkTulip",
+    "displayName": "Pink Tulip",
+    "display": {
+      "type": "sprite",
+      "texture": "PinkTulip"
+    }
+  },
+  {
     "itemType": "PinkWool",
     "burnTime": 100,
     "displayName": "Pink Wool",
@@ -2567,6 +2712,14 @@
     "display": {
       "type": "block",
       "block": "PinkWool"
+    }
+  },
+  {
+    "itemType": "PitcherPlant",
+    "displayName": "Pitcher Plant",
+    "display": {
+      "type": "sprite",
+      "texture": "PitcherPlant"
     }
   },
   {
@@ -2717,6 +2870,14 @@
     "display": {
       "type": "sprite",
       "texture": "PolishedTuffWall"
+    }
+  },
+  {
+    "itemType": "Poppy",
+    "displayName": "Poppy",
+    "display": {
+      "type": "sprite",
+      "texture": "Poppy"
     }
   },
   {
@@ -2896,6 +3057,14 @@
     }
   },
   {
+    "itemType": "RedTulip",
+    "displayName": "Red Tulip",
+    "display": {
+      "type": "sprite",
+      "texture": "RedTulip"
+    }
+  },
+  {
     "itemType": "RedWool",
     "burnTime": 100,
     "displayName": "Red Wool",
@@ -2921,6 +3090,14 @@
     "display": {
       "type": "block",
       "block": "RootedDirt"
+    }
+  },
+  {
+    "itemType": "RoseBush",
+    "displayName": "Rose Bush",
+    "display": {
+      "type": "sprite",
+      "texture": "RoseBush"
     }
   },
   {
@@ -2972,6 +3149,23 @@
     "display": {
       "type": "sprite",
       "texture": "Scaffolding"
+    }
+  },
+  {
+    "itemType": "ShortDryGrass",
+    "burnTime": 100,
+    "displayName": "Short Dry Grass",
+    "display": {
+      "type": "sprite",
+      "texture": "ShortDryGrass"
+    }
+  },
+  {
+    "itemType": "ShortGrass",
+    "displayName": "Short Grass",
+    "display": {
+      "type": "sprite",
+      "texture": "ShortGrass"
     }
   },
   {
@@ -3423,6 +3617,31 @@
     }
   },
   {
+    "itemType": "Sunflower",
+    "displayName": "Sunflower",
+    "display": {
+      "type": "sprite",
+      "texture": "Sunflower"
+    }
+  },
+  {
+    "itemType": "TallDryGrass",
+    "burnTime": 100,
+    "displayName": "Tall Dry Grass",
+    "display": {
+      "type": "sprite",
+      "texture": "TallDryGrass"
+    }
+  },
+  {
+    "itemType": "TallGrass",
+    "displayName": "Tall Grass",
+    "display": {
+      "type": "sprite",
+      "texture": "TallGrass"
+    }
+  },
+  {
     "itemType": "Terracotta",
     "displayName": "Terracotta",
     "material": "/Game/Blocks/Materials/MI_Terracotta.MI_Terracotta",
@@ -3438,6 +3657,14 @@
     "display": {
       "type": "block",
       "block": "TintedGlass"
+    }
+  },
+  {
+    "itemType": "Torchflower",
+    "displayName": "Torchflower",
+    "display": {
+      "type": "sprite",
+      "texture": "Torchflower"
     }
   },
   {
@@ -3551,6 +3778,14 @@
     }
   },
   {
+    "itemType": "WhiteTulip",
+    "displayName": "White Tulip",
+    "display": {
+      "type": "sprite",
+      "texture": "WhiteTulip"
+    }
+  },
+  {
     "itemType": "WhiteWool",
     "burnTime": 100,
     "displayName": "White Wool",
@@ -3621,6 +3856,15 @@
     "display": {
       "type": "block",
       "block": "YellowWool"
+    }
+  },
+  {
+    "itemType": "Snowball",
+    "maxStackSize": 16,
+    "displayName": "Snowball",
+    "display": {
+      "type": "sprite",
+      "texture": "Snowball"
     }
   },
   {
@@ -3768,11 +4012,12 @@
     }
   },
   {
-    "itemType": "Snowball",
-    "displayName": "Snowball",
+    "itemType": "Shears",
+    "maxStackSize": 1,
+    "displayName": "Shears",
     "display": {
       "type": "sprite",
-      "texture": "Snowball"
+      "texture": "Shears"
     }
   }
 ]

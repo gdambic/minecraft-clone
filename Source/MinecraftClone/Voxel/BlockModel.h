@@ -24,6 +24,9 @@ struct FBlockModelFace
 
 	/** Zakret teksture na licu u cetvrtinama kruga (JSON "rotation": 0/90/180/270, Minecraftov Quadrant) */
 	int32 RotationShift = 0;
+
+	/** Ploha s Minecraftovim "tintindex" (JSON "tint"): materijal je boji bojom bioma bloka */
+	bool bTint = false;
 };
 
 struct FBlockModelElement
@@ -39,6 +42,15 @@ struct FBlockModelElement
 
 	/** Stupnjevi; pozitivno = suprotno od kazaljke gledano s pozitivnog kraja osi */
 	float RotationAngle = 0.f;
+
+	/**
+	 * Minecraftov "rescale" (BlockElementRotation.computeRescale): prije zakreta se element okomito
+	 * na os rastegne za 1 / max(|cos|, |sin|), pa krizni model biljke ide od kuta do kuta celije
+	 */
+	bool bRescale = false;
+
+	/** Minecraftov "light_emission" (0-15): element se crta tom svjetlinom i u mraku (krijesnice) */
+	int32 LightEmission = 0;
 
 	/** Redom: down, up, north, south, west, east */
 	FBlockModelFace Faces[6];

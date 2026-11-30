@@ -1,0 +1,14 @@
+{
+  "id": "cyan_dye_from_pitcher_plant",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "PitcherPlant"
+    }
+  ],
+  "result": {
+    "item": "CyanDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

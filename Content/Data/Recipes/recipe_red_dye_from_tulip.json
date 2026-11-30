@@ -1,0 +1,14 @@
+{
+  "id": "red_dye_from_tulip",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "RedTulip"
+    }
+  ],
+  "result": {
+    "item": "RedDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

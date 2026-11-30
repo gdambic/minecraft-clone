@@ -1,0 +1,14 @@
+{
+  "id": "yellow_dye_from_sunflower",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Sunflower"
+    }
+  ],
+  "result": {
+    "item": "YellowDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

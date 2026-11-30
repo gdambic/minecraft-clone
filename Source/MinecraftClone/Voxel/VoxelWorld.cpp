@@ -2576,8 +2576,8 @@ ABlock* AVoxelWorld::PromoteToActor(FIntVector Pos)
 
 	// Spawn generički ABlock i inicijaliziraj iz registry-a; zakret i pomak dolaze iz stanja bloka
 	const FTransform StateTransform = BlockDefinition->GetStateTransform(GetBlockStateAt(Pos), BlockSize);
-	ABlock* NewBlock = GetWorld()->SpawnActor<ABlock>(ABlock::StaticClass(), WorldPos + StateTransform.GetLocation(),
-		StateTransform.Rotator(), SpawnParams);
+	ABlock* NewBlock = GetWorld()->SpawnActor<ABlock>(ABlock::StaticClass(),
+		WorldPos + StateTransform.GetLocation() + GetBlockOffset(*BlockDefinition, Pos), StateTransform.Rotator(), SpawnParams);
 
 	if (NewBlock)
 	{
@@ -2955,7 +2955,7 @@ void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems, EItemType Tool
 	if (bDropItems)
 	{
 		TArray<FLootDrop> Drops;
-		GetBlockDrops(Type, GetBlockStateAt(Pos), Tool, Drops, nullptr, bByEntity);
+		GetBlockDrops(Type, GetBlockStateAt(Pos), Tool, Drops, nullptr, bByEntity, &Pos);
 
 		// GridToWorld je srediste bloka (kocka centrirana na pivotu). Kao u
 		// Minecraftu (Block.popResource) drop dobije pomak do ±0.25 bloka po osi.
@@ -2976,7 +2976,8 @@ void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems, EItemType Tool
 	NotifyBlockDestroyed(Pos, Type);
 }
 
-void AVoxelWorld::GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& OutDrops, FRandomStream* Random, bool bByEntity) const
+void AVoxelWorld::GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& OutDrops, FRandomStream* Random,
+	bool bByEntity, const FIntVector* AtPos) const
 {
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
@@ -3003,6 +3004,28 @@ void AVoxelWorld::GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, T
 	Context.Tool = Tool;
 	Context.bHasEntity = bByEntity;
 	Context.Random = Random ? Random : &LocalRandom;
+	if (AtPos)
+	{
+		// location_check: blok na pomaku od razbijenog (visoka trava gleda svoju drugu polovicu)
+		const FIntVector Origin = *AtPos;
+		Context.CheckLocation = [this, Registry, Origin](const FIntVector& Offset, EBlockType Block, const TArray<TPair<FString, FString>>& Properties)
+		{
+			const FIntVector At = Origin + Offset;
+			if (GetBlockTypeAt(At) != Block)
+			{
+				return false;
+			}
+			const FBlockDefinition* AtDef = Registry->GetBlockDefinition(Block);
+			for (const TPair<FString, FString>& Property : Properties)
+			{
+				if (!AtDef || AtDef->GetStatePropertyValue(GetBlockStateAt(At), Property.Key) != Property.Value)
+				{
+					return false;
+				}
+			}
+			return true;
+		};
+	}
 	Table->GetRandomItems(Context, OutDrops);
 }
 
@@ -3615,7 +3638,8 @@ void AVoxelWorld::BuildBlockAssetCache()
 		bFullCubeByType[TypeIndex] = Def.bFullCube;
 		bBlocksLightByType[TypeIndex] = Def.bBlocksLight;
 		EmissionByType[TypeIndex] = (uint8)FMath::Clamp(Def.LightLevel, 0, 15);
-		bStateTransformByType[TypeIndex] = Def.StateYaw.Num() > 0;
+		// Stanje zakrece model ili je model pomaknut po polozaju (biljke, OffsetType)
+		bStateTransformByType[TypeIndex] = Def.StateYaw.Num() > 0 || Def.OffsetType != 0;
 		StateEmissionByType[TypeIndex] = Def.StateLightLevel;
 		StateVariantByType[TypeIndex] = Def.StateVariant;
 		StateRotationByType[TypeIndex].Reset();

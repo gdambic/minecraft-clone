@@ -1,0 +1,14 @@
+{
+  "id": "magenta_dye_from_lilac",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Lilac"
+    }
+  ],
+  "result": {
+    "item": "MagentaDye",
+    "count": 2
+  },
+  "gridSize": 2
+}

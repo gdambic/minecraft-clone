@@ -27,6 +27,12 @@ struct FLootContext
 	/** Je li blok razbio lik (LootContextParams.THIS_ENTITY); otapanje i otpadanje bez oslonca nemaju lika */
 	bool bHasEntity = false;
 
+	/**
+	 * Uvjet location_check (LootContextParams.ORIGIN): je li na pomaku od bloka (nase osi, Z gore) blok
+	 * zadane vrste sa zadanim svojstvima. Bez njega (tablica bez svijeta) uvjet ne prolazi.
+	 */
+	TFunction<bool(const FIntVector& Offset, EBlockType Block, const TArray<TPair<FString, FString>>& Properties)> CheckLocation;
+
 	FRandomStream* Random = nullptr;
 };
 
@@ -60,11 +66,12 @@ public:
 
 	struct FCondition
 	{
-		enum class EKind : uint8 { Never, Always, BlockState, MatchTool, AnyOf, AllOf, Inverted, TableBonus, RandomChance, EntityPresent };
+		enum class EKind : uint8 { Never, Always, BlockState, MatchTool, AnyOf, AllOf, Inverted, TableBonus, RandomChance, EntityPresent, LocationCheck };
 		EKind Kind = EKind::Never;
 		TArray<FCondition> Terms;
-		EBlockType Block = EBlockType::Air;                   // BlockState
-		TArray<TPair<FString, FString>> Properties;           // BlockState
+		EBlockType Block = EBlockType::Air;                   // BlockState, LocationCheck
+		TArray<TPair<FString, FString>> Properties;           // BlockState, LocationCheck
+		FIntVector Offset = FIntVector::ZeroValue;            // LocationCheck (Minecraftov offsetY je nas Z)
 		TArray<EItemType> Items;                              // MatchTool; prazno = svaki predmet
 		bool bNeedsEnchantment = false;                       // MatchTool s predicates.enchantments
 		TArray<float> Chances;                                // TableBonus

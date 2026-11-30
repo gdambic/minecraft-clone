@@ -630,8 +630,11 @@ void AFirstPersonCharacter::ShowBlockOutline(FIntVector GridPos, EBlockType Type
 
 	OutlineGridPos = GridPos;
 	BlockOutlineComponent->SetOutlineBox(VoxelWorld->GetBlockOutlineBox(Type, VoxelWorld->GetBlockStateAt(GridPos)));
-	BlockOutlineComponent->SetWorldLocation(
-		VoxelWorld->GridToWorld(GridPos.X, GridPos.Y, GridPos.Z));
+	// Obris cvijeta prati nasumicni pomak modela (getShape s getOffset), obris trave ne
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+	BlockOutlineComponent->SetWorldLocation(VoxelWorld->GridToWorld(GridPos.X, GridPos.Y, GridPos.Z)
+		+ (Def && Def->bShapeOffset ? VoxelWorld->GetBlockOffset(*Def, GridPos) : FVector::ZeroVector));
 	BlockOutlineComponent->SetVisibility(true);
 }
 
@@ -769,13 +772,15 @@ void AFirstPersonCharacter::PlaceBlock()
 	// bira pod ili zid prema kliknutoj stranici i pogledu, kao u Minecraftu).
 	const FVector LookDirection = FirstPersonCameraComponent
 		? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector();
+	// Kliknuta trava se zamijeni (BlockPlaceContext), pa predmet zavrsi na njenom mjestu
+	const FIntVector PlacedPos = VoxelWorld->GetPlacePosition(CurrentGridPos, NormalOffset, Slot.ItemType);
 	const bool bPlaced = VoxelWorld->PlaceItemAt(NewBlockPos, Slot.ItemType, NormalOffset, LookDirection, &CurrentHitLocation, bDescendHeld);
 	if (bPlaced)
 	{
 		// SignItem.updateCustomBlockEntityTag: postavljen znak odmah otvara upis prednje strane
-		if (VoxelWorld->GetSignData(NewBlockPos))
+		if (VoxelWorld->GetSignData(PlacedPos))
 		{
-			OpenSignEditor(NewBlockPos, true);
+			OpenSignEditor(PlacedPos, true);
 		}
 
 		// Oduzmi item iz hotbar slota
@@ -790,7 +795,7 @@ void AFirstPersonCharacter::PlaceBlock()
 		}
 
 		UE_LOG(LogMinecraftClone, Log, TEXT("Placed block at (%d, %d, %d), remaining: %d"),
-			NewBlockPos.X, NewBlockPos.Y, NewBlockPos.Z, NewQuantity);
+			PlacedPos.X, PlacedPos.Y, PlacedPos.Z, NewQuantity);
 	}
 }
 

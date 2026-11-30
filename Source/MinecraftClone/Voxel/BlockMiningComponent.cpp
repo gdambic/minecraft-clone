@@ -118,7 +118,13 @@ float UBlockMiningComponent::GetBreakTime(FIntVector GridPos, EItemType HeldItem
 	// alat zahtijeva bez njega traje dulje i ne ostavlja drop (canHarvest).
 	const bool bCorrectTool = UToolDataLibrary::IsCorrectTool(HeldItem, Def->ToolClass);
 	const bool bCanHarvest = UToolDataLibrary::CanHarvest(HeldItem, Def->ToolClass, Def->bRequiresTool, Def->RequiredToolTier);
-	const float MiningSpeed = bCorrectTool ? UToolDataLibrary::GetToolData(HeldItem).MiningSpeed : 1.0f;
+	float MiningSpeed = bCorrectTool ? UToolDataLibrary::GetToolData(HeldItem).MiningSpeed : 1.0f;
+	// ShearsItem.createToolProperties (provjereno u bytecodeu): lisce 15, vuna 5, ostalo 1 (paucina 15,
+	// povijusa i svjetlucavi lisaj 2 dolaze s tim blokovima)
+	if (HeldItem == EItemType::Shears)
+	{
+		MiningSpeed = Registry->HasBlockTag(Type, TEXT("leaves")) ? 15.0f : Registry->HasBlockTag(Type, TEXT("wool")) ? 5.0f : 1.0f;
+	}
 	if (bOutCanHarvest)
 	{
 		*bOutCanHarvest = bCanHarvest;

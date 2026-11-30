@@ -108,6 +108,16 @@ namespace
 			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Stripped);
 			Def.StrippedBlock = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
 		}
+		Entry->TryGetStringField(TEXT("placeOnTag"), Def.PlaceOnTag);
+		Entry->TryGetBoolField(TEXT("replaceable"), Def.bReplaceable);
+		const TSharedPtr<FJsonObject>* PlantOffset = nullptr;
+		if (Entry->TryGetObjectField(TEXT("offset"), PlantOffset))
+		{
+			Def.OffsetType = (*PlantOffset)->GetStringField(TEXT("type")) == TEXT("XYZ") ? 2 : 1;
+			(*PlantOffset)->TryGetNumberField(TEXT("maxHorizontal"), Def.MaxHorizontalOffset);
+			(*PlantOffset)->TryGetNumberField(TEXT("maxVertical"), Def.MaxVerticalOffset);
+		}
+		Entry->TryGetBoolField(TEXT("shapeOffset"), Def.bShapeOffset);
 		const TArray<TSharedPtr<FJsonValue>>* PlaceOn = nullptr;
 		if (Entry->TryGetArrayField(TEXT("placeOn"), PlaceOn))
 		{

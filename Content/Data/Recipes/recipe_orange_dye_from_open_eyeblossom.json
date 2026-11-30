@@ -1,0 +1,14 @@
+{
+  "id": "orange_dye_from_open_eyeblossom",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "OpenEyeblossom"
+    }
+  ],
+  "result": {
+    "item": "OrangeDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

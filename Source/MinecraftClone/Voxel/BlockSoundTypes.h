@@ -53,7 +53,9 @@ enum class EBlockSoundGroup : uint8
 	AzaleaLeaves,
 	CherrySapling,
 	FloweringAzalea,
-	CherryLeaves
+	CherryLeaves,
+	Crop,
+	SweetBerryBush
 };
 
 /** Dogadaj koji se cuje - svaki ima vlastitu listu sampleova u grupi. */

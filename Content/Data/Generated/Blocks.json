@@ -5505,7 +5505,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         },
         {
@@ -5544,7 +5545,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         }
       ]
@@ -9859,6 +9861,110 @@
       }
     },
     "behavior": "Pillar"
+  },
+  {
+    "blockType": "Allium",
+    "dropItemType": "Allium",
+    "placeableFromItem": "Allium",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Allium",
+    "material": "/Game/Blocks/Materials/MI_Allium.MI_Allium",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "AndesiteSlab",
@@ -16387,7 +16493,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         },
         {
@@ -16426,7 +16533,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         }
       ],
@@ -16462,6 +16570,110 @@
       "persistent": [
         "false",
         "true"
+      ]
+    }
+  },
+  {
+    "blockType": "AzureBluet",
+    "dropItemType": "AzureBluet",
+    "placeableFromItem": "AzureBluet",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Azure Bluet",
+    "material": "/Game/Blocks/Materials/MI_AzureBluet.MI_AzureBluet",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
       ]
     }
   },
@@ -33721,7 +33933,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         },
         {
@@ -33760,7 +33973,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         }
       ]
@@ -38934,6 +39148,110 @@
     "soundGroup": "Glass",
     "displayName": "Blue Ice",
     "material": "/Game/Blocks/Materials/MI_BlueIce.MI_BlueIce"
+  },
+  {
+    "blockType": "BlueOrchid",
+    "dropItemType": "BlueOrchid",
+    "placeableFromItem": "BlueOrchid",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Blue Orchid",
+    "material": "/Game/Blocks/Materials/MI_BlueOrchid.MI_BlueOrchid",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "BlueStainedGlass",
@@ -46615,6 +46933,110 @@
     "material": "/Game/Blocks/Materials/MI_BrownWool.MI_BrownWool"
   },
   {
+    "blockType": "Bush",
+    "dropItemType": "Bush",
+    "placeableFromItem": "Bush",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Bush",
+    "material": "/Game/Blocks/Materials/MI_Bush.MI_Bush",
+    "replaceable": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "biomeTint": "grass",
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
+  },
+  {
     "blockType": "CherryButton",
     "dropItemType": "CherryButton",
     "placeableFromItem": "CherryButton",
@@ -52119,7 +52541,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         },
         {
@@ -52158,7 +52581,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         }
       ]
@@ -56549,6 +56973,111 @@
     "soundGroup": "Gravel",
     "displayName": "Clay",
     "material": "/Game/Blocks/Materials/MI_Clay.MI_Clay"
+  },
+  {
+    "blockType": "ClosedEyeblossom",
+    "dropItemType": "ClosedEyeblossom",
+    "placeableFromItem": "ClosedEyeblossom",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Closed Eyeblossom",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_ClosedEyeblossom.MI_ClosedEyeblossom",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Eyeblossom",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "CoalBlock",
@@ -69130,6 +69659,110 @@
     ]
   },
   {
+    "blockType": "Cornflower",
+    "dropItemType": "Cornflower",
+    "placeableFromItem": "Cornflower",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Cornflower",
+    "material": "/Game/Blocks/Materials/MI_Cornflower.MI_Cornflower",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
+  },
+  {
     "blockType": "CrackedDeepslateBricks",
     "dropItemType": "CrackedDeepslateBricks",
     "placeableFromItem": "CrackedDeepslateBricks",
@@ -70405,6 +71038,110 @@
     "soundGroup": "Wool",
     "displayName": "Cyan Wool",
     "material": "/Game/Blocks/Materials/MI_CyanWool.MI_CyanWool"
+  },
+  {
+    "blockType": "Dandelion",
+    "dropItemType": "Dandelion",
+    "placeableFromItem": "Dandelion",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Dandelion",
+    "material": "/Game/Blocks/Materials/MI_Dandelion.MI_Dandelion",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "DarkOakButton",
@@ -75912,7 +76649,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         },
         {
@@ -75951,7 +76689,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         }
       ]
@@ -80251,6 +80990,106 @@
       }
     },
     "behavior": "Pillar"
+  },
+  {
+    "blockType": "DeadBush",
+    "dropItemType": "DeadBush",
+    "placeableFromItem": "DeadBush",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Dead Bush",
+    "material": "/Game/Blocks/Materials/MI_DeadBush.MI_DeadBush",
+    "replaceable": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "placeOnTag": "dry_vegetation_may_place_on",
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "DeepslateBrickSlab",
@@ -99220,6 +100059,300 @@
     "material": "/Game/Blocks/Materials/MI_EmeraldBlock.MI_EmeraldBlock"
   },
   {
+    "blockType": "Fern",
+    "dropItemType": "Fern",
+    "placeableFromItem": "Fern",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Fern",
+    "material": "/Game/Blocks/Materials/MI_Fern.MI_Fern",
+    "replaceable": true,
+    "offset": {
+      "type": "XYZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "biomeTint": "grass",
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "blockType": "FireflyBush",
+    "dropItemType": "FireflyBush",
+    "placeableFromItem": "FireflyBush",
+    "timeToDestroy": 0.0,
+    "soundGroup": "SweetBerryBush",
+    "displayName": "Firefly Bush",
+    "material": "/Game/Blocks/Materials/MI_FireflyBush.MI_FireflyBush",
+    "lightLevel": 2,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          },
+          "lightEmission": 15
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          },
+          "lightEmission": 15
+        }
+      ],
+      "textureSize": [
+        32,
+        16
+      ]
+    }
+  },
+  {
     "blockType": "FletchingTable",
     "dropItemType": "FletchingTable",
     "placeableFromItem": "FletchingTable",
@@ -99477,7 +100610,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         },
         {
@@ -99516,7 +100650,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         }
       ],
@@ -116325,7 +117460,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         },
         {
@@ -116364,7 +117500,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         }
       ]
@@ -120803,6 +121940,225 @@
     "material": "/Game/Blocks/Materials/MI_LapisBlock.MI_LapisBlock"
   },
   {
+    "blockType": "LargeFern",
+    "dropItemType": "LargeFern",
+    "placeableFromItem": "LargeFern",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Large Fern",
+    "material": "/Game/Blocks/Materials/MI_LargeFern.MI_LargeFern",
+    "replaceable": true,
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "fullCube": false,
+    "behavior": "DoublePlant",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "half": [
+        "lower",
+        "upper"
+      ]
+    },
+    "biomeTint": "grass",
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ],
+      "textureSize": [
+        32,
+        16
+      ]
+    },
+    "models": {
+      "large_fern_top": {
+        "elements": [
+          {
+            "from": [
+              0.8,
+              0,
+              8
+            ],
+            "to": [
+              15.2,
+              16,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          },
+          {
+            "from": [
+              8,
+              0,
+              0.8
+            ],
+            "to": [
+              8,
+              16,
+              15.2
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "half=lower": {},
+      "half=upper": {
+        "model": "large_fern_top"
+      }
+    }
+  },
+  {
     "blockType": "LightBlueCarpet",
     "dropItemType": "LightBlueCarpet",
     "placeableFromItem": "LightBlueCarpet",
@@ -122273,6 +123629,319 @@
     "soundGroup": "Wool",
     "displayName": "Light Gray Wool",
     "material": "/Game/Blocks/Materials/MI_LightGrayWool.MI_LightGrayWool"
+  },
+  {
+    "blockType": "Lilac",
+    "dropItemType": "Lilac",
+    "placeableFromItem": "Lilac",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Lilac",
+    "material": "/Game/Blocks/Materials/MI_Lilac.MI_Lilac",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "fullCube": false,
+    "behavior": "DoublePlant",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "half": [
+        "lower",
+        "upper"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ],
+      "textureSize": [
+        32,
+        16
+      ]
+    },
+    "models": {
+      "lilac_top": {
+        "elements": [
+          {
+            "from": [
+              0.8,
+              0,
+              8
+            ],
+            "to": [
+              15.2,
+              16,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          },
+          {
+            "from": [
+              8,
+              0,
+              0.8
+            ],
+            "to": [
+              8,
+              16,
+              15.2
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "half=lower": {},
+      "half=upper": {
+        "model": "lilac_top"
+      }
+    }
+  },
+  {
+    "blockType": "LilyOfTheValley",
+    "dropItemType": "LilyOfTheValley",
+    "placeableFromItem": "LilyOfTheValley",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Lily of the Valley",
+    "material": "/Game/Blocks/Materials/MI_LilyOfTheValley.MI_LilyOfTheValley",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "LimeCarpet",
@@ -129203,6 +130872,12 @@
     "displayName": "Mangrove Propagule",
     "randomTicks": true,
     "material": "/Game/Blocks/Materials/MI_MangrovePropagule.MI_MangrovePropagule",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
     "fullCube": false,
     "behavior": "MangrovePropagule",
     "blocksLight": false,
@@ -129266,7 +130941,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         },
         {
@@ -129305,7 +130981,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         },
         {
@@ -129344,7 +131021,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         },
         {
@@ -129383,7 +131061,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         }
       ],
@@ -160926,7 +162605,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         },
         {
@@ -160965,7 +162645,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         }
       ]
@@ -165279,6 +166960,197 @@
     "material": "/Game/Blocks/Materials/MI_Obsidian.MI_Obsidian"
   },
   {
+    "blockType": "OpenEyeblossom",
+    "dropItemType": "OpenEyeblossom",
+    "placeableFromItem": "OpenEyeblossom",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Open Eyeblossom",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_OpenEyeblossom.MI_OpenEyeblossom",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Eyeblossom",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          },
+          "lightEmission": 15
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          },
+          "lightEmission": 15
+        }
+      ],
+      "textureSize": [
+        32,
+        16
+      ]
+    }
+  },
+  {
     "blockType": "OrangeCarpet",
     "dropItemType": "OrangeCarpet",
     "placeableFromItem": "OrangeCarpet",
@@ -166006,6 +167878,110 @@
     "material": "/Game/Blocks/Materials/MI_OrangeTerracotta.MI_OrangeTerracotta"
   },
   {
+    "blockType": "OrangeTulip",
+    "dropItemType": "OrangeTulip",
+    "placeableFromItem": "OrangeTulip",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Orange Tulip",
+    "material": "/Game/Blocks/Materials/MI_OrangeTulip.MI_OrangeTulip",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
+  },
+  {
     "blockType": "OrangeWool",
     "dropItemType": "OrangeWool",
     "placeableFromItem": "OrangeWool",
@@ -166013,6 +167989,110 @@
     "soundGroup": "Wool",
     "displayName": "Orange Wool",
     "material": "/Game/Blocks/Materials/MI_OrangeWool.MI_OrangeWool"
+  },
+  {
+    "blockType": "OxeyeDaisy",
+    "dropItemType": "OxeyeDaisy",
+    "placeableFromItem": "OxeyeDaisy",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Oxeye Daisy",
+    "material": "/Game/Blocks/Materials/MI_OxeyeDaisy.MI_OxeyeDaisy",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "PackedIce",
@@ -171539,7 +173619,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         },
         {
@@ -171578,7 +173659,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         }
       ]
@@ -175895,6 +177977,215 @@
     "behavior": "Pillar"
   },
   {
+    "blockType": "Peony",
+    "dropItemType": "Peony",
+    "placeableFromItem": "Peony",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Peony",
+    "material": "/Game/Blocks/Materials/MI_Peony.MI_Peony",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "fullCube": false,
+    "behavior": "DoublePlant",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "half": [
+        "lower",
+        "upper"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ],
+      "textureSize": [
+        32,
+        16
+      ]
+    },
+    "models": {
+      "peony_top": {
+        "elements": [
+          {
+            "from": [
+              0.8,
+              0,
+              8
+            ],
+            "to": [
+              15.2,
+              16,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          },
+          {
+            "from": [
+              8,
+              0,
+              0.8
+            ],
+            "to": [
+              8,
+              16,
+              15.2
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "half=lower": {},
+      "half=upper": {
+        "model": "peony_top"
+      }
+    }
+  },
+  {
     "blockType": "PetrifiedOakSlab",
     "dropItemType": "PetrifiedOakSlab",
     "placeableFromItem": "PetrifiedOakSlab",
@@ -176853,6 +179144,110 @@
     "material": "/Game/Blocks/Materials/MI_PinkTerracotta.MI_PinkTerracotta"
   },
   {
+    "blockType": "PinkTulip",
+    "dropItemType": "PinkTulip",
+    "placeableFromItem": "PinkTulip",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Pink Tulip",
+    "material": "/Game/Blocks/Materials/MI_PinkTulip.MI_PinkTulip",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
+  },
+  {
     "blockType": "PinkWool",
     "dropItemType": "PinkWool",
     "placeableFromItem": "PinkWool",
@@ -176860,6 +179255,343 @@
     "soundGroup": "Wool",
     "displayName": "Pink Wool",
     "material": "/Game/Blocks/Materials/MI_PinkWool.MI_PinkWool"
+  },
+  {
+    "blockType": "PitcherPlant",
+    "dropItemType": "PitcherPlant",
+    "placeableFromItem": "PitcherPlant",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Crop",
+    "displayName": "Pitcher Plant",
+    "material": "/Game/Blocks/Materials/MI_PitcherPlant.MI_PitcherPlant",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "fullCube": false,
+    "behavior": "DoublePlant",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "half": [
+        "lower",
+        "upper"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            8,
+            -5,
+            0
+          ],
+          "to": [
+            8,
+            11,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                0,
+                16,
+                0
+              ],
+              "rotation": 270
+            },
+            "up": {
+              "uv": [
+                0,
+                0,
+                16,
+                0
+              ],
+              "rotation": 90
+            },
+            "north": {
+              "uv": [
+                0,
+                0,
+                0,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                0,
+                16
+              ]
+            },
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              3,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            0,
+            -5,
+            8
+          ],
+          "to": [
+            16,
+            11,
+            8
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                0,
+                16,
+                0
+              ]
+            },
+            "up": {
+              "uv": [
+                0,
+                0,
+                16,
+                0
+              ]
+            },
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "west": {
+              "uv": [
+                0,
+                0,
+                0,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                0,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              3,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        }
+      ],
+      "textureSize": [
+        32,
+        16
+      ]
+    },
+    "models": {
+      "pitcher_plant_top": {
+        "elements": [
+          {
+            "from": [
+              8,
+              -5,
+              0
+            ],
+            "to": [
+              8,
+              11,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  0
+                ],
+                "rotation": 270
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  0
+                ],
+                "rotation": 90
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                19,
+                8
+              ],
+              "axis": "y",
+              "angle": 45
+            }
+          },
+          {
+            "from": [
+              0,
+              -5,
+              8
+            ],
+            "to": [
+              16,
+              11,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                19,
+                8
+              ],
+              "axis": "y",
+              "angle": 45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "half=lower": {},
+      "half=upper": {
+        "model": "pitcher_plant_top"
+      }
+    }
   },
   {
     "blockType": "Podzol",
@@ -194813,6 +197545,110 @@
     ]
   },
   {
+    "blockType": "Poppy",
+    "dropItemType": "Poppy",
+    "placeableFromItem": "Poppy",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Poppy",
+    "material": "/Game/Blocks/Materials/MI_Poppy.MI_Poppy",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
+  },
+  {
     "blockType": "PurpleCarpet",
     "dropItemType": "PurpleCarpet",
     "placeableFromItem": "PurpleCarpet",
@@ -202625,6 +205461,110 @@
     "material": "/Game/Blocks/Materials/MI_RedTerracotta.MI_RedTerracotta"
   },
   {
+    "blockType": "RedTulip",
+    "dropItemType": "RedTulip",
+    "placeableFromItem": "RedTulip",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Red Tulip",
+    "material": "/Game/Blocks/Materials/MI_RedTulip.MI_RedTulip",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
+  },
+  {
     "blockType": "RedWool",
     "dropItemType": "RedWool",
     "placeableFromItem": "RedWool",
@@ -202651,6 +205591,215 @@
     "soundGroup": "RootedDirt",
     "displayName": "Rooted Dirt",
     "material": "/Game/Blocks/Materials/MI_RootedDirt.MI_RootedDirt"
+  },
+  {
+    "blockType": "RoseBush",
+    "dropItemType": "RoseBush",
+    "placeableFromItem": "RoseBush",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Rose Bush",
+    "material": "/Game/Blocks/Materials/MI_RoseBush.MI_RoseBush",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "fullCube": false,
+    "behavior": "DoublePlant",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "half": [
+        "lower",
+        "upper"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ],
+      "textureSize": [
+        32,
+        16
+      ]
+    },
+    "models": {
+      "rose_bush_top": {
+        "elements": [
+          {
+            "from": [
+              0.8,
+              0,
+              8
+            ],
+            "to": [
+              15.2,
+              16,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          },
+          {
+            "from": [
+              8,
+              0,
+              0.8
+            ],
+            "to": [
+              8,
+              16,
+              15.2
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "half=lower": {},
+      "half=upper": {
+        "model": "rose_bush_top"
+      }
+    }
   },
   {
     "blockType": "Sand",
@@ -210028,6 +213177,220 @@
     }
   },
   {
+    "blockType": "ShortDryGrass",
+    "dropItemType": "ShortDryGrass",
+    "placeableFromItem": "ShortDryGrass",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Short Dry Grass",
+    "material": "/Game/Blocks/Materials/MI_ShortDryGrass.MI_ShortDryGrass",
+    "replaceable": true,
+    "offset": {
+      "type": "XYZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "placeOnTag": "dry_vegetation_may_place_on",
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "blockType": "ShortGrass",
+    "dropItemType": "ShortGrass",
+    "placeableFromItem": "ShortGrass",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Short Grass",
+    "material": "/Game/Blocks/Materials/MI_ShortGrass.MI_ShortGrass",
+    "replaceable": true,
+    "offset": {
+      "type": "XYZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "biomeTint": "grass",
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
+  },
+  {
     "blockType": "SmoothRedSandstone",
     "dropItemType": "SmoothRedSandstone",
     "placeableFromItem": "SmoothRedSandstone",
@@ -213623,6 +216986,7 @@
     "displayName": "Snow",
     "randomTicks": true,
     "material": "/Game/Blocks/Materials/MI_Snow.MI_Snow",
+    "replaceable": true,
     "behavior": "SnowLayer",
     "fullCube": false,
     "blocksLight": false,
@@ -219784,7 +223148,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         },
         {
@@ -219823,7 +223188,8 @@
               8
             ],
             "axis": "y",
-            "angle": 45
+            "angle": 45,
+            "rescale": true
           }
         }
       ]
@@ -232738,6 +236104,579 @@
     "behavior": "Pillar"
   },
   {
+    "blockType": "Sunflower",
+    "dropItemType": "Sunflower",
+    "placeableFromItem": "Sunflower",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Sunflower",
+    "material": "/Game/Blocks/Materials/MI_Sunflower.MI_Sunflower",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "fullCube": false,
+    "behavior": "DoublePlant",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "half": [
+        "lower",
+        "upper"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ],
+      "textureSize": [
+        64,
+        16
+      ]
+    },
+    "models": {
+      "sunflower_top": {
+        "elements": [
+          {
+            "from": [
+              0.8,
+              0,
+              8
+            ],
+            "to": [
+              15.2,
+              8,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  8,
+                  32,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  8,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          },
+          {
+            "from": [
+              8,
+              0,
+              0.8
+            ],
+            "to": [
+              8,
+              8,
+              15.2
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  8,
+                  32,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  8,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          },
+          {
+            "from": [
+              9.6,
+              -1,
+              1
+            ],
+            "to": [
+              9.6,
+              15,
+              15
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  32,
+                  0,
+                  48,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  48,
+                  0,
+                  64,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "z",
+              "angle": 22.5,
+              "rescale": true
+            }
+          }
+        ],
+        "textureSize": [
+          64,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "half=lower": {},
+      "half=upper": {
+        "model": "sunflower_top"
+      }
+    }
+  },
+  {
+    "blockType": "TallDryGrass",
+    "dropItemType": "TallDryGrass",
+    "placeableFromItem": "TallDryGrass",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Tall Dry Grass",
+    "material": "/Game/Blocks/Materials/MI_TallDryGrass.MI_TallDryGrass",
+    "replaceable": true,
+    "offset": {
+      "type": "XYZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "placeOnTag": "dry_vegetation_may_place_on",
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "blockType": "TallGrass",
+    "dropItemType": "TallGrass",
+    "placeableFromItem": "TallGrass",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Tall Grass",
+    "material": "/Game/Blocks/Materials/MI_TallGrass.MI_TallGrass",
+    "replaceable": true,
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "fullCube": false,
+    "behavior": "DoublePlant",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "half": [
+        "lower",
+        "upper"
+      ]
+    },
+    "biomeTint": "grass",
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ],
+      "textureSize": [
+        32,
+        16
+      ]
+    },
+    "models": {
+      "tall_grass_top": {
+        "elements": [
+          {
+            "from": [
+              0.8,
+              0,
+              8
+            ],
+            "to": [
+              15.2,
+              16,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          },
+          {
+            "from": [
+              8,
+              0,
+              0.8
+            ],
+            "to": [
+              8,
+              16,
+              15.2
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ],
+                "tint": true
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "half=lower": {},
+      "half=upper": {
+        "model": "tall_grass_top"
+      }
+    }
+  },
+  {
     "blockType": "Terracotta",
     "dropItemType": "Terracotta",
     "placeableFromItem": "Terracotta",
@@ -232758,6 +236697,110 @@
     "material": "/Game/Blocks/Materials/MI_TintedGlass.MI_TintedGlass",
     "fullCube": false,
     "translucent": true
+  },
+  {
+    "blockType": "Torchflower",
+    "dropItemType": "Torchflower",
+    "placeableFromItem": "Torchflower",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Torchflower",
+    "material": "/Game/Blocks/Materials/MI_Torchflower.MI_Torchflower",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "TuffBrickSlab",
@@ -246054,6 +250097,110 @@
     "soundGroup": "Stone",
     "displayName": "White Terracotta",
     "material": "/Game/Blocks/Materials/MI_WhiteTerracotta.MI_WhiteTerracotta"
+  },
+  {
+    "blockType": "WhiteTulip",
+    "dropItemType": "WhiteTulip",
+    "placeableFromItem": "WhiteTulip",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "White Tulip",
+    "material": "/Game/Blocks/Materials/MI_WhiteTulip.MI_WhiteTulip",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "WhiteWool",

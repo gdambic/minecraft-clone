@@ -1,0 +1,14 @@
+{
+  "id": "yellow_dye_from_dandelion",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Dandelion"
+    }
+  ],
+  "result": {
+    "item": "YellowDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

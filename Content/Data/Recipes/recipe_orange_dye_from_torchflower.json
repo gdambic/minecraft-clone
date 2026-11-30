@@ -1,0 +1,14 @@
+{
+  "id": "orange_dye_from_torchflower",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Torchflower"
+    }
+  ],
+  "result": {
+    "item": "OrangeDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

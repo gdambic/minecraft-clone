@@ -1,0 +1,14 @@
+{
+  "id": "orange_dye_from_orange_tulip",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "OrangeTulip"
+    }
+  ],
+  "result": {
+    "item": "OrangeDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

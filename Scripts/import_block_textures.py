@@ -199,6 +199,24 @@ def main():
             tasks.append(import_task(path, directory, name))
             expected.append("{0}/{1}".format(directory, name))
 
+        def add_tinted(entry, tint, directory, name):
+            """Tekstura pomnozena bojom (items/<id>.json "tints": trava boji ikonu bojom iz colormap/grass.png)."""
+            try:
+                width, height, rgba = png_util.decode_png(jar.read("assets/minecraft/textures/{0}.png".format(entry)))
+            except (KeyError, ValueError) as error:
+                _fail("{0}: {1}".format(entry, error))
+                return
+            color = [int(tint[i:i + 2], 16) for i in (0, 2, 4)]
+            pixels = bytearray(rgba)
+            for index in range(0, len(pixels), 4):
+                for channel in range(3):
+                    pixels[index + channel] = pixels[index + channel] * color[channel] // 255
+            path = os.path.join(OUTPUT_DIR, name + ".png")
+            with open(path, "wb") as handle:
+                handle.write(png_util.encode_png(width, height, bytes(pixels)))
+            tasks.append(import_task(path, directory, name))
+            expected.append("{0}/{1}".format(directory, name))
+
         def add_atlas(entries, directory, name, icon=None, icon_name=None):
             images = []
             for entry in entries:
@@ -236,7 +254,11 @@ def main():
             with open(ITEM_TEXTURES_JSON, encoding="utf-8") as handle:
                 item_textures = json.load(handle)
         for item in sorted(sprites):
-            add(item_textures.get(item, "item/" + snake(item)), ITEM_TEXTURE_DIR, "T_Item_" + item)
+            source = item_textures.get(item, "item/" + snake(item))
+            if isinstance(source, dict):
+                add_tinted(source["texture"], source["tint"], ITEM_TEXTURE_DIR, "T_Item_" + item)
+            else:
+                add(source, ITEM_TEXTURE_DIR, "T_Item_" + item)
 
         # Prozor i tekst znaka (build_block_data.py): atlas fonta je Minecraftove slike fonta jedna
         # ispod druge, istim redom kojim je Font.json pomaknuo slova

@@ -60,7 +60,9 @@ enum class EBlockBehavior : uint8
 	DirtPath,           // DirtPathBlock: nastaje lopatom; pod cvrstom tvari postane zemlja
 	Leaves,             // LeavesBlock: distance do debla (1-7) po susjedima, persistent kad ga postavi igrac; na 7 istrune u nasumicnom ticku
 	Vegetation,         // VegetationBlock (sadnica, azaleja): stoji na bloku s oznakom dirt (ili PlaceOn); bez oslonca otpada
-	MangrovePropagule   // MangrovePropaguleBlock: kao Vegetation (i na glini); viseca (hanging) treba lisce mangrove iznad
+	MangrovePropagule,  // MangrovePropaguleBlock: kao Vegetation (i na glini); viseca (hanging) treba lisce mangrove iznad
+	DoublePlant,        // DoublePlantBlock: donja polovica kao Vegetation, gornja na donjoj; predmet postavlja obje, polovice nestaju zajedno
+	Eyeblossom          // EyeblossomBlock: cvijet koji se otvara i zatvara po dobu dana (nasumicni tick, val prema susjedima)
 };
 
 /** Znakovi (Minecraftov SignBlock): imaju tekst s dvije strane */
@@ -295,6 +297,26 @@ struct MINECRAFTCLONE_API FBlockDefinition
 
 	/** Biljka stoji i na ovim blokovima, uz oznaku dirt (JSON "placeOn"; azaleja i sadnica mangrove na glini) */
 	TArray<EBlockType> PlaceOn;
+
+	/** Biljka stoji na ovoj oznaci umjesto na oznaci dirt (JSON "placeOnTag"; suha vegetacija na pijesku i terakoti) */
+	FString PlaceOnTag;
+
+	/**
+	 * Minecraftov canBeReplaced (JSON "replaceable"; niska trava, mrtvi grm): predmet postavljen na blok ili
+	 * kraj njega zauzme njegovo mjesto, osim predmeta tog istog bloka
+	 */
+	bool bReplaceable = false;
+
+	/**
+	 * Nasumicni pomak modela po polozaju (JSON "offset", Minecraftov OffsetType): 0 = bez, 1 = XZ, 2 = XYZ.
+	 * Najveci pomak u blokovima (maxHorizontalOffset 0.25, maxVerticalOffset 0.2). AVoxelWorld::GetBlockOffset.
+	 */
+	uint8 OffsetType = 0;
+	float MaxHorizontalOffset = 0.25f;
+	float MaxVerticalOffset = 0.2f;
+
+	/** Obris prati pomak (JSON "shapeOffset"; cvijet), inace ostaje na sredini celije (trava) */
+	bool bShapeOffset = false;
 
 	/** Svojstva stanja (JSON "properties"); prazno = blok ima jedno stanje */
 	TArray<FBlockStateProperty> StateProperties;

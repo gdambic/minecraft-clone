@@ -1,0 +1,14 @@
+{
+  "id": "gray_dye_from_closed_eyeblossom",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "ClosedEyeblossom"
+    }
+  ],
+  "result": {
+    "item": "GrayDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

@@ -307,6 +307,16 @@ public class BlockDump
 		Method getShape = method(STATE_BASE, "getShape", GETTER, POS);
 		Method getCollisionShape = method(STATE_BASE, "getCollisionShape", GETTER, POS);
 		Method isFaceSturdy = method(STATE_BASE, "isFaceSturdy", GETTER, POS, "net.minecraft.core.Direction");
+		// Nasumicni pomak modela biljke po polozaju (BlockBehaviour.OffsetType, Properties.offsetType)
+		Method hasOffsetFunction = method(STATE_BASE, "hasOffsetFunction");
+		Method getOffset = method(STATE_BASE, "getOffset", POS);
+		Method maxHorizontalOffset = method(BEHAVIOUR, "getMaxHorizontalOffset");
+		Method maxVerticalOffset = method(BEHAVIOUR, "getMaxVerticalOffset");
+		Method moveShape = method("net.minecraft.world.phys.shapes.VoxelShape", "move", "net.minecraft.world.phys.Vec3");
+		Method reverseVec = method("net.minecraft.world.phys.Vec3", "reverse");
+		Field vecY = field("net.minecraft.world.phys.Vec3", "y");
+		// Polozaj na kojem je pomak drukciji nego u ishodistu: obris koji se tamo promijeni prati pomak
+		Object otherPos = cls(POS).getConstructor(int.class, int.class, int.class).newInstance(5, 0, 11);
 		Method isFaceSupporting = method(STATE_BASE, "isFaceSturdy", GETTER, POS, "net.minecraft.core.Direction",
 			"net.minecraft.world.level.block.SupportType");
 		Object supportCenter = field("net.minecraft.world.level.block.SupportType", "CENTER").get(null);
@@ -410,6 +420,42 @@ public class BlockDump
 					}
 				}
 
+				// Pomak u ishodistu je najveci negativan (Mth.getSeed(0, 0, 0) = 0): x i z = -maxHorizontalOffset,
+				// y = -maxVerticalOffset kad je vrsta XYZ. Obris koji prati pomak (cvijet) ispisuje se bez njega.
+				Object defaultForOffset = defaultBlockState.invoke(block);
+				boolean hasOffset = (Boolean) hasOffsetFunction.invoke(defaultForOffset);
+				boolean shapeOffset = false;
+				if (hasOffset)
+				{
+					Object zeroOffset = getOffset.invoke(defaultForOffset, zeroPos);
+					String type = vecY.getDouble(zeroOffset) != 0.0 ? "XYZ" : "XZ";
+					// Pomak na nekoliko polozaja (x, z), za provjeru formule u igri
+					StringBuilder samples = new StringBuilder();
+					for (int[] at : new int[][] { { 5, 11 }, { -7, 3 }, { 123, -456 }, { -1000, -1 } })
+					{
+						Object vec = getOffset.invoke(defaultForOffset,
+							cls(POS).getConstructor(int.class, int.class, int.class).newInstance(at[0], 64, at[1]));
+						samples.append(samples.length() > 0 ? "," : "").append("[" + at[0] + "," + at[1] + ","
+							+ number(field("net.minecraft.world.phys.Vec3", "x").getDouble(vec) * 16.0) + ","
+							+ number(vecY.getDouble(vec) * 16.0) + "," + number(field("net.minecraft.world.phys.Vec3", "z").getDouble(vec) * 16.0) + "]");
+					}
+					out.print(",\"offset\":{\"type\":" + quote(type) + ",\"maxHorizontal\":" + number((Float) maxHorizontalOffset.invoke(block))
+						+ ",\"maxVertical\":" + number((Float) maxVerticalOffset.invoke(block)) + ",\"samples\":[" + samples + "]}");
+					try
+					{
+						shapeOffset = !boxes(getShape.invoke(defaultForOffset, emptyGetter, zeroPos))
+							.equals(boxes(getShape.invoke(defaultForOffset, emptyGetter, otherPos)));
+					}
+					catch (Exception e)
+					{
+						shapeOffset = false;
+					}
+					if (shapeOffset)
+					{
+						out.print(",\"shapeOffset\":true");
+					}
+				}
+
 				Object definition = getStateDefinition.invoke(block);
 				Collection<?> properties = (Collection<?>) getProperties.invoke(definition);
 				out.print(",\"properties\":{");
@@ -457,7 +503,12 @@ public class BlockDump
 					out.print(",\"randomTicks\":" + randomlyTicking.invoke(state));
 					try
 					{
-						out.print(",\"shape\":" + boxes(getShape.invoke(state, emptyGetter, zeroPos)));
+						Object shape = getShape.invoke(state, emptyGetter, zeroPos);
+						if (shapeOffset)
+						{
+							shape = moveShape.invoke(shape, reverseVec.invoke(getOffset.invoke(state, zeroPos)));
+						}
+						out.print(",\"shape\":" + boxes(shape));
 						out.print(",\"collision\":" + boxes(getCollisionShape.invoke(state, emptyGetter, zeroPos)));
 						// Redom down, up, north, south, west, east
 						StringBuilder sturdy = new StringBuilder();

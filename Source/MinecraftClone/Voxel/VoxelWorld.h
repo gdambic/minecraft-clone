@@ -344,7 +344,8 @@ public:
 	 * plijena iz Content/Data/LootTables, a za blok bez nje jedan "dropItemType".
 	 * Random je za voxel.loottest; nullptr = nasumicno.
 	 */
-	void GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& OutDrops, FRandomStream* Random = nullptr, bool bByEntity = true) const;
+	void GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& OutDrops, FRandomStream* Random = nullptr,
+		bool bByEntity = true, const FIntVector* AtPos = nullptr) const;
 
 	/** Provjera tablica plijena i sadrzaja bloka ([LOOT] u logu). Vraca trajanje testa. */
 	float RunLootTest();
@@ -391,6 +392,31 @@ public:
 
 	/** Provjera dijela 6a: lisce i sadnice ([LEAF] u logu, VoxelWorldPlants.cpp). */
 	float RunLeafTest();
+
+	/** Provjera dijela 6b: trava, cvijece, dvostruke biljke, skare ([PLANT] u logu, VoxelWorldPlants.cpp). */
+	float RunPlantTest();
+
+	/**
+	 * Nasumicni pomak modela biljke na Pos u jedinicama svijeta (Minecraftov OffsetType, lambde u
+	 * BlockBehaviour.Properties.offsetType): Mth.getSeed(x, 0, z), pa obje polovice visoke trave imaju isti.
+	 */
+	FVector GetBlockOffset(const FBlockDefinition& Def, const FIntVector& Pos) const;
+
+	/**
+	 * Celija u koju ide predmet kliknut na stranicu ClickedFace bloka Clicked (BlockPlaceContext): kliknuti
+	 * blok koji se moze zamijeniti (trava) zauzme sam, inace susjedna celija.
+	 */
+	FIntVector GetPlacePosition(const FIntVector& Clicked, const FIntVector& ClickedFace, EItemType Item) const;
+
+	/** BlockBehaviour.canBeReplaced(context): zamjenjiv blok (trava) osim kad se postavlja predmet tog istog bloka */
+	bool IsReplaceableFor(const FIntVector& Pos, EItemType Item) const;
+
+	/**
+	 * Doba dana u tickovima (Minecraftov dayTime, 24000 po danu, 0 = jutro). Igra nema sunce po Minecraftu
+	 * (odluka 5), pa sat sluzi samo pravilima koja ga citaju: oko-cvijet je otvoren od 12600 do 23401
+	 * (timeline/day.json, gameplay/eyeblossom_open). voxel.time [ticks] ga cita i postavlja.
+	 */
+	int64 DayTime = 0;
 
 	/** Provjera skele ([SCAFFOLD] u logu, VoxelWorldScaffolding.cpp). */
 	float RunScaffoldTest();
@@ -568,6 +594,10 @@ public:
 	 */
 	bool PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection,
 		const FVector* HitLocation = nullptr, bool bSecondaryUse = false);
+
+	/** PlaceItemAt u zadanoj celiji; bReplacingClicked: celija je kliknuti blok koji predmet zamjenjuje */
+	bool PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection,
+		const FVector* HitLocation, bool bSecondaryUse, bool bReplacingClicked);
 
 	/** RotationSegment.convertToSegment: kut u stupnjevima -> jedan od 16 smjerova znaka */
 	static int32 SignRotationSegment(float Degrees);
@@ -1287,6 +1317,15 @@ private:
 
 	/** LeavesBlock.decaying: lisce koje nije postavio igrac na udaljenosti 7 */
 	bool IsLeafDecaying(EBlockType Type, uint16 State) const;
+
+	/** EnvironmentAttributes.EYEBLOSSOM_OPEN u trenutnom DayTime */
+	bool IsEyeblossomOpenTime() const;
+
+	/**
+	 * EyeblossomBlock.tryChangingState (nasumicni tick s dugim zvukom, odgodeni s kratkim): cvijet koji ne
+	 * odgovara dobu dana se otvori ili zatvori i zakaze tick istim cvjetovima u kvadru 7 x 5 x 7
+	 */
+	void TickEyeblossom(const FIntVector& Pos, EBlockType Type, bool bLongSound);
 
 	float BlockTickAccumulator = 0.f;
 

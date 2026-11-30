@@ -1,0 +1,14 @@
+{
+  "id": "red_dye_from_poppy",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Poppy"
+    }
+  ],
+  "result": {
+    "item": "RedDye",
+    "count": 1
+  },
+  "gridSize": 2
+}

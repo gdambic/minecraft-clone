@@ -21,13 +21,25 @@ namespace
 		return true;
 	}
 
-	/** Rotacija tocke oko osi kroz Origin, desno pravilo u Minecraftovim osima. */
-	FVector3f RotateMc(const FVector3f& Point, const FVector3f& Origin, int32 Axis, float AngleDeg)
+	/**
+	 * Rotacija tocke oko osi kroz Origin, desno pravilo u Minecraftovim osima. bRescale: prije zakreta
+	 * rastegni okomito na os za 1 / max(|cos|, |sin|) (BlockElementRotation.computeRescale, Matrix4f.scale
+	 * poslije rotacije u matrici, dakle na tocku prije nje).
+	 */
+	FVector3f RotateMc(const FVector3f& Point, const FVector3f& Origin, int32 Axis, float AngleDeg, bool bRescale = false)
 	{
 		const float Rad = FMath::DegreesToRadians(AngleDeg);
 		const float C = FMath::Cos(Rad);
 		const float S = FMath::Sin(Rad);
-		const FVector3f P = Point - Origin;
+		FVector3f P = Point - Origin;
+		if (bRescale)
+		{
+			const float Scale = 1.f / FMath::Max(FMath::Abs(C), FMath::Abs(S));
+			for (int32 Index = 0; Index < 3; Index++)
+			{
+				P[Index] *= Index == Axis ? 1.f : Scale;
+			}
+		}
 		FVector3f R = P;
 		switch (Axis)
 		{
@@ -140,7 +152,9 @@ bool BlockModel::Parse(const TSharedPtr<FJsonObject>& Json, FBlockModel& OutMode
 			Element.bHasRotation = true;
 			Element.RotationAxis = Axis == TEXT("x") ? 0 : Axis == TEXT("y") ? 1 : 2;
 			Element.RotationAngle = (float)Angle;
+			(*RotationJson)->TryGetBoolField(TEXT("rescale"), Element.bRescale);
 		}
+		(*ElementJson)->TryGetNumberField(TEXT("lightEmission"), Element.LightEmission);
 
 		const TSharedPtr<FJsonObject>* FacesJson = nullptr;
 		if ((*ElementJson)->TryGetObjectField(TEXT("faces"), FacesJson))
@@ -164,6 +178,7 @@ bool BlockModel::Parse(const TSharedPtr<FJsonObject>& Json, FBlockModel& OutMode
 				{
 					Element.Faces[Face].RotationShift = (((int32)FaceRotation / 90) % 4 + 4) % 4;
 				}
+				(*FaceJson)->TryGetBoolField(TEXT("tint"), Element.Faces[Face].bTint);
 			}
 		}
 		OutModel.Elements.Add(Element);
@@ -260,7 +275,7 @@ FBox BlockModel::GetBounds(const FBlockModel& Model, float BlockSize)
 				(Corner & 4) ? Element.To.Z : Element.From.Z);
 			if (Element.bHasRotation)
 			{
-				Point = RotateMc(Point, Element.RotationOrigin, Element.RotationAxis, Element.RotationAngle);
+				Point = RotateMc(Point, Element.RotationOrigin, Element.RotationAxis, Element.RotationAngle, Element.bRescale);
 			}
 			Bounds += FVector(Element.PartRotation.RotateVector(FVector3f(McToLocal(Point, BlockSize))));
 		}
@@ -294,6 +309,10 @@ UStaticMesh* BlockModel::BuildStaticMesh(UObject* Outer, FName Name, const FBloc
 	TVertexInstanceAttributesRef<float> BinormalSigns = Attributes.GetVertexInstanceBinormalSigns();
 	TVertexInstanceAttributesRef<FVector2f> UVs = Attributes.GetVertexInstanceUVs();
 	TVertexInstanceAttributesRef<FVector4f> Colors = Attributes.GetVertexInstanceColors();
+
+	// Drugi UV kanal: U = ploha s tintindex, V = svjetlina elementa s light_emission (Minecraftov
+	// lightmap 1.5 * l / (4 - 3l), kao LightLevelToBrightness); materijal modela ih cita
+	UVs.SetNumChannels(2);
 
 	const FName SlotName(TEXT("Block"));
 	const FPolygonGroupID Group = MeshDescription.CreatePolygonGroup();
@@ -356,10 +375,13 @@ UStaticMesh* BlockModel::BuildStaticMesh(UObject* Outer, FName Name, const FBloc
 				FVector3f Point = FaceCorners[Face].Corners[Corner] + Push;
 				if (Element.bHasRotation)
 				{
-					Point = RotateMc(Point, Element.RotationOrigin, Element.RotationAxis, Element.RotationAngle);
+					Point = RotateMc(Point, Element.RotationOrigin, Element.RotationAxis, Element.RotationAngle, Element.bRescale);
 				}
 				LocalCorners[Corner] = Element.PartRotation.RotateVector(FVector3f(McToLocal(Point, BlockSize)));
 			}
+
+			const float Emission = Element.LightEmission / 15.f;
+			const FVector2f FaceData(Element.Faces[Face].bTint ? 1.f : 0.f, 1.5f * Emission / (4.f - 3.f * Emission));
 
 			FVector3f Normal = FaceCorners[Face].Normal;
 			if (Element.bHasRotation)
@@ -379,6 +401,7 @@ UStaticMesh* BlockModel::BuildStaticMesh(UObject* Outer, FName Name, const FBloc
 				BinormalSigns[Instances[Corner]] = 1.f;
 				Colors[Instances[Corner]] = FVector4f(1.f, 1.f, 1.f, 1.f);
 				UVs.Set(Instances[Corner], 0, CornerUVs[Corner] / Model.TextureSize);
+				UVs.Set(Instances[Corner], 1, FaceData);
 			}
 
 			// Prednja strana je ona s koje su vrhovi suprotno od kazaljke
@@ -407,6 +430,7 @@ UStaticMesh* BlockModel::BuildStaticMesh(UObject* Outer, FName Name, const FBloc
 			BinormalSigns[Instances[Corner]] = 1.f;
 			Colors[Instances[Corner]] = FVector4f(FLinearColor::FromSRGBColor(Quad.Color));
 			UVs.Set(Instances[Corner], 0, Quad.UVs[Corner] / Model.TextureSize);
+			UVs.Set(Instances[Corner], 1, FVector2f::ZeroVector);
 		}
 		// Pretvorba osi mijenja orijentaciju, pa se redoslijed vrhova bira po normali lica. Kao kod
 		// elemenata gore, prednja strana trokuta a-b-c je ona kojoj je (b - a) x (c - a) suprotan normali

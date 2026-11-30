@@ -42,7 +42,8 @@ namespace
 	bool IsConnecting(EBlockBehavior Behavior)
 	{
 		return Behavior == EBlockBehavior::Fence || Behavior == EBlockBehavior::Wall || Behavior == EBlockBehavior::Pane
-			|| Behavior == EBlockBehavior::Stairs || Behavior == EBlockBehavior::Door || Behavior == EBlockBehavior::FenceGate;
+			|| Behavior == EBlockBehavior::Stairs || Behavior == EBlockBehavior::Door || Behavior == EBlockBehavior::FenceGate
+			|| Behavior == EBlockBehavior::DoublePlant;
 	}
 
 	/** Direction.getCounterClockWise gledano odozgo: north -> west -> south -> east -> north */
@@ -244,6 +245,11 @@ uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, ui
 		}
 		return State;
 	}
+	if (Def->Behavior == EBlockBehavior::DoublePlant)
+	{
+		// Polovica nema stanja po susjedima; UpdateConnections samo uklanja donju bez gornje
+		return State;
+	}
 	if (Def->Behavior == EBlockBehavior::FenceGate)
 	{
 		// FenceGateBlock: in_wall kad je s bocne strane (os okomita na facing) zid
@@ -392,8 +398,9 @@ void AVoxelWorld::UpdateConnections(const FIntVector& Pos)
 		return;
 	}
 	const uint16 State = GetBlockStateAt(Pos);
-	// DoorBlock.updateShape: donja polovica bez gornje postaje zrak (ispadne kao blok, kao updateOrDestroy)
-	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Door)
+	// DoorBlock.updateShape i DoublePlantBlock.updateShape: donja polovica bez gornje postaje zrak (ispadne
+	// kao blok bez alata, kao updateOrDestroy)
+	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Door || BehaviorByType[(uint16)Type] == EBlockBehavior::DoublePlant)
 	{
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
