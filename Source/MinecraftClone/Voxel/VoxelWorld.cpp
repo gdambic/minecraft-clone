@@ -553,9 +553,10 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 			}
 			Params.ShowcaseBlocks.Add(Def.BlockType);
 
-			// Redovi izlozbe su sjeverno od mjesta na kojem igrac pocinje, pa pec gleda na jug, prema njemu.
+			// Redovi izlozbe su sjeverno od mjesta na kojem igrac pocinje, pa pec, skrinja i bacva gledaju na jug, prema njemu.
 			// Lisce u izlozbi nema debla, pa je postavljeno kao da ga je postavio igrac (ne trune)
-			Params.ShowcaseStates.Add(Def.Behavior == EBlockBehavior::Furnace ? Def.WithStatePropertyValue(0, TEXT("facing"), TEXT("south"))
+			Params.ShowcaseStates.Add(Def.Behavior == EBlockBehavior::Furnace || Def.Behavior == EBlockBehavior::Chest || Def.Behavior == EBlockBehavior::Barrel
+				? Def.WithStatePropertyValue(0, TEXT("facing"), TEXT("south"))
 				: Def.Behavior == EBlockBehavior::Leaves ? Def.WithStatePropertyValue(0, TEXT("persistent"), TEXT("true"))
 				: 0);
 		}
@@ -1036,6 +1037,7 @@ void AVoxelWorld::UnloadChunk(const FIntPoint& Coord)
 	{
 		CrackComponent->ClearCracksInChunk(Coord);
 	}
+	CloseChestLidsInChunk(Coord);
 
 	if (Chunk->WaterMesh)
 	{

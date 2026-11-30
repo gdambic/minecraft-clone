@@ -171,6 +171,28 @@
       "asset": "/Game/Audio/Events/block_bamboo_wood_trapdoor_open/S_4"
     }
   ],
+  "block.barrel.close": [
+    {
+      "source": "block/barrel/close.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_barrel_close/S_1"
+    }
+  ],
+  "block.barrel.open": [
+    {
+      "source": "block/barrel/open1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_barrel_open/S_1"
+    },
+    {
+      "source": "block/barrel/open2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_barrel_open/S_2"
+    }
+  ],
   "block.big_dripleaf.tilt_down": [
     {
       "source": "block/big_dripleaf/tilt_down1.ogg",
@@ -389,6 +411,34 @@
       "volume": 1.0,
       "pitch": 1.0,
       "asset": "/Game/Audio/Events/block_cherry_wood_trapdoor_open/S_3"
+    }
+  ],
+  "block.chest.close": [
+    {
+      "source": "block/chest/close1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_chest_close/S_1"
+    },
+    {
+      "source": "block/chest/close2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_chest_close/S_2"
+    },
+    {
+      "source": "block/chest/close3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_chest_close/S_3"
+    }
+  ],
+  "block.chest.open": [
+    {
+      "source": "block/chest/open.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_chest_open/S_1"
     }
   ],
   "block.eyeblossom.close": [

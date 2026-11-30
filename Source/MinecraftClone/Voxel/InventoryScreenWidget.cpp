@@ -112,7 +112,7 @@ bool UInventoryScreenWidget::CanDragInto(int32 SlotIndex) const
 
 	const FInventorySlot Held = InventoryComp->GetHeldItem();
 
-	if (InventoryComp->IsFurnaceSlotIndex(SlotIndex))
+	if (InventoryComp->IsContainerSlotIndex(SlotIndex))
 	{
 		// Polje peci: rezultat ne prima nista, gorivo samo ono sto gori
 		if (!InventoryComp->CanPlaceInSlot(SlotIndex, Held.ItemType))

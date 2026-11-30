@@ -66,6 +66,7 @@ STEPS = [
                "HangingRootsBlock", "HangingMossBlock", "SporeBlossomBlock",
                "CocoaBlock", "CaveVinesBlock", "CaveVinesPlantBlock", "BambooStalkBlock", "BambooSaplingBlock",   # dio 6f
                "BigDripleafBlock", "BigDripleafStemBlock", "SmallDripleafBlock"}),
+    ("step7", {"ChestBlock", "BarrelBlock"}),                                                     # dio 7a
 ]
 
 # Boja lisca po BlockColors (provjereno u bytecodeu): smreka i breza stalna boja (FoliageColor
@@ -192,6 +193,8 @@ MODEL_BEHAVIORS = {
     "HangingMossBlock": "HangingMoss",
     "SporeBlossomBlock": "SporeBlossom",
     "CocoaBlock": "Cocoa",
+    "ChestBlock": "Chest",
+    "BarrelBlock": "Barrel",
     "CaveVinesBlock": "CaveVines",
     "CaveVinesPlantBlock": "CaveVinesPlant",
     "BambooStalkBlock": "Bamboo",
@@ -225,6 +228,13 @@ SIGN_RENDER = {
 # Velicina teksture znaka (LayerDefinition.create(mesh, 64, 32) u createSignLayer i createHangingSignLayer)
 SIGN_TEXTURE_SIZE = (64, 32)
 
+# Skrinja nema model u blockstates JSON-u: crta je ChestRenderer iz ChestModel (entityModels chest_single,
+# chest_left i chest_right u dumpu), provjereno u bytecodeu. Renderer modelu doda samo zakret oko y za
+# -facing.toYRot, bez mjerila; poklopac i brava se zakrenu oko osi x za -otvorenost * 90 stupnjeva oko
+# pomaka dijela lid (ChestModel.setupAnim). Tekstura po vrsti (Sheets.chooseMaterial) je 64 x 64.
+CHEST_KINDS = (("single", "entity/chest/normal"), ("left", "entity/chest/normal_left"), ("right", "entity/chest/normal_right"))
+CHEST_TEXTURE_SIZE = 64
+
 # Tekst na znaku (dio 4f2), provjereno u bytecodeu. Visina retka i najveca sirina retka su iz bloka
 # entiteta (SignBlockEntity 10 i 90, HangingSignBlockEntity 9 i 60), pomak teksta iz renderera
 # (SignRenderer.TEXT_OFFSET, HangingSignRenderer.TEXT_OFFSET), a mjerilo je 0.015625 * getSignTextRenderScale
@@ -248,6 +258,9 @@ USE_SOUNDS = {
     "ButtonBlock": ("setType", "buttonClickOn", "buttonClickOff"),
     "FenceGateBlock": ("woodType", "fenceGateOpen", "fenceGateClose"),
     "LeverBlock": (None, "minecraft:block.lever.click", "minecraft:block.lever.click"),
+    # ChestBlockEntity.playSound i BarrelBlockEntity.playSound pri prvom otvaranju i zadnjem zatvaranju
+    "ChestBlock": (None, "minecraft:block.chest.open", "minecraft:block.chest.close"),
+    "BarrelBlock": (None, "minecraft:block.barrel.open", "minecraft:block.barrel.close"),
 }
 
 # Oznake blokova koje pravila igre citaju (Content/Data/Generated/BlockTags.json). Uz
@@ -603,8 +616,11 @@ def _apply(m, v, w=1.0):
     return [m[i][0] * v[0] + m[i][1] * v[1] + m[i][2] * v[2] + m[i][3] * w for i in range(3)]
 
 
-def sign_quads(part, matrix, out):
-    """Cetverokuti entitetskog modela u celiji: vrhovi u Minecraftovim pikselima (0..16), UV u pikselima teksture."""
+def sign_quads(part, matrix, out, texture_size=SIGN_TEXTURE_SIZE, u_offset=0, parts=None):
+    """
+    Cetverokuti entitetskog modela u celiji: vrhovi u Minecraftovim pikselima (0..16), UV u pikselima teksture
+    (u pomaknut za u_offset kad je tekstura dio slozene). parts: samo ti izravni dijelovi korijena.
+    """
     x, y, z, rx, ry, rz = part["pose"]
     matrix = _matmul(matrix, _translate(x / 16.0, y / 16.0, z / 16.0))
     if rx or ry or rz:
@@ -624,11 +640,12 @@ def sign_quads(part, matrix, out):
             out.append({
                 "normal": [round(value / length, 5) for value in normal],
                 "vertices": [[round(p * 16.0, 4) for p in position]
-                             + [round(v[3] * SIGN_TEXTURE_SIZE[0], 4), round(v[4] * SIGN_TEXTURE_SIZE[1], 4)]
+                             + [round(v[3] * texture_size[0] + u_offset, 4), round(v[4] * texture_size[1], 4)]
                              for position, v in zip(vertices, face["vertices"])],
             })
-    for child in part["children"].values():
-        sign_quads(child, matrix, out)
+    for name, child in part["children"].items():
+        if parts is None or name in parts:
+            sign_quads(child, matrix, out, texture_size, u_offset)
 
 
 def sign_models(jar, block, behavior, properties):
@@ -674,6 +691,50 @@ def sign_models(jar, block, behavior, properties):
         jar.sign_gui_textures[text["guiTexture"]] = "gui/hanging_signs/" + block["woodType"]["name"]
     result["sign"] = text
     return result, {"atlas": [texture_dir + block["woodType"]["name"]], "icon": None}
+
+
+def chest_models(jar, block, properties):
+    """
+    Modeli i stanja skrinje. Za svaku vrstu (type single, left, right) tri modela: cijela zatvorena skrinja,
+    samo donji dio (stanje lid=open: poklopac tada crta AVoxelWorld kao zaseban mesh koji se otvara) i
+    poklopac s bravom u zatvorenom polozaju. Svojstvo lid nije Minecraftovo: govori je li poklopac podignut.
+    Teksture tri vrste slazu se slijeva nadesno u T_Chest.
+    """
+    identity = _translate(0.0, 0.0, 0.0)
+    size = [CHEST_TEXTURE_SIZE * len(CHEST_KINDS), CHEST_TEXTURE_SIZE]
+    models = {}
+    pivot = None
+    for slot, (kind, _texture) in enumerate(CHEST_KINDS):
+        root = jar.entity_models["chest_" + kind]
+        for suffix, parts in (("", ("bottom", "lid", "lock")), ("_open", ("bottom",)), ("_lid", ("lid", "lock"))):
+            quads = []
+            sign_quads(root, identity, quads, (CHEST_TEXTURE_SIZE, CHEST_TEXTURE_SIZE), slot * CHEST_TEXTURE_SIZE, parts)
+            models[kind + suffix] = {"textureSize": size, "quads": quads}
+        lid = root["children"]["lid"]["pose"]
+        if root["children"]["lock"]["pose"] != lid or any(lid[3:]):
+            sys.exit("chest_%s: brava se ne okrece oko iste tocke kao poklopac" % kind)
+        pivot = lid[:3]
+
+    to_y_rot = {"south": 0, "west": 90, "north": 180, "east": 270}   # Direction.toYRot
+    variants, collision = {}, {}
+    for state in block["states"]:
+        values = dict(part.split("=") for part in state["state"].split(",") if part)
+        if values.get("waterlogged") == "true":
+            continue
+        boxes = state["shape"]
+        shape = [min(b[i] for b in boxes) for i in range(3)] + [max(b[i] for b in boxes) for i in range(3, 6)]
+        for lid in properties["lid"]:
+            values["lid"] = lid
+            key = ",".join("%s=%s" % (k, values[k]) for k in properties)
+            model = values["type"] + ("_open" if lid == "open" else "")
+            variant = {"yaw": to_y_rot[values["facing"]], "shape": shape}
+            if model != "single":
+                variant["model"] = model
+            variants[key] = variant
+            collision[key] = state["collision"]
+    result = {"model": models.pop("single"), "models": models, "variants": variants, "collision": collision,
+              "chestLidPivot": pivot}
+    return result, {"atlas": [texture for _kind, texture in CHEST_KINDS], "icon": result["model"]}
 
 
 def build_font(jar):
@@ -991,6 +1052,20 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry.pop("lightLevel", None)
         if behavior == "Bamboo":
             entry["collision"] = {key: BAMBOO_COLLISION for key in state_collision(block, properties)}
+        # Skrinja i bacva (dio 7a): 27 polja, desni klik otvara prozor spremnika. Svjetlo prolazi kroz skrinju
+        # kao kroz zrak (lightBlock 1, kao lisce); bacva je puna neprozirna kocka.
+        if behavior in ("Chest", "Barrel"):
+            entry["containerSize"] = 27
+            entry["interaction"] = "Container"
+        if behavior == "Chest":
+            entry["blocksLight"] = state["lightBlock"] > 1
+            entry["properties"]["lid"] = ["closed", "open"]
+            models, textures = chest_models(jar, block, entry["properties"])
+            entry.update(models)
+            entry["atlas"] = textures
+            return entry
+        if behavior == "Barrel":
+            entry["fullCube"] = True
         if behavior in SIGN_RENDER:
             # Zidni znak se ne postavlja sam: predmet postavlja stojeci (ili stropni) i nosi zidni kao wallBlock
             if behavior in ("WallSign", "WallHangingSign"):
@@ -1320,6 +1395,8 @@ def main():
                 for block_id, block in registry["blocks"].items()}
     tags["legacy_solid"] = sorted(b for b in game_blocks if b in defaults and defaults[b]["solid"])
     tags["center_support_down"] = sorted(b for b in game_blocks if b in defaults and defaults[b]["center"][0] == "1")
+    # isRedstoneConductor zadanog stanja: skrinja se ne otvara ispod takvog bloka (ChestBlock.isChestBlockedAt)
+    tags["redstone_conductor"] = sorted(b for b in game_blocks if b in defaults and defaults[b]["conductor"])
     tags["shovel_flattenable"] = sorted(camel(b) for b in FLATTENABLES if camel(b) in game_blocks)
     write_json(os.path.join(GENERATED_DIR, "BlockTags.json"), tags)
 

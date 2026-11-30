@@ -295,6 +295,12 @@ namespace
 		{
 			Def.Model = Def.Models[0];
 		}
+		Def.ModelIndexByName = ModelNames;
+		const TArray<TSharedPtr<FJsonValue>>* LidPivot = nullptr;
+		if (Entry->TryGetArrayField(TEXT("chestLidPivot"), LidPivot) && LidPivot->Num() == 3)
+		{
+			Def.ChestLidPivot = FVector3f((float)(*LidPivot)[0]->AsNumber(), (float)(*LidPivot)[1]->AsNumber(), (float)(*LidPivot)[2]->AsNumber());
+		}
 
 		// Zakret modela kao u blockstates JSON-u: prvo oko Minecraftove osi x (istok),
 		// pa oko okomite osi. Za x = 90 donja strana modela dode na juznu stranu celije

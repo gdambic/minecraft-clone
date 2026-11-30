@@ -552,5 +552,7 @@ enum class EBlockType : uint16
 	CaveVines,
 	CaveVinesPlant,
 	Cocoa,
-	SmallDripleaf
+	SmallDripleaf,
+	Barrel,
+	Chest
 };

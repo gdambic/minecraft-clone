@@ -1,0 +1,44 @@
+{
+  "id": "barrel",
+  "type": "shaped",
+  "pattern": [
+    "PSP",
+    "P P",
+    "PSP"
+  ],
+  "key": {
+    "P": {
+      "items": [
+        "OakPlanks",
+        "SprucePlanks",
+        "BirchPlanks",
+        "JunglePlanks",
+        "AcaciaPlanks",
+        "DarkOakPlanks",
+        "PaleOakPlanks",
+        "MangrovePlanks",
+        "BambooPlanks",
+        "CherryPlanks"
+      ]
+    },
+    "S": {
+      "items": [
+        "OakSlab",
+        "SpruceSlab",
+        "BirchSlab",
+        "JungleSlab",
+        "AcaciaSlab",
+        "DarkOakSlab",
+        "PaleOakSlab",
+        "MangroveSlab",
+        "BambooSlab",
+        "CherrySlab"
+      ]
+    }
+  },
+  "result": {
+    "item": "Barrel",
+    "count": 1
+  },
+  "gridSize": 3
+}

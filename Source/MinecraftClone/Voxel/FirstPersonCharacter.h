@@ -39,7 +39,8 @@ enum class EOpenScreen : uint8
 	Inventory,
 	CraftingTable,
 	Furnace,
-	SignEdit      // prozor za upis teksta na znak (USignEditScreenWidget, nije ekran inventara)
+	SignEdit,     // prozor za upis teksta na znak (USignEditScreenWidget, nije ekran inventara)
+	Container     // skrinja ili bacva (UContainerScreenWidget)
 };
 
 /**
@@ -195,6 +196,15 @@ public:
 	/** Zatvori trenutno otvoreni ekran (vraca held item i crafting grid u inventar) */
 	UFUNCTION(BlueprintCallable, Category = "UI")
 	void CloseCurrentScreen();
+
+	/** Trenutno otvoreni ekran */
+	EOpenScreen GetOpenScreen() const { return CurrentOpenScreen; }
+
+	/**
+	 * Desni klik na skrinju ili bacvu na Pos (ChestBlock/BarrelBlock.useWithoutItem): otvori prozor
+	 * spremnika. Blokirana skrinja ne otvara nista, ali klik je potrosen. False ako na Pos nije spremnik.
+	 */
+	bool OpenContainerAt(const FIntVector& Pos);
 
 	/** Vraća InventoryComponent */
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
@@ -353,6 +363,14 @@ protected:
 	/** Prozor peci nema WBP: UFurnaceScreenWidget se slaze u C++-u */
 	UPROPERTY()
 	TObjectPtr<UInventoryScreenWidget> FurnaceScreen;
+
+	/** Prozor skrinje i bacve (UContainerScreenWidget, takoder bez WBP-a) */
+	UPROPERTY()
+	TObjectPtr<UInventoryScreenWidget> ContainerScreen;
+
+	/** Blokovi otvorenog spremnika i njihova vrsta (za zatvaranje i provjeru da jos postoje) */
+	TArray<FIntVector> OpenContainerPositions;
+	EBlockType OpenContainerType = EBlockType::Air;
 
 	/** Prozor za upis teksta na znak; stvara se pri otvaranju, brise pri zatvaranju */
 	UPROPERTY()

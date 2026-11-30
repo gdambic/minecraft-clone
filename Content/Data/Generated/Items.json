@@ -333,6 +333,15 @@
     }
   },
   {
+    "itemType": "Barrel",
+    "burnTime": 300,
+    "displayName": "Barrel",
+    "display": {
+      "type": "sprite",
+      "texture": "Barrel"
+    }
+  },
+  {
     "itemType": "BigDripleaf",
     "displayName": "Big Dripleaf",
     "display": {
@@ -865,6 +874,15 @@
     "display": {
       "type": "block",
       "block": "CherryWood"
+    }
+  },
+  {
+    "itemType": "Chest",
+    "burnTime": 300,
+    "displayName": "Chest",
+    "display": {
+      "type": "sprite",
+      "texture": "Chest"
     }
   },
   {
@@ -4060,39 +4078,6 @@
     }
   },
   {
-    "itemType": "Shears",
-    "maxStackSize": 1,
-    "displayName": "Shears",
-    "display": {
-      "type": "sprite",
-      "texture": "Shears"
-    }
-  },
-  {
-    "itemType": "BoneMeal",
-    "displayName": "Bone Meal",
-    "display": {
-      "type": "sprite",
-      "texture": "BoneMeal"
-    }
-  },
-  {
-    "itemType": "Bone",
-    "displayName": "Bone",
-    "display": {
-      "type": "sprite",
-      "texture": "Bone"
-    }
-  },
-  {
-    "itemType": "MelonSlice",
-    "displayName": "Melon Slice",
-    "display": {
-      "type": "sprite",
-      "texture": "MelonSlice"
-    }
-  },
-  {
     "itemType": "WhiteDye",
     "signTextColor": 16777215,
     "displayName": "White Dye",
@@ -4243,6 +4228,39 @@
     "display": {
       "type": "sprite",
       "texture": "Snowball"
+    }
+  },
+  {
+    "itemType": "Shears",
+    "maxStackSize": 1,
+    "displayName": "Shears",
+    "display": {
+      "type": "sprite",
+      "texture": "Shears"
+    }
+  },
+  {
+    "itemType": "BoneMeal",
+    "displayName": "Bone Meal",
+    "display": {
+      "type": "sprite",
+      "texture": "BoneMeal"
+    }
+  },
+  {
+    "itemType": "Bone",
+    "displayName": "Bone",
+    "display": {
+      "type": "sprite",
+      "texture": "Bone"
+    }
+  },
+  {
+    "itemType": "MelonSlice",
+    "displayName": "Melon Slice",
+    "display": {
+      "type": "sprite",
+      "texture": "MelonSlice"
     }
   }
 ]

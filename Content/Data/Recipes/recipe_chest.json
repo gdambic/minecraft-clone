@@ -1,0 +1,30 @@
+{
+  "id": "chest",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "# #",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "items": [
+        "OakPlanks",
+        "SprucePlanks",
+        "BirchPlanks",
+        "JunglePlanks",
+        "AcaciaPlanks",
+        "DarkOakPlanks",
+        "PaleOakPlanks",
+        "MangrovePlanks",
+        "BambooPlanks",
+        "CherryPlanks"
+      ]
+    }
+  },
+  "result": {
+    "item": "Chest",
+    "count": 1
+  },
+  "gridSize": 3
+}

@@ -36,45 +36,84 @@ FInventorySlot* UInventoryComponent::FindSlotPtr(int32 SlotIndex)
 	{
 		return &Slots[SlotIndex];
 	}
-	if (IsFurnaceSlotIndex(SlotIndex))
+	return FindContainerSlot(SlotIndex);
+}
+
+FInventorySlot* UInventoryComponent::FindContainerSlot(int32 SlotIndex) const
+{
+	AVoxelWorld* World = FurnaceWorld.Get();
+	int32 Local = SlotIndex - ContainerSlotStartIndex;
+	if (!World || Local < 0)
 	{
-		FBlockEntity* Furnace = GetOpenFurnace();
-		return Furnace ? &Furnace->Slots[SlotIndex - FurnaceSlotStartIndex] : nullptr;
+		return nullptr;
+	}
+	for (const FIntVector& Pos : ContainerPositions)
+	{
+		FBlockEntity* Entity = World->GetBlockEntity(Pos);
+		if (!Entity)
+		{
+			return nullptr;
+		}
+		if (Local < Entity->Slots.Num())
+		{
+			return &Entity->Slots[Local];
+		}
+		Local -= Entity->Slots.Num();
 	}
 	return nullptr;
 }
 
-void UInventoryComponent::OpenFurnace(AVoxelWorld* World, FIntVector GridPosition)
+int32 UInventoryComponent::GetOpenContainerSlotCount() const
+{
+	AVoxelWorld* World = FurnaceWorld.Get();
+	int32 Count = 0;
+	for (const FIntVector& Pos : ContainerPositions)
+	{
+		const FBlockEntity* Entity = World ? World->GetBlockEntity(Pos) : nullptr;
+		if (!Entity)
+		{
+			return 0;
+		}
+		Count += Entity->Slots.Num();
+	}
+	return Count;
+}
+
+void UInventoryComponent::OpenContainer(AVoxelWorld* World, const TArray<FIntVector>& Positions)
 {
 	FurnaceWorld = World;
-	FurnacePos = GridPosition;
-	bFurnaceOpen = World != nullptr;
+	ContainerPositions = World ? Positions : TArray<FIntVector>();
 
 	const FBlockEntity* Furnace = GetOpenFurnace();
 	FurnaceInputShadow = Furnace && !Furnace->Slots[FFurnaceData::SlotInput].IsEmpty()
 		? Furnace->Slots[FFurnaceData::SlotInput].ItemType : EItemType::None;
 }
 
-void UInventoryComponent::CloseFurnace()
+void UInventoryComponent::OpenFurnace(AVoxelWorld* World, FIntVector GridPosition)
 {
-	bFurnaceOpen = false;
+	OpenContainer(World, { GridPosition });
+}
+
+void UInventoryComponent::CloseContainer()
+{
+	ContainerPositions.Reset();
 	FurnaceWorld = nullptr;
 	FurnaceInputShadow = EItemType::None;
 }
 
 FBlockEntity* UInventoryComponent::GetOpenFurnace() const
 {
-	AVoxelWorld* World = bFurnaceOpen ? FurnaceWorld.Get() : nullptr;
-	return World ? World->GetFurnaceData(FurnacePos) : nullptr;
+	AVoxelWorld* World = ContainerPositions.Num() == 1 ? FurnaceWorld.Get() : nullptr;
+	return World ? World->GetFurnaceData(ContainerPositions[0]) : nullptr;
 }
 
 bool UInventoryComponent::CanPlaceInSlot(int32 SlotIndex, EItemType ItemType) const
 {
-	if (SlotIndex == FurnaceResultIndex || IsCraftingOutputSlot(SlotIndex))
+	if (IsCraftingOutputSlot(SlotIndex) || (SlotIndex == FurnaceResultIndex && GetOpenFurnace()))
 	{
 		return false;
 	}
-	if (SlotIndex == FurnaceFuelIndex)
+	if (SlotIndex == FurnaceFuelIndex && GetOpenFurnace())
 	{
 		// FurnaceFuelSlot.mayPlace: samo ono sto gori
 		const AVoxelWorld* World = FurnaceWorld.Get();
@@ -99,10 +138,10 @@ bool UInventoryComponent::TakeFurnaceResult()
 
 FInventorySlot UInventoryComponent::GetSlot(int32 SlotIndex) const
 {
-	if (IsFurnaceSlotIndex(SlotIndex))
+	if (SlotIndex >= ContainerSlotStartIndex)
 	{
-		const FBlockEntity* Furnace = GetOpenFurnace();
-		return Furnace ? Furnace->Slots[SlotIndex - FurnaceSlotStartIndex] : FInventorySlot();
+		const FInventorySlot* ContainerSlot = FindContainerSlot(SlotIndex);
+		return ContainerSlot ? *ContainerSlot : FInventorySlot();
 	}
 	if (IsCraftingSlotIndex(SlotIndex))
 	{
@@ -155,8 +194,8 @@ bool UInventoryComponent::SwapSlots(int32 SlotA, int32 SlotB)
 		return true; // Ništa za napraviti
 	}
 
-	// Polja peci imaju svoja pravila (gorivo, rezultat) - zamjena ih zaobilazi
-	if (IsFurnaceSlotIndex(SlotA) || IsFurnaceSlotIndex(SlotB))
+	// Polja spremnika imaju svoja pravila (gorivo, rezultat peci) - zamjena ih zaobilazi
+	if (IsContainerSlotIndex(SlotA) || IsContainerSlotIndex(SlotB))
 	{
 		return false;
 	}
@@ -196,9 +235,8 @@ bool UInventoryComponent::SwapSlots(int32 SlotA, int32 SlotB)
 
 bool UInventoryComponent::IsValidSlotIndex(int32 SlotIndex) const
 {
-	// Inventory slotovi (0-35), crafting slotovi (36-45) ili polja otvorene peci (46-48)
-	return (SlotIndex >= 0 && SlotIndex < TotalSlots) || IsCraftingSlotIndex(SlotIndex)
-		|| (IsFurnaceSlotIndex(SlotIndex) && GetOpenFurnace() != nullptr);
+	// Inventory slotovi (0-35), crafting slotovi (36-45) ili polja otvorenog spremnika (46 nadalje)
+	return (SlotIndex >= 0 && SlotIndex < TotalSlots) || IsCraftingSlotIndex(SlotIndex) || IsContainerSlotIndex(SlotIndex);
 }
 
 bool UInventoryComponent::IsCraftingSlotIndex(int32 SlotIndex) const
@@ -363,7 +401,7 @@ void UInventoryComponent::BroadcastSlotChanged(int32 SlotIndex)
 			const EItemType Now = Input.IsEmpty() ? EItemType::None : Input.ItemType;
 			if (Now == EItemType::None || Now != FurnaceInputShadow)
 			{
-				FurnaceWorld->ResetFurnaceCooking(FurnacePos);
+				FurnaceWorld->ResetFurnaceCooking(ContainerPositions[0]);
 			}
 			FurnaceInputShadow = Now;
 		}
@@ -802,7 +840,7 @@ bool UInventoryComponent::PlaceItem(int32 SlotIndex)
 	}
 
 	// Pec: iz polja rezultata se samo uzima, polje goriva prima samo gorivo
-	if (SlotIndex == FurnaceResultIndex)
+	if (SlotIndex == FurnaceResultIndex && GetOpenFurnace())
 	{
 		return TakeFurnaceResult();
 	}
@@ -1013,9 +1051,9 @@ int32 UInventoryComponent::CollectAll()
 
 	// Redoslijed kao Minecraft izbornik: crafting grid, main, hotbar (output se preskace)
 	TArray<int32> Order;
-	if (GetOpenFurnace())
+	for (int32 Index = ContainerSlotStartIndex; IsContainerSlotIndex(Index); ++Index)
 	{
-		Order.Append({ FurnaceInputIndex, FurnaceFuelIndex, FurnaceResultIndex });
+		Order.Add(Index);
 	}
 	for (int32 Index = CraftingInputStartIndex; Index < CraftingOutputIndex; ++Index)
 	{
@@ -1113,8 +1151,25 @@ bool UInventoryComponent::QuickMove(int32 SlotIndex)
 		return CraftCount > 0;
 	}
 
+	// Polje skrinje ili bacve (ChestMenu.quickMoveStack): u igracev inventar od kraja, hotbar prvi
+	if (IsContainerSlotIndex(SlotIndex) && !GetOpenFurnace())
+	{
+		FInventorySlot* SourceSlot = FindSlotPtr(SlotIndex);
+		TArray<int32> Targets;
+		for (int32 Index = TotalSlots - 1; Index >= 0; --Index)
+		{
+			Targets.Add(Index);
+		}
+		if (!SourceSlot || SourceSlot->IsEmpty() || !MoveItemStackTo(*SourceSlot, Targets))
+		{
+			return false;
+		}
+		BroadcastSlotChanged(SlotIndex);
+		return true;
+	}
+
 	// Polje peci: predmet ide u inventar
-	if (IsFurnaceSlotIndex(SlotIndex))
+	if (IsContainerSlotIndex(SlotIndex))
 	{
 		FInventorySlot* SourceSlot = FindSlotPtr(SlotIndex);
 		if (!SourceSlot || SourceSlot->IsEmpty() || AddItem(SourceSlot->ItemType, SourceSlot->Quantity) > 0)
@@ -1152,6 +1207,22 @@ bool UInventoryComponent::QuickMove(int32 SlotIndex)
 	if (SourceSlot->IsEmpty())
 	{
 		return false;
+	}
+
+	// Otvorena skrinja ili bacva (ChestMenu.quickMoveStack): iz inventara u polja spremnika redom
+	if (IsContainerSlotIndex(ContainerSlotStartIndex) && !GetOpenFurnace())
+	{
+		TArray<int32> Targets;
+		for (int32 Index = ContainerSlotStartIndex; IsContainerSlotIndex(Index); ++Index)
+		{
+			Targets.Add(Index);
+		}
+		if (!MoveItemStackTo(*SourceSlot, Targets))
+		{
+			return false;
+		}
+		BroadcastSlotChanged(SlotIndex);
+		return true;
 	}
 
 	// Otvorena pec (AbstractFurnaceMenu.quickMoveStack): predmet koji se moze
@@ -1200,6 +1271,56 @@ bool UInventoryComponent::QuickMove(int32 SlotIndex)
 	return true;
 }
 
+bool UInventoryComponent::MoveItemStackTo(FInventorySlot& Source, const TArray<int32>& Targets)
+{
+	// AbstractContainerMenu.moveItemStackTo: hrpa koja se slaze prvo dopunjuje polja iste vrste,
+	// pa ostatak ide cijeli u prvo prazno polje (najvise jedna hrpa)
+	const int32 MaxStack = GetMaxStackSize(Source.ItemType);
+	bool bMoved = false;
+	if (MaxStack > 1)
+	{
+		for (const int32 Index : Targets)
+		{
+			FInventorySlot* Target = FindSlotPtr(Index);
+			if (Source.IsEmpty())
+			{
+				break;
+			}
+			if (!Target || Target->IsEmpty() || Target->ItemType != Source.ItemType || Target->Quantity >= MaxStack)
+			{
+				continue;
+			}
+			const int32 Move = FMath::Min(MaxStack - Target->Quantity, Source.Quantity);
+			Target->Quantity += Move;
+			Source.Quantity -= Move;
+			bMoved = true;
+			BroadcastSlotChanged(Index);
+		}
+	}
+	if (!Source.IsEmpty())
+	{
+		for (const int32 Index : Targets)
+		{
+			FInventorySlot* Target = FindSlotPtr(Index);
+			if (Target && Target->IsEmpty() && CanPlaceInSlot(Index, Source.ItemType))
+			{
+				const int32 Move = FMath::Min(MaxStack, Source.Quantity);
+				Target->ItemType = Source.ItemType;
+				Target->Quantity = Move;
+				Source.Quantity -= Move;
+				bMoved = true;
+				BroadcastSlotChanged(Index);
+				break;
+			}
+		}
+	}
+	if (Source.Quantity <= 0)
+	{
+		Source.Clear();
+	}
+	return bMoved;
+}
+
 void UInventoryComponent::ReturnHeldItem()
 {
 	// Ako ne držimo ništa, nema što vratiti
@@ -1208,9 +1329,9 @@ void UInventoryComponent::ReturnHeldItem()
 		return;
 	}
 
-	// Predmet uzet iz peci ide u inventar, kao u Minecraftu pri zatvaranju prozora:
+	// Predmet uzet iz spremnika ide u inventar, kao u Minecraftu pri zatvaranju prozora:
 	// polje iz kojeg je uzet se u meduvremenu moglo napuniti
-	if (IsFurnaceSlotIndex(HeldItemSlotIndex))
+	if (HeldItemSlotIndex >= ContainerSlotStartIndex)
 	{
 		const int32 Leftover = AddItem(HeldItem.ItemType, HeldItem.Quantity);
 		if (AActor* Owner = GetOwner())

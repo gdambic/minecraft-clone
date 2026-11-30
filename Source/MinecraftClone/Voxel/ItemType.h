@@ -580,5 +580,7 @@ enum class EItemType : uint16
 	BigDripleaf,
 	GlowBerries,
 	CocoaBeans,
-	SmallDripleaf
+	SmallDripleaf,
+	Barrel,
+	Chest
 };

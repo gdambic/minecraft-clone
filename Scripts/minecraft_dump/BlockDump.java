@@ -301,6 +301,7 @@ public class BlockDump
 		Method isAir = method(STATE_BASE, "isAir");
 		Method liquid = method(STATE_BASE, "liquid");
 		Method isSolid = method(STATE_BASE, "isSolid");
+		Method isRedstoneConductor = method(STATE_BASE, "isRedstoneConductor", GETTER, POS);
 		Method ignitedByLava = method(STATE_BASE, "ignitedByLava");
 		Method requiresTool = method(STATE_BASE, "requiresCorrectToolForDrops");
 		Method randomlyTicking = method(STATE_BASE, "isRandomlyTicking");
@@ -510,6 +511,8 @@ public class BlockDump
 						}
 						out.print(",\"shape\":" + boxes(shape));
 						out.print(",\"collision\":" + boxes(getCollisionShape.invoke(state, emptyGetter, zeroPos)));
+						// Vodic redstonea (Properties.isRedstoneConductor): skrinja se ne otvara ispod takvog bloka
+						out.print(",\"conductor\":" + isRedstoneConductor.invoke(state, emptyGetter, zeroPos));
 						// Redom down, up, north, south, west, east
 						StringBuilder sturdy = new StringBuilder();
 						for (Object direction : directions)
@@ -549,6 +552,12 @@ public class BlockDump
 				Object type = field(attachmentClass, attachment).get(null);
 				out.print(",\n\"hanging_" + attachment.toLowerCase() + "\":" + modelPart(bakeRoot.invoke(hangingLayer.invoke(null, type))));
 			}
+
+			// Skrinja (ChestModel): jednostruka i dvije polovice dvostruke
+			String chestModel = "net.minecraft.client.model.object.chest.ChestModel";
+			out.print(",\n\"chest_single\":" + modelPart(bakeRoot.invoke(method(chestModel, "createSingleBodyLayer").invoke(null))));
+			out.print(",\n\"chest_left\":" + modelPart(bakeRoot.invoke(method(chestModel, "createDoubleBodyLeftLayer").invoke(null))));
+			out.print(",\n\"chest_right\":" + modelPart(bakeRoot.invoke(method(chestModel, "createDoubleBodyRightLayer").invoke(null))));
 
 			// Zvukovi bloka po SoundType: dogadaji (block.glass.break...) te glasnoca i visina
 			out.println("\n},\"soundTypes\":{");

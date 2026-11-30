@@ -78,7 +78,41 @@ def compose_model_icon(model, atlas_image):
 
     canvas = bytearray(ICON_CANVAS * ICON_CANVAS * 4)
     depth = [-1e9] * (ICON_CANVAS * ICON_CANVAS)
-    for element in model["elements"]:
+    # Cetverokuti entitetskog modela (skrinja, "quads"): dva trokuta s UV-om po vrhu. Vidljiva su lica
+    # okrenuta prema promatracu (normala prema +x, +y, +z), sjencana po glavnoj osi normale.
+    for quad in model.get("quads", []):
+        normal = quad["normal"]
+        if normal[0] + normal[1] + normal[2] <= 1e-4:
+            continue
+        axis = max(range(3), key=lambda i: abs(normal[i]))
+        shade = SHADES[("east", "up", "south")[axis]]
+        points = [(project(v[0], v[1], v[2]), v) for v in quad["vertices"]]
+        for (p0, v0), (p1, v1), (p2, v2) in ((points[0], points[1], points[2]), (points[0], points[2], points[3])):
+            det = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0])
+            if abs(det) < 1e-6:
+                continue
+            xs, ys = (p0[0], p1[0], p2[0]), (p0[1], p1[1], p2[1])
+            for py in range(max(0, int(min(ys)) - 1), min(ICON_CANVAS - 1, int(max(ys)) + 1) + 1):
+                for px in range(max(0, int(min(xs)) - 1), min(ICON_CANVAS - 1, int(max(xs)) + 1) + 1):
+                    dx, dy = px + 0.5 - p0[0], py + 0.5 - p0[1]
+                    b1 = (dx * (p2[1] - p0[1]) - dy * (p2[0] - p0[0])) / det
+                    b2 = (dy * (p1[0] - p0[0]) - dx * (p1[1] - p0[1])) / det
+                    b0 = 1.0 - b1 - b2
+                    if b0 < 0.0 or b1 < 0.0 or b2 < 0.0:
+                        continue
+                    d = sum(b0 * v0[i] + b1 * v1[i] + b2 * v2[i] for i in range(3))
+                    index = py * ICON_CANVAS + px
+                    if d < depth[index]:
+                        continue
+                    u = min(atlas_width - 1, max(0, int(b0 * v0[3] + b1 * v1[3] + b2 * v2[3])))
+                    v = min(atlas_height - 1, max(0, int(b0 * v0[4] + b1 * v1[4] + b2 * v2[4])))
+                    texel = atlas[(v * atlas_width + u) * 4:(v * atlas_width + u) * 4 + 4]
+                    if texel[3] < 128:
+                        continue
+                    depth[index] = d
+                    canvas[index * 4:index * 4 + 4] = bytes((int(texel[0] * shade), int(texel[1] * shade),
+                                                             int(texel[2] * shade), 255))
+    for element in model.get("elements", []):
         (fx, fy, fz), (tx, ty, tz) = element["from"], element["to"]
         for face in ("up", "south", "east"):
             data = element["faces"].get(face)

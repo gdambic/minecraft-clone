@@ -59,6 +59,7 @@ void AVoxelWorld::TickBlocks(float DeltaSeconds)
 	}
 
 	const float Partial = BlockTickAccumulator / GBlockTickSeconds;
+	UpdateChestLidVisuals(Partial);
 	for (AFallingBlock* Falling : FallingBlocks)
 	{
 		if (Falling)
@@ -77,6 +78,7 @@ void AVoxelWorld::StepBlockTick()
 	RunDueScheduledTicks();
 	RunRandomTicks();
 	TickDripleafEntities();
+	TickChestLids();
 
 	// Entiteti koji padaju; popis se smije mijenjati dok traje (pad pokrene novi pad)
 	for (int32 Index = FallingBlocks.Num() - 1; Index >= 0; Index--)

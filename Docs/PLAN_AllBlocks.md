@@ -1,7 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 6 su gotovi (vidi "Što je napravljeno" na kraju).
-Sljedeći je korak 7 (spremnici i radni blokovi). Otvoreno je
+Stanje: odluke su donesene, koraci 1 do 6 su gotovi, a od koraka 7 dio 7a (vidi "Što je napravljeno"
+na kraju). Sljedeći je dio 7b (visoka peć i dimilica). Otvoreno je
 jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
@@ -273,6 +273,42 @@ blijeda viseća mahovina i cvijet spora vise s bloka iznad.
 Dio 6f: biljke koje rastu bez neba. Kakao na deblu prašume, špiljske vriježe s
 bobicama koje svijetle, bambus i mladica bambusa (rastu samo brašnom), te velika i mala
 kapljičasta biljka; velika se nagne kad igrač stane na nju.
+
+## 5d. Korak 7 u pojedinostima
+
+Korak 7 ima 49 blokova. Polovicu čine tegle s biljkom (36), a ostalo su spremnici, peći,
+rezač kamena, kompostište, gramofon, ukrasna posuda i stvaratelj mobova. Zajedničko im je
+da nose sadržaj bloka ili da desni klik na njih nešto radi, pa se oslanjaju na sadržaj
+bloka iz koraka 2 i na prozor peći, koji se ovdje poopćuje u prozor spremnika. Korak ide u
+šest dijelova, svaki s testom, a svaki počinje čitanjem klase bloka iz jara.
+
+Dio 7a: škrinja i bačva. Škrinja ima 27 polja i spaja se sa susjednom škrinjom istog
+smjera u dvostruku s 54 polja (`ChestBlock`, svojstvo `type`). Minecraft je ne crta iz
+modela bloka nego iz entitetskog modela (`ChestModel`), pa generator uzima kutije iz dumpa
+kao kod znakova, a poklopac se pri otvaranju podiže kao u `ChestLidController`. Bačva je
+obična kocka s 27 polja i svojstvom `open`. Uz njih dolazi opći prozor spremnika po
+`ContainerScreen` i pravila Shift+klika po `ChestMenu`, te zvukovi otvaranja i zatvaranja.
+
+Dio 7b: visoka peć i dimilica s hranom. Obje su peć koja radi dvostruko brže i prima samo
+svoje recepte (`blasting`, `smoking`). Hrana su sirovo i pečeno meso svinje i ovce; svinja
+i ovca je ispuštaju po svojim tablicama plijena iz jara umjesto današnjih ručno pisanih
+dropova.
+
+Dio 7c: rezač kamena. Prozor s popisom recepata `stonecutting` iz jara za predmet u ulazu
+(`StonecutterMenu`), na blokovima kamena koji postoje od koraka 3 i 4.
+
+Dio 7d: kompostište i tegle. Kompostište puni razine po vjerojatnostima iz
+`ComposterBlock.COMPOSTABLES` i na vrhu daje koštano brašno. Tegla prima biljku desnim
+klikom i postaje jedan od 36 blokova tegle s biljkom (`FlowerPotBlock`).
+
+Dio 7e: gramofon, police i ukrasna posuda. Gramofon svira ploču; ploče nemaju izvor u igri,
+pa postoje samo u izložbi. Polica drži tri predmeta i mijenja ih s rukom igrača
+(`ShelfBlock`). Ukrasna posuda drži jednu hrpu predmeta i zaljulja se kad se puni.
+
+Dio 7f: stvaratelj mobova, uz pretpostavku iz drugog odjeljka da se radi u cijelosti.
+Stvara stvorenja po `BaseSpawner` (kašnjenje, domet, najviše stvorenja u blizini), a vrstu
+mu zadaje jaje za stvaranje. Pravila svjetla za stvaranje pročitati iz jara; ako traže
+svjetlo neba, po odluci 5 vrijedi samo svjetlo blokova.
 
 ## 6. Kako se provjerava
 
@@ -1020,3 +1056,40 @@ vriježe (rast 178 od 2000 prema 200, bobice 24 prema 22, brašno, svjetlo 14, b
 14 blokova nakon 9 brašna, lišće, mač 0 s, rušenje), veliki list (stabljika, brašno do stropa, rušenje), mali list (visine 2, 3, 4
 i 5 u 103, 96, 95 i 106 od 400) i nagib pod igračem (unstable, partial nakon 10, full nakon 20 i none nakon 120 tickova; igrač
 propadne).
+
+Korak 7, dio 7a, gotov je: škrinja i bačva, uz opći prozor spremnika.
+
+Škrinja se postavlja okrenuta prema igraču i sama se spoji s jednostrukom škrinjom istog smjera lijevo ili desno od sebe u
+dvostruku (`ChestBlock.getStateForPlacement`, `getChestType`). Igrač koji drži Shift i klikne bočnu stranicu jednostruke
+škrinje spoji novu s njom i preuzme njen smjer, ako ona ne gleda duž kliknute osi; Shift inače sprečava spajanje. Kad
+polovici nestane par, postaje jednostruka (`updateShape`). Škrinja se ne otvara ako je iznad nje (ili iznad druge
+polovice) vodič redstonea (`isChestBlockedAt`); generator za to piše oznaku `redstone_conductor` iz novog podatka
+`conductor` u dumpu. Dvostruka ima 54 polja, prvih 27 iz desne polovice (`DoubleBlockCombiner`: desna je FIRST).
+
+Minecraft škrinju ne crta iz modela bloka nego iz `ChestModel` u `ChestRenderer`, pa dump sada ispisuje i tri modela
+škrinje (jednostruku i obje polovice), a generator iz njih slaže četverokute kao kod znakova, na teksturi od tri slike
+64 × 64. Za svaku vrstu postoje tri modela: cijela zatvorena škrinja, samo donji dio i poklopac s bravom. Poklopac se
+podiže za 0.1 po ticku (`ChestLidController`) i crta se zakrenut za `-(1 - (1 - o)³) · 90°` oko šarke, s
+interpolacijom između tickova. Dok je podignut, blok je u stanju `lid=open` (svojstvo koje Minecraft nema) i instanca
+crta samo donji dio, a poklopac crta zaseban actor u materijalu bloka koji prima svjetlo ćelije. Dvostruka škrinja
+uzima veću otvorenost polovica. Prvo otvaranje i zadnje zatvaranje sviraju zvuk škrinje (glasnoća 0.5, visina 0.9 do
+1.0); dvostruku svira samo desna polovica, između obje. Ikona predmeta se slaže iz četverokuta modela.
+
+Bačva je puna kocka sa smjerom u svih šest smjerova (suprotno od najbližeg smjera pogleda) i svojstvom `open` dok je
+prozor otvoren, a zvuk svira na prednjoj stranici (`BarrelBlockEntity`).
+
+Polja peći poopćena su u polja otvorenog spremnika: indeksi od 46 nadalje vrijede dok je prozor otvoren i mogu pripadati
+jednom ili dvama blokovima. Prozor (`UContainerScreenWidget`) ima tri ili šest redova po devet polja i igračev inventar.
+Shift+klik radi po `ChestMenu.quickMoveStack` i `moveItemStackTo`: iz spremnika u inventar od zadnjeg polja hotbara
+unatrag, iz inventara u spremnik redom, prvo dopunom hrpa iste vrste, pa jednom hrpom u prvo prazno polje. Usput, kao
+u `ServerPlayerGameMode.useItemOn`, igrač koji drži Shift i predmet više ne otvara radni stol, peć ni spremnik nego
+postavlja predmet.
+
+Pojednostavljeno: vodič redstonea iznad škrinje gleda se po vrsti bloka, a ne po stanju (dvostruka ploča ne blokira).
+Mačka na škrinji ne postoji. Voda nije blok, pa svojstvo `waterlogged` izostaje.
+
+Provjera: `voxel.chesttest` (`[CHEST] test GOTOVO: neuspjelih provjera 0 -> OK`), 22 provjere: podaci i recepti,
+postavljanje i spajanje (i Shiftom), razdvajanje pri lomu, blokiranje kamenom i ne staklom, poklopac (0.10 nakon jednog
+ticka, 1.00 nakon deset, 0.50 pet tickova nakon zatvaranja, zatvoren nakon jedanaest, prednji brid 15 piksela iznad
+šarke), jedan zvuk dvostruke u sredini, 54 polja i Shift+klik, ispadanje sadržaja, bačva i otvaranje kroz lik.
+Testovi peći, plijena, modela i desnog klika daju isti rezultat. Prozor i poklopac treba pogledati u editoru.

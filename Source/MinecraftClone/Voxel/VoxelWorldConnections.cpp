@@ -46,7 +46,8 @@ namespace
 			|| Behavior == EBlockBehavior::DoublePlant || Behavior == EBlockBehavior::HugeMushroom || Behavior == EBlockBehavior::MangroveRoots
 			|| Behavior == EBlockBehavior::Multiface || Behavior == EBlockBehavior::Vine || Behavior == EBlockBehavior::MossyCarpet
 			|| Behavior == EBlockBehavior::HangingMoss || Behavior == EBlockBehavior::CaveVines || Behavior == EBlockBehavior::CaveVinesPlant
-			|| Behavior == EBlockBehavior::Bamboo || Behavior == EBlockBehavior::BambooSapling || Behavior == EBlockBehavior::BigDripleaf;
+			|| Behavior == EBlockBehavior::Bamboo || Behavior == EBlockBehavior::BambooSapling || Behavior == EBlockBehavior::BigDripleaf
+			|| Behavior == EBlockBehavior::Chest;
 	}
 
 	/** Svih sest stranica bloka, imenima svojstava HugeMushroomBlock (PROPERTY_BY_DIRECTION) */
@@ -257,6 +258,10 @@ uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, ui
 	if (Def->Behavior == EBlockBehavior::Stairs)
 	{
 		return Def->WithStatePropertyValue(State, TEXT("shape"), *GetStairsShape(Pos, *Def, State));
+	}
+	if (Def->Behavior == EBlockBehavior::Chest)
+	{
+		return GetChestConnectedState(*Def, Type, Pos, State);
 	}
 	if (Def->Behavior == EBlockBehavior::Door)
 	{

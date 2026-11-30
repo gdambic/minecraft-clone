@@ -61,10 +61,17 @@ public:
 	static constexpr int32 TotalCraftingSlots = 10;       // 9 input + 1 output
 
 	/**
-	 * Polja peci (Docs/PLAN_Furnace.md). Sadrzaj ne pripada igracu nego peci u
-	 * svijetu; indeksi vrijede samo dok je prozor peci otvoren (OpenFurnace).
+	 * Polja otvorenog spremnika (peci, skrinje, bacve): sadrzaj ne pripada igracu nego
+	 * bloku u svijetu; indeksi vrijede samo dok je prozor otvoren (OpenContainer).
+	 * Dvostruka skrinja ima 54 polja: prvo desna polovica, pa lijeva (CompoundContainer).
 	 */
-	static constexpr int32 FurnaceSlotStartIndex = 46;
+	static constexpr int32 ContainerSlotStartIndex = 46;
+	static constexpr int32 MaxContainerSlots = 54;
+
+	/**
+	 * Polja peci (Docs/PLAN_Furnace.md): prva tri polja spremnika dok je otvorena pec.
+	 */
+	static constexpr int32 FurnaceSlotStartIndex = ContainerSlotStartIndex;
 	static constexpr int32 FurnaceInputIndex = 46;        // ono sto se tali
 	static constexpr int32 FurnaceFuelIndex = 47;         // gorivo
 	static constexpr int32 FurnaceResultIndex = 48;       // rezultat
@@ -109,16 +116,41 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Inventory")
 	bool IsCraftingOutputSlot(int32 SlotIndex) const;
 
-	/** Je li index jedno od tri polja peci (46-48) */
+	/** Je li index jedno od tri polja otvorene peci (46-48) */
 	UFUNCTION(BlueprintPure, Category = "Inventory|Furnace")
-	bool IsFurnaceSlotIndex(int32 SlotIndex) const { return SlotIndex >= FurnaceSlotStartIndex && SlotIndex <= FurnaceResultIndex; }
+	bool IsFurnaceSlotIndex(int32 SlotIndex) const
+	{
+		return SlotIndex >= FurnaceSlotStartIndex && SlotIndex <= FurnaceResultIndex && GetOpenFurnace() != nullptr;
+	}
+
+	/** Je li index polje otvorenog spremnika (46 .. 46 + broj polja - 1) */
+	bool IsContainerSlotIndex(int32 SlotIndex) const
+	{
+		return SlotIndex >= ContainerSlotStartIndex && SlotIndex < ContainerSlotStartIndex + GetOpenContainerSlotCount();
+	}
+
+	/**
+	 * Poveze polja od 46 nadalje sa sadrzajem blokova na Positions, redom (prozor spremnika se otvara).
+	 * Svaki blok mora imati sadrzaj (containerSize); polja idu jedno za drugim.
+	 */
+	void OpenContainer(AVoxelWorld* World, const TArray<FIntVector>& Positions);
+
+	/** Prozor spremnika je zatvoren: polja od 46 nadalje vise ne postoje */
+	UFUNCTION(BlueprintCallable, Category = "Inventory")
+	void CloseContainer();
+
+	/** Broj polja otvorenog spremnika (0 = nijedan nije otvoren ili je razbijen) */
+	int32 GetOpenContainerSlotCount() const;
+
+	/** Blokovi otvorenog spremnika, redom kojim slijede njihova polja */
+	const TArray<FIntVector>& GetOpenContainerPositions() const { return ContainerPositions; }
 
 	/** Poveze polja 46-48 s peci na Pos (prozor peci se otvara) */
 	void OpenFurnace(AVoxelWorld* World, FIntVector GridPosition);
 
-	/** Prozor peci je zatvoren: polja 46-48 vise ne postoje */
+	/** Prozor peci je zatvoren: polja 46-48 vise ne postoje (isto sto CloseContainer) */
 	UFUNCTION(BlueprintCallable, Category = "Inventory|Furnace")
-	void CloseFurnace();
+	void CloseFurnace() { CloseContainer(); }
 
 	/** Sadrzaj otvorene peci (nullptr ako nijedna nije otvorena ili je razbijena) */
 	FBlockEntity* GetOpenFurnace() const;
@@ -271,10 +303,18 @@ private:
 	/** Slot po indexu, gdje god bio spremljen: inventar, crafting grid ili otvorena pec. nullptr = index ne vrijedi. */
 	FInventorySlot* FindSlotPtr(int32 SlotIndex);
 
-	/** Svijet i polozaj peci ciji je prozor otvoren */
+	/** Svijet i blokovi spremnika ciji je prozor otvoren (pec: jedan blok) */
 	TWeakObjectPtr<AVoxelWorld> FurnaceWorld;
-	FIntVector FurnacePos = FIntVector::ZeroValue;
-	bool bFurnaceOpen = false;
+	TArray<FIntVector> ContainerPositions;
+
+	/** Polje otvorenog spremnika po indeksu (46 nadalje); nullptr ako ga nema */
+	FInventorySlot* FindContainerSlot(int32 SlotIndex) const;
+
+	/**
+	 * AbstractContainerMenu.moveItemStackTo: predmet iz Source u polja [Start, End) redom (ili od kraja):
+	 * prvo dopuna hrpa iste vrste, pa prvo prazno polje. Vraca je li se ista premjestilo.
+	 */
+	bool MoveItemStackTo(FInventorySlot& Source, const TArray<int32>& Targets);
 
 	/** Vrsta predmeta koja je zadnji put videna na ulazu peci - po njoj se prepoznaje zamjena predmeta */
 	EItemType FurnaceInputShadow = EItemType::None;

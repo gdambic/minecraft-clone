@@ -1089,6 +1089,26 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal * -1));
 			break;
 
+		case EBlockBehavior::Chest:
+			// ChestBlock.getStateForPlacement (VoxelWorldContainers.cpp)
+			State = GetChestPlacementState(*BlockDef, Type, GridPosition, Horizontal, ClickedFace, bSecondaryUse);
+			break;
+
+		case EBlockBehavior::Barrel:
+		{
+			// BarrelBlock.getStateForPlacement: facing = getNearestLookingDirection().getOpposite(), svih sest smjerova
+			FIntVector Nearest = GBlockDirections[0];
+			for (const FIntVector& Direction : GBlockDirections)
+			{
+				if ((FVector(Direction) | LookDirection) > (FVector(Nearest) | LookDirection))
+				{
+					Nearest = Direction;
+				}
+			}
+			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Nearest * -1));
+			break;
+		}
+
 		case EBlockBehavior::Pillar:
 		{
 			// RotatedPillarBlock.getStateForPlacement: os kliknute stranice. Minecraftova

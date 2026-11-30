@@ -18,8 +18,8 @@ enum class EBlockInteraction : uint8
 {
 	None,
 	CraftingTable,
-	Furnace
-	// Buduci interaktivni blokovi: Chest...
+	Furnace,
+	Container   // Skrinja i bacva: prozor s poljima sadrzaja bloka (ContainerScreen)
 };
 
 /**
@@ -79,7 +79,9 @@ enum class EBlockBehavior : uint8
 	Bamboo,             // BambooStalkBlock: stabljika na oznaci bamboo_plantable_on; age, leaves i stage; raste samo brasnom
 	BambooSapling,      // BambooSaplingBlock: mladica; postaje bambus kad je iznad bambus
 	BigDripleaf,        // BigDripleafBlock: list na stabljici; nagne se (tilt) kad lik stane na njega
-	BigDripleafStem     // BigDripleafStemBlock: stabljika izmedu podloge i lista
+	BigDripleafStem,    // BigDripleafStemBlock: stabljika izmedu podloge i lista
+	Chest,              // ChestBlock: facing prema igracu, type single/left/right po susjednoj skrinji; lid = poklopac podignut (nije Minecraftovo)
+	Barrel              // BarrelBlock: facing (6 smjerova) suprotno od pogleda, open dok je prozor otvoren
 };
 
 /**
@@ -451,6 +453,15 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	 * Shape; stanje bez obrisa ima nevaljanu kutiju.
 	 */
 	TArray<FBox> StateShapes;
+
+	/** Indeks u Models po imenu iz JSON "models" (poklopac skrinje "single_lid" ne koristi nijedno stanje) */
+	TMap<FString, int32> ModelIndexByName;
+
+	/**
+	 * Tocka oko koje se okrece poklopac skrinje (JSON "chestLidPivot", pomak dijela lid u ChestModel),
+	 * u Minecraftovim pikselima celije; samo za ponasanje Chest
+	 */
+	FVector3f ChestLidPivot = FVector3f::ZeroVector;
 
 	/** Model bloka koji nije kocka (JSON "model"); nullptr = Mesh. Isto sto i Models[0]. */
 	TSharedPtr<const FBlockModel> Model;

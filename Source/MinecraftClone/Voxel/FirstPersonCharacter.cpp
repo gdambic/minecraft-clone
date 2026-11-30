@@ -18,6 +18,7 @@
 #include "FirstPersonPlayerController.h"
 #include "InventoryScreenWidget.h"
 #include "FurnaceScreenWidget.h"
+#include "ContainerScreenWidget.h"
 #include "SignEditScreenWidget.h"
 #include "Blueprint/UserWidget.h"
 #include "CreatureBase.h"
@@ -394,6 +395,7 @@ void AFirstPersonCharacter::BeginPlay()
 	InventoryScreen = CreateScreen(InventoryScreenClass);
 	CraftingTableScreen = CreateScreen(CraftingTableScreenClass);
 	FurnaceScreen = CreateScreen(UFurnaceScreenWidget::StaticClass());
+	ContainerScreen = CreateScreen(UContainerScreenWidget::StaticClass());
 
 	if (FirstPersonCameraComponent)
 	{
@@ -432,6 +434,7 @@ UInventoryScreenWidget* AFirstPersonCharacter::GetScreenWidget(EOpenScreen Scree
 	case EOpenScreen::Inventory:     return InventoryScreen;
 	case EOpenScreen::CraftingTable: return CraftingTableScreen;
 	case EOpenScreen::Furnace:       return FurnaceScreen;
+	case EOpenScreen::Container:     return ContainerScreen;
 	default:                         return nullptr;
 	}
 }
@@ -953,6 +956,11 @@ void AFirstPersonCharacter::CloseCurrentScreen()
 		// jos aktivan), pa tek onda povrat/smanjenje crafting grida
 		InventoryComponent->ReturnHeldItem();
 		InventoryComponent->CloseFurnace();
+		if (ClosedScreen == EOpenScreen::Container && VoxelWorld)
+		{
+			VoxelWorld->StopOpenContainer(OpenContainerPositions);
+			OpenContainerPositions.Reset();
+		}
 
 		if (ClosedScreen == EOpenScreen::CraftingTable)
 		{
@@ -1026,6 +1034,13 @@ bool AFirstPersonCharacter::TryInteractWithFocusedBlock()
 		return false;
 	}
 
+	// ServerPlayerGameMode.useItemOn: igrac koji drzi Shift i predmet preskace blok i postavlja predmet
+	if (bDescendHeld && InventoryComponent
+		&& !InventoryComponent->GetSlot(UInventoryComponent::HotbarStartIndex + SelectedItemIndex).IsEmpty())
+	{
+		return false;
+	}
+
 	switch (Def->Interaction)
 	{
 	case EBlockInteraction::CraftingTable:
@@ -1042,9 +1057,48 @@ bool AFirstPersonCharacter::TryInteractWithFocusedBlock()
 			OpenCraftingTablePos.X, OpenCraftingTablePos.Y, OpenCraftingTablePos.Z);
 		return true;
 
+	case EBlockInteraction::Container:
+		return OpenContainerAt(CurrentlyLookedAtBlock->GridPosition);
+
 	default:
 		return false;
 	}
+}
+
+bool AFirstPersonCharacter::OpenContainerAt(const FIntVector& Pos)
+{
+	UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const EBlockType Type = VoxelWorld ? VoxelWorld->GetBlockTypeAt(Pos) : EBlockType::Air;
+	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
+	if (!Def || Def->Interaction != EBlockInteraction::Container)
+	{
+		return false;
+	}
+	TArray<FIntVector> Positions;
+	if (!VoxelWorld->GetContainerPositions(Pos, Positions))
+	{
+		UE_LOG(LogMinecraftClone, Log, TEXT("Interact: skrinja na (%d,%d,%d) je blokirana"), Pos.X, Pos.Y, Pos.Z);
+		return true;
+	}
+	OpenCraftingTablePos = Pos;
+	OpenContainerType = Type;
+	// OpenScreen zatvara prethodni ekran (i njegov spremnik), pa se ovaj spremnik otvara tek nakon njega
+	OpenScreen(EOpenScreen::Container);
+	OpenContainerPositions = Positions;
+	if (InventoryComponent)
+	{
+		InventoryComponent->OpenContainer(VoxelWorld, OpenContainerPositions);
+	}
+	VoxelWorld->StartOpenContainer(OpenContainerPositions);
+	if (UContainerScreenWidget* Screen = Cast<UContainerScreenWidget>(ContainerScreen))
+	{
+		// container.chestDouble, container.chest, container.barrel (en_us)
+		Screen->SetTitle(Positions.Num() > 1 ? FText::FromString(TEXT("Large Chest")) : Def->DisplayName);
+		Screen->RefreshAll();
+	}
+	UE_LOG(LogMinecraftClone, Log, TEXT("Interact: spremnik na (%d,%d,%d), polja %d"), Pos.X, Pos.Y, Pos.Z,
+		InventoryComponent ? InventoryComponent->GetOpenContainerSlotCount() : 0);
+	return true;
 }
 
 void AFirstPersonCharacter::OpenSignEditor(const FIntVector& Pos, bool bFront)
@@ -1095,14 +1149,21 @@ void AFirstPersonCharacter::TickOpenScreenSafety()
 		return;
 	}
 
-	if ((CurrentOpenScreen != EOpenScreen::CraftingTable && CurrentOpenScreen != EOpenScreen::Furnace) || !VoxelWorld)
+	if ((CurrentOpenScreen != EOpenScreen::CraftingTable && CurrentOpenScreen != EOpenScreen::Furnace
+		&& CurrentOpenScreen != EOpenScreen::Container) || !VoxelWorld)
 	{
 		return;
 	}
 
-	// Blok unisten (npr. izvana) -> zatvori ekran
-	const EBlockType Expected = CurrentOpenScreen == EOpenScreen::Furnace ? EBlockType::Furnace : EBlockType::CraftingTable;
-	if (VoxelWorld->GetBlockTypeAt(OpenCraftingTablePos) != Expected)
+	// Blok unisten (npr. izvana) -> zatvori ekran; dvostruka skrinja se zatvara i kad nestane druga polovica
+	const EBlockType Expected = CurrentOpenScreen == EOpenScreen::Furnace ? EBlockType::Furnace
+		: CurrentOpenScreen == EOpenScreen::Container ? OpenContainerType : EBlockType::CraftingTable;
+	bool bGone = VoxelWorld->GetBlockTypeAt(OpenCraftingTablePos) != Expected;
+	for (const FIntVector& Pos : OpenContainerPositions)
+	{
+		bGone |= CurrentOpenScreen == EOpenScreen::Container && VoxelWorld->GetBlockTypeAt(Pos) != Expected;
+	}
+	if (bGone)
 	{
 		CloseCurrentScreen();
 		return;

@@ -20,6 +20,7 @@ class ANavMeshBoundsVolume;
 class UBlockCrackComponent;
 class AFallingBlock;
 class ASignTextActor;
+class ABlockPartActor;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UMaterialParameterCollection;
@@ -490,6 +491,13 @@ public:
 	/** Zvuk desnog klika bloka (vrata, poklopac, vrata ograde, gumb, poluga) s Minecraftovom glasnocom i visinom */
 	void PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn, float Volume, float Pitch);
 
+	/** Isto, na zadanom mjestu u svijetu (dvostruka skrinja svira izmedu polovica, bacva na prednjoj stranici) */
+	void PlayUseSoundAt(const FVector& Location, EBlockType Type, bool bOn, float Volume, float Pitch);
+
+	/** Broj zvukova iz PlayUseSoundAt i mjesto zadnjeg (za testove; headless run zvuk ne svira) */
+	int32 UseSoundsPlayed = 0;
+	FVector LastUseSoundLocation = FVector::ZeroVector;
+
 	/** Postavi blok na Pos u stanje po susjedima; promjena se javlja susjedima */
 	void UpdateConnections(const FIntVector& Pos);
 
@@ -701,6 +709,39 @@ public:
 
 	/** Provjera teksta na znaku ([SIGNTEXT] u logu, VoxelWorldSignText.cpp). */
 	float RunSignTextTest();
+
+	// === SPREMNICI (VoxelWorldContainers.cpp, Docs/PLAN_AllBlocks.md, dio 7a) ===
+
+	/**
+	 * Blokovi spremnika koji se otvara desnim klikom na Pos, redom kojim slijede njihova polja: skrinja
+	 * jedan blok, dvostruka desna pa lijeva polovica (ChestBlock.combine), bacva jedan blok. False ako na
+	 * Pos nije spremnik ili je skrinja blokirana: iznad neke polovice je vodic redstonea (isChestBlockedAt).
+	 */
+	bool GetContainerPositions(const FIntVector& Pos, TArray<FIntVector>& OutPositions) const;
+
+	/**
+	 * Igrac otvara ili zatvara prozor spremnika (BaseContainerBlockEntity.startOpen, stopOpen preko
+	 * ContainerOpenersCounter): prvo otvaranje svira zvuk i dize poklopac skrinje ili otvara bacvu,
+	 * zadnje zatvaranje obrnuto.
+	 */
+	void StartOpenContainer(const TArray<FIntVector>& Positions);
+	void StopOpenContainer(const TArray<FIntVector>& Positions);
+
+	/** Otvorenost poklopca skrinje na Pos u zadnjem ticku, 0..1 (ChestLidController); za testove */
+	float GetChestLidOpenness(const FIntVector& Pos) const;
+
+	/** Actor podignutog poklopca skrinje na Pos (nullptr dok je zatvoren); za testove */
+	ABlockPartActor* GetChestLidActor(const FIntVector& Pos) const;
+
+	/** ChestBlock.getStateForPlacement: smjer prema igracu, spoj sa susjednom skrinjom (Shift: s kliknutom) */
+	uint16 GetChestPlacementState(const FBlockDefinition& Def, EBlockType Type, const FIntVector& Pos,
+		const FIntVector& Horizontal, const FIntVector& ClickedFace, bool bSecondaryUse) const;
+
+	/** ChestBlock.updateShape: polovica bez para postaje jednostruka, jednostruka se spoji sa skrinjom koja je trazi */
+	uint16 GetChestConnectedState(const FBlockDefinition& Def, EBlockType Type, const FIntVector& Pos, uint16 State) const;
+
+	/** Provjera skrinje i bacve ([CHEST] u logu). Vraca trajanje testa. */
+	float RunChestTest();
 
 	// === PEC (VoxelWorldFurnace.cpp, Docs/PLAN_Furnace.md) ===
 
@@ -1277,6 +1318,32 @@ private:
 	TMap<FIntVector, TObjectPtr<ASignTextActor>> SignTextActors;
 
 	void SyncSignTexts();
+
+	/** Poklopac skrinje (ChestLidController) i broj igraca koji je drze otvorenom (ContainerOpenersCounter) */
+	struct FChestLid
+	{
+		float Openness = 0.f;
+		float PrevOpenness = 0.f;
+		bool bShouldBeOpen = false;
+		TWeakObjectPtr<ABlockPartActor> Actor;
+	};
+	TMap<FIntVector, FChestLid> ChestLids;
+
+	/** Broj otvorenih prozora po bloku spremnika */
+	TMap<FIntVector, int32> ContainerOpeners;
+
+	/** Meshevi poklopca po vrsti skrinje i vrsti (single, left, right), u prostoru sarke */
+	UPROPERTY(Transient)
+	TMap<FName, TObjectPtr<UStaticMesh>> ChestLidMeshes;
+
+	/** Tick poklopaca (0.1 po ticku prema otvoreno ili zatvoreno); stanje lid i actor prate otvorenost */
+	void TickChestLids();
+
+	/** Zakret poklopaca izmedu dva ticka (Partial 0..1), svaki frame */
+	void UpdateChestLidVisuals(float Partial);
+
+	/** Chunk se unistava: poklopci u njemu se zatvore bez animacije */
+	void CloseChestLidsInChunk(const FIntPoint& Coord);
 
 	float FurnaceTickAccumulator = 0.f;
 
