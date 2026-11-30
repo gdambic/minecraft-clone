@@ -73,8 +73,11 @@ float AVoxelWorld::RunCubeTest()
 			const FString Name = Entry->AsObject()->GetStringField(TEXT("blockType"));
 			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Name);
 			const FBlockDefinition* Def = Value != INDEX_NONE ? Registry->GetBlockDefinition((EBlockType)Value) : nullptr;
-			const bool bOk = Def && !Def->Material.IsNull() && Def->PlaceableFromItem != EItemType::None
-				&& Registry->GetItemDefinition(Def->PlaceableFromItem) && Def->SoundGroup != EBlockSoundGroup::None
+			// Zidnu inacicu (zidni znak) ne postavlja vlastiti predmet nego predmet stojece, kojem je ona wallBlock
+			const FItemDefinition* WallItem = Def ? Registry->GetItemDefinition(Def->DropItemType) : nullptr;
+			const bool bPlaceable = Def && ((Def->PlaceableFromItem != EItemType::None && Registry->GetItemDefinition(Def->PlaceableFromItem))
+				|| (WallItem && WallItem->WallBlock == Def->BlockType));
+			const bool bOk = Def && !Def->Material.IsNull() && bPlaceable && Def->SoundGroup != EBlockSoundGroup::None
 				&& Registry->GetLootTable(Def->BlockType);
 			Complete += bOk ? 1 : 0;
 			if (!bOk)

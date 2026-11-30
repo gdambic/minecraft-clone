@@ -60,7 +60,6 @@ MODEL_TEXTURES = {
     "SmoothStoneSlab": ["block/smooth_stone", "block/smooth_stone_slab_side"],
     "StoneButton": ["block/stone"],
     "Lever": ["block/cobblestone", "block/lever"],
-    "OakWallSign": ["entity/signs/oak"],
     "RedstoneTorch": ["block/redstone_torch"],
 }
 

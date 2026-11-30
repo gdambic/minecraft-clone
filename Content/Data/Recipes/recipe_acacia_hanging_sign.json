@@ -1,0 +1,22 @@
+{
+  "id": "acacia_hanging_sign",
+  "type": "shaped",
+  "pattern": [
+    "X X",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedAcaciaLog"
+    },
+    "X": {
+      "item": "IronChain"
+    }
+  },
+  "result": {
+    "item": "AcaciaHangingSign",
+    "count": 6
+  },
+  "gridSize": 3
+}

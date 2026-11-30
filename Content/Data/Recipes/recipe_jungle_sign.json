@@ -1,0 +1,22 @@
+{
+  "id": "jungle_sign",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    " X "
+  ],
+  "key": {
+    "#": {
+      "item": "JunglePlanks"
+    },
+    "X": {
+      "item": "Stick"
+    }
+  },
+  "result": {
+    "item": "JungleSign",
+    "count": 3
+  },
+  "gridSize": 3
+}

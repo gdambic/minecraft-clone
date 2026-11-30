@@ -36,6 +36,17 @@
     }
   },
   {
+    "itemType": "AcaciaHangingSign",
+    "wallBlock": "AcaciaWallHangingSign",
+    "maxStackSize": 16,
+    "burnTime": 800,
+    "displayName": "Acacia Hanging Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "AcaciaHangingSign"
+    }
+  },
+  {
     "itemType": "AcaciaLog",
     "burnTime": 300,
     "displayName": "Acacia Log",
@@ -53,6 +64,17 @@
     "display": {
       "type": "block",
       "block": "AcaciaPlanks"
+    }
+  },
+  {
+    "itemType": "AcaciaSign",
+    "wallBlock": "AcaciaWallSign",
+    "maxStackSize": 16,
+    "burnTime": 200,
+    "displayName": "Acacia Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "AcaciaSign"
     }
   },
   {
@@ -163,6 +185,17 @@
     }
   },
   {
+    "itemType": "BambooHangingSign",
+    "wallBlock": "BambooWallHangingSign",
+    "maxStackSize": 16,
+    "burnTime": 800,
+    "displayName": "Bamboo Hanging Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "BambooHangingSign"
+    }
+  },
+  {
     "itemType": "BambooMosaic",
     "burnTime": 300,
     "displayName": "Bamboo Mosaic",
@@ -198,6 +231,17 @@
     "display": {
       "type": "block",
       "block": "BambooPlanks"
+    }
+  },
+  {
+    "itemType": "BambooSign",
+    "wallBlock": "BambooWallSign",
+    "maxStackSize": 16,
+    "burnTime": 200,
+    "displayName": "Bamboo Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "BambooSign"
     }
   },
   {
@@ -261,6 +305,28 @@
     "display": {
       "type": "sprite",
       "texture": "BirchFenceGate"
+    }
+  },
+  {
+    "itemType": "BirchHangingSign",
+    "wallBlock": "BirchWallHangingSign",
+    "maxStackSize": 16,
+    "burnTime": 800,
+    "displayName": "Birch Hanging Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "BirchHangingSign"
+    }
+  },
+  {
+    "itemType": "BirchSign",
+    "wallBlock": "BirchWallSign",
+    "maxStackSize": 16,
+    "burnTime": 200,
+    "displayName": "Birch Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "BirchSign"
     }
   },
   {
@@ -577,6 +643,17 @@
     }
   },
   {
+    "itemType": "CherryHangingSign",
+    "wallBlock": "CherryWallHangingSign",
+    "maxStackSize": 16,
+    "burnTime": 800,
+    "displayName": "Cherry Hanging Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "CherryHangingSign"
+    }
+  },
+  {
     "itemType": "CherryLog",
     "burnTime": 300,
     "displayName": "Cherry Log",
@@ -594,6 +671,17 @@
     "display": {
       "type": "block",
       "block": "CherryPlanks"
+    }
+  },
+  {
+    "itemType": "CherrySign",
+    "wallBlock": "CherryWallSign",
+    "maxStackSize": 16,
+    "burnTime": 200,
+    "displayName": "Cherry Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "CherrySign"
     }
   },
   {
@@ -924,6 +1012,17 @@
     }
   },
   {
+    "itemType": "DarkOakHangingSign",
+    "wallBlock": "DarkOakWallHangingSign",
+    "maxStackSize": 16,
+    "burnTime": 800,
+    "displayName": "Dark Oak Hanging Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "DarkOakHangingSign"
+    }
+  },
+  {
     "itemType": "DarkOakLog",
     "burnTime": 300,
     "displayName": "Dark Oak Log",
@@ -941,6 +1040,17 @@
     "display": {
       "type": "block",
       "block": "DarkOakPlanks"
+    }
+  },
+  {
+    "itemType": "DarkOakSign",
+    "wallBlock": "DarkOakWallSign",
+    "maxStackSize": 16,
+    "burnTime": 200,
+    "displayName": "Dark Oak Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "DarkOakSign"
     }
   },
   {
@@ -1332,6 +1442,17 @@
     }
   },
   {
+    "itemType": "JungleHangingSign",
+    "wallBlock": "JungleWallHangingSign",
+    "maxStackSize": 16,
+    "burnTime": 800,
+    "displayName": "Jungle Hanging Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "JungleHangingSign"
+    }
+  },
+  {
     "itemType": "JungleLog",
     "burnTime": 300,
     "displayName": "Jungle Log",
@@ -1349,6 +1470,17 @@
     "display": {
       "type": "block",
       "block": "JunglePlanks"
+    }
+  },
+  {
+    "itemType": "JungleSign",
+    "wallBlock": "JungleWallSign",
+    "maxStackSize": 16,
+    "burnTime": 200,
+    "displayName": "Jungle Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "JungleSign"
     }
   },
   {
@@ -1695,6 +1827,17 @@
     }
   },
   {
+    "itemType": "MangroveHangingSign",
+    "wallBlock": "MangroveWallHangingSign",
+    "maxStackSize": 16,
+    "burnTime": 800,
+    "displayName": "Mangrove Hanging Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "MangroveHangingSign"
+    }
+  },
+  {
     "itemType": "MangroveLog",
     "burnTime": 300,
     "displayName": "Mangrove Log",
@@ -1712,6 +1855,17 @@
     "display": {
       "type": "block",
       "block": "MangrovePlanks"
+    }
+  },
+  {
+    "itemType": "MangroveSign",
+    "wallBlock": "MangroveWallSign",
+    "maxStackSize": 16,
+    "burnTime": 200,
+    "displayName": "Mangrove Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "MangroveSign"
     }
   },
   {
@@ -1904,6 +2058,17 @@
     }
   },
   {
+    "itemType": "OakHangingSign",
+    "wallBlock": "OakWallHangingSign",
+    "maxStackSize": 16,
+    "burnTime": 800,
+    "displayName": "Oak Hanging Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "OakHangingSign"
+    }
+  },
+  {
     "itemType": "OakSlab",
     "burnTime": 150,
     "displayName": "Oak Slab",
@@ -2067,6 +2232,17 @@
     }
   },
   {
+    "itemType": "PaleOakHangingSign",
+    "wallBlock": "PaleOakWallHangingSign",
+    "maxStackSize": 16,
+    "burnTime": 800,
+    "displayName": "Pale Oak Hanging Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "PaleOakHangingSign"
+    }
+  },
+  {
     "itemType": "PaleOakLog",
     "burnTime": 300,
     "displayName": "Pale Oak Log",
@@ -2084,6 +2260,17 @@
     "display": {
       "type": "block",
       "block": "PaleOakPlanks"
+    }
+  },
+  {
+    "itemType": "PaleOakSign",
+    "wallBlock": "PaleOakWallSign",
+    "maxStackSize": 16,
+    "burnTime": 200,
+    "displayName": "Pale Oak Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "PaleOakSign"
     }
   },
   {
@@ -2668,6 +2855,17 @@
     }
   },
   {
+    "itemType": "SpruceHangingSign",
+    "wallBlock": "SpruceWallHangingSign",
+    "maxStackSize": 16,
+    "burnTime": 800,
+    "displayName": "Spruce Hanging Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "SpruceHangingSign"
+    }
+  },
+  {
     "itemType": "SpruceLog",
     "burnTime": 300,
     "displayName": "Spruce Log",
@@ -2685,6 +2883,17 @@
     "display": {
       "type": "block",
       "block": "SprucePlanks"
+    }
+  },
+  {
+    "itemType": "SpruceSign",
+    "wallBlock": "SpruceWallSign",
+    "maxStackSize": 16,
+    "burnTime": 200,
+    "displayName": "Spruce Sign",
+    "display": {
+      "type": "sprite",
+      "texture": "SpruceSign"
     }
   },
   {
@@ -3166,6 +3375,7 @@
   },
   {
     "itemType": "WhiteDye",
+    "signTextColor": 16777215,
     "displayName": "White Dye",
     "display": {
       "type": "sprite",
@@ -3174,6 +3384,7 @@
   },
   {
     "itemType": "OrangeDye",
+    "signTextColor": 16738335,
     "displayName": "Orange Dye",
     "display": {
       "type": "sprite",
@@ -3182,6 +3393,7 @@
   },
   {
     "itemType": "MagentaDye",
+    "signTextColor": 16711935,
     "displayName": "Magenta Dye",
     "display": {
       "type": "sprite",
@@ -3190,6 +3402,7 @@
   },
   {
     "itemType": "LightBlueDye",
+    "signTextColor": 10141901,
     "displayName": "Light Blue Dye",
     "display": {
       "type": "sprite",
@@ -3198,6 +3411,7 @@
   },
   {
     "itemType": "YellowDye",
+    "signTextColor": 16776960,
     "displayName": "Yellow Dye",
     "display": {
       "type": "sprite",
@@ -3206,6 +3420,7 @@
   },
   {
     "itemType": "LimeDye",
+    "signTextColor": 12582656,
     "displayName": "Lime Dye",
     "display": {
       "type": "sprite",
@@ -3214,6 +3429,7 @@
   },
   {
     "itemType": "PinkDye",
+    "signTextColor": 16738740,
     "displayName": "Pink Dye",
     "display": {
       "type": "sprite",
@@ -3222,6 +3438,7 @@
   },
   {
     "itemType": "GrayDye",
+    "signTextColor": 8421504,
     "displayName": "Gray Dye",
     "display": {
       "type": "sprite",
@@ -3230,6 +3447,7 @@
   },
   {
     "itemType": "LightGrayDye",
+    "signTextColor": 13882323,
     "displayName": "Light Gray Dye",
     "display": {
       "type": "sprite",
@@ -3238,6 +3456,7 @@
   },
   {
     "itemType": "CyanDye",
+    "signTextColor": 65535,
     "displayName": "Cyan Dye",
     "display": {
       "type": "sprite",
@@ -3246,6 +3465,7 @@
   },
   {
     "itemType": "PurpleDye",
+    "signTextColor": 10494192,
     "displayName": "Purple Dye",
     "display": {
       "type": "sprite",
@@ -3254,6 +3474,7 @@
   },
   {
     "itemType": "BlueDye",
+    "signTextColor": 255,
     "displayName": "Blue Dye",
     "display": {
       "type": "sprite",
@@ -3262,6 +3483,7 @@
   },
   {
     "itemType": "BrownDye",
+    "signTextColor": 9127187,
     "displayName": "Brown Dye",
     "display": {
       "type": "sprite",
@@ -3270,6 +3492,7 @@
   },
   {
     "itemType": "GreenDye",
+    "signTextColor": 65280,
     "displayName": "Green Dye",
     "display": {
       "type": "sprite",
@@ -3278,6 +3501,7 @@
   },
   {
     "itemType": "RedDye",
+    "signTextColor": 16711680,
     "displayName": "Red Dye",
     "display": {
       "type": "sprite",
@@ -3286,6 +3510,7 @@
   },
   {
     "itemType": "BlackDye",
+    "signTextColor": 0,
     "displayName": "Black Dye",
     "display": {
       "type": "sprite",

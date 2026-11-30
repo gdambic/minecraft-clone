@@ -821,45 +821,6 @@
     }
   },
   {
-    "blockType": "OakWallSign",
-    "dropItemType": "OakSign",
-    "placeableFromItem": "OakSign",
-    "timeToDestroy": 1.5,
-    "toolClass": "axe",
-    "soundGroup": "Wood",
-    "displayName": "Oak Sign",
-    "material": "/Game/Blocks/Materials/MI_OakWallSign.MI_OakWallSign",
-    "behavior": "WallSign",
-    "collision": false,
-    "blocksLight": false,
-    "sturdy": false,
-    "properties": { "facing": ["north", "south", "west", "east"] },
-    "variants": {
-      "facing=north": { "yaw": 0 },
-      "facing=east": { "yaw": 90 },
-      "facing=south": { "yaw": 180 },
-      "facing=west": { "yaw": 270 }
-    },
-    "shape": [0, 4.5, 14, 16, 12.5, 16],
-    "model": {
-      "textureSize": [64, 32],
-      "elements": [
-        {
-          "from": [0, 4.5, 14.5],
-          "to": [16, 12.5, 15.8333],
-          "faces": {
-            "down": { "uv": [26, 0, 50, 2] },
-            "up": { "uv": [2, 0, 26, 2] },
-            "north": { "uv": [2, 2, 26, 14] },
-            "south": { "uv": [28, 2, 52, 14] },
-            "west": { "uv": [0, 2, 2, 14] },
-            "east": { "uv": [26, 2, 28, 14] }
-          }
-        }
-      ]
-    }
-  },
-  {
     "blockType": "RedstoneTorch",
     "dropItemType": "RedstoneTorch",
     "placeableFromItem": "RedstoneTorch",

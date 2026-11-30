@@ -59,7 +59,7 @@ FBlockEntity* AVoxelWorld::GetBlockEntity(FIntVector GridPosition, bool bCreate)
 	const EBlockType Type = GetBlockTypeAt(GridPosition);
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (!Def || Def->ContainerSize <= 0)
+	if (!Def || (Def->ContainerSize <= 0 && !IsSignBehavior(Def->Behavior)))
 	{
 		return nullptr;
 	}

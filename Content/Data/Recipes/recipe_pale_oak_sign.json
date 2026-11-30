@@ -1,0 +1,22 @@
+{
+  "id": "pale_oak_sign",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    " X "
+  ],
+  "key": {
+    "#": {
+      "item": "PaleOakPlanks"
+    },
+    "X": {
+      "item": "Stick"
+    }
+  },
+  "result": {
+    "item": "PaleOakSign",
+    "count": 3
+  },
+  "gridSize": 3
+}

@@ -1,8 +1,8 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 i 2 su gotovi (vidi "Što je napravljeno" na kraju).
-Sljedeći je korak 3. Otvoreno je jedno pitanje (stvaratelj mobova, na kraju drugog
-odjeljka).
+Stanje: odluke su donesene, koraci 1 do 3 i dijelovi koraka 4 do 4f2 su gotovi (vidi "Što
+je napravljeno" na kraju). Sljedeća je skela (4e2), a zatim korak 5. Otvoreno je
+jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
 korak rada počinje čitanjem klase bloka i podataka iz jara, kao kod baklji i peći.
@@ -567,4 +567,78 @@ propadao kroz tlo ispod uklonjenog bloka); sada ih otkriva kao `DestroyBlockAt`.
 Provjera: `voxel.climbtest` (`[CLIMB] test GOTOVO: neuspjelih provjera 0 -> OK`):
 postavljanje uz zid i ne u zraku, penjanje 235.2 UU/s, spuštanje 300 UU/s, Shift 0,
 silazak na tlo i otpadanje ljestava bez zida. Mobovi se po ljestvama još ne penju.
+
+Korak 4, dio 4f1, gotov je: 40 znakova, po deset drva od svake vrste (stojeći, zidni,
+viseći sa stropa i viseći sa zida), i 19 novih predmeta znakova s receptima iz jara.
+Hrastov zidni znak, dosad ručno pisan za građevine, sada je generiran kao i ostali.
+
+Minecraft znak ne crta iz modela bloka nego iz entitetskog modela u kodu, pa generator
+uzima kutije iz dumpa (`entityModels`) i na njih primijeni što radi renderer: pomak,
+zakret po stanju i mjerilo 2/3 za obični znak, odnosno 1 za viseći, s obrnutim osima y i
+z (`SignRenderer`, `HangingSignRenderer`, provjereno u bytecodeu). Rezultat su gotovi
+četverokuti u ćeliji, koje model bloka sada prima uz elemente (`"quads"`), na teksturi
+znaka od 64 × 32 piksela. Stojeći i stropni znak imaju 16 smjerova po 22.5 stupnjeva, a
+obris stanja ostaje Minecraftov iz dumpa (stojeći znak ima isti obris u svim smjerovima),
+pa registry model zakrenut po stanju složi unaprijed i obris stanja uzme iz podataka.
+
+Pravila postavljanja i oslonca su prepisana iz bytecodea. Stojeći znak gleda prema igraču
+u jednom od 16 smjerova (`convertToSegment(yRot + 180)`) i treba čvrstu tvar ispod sebe,
+a zidni iza sebe. Čvrsta tvar je Minecraftov `isSolid`, koji dump sada ispisuje; znakovi
+ga imaju iako nemaju koliziju, a ljestve ga nemaju iako je imaju. Stropni znak visi o
+sredini donje stranice bloka iznad (ograda, lanac, drugi viseći znak). Pod punom donjom
+stranicom je ravan i okrenut prema igraču, a inače, ili kad igrač drži Shift, visi na
+lancima u obliku slova V u jednom od 16 smjerova; ispod visećeg znaka iste osi kao pogled
+je opet ravan. Zidni viseći znak postavlja se klikom na bočnu stranicu i drži se gredom
+za blok ili zidni viseći znak lijevo ili desno od sebe (`WallHangingSignBlock.canPlace`).
+Kad oslonca nestane, ne otpada, jer `WallHangingSignBlock` nema `canSurvive`. Greda mu
+ima koliziju. Predmet visećeg znaka nudi stropnu inačicu za smjer gore, a zidnu za
+vodoravne smjerove (`HangingSignItem`).
+
+Oznake koje ta pravila trebaju, `legacy_solid` (`isSolid` zadanog stanja),
+`center_support_down` (sredina donje stranice kao oslonac), `all_hanging_signs` i
+`wall_hanging_signs`, generator piše u `BlockTags.json` za sve blokove igre.
+
+Pojednostavljeno: obris zidnog visećeg znaka je jedna kutija oko ploče i grede, a u
+Minecraftu su dvije. Uvjet za ravni stropni znak uzima čvrstoću donje stranice bloka
+iznad po vrsti bloka, a ne po stanju, kao i ostala pravila oslonca u igri. Tekst na
+znaku i prozor za upis su dio 4f2.
+
+Provjera: `voxel.signtest` (`[SIGN] test GOTOVO: neuspjelih provjera 0 -> OK`): broj
+znakova i model za svako stanje, obris po stanju prema dumpu, visina ploče stojećeg znaka
+17.33 piksela, smjer stojećeg znaka po pogledu, zidni znak na stojećem znaku i ne na
+ljestvama, otpadanje bez oslonca, stropni znak pod kamenom, ogradom i uz Shift, viseći
+znak ispod visećeg, zidni viseći znak i recepti. Izgled je pregledan u editoru.
+
+Korak 4, dio 4f2, gotov je: tekst na znaku. Znak nosi sadržaj bloka s prednjom i stražnjom
+stranom, po četiri retka, bojom teksta i oznakom voska, kao Minecraftov `SignBlockEntity`.
+Postavljen znak odmah otvara upis prednje strane (`SignItem`), a desni klik na znak otvara
+upis strane okrenute igraču (`isFacingFrontText`: kut od središta znaka do igrača najviše
+90 stupnjeva od zakreta znaka). Igrač koji drži Shift i predmet umjesto toga postavlja
+predmet. Boja (dye) desnim klikom oboji tekst te strane ako na njoj ima teksta i boja je
+drukčija; troši se jedna boja i svira `item.dye.use`. Inače klik ide dalje i otvara upis.
+
+Tekst se crta Minecraftovim fontom iz jara. Generator iz `font/default.json` i slika fonta
+napiše `Generated/Font.json` po `BitmapProvider` (širina slova je zadnji stupac s alfom plus
+jedan, slovo se crta od `7 - ascent`), a uvoz slike složi u atlas `T_FontAtlas`. Hrvatska
+slova su u `accented.png`; unifont je u jaru prazan, pa znakove kojih bitmap fontovi nemaju
+igra ne prima. U svijetu tekst crta po jedan actor po znaku s tekstom (`ASignTextActor`,
+materijal `M_SignText`), istim pomacima i zakretom kao model, pa pomakom i mjerilom teksta iz
+renderera (obični znak 1/96 bloka po pikselu fonta, viseći 0.9/64). Retci su centrirani,
+visoki 10 piksela (viseći 9), a boja je Minecraftova tamnija boja teksta (0.4 po kanalu).
+Svjetlo baklji na tekst dolazi iz ćelije znaka.
+
+Prozor za upis prati `SignEditScreen` i `HangingSignEditScreen`: Minecraftovo automatsko
+mjerilo sučelja, naslov na visini 40, ploča i štap modela za obični znak, slika iz
+`gui/hanging_signs` za viseći, retci s kursorom koji trepće svakih 6 tickova i gumb Done.
+Redak se prihvati samo dok mu širina ne prelazi 90 piksela (viseći 60); strelice gore i
+dolje i Enter mijenjaju redak kružno, a Esc i Done spremaju tekst.
+
+Pojednostavljeno: nema odabira teksta Shiftom ni brisanja i pomicanja po riječima, a od
+međuspremnika samo lijepljenje. Pozadina prozora je jednolično zatamnjenje bez zamućenja.
+Tinta koja svijetli i vosak postoje u podacima, ali igra još nema predmete koji ih daju.
+
+Provjera: `voxel.signtexttest` (`[SIGNTEXT] test GOTOVO: neuspjelih provjera 0 -> OK`):
+širine slova prema slici fonta, hrvatska slova, upis (širina retka, kružni retci, brisanje,
+odbijeni znakovi), položaj teksta na obje strane znaka, strana prema igraču, boja i brisanje
+teksta pri lomu. Prozor za upis treba isprobati u editoru.
 

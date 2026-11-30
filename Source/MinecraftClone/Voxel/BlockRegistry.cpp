@@ -76,6 +76,30 @@ namespace
 		Entry->TryGetBoolField(TEXT("randomTicks"), Def.bRandomTicks);
 		Entry->TryGetNumberField(TEXT("pressTicks"), Def.PressTicks);
 		Entry->TryGetNumberField(TEXT("containerSize"), Def.ContainerSize);
+
+		// "sign": tekst znaka (build_block_data.py, SIGN_TEXT)
+		const TSharedPtr<FJsonObject>* SignJson = nullptr;
+		if (Entry->TryGetObjectField(TEXT("sign"), SignJson))
+		{
+			const auto ReadVector3 = [&SignJson](const TCHAR* Field, FVector3f& Out)
+			{
+				const TArray<TSharedPtr<FJsonValue>>* V = nullptr;
+				if ((*SignJson)->TryGetArrayField(Field, V) && V->Num() == 3)
+				{
+					Out = FVector3f((float)(*V)[0]->AsNumber(), (float)(*V)[1]->AsNumber(), (float)(*V)[2]->AsNumber());
+				}
+			};
+			FSignTextParams& Sign = Def.Sign;
+			Sign.bValid = true;
+			(*SignJson)->TryGetNumberField(TEXT("lineHeight"), Sign.LineHeight);
+			(*SignJson)->TryGetNumberField(TEXT("maxWidth"), Sign.MaxWidth);
+			(*SignJson)->TryGetNumberField(TEXT("textScale"), Sign.TextScale);
+			ReadVector3(TEXT("renderOrigin"), Sign.RenderOrigin);
+			ReadVector3(TEXT("renderOffset"), Sign.RenderOffset);
+			ReadVector3(TEXT("textOffset"), Sign.TextOffset);
+			(*SignJson)->TryGetStringField(TEXT("editTitle"), Sign.EditTitle);
+			(*SignJson)->TryGetStringField(TEXT("guiTexture"), Sign.GuiTexture);
+		}
 		Entry->TryGetBoolField(TEXT("supportsCenter"), Def.bSupportsCenter);
 		Entry->TryGetBoolField(TEXT("openByHand"), Def.bOpenByHand);
 		FString Stripped;
@@ -248,6 +272,41 @@ namespace
 						Baked = &UvLockModels.Add(Key, Def.Models.Add(Rotated));
 					}
 					Def.StateModel[State] = (uint16)*Baked;
+					Pitch = 0.0;
+					Yaw = 0.0;
+					Def.StateYaw[State] = 0.f;
+				}
+
+				// Varijanta s vlastitim obrisom (znak): Minecraftov obris stanja se ne zakrece sa
+				// stanjem (stojeci znak zakrenut za 22.5 stupnjeva ima isti obris), pa se model zakrene
+				// unaprijed, a obris stanja je zadan u celiji, u Minecraftovim pikselima
+				const TArray<TSharedPtr<FJsonValue>>* VariantShape = nullptr;
+				if ((*Variant)->TryGetArrayField(TEXT("shape"), VariantShape) && VariantShape->Num() == 6 && Def.Models.Num() > 0)
+				{
+					if (Def.StateModel.Num() == 0)
+					{
+						Def.StateModel.Init(0, Def.GetNumStates());
+					}
+					const FVector A = BlockModel::McToLocal(FVector3f((float)(*VariantShape)[0]->AsNumber(), (float)(*VariantShape)[1]->AsNumber(), (float)(*VariantShape)[2]->AsNumber()), 1.f);
+					const FVector B = BlockModel::McToLocal(FVector3f((float)(*VariantShape)[3]->AsNumber(), (float)(*VariantShape)[4]->AsNumber(), (float)(*VariantShape)[5]->AsNumber()), 1.f);
+					const FBox StateShape(A.ComponentMin(B), A.ComponentMax(B));
+					const int32 BaseModel = Def.StateModel[State];
+					const FString Key = FString::Printf(TEXT("shape:%d:%g:%g:%s:%s"), BaseModel, Pitch, Yaw, *StateShape.Min.ToString(), *StateShape.Max.ToString());
+					int32* Baked = UvLockModels.Find(Key);
+					if (!Baked)
+					{
+						TSharedPtr<FBlockModel> Rotated = MakeShared<FBlockModel>();
+						BlockModel::AppendRotated(*Rotated, *Def.Models[BaseModel], ModelRotation(Pitch, Yaw));
+						Rotated->Shape = StateShape;
+						Rotated->bHasShape = true;
+						Baked = &UvLockModels.Add(Key, Def.Models.Add(Rotated));
+					}
+					Def.StateModel[State] = (uint16)*Baked;
+					if (Def.StateBakedYaw.Num() == 0)
+					{
+						Def.StateBakedYaw.Init(0.f, Def.GetNumStates());
+					}
+					Def.StateBakedYaw[State] = (float)Yaw;
 					Pitch = 0.0;
 					Yaw = 0.0;
 					Def.StateYaw[State] = 0.f;
@@ -870,7 +929,12 @@ void UBlockRegistry::LoadUseSoundsFromJson()
 USoundBase* UBlockRegistry::GetUseSound(EBlockType BlockType, bool bOn, float& OutVolume, float& OutPitch)
 {
 	const TPair<FName, FName>* Events = UseSounds.Find(BlockType);
-	const TArray<FSoundEventSample>* Samples = Events ? SoundEvents.Find(bOn ? Events->Key : Events->Value) : nullptr;
+	return Events ? GetEventSound(bOn ? Events->Key : Events->Value, OutVolume, OutPitch) : nullptr;
+}
+
+USoundBase* UBlockRegistry::GetEventSound(FName Event, float& OutVolume, float& OutPitch)
+{
+	const TArray<FSoundEventSample>* Samples = SoundEvents.Find(Event);
 	if (!Samples || Samples->Num() == 0)
 	{
 		return nullptr;

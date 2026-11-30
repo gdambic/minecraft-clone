@@ -162,6 +162,9 @@ public:
 	 */
 	USoundBase* GetUseSound(EBlockType BlockType, bool bOn, float& OutVolume, float& OutPitch);
 
+	/** Nasumican sample Minecraftovog zvucnog dogadaja (Generated/SoundEvents.json), npr. item.dye.use */
+	USoundBase* GetEventSound(FName Event, float& OutVolume, float& OutPitch);
+
 	/** Minecraftova tablica plijena bloka (Content/Data/LootTables); nullptr = blok je nema */
 	const FLootTable* GetLootTable(EBlockType BlockType) const;
 

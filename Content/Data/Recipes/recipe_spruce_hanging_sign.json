@@ -1,0 +1,22 @@
+{
+  "id": "spruce_hanging_sign",
+  "type": "shaped",
+  "pattern": [
+    "X X",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedSpruceLog"
+    },
+    "X": {
+      "item": "IronChain"
+    }
+  },
+  "result": {
+    "item": "SpruceHangingSign",
+    "count": 6
+  },
+  "gridSize": 3
+}

@@ -25,6 +25,7 @@ Pokretanje: python Scripts/build_block_data.py
 
 import csv
 import json
+import math
 import os
 import re
 import sys
@@ -50,7 +51,8 @@ STEPS = [
                "FenceBlock", "WallBlock", "IronBarsBlock", "StainedGlassPaneBlock",             # dio 4b
                "StairBlock",                                                                      # dio 4c
                "DoorBlock", "TrapDoorBlock", "FenceGateBlock",                                    # dio 4d
-               "LadderBlock"}),                                                                   # dio 4e
+               "LadderBlock",                                                                     # dio 4e
+               "StandingSignBlock", "WallSignBlock", "CeilingHangingSignBlock", "WallHangingSignBlock"}),  # dio 4f1
 ]
 
 # Ponasanje bloka s modelom po Minecraftovoj klasi
@@ -69,11 +71,46 @@ MODEL_BEHAVIORS = {
     "TrapDoorBlock": "Trapdoor",
     "FenceGateBlock": "FenceGate",
     "LadderBlock": "Ladder",
+    "StandingSignBlock": "StandingSign",
+    "WallSignBlock": "WallSign",
+    "CeilingHangingSignBlock": "CeilingHangingSign",
+    "WallHangingSignBlock": "WallHangingSign",
 }
 
 # Ponasanja kojima Minecraftova kolizija nije kutija oko modela: kolizija po stanju iz dumpa
 # (ograda i zid su visoki 1.5 bloka, otvorena vrata ograde nemaju koliziju)
-STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder"}
+STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder", "WallHangingSign"}
+
+# Znakovi nemaju model u blockstates JSON-u: crta ih SignRenderer/HangingSignRenderer iz entitetskog
+# modela (entityModels u dumpu). Renderer modelu doda pomak, zakret oko y za -getYRotationDegrees,
+# drugi pomak i mjerilo (s, -s, -s); provjereno u bytecodeu. Po ponasanju: (model po svojstvu
+# attached, pomak prije zakreta, pomak poslije zakreta, mjerilo, mapa teksture u textures/)
+SIGN_RENDER = {
+    "StandingSign": ({None: "sign_standing"}, (0.5, 0.5, 0.5), (0.0, 0.0, 0.0), 2.0 / 3.0, "entity/signs/"),
+    "WallSign": ({None: "sign_wall"}, (0.5, 0.5, 0.5), (0.0, -0.3125, -0.4375), 2.0 / 3.0, "entity/signs/"),
+    # HangingSignRenderer.AttachmentType.byBlockState: attached=true crta lance u obliku slova V
+    "CeilingHangingSign": ({"false": "hanging_ceiling", "true": "hanging_ceiling_middle"},
+                           (0.5, 0.9375, 0.5), (0.0, -0.3125, 0.0), 1.0, "entity/signs/hanging/"),
+    "WallHangingSign": ({None: "hanging_wall"}, (0.5, 0.9375, 0.5), (0.0, -0.3125, 0.0), 1.0, "entity/signs/hanging/"),
+}
+# Velicina teksture znaka (LayerDefinition.create(mesh, 64, 32) u createSignLayer i createHangingSignLayer)
+SIGN_TEXTURE_SIZE = (64, 32)
+
+# Tekst na znaku (dio 4f2), provjereno u bytecodeu. Visina retka i najveca sirina retka su iz bloka
+# entiteta (SignBlockEntity 10 i 90, HangingSignBlockEntity 9 i 60), pomak teksta iz renderera
+# (SignRenderer.TEXT_OFFSET, HangingSignRenderer.TEXT_OFFSET), a mjerilo je 0.015625 * getSignTextRenderScale
+# (2/3 za obicni znak, 0.9 za viseci). Naslov prozora za upis je kljuc iz en_us.json.
+SIGN_TEXT = {
+    "sign": {"lineHeight": 10, "maxWidth": 90, "textOffset": [0.0, 0.33333334, 0.046666667],
+             "textScale": 0.015625 * 0.6666667, "editTitle": "sign.edit"},
+    "hanging": {"lineHeight": 9, "maxWidth": 60, "textOffset": [0.0, -0.32, 0.073],
+                "textScale": 0.015625 * 0.9, "editTitle": "hanging_sign.edit"},
+}
+
+# Minecraftov font (assets/minecraft/font/default.json): bitmap slike slozene jedna ispod druge u atlas
+# T_FontAtlas. Unifont je u jaru prazan (dolazi kao zaseban paket), pa ga igra nema.
+FONT_JSON = os.path.join(GENERATED_DIR, "Font.json")
+UI_TEXTURES_PATH = os.path.join(minecraft_data.CACHE_DIR, "ui_textures.json")
 
 # Zvuk desnog klika po klasi: (BlockSetType ili WoodType, dogadaj ukljucivanja, iskljucivanja)
 USE_SOUNDS = {
@@ -87,7 +124,8 @@ USE_SOUNDS = {
 # Oznake blokova koje pravila igre citaju (Content/Data/Generated/BlockTags.json). Uz
 # Minecraftove oznake "connection_exception" je Block.isExceptionForConnection (provjereno
 # u bytecodeu): lisce, barijera, bundeve, lubenica i shulker kutije.
-GAME_TAGS = ("walls", "fences", "wooden_fences", "wall_post_override", "climbable")
+GAME_TAGS = ("walls", "fences", "wooden_fences", "wall_post_override", "climbable", "all_hanging_signs",
+             "wall_hanging_signs")
 CONNECTION_EXCEPTIONS = ("barrier", "carved_pumpkin", "jack_o_lantern", "melon", "pumpkin")
 
 # Predmeti koje korak donosi uz blokove (odluka 6): boje
@@ -384,6 +422,159 @@ def translate_model(jar, model, atlas):
     return {"elements": out}
 
 
+def _matmul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+
+
+def _translate(x, y, z):
+    return [[1, 0, 0, x], [0, 1, 0, y], [0, 0, 1, z], [0, 0, 0, 1]]
+
+
+def _rotation_zyx(z, y, x):
+    """JOML Quaternionf.rotationZYX(z, y, x) kao matrica: Rz * Ry * Rx (ModelPart.translateAndRotate)."""
+    cz, sz, cy, sy, cx, sx = math.cos(z), math.sin(z), math.cos(y), math.sin(y), math.cos(x), math.sin(x)
+    rz = [[cz, -sz, 0, 0], [sz, cz, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+    ry = [[cy, 0, sy, 0], [0, 1, 0, 0], [-sy, 0, cy, 0], [0, 0, 0, 1]]
+    rx = [[1, 0, 0, 0], [0, cx, -sx, 0], [0, sx, cx, 0], [0, 0, 0, 1]]
+    return _matmul(_matmul(rz, ry), rx)
+
+
+def _apply(m, v, w=1.0):
+    return [m[i][0] * v[0] + m[i][1] * v[1] + m[i][2] * v[2] + m[i][3] * w for i in range(3)]
+
+
+def sign_quads(part, matrix, out):
+    """Cetverokuti entitetskog modela u celiji: vrhovi u Minecraftovim pikselima (0..16), UV u pikselima teksture."""
+    x, y, z, rx, ry, rz = part["pose"]
+    matrix = _matmul(matrix, _translate(x / 16.0, y / 16.0, z / 16.0))
+    if rx or ry or rz:
+        matrix = _matmul(matrix, _rotation_zyx(rz, ry, rx))
+    for cube in part["cubes"]:
+        for face in cube:
+            vertices = [_apply(matrix, [v[0] / 16.0, v[1] / 16.0, v[2] / 16.0]) for v in face["vertices"]]
+            # Kocka debljine nula (lanci) ima lica bez povrsine: ne crtaju se
+            a, b, c = vertices[0], vertices[1], vertices[2]
+            cross = [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]),
+                     (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]),
+                     (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])]
+            if sum(value * value for value in cross) < 1e-12:
+                continue
+            normal = _apply(matrix, face["normal"], 0.0)
+            length = math.sqrt(sum(value * value for value in normal))
+            out.append({
+                "normal": [round(value / length, 5) for value in normal],
+                "vertices": [[round(p * 16.0, 4) for p in position]
+                             + [round(v[3] * SIGN_TEXTURE_SIZE[0], 4), round(v[4] * SIGN_TEXTURE_SIZE[1], 4)]
+                             for position, v in zip(vertices, face["vertices"])],
+            })
+    for child in part["children"].values():
+        sign_quads(child, matrix, out)
+
+
+def sign_models(jar, block, behavior, properties):
+    """
+    Modeli i stanja znaka: model za zakret 0 (SignRenderer/HangingSignRenderer.translateSign), a svako
+    stanje dobiva zakret getYRotationDegrees (rotation * 22.5 ili facing.toYRot) i Minecraftov obris
+    stanja iz dumpa, jer obris stojeceg znaka ostaje isti kad se znak zakrene za 22.5 stupnjeva.
+    """
+    by_attached, before, after, scale, texture_dir = SIGN_RENDER[behavior]
+    matrix = _matmul(_matmul(_translate(*before), _translate(*after)),
+                     [[scale, 0, 0, 0], [0, -scale, 0, 0], [0, 0, -scale, 0], [0, 0, 0, 1]])
+    models = {}
+    for attached, name in by_attached.items():
+        quads = []
+        sign_quads(jar.entity_models[name], matrix, quads)
+        models[attached] = {"textureSize": list(SIGN_TEXTURE_SIZE), "quads": quads}
+
+    to_y_rot = {"south": 0, "west": 90, "north": 180, "east": 270}   # Direction.toYRot
+    variants = {}
+    for state in block["states"]:
+        values = dict(part.split("=") for part in state["state"].split(",") if part)
+        if values.get("waterlogged") == "true":
+            continue
+        key = ",".join("%s=%s" % (k, values[k]) for k in properties if k in values)
+        yaw = int(values["rotation"]) * 22.5 if "rotation" in values else to_y_rot[values["facing"]]
+        boxes = state["shape"]
+        # Obris je jedna kutija: zidni viseci znak u Minecraftu ima dvije (ploca i greda), ovdje kutiju oko obje
+        shape = [min(b[i] for b in boxes) for i in range(3)] + [max(b[i] for b in boxes) for i in range(3, 6)]
+        variant = {"yaw": yaw, "shape": shape}
+        if values.get("attached") == "true":
+            variant["model"] = "middle"
+        variants[key] = variant
+    result = {"model": models[None if None in models else "false"], "variants": variants}
+    if "true" in models:
+        result["models"] = {"middle": models["true"]}
+    # Tekst se crta istim pomacima i zakretom kao model, pa zatim svojim pomakom i mjerilom
+    kind = "hanging" if "Hanging" in behavior else "sign"
+    text = dict(SIGN_TEXT[kind], renderOrigin=list(before), renderOffset=list(after))
+    text["editTitle"] = jar.lang[SIGN_TEXT[kind]["editTitle"]]
+    if kind == "hanging":
+        # HangingSignEditScreen crta textures/gui/hanging_signs/<drvo>.png umjesto modela
+        text["guiTexture"] = "T_HangingSignGui_" + camel(block["woodType"]["name"])
+        jar.sign_gui_textures[text["guiTexture"]] = "gui/hanging_signs/" + block["woodType"]["name"]
+    result["sign"] = text
+    return result, {"atlas": [texture_dir + block["woodType"]["name"]], "icon": None}
+
+
+def build_font(jar):
+    """
+    Font.json: slova Minecraftovih bitmap fontova, po BitmapProvider.Definition.load (provjereno u
+    bytecodeu). Celija je slika / broj znakova u retku i stupcu, mjerilo = height / visina celije,
+    sirina slova je zadnji stupac celije s alfom razlicitom od 0 (getActualGlyphWidth), pomak
+    pisaca (int)(0.5 + sirina * mjerilo) + 1. Slovo se crta od x 0 do celija * mjerilo i od y
+    7 - ascent (GlyphBitmap.getTop) do toga plus visina celije * mjerilo. Prvi izvor koji ima znak
+    pobjeduje (FontSet). Vraca opis atlasa za uvoz.
+    """
+    import png_util
+    providers = []
+    for provider in minecraft_data.read_json(jar.jar, "assets/minecraft/font/default.json")["providers"]:
+        if provider["type"] == "reference":
+            providers += minecraft_data.read_json(jar.jar, "assets/minecraft/font/%s.json"
+                                                  % provider["id"].split(":")[-1])["providers"]
+        else:
+            providers.append(provider)
+    space, glyphs, sheets = {}, {}, []
+    atlas_width, atlas_y = 0, 0
+    for provider in providers:
+        if provider["type"] == "space":
+            for char, advance in provider["advances"].items():
+                space.setdefault(char, advance)
+            continue
+        if provider["type"] != "bitmap":
+            continue
+        name = provider["file"].split(":")[-1].replace(".png", "")
+        width, height, rgba = png_util.decode_png(jar.jar.read("assets/minecraft/textures/" + name + ".png"))
+        rows = provider["chars"]
+        cell_w, cell_h = width // len(rows[0]), height // len(rows)
+        scale = provider.get("height", 8) / float(cell_h)
+        top = 7 - provider["ascent"]
+        for row, chars in enumerate(rows):
+            for column, char in enumerate(chars):
+                if char == "\u0000" or char in glyphs or char in space:
+                    continue
+                actual = 0
+                for x in range(cell_w - 1, -1, -1):
+                    if any(rgba[((row * cell_h + y) * width + column * cell_w + x) * 4 + 3]
+                           for y in range(cell_h)):
+                        actual = x + 1
+                        break
+                glyphs[char] = [ord(char), column * cell_w, atlas_y + row * cell_h, cell_w, cell_h,
+                                round(cell_w * scale, 4), top, round(top + cell_h * scale, 4),
+                                int(0.5 + actual * scale) + 1]
+        sheets.append({"texture": name, "y": atlas_y, "width": width, "height": height})
+        atlas_width = max(atlas_width, width)
+        atlas_y += height
+    # Popisi po kodu znaka, ne objekti po znaku: Unrealov FJsonObject kljuceve ne razlikuje po velikom slovu
+    write_json(FONT_JSON, {
+        "atlasSize": [atlas_width, atlas_y],
+        # [kod znaka, pomak]
+        "space": [[ord(char), advance] for char, advance in space.items()],
+        # [kod znaka, u, v, sirina celije, visina celije (pikseli atlasa), desni rub, gornji rub, donji rub, pomak]
+        "glyphs": sorted(glyphs.values()),
+    })
+    return {"width": atlas_width, "height": atlas_y, "sheets": sheets}
+
+
 def state_collision(block, properties):
     """Minecraftova kolizija svakog stanja (kutije u pikselima) po kljucu stanja igre; waterlogged=true se preskace."""
     result = {}
@@ -473,6 +664,14 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry["properties"] = properties
         if behavior in STATE_COLLISION:
             entry["collision"] = state_collision(block, properties)
+        if behavior in SIGN_RENDER:
+            # Zidni znak se ne postavlja sam: predmet postavlja stojeci (ili stropni) i nosi zidni kao wallBlock
+            if behavior in ("WallSign", "WallHangingSign"):
+                entry["placeableFromItem"] = "None"
+            models, textures = sign_models(jar, block, behavior, properties)
+            entry.update(models)
+            entry["atlas"] = textures
+            return entry
         models, textures = translate_models(jar, short)
         entry.update(models)
         entry["atlas"] = textures
@@ -502,6 +701,15 @@ def item_entry(jar, item_id, fuel, display_block=None):
     name = camel(item_id)
     short = item_id.split(":")[-1]
     entry = {"itemType": name}
+    item = jar.registry_items.get(item_id, {})
+    # StandingAndWallBlockItem (znak): zidna inacica bloka koji predmet postavlja
+    if "wallBlock" in item:
+        entry["wallBlock"] = camel(item["wallBlock"])
+    if item.get("maxStack", 64) != 64:
+        entry["maxStackSize"] = item["maxStack"]
+    # DyeItem: boja teksta koju boja daje znaku (DyeColor.textColor, SignApplicator)
+    if short.endswith("_dye") and short[:-4] in jar.dye_text_colors:
+        entry["signTextColor"] = jar.dye_text_colors[short[:-4]]
     if short in fuel:
         entry["burnTime"] = fuel[short]
     entry["displayName"] = jar.lang.get("block.minecraft." + short) or jar.lang.get("item.minecraft." + short, name)
@@ -614,6 +822,10 @@ def main():
     registry = minecraft_data.load_registry()
     jar = Jar()
     jar.registry_blocks = registry["blocks"]
+    jar.registry_items = registry["items"]
+    jar.entity_models = registry["entityModels"]
+    jar.sign_gui_textures = {}
+    jar.dye_text_colors = minecraft_data.dye_text_colors()
     fuel = minecraft_data.fuel_values()
     hand_blocks = {e["blockType"] for e in load_json(os.path.join(DATA_DIR, "Blocks.json"), [])}
     hand_items = {e["itemType"] for e in load_json(os.path.join(DATA_DIR, "Items.json"), [])}
@@ -642,7 +854,8 @@ def main():
         # Model: teksture slozene u jednu (T_<Blok>), u istom popisu kao kocke
         textures[camel(block_id)] = cube or dict(entry.pop("atlas"), item=camel(item_id))
         blocks.append(entry)
-        if camel(item_id) not in hand_items:
+        # Stojeci i zidni znak dijele predmet: dodaje se jednom
+        if camel(item_id) not in hand_items and all(e["itemType"] != camel(item_id) for e in items):
             # Kocka: ikonu slaze generate_item_sprites.py; model: import_block_textures.py iz modela ikone
             items.append(item_entry(jar, item_id, fuel, display_block=camel(block_id) if cube else None))
 
@@ -715,6 +928,12 @@ def main():
                   if "LeavesBlock" in block["class"] or block_id.split(":")[-1] in CONNECTION_EXCEPTIONS]
     exceptions += minecraft_data.read_tag(jar.jar, "block", "shulker_boxes")
     tags["connection_exception"] = sorted(camel(b) for b in exceptions if camel(b) in game_blocks)
+    # Svojstva zadanog stanja iz dumpa koja pravila trebaju, za sve blokove igre (i rucno pisane):
+    # isSolid (oslonac stojeceg i zidnog znaka) i SupportType.CENTER donje stranice (stropni znak)
+    defaults = {camel(block_id): next((s for s in block["states"] if s.get("default")), block["states"][0])
+                for block_id, block in registry["blocks"].items()}
+    tags["legacy_solid"] = sorted(b for b in game_blocks if b in defaults and defaults[b]["solid"])
+    tags["center_support_down"] = sorted(b for b in game_blocks if b in defaults and defaults[b]["center"][0] == "1")
     write_json(os.path.join(GENERATED_DIR, "BlockTags.json"), tags)
 
     # Zvuk desnog klika svakog bloka igre (i rucno pisanih: kameni gumb, poluga) i sampleovi
@@ -726,7 +945,8 @@ def main():
         if sounds:
             clicks[name] = {"on": sounds[0].split(":")[-1], "off": sounds[1].split(":")[-1]}
     write_json(os.path.join(GENERATED_DIR, "BlockUseSounds.json"), clicks)
-    events = sorted({event for pair in clicks.values() for event in pair.values()})
+    events = sorted({event for pair in clicks.values() for event in pair.values()}
+                    | {"item.dye.use"})   # DyeItem.tryApplyToSign: SoundEvents.DYE_USE
     write_json(os.path.join(GENERATED_DIR, "SoundEvents.json"), sound_events(events))
     recipe_dir = os.path.join(DATA_DIR, "Recipes")
     os.makedirs(recipe_dir, exist_ok=True)
@@ -736,6 +956,11 @@ def main():
     for name, recipe in sorted(recipes.items()):
         write_json(os.path.join(recipe_dir, name + ".json"), recipe)
     write_json(TEXTURES_PATH, textures)
+    # Slike sucelja za prozor znaka: atlas fonta, gumb (widget/button, 200 x 20) i pozadina visecih znakova
+    ui = {"T_FontAtlas": {"stack": build_font(jar)["sheets"]},
+          "T_Button": "gui/sprites/widget/button", "T_ButtonHighlighted": "gui/sprites/widget/button_highlighted"}
+    ui.update(jar.sign_gui_textures)
+    write_json(UI_TEXTURES_PATH, ui)
     # Slika predmeta koji se crta kao ravna slika (boje, lanac, staklena ploca)
     write_json(os.path.join(minecraft_data.CACHE_DIR, "item_textures.json"),
                {e["itemType"]: item_texture(jar, "minecraft:" + re.sub(r"(?<!^)(?=[A-Z])", "_", e["itemType"]).lower())

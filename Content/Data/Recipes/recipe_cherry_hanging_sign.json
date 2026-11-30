@@ -1,0 +1,22 @@
+{
+  "id": "cherry_hanging_sign",
+  "type": "shaped",
+  "pattern": [
+    "X X",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedCherryLog"
+    },
+    "X": {
+      "item": "IronChain"
+    }
+  },
+  "result": {
+    "item": "CherryHangingSign",
+    "count": 6
+  },
+  "gridSize": 3
+}

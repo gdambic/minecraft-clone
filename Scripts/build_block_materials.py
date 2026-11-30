@@ -723,6 +723,71 @@ def build_model_master(light_collection, translucent=False):
     return material
 
 
+# Tekst na znaku (Docs/PLAN_AllBlocks.md, dio 4f2): slova iz T_FontAtlas, boja iz boje vrhova
+SIGN_TEXT_MATERIAL = "M_SignText"
+FONT_ATLAS = "/Game/UI/Signs/T_FontAtlas.T_FontAtlas"
+
+
+def build_sign_text_material(light_collection):
+    """
+    Graf:
+
+        T_FontAtlas (UV iz mesha)  A -> Opacity Mask
+        VertexColor RGB * T_FontAtlas RGB -> Base Color, i kroz svjetlo blokova -> Emissive
+
+    Mesh teksta gradi C++ (AVoxelWorld::BuildSignTextMesh) i u boju vrhova upise boju teksta
+    (AbstractSignRenderer.getDarkColor). Svjetlo cijelog teksta je svjetlo celije znaka:
+    LightFallbackPos postavlja UBlockLightReceiverComponent, kao na promoviranom bloku.
+    """
+    package_path = "{0}/{1}".format(MATERIAL_DIR, SIGN_TEXT_MATERIAL)
+    material = _load("{0}.{1}".format(package_path, SIGN_TEXT_MATERIAL))
+    if material is None:
+        material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+            SIGN_TEXT_MATERIAL, MATERIAL_DIR, unreal.Material, unreal.MaterialFactoryNew())
+        if material is None:
+            _fail("ne mogu kreirati materijal {0}".format(package_path))
+            return None
+        _info("kreiran {0}".format(package_path))
+    else:
+        MEL.delete_all_material_expressions(material)
+        _info("postojeci {0} - graf ocisen i gradi se ponovno".format(package_path))
+
+    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    material.set_editor_property("two_sided", True)
+    material.set_editor_property("opacity_mask_clip_value", 0.333)
+
+    sampler = _expr(material, unreal.MaterialExpressionTextureSampleParameter2D, -900, 0)
+    sampler.set_editor_property("parameter_name", "Texture")
+    atlas = _load(FONT_ATLAS)
+    if atlas is None:
+        _fail("nema {0} - prvo uvoz slika sucelja (import_block_textures.py)".format(FONT_ATLAS))
+    else:
+        sampler.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+        sampler.set_editor_property("texture", atlas)
+    vertex_color = _expr(material, unreal.MaterialExpressionVertexColor, -900, 250)
+    base = _product(material, sampler, vertex_color, -600, 100)
+    _connect_property(base, "", material, unreal.MaterialProperty.MP_BASE_COLOR)
+    _connect_property(sampler, "A", material, unreal.MaterialProperty.MP_OPACITY_MASK)
+
+    own_light = light_vector(material, LIGHT_DATA_INDEX_POS, "LightFallbackPos", -1100, 500)
+    mask_r = _expr(material, unreal.MaterialExpressionComponentMask, -700, 500)
+    mask_r.set_editor_property("r", True)
+    mask_r.set_editor_property("g", False)
+    mask_r.set_editor_property("b", False)
+    mask_r.set_editor_property("a", False)
+    _connect(own_light, "", mask_r, "")
+    connect_block_light(material, base, mask_r, light_collection, -500, 500)
+
+    roughness = _expr(material, unreal.MaterialExpressionScalarParameter, -600, 300)
+    roughness.set_editor_property("parameter_name", "Roughness")
+    roughness.set_editor_property("default_value", DEFAULT_ROUGHNESS)
+    _connect_property(roughness, "", material, unreal.MaterialProperty.MP_ROUGHNESS)
+
+    MEL.recompile_material(material)
+    EAL.save_loaded_asset(material, only_if_is_dirty=False)
+    return material
+
+
 # ---------------------------------------------------------------------------
 # 2b. Sprite materijal za item u ruci (HOLDING)
 # ---------------------------------------------------------------------------
@@ -949,6 +1014,8 @@ def main():
     }
 
     sprite_material = build_item_sprite_material(light_collection)
+    if build_sign_text_material(light_collection) is None:
+        _fail("materijal teksta znaka nije izgraden")
 
     created, skipped = build_material_instances(masters, blocks)
 

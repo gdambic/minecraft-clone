@@ -51,9 +51,30 @@ struct FBlockModelElement
 	FQuat4f PartRotation = FQuat4f::Identity;
 };
 
+/**
+ * Cetverokut zadan vrhovima (JSON "quads"): model koji Minecraft ne crta iz modela bloka nego
+ * iz entitetskog modela u kodu (znak, SignRenderer). Generator vrhove vec stavi u celiju, pa
+ * igra samo pretvara osi. Vrhovi su u Minecraftovim pikselima celije, UV u pikselima teksture.
+ */
+struct FBlockModelQuad
+{
+	FVector3f Positions[4];
+	FVector2f UVs[4];
+
+	/** Normala lica u Minecraftovim osima; po njoj se bira redoslijed vrhova trokuta */
+	FVector3f Normal = FVector3f(0.f, 1.f, 0.f);
+
+	/** Zakret oko sredista celije u nasim osima, kao FBlockModelElement::PartRotation */
+	FQuat4f PartRotation = FQuat4f::Identity;
+
+	/** Boja vrhova (sRGB); tekst znaka u nju upise boju teksta, model bloka ostaje bijel */
+	FColor Color = FColor::White;
+};
+
 struct FBlockModel
 {
 	TArray<FBlockModelElement> Elements;
+	TArray<FBlockModelQuad> Quads;
 
 	/**
 	 * Sirina i visina teksture u pikselima - UV se dijeli s njima. JSON

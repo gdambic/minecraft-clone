@@ -576,5 +576,31 @@
       "pitch": 1.0,
       "asset": "/Game/Audio/Events/block_wooden_trapdoor_open/S_5"
     }
+  ],
+  "item.dye.use": [
+    {
+      "source": "item/dye/dye.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_dye_use/S_1"
+    },
+    {
+      "source": "item/dye/dye.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_dye_use/S_2"
+    },
+    {
+      "source": "item/dye/dye.ogg",
+      "volume": 1.0,
+      "pitch": 0.95,
+      "asset": "/Game/Audio/Events/item_dye_use/S_3"
+    },
+    {
+      "source": "item/dye/dye.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_dye_use/S_4"
+    }
   ]
 }

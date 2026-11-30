@@ -1,0 +1,22 @@
+{
+  "id": "pale_oak_hanging_sign",
+  "type": "shaped",
+  "pattern": [
+    "X X",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedPaleOakLog"
+    },
+    "X": {
+      "item": "IronChain"
+    }
+  },
+  "result": {
+    "item": "PaleOakHangingSign",
+    "count": 6
+  },
+  "gridSize": 3
+}

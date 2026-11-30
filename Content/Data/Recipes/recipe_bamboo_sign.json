@@ -1,0 +1,22 @@
+{
+  "id": "bamboo_sign",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    " X "
+  ],
+  "key": {
+    "#": {
+      "item": "BambooPlanks"
+    },
+    "X": {
+      "item": "Stick"
+    }
+  },
+  "result": {
+    "item": "BambooSign",
+    "count": 3
+  },
+  "gridSize": 3
+}

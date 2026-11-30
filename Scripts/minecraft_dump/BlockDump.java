@@ -300,6 +300,7 @@ public class BlockDump
 		Method canBeReplaced = method(STATE_BASE, "canBeReplaced");
 		Method isAir = method(STATE_BASE, "isAir");
 		Method liquid = method(STATE_BASE, "liquid");
+		Method isSolid = method(STATE_BASE, "isSolid");
 		Method ignitedByLava = method(STATE_BASE, "ignitedByLava");
 		Method requiresTool = method(STATE_BASE, "requiresCorrectToolForDrops");
 		Method randomlyTicking = method(STATE_BASE, "isRandomlyTicking");
@@ -449,6 +450,8 @@ public class BlockDump
 					out.print(",\"replaceable\":" + canBeReplaced.invoke(state));
 					out.print(",\"air\":" + isAir.invoke(state));
 					out.print(",\"liquid\":" + liquid.invoke(state));
+					// Zastarjela "cvrsta tvar" (legacySolid): oslonac stojeceg i zidnog znaka
+					out.print(",\"solid\":" + isSolid.invoke(state));
 					out.print(",\"ignitedByLava\":" + ignitedByLava.invoke(state));
 					out.print(",\"requiresTool\":" + requiresTool.invoke(state));
 					out.print(",\"randomTicks\":" + randomlyTicking.invoke(state));

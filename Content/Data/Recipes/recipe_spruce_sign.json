@@ -1,0 +1,22 @@
+{
+  "id": "spruce_sign",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    " X "
+  ],
+  "key": {
+    "#": {
+      "item": "SprucePlanks"
+    },
+    "X": {
+      "item": "Stick"
+    }
+  },
+  "result": {
+    "item": "SpruceSign",
+    "count": 3
+  },
+  "gridSize": 3
+}

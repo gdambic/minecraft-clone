@@ -582,6 +582,7 @@
   {
     "itemType": "OakSign",
     "displayName": "Oak Sign",
+    "wallBlock": "OakWallSign",
     "maxStackSize": 16,
     "display": { "type": "sprite", "texture": "OakSign" }
   },

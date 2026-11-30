@@ -236,6 +236,7 @@ void AVoxelWorld::Tick(float DeltaSeconds)
 	ApplyPendingChunkVisuals();
 	TickFurnaces(DeltaSeconds);
 	TickBlocks(DeltaSeconds);
+	SyncSignTexts();
 	FlushLightDirty();
 	UpdateLightIntensity();
 	TickBlockParticles(DeltaSeconds);
@@ -544,8 +545,9 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 				}
 				continue;
 			}
-			// Ostali zidni blokovi (redstone baklja, znak) u redu ne bi imali oslonac
-			if (Def.Behavior == EBlockBehavior::RedstoneWallTorch || Def.Behavior == EBlockBehavior::WallSign)
+			// Ostali zidni blokovi (redstone baklja, znakovi) u redu ne bi imali oslonac
+			if (Def.Behavior == EBlockBehavior::RedstoneWallTorch || Def.Behavior == EBlockBehavior::WallSign
+				|| Def.Behavior == EBlockBehavior::WallHangingSign)
 			{
 				continue;
 			}

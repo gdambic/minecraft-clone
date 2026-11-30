@@ -36,7 +36,7 @@ enum class EBlockBehavior : uint8
 	RedstoneTorch,      // Oslonac kao Torch, bez plamena i dima
 	RedstoneWallTorch,  // Oslonac kao WallTorch, bez plamena i dima
 	FaceAttached,       // FaceAttachedHorizontalDirectionalBlock (gumb, poluga): svojstva face (floor/wall/ceiling) i facing; treba cvrstu stranicu bloka na koji je pricvrscen
-	WallSign,           // WallSignBlock: treba blok s kolizijom iza sebe (svojstvo facing)
+	WallSign,           // WallSignBlock: treba cvrstu tvar (isSolid, oznaka legacy_solid) iza sebe (svojstvo facing)
 	Slab,               // SlabBlock: svojstvo type (bottom/top/double); bez uvjeta opstanka
 	Falling,            // FallingBlock (sljunak, pijesak): bez oslonca ispod sebe pada nakon 2 ticka
 	Lever,              // LeverBlock: oslonac i postavljanje kao FaceAttached; desni klik prebacuje svojstvo powered
@@ -51,7 +51,42 @@ enum class EBlockBehavior : uint8
 	Door,               // DoorBlock: dva bloka (half), hinge po susjedima, desni klik otvara (openByHand)
 	Trapdoor,           // TrapDoorBlock: facing i half po kliknutoj stranici, desni klik otvara (openByHand)
 	FenceGate,          // FenceGateBlock: otvara se prema igracu, in_wall izmedu zidova
-	Ladder              // LadderBlock: na cvrstoj stranici bloka iza sebe; penjalica (oznaka climbable)
+	Ladder,             // LadderBlock: na cvrstoj stranici bloka iza sebe; penjalica (oznaka climbable)
+	StandingSign,       // StandingSignBlock: rotation (16 smjerova) po pogledu, na cvrstoj tvari ispod sebe (isSolid)
+	CeilingHangingSign, // CeilingHangingSignBlock: rotation i attached, visi o sredini donje stranice bloka iznad
+	WallHangingSign     // WallHangingSignBlock: greda uz blok ili viseci znak lijevo ili desno; ne otpada
+};
+
+/** Znakovi (Minecraftov SignBlock): imaju tekst s dvije strane */
+inline bool IsSignBehavior(EBlockBehavior Behavior)
+{
+	return Behavior == EBlockBehavior::StandingSign || Behavior == EBlockBehavior::WallSign
+		|| Behavior == EBlockBehavior::CeilingHangingSign || Behavior == EBlockBehavior::WallHangingSign;
+}
+
+/**
+ * Tekst znaka (JSON "sign", Docs/PLAN_AllBlocks.md, dio 4f2). Minecraftove osi (y gore), jedinica
+ * je blok. Tekst se crta kao u AbstractSignRenderer: pomak RenderOrigin, zakret stanja, pomak
+ * RenderOffset, za straznju stranu jos pola kruga, pa TextOffset i mjerilo (s, -s, s).
+ */
+struct FSignTextParams
+{
+	bool bValid = false;
+
+	/** Visina retka i najveca sirina retka u pikselima fonta (SignBlockEntity 10 i 90, viseci 9 i 60) */
+	int32 LineHeight = 10;
+	int32 MaxWidth = 90;
+
+	FVector3f RenderOrigin = FVector3f(0.5f);
+	FVector3f RenderOffset = FVector3f::ZeroVector;
+	FVector3f TextOffset = FVector3f::ZeroVector;
+	float TextScale = 1.f / 96.f;
+
+	/** Naslov prozora za upis (en_us.json sign.edit / hanging_sign.edit) */
+	FString EditTitle;
+
+	/** Viseci znak u prozoru crta sliku iz textures/gui/hanging_signs; obicni crta model */
+	FString GuiTexture;
 };
 
 /** Blokovi pricvrsceni na stranicu susjeda (Minecraftov FaceAttachedHorizontalDirectionalBlock) */
@@ -223,6 +258,15 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	/** Broj polja sadrzaja bloka (JSON "containerSize", FBlockEntity); 0 = blok nema sadrzaj. Pec 3. */
 	int32 ContainerSize = 0;
 
+	/** Tekst znaka (JSON "sign"); bValid samo za znakove */
+	FSignTextParams Sign;
+
+	/**
+	 * Zakret stanja u stupnjevima koji je registry unaprijed ugradio u model (varijanta s "shape",
+	 * znak), pa StateYaw za to stanje ostaje 0. Tekst znaka se crta istim zakretom.
+	 */
+	TArray<float> StateBakedYaw;
+
 	/**
 	 * Gornja stranica drzi baklju u sredini (JSON "supportsCenter", Minecraftov
 	 * SupportType.CENTER): zid, ograda, staklena ploca. Puna stranica (sturdy) to ukljucuje.
@@ -338,6 +382,12 @@ struct MINECRAFTCLONE_API FBlockDefinition
 			Multiplier *= Count;
 		}
 		return State;
+	}
+
+	/** Zakret stanja ugraden u model (znak: getYRotationDegrees), 0 ako ga nema */
+	float GetStateBakedYaw(uint16 State) const
+	{
+		return StateBakedYaw.IsValidIndex(State) ? StateBakedYaw[State] : 0.f;
 	}
 
 	/** Zakret modela za stanje (0 ako blok nema varijante) */
@@ -478,6 +528,13 @@ struct MINECRAFTCLONE_API FItemDefinition
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item")
 	int32 BurnTime = 0;
+
+	/**
+	 * Boja teksta koju predmet daje znaku (JSON "signTextColor"; DyeItem kao SignApplicator,
+	 * DyeColor.textColor 0xRRGGBB). -1 = predmet ne boji znak.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Item")
+	int32 SignTextColor = -1;
 
 	/** Je li definicija validna */
 	bool IsValid() const { return ItemType != EItemType::None; }

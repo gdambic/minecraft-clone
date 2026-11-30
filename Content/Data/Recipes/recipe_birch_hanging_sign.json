@@ -1,0 +1,22 @@
+{
+  "id": "birch_hanging_sign",
+  "type": "shaped",
+  "pattern": [
+    "X X",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedBirchLog"
+    },
+    "X": {
+      "item": "IronChain"
+    }
+  },
+  "result": {
+    "item": "BirchHangingSign",
+    "count": 6
+  },
+  "gridSize": 3
+}

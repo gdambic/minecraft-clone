@@ -16,6 +16,7 @@ class ABlock;
 class AVoxelWorld;
 class UInventoryComponent;
 class UInventoryScreenWidget;
+class USignEditScreenWidget;
 class ACreatureBase;
 class UFirstPersonArmComponent;
 class UBlockOutlineComponent;
@@ -37,7 +38,8 @@ enum class EOpenScreen : uint8
 	None,
 	Inventory,
 	CraftingTable,
-	Furnace
+	Furnace,
+	SignEdit      // prozor za upis teksta na znak (USignEditScreenWidget, nije ekran inventara)
 };
 
 /**
@@ -351,6 +353,13 @@ protected:
 	/** Prozor peci nema WBP: UFurnaceScreenWidget se slaze u C++-u */
 	UPROPERTY()
 	TObjectPtr<UInventoryScreenWidget> FurnaceScreen;
+
+	/** Prozor za upis teksta na znak; stvara se pri otvaranju, brise pri zatvaranju */
+	UPROPERTY()
+	TObjectPtr<USignEditScreenWidget> SignEditScreen;
+
+	/** Otvori prozor za upis teksta na stranu znaka na Pos (SignBlock.openTextEdit) */
+	void OpenSignEditor(const FIntVector& Pos, bool bFront);
 
 	/** Kreiraj i pripremi instancu ekrana (CreateWidget + AddToViewport + Init) */
 	UInventoryScreenWidget* CreateScreen(TSubclassOf<UInventoryScreenWidget> ScreenClass);

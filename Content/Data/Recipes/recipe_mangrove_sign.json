@@ -1,0 +1,22 @@
+{
+  "id": "mangrove_sign",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    " X "
+  ],
+  "key": {
+    "#": {
+      "item": "MangrovePlanks"
+    },
+    "X": {
+      "item": "Stick"
+    }
+  },
+  "result": {
+    "item": "MangroveSign",
+    "count": 3
+  },
+  "gridSize": 3
+}

@@ -31,6 +31,9 @@ public class MinecraftClone : ModuleRules
 		// MeshDescription/StaticMeshDescription: mesh bloka iz modela u Blocks.json (BlockModel.cpp)
 		PrivateDependencyModuleNames.AddRange(new string[] { "MeshDescription", "StaticMeshDescription", "PhysicsCore" });
 
+		// ApplicationCore: zalijepi tekst iz meduspremnika u prozor znaka (SignEditScreenWidget)
+		PrivateDependencyModuleNames.AddRange(new string[] { "ApplicationCore" });
+
 		PublicIncludePaths.AddRange(new string[] {
 			"MinecraftClone",
 			"MinecraftClone/Voxel",

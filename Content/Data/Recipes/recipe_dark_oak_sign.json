@@ -1,0 +1,22 @@
+{
+  "id": "dark_oak_sign",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    " X "
+  ],
+  "key": {
+    "#": {
+      "item": "DarkOakPlanks"
+    },
+    "X": {
+      "item": "Stick"
+    }
+  },
+  "result": {
+    "item": "DarkOakSign",
+    "count": 3
+  },
+  "gridSize": 3
+}

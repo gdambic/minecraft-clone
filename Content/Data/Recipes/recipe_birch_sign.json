@@ -1,0 +1,22 @@
+{
+  "id": "birch_sign",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    " X "
+  ],
+  "key": {
+    "#": {
+      "item": "BirchPlanks"
+    },
+    "X": {
+      "item": "Stick"
+    }
+  },
+  "result": {
+    "item": "BirchSign",
+    "count": 3
+  },
+  "gridSize": 3
+}

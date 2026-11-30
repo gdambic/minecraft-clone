@@ -49,6 +49,47 @@
     }
   },
   {
+    "group": "BambooWoodHangingSign",
+    "hit": [
+      "/Game/Audio/Blocks/BambooWoodHangingSign/Hit_1",
+      "/Game/Audio/Blocks/BambooWoodHangingSign/Hit_2",
+      "/Game/Audio/Blocks/BambooWoodHangingSign/Hit_3",
+      "/Game/Audio/Blocks/BambooWoodHangingSign/Hit_4"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/BambooWoodHangingSign/Break_1",
+      "/Game/Audio/Blocks/BambooWoodHangingSign/Break_2",
+      "/Game/Audio/Blocks/BambooWoodHangingSign/Break_3",
+      "/Game/Audio/Blocks/BambooWoodHangingSign/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/BambooWoodHangingSign/Place_1",
+      "/Game/Audio/Blocks/BambooWoodHangingSign/Place_2",
+      "/Game/Audio/Blocks/BambooWoodHangingSign/Place_3",
+      "/Game/Audio/Blocks/BambooWoodHangingSign/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/bamboo_wood_hanging_sign/step1.ogg",
+        "block/bamboo_wood_hanging_sign/step2.ogg",
+        "block/bamboo_wood_hanging_sign/step3.ogg",
+        "block/bamboo_wood_hanging_sign/step4.ogg"
+      ],
+      "break": [
+        "block/bamboo_wood_hanging_sign/break1.ogg",
+        "block/bamboo_wood_hanging_sign/break2.ogg",
+        "block/bamboo_wood_hanging_sign/break3.ogg",
+        "block/bamboo_wood_hanging_sign/break4.ogg"
+      ],
+      "place": [
+        "block/bamboo_wood_hanging_sign/break1.ogg",
+        "block/bamboo_wood_hanging_sign/break2.ogg",
+        "block/bamboo_wood_hanging_sign/break3.ogg",
+        "block/bamboo_wood_hanging_sign/break4.ogg"
+      ]
+    }
+  },
+  {
     "group": "BoneBlock",
     "hit": [
       "/Game/Audio/Blocks/BoneBlock/Hit_1",
@@ -186,6 +227,47 @@
         "block/cherry_wood/break3.ogg",
         "block/cherry_wood/break4.ogg",
         "block/cherry_wood/break5.ogg"
+      ]
+    }
+  },
+  {
+    "group": "CherryWoodHangingSign",
+    "hit": [
+      "/Game/Audio/Blocks/CherryWoodHangingSign/Hit_1",
+      "/Game/Audio/Blocks/CherryWoodHangingSign/Hit_2",
+      "/Game/Audio/Blocks/CherryWoodHangingSign/Hit_3",
+      "/Game/Audio/Blocks/CherryWoodHangingSign/Hit_4"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/CherryWoodHangingSign/Break_1",
+      "/Game/Audio/Blocks/CherryWoodHangingSign/Break_2",
+      "/Game/Audio/Blocks/CherryWoodHangingSign/Break_3",
+      "/Game/Audio/Blocks/CherryWoodHangingSign/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/CherryWoodHangingSign/Place_1",
+      "/Game/Audio/Blocks/CherryWoodHangingSign/Place_2",
+      "/Game/Audio/Blocks/CherryWoodHangingSign/Place_3",
+      "/Game/Audio/Blocks/CherryWoodHangingSign/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/cherry_wood_hanging_sign/step1.ogg",
+        "block/cherry_wood_hanging_sign/step2.ogg",
+        "block/cherry_wood_hanging_sign/step3.ogg",
+        "block/cherry_wood_hanging_sign/step4.ogg"
+      ],
+      "break": [
+        "block/cherry_wood_hanging_sign/break1.ogg",
+        "block/cherry_wood_hanging_sign/break2.ogg",
+        "block/cherry_wood_hanging_sign/break3.ogg",
+        "block/cherry_wood_hanging_sign/break4.ogg"
+      ],
+      "place": [
+        "block/cherry_wood_hanging_sign/break1.ogg",
+        "block/cherry_wood_hanging_sign/break2.ogg",
+        "block/cherry_wood_hanging_sign/break3.ogg",
+        "block/cherry_wood_hanging_sign/break4.ogg"
       ]
     }
   },
@@ -380,6 +462,47 @@
         "dig/stone2.ogg",
         "dig/stone3.ogg",
         "dig/stone4.ogg"
+      ]
+    }
+  },
+  {
+    "group": "HangingSign",
+    "hit": [
+      "/Game/Audio/Blocks/HangingSign/Hit_1",
+      "/Game/Audio/Blocks/HangingSign/Hit_2",
+      "/Game/Audio/Blocks/HangingSign/Hit_3",
+      "/Game/Audio/Blocks/HangingSign/Hit_4"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/HangingSign/Break_1",
+      "/Game/Audio/Blocks/HangingSign/Break_2",
+      "/Game/Audio/Blocks/HangingSign/Break_3",
+      "/Game/Audio/Blocks/HangingSign/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/HangingSign/Place_1",
+      "/Game/Audio/Blocks/HangingSign/Place_2",
+      "/Game/Audio/Blocks/HangingSign/Place_3",
+      "/Game/Audio/Blocks/HangingSign/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/hanging_sign/step1.ogg",
+        "block/hanging_sign/step2.ogg",
+        "block/hanging_sign/step3.ogg",
+        "block/hanging_sign/step4.ogg"
+      ],
+      "break": [
+        "block/hanging_sign/break1.ogg",
+        "block/hanging_sign/break2.ogg",
+        "block/hanging_sign/break3.ogg",
+        "block/hanging_sign/break4.ogg"
+      ],
+      "place": [
+        "block/hanging_sign/break1.ogg",
+        "block/hanging_sign/break2.ogg",
+        "block/hanging_sign/break3.ogg",
+        "block/hanging_sign/break4.ogg"
       ]
     }
   },

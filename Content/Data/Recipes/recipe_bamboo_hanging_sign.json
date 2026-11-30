@@ -1,0 +1,22 @@
+{
+  "id": "bamboo_hanging_sign",
+  "type": "shaped",
+  "pattern": [
+    "X X",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedBambooBlock"
+    },
+    "X": {
+      "item": "IronChain"
+    }
+  },
+  "result": {
+    "item": "BambooHangingSign",
+    "count": 6
+  },
+  "gridSize": 3
+}

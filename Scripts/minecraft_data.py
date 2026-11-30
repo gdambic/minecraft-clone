@@ -271,6 +271,51 @@ def fuel_values():
     return result
 
 
+def dye_text_colors():
+    """{ime boje: boja teksta na znaku} iz DyeColor (zadnji broj konstruktora je textColor).
+
+    Konstruktor u statickom inicijalizatoru prima redom ime konstante, redni broj, id, ime,
+    boju tekstura, MapColor (getstatic), boju vatrometa i boju teksta; javap ih ispise kao
+    konstante prije poziva <init>.
+    """
+    version = find_version()
+    if not version:
+        sys.exit("Minecraft Java instalacija nije nadena u " + MINECRAFT_DIR)
+    name, jar_path, meta_path = version
+    javac, _java = find_java_tools()
+    javap = os.path.join(os.path.dirname(javac or ""), "javap.exe")
+    if not os.path.isfile(javap):
+        sys.exit("Treba javap (uz javac): " + javap)
+    obf = None
+    with open(_mappings_path(name, meta_path), encoding="utf-8") as f:
+        for line in f:
+            match = re.match(r"^net\.minecraft\.world\.item\.DyeColor -> (\S+):$", line)
+            if match:
+                obf = match.group(1)
+                break
+    class_dir = os.path.join(CACHE_DIR, "dyecls")
+    os.makedirs(class_dir, exist_ok=True)
+    with zipfile.ZipFile(jar_path) as jar:
+        jar.extract(obf + ".class", class_dir)
+    listing = subprocess.run([javap, "-c", "-p", "-constants", os.path.join(class_dir, obf + ".class")],
+                             capture_output=True, text=True, check=True).stdout.split("\n")
+    start = next(i for i, line in enumerate(listing) if line.strip() == "static {};")
+    result, current, numbers = {}, None, []
+    for line in listing[start:]:
+        match = re.search(r"// String ([a-z_]+)$", line)
+        if match:
+            current, numbers = match.group(1), []
+            continue
+        match = re.search(r"// int (-?\d+)$|(?:bipush|sipush)\s+(-?\d+)|iconst_(\d)", line)
+        if match and current:
+            numbers.append(int(next(g for g in match.groups() if g is not None)))
+            continue
+        if current and "invokespecial" in line and "<init>" in line:
+            result[current] = numbers[-1]
+            current = None
+    return result
+
+
 def load_registry():
     """{"blocks": {id: {...}}, "items": {id: {...}}} - vidi BlockDump.java."""
     with open(build_registry(), encoding="utf-8") as f:

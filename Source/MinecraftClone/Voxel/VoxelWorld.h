@@ -19,6 +19,7 @@ class UInstancedStaticMeshComponent;
 class ANavMeshBoundsVolume;
 class UBlockCrackComponent;
 class AFallingBlock;
+class ASignTextActor;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UMaterialParameterCollection;
@@ -58,6 +59,14 @@ struct FMobSpawnEntry
 	/** Broj primjeraka za spawnati */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
 	int32 Count = 3;
+};
+
+/** Ishod desnog klika na znak (SignBlock.useItemOn i useWithoutItem) */
+enum class ESignUse : uint8
+{
+	Pass,        // klik nije za znak (nije znak, ili je tekst zakljucan voskom)
+	Applied,     // predmet je djelovao na tekst (boja); trosi se jedan
+	OpenEditor   // otvori prozor za upis za stranu bOutFront
 };
 
 /**
@@ -368,6 +377,9 @@ public:
 	/** Provjera ljestava i penjanja ([CLIMB] u logu, VoxelWorldClimb.cpp). */
 	float RunClimbTest();
 
+	/** Provjera stojecih, zidnih i visecih znakova ([SIGN] u logu, VoxelWorldSigns.cpp). */
+	float RunSignTest();
+
 	/** Pocetak voxel.climbtest kad igrac stoji na tlu */
 	void StartClimbTest();
 
@@ -525,8 +537,19 @@ public:
 	 * Predmet sa zidnom inacicom (baklja) bira izmedu stojeceg i zidnog bloka
 	 * redom smjerova najblizih pogledu, s tim da je smjer suprotan kliknutoj
 	 * stranici prvi (StandingAndWallBlockItem). Vraca false ako nista nije postavljeno.
+	 * bSecondaryUse: igrac drzi Shift (isSecondaryUseActive; stropni viseci znak tada visi na V-lancima).
 	 */
-	bool PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection, const FVector* HitLocation = nullptr);
+	bool PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection,
+		const FVector* HitLocation = nullptr, bool bSecondaryUse = false);
+
+	/** RotationSegment.convertToSegment: kut u stupnjevima -> jedan od 16 smjerova znaka */
+	static int32 SignRotationSegment(float Degrees);
+
+	/** WallHangingSignBlock.canPlace: ima li greda zidnog viseceg znaka oslonac lijevo ili desno */
+	bool CanWallHangingSignAttach(EBlockType Type, uint16 State, const FIntVector& GridPosition) const;
+
+	/** CeilingHangingSignBlock.getStateForPlacement: attached i rotation za pogled YRot (Minecraftov yRot) */
+	uint16 GetCeilingHangingSignState(const FBlockDefinition& Def, const FIntVector& GridPosition, float YRot, bool bSecondaryUse) const;
 
 	/**
 	 * Desni klik na blok bez postavljanja (Minecraftov useWithoutItem): poluga
@@ -562,6 +585,35 @@ public:
 	 * ukloni neki drugi sadrzaj.
 	 */
 	FBlockEntity* GetBlockEntity(FIntVector GridPosition, bool bCreate = true);
+
+	// === TEKST NA ZNAKU (VoxelWorldSignText.cpp, Docs/PLAN_AllBlocks.md, dio 4f2) ===
+
+	/** Tekst znaka na Pos; nullptr ako tamo nije znak ili chunk nije ucitan */
+	FSignData* GetSignData(const FIntVector& Pos, bool bCreate = true);
+
+	/**
+	 * Desni klik na znak predmetom Item, s igracem na PlayerLocation (SignBlock.useItemOn, pa
+	 * useWithoutItem). bOutFront: strana okrenuta igracu (SignBlockEntity.isFacingFrontText).
+	 */
+	ESignUse UseSignAt(const FIntVector& Pos, EItemType Item, const FVector& PlayerLocation, bool& bOutFront);
+
+	/** SignBlockEntity.isFacingFrontText: je li igrac s prednje strane znaka */
+	bool IsFacingFrontText(const FIntVector& Pos, const FVector& PlayerLocation);
+
+	/** Upisi retke na stranu znaka (iz prozora za upis; SignBlockEntity.updateSignText) */
+	bool SetSignText(const FIntVector& Pos, bool bFront, const TArray<FString>& Lines);
+
+	/** Actor koji crta tekst znaka na Pos (nullptr ako ga nema); za testove */
+	ASignTextActor* GetSignTextActor(const FIntVector& Pos) const;
+
+	/**
+	 * Cetverokuti teksta strane znaka u celiji (Minecraftovi pikseli, kao FBlockModelQuad),
+	 * po AbstractSignRenderer.renderSignText. Retci su centrirani, boja je getDarkColor.
+	 */
+	void BuildSignTextQuads(const FBlockDefinition& Def, uint16 State, const FSignText& Text, bool bFront, TArray<FBlockModelQuad>& Out) const;
+
+	/** Provjera teksta na znaku ([SIGNTEXT] u logu, VoxelWorldSignText.cpp). */
+	float RunSignTextTest();
 
 	// === PEC (VoxelWorldFurnace.cpp, Docs/PLAN_Furnace.md) ===
 
@@ -1129,6 +1181,15 @@ private:
 
 	/** Sadrzaj blokova po polozaju. Prezivi unload chunka; pec u neucitanom chunku miruje. */
 	TMap<FIntVector, FBlockEntity> BlockEntities;
+
+	/**
+	 * Actori teksta na znakovima: postoje za znak s tekstom dok mu je chunk vidljiv. SyncSignTexts
+	 * ih svaki frame uskladi sa sadrzajem blokova (novi tekst, promjena stanja, lom, unload).
+	 */
+	UPROPERTY(Transient)
+	TMap<FIntVector, TObjectPtr<ASignTextActor>> SignTextActors;
+
+	void SyncSignTexts();
 
 	float FurnaceTickAccumulator = 0.f;
 

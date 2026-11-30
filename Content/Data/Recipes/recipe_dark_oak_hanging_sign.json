@@ -1,0 +1,22 @@
+{
+  "id": "dark_oak_hanging_sign",
+  "type": "shaped",
+  "pattern": [
+    "X X",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedDarkOakLog"
+    },
+    "X": {
+      "item": "IronChain"
+    }
+  },
+  "result": {
+    "item": "DarkOakHangingSign",
+    "count": 6
+  },
+  "gridSize": 3
+}

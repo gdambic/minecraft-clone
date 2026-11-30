@@ -485,13 +485,27 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	case EBlockBehavior::WallSign:
 	{
 		// WallSignBlock.canSurvive: blok iza znaka je cvrsta tvar (isSolid), ne
-		// nuzno puna stranica - znak drzi i na ploci
+		// nuzno puna stranica - znak drzi i na ploci i na drugom znaku
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const FIntVector Facing = Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
-		const FBlockDefinition* Behind = Facing != FIntVector::ZeroValue
-			? Registry->GetBlockDefinition(GetBlockTypeAt(GridPosition - Facing)) : nullptr;
-		return Behind && Behind->bHasCollision;
+		return Facing != FIntVector::ZeroValue && Registry->HasBlockTag(GetBlockTypeAt(GridPosition - Facing), TEXT("legacy_solid"));
+	}
+
+	case EBlockBehavior::StandingSign:
+	{
+		// StandingSignBlock.canSurvive: level.getBlockState(pos.below()).isSolid()
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		return Registry && Registry->HasBlockTag(GetBlockTypeAt(GridPosition + FIntVector(0, 0, -1)), TEXT("legacy_solid"));
+	}
+
+	case EBlockBehavior::CeilingHangingSign:
+	{
+		// CeilingHangingSignBlock.canSurvive: isFaceSturdy(above, DOWN, SupportType.CENTER) -
+		// puna donja stranica ili njezina sredina (ograda, lanac, drugi viseci znak)
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FIntVector Above = GridPosition + FIntVector(0, 0, 1);
+		return IsFaceSturdy(Above, FIntVector(0, 0, -1)) || (Registry && Registry->HasBlockTag(GetBlockTypeAt(Above), TEXT("center_support_down")));
 	}
 
 	case EBlockBehavior::WallTorch:
@@ -529,7 +543,8 @@ void AVoxelWorld::NotifyNeighborsChanged(const FIntVector& Pos)
 	}
 }
 
-bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection, const FVector* HitLocation)
+bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection,
+	const FVector* HitLocation, bool bSecondaryUse)
 {
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* BlockDef = Registry ? Registry->GetBlockForItem(Item) : nullptr;
@@ -758,8 +773,11 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 		return true;
 	}
 
-	// WallTorchBlock.getStateForPlacement: prvi vodoravni smjer s popisa u
-	// kojem je cvrst zid; baklja gleda od zida
+	// Kut pogleda igraca kao Minecraftov yRot (BlockPlaceContext.getRotation): 0 = jug, 90 = zapad.
+	// Minecraftov smjer pogleda je (-sin yRot, cos yRot) u osima x i z, a nase X i Y su njegove x i z
+	const float YRot = FMath::RadiansToDegrees(FMath::Atan2(-(float)LookDirection.X, (float)LookDirection.Y));
+
+	// Zidna inacica: getStateForPlacement zidnog bloka, jednom prije petlje kao u StandingAndWallBlockItem
 	bool bWallStateFound = false;
 	uint16 WallState = 0;
 	for (const FIntVector& Direction : Directions)
@@ -768,6 +786,25 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 		{
 			continue;
 		}
+		if (WallDef->Behavior == EBlockBehavior::WallHangingSign)
+		{
+			// WallHangingSignBlock.getStateForPlacement: vodoravni smjer koji nije na osi kliknute
+			// stranice; znak gleda suprotno od njega, a greda mora imati oslonac (canPlace)
+			if ((Direction.X != 0 && ClickedFace.X != 0) || (Direction.Y != 0 && ClickedFace.Y != 0))
+			{
+				continue;
+			}
+			const uint16 Candidate = WallDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Direction * -1));
+			if (CanWallHangingSignAttach(WallType, Candidate, GridPosition))
+			{
+				bWallStateFound = true;
+				WallState = Candidate;
+				break;
+			}
+			continue;
+		}
+		// WallTorchBlock i WallSignBlock.getStateForPlacement: prvi vodoravni smjer s popisa
+		// u kojem blok iza moze nositi baklju ili znak; gleda od njega
 		const uint16 Candidate = WallDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Direction * -1));
 		if (CanBlockSurvive(WallType, Candidate, GridPosition))
 		{
@@ -777,20 +814,35 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 		}
 	}
 
-	// StandingAndWallBlockItem.getPlacementState: prolazi istim popisom, preskace
-	// smjer prema gore (baklja ne visi sa stropa), za smjer prema dolje nudi
-	// stojeci blok, za ostale zidni; uzima prvi koji moze opstati
+	// Stojeca (ili stropna) inacica: getStateForPlacement bloka predmeta
+	const EBlockType Type = BlockDef->BlockType;
+	uint16 State = 0;
+	if (BlockDef->Behavior == EBlockBehavior::StandingSign)
+	{
+		// StandingSignBlock.getStateForPlacement: RotationSegment.convertToSegment(yRot + 180)
+		State = BlockDef->WithStatePropertyValue(0, TEXT("rotation"), FString::FromInt(SignRotationSegment(YRot + 180.f)));
+	}
+	else if (BlockDef->Behavior == EBlockBehavior::CeilingHangingSign)
+	{
+		State = GetCeilingHangingSignState(*BlockDef, GridPosition, YRot, bSecondaryUse);
+	}
+
+	// StandingAndWallBlockItem.getPlacementState: prolazi istim popisom, preskace smjer suprotan
+	// smjeru pricvrscenja (baklja i znak gore, viseci znak dolje), za smjer pricvrscenja nudi blok
+	// predmeta, za ostale zidni; uzima prvi koji moze opstati (HangingSignItem.canPlace: i greda
+	// zidnog viseceg znaka mora imati oslonac)
+	const FIntVector Attachment = BlockDef->Behavior == EBlockBehavior::CeilingHangingSign ? FIntVector(0, 0, 1) : FIntVector(0, 0, -1);
 	for (const FIntVector& Direction : Directions)
 	{
-		if (Direction == FIntVector(0, 0, 1))
+		if (Direction == Attachment * -1)
 		{
 			continue;
 		}
-		if (Direction == FIntVector(0, 0, -1))
+		if (Direction == Attachment)
 		{
-			if (CanBlockSurvive(BlockDef->BlockType, 0, GridPosition))
+			if (CanBlockSurvive(Type, State, GridPosition))
 			{
-				return PlaceBlockAt(GridPosition, BlockDef->BlockType, 0);
+				return PlaceBlockAt(GridPosition, Type, State);
 			}
 		}
 		else if (bWallStateFound)
@@ -799,6 +851,90 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 		}
 	}
 	return false;
+}
+
+int32 AVoxelWorld::SignRotationSegment(float Degrees)
+{
+	// RotationSegment.convertToSegment(float) = SegmentedAnglePrecision(4).fromDegrees:
+	// Math.round(stupnjevi * 16 / 360) & 15 (provjereno u bytecodeu)
+	return FMath::FloorToInt32(Degrees * (16.f / 360.f) + 0.5f) & 15;
+}
+
+bool AVoxelWorld::CanWallHangingSignAttach(EBlockType Type, uint16 State, const FIntVector& GridPosition) const
+{
+	// WallHangingSignBlock.canPlace: greda se drzi bloka lijevo ili desno od znaka (smjer
+	// getClockWise ili getCounterClockWise od facing). canAttachTo: susjed je zidni viseci znak
+	// iste osi ili mu je stranica prema znaku puna (SupportType.FULL)
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+	const FIntVector Facing = Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
+	if (Facing == FIntVector::ZeroValue)
+	{
+		return false;
+	}
+	// Vodoravno okomito na facing: (x, y) -> (-y, x) i suprotno
+	const FIntVector Sides[2] = { FIntVector(-Facing.Y, Facing.X, 0), FIntVector(Facing.Y, -Facing.X, 0) };
+	for (const FIntVector& Side : Sides)
+	{
+		const FIntVector Neighbor = GridPosition + Side;
+		const EBlockType NeighborType = GetBlockTypeAt(Neighbor);
+		if (Registry->HasBlockTag(NeighborType, TEXT("wall_hanging_signs")))
+		{
+			const FIntVector NeighborFacing = Registry->GetBlockDefinition(NeighborType)->GetFacing(GetBlockStateAt(Neighbor));
+			if (NeighborFacing.X * Facing.X + NeighborFacing.Y * Facing.Y != 0)
+			{
+				return true;
+			}
+		}
+		else if (IsFaceSturdy(Neighbor, Side * -1))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+uint16 AVoxelWorld::GetCeilingHangingSignState(const FBlockDefinition& Def, const FIntVector& GridPosition, float YRot, bool bSecondaryUse) const
+{
+	// CeilingHangingSignBlock.getStateForPlacement (provjereno u bytecodeu): znak visi s lancima
+	// u obliku slova V (attached) kad donja stranica bloka iznad nije puna ili igrac drzi Shift.
+	// Ispod viseceg znaka iste osi kao pogled je ravan i okrenut kao on
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FIntVector Above = GridPosition + FIntVector(0, 0, 1);
+	const EBlockType AboveType = GetBlockTypeAt(Above);
+	const uint16 AboveState = GetBlockStateAt(Above);
+	const FBlockDefinition* AboveDef = Registry ? Registry->GetBlockDefinition(AboveType) : nullptr;
+
+	// Direction.fromYRot: from2DDataValue(floor(yRot / 90 + 0.5) & 3), redom jug, zapad, sjever, istok
+	static const FIntVector ByData2D[4] = { FIntVector(0, 1, 0), FIntVector(-1, 0, 0), FIntVector(0, -1, 0), FIntVector(1, 0, 0) };
+	const FIntVector Look = ByData2D[FMath::FloorToInt32(YRot / 90.f + 0.5f) & 3];
+	const auto SameAxis = [&Look](const FIntVector& Other) { return Other.X * Look.X + Other.Y * Look.Y != 0; };
+
+	bool bAttached = !IsFaceSturdy(Above, FIntVector(0, 0, -1)) || bSecondaryUse;
+	if (AboveDef && Registry->HasBlockTag(AboveType, TEXT("all_hanging_signs")) && !bSecondaryUse)
+	{
+		if (AboveDef->Behavior == EBlockBehavior::WallHangingSign)
+		{
+			bAttached = SameAxis(AboveDef->GetFacing(AboveState)) ? false : bAttached;
+		}
+		else if (AboveDef->Behavior == EBlockBehavior::CeilingHangingSign)
+		{
+			// RotationSegment.convertToDirection: 0 sjever, 4 istok, 8 jug, 12 zapad, ostalo nista
+			const int32 Rotation = FCString::Atoi(*AboveDef->GetStatePropertyValue(AboveState, TEXT("rotation")));
+			static const FIntVector BySegment[4] = { FIntVector(0, -1, 0), FIntVector(1, 0, 0), FIntVector(0, 1, 0), FIntVector(-1, 0, 0) };
+			if (Rotation % 4 == 0 && SameAxis(BySegment[Rotation / 4]))
+			{
+				bAttached = false;
+			}
+		}
+	}
+
+	// Ravan znak gleda suprotno od pogleda (convertToSegment(Direction) = get2DDataValue * 4),
+	// V-znak u jednom od 16 smjerova kao stojeci
+	const int32 Rotation = bAttached ? SignRotationSegment(YRot + 180.f)
+		: ((FMath::FloorToInt32(YRot / 90.f + 0.5f) + 2) & 3) * 4;
+	uint16 State = Def.WithStatePropertyValue(0, TEXT("attached"), bAttached ? TEXT("true") : TEXT("false"));
+	return Def.WithStatePropertyValue(State, TEXT("rotation"), FString::FromInt(Rotation));
 }
 
 float AVoxelWorld::RunTorchTest()

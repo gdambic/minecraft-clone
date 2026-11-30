@@ -1,0 +1,22 @@
+{
+  "id": "jungle_hanging_sign",
+  "type": "shaped",
+  "pattern": [
+    "X X",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedJungleLog"
+    },
+    "X": {
+      "item": "IronChain"
+    }
+  },
+  "result": {
+    "item": "JungleHangingSign",
+    "count": 6
+  },
+  "gridSize": 3
+}

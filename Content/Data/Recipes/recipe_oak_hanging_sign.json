@@ -1,0 +1,22 @@
+{
+  "id": "oak_hanging_sign",
+  "type": "shaped",
+  "pattern": [
+    "X X",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedOakLog"
+    },
+    "X": {
+      "item": "IronChain"
+    }
+  },
+  "result": {
+    "item": "OakHangingSign",
+    "count": 6
+  },
+  "gridSize": 3
+}

@@ -18,6 +18,7 @@
 #include "FirstPersonPlayerController.h"
 #include "InventoryScreenWidget.h"
 #include "FurnaceScreenWidget.h"
+#include "SignEditScreenWidget.h"
 #include "Blueprint/UserWidget.h"
 #include "CreatureBase.h"
 #include "MobBase.h"
@@ -702,6 +703,29 @@ void AFirstPersonCharacter::PlaceBlock()
 		return;
 	}
 
+	// Znak (SignBlock.useItemOn, pa useWithoutItem): boja na tekst ili prozor za upis. Kao u
+	// ServerPlayerGameMode.useItemOn, igrac koji drzi Shift i predmet preskace blok i postavlja predmet.
+	{
+		const FInventorySlot HeldSlot = InventoryComponent->GetSlot(UInventoryComponent::HotbarStartIndex + SelectedItemIndex);
+		if (!(bDescendHeld && !HeldSlot.IsEmpty()))
+		{
+			bool bFront = true;
+			const FIntVector SignPos = CurrentlyLookedAtBlock->GridPosition;
+			const ESignUse Use = VoxelWorld->UseSignAt(SignPos, HeldSlot.IsEmpty() ? EItemType::None : HeldSlot.ItemType, GetActorLocation(), bFront);
+			if (Use == ESignUse::Applied)
+			{
+				InventoryComponent->SetSlot(UInventoryComponent::HotbarStartIndex + SelectedItemIndex,
+					HeldSlot.Quantity > 1 ? HeldSlot.ItemType : EItemType::None, HeldSlot.Quantity - 1);
+				return;
+			}
+			if (Use == ESignUse::OpenEditor)
+			{
+				OpenSignEditor(SignPos, bFront);
+				return;
+			}
+		}
+	}
+
 	// Blok koji na klik mijenja sam sebe (poluga, gumb) takoder ima prednost
 	if (VoxelWorld->UseBlockAt(CurrentlyLookedAtBlock->GridPosition,
 		FirstPersonCameraComponent ? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector()))
@@ -743,9 +767,15 @@ void AFirstPersonCharacter::PlaceBlock()
 	// bira pod ili zid prema kliknutoj stranici i pogledu, kao u Minecraftu).
 	const FVector LookDirection = FirstPersonCameraComponent
 		? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector();
-	const bool bPlaced = VoxelWorld->PlaceItemAt(NewBlockPos, Slot.ItemType, NormalOffset, LookDirection, &CurrentHitLocation);
+	const bool bPlaced = VoxelWorld->PlaceItemAt(NewBlockPos, Slot.ItemType, NormalOffset, LookDirection, &CurrentHitLocation, bDescendHeld);
 	if (bPlaced)
 	{
+		// SignItem.updateCustomBlockEntityTag: postavljen znak odmah otvara upis prednje strane
+		if (VoxelWorld->GetSignData(NewBlockPos))
+		{
+			OpenSignEditor(NewBlockPos, true);
+		}
+
 		// Oduzmi item iz hotbar slota
 		int32 NewQuantity = Slot.Quantity - 1;
 		if (NewQuantity > 0)
@@ -891,6 +921,14 @@ void AFirstPersonCharacter::CloseCurrentScreen()
 
 	const EOpenScreen ClosedScreen = CurrentOpenScreen;
 
+	// Prozor znaka sprema tekst pri svakom zatvaranju (AbstractSignEditScreen.removed -> onDone)
+	if (ClosedScreen == EOpenScreen::SignEdit && SignEditScreen)
+	{
+		SignEditScreen->Commit();
+		SignEditScreen->RemoveFromParent();
+		SignEditScreen = nullptr;
+	}
+
 	if (InventoryComponent)
 	{
 		// Redoslijed je bitan: held item prvo (dok je njegov originalni slot
@@ -991,8 +1029,54 @@ bool AFirstPersonCharacter::TryInteractWithFocusedBlock()
 	}
 }
 
+void AFirstPersonCharacter::OpenSignEditor(const FIntVector& Pos, bool bFront)
+{
+	APlayerController* PC = Cast<APlayerController>(GetController());
+	if (!PC || !VoxelWorld)
+	{
+		return;
+	}
+	if (CurrentOpenScreen != EOpenScreen::None)
+	{
+		CloseCurrentScreen();
+	}
+
+	SignEditScreen = CreateWidget<USignEditScreenWidget>(PC, USignEditScreenWidget::StaticClass());
+	if (!SignEditScreen)
+	{
+		return;
+	}
+	SignEditScreen->Open(VoxelWorld, Pos, bFront);
+	SignEditScreen->OnCloseRequested.BindUObject(this, &AFirstPersonCharacter::CloseCurrentScreen);
+	SignEditScreen->AddToViewport(10);
+	OpenCraftingTablePos = Pos;
+	CurrentOpenScreen = EOpenScreen::SignEdit;
+	bIsInventoryOpen = true;
+
+	ApplyScreenInputMode(true);
+	// Tipkovnica ide samo prozoru: slova ne smiju pomicati igraca
+	FInputModeUIOnly InputMode;
+	InputMode.SetWidgetToFocus(SignEditScreen->TakeWidget());
+	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	PC->SetInputMode(InputMode);
+	OnInventoryToggled.Broadcast(true);
+	UE_LOG(LogMinecraftClone, Log, TEXT("Interact: znak na (%d,%d,%d), strana %s"), Pos.X, Pos.Y, Pos.Z, bFront ? TEXT("prednja") : TEXT("straznja"));
+}
+
 void AFirstPersonCharacter::TickOpenScreenSafety()
 {
+	// SignBlockEntity.playerIsTooFarAwayToEdit: oci dalje od bloka nego doseg interakcije (4.5) + 4
+	if (CurrentOpenScreen == EOpenScreen::SignEdit && VoxelWorld && FirstPersonCameraComponent)
+	{
+		const FVector Center = VoxelWorld->GridToWorld(OpenCraftingTablePos.X, OpenCraftingTablePos.Y, OpenCraftingTablePos.Z);
+		const FBox Cell(Center - FVector(VoxelWorld->BlockSize * 0.5f), Center + FVector(VoxelWorld->BlockSize * 0.5f));
+		if (FMath::Sqrt(Cell.ComputeSquaredDistanceToPoint(FirstPersonCameraComponent->GetComponentLocation())) >= 8.5f * VoxelWorld->BlockSize)
+		{
+			CloseCurrentScreen();
+		}
+		return;
+	}
+
 	if ((CurrentOpenScreen != EOpenScreen::CraftingTable && CurrentOpenScreen != EOpenScreen::Furnace) || !VoxelWorld)
 	{
 		return;

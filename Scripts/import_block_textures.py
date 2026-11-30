@@ -46,6 +46,8 @@ OUTPUT_DIR = os.path.join(PROJECT_DIR, "Saved", "MinecraftTextures", "Blocks")
 TEXTURES_JSON = os.path.join(PROJECT_DIR, "Intermediate", "MinecraftData", "block_textures.json")
 ITEMS_JSON = os.path.join(PROJECT_DIR, "Content", "Data", "Generated", "Items.json")
 ITEM_TEXTURES_JSON = os.path.join(PROJECT_DIR, "Intermediate", "MinecraftData", "item_textures.json")
+UI_TEXTURES_JSON = os.path.join(PROJECT_DIR, "Intermediate", "MinecraftData", "ui_textures.json")
+UI_TEXTURE_DIR = "/Game/UI/Signs"
 
 BLOCK_TEXTURE_DIR = "/Game/Blocks/Textures"
 ITEM_TEXTURE_DIR = "/Game/Items/Textures"
@@ -205,8 +207,10 @@ def main():
                 except (KeyError, ValueError) as error:
                     _fail("{0}: {1}".format(entry, error))
                     return
-                # Animirana tekstura je stupac slicica: uzima se prva
-                images.append((width, width, rgba[:width * width * 4]))
+                # Animirana tekstura je stupac slicica: uzima se prva. Tekstura entiteta (znak, 64 x 32)
+                # je sira nego visa i ostaje cijela
+                height = min(height, width)
+                images.append((width, height, rgba[:width * height * 4]))
             joined = png_util.join_horizontally(images)
             path = os.path.join(OUTPUT_DIR, name + ".png")
             with open(path, "wb") as handle:
@@ -234,6 +238,31 @@ def main():
         for item in sorted(sprites):
             add(item_textures.get(item, "item/" + snake(item)), ITEM_TEXTURE_DIR, "T_Item_" + item)
 
+        # Prozor i tekst znaka (build_block_data.py): atlas fonta je Minecraftove slike fonta jedna
+        # ispod druge, istim redom kojim je Font.json pomaknuo slova
+        ui_textures = {}
+        if os.path.isfile(UI_TEXTURES_JSON):
+            with open(UI_TEXTURES_JSON, encoding="utf-8") as handle:
+                ui_textures = json.load(handle)
+        for name, source in sorted(ui_textures.items()):
+            if isinstance(source, str):
+                add(source, UI_TEXTURE_DIR, name)
+                continue
+            sheets = source["stack"]
+            width = max(sheet["width"] for sheet in sheets)
+            height = sum(sheet["height"] for sheet in sheets)
+            rgba = bytearray(width * height * 4)
+            for sheet in sheets:
+                sheet_w, sheet_h, pixels = png_util.decode_png(jar.read("assets/minecraft/textures/{0}.png".format(sheet["texture"])))
+                for y in range(sheet_h):
+                    start = ((sheet["y"] + y) * width) * 4
+                    rgba[start:start + sheet_w * 4] = pixels[y * sheet_w * 4:(y + 1) * sheet_w * 4]
+            path = os.path.join(OUTPUT_DIR, name + ".png")
+            with open(path, "wb") as handle:
+                handle.write(png_util.encode_png(width, height, bytes(rgba)))
+            tasks.append(import_task(path, UI_TEXTURE_DIR, name))
+            expected.append("{0}/{1}".format(UI_TEXTURE_DIR, name))
+
     _info("uvozim {0} tekstura".format(len(tasks)))
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
     imported = [path for path in expected if EAL.does_asset_exist(path)]
@@ -241,6 +270,17 @@ def main():
         if path not in imported:
             _fail("uvoz nije uspio: {0}".format(path))
     _info("uvezeno {0} od {1} tekstura".format(len(imported), len(expected)))
+
+    # Slike sucelja: pikseli bez zamucenja i bez mipmapa, kao Minecraftov GUI
+    for path in imported:
+        if not path.startswith(UI_TEXTURE_DIR + "/"):
+            continue
+        texture = EAL.load_asset(path)
+        texture.set_editor_property("filter", unreal.TextureFilter.TF_NEAREST)
+        texture.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
+        texture.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
+        texture.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON)
+        EAL.save_loaded_asset(texture, only_if_is_dirty=False)
 
     # Pixel-art postavke tekstura i MI_* po bloku, pa ikone kocki
     scripts_dir = os.path.join(PROJECT_DIR, "Scripts")

@@ -1,0 +1,22 @@
+{
+  "id": "cherry_sign",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    " X "
+  ],
+  "key": {
+    "#": {
+      "item": "CherryPlanks"
+    },
+    "X": {
+      "item": "Stick"
+    }
+  },
+  "result": {
+    "item": "CherrySign",
+    "count": 3
+  },
+  "gridSize": 3
+}

@@ -48,10 +48,40 @@ namespace
 bool BlockModel::Parse(const TSharedPtr<FJsonObject>& Json, FBlockModel& OutModel, FString& OutError)
 {
 	const TArray<TSharedPtr<FJsonValue>>* Elements = nullptr;
-	if (!Json.IsValid() || !Json->TryGetArrayField(TEXT("elements"), Elements) || Elements->Num() == 0)
+	const TArray<TSharedPtr<FJsonValue>>* Quads = nullptr;
+	const bool bHasElements = Json.IsValid() && Json->TryGetArrayField(TEXT("elements"), Elements) && Elements->Num() > 0;
+	const bool bHasQuads = Json.IsValid() && Json->TryGetArrayField(TEXT("quads"), Quads) && Quads->Num() > 0;
+	if (!bHasElements && !bHasQuads)
 	{
-		OutError = TEXT("model nema 'elements'");
+		OutError = TEXT("model nema 'elements' ni 'quads'");
 		return false;
+	}
+
+	// "quads": [ { "normal": [x, y, z], "vertices": [[x, y, z, u, v] x 4] } ] - znak (build_block_data.sign_models)
+	for (int32 Index = 0; bHasQuads && Index < Quads->Num(); Index++)
+	{
+		const TSharedPtr<FJsonObject>* QuadJson = nullptr;
+		const TArray<TSharedPtr<FJsonValue>>* Vertices = nullptr;
+		FBlockModelQuad Quad;
+		if (!(*Quads)[Index].IsValid() || !(*Quads)[Index]->TryGetObject(QuadJson)
+			|| !ReadVector(*QuadJson, TEXT("normal"), Quad.Normal)
+			|| !(*QuadJson)->TryGetArrayField(TEXT("vertices"), Vertices) || Vertices->Num() != 4)
+		{
+			OutError = TEXT("cetverokut modela treba 'normal' i cetiri vrha");
+			return false;
+		}
+		for (int32 Corner = 0; Corner < 4; Corner++)
+		{
+			const TArray<TSharedPtr<FJsonValue>>& V = (*Vertices)[Corner]->AsArray();
+			if (V.Num() != 5)
+			{
+				OutError = TEXT("vrh cetverokuta treba [x, y, z, u, v]");
+				return false;
+			}
+			Quad.Positions[Corner] = FVector3f((float)V[0]->AsNumber(), (float)V[1]->AsNumber(), (float)V[2]->AsNumber());
+			Quad.UVs[Corner] = FVector2f((float)V[3]->AsNumber(), (float)V[4]->AsNumber());
+		}
+		OutModel.Quads.Add(Quad);
 	}
 
 	double TextureSize = 16.0;
@@ -84,7 +114,7 @@ bool BlockModel::Parse(const TSharedPtr<FJsonObject>& Json, FBlockModel& OutMode
 		OutModel.bHasShape = true;
 	}
 
-	for (const TSharedPtr<FJsonValue>& Value : *Elements)
+	for (const TSharedPtr<FJsonValue>& Value : bHasElements ? *Elements : TArray<TSharedPtr<FJsonValue>>())
 	{
 		const TSharedPtr<FJsonObject>* ElementJson = nullptr;
 		FBlockModelElement Element;
@@ -200,6 +230,11 @@ void BlockModel::AppendRotated(FBlockModel& Target, const FBlockModel& Part, con
 		Element.PartRotation = FQuat4f(Rotation) * Element.PartRotation;
 		Target.Elements.Add(Element);
 	}
+	for (FBlockModelQuad Quad : Part.Quads)
+	{
+		Quad.PartRotation = FQuat4f(Rotation) * Quad.PartRotation;
+		Target.Quads.Add(Quad);
+	}
 }
 
 TArray<FBox> BlockModel::GetElementBoxes(const FBlockModel& Model, float BlockSize)
@@ -228,6 +263,13 @@ FBox BlockModel::GetBounds(const FBlockModel& Model, float BlockSize)
 				Point = RotateMc(Point, Element.RotationOrigin, Element.RotationAxis, Element.RotationAngle);
 			}
 			Bounds += FVector(Element.PartRotation.RotateVector(FVector3f(McToLocal(Point, BlockSize))));
+		}
+	}
+	for (const FBlockModelQuad& Quad : Model.Quads)
+	{
+		for (const FVector3f& Point : Quad.Positions)
+		{
+			Bounds += FVector(Quad.PartRotation.RotateVector(FVector3f(McToLocal(Point, BlockSize))));
 		}
 	}
 	return Bounds;
@@ -334,6 +376,42 @@ UStaticMesh* BlockModel::BuildStaticMesh(UObject* Outer, FName Name, const FBloc
 			// Prednja strana je ona s koje su vrhovi suprotno od kazaljke
 			MeshDescription.CreateTriangle(Group, { Instances[0], Instances[3], Instances[2] });
 			MeshDescription.CreateTriangle(Group, { Instances[0], Instances[2], Instances[1] });
+		}
+	}
+
+	for (const FBlockModelQuad& Quad : Model.Quads)
+	{
+		FVector3f LocalCorners[4];
+		for (int32 Corner = 0; Corner < 4; Corner++)
+		{
+			LocalCorners[Corner] = Quad.PartRotation.RotateVector(FVector3f(McToLocal(Quad.Positions[Corner], BlockSize)));
+		}
+		const FVector3f Normal = Quad.PartRotation.RotateVector(McDirToLocal(Quad.Normal)).GetSafeNormal();
+		const FVector3f Tangent = (LocalCorners[1] - LocalCorners[0]).GetSafeNormal();
+		FVertexInstanceID Instances[4];
+		for (int32 Corner = 0; Corner < 4; Corner++)
+		{
+			const FVertexID Vertex = MeshDescription.CreateVertex();
+			Positions[Vertex] = LocalCorners[Corner];
+			Instances[Corner] = MeshDescription.CreateVertexInstance(Vertex);
+			Normals[Instances[Corner]] = Normal;
+			Tangents[Instances[Corner]] = Tangent;
+			BinormalSigns[Instances[Corner]] = 1.f;
+			Colors[Instances[Corner]] = FVector4f(FLinearColor::FromSRGBColor(Quad.Color));
+			UVs.Set(Instances[Corner], 0, Quad.UVs[Corner] / Model.TextureSize);
+		}
+		// Pretvorba osi mijenja orijentaciju, pa se redoslijed vrhova bira po normali lica. Kao kod
+		// elemenata gore, prednja strana trokuta a-b-c je ona kojoj je (b - a) x (c - a) suprotan normali
+		const FVector3f Facing = (LocalCorners[1] - LocalCorners[0]) ^ (LocalCorners[2] - LocalCorners[0]);
+		if ((Facing | Normal) <= 0.f)
+		{
+			MeshDescription.CreateTriangle(Group, { Instances[0], Instances[1], Instances[2] });
+			MeshDescription.CreateTriangle(Group, { Instances[0], Instances[2], Instances[3] });
+		}
+		else
+		{
+			MeshDescription.CreateTriangle(Group, { Instances[0], Instances[2], Instances[1] });
+			MeshDescription.CreateTriangle(Group, { Instances[0], Instances[3], Instances[2] });
 		}
 	}
 

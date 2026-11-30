@@ -1,0 +1,22 @@
+{
+  "id": "mangrove_hanging_sign",
+  "type": "shaped",
+  "pattern": [
+    "X X",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedMangroveLog"
+    },
+    "X": {
+      "item": "IronChain"
+    }
+  },
+  "result": {
+    "item": "MangroveHangingSign",
+    "count": 6
+  },
+  "gridSize": 3
+}
