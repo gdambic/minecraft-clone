@@ -76,6 +76,7 @@ void AVoxelWorld::StepBlockTick()
 	RestoreStashedBlockTicks();
 	RunDueScheduledTicks();
 	RunRandomTicks();
+	TickDripleafEntities();
 
 	// Entiteti koji padaju; popis se smije mijenjati dok traje (pad pokrene novi pad)
 	for (int32 Index = FallingBlocks.Num() - 1; Index >= 0; Index--)
@@ -164,11 +165,20 @@ void AVoxelWorld::RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, 
 		break;
 
 	case EBlockBehavior::HangingMoss:
-		// HangingMossBlock.tick: bez oslonca level.destroyBlock(pos, true)
+	case EBlockBehavior::CaveVines:
+	case EBlockBehavior::CaveVinesPlant:
+	case EBlockBehavior::Bamboo:
+	case EBlockBehavior::BigDripleafStem:
+		// HangingMossBlock, GrowingPlantBlock, BambooStalkBlock i BigDripleafStemBlock.tick: bez oslonca
+		// level.destroyBlock(pos, true)
 		if (!CanBlockSurvive(Type, State, Pos))
 		{
 			DestroyBlockAt(Pos, /*bDropItems=*/true);
 		}
+		break;
+
+	case EBlockBehavior::BigDripleaf:
+		TickBigDripleaf(Pos, State);
 		break;
 
 	case EBlockBehavior::DirtPath:
@@ -322,8 +332,9 @@ void AVoxelWorld::OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Ty
 			ScheduleBlockTick(Pos, 1);
 		}
 	}
-	// HangingMossBlock.updateShape: bez oslonca tick za jedan tick, koji je razbije
-	if (BehaviorByType[(uint16)Type] == EBlockBehavior::HangingMoss && !CanBlockSurvive(Type, GetBlockStateAt(Pos), Pos))
+	// HangingMossBlock, GrowingPlantBlock, BambooStalkBlock i BigDripleafStemBlock.updateShape: bez oslonca tick za
+	// jedan tick, koji ih razbije
+	if (BreaksOnScheduledTick(BehaviorByType[(uint16)Type]) && !CanBlockSurvive(Type, GetBlockStateAt(Pos), Pos))
 	{
 		ScheduleBlockTick(Pos, 1);
 	}
@@ -443,6 +454,16 @@ void AVoxelWorld::RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uin
 	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Vine)
 	{
 		TickVine(Pos, State);
+	}
+	// CocoaBlock.randomTick: kakao dozrijeva; GrowingPlantHeadBlock.randomTick: vrh vrijeze raste prema dolje.
+	// Bambus, mladica i sadnice trebaju svjetlo neba, kojeg igra nema (odluka 5), pa sami ne rastu
+	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Cocoa)
+	{
+		TickCocoa(Pos, State);
+	}
+	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::CaveVines)
+	{
+		TickCaveVines(Pos, State);
 	}
 }
 

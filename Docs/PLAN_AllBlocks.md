@@ -1,7 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 5 i dijelovi 6a do 6e su gotovi (vidi "Što je napravljeno" na kraju).
-Sljedeći je korak 6, dio 6f (odjeljak 5c). Otvoreno je
+Stanje: odluke su donesene, koraci 1 do 6 su gotovi (vidi "Što je napravljeno" na kraju).
+Sljedeći je korak 7 (spremnici i radni blokovi). Otvoreno je
 jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
@@ -975,3 +975,48 @@ latice i lišće na tlu, lišaj (brašnom 40 novih stranica u 40 pokušaja, sve 
 dolje 173, u stranu 399 i gornja stranica 185 prema očekivanih 200, 400 i 200), blijedi tepih (tepih iznad u 212 od 400
 postavljanja), viseće biljke (niz mahovine 3, 2, 1, 0 po ticku) i spore (1 i 14 po animateTicku, spora na tlu nakon 37 tickova,
 mahovina zašumi 45 puta u 20000 prema očekivanih 40).
+
+Korak 6, dio 6f, gotov je, a s njim i cijeli korak 6: kakao, špiljske vriježe (vrh i tijelo), bambus, mladica bambusa, veliki
+kapljičasti list sa stabljikom i mali kapljičasti list, ukupno osam blokova, te predmeti zrna kakaa i svjetlucave bobice. Svi su
+generirani iz jara, a pravila su prepisana iz bytecodea njihovih klasa (`VoxelWorldCavePlants.cpp`).
+
+Kakao se postavlja na bok debla prašume (oznaka `jungle_logs`) i okrenut je prema njemu. Nasumičnim tickom u jednom od pet
+tickova odraste za jedan, do dobi 2, a brašno mu doda jednu dob. Zreo ispusti tri zrna, mlađi jedno. Bez debla otpadne.
+
+Špiljska vriježa visi s čvrste donje stranice bloka ili s druge vriježe. Svjetlucave bobice postavljaju vrh nasumične dobi (0 do
+24); vrh nad kojim nastane nova vriježa postane tijelo, a tijelo bez vriježe ispod sebe ponovno vrh. Vrh nasumičnim tickom s
+vjerojatnošću 0.1 naraste u zrak ispod sebe, dok ne dosegne dob 25, a nova vriježa ima bobice u 11 % slučajeva. Brašno vriježi da
+bobice, bobice svijetle razinom 14, a desni klik ih ubere po tablici `harvest/cave_vine` (prepisuje je `build_loot_tables.py` u
+`Content/Data/LootTables/Harvest`) uz zvuk branja. Vriježa bez oslonca ne nestaje odmah nego za jedan tick, pa se niz ruši blok po
+blok. Vriježe su penjalice.
+
+Bambus se postavlja na oznaku `bamboo_plantable_on`: na podlozi nastane mladica, na bambusu ili ispod bambusa bambus. Sam ne raste,
+jer traži svjetlo neba (odluka 5). Brašno na mladici stvori bambus iznad nje i mladica postane bambus, a brašno na bambusu podigne
+vrh za jedan ili dva bloka po `BambooStalkBlock.growBamboo`: lišće odozgo veliko, veliko, malo, dob se širi niz stabljiku, a od
+visine 11 vrh u četvrtini slučajeva prestane rasti (na 15 uvijek), pa je stabljika visoka 12 do 16 blokova. Kolizija je stup od tri
+piksela pomaknut nasumičnim pomakom po položaju, a obris prati veličinu lišća. Bez podloge bambus pada blok po blok, tick po tick.
+
+Veliki kapljičasti list stoji na oznaci `big_dripleaf_placeable` i gleda prema igraču; list postavljen na list preuzme njegov smjer,
+a donji postane stabljika. Brašno na listu ili stabljici podigne list za jedan blok. Kad lik stane na list (na tlu, stopala iznad
+11/16 bloka), list se počne naginjati: odmah `unstable`, nakon 10 tickova `partial`, nakon još 10 `full` i nakon 100 opet `none`,
+uz Minecraftove zvukove. Kolizija prati nagib (gornja ploha na 15, 15, 13 piksela, a pri punom nagibu nema je), pa igrač propadne.
+Mali kapljičasti list je dvostruka biljka na glini i mahovini koja gleda prema igraču; brašno ga pretvori u veliki visok 2 do 5
+blokova, koliko ima mjesta. Ispušta se samo škarama.
+
+Usput: mač kopa kao u Minecraftu (`ToolMaterial.applySwordProperties`): bambus i mladicu odmah, a lišće, povijušu, lišaj, bundeve,
+lubenicu, kakao i kapljičasti list 1.5 puta brže. Varijanta stanja čiji ključ ne navodi sva svojstva (`berries=true` špiljske
+vriježe) sada vrijedi za sva stanja s tim vrijednostima, kao u Minecraftu; prije je vrijedila samo za jedno, što je skelu na
+udaljenosti većoj od 0 crtalo kao stabilnu. Generator sada zna za blokove bez predmeta (mladica, tijelo vriježe) i za blokove čiji
+predmet postavlja drugi blok (stabljika lista).
+
+Pojednostavljeno: voda nije blok, pa svojstvo `waterlogged` izostaje i mali list ne raste na zemlji pod vodom. Redstonea nema, pa
+signal ne vraća list. Dropovi ne naginju list (samo likovi), a strijela ga ne pogađa jer projektila nema. Bambus crta prvi od četiri
+Minecraftova modela stabljike (igra još ne bira model po položaju). Bobice i kriška lubenice se ne jedu dok nema gladi.
+
+Provjera: `voxel.caveplanttest` (`[CAVEPLANT] test GOTOVO: neuspjelih provjera 0 -> OK`): podaci osam blokova (svjetlo bobica,
+kolizija bambusa i lista po nagibu, zvukovi, gorivo), recepti (smeđa boja, štap i blok od bambusa), plijen, kakao (na deblu
+prašume, 379 od 2000 nasumičnih tickova prema očekivanih 400, brašno, mač 0.20 s prema ruci 0.30 s, otpadanje s tri zrna),
+vriježe (rast 178 od 2000 prema 200, bobice 24 prema 22, brašno, svjetlo 14, branje, rušenje 3, 2, 1, 0 po ticku), bambus (mladica,
+14 blokova nakon 9 brašna, lišće, mač 0 s, rušenje), veliki list (stabljika, brašno do stropa, rušenje), mali list (visine 2, 3, 4
+i 5 u 103, 96, 95 i 106 od 400) i nagib pod igračem (unstable, partial nakon 10, full nakon 20 i none nakon 120 tickova; igrač
+propadne).

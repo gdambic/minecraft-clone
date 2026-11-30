@@ -191,6 +191,15 @@
     }
   },
   {
+    "itemType": "Bamboo",
+    "burnTime": 50,
+    "displayName": "Bamboo",
+    "display": {
+      "type": "sprite",
+      "texture": "Bamboo"
+    }
+  },
+  {
     "itemType": "BambooBlock",
     "burnTime": 300,
     "displayName": "Block of Bamboo",
@@ -321,6 +330,14 @@
     "display": {
       "type": "sprite",
       "texture": "BambooTrapdoor"
+    }
+  },
+  {
+    "itemType": "BigDripleaf",
+    "displayName": "Big Dripleaf",
+    "display": {
+      "type": "sprite",
+      "texture": "BigDripleaf"
     }
   },
   {
@@ -710,6 +727,14 @@
     }
   },
   {
+    "itemType": "GlowBerries",
+    "displayName": "Glow Berries",
+    "display": {
+      "type": "sprite",
+      "texture": "GlowBerries"
+    }
+  },
+  {
     "itemType": "CherryButton",
     "burnTime": 100,
     "displayName": "Cherry Button",
@@ -978,6 +1003,14 @@
     "display": {
       "type": "sprite",
       "texture": "CobblestoneWall"
+    }
+  },
+  {
+    "itemType": "CocoaBeans",
+    "displayName": "Cocoa Beans",
+    "display": {
+      "type": "sprite",
+      "texture": "CocoaBeans"
     }
   },
   {
@@ -3305,6 +3338,14 @@
     }
   },
   {
+    "itemType": "SmallDripleaf",
+    "displayName": "Small Dripleaf",
+    "display": {
+      "type": "sprite",
+      "texture": "SmallDripleaf"
+    }
+  },
+  {
     "itemType": "SmoothRedSandstone",
     "displayName": "Smooth Red Sandstone",
     "material": "/Game/Blocks/Materials/MI_SmoothRedSandstone.MI_SmoothRedSandstone",
@@ -4019,6 +4060,39 @@
     }
   },
   {
+    "itemType": "Shears",
+    "maxStackSize": 1,
+    "displayName": "Shears",
+    "display": {
+      "type": "sprite",
+      "texture": "Shears"
+    }
+  },
+  {
+    "itemType": "BoneMeal",
+    "displayName": "Bone Meal",
+    "display": {
+      "type": "sprite",
+      "texture": "BoneMeal"
+    }
+  },
+  {
+    "itemType": "Bone",
+    "displayName": "Bone",
+    "display": {
+      "type": "sprite",
+      "texture": "Bone"
+    }
+  },
+  {
+    "itemType": "MelonSlice",
+    "displayName": "Melon Slice",
+    "display": {
+      "type": "sprite",
+      "texture": "MelonSlice"
+    }
+  },
+  {
     "itemType": "WhiteDye",
     "signTextColor": 16777215,
     "displayName": "White Dye",
@@ -4169,39 +4243,6 @@
     "display": {
       "type": "sprite",
       "texture": "Snowball"
-    }
-  },
-  {
-    "itemType": "Shears",
-    "maxStackSize": 1,
-    "displayName": "Shears",
-    "display": {
-      "type": "sprite",
-      "texture": "Shears"
-    }
-  },
-  {
-    "itemType": "BoneMeal",
-    "displayName": "Bone Meal",
-    "display": {
-      "type": "sprite",
-      "texture": "BoneMeal"
-    }
-  },
-  {
-    "itemType": "Bone",
-    "displayName": "Bone",
-    "display": {
-      "type": "sprite",
-      "texture": "Bone"
-    }
-  },
-  {
-    "itemType": "MelonSlice",
-    "displayName": "Melon Slice",
-    "display": {
-      "type": "sprite",
-      "texture": "MelonSlice"
     }
   }
 ]

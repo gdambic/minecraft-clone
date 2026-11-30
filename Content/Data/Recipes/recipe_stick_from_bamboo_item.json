@@ -1,0 +1,18 @@
+{
+  "id": "stick_from_bamboo_item",
+  "type": "shaped",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "Bamboo"
+    }
+  },
+  "result": {
+    "item": "Stick",
+    "count": 1
+  },
+  "gridSize": 2
+}

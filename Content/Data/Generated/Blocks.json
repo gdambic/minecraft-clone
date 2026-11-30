@@ -16710,6 +16710,585 @@
     ]
   },
   {
+    "blockType": "Bamboo",
+    "dropItemType": "Bamboo",
+    "placeableFromItem": "Bamboo",
+    "timeToDestroy": 1.5,
+    "toolClass": "axe",
+    "soundGroup": "Bamboo",
+    "displayName": "Bamboo",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_Bamboo.MI_Bamboo",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "bonemeal": {
+      "type": "Bamboo"
+    },
+    "behavior": "Bamboo",
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "age": [
+        "0",
+        "1"
+      ],
+      "leaves": [
+        "none",
+        "small",
+        "large"
+      ],
+      "stage": [
+        "0",
+        "1"
+      ]
+    },
+    "collision": {
+      "age=0,leaves=none,stage=0": [
+        [
+          6.5,
+          0,
+          6.5,
+          9.5,
+          16,
+          9.5
+        ]
+      ],
+      "age=0,leaves=none,stage=1": [
+        [
+          6.5,
+          0,
+          6.5,
+          9.5,
+          16,
+          9.5
+        ]
+      ],
+      "age=0,leaves=small,stage=0": [
+        [
+          6.5,
+          0,
+          6.5,
+          9.5,
+          16,
+          9.5
+        ]
+      ],
+      "age=0,leaves=small,stage=1": [
+        [
+          6.5,
+          0,
+          6.5,
+          9.5,
+          16,
+          9.5
+        ]
+      ],
+      "age=0,leaves=large,stage=0": [
+        [
+          6.5,
+          0,
+          6.5,
+          9.5,
+          16,
+          9.5
+        ]
+      ],
+      "age=0,leaves=large,stage=1": [
+        [
+          6.5,
+          0,
+          6.5,
+          9.5,
+          16,
+          9.5
+        ]
+      ],
+      "age=1,leaves=none,stage=0": [
+        [
+          6.5,
+          0,
+          6.5,
+          9.5,
+          16,
+          9.5
+        ]
+      ],
+      "age=1,leaves=none,stage=1": [
+        [
+          6.5,
+          0,
+          6.5,
+          9.5,
+          16,
+          9.5
+        ]
+      ],
+      "age=1,leaves=small,stage=0": [
+        [
+          6.5,
+          0,
+          6.5,
+          9.5,
+          16,
+          9.5
+        ]
+      ],
+      "age=1,leaves=small,stage=1": [
+        [
+          6.5,
+          0,
+          6.5,
+          9.5,
+          16,
+          9.5
+        ]
+      ],
+      "age=1,leaves=large,stage=0": [
+        [
+          6.5,
+          0,
+          6.5,
+          9.5,
+          16,
+          9.5
+        ]
+      ],
+      "age=1,leaves=large,stage=1": [
+        [
+          6.5,
+          0,
+          6.5,
+          9.5,
+          16,
+          9.5
+        ]
+      ]
+    },
+    "models": {
+      "bamboo1_age0": {
+        "elements": [
+          {
+            "from": [
+              7,
+              0,
+              7
+            ],
+            "to": [
+              9,
+              16,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  13,
+                  4,
+                  15,
+                  6
+                ]
+              },
+              "up": {
+                "uv": [
+                  13,
+                  0,
+                  15,
+                  2
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  0,
+                  2,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  0,
+                  2,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  0,
+                  2,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  0,
+                  2,
+                  16
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          48,
+          16
+        ]
+      },
+      "bamboo1_age1": {
+        "elements": [
+          {
+            "from": [
+              6.5,
+              0,
+              6.5
+            ],
+            "to": [
+              9.5,
+              16,
+              9.5
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  13,
+                  4,
+                  16,
+                  7
+                ]
+              },
+              "up": {
+                "uv": [
+                  13,
+                  0,
+                  16,
+                  3
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  0,
+                  3,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  0,
+                  3,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  0,
+                  3,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  0,
+                  3,
+                  16
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          48,
+          16
+        ]
+      },
+      "bamboo_small_leaves": {
+        "elements": [
+          {
+            "from": [
+              0.8,
+              0,
+              8
+            ],
+            "to": [
+              15.2,
+              16,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ],
+                "tint": true
+              }
+            }
+          },
+          {
+            "from": [
+              8,
+              0,
+              0.8
+            ],
+            "to": [
+              8,
+              16,
+              15.2
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ],
+                "tint": true
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          48,
+          16
+        ]
+      },
+      "bamboo_large_leaves": {
+        "elements": [
+          {
+            "from": [
+              0.8,
+              0,
+              8
+            ],
+            "to": [
+              15.2,
+              16,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  32,
+                  0,
+                  48,
+                  16
+                ],
+                "tint": true
+              },
+              "south": {
+                "uv": [
+                  32,
+                  0,
+                  48,
+                  16
+                ],
+                "tint": true
+              }
+            }
+          },
+          {
+            "from": [
+              8,
+              0,
+              0.8
+            ],
+            "to": [
+              8,
+              16,
+              15.2
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  32,
+                  0,
+                  48,
+                  16
+                ],
+                "tint": true
+              },
+              "east": {
+                "uv": [
+                  32,
+                  0,
+                  48,
+                  16
+                ],
+                "tint": true
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          48,
+          16
+        ]
+      }
+    },
+    "multipart": [
+      {
+        "when": {
+          "age": "0"
+        },
+        "apply": {
+          "model": "bamboo1_age0"
+        }
+      },
+      {
+        "when": {
+          "age": "1"
+        },
+        "apply": {
+          "model": "bamboo1_age1"
+        }
+      },
+      {
+        "when": {
+          "leaves": "small"
+        },
+        "apply": {
+          "model": "bamboo_small_leaves"
+        }
+      },
+      {
+        "when": {
+          "leaves": "large"
+        },
+        "apply": {
+          "model": "bamboo_large_leaves"
+        }
+      }
+    ],
+    "stateShapes": {
+      "age=0,leaves=none,stage=0": [
+        5,
+        0,
+        5,
+        11,
+        16,
+        11
+      ],
+      "age=0,leaves=none,stage=1": [
+        5,
+        0,
+        5,
+        11,
+        16,
+        11
+      ],
+      "age=0,leaves=small,stage=0": [
+        5,
+        0,
+        5,
+        11,
+        16,
+        11
+      ],
+      "age=0,leaves=small,stage=1": [
+        5,
+        0,
+        5,
+        11,
+        16,
+        11
+      ],
+      "age=0,leaves=large,stage=0": [
+        3,
+        0,
+        3,
+        13,
+        16,
+        13
+      ],
+      "age=0,leaves=large,stage=1": [
+        3,
+        0,
+        3,
+        13,
+        16,
+        13
+      ],
+      "age=1,leaves=none,stage=0": [
+        5,
+        0,
+        5,
+        11,
+        16,
+        11
+      ],
+      "age=1,leaves=none,stage=1": [
+        5,
+        0,
+        5,
+        11,
+        16,
+        11
+      ],
+      "age=1,leaves=small,stage=0": [
+        5,
+        0,
+        5,
+        11,
+        16,
+        11
+      ],
+      "age=1,leaves=small,stage=1": [
+        5,
+        0,
+        5,
+        11,
+        16,
+        11
+      ],
+      "age=1,leaves=large,stage=0": [
+        3,
+        0,
+        3,
+        13,
+        16,
+        13
+      ],
+      "age=1,leaves=large,stage=1": [
+        3,
+        0,
+        3,
+        13,
+        16,
+        13
+      ]
+    }
+  },
+  {
     "blockType": "BambooBlock",
     "dropItemType": "BambooBlock",
     "placeableFromItem": "BambooBlock",
@@ -24218,6 +24797,126 @@
     "material": "/Game/Blocks/Materials/MI_BambooPlanks.MI_BambooPlanks"
   },
   {
+    "blockType": "BambooSapling",
+    "dropItemType": "None",
+    "placeableFromItem": "None",
+    "timeToDestroy": 1.5,
+    "soundGroup": "BambooSapling",
+    "displayName": "Bamboo Shoot",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_BambooSapling.MI_BambooSapling",
+    "offset": {
+      "type": "XZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.2
+    },
+    "shapeOffset": true,
+    "fullCube": false,
+    "bonemeal": {
+      "type": "BambooSapling"
+    },
+    "behavior": "BambooSapling",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "tint": true
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    },
+    "shape": [
+      4,
+      0,
+      4,
+      12,
+      12,
+      12
+    ]
+  },
+  {
     "blockType": "BambooSign",
     "dropItemType": "BambooSign",
     "placeableFromItem": "BambooSign",
@@ -28496,6 +29195,1202 @@
         -0.3125,
         -0.4375
       ]
+    }
+  },
+  {
+    "blockType": "BigDripleaf",
+    "dropItemType": "BigDripleaf",
+    "placeableFromItem": "BigDripleaf",
+    "timeToDestroy": 0.15,
+    "toolClass": "axe",
+    "soundGroup": "BigDripleaf",
+    "displayName": "Big Dripleaf",
+    "material": "/Game/Blocks/Materials/MI_BigDripleaf.MI_BigDripleaf",
+    "bonemeal": {
+      "type": "BigDripleaf"
+    },
+    "behavior": "BigDripleaf",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "tilt": [
+        "none",
+        "unstable",
+        "partial",
+        "full"
+      ]
+    },
+    "collision": {
+      "facing=north,tilt=none": [
+        [
+          0,
+          11,
+          0,
+          16,
+          15,
+          16
+        ]
+      ],
+      "facing=north,tilt=unstable": [
+        [
+          0,
+          11,
+          0,
+          16,
+          15,
+          16
+        ]
+      ],
+      "facing=north,tilt=partial": [
+        [
+          0,
+          11,
+          0,
+          16,
+          13,
+          16
+        ]
+      ],
+      "facing=north,tilt=full": [],
+      "facing=south,tilt=none": [
+        [
+          0,
+          11,
+          0,
+          16,
+          15,
+          16
+        ]
+      ],
+      "facing=south,tilt=unstable": [
+        [
+          0,
+          11,
+          0,
+          16,
+          15,
+          16
+        ]
+      ],
+      "facing=south,tilt=partial": [
+        [
+          0,
+          11,
+          0,
+          16,
+          13,
+          16
+        ]
+      ],
+      "facing=south,tilt=full": [],
+      "facing=west,tilt=none": [
+        [
+          0,
+          11,
+          0,
+          16,
+          15,
+          16
+        ]
+      ],
+      "facing=west,tilt=unstable": [
+        [
+          0,
+          11,
+          0,
+          16,
+          15,
+          16
+        ]
+      ],
+      "facing=west,tilt=partial": [
+        [
+          0,
+          11,
+          0,
+          16,
+          13,
+          16
+        ]
+      ],
+      "facing=west,tilt=full": [],
+      "facing=east,tilt=none": [
+        [
+          0,
+          11,
+          0,
+          16,
+          15,
+          16
+        ]
+      ],
+      "facing=east,tilt=unstable": [
+        [
+          0,
+          11,
+          0,
+          16,
+          15,
+          16
+        ]
+      ],
+      "facing=east,tilt=partial": [
+        [
+          0,
+          11,
+          0,
+          16,
+          13,
+          16
+        ]
+      ],
+      "facing=east,tilt=full": []
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0,
+            15,
+            0
+          ],
+          "to": [
+            16,
+            15,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                16,
+                16,
+                0,
+                0
+              ]
+            },
+            "up": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              15,
+              16
+            ],
+            "axis": "x",
+            "angle": -45
+          }
+        },
+        {
+          "from": [
+            0,
+            11,
+            0
+          ],
+          "to": [
+            16,
+            15,
+            0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                16,
+                0,
+                32,
+                4
+              ]
+            },
+            "south": {
+              "uv": [
+                16,
+                0,
+                32,
+                4
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              15,
+              16
+            ],
+            "axis": "x",
+            "angle": -45
+          }
+        },
+        {
+          "from": [
+            0,
+            11,
+            0
+          ],
+          "to": [
+            0.002,
+            15,
+            16
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                32,
+                0,
+                48,
+                4
+              ]
+            },
+            "east": {
+              "uv": [
+                48,
+                0,
+                32,
+                4
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              15,
+              16
+            ],
+            "axis": "x",
+            "angle": -45
+          }
+        },
+        {
+          "from": [
+            15.998,
+            11,
+            0
+          ],
+          "to": [
+            16,
+            15,
+            16
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                32,
+                0,
+                48,
+                4
+              ]
+            },
+            "east": {
+              "uv": [
+                48,
+                0,
+                32,
+                4
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              15,
+              16
+            ],
+            "axis": "x",
+            "angle": -45
+          }
+        },
+        {
+          "from": [
+            5,
+            0,
+            12
+          ],
+          "to": [
+            11,
+            15,
+            12
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                51,
+                0,
+                62,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                51,
+                0,
+                62,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              12
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            5,
+            0,
+            12
+          ],
+          "to": [
+            11,
+            15,
+            12
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                51,
+                0,
+                62,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                51,
+                0,
+                62,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              12
+            ],
+            "axis": "y",
+            "angle": -45,
+            "rescale": true
+          }
+        }
+      ],
+      "textureSize": [
+        64,
+        16
+      ]
+    },
+    "models": {
+      "big_dripleaf": {
+        "elements": [
+          {
+            "from": [
+              0,
+              15,
+              0
+            ],
+            "to": [
+              16,
+              15,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  16,
+                  16,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              0,
+              11,
+              0
+            ],
+            "to": [
+              16,
+              15,
+              0.002
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  4
+                ]
+              },
+              "south": {
+                "uv": [
+                  32,
+                  0,
+                  16,
+                  4
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              0,
+              11,
+              0
+            ],
+            "to": [
+              0.002,
+              15,
+              16
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  32,
+                  0,
+                  48,
+                  4
+                ]
+              },
+              "east": {
+                "uv": [
+                  48,
+                  0,
+                  32,
+                  4
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              15.998,
+              11,
+              0
+            ],
+            "to": [
+              16,
+              15,
+              16
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  32,
+                  0,
+                  48,
+                  4
+                ]
+              },
+              "east": {
+                "uv": [
+                  48,
+                  0,
+                  32,
+                  4
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              5,
+              0,
+              12
+            ],
+            "to": [
+              11,
+              15,
+              12
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  51,
+                  0,
+                  62,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  51,
+                  0,
+                  62,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                12
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          },
+          {
+            "from": [
+              5,
+              0,
+              12
+            ],
+            "to": [
+              11,
+              15,
+              12
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  51,
+                  0,
+                  62,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  51,
+                  0,
+                  62,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                12
+              ],
+              "axis": "y",
+              "angle": -45,
+              "rescale": true
+            }
+          }
+        ],
+        "textureSize": [
+          64,
+          16
+        ]
+      },
+      "big_dripleaf_partial_tilt": {
+        "elements": [
+          {
+            "from": [
+              0,
+              15,
+              0
+            ],
+            "to": [
+              16,
+              15,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  16,
+                  0,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                15,
+                16
+              ],
+              "axis": "x",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              0,
+              11,
+              0
+            ],
+            "to": [
+              16,
+              15,
+              0
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  4
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  4
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                15,
+                16
+              ],
+              "axis": "x",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              0,
+              11,
+              0
+            ],
+            "to": [
+              0.002,
+              15,
+              16
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  32,
+                  0,
+                  48,
+                  4
+                ]
+              },
+              "east": {
+                "uv": [
+                  48,
+                  0,
+                  32,
+                  4
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                15,
+                16
+              ],
+              "axis": "x",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              15.998,
+              11,
+              0
+            ],
+            "to": [
+              16,
+              15,
+              16
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  32,
+                  0,
+                  48,
+                  4
+                ]
+              },
+              "east": {
+                "uv": [
+                  48,
+                  0,
+                  32,
+                  4
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                15,
+                16
+              ],
+              "axis": "x",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              5,
+              0,
+              12
+            ],
+            "to": [
+              11,
+              15,
+              12
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  51,
+                  0,
+                  62,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  51,
+                  0,
+                  62,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                12
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          },
+          {
+            "from": [
+              5,
+              0,
+              12
+            ],
+            "to": [
+              11,
+              15,
+              12
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  51,
+                  0,
+                  62,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  51,
+                  0,
+                  62,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                12
+              ],
+              "axis": "y",
+              "angle": -45,
+              "rescale": true
+            }
+          }
+        ],
+        "textureSize": [
+          64,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "facing=east,tilt=full": {
+        "yaw": 90,
+        "shape": [
+          1,
+          0,
+          5,
+          7,
+          13,
+          11
+        ]
+      },
+      "facing=east,tilt=none": {
+        "yaw": 90,
+        "model": "big_dripleaf",
+        "shape": [
+          0,
+          0,
+          0,
+          16,
+          15,
+          16
+        ]
+      },
+      "facing=east,tilt=partial": {
+        "yaw": 90,
+        "model": "big_dripleaf_partial_tilt",
+        "shape": [
+          0,
+          0,
+          0,
+          16,
+          13,
+          16
+        ]
+      },
+      "facing=east,tilt=unstable": {
+        "yaw": 90,
+        "model": "big_dripleaf",
+        "shape": [
+          0,
+          0,
+          0,
+          16,
+          15,
+          16
+        ]
+      },
+      "facing=north,tilt=full": {
+        "shape": [
+          5,
+          0,
+          9,
+          11,
+          13,
+          15
+        ]
+      },
+      "facing=north,tilt=none": {
+        "model": "big_dripleaf",
+        "shape": [
+          0,
+          0,
+          0,
+          16,
+          15,
+          16
+        ]
+      },
+      "facing=north,tilt=partial": {
+        "model": "big_dripleaf_partial_tilt",
+        "shape": [
+          0,
+          0,
+          0,
+          16,
+          13,
+          16
+        ]
+      },
+      "facing=north,tilt=unstable": {
+        "model": "big_dripleaf",
+        "shape": [
+          0,
+          0,
+          0,
+          16,
+          15,
+          16
+        ]
+      },
+      "facing=south,tilt=full": {
+        "yaw": 180,
+        "shape": [
+          5,
+          0,
+          1,
+          11,
+          13,
+          7
+        ]
+      },
+      "facing=south,tilt=none": {
+        "yaw": 180,
+        "model": "big_dripleaf",
+        "shape": [
+          0,
+          0,
+          0,
+          16,
+          15,
+          16
+        ]
+      },
+      "facing=south,tilt=partial": {
+        "yaw": 180,
+        "model": "big_dripleaf_partial_tilt",
+        "shape": [
+          0,
+          0,
+          0,
+          16,
+          13,
+          16
+        ]
+      },
+      "facing=south,tilt=unstable": {
+        "yaw": 180,
+        "model": "big_dripleaf",
+        "shape": [
+          0,
+          0,
+          0,
+          16,
+          15,
+          16
+        ]
+      },
+      "facing=west,tilt=full": {
+        "yaw": 270,
+        "shape": [
+          9,
+          0,
+          5,
+          15,
+          13,
+          11
+        ]
+      },
+      "facing=west,tilt=none": {
+        "yaw": 270,
+        "model": "big_dripleaf",
+        "shape": [
+          0,
+          0,
+          0,
+          16,
+          15,
+          16
+        ]
+      },
+      "facing=west,tilt=partial": {
+        "yaw": 270,
+        "model": "big_dripleaf_partial_tilt",
+        "shape": [
+          0,
+          0,
+          0,
+          16,
+          13,
+          16
+        ]
+      },
+      "facing=west,tilt=unstable": {
+        "yaw": 270,
+        "model": "big_dripleaf",
+        "shape": [
+          0,
+          0,
+          0,
+          16,
+          15,
+          16
+        ]
+      }
+    }
+  },
+  {
+    "blockType": "BigDripleafStem",
+    "dropItemType": "BigDripleaf",
+    "placeableFromItem": "None",
+    "timeToDestroy": 0.15,
+    "toolClass": "axe",
+    "soundGroup": "BigDripleaf",
+    "displayName": "Big Dripleaf Stem",
+    "material": "/Game/Blocks/Materials/MI_BigDripleafStem.MI_BigDripleafStem",
+    "fullCube": false,
+    "bonemeal": {
+      "type": "BigDripleafStem"
+    },
+    "behavior": "BigDripleafStem",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            5,
+            0,
+            12
+          ],
+          "to": [
+            11,
+            16,
+            12
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                3,
+                0,
+                14,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                3,
+                0,
+                14,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              12
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            5,
+            0,
+            12
+          ],
+          "to": [
+            11,
+            16,
+            12
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                3,
+                0,
+                14,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                3,
+                0,
+                14,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              12
+            ],
+            "axis": "y",
+            "angle": -45,
+            "rescale": true
+          }
+        }
+      ]
+    },
+    "variants": {
+      "facing=east": {
+        "yaw": 90,
+        "shape": [
+          1,
+          0,
+          5,
+          7,
+          16,
+          11
+        ]
+      },
+      "facing=north": {
+        "shape": [
+          5,
+          0,
+          9,
+          11,
+          16,
+          15
+        ]
+      },
+      "facing=south": {
+        "yaw": 180,
+        "shape": [
+          5,
+          0,
+          1,
+          11,
+          16,
+          7
+        ]
+      },
+      "facing=west": {
+        "yaw": 270,
+        "shape": [
+          9,
+          0,
+          5,
+          15,
+          16,
+          11
+        ]
+      }
     }
   },
   {
@@ -47343,6 +49238,467 @@
     },
     "behavior": "Facing",
     "frontFace": true
+  },
+  {
+    "blockType": "CaveVines",
+    "dropItemType": "GlowBerries",
+    "placeableFromItem": "GlowBerries",
+    "timeToDestroy": 0.0,
+    "soundGroup": "CaveVines",
+    "displayName": "Cave Vines",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_CaveVines.MI_CaveVines",
+    "fullCube": false,
+    "bonemeal": {
+      "type": "CaveVines"
+    },
+    "behavior": "CaveVines",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "age": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25"
+      ],
+      "berries": [
+        "false",
+        "true"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ],
+      "textureSize": [
+        32,
+        16
+      ]
+    },
+    "models": {
+      "cave_vines_lit": {
+        "elements": [
+          {
+            "from": [
+              0.8,
+              0,
+              8
+            ],
+            "to": [
+              15.2,
+              16,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          },
+          {
+            "from": [
+              8,
+              0,
+              0.8
+            ],
+            "to": [
+              8,
+              16,
+              15.2
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "berries=false": {},
+      "berries=true": {
+        "model": "cave_vines_lit",
+        "lightLevel": 14
+      }
+    },
+    "shape": [
+      1,
+      0,
+      1,
+      15,
+      16,
+      15
+    ]
+  },
+  {
+    "blockType": "CaveVinesPlant",
+    "dropItemType": "None",
+    "placeableFromItem": "None",
+    "timeToDestroy": 0.0,
+    "soundGroup": "CaveVines",
+    "displayName": "Cave Vines Plant",
+    "material": "/Game/Blocks/Materials/MI_CaveVinesPlant.MI_CaveVinesPlant",
+    "fullCube": false,
+    "bonemeal": {
+      "type": "CaveVines"
+    },
+    "behavior": "CaveVinesPlant",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "berries": [
+        "false",
+        "true"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ],
+      "textureSize": [
+        32,
+        16
+      ]
+    },
+    "models": {
+      "cave_vines_plant_lit": {
+        "elements": [
+          {
+            "from": [
+              0.8,
+              0,
+              8
+            ],
+            "to": [
+              15.2,
+              16,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          },
+          {
+            "from": [
+              8,
+              0,
+              0.8
+            ],
+            "to": [
+              8,
+              16,
+              15.2
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45,
+              "rescale": true
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "berries=false": {},
+      "berries=true": {
+        "model": "cave_vines_plant_lit",
+        "lightLevel": 14
+      }
+    },
+    "shape": [
+      1,
+      0,
+      1,
+      15,
+      16,
+      15
+    ]
   },
   {
     "blockType": "CherryButton",
@@ -69981,6 +72337,600 @@
         }
       }
     ]
+  },
+  {
+    "blockType": "Cocoa",
+    "dropItemType": "CocoaBeans",
+    "placeableFromItem": "CocoaBeans",
+    "timeToDestroy": 0.3,
+    "toolClass": "axe",
+    "soundGroup": "Wood",
+    "displayName": "Cocoa",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_Cocoa.MI_Cocoa",
+    "fullCube": false,
+    "bonemeal": {
+      "type": "Cocoa"
+    },
+    "behavior": "Cocoa",
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "age": [
+        "0",
+        "1",
+        "2"
+      ],
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ]
+    },
+    "collision": {
+      "age=0,facing=north": [
+        [
+          6,
+          7,
+          1,
+          10,
+          12,
+          5
+        ]
+      ],
+      "age=0,facing=south": [
+        [
+          6,
+          7,
+          11,
+          10,
+          12,
+          15
+        ]
+      ],
+      "age=0,facing=west": [
+        [
+          1,
+          7,
+          6,
+          5,
+          12,
+          10
+        ]
+      ],
+      "age=0,facing=east": [
+        [
+          11,
+          7,
+          6,
+          15,
+          12,
+          10
+        ]
+      ],
+      "age=1,facing=north": [
+        [
+          5,
+          5,
+          1,
+          11,
+          12,
+          7
+        ]
+      ],
+      "age=1,facing=south": [
+        [
+          5,
+          5,
+          9,
+          11,
+          12,
+          15
+        ]
+      ],
+      "age=1,facing=west": [
+        [
+          1,
+          5,
+          5,
+          7,
+          12,
+          11
+        ]
+      ],
+      "age=1,facing=east": [
+        [
+          9,
+          5,
+          5,
+          15,
+          12,
+          11
+        ]
+      ],
+      "age=2,facing=north": [
+        [
+          4,
+          3,
+          1,
+          12,
+          12,
+          9
+        ]
+      ],
+      "age=2,facing=south": [
+        [
+          4,
+          3,
+          7,
+          12,
+          12,
+          15
+        ]
+      ],
+      "age=2,facing=west": [
+        [
+          1,
+          3,
+          4,
+          9,
+          12,
+          12
+        ]
+      ],
+      "age=2,facing=east": [
+        [
+          7,
+          3,
+          4,
+          15,
+          12,
+          12
+        ]
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            6,
+            7,
+            11
+          ],
+          "to": [
+            10,
+            12,
+            15
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                0,
+                4,
+                4
+              ]
+            },
+            "up": {
+              "uv": [
+                0,
+                0,
+                4,
+                4
+              ]
+            },
+            "north": {
+              "uv": [
+                11,
+                4,
+                15,
+                9
+              ]
+            },
+            "south": {
+              "uv": [
+                11,
+                4,
+                15,
+                9
+              ]
+            },
+            "west": {
+              "uv": [
+                11,
+                4,
+                15,
+                9
+              ]
+            },
+            "east": {
+              "uv": [
+                11,
+                4,
+                15,
+                9
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            8,
+            12,
+            12
+          ],
+          "to": [
+            8,
+            16,
+            16
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                12,
+                0,
+                16,
+                4
+              ]
+            },
+            "east": {
+              "uv": [
+                16,
+                0,
+                12,
+                4
+              ]
+            }
+          }
+        }
+      ],
+      "textureSize": [
+        48,
+        16
+      ]
+    },
+    "models": {
+      "cocoa_stage1": {
+        "elements": [
+          {
+            "from": [
+              5,
+              5,
+              9
+            ],
+            "to": [
+              11,
+              12,
+              15
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  22,
+                  6
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  22,
+                  6
+                ]
+              },
+              "north": {
+                "uv": [
+                  25,
+                  4,
+                  31,
+                  11
+                ]
+              },
+              "south": {
+                "uv": [
+                  25,
+                  4,
+                  31,
+                  11
+                ]
+              },
+              "west": {
+                "uv": [
+                  25,
+                  4,
+                  31,
+                  11
+                ]
+              },
+              "east": {
+                "uv": [
+                  25,
+                  4,
+                  31,
+                  11
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              8,
+              12,
+              12
+            ],
+            "to": [
+              8,
+              16,
+              16
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  28,
+                  0,
+                  32,
+                  4
+                ]
+              },
+              "east": {
+                "uv": [
+                  32,
+                  0,
+                  28,
+                  4
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          48,
+          16
+        ]
+      },
+      "cocoa_stage2": {
+        "elements": [
+          {
+            "from": [
+              4,
+              3,
+              7
+            ],
+            "to": [
+              12,
+              12,
+              15
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  8
+                ]
+              },
+              "up": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  8
+                ]
+              },
+              "north": {
+                "uv": [
+                  40,
+                  4,
+                  48,
+                  13
+                ]
+              },
+              "south": {
+                "uv": [
+                  40,
+                  4,
+                  48,
+                  13
+                ]
+              },
+              "west": {
+                "uv": [
+                  40,
+                  4,
+                  48,
+                  13
+                ]
+              },
+              "east": {
+                "uv": [
+                  40,
+                  4,
+                  48,
+                  13
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              8,
+              12,
+              12
+            ],
+            "to": [
+              8,
+              16,
+              16
+            ],
+            "faces": {
+              "west": {
+                "uv": [
+                  44,
+                  0,
+                  48,
+                  4
+                ]
+              },
+              "east": {
+                "uv": [
+                  48,
+                  0,
+                  44,
+                  4
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          48,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "age=0,facing=east": {
+        "yaw": 270,
+        "shape": [
+          11,
+          7,
+          6,
+          15,
+          12,
+          10
+        ]
+      },
+      "age=0,facing=north": {
+        "yaw": 180,
+        "shape": [
+          6,
+          7,
+          1,
+          10,
+          12,
+          5
+        ]
+      },
+      "age=0,facing=south": {
+        "shape": [
+          6,
+          7,
+          11,
+          10,
+          12,
+          15
+        ]
+      },
+      "age=0,facing=west": {
+        "yaw": 90,
+        "shape": [
+          1,
+          7,
+          6,
+          5,
+          12,
+          10
+        ]
+      },
+      "age=1,facing=east": {
+        "yaw": 270,
+        "model": "cocoa_stage1",
+        "shape": [
+          9,
+          5,
+          5,
+          15,
+          12,
+          11
+        ]
+      },
+      "age=1,facing=north": {
+        "yaw": 180,
+        "model": "cocoa_stage1",
+        "shape": [
+          5,
+          5,
+          1,
+          11,
+          12,
+          7
+        ]
+      },
+      "age=1,facing=south": {
+        "model": "cocoa_stage1",
+        "shape": [
+          5,
+          5,
+          9,
+          11,
+          12,
+          15
+        ]
+      },
+      "age=1,facing=west": {
+        "yaw": 90,
+        "model": "cocoa_stage1",
+        "shape": [
+          1,
+          5,
+          5,
+          7,
+          12,
+          11
+        ]
+      },
+      "age=2,facing=east": {
+        "yaw": 270,
+        "model": "cocoa_stage2",
+        "shape": [
+          7,
+          3,
+          4,
+          15,
+          12,
+          12
+        ]
+      },
+      "age=2,facing=north": {
+        "yaw": 180,
+        "model": "cocoa_stage2",
+        "shape": [
+          4,
+          3,
+          1,
+          12,
+          12,
+          9
+        ]
+      },
+      "age=2,facing=south": {
+        "model": "cocoa_stage2",
+        "shape": [
+          4,
+          3,
+          7,
+          12,
+          12,
+          15
+        ]
+      },
+      "age=2,facing=west": {
+        "yaw": 90,
+        "model": "cocoa_stage2",
+        "shape": [
+          1,
+          3,
+          4,
+          9,
+          12,
+          12
+        ]
+      }
+    }
   },
   {
     "blockType": "Cornflower",
@@ -220229,6 +223179,480 @@
           }
         }
       ]
+    },
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      13,
+      14
+    ]
+  },
+  {
+    "blockType": "SmallDripleaf",
+    "dropItemType": "SmallDripleaf",
+    "placeableFromItem": "SmallDripleaf",
+    "timeToDestroy": 0.0,
+    "soundGroup": "SmallDripleaf",
+    "displayName": "Small Dripleaf",
+    "material": "/Game/Blocks/Materials/MI_SmallDripleaf.MI_SmallDripleaf",
+    "offset": {
+      "type": "XYZ",
+      "maxHorizontal": 0.25,
+      "maxVertical": 0.1
+    },
+    "fullCube": false,
+    "bonemeal": {
+      "type": "SmallDripleaf"
+    },
+    "behavior": "DoublePlant",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "half": [
+        "lower",
+        "upper"
+      ]
+    },
+    "placeOnTag": "small_dripleaf_placeable",
+    "model": {
+      "elements": [
+        {
+          "from": [
+            4.5,
+            0,
+            8
+          ],
+          "to": [
+            11.5,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                5,
+                0,
+                12,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                5,
+                0,
+                12,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            4.5,
+            0,
+            8
+          ],
+          "to": [
+            11.5,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                5,
+                0,
+                12,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                5,
+                0,
+                12,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": -45
+          }
+        }
+      ],
+      "textureSize": [
+        64,
+        16
+      ]
+    },
+    "models": {
+      "small_dripleaf_top": {
+        "elements": [
+          {
+            "from": [
+              8,
+              3,
+              8
+            ],
+            "to": [
+              15,
+              3,
+              15
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  24,
+                  0,
+                  16,
+                  8
+                ]
+              },
+              "up": {
+                "uv": [
+                  24,
+                  8,
+                  16,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              1,
+              8.02,
+              1
+            ],
+            "to": [
+              8,
+              8.02,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  8,
+                  24,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  24,
+                  8
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              1,
+              12.02,
+              8
+            ],
+            "to": [
+              8,
+              12.02,
+              15
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  24,
+                  0,
+                  16,
+                  8
+                ],
+                "rotation": 270
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  24,
+                  8
+                ],
+                "rotation": 270
+              }
+            }
+          },
+          {
+            "from": [
+              8,
+              2,
+              8
+            ],
+            "to": [
+              15,
+              3,
+              15
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  1
+                ]
+              },
+              "south": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  1
+                ]
+              },
+              "west": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  1
+                ]
+              },
+              "east": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              1,
+              7.02,
+              1
+            ],
+            "to": [
+              8,
+              8.02,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  1
+                ]
+              },
+              "south": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  1
+                ]
+              },
+              "west": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  1
+                ]
+              },
+              "east": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              1,
+              11.02,
+              8
+            ],
+            "to": [
+              8,
+              12.02,
+              15
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  1
+                ]
+              },
+              "south": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  1
+                ]
+              },
+              "west": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  1
+                ]
+              },
+              "east": {
+                "uv": [
+                  32,
+                  0,
+                  40,
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              4.5,
+              0,
+              8
+            ],
+            "to": [
+              11.5,
+              14,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  52,
+                  0,
+                  60,
+                  14
+                ]
+              },
+              "south": {
+                "uv": [
+                  52,
+                  0,
+                  60,
+                  14
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": 45
+            }
+          },
+          {
+            "from": [
+              4.5,
+              0,
+              8
+            ],
+            "to": [
+              11.5,
+              14,
+              8
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  52,
+                  0,
+                  60,
+                  14
+                ]
+              },
+              "south": {
+                "uv": [
+                  52,
+                  0,
+                  60,
+                  14
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                8,
+                8
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          }
+        ],
+        "textureSize": [
+          64,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "facing=east,half=lower": {
+        "yaw": 90
+      },
+      "facing=east,half=upper": {
+        "yaw": 90,
+        "model": "small_dripleaf_top"
+      },
+      "facing=north,half=lower": {},
+      "facing=north,half=upper": {
+        "model": "small_dripleaf_top"
+      },
+      "facing=south,half=lower": {
+        "yaw": 180
+      },
+      "facing=south,half=upper": {
+        "yaw": 180,
+        "model": "small_dripleaf_top"
+      },
+      "facing=west,half=lower": {
+        "yaw": 270
+      },
+      "facing=west,half=upper": {
+        "yaw": 270,
+        "model": "small_dripleaf_top"
+      }
     },
     "shape": [
       2,

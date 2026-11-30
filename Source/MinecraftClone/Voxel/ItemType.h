@@ -575,5 +575,10 @@ enum class EItemType : uint16
 	PinkPetals,
 	SporeBlossom,
 	Vine,
-	Wildflowers
+	Wildflowers,
+	Bamboo,
+	BigDripleaf,
+	GlowBerries,
+	CocoaBeans,
+	SmallDripleaf
 };

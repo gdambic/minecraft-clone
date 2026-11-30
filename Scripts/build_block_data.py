@@ -63,7 +63,9 @@ STEPS = [
                "PumpkinBlock", "CarvedPumpkinBlock", "Block", "HugeMushroomBlock",                  # dio 6d (Block: lubenica)
                "BonemealableFeaturePlacerBlock", "MangroveRootsBlock", "RotatedPillarBlock",
                "FlowerBedBlock", "LeafLitterBlock", "MossyCarpetBlock", "GlowLichenBlock", "VineBlock",   # dio 6e
-               "HangingRootsBlock", "HangingMossBlock", "SporeBlossomBlock"}),
+               "HangingRootsBlock", "HangingMossBlock", "SporeBlossomBlock",
+               "CocoaBlock", "CaveVinesBlock", "CaveVinesPlantBlock", "BambooStalkBlock", "BambooSaplingBlock",   # dio 6f
+               "BigDripleafBlock", "BigDripleafStemBlock", "SmallDripleafBlock"}),
 ]
 
 # Boja lisca po BlockColors (provjereno u bytecodeu): smreka i breza stalna boja (FoliageColor
@@ -76,7 +78,9 @@ VEGETATION_ALSO_ON = {"AzaleaBlock": ["clay"], "MangrovePropaguleBlock": ["clay"
 
 # Biljka koja ne stoji na oznaci dirt nego na drugoj (DryVegetationBlock.mayPlaceOn, provjereno u bytecodeu)
 VEGETATION_TAG = {"DryVegetationBlock": "dry_vegetation_may_place_on", "ShortDryGrassBlock": "dry_vegetation_may_place_on",
-                  "TallDryGrassBlock": "dry_vegetation_may_place_on"}
+                  "TallDryGrassBlock": "dry_vegetation_may_place_on",
+                  # SmallDripleafBlock.mayPlaceOn: oznaka small_dripleaf_placeable (uz vodu i dirt, a vode nema)
+                  "SmallDripleafBlock": "small_dripleaf_placeable"}
 
 # Kostano brasno (BonemealableBlock, dio 6c; provjereno u bytecodeu): sto performBonemeal radi po klasi.
 #   Grow = blok postaje "block" (TallGrassBlock.getGrownBlock: paprat velika paprat, ostalo visoka trava;
@@ -102,6 +106,17 @@ BONEMEAL = {
     "GlowLichenBlock": lambda short: {"type": "Multiface"},
     "HangingMossBlock": lambda short: {"type": "HangingMoss"},
     "MossyCarpetBlock": lambda short: {"type": "MossyCarpet"},
+    # Dio 6f: CocoaBlock odraste za jedan, CaveVinesBlock i CaveVinesPlantBlock dobiju bobice, BambooStalkBlock
+    # naraste 1-2 bloka, BambooSaplingBlock iznad sebe stvori bambus, BigDripleafBlock i BigDripleafStemBlock
+    # naraste za blok, SmallDripleafBlock postane veliki kapljicasti list nasumicne visine
+    "CocoaBlock": lambda short: {"type": "Cocoa"},
+    "CaveVinesBlock": lambda short: {"type": "CaveVines"},
+    "CaveVinesPlantBlock": lambda short: {"type": "CaveVines"},
+    "BambooStalkBlock": lambda short: {"type": "Bamboo"},
+    "BambooSaplingBlock": lambda short: {"type": "BambooSapling"},
+    "BigDripleafBlock": lambda short: {"type": "BigDripleaf"},
+    "BigDripleafStemBlock": lambda short: {"type": "BigDripleafStem"},
+    "SmallDripleafBlock": lambda short: {"type": "SmallDripleaf"},
 }
 
 # BonemealableFeaturePlacerBlock (dio 6d): configured_feature koji brasno postavi iznad bloka (Blocks: moss_block ima
@@ -112,11 +127,14 @@ BONEMEAL_FEATURES = {"moss_block": "moss_patch_bonemeal", "pale_moss_block": "pa
 SHEARS_CARVE = {"pumpkin": "carved_pumpkin"}
 
 # Biljke kojima je obris Minecraftov getShape iz dumpa (plant_shape)
-PLANT_BEHAVIORS = ("Vegetation", "MangrovePropagule", "Eyeblossom", "DoublePlant", "HangingRoots", "HangingMoss", "SporeBlossom")
+PLANT_BEHAVIORS = ("Vegetation", "MangrovePropagule", "Eyeblossom", "DoublePlant", "HangingRoots", "HangingMoss", "SporeBlossom",
+                   "Cocoa", "CaveVines", "CaveVinesPlant", "BambooSapling", "BigDripleaf", "BigDripleafStem")
 
 # Blokovi slozeni iz dijelova kojima je obris po stanju (state_shapes): komadi latica i lisca na tlu,
 # stranice lisaja, povijuse i blijedog mahovinastog tepiha
-STATE_SHAPE_BEHAVIORS = ("FlowerBed", "LeafLitter", "Multiface", "Vine", "MossyCarpet")
+STATE_SHAPE_BEHAVIORS = ("FlowerBed", "LeafLitter", "Multiface", "Vine", "MossyCarpet",
+                         # Bambus je multipart (nema varijanti): obris s velikim liscem je 10 piksela, inace 6
+                         "Bamboo")
 
 # BlockColors (provjereno u bytecodeu): boja trave bioma na plohama s tintindex; ostale biljke bez boje.
 # Latice i divlje cvijece (dio 6e) boju trave daju samo plohama s tintindex 1 (stabljike), a model
@@ -173,12 +191,24 @@ MODEL_BEHAVIORS = {
     "HangingRootsBlock": "HangingRoots",
     "HangingMossBlock": "HangingMoss",
     "SporeBlossomBlock": "SporeBlossom",
+    "CocoaBlock": "Cocoa",
+    "CaveVinesBlock": "CaveVines",
+    "CaveVinesPlantBlock": "CaveVinesPlant",
+    "BambooStalkBlock": "Bamboo",
+    "BambooSaplingBlock": "BambooSapling",
+    "BigDripleafBlock": "BigDripleaf",
+    "BigDripleafStemBlock": "BigDripleafStem",
+    "SmallDripleafBlock": "DoublePlant",
 }
+
+# BambooStalkBlock.getCollisionShape (provjereno u bytecodeu): Block.column(3, 0, 16) pomaknut za getOffset.
+# Dump kutiju ispisuje vec pomaknutu za polozaj (0, 0, 0), a igra pomak dodaje instanci, pa ide nepomaknuta.
+BAMBOO_COLLISION = [[6.5, 0, 6.5, 9.5, 16, 9.5]]
 
 # Ponasanja kojima Minecraftova kolizija nije kutija oko modela: kolizija po stanju iz dumpa
 # (ograda i zid su visoki 1.5 bloka, otvorena vrata ograde nemaju koliziju)
 STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder", "WallHangingSign", "SnowLayer",
-                   "MossyCarpet"}
+                   "MossyCarpet", "BigDripleaf", "Cocoa"}
 
 # Znakovi nemaju model u blockstates JSON-u: crta ih SignRenderer/HangingSignRenderer iz entitetskog
 # modela (entityModels u dumpu). Renderer modelu doda pomak, zakret oko y za -getYRotationDegrees,
@@ -225,7 +255,10 @@ USE_SOUNDS = {
 # u bytecodeu): lisce, barijera, bundeve, lubenica i shulker kutije.
 GAME_TAGS = ("dirt", "logs", "leaves", "wool", "dry_vegetation_may_place_on", "walls", "fences", "wooden_fences", "wall_post_override", "climbable", "all_hanging_signs",
              "wall_hanging_signs", "snow_layer_cannot_survive_on", "snow_layer_can_survive_on", "moss_replaceable",
-             "pale_oak_logs")
+             "pale_oak_logs",
+             # Dio 6f: kakao na deblu prasume, podloga bambusa i kapljicastih listova, mac (ToolMaterial.applySwordProperties)
+             "jungle_logs", "bamboo_plantable_on", "big_dripleaf_placeable", "small_dripleaf_placeable",
+             "sword_instantly_mines", "sword_efficient")
 
 # ShovelItem.FLATTENABLES (provjereno u bytecodeu): lopata desnim klikom pravi zemljani put
 FLATTENABLES = ("grass_block", "dirt", "podzol", "coarse_dirt", "mycelium", "rooted_dirt")
@@ -841,6 +874,14 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         "placeableFromItem": item_name,
         "timeToDestroy": round(block["hardness"] * 1.5, 4) if block["hardness"] >= 0 else -1,
     }
+    # Blok bez predmeta (mladica bambusa, tijelo spiljske vrieze) ili ciji predmet postavlja drugi blok (stabljika
+    # velikog kapljicastog lista): predmet ga ne postavlja; sto ispada kaze tablica plijena
+    item = jar.registry_items.get(block["item"], {})
+    if block["item"] == "minecraft:air":
+        entry["dropItemType"] = "None"
+        entry["placeableFromItem"] = "None"
+    elif item.get("block") != block_id:
+        entry["placeableFromItem"] = "None"
     for tag, tool in TOOL_TAGS:
         if short in jar.block_tag("mineable/" + tag):
             entry["toolClass"] = tool
@@ -944,6 +985,12 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry["properties"] = {side: ["true", "false"] for side in FACES}
             entry["atlas"] = textures
             return entry
+        # Svjetlo po stanju (spiljske vrijeze s bobicama 14, CaveVines.emission): uz varijantu cija stanja svijetle
+        lights = {s["light"] for s in block["states"]}
+        if len(lights) > 1 and behavior != "Multiface":
+            entry.pop("lightLevel", None)
+        if behavior == "Bamboo":
+            entry["collision"] = {key: BAMBOO_COLLISION for key in state_collision(block, properties)}
         if behavior in SIGN_RENDER:
             # Zidni znak se ne postavlja sam: predmet postavlja stojeci (ili stropni) i nosi zidni kao wallBlock
             if behavior in ("WallSign", "WallHangingSign"):
@@ -955,6 +1002,12 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         models, textures = translate_models(jar, short)
         entry.update(models)
         entry["atlas"] = textures
+        if len(lights) > 1 and behavior != "Multiface":
+            for key, variant in entry.get("variants", {}).items():
+                wanted = set(key.split(","))
+                light = max(s["light"] for s in block["states"] if wanted <= set(s["state"].split(",")))
+                if light:
+                    variant["lightLevel"] = light
         if behavior in PLANT_BEHAVIORS:
             plant_shape(entry, block)
         if behavior in STATE_SHAPE_BEHAVIORS:
@@ -1177,11 +1230,18 @@ def main():
         entry = block_entry(jar, block_id, block, camel(item_id), group)
         if cube and "front" in cube:
             entry["frontFace"] = True
-        # Model: teksture slozene u jednu (T_<Blok>), u istom popisu kao kocke
-        textures[camel(block_id)] = cube or dict(entry.pop("atlas"), item=camel(item_id))
+        # Model: teksture slozene u jednu (T_<Blok>), u istom popisu kao kocke. Predmet koji se zove drukcije od
+        # bloka (kakao iz zrna, vrijeze iz bobica) crta se kao slika predmeta, a ne kao model bloka
+        if not cube:
+            atlas = entry.pop("atlas")
+            if item_id == "minecraft:air" or item_id.split(":")[-1] != block_id.split(":")[-1]:
+                atlas["icon"] = None
+            if item_id != "minecraft:air":
+                atlas["item"] = camel(item_id)
+        textures[camel(block_id)] = cube or atlas
         blocks.append(entry)
-        # Stojeci i zidni znak dijele predmet: dodaje se jednom
-        if camel(item_id) not in hand_items and all(e["itemType"] != camel(item_id) for e in items):
+        # Blok bez predmeta nema sto dodati; stojeci i zidni znak dijele predmet: dodaje se jednom
+        if item_id != "minecraft:air" and camel(item_id) not in hand_items and all(e["itemType"] != camel(item_id) for e in items):
             # Kocka: ikonu slaze generate_item_sprites.py; model: import_block_textures.py iz modela ikone
             items.append(item_entry(jar, item_id, fuel, display_block=camel(block_id) if cube else None))
 
@@ -1277,6 +1337,8 @@ def main():
                        "item.bone_meal.use",   # LevelEventHandler, dogadaj 1505 (BoneMealItem.useOn)
                        "block.pumpkin.carve",   # PumpkinBlock.useItemOn (skare)
                        "block.pale_hanging_moss.idle",   # HangingMossBlock.animateTick ispod blijedog hrasta
+                       "block.cave_vines.pick_berries",   # CaveVines.use
+                       "block.big_dripleaf.tilt_down", "block.big_dripleaf.tilt_up",   # BigDripleafBlock.setTiltAndScheduleTick, resetTilt
                        # EyeblossomBlock.Type: randomTick svira dugi zvuk, odgodeni tick (val prema susjedima) kratki
                        "block.eyeblossom.open_long", "block.eyeblossom.open", "block.eyeblossom.close_long", "block.eyeblossom.close"})
     write_json(os.path.join(GENERATED_DIR, "SoundEvents.json"), sound_events(events))

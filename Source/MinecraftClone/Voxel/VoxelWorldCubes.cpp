@@ -75,8 +75,13 @@ float AVoxelWorld::RunCubeTest()
 			const FBlockDefinition* Def = Value != INDEX_NONE ? Registry->GetBlockDefinition((EBlockType)Value) : nullptr;
 			// Zidnu inacicu (zidni znak) ne postavlja vlastiti predmet nego predmet stojece, kojem je ona wallBlock
 			const FItemDefinition* WallItem = Def ? Registry->GetItemDefinition(Def->DropItemType) : nullptr;
+			// Blok koji nastaje samo iz drugog bloka (dio 6f): bez predmeta (mladica bambusa, tijelo vrijeze) ili
+			// s predmetom koji postavlja drugi blok (stabljika velikog kapljicastog lista)
+			const FBlockDefinition* ItemBlock = Def && Def->DropItemType != EItemType::None ? Registry->GetBlockForItem(Def->DropItemType) : nullptr;
+			const bool bGrownOnly = Def && Def->PlaceableFromItem == EItemType::None
+				&& (Def->DropItemType == EItemType::None || (ItemBlock && ItemBlock->BlockType != Def->BlockType));
 			const bool bPlaceable = Def && ((Def->PlaceableFromItem != EItemType::None && Registry->GetItemDefinition(Def->PlaceableFromItem))
-				|| (WallItem && WallItem->WallBlock == Def->BlockType));
+				|| (WallItem && WallItem->WallBlock == Def->BlockType) || bGrownOnly);
 			const bool bOk = Def && !Def->Material.IsNull() && bPlaceable && Def->SoundGroup != EBlockSoundGroup::None
 				&& Registry->GetLootTable(Def->BlockType);
 			Complete += bOk ? 1 : 0;

@@ -72,8 +72,26 @@ enum class EBlockBehavior : uint8
 	Vine,               // VineBlock: stranice up i vodoravne na susjedu ili povijusi iznad; penjalica, siri se nasumicnim tickom
 	HangingRoots,       // HangingRootsBlock: visi s cvrste donje stranice bloka iznad
 	HangingMoss,        // HangingMossBlock: visi s pune stranice bloka iznad ili s iste mahovine; tip na dnu niza
-	SporeBlossom        // SporeBlossomBlock: visi sa sredine donje stranice bloka iznad; ispusta spore
+	SporeBlossom,       // SporeBlossomBlock: visi sa sredine donje stranice bloka iznad; ispusta spore
+	Cocoa,              // CocoaBlock: na deblu prasume u smjeru facing; age 0-2 raste nasumicnim tickom
+	CaveVines,          // CaveVinesBlock (vrh): visi s donje stranice bloka iznad ili s vrijeze; raste prema dolje, bobice svijetle
+	CaveVinesPlant,     // CaveVinesPlantBlock (tijelo): kao vrh; bez vrijeze ispod sebe postaje vrh
+	Bamboo,             // BambooStalkBlock: stabljika na oznaci bamboo_plantable_on; age, leaves i stage; raste samo brasnom
+	BambooSapling,      // BambooSaplingBlock: mladica; postaje bambus kad je iznad bambus
+	BigDripleaf,        // BigDripleafBlock: list na stabljici; nagne se (tilt) kad lik stane na njega
+	BigDripleafStem     // BigDripleafStemBlock: stabljika izmedu podloge i lista
 };
+
+/**
+ * Blokovi kojima updateShape bez oslonca samo zakaze tick za jedan tick, a tick ih razbije (destroyBlock): viseca
+ * mahovina, spiljske vrijeze (GrowingPlantBlock), bambus i stabljika velikog kapljicastog lista. Zato se nizovi
+ * rusi blok po blok, tick po tick.
+ */
+inline bool BreaksOnScheduledTick(EBlockBehavior Behavior)
+{
+	return Behavior == EBlockBehavior::HangingMoss || Behavior == EBlockBehavior::CaveVines || Behavior == EBlockBehavior::CaveVinesPlant
+		|| Behavior == EBlockBehavior::Bamboo || Behavior == EBlockBehavior::BigDripleafStem;
+}
 
 /** Znakovi (Minecraftov SignBlock): imaju tekst s dvije strane */
 inline bool IsSignBehavior(EBlockBehavior Behavior)
@@ -121,7 +139,14 @@ enum class EBoneMealType : uint8
 	Segment,     // komad vise, na cetiri ispusti svoj predmet (FlowerBedBlock)
 	Multiface,   // MultifaceSpreader.spreadFromRandomFaceTowardRandomDirection (GlowLichenBlock)
 	HangingMoss, // nova mahovina ispod vrha niza (HangingMossBlock)
-	MossyCarpet  // tepih sa stranicama na bloku iznad (MossyCarpetBlock.createTopperWithSideChance)
+	MossyCarpet, // tepih sa stranicama na bloku iznad (MossyCarpetBlock.createTopperWithSideChance)
+	Cocoa,           // kakao odraste za jedan (CocoaBlock)
+	CaveVines,       // vrijeza dobije bobice (CaveVinesBlock, CaveVinesPlantBlock)
+	Bamboo,          // bambus naraste za 1-2 bloka (BambooStalkBlock)
+	BambooSapling,   // iznad mladice nastane bambus (BambooSaplingBlock)
+	BigDripleaf,     // veliki kapljicasti list naraste za blok (BigDripleafBlock)
+	BigDripleafStem, // list na vrhu stabljike naraste za blok (BigDripleafStemBlock)
+	SmallDripleaf    // mali list postane veliki nasumicne visine (SmallDripleafBlock)
 };
 
 /** Biljka koju feature postavlja, s tezinom (weighted_state_provider) */

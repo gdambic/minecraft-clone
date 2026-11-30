@@ -128,7 +128,14 @@ namespace
 				: Kind == TEXT("Segment") ? EBoneMealType::Segment
 				: Kind == TEXT("Multiface") ? EBoneMealType::Multiface
 				: Kind == TEXT("HangingMoss") ? EBoneMealType::HangingMoss
-				: Kind == TEXT("MossyCarpet") ? EBoneMealType::MossyCarpet : EBoneMealType::None;
+				: Kind == TEXT("MossyCarpet") ? EBoneMealType::MossyCarpet
+				: Kind == TEXT("Cocoa") ? EBoneMealType::Cocoa
+				: Kind == TEXT("CaveVines") ? EBoneMealType::CaveVines
+				: Kind == TEXT("Bamboo") ? EBoneMealType::Bamboo
+				: Kind == TEXT("BambooSapling") ? EBoneMealType::BambooSapling
+				: Kind == TEXT("BigDripleaf") ? EBoneMealType::BigDripleaf
+				: Kind == TEXT("BigDripleafStem") ? EBoneMealType::BigDripleafStem
+				: Kind == TEXT("SmallDripleaf") ? EBoneMealType::SmallDripleaf : EBoneMealType::None;
 			FString Grown;
 			if ((*BoneMealJson)->TryGetStringField(TEXT("block"), Grown))
 			{
@@ -319,10 +326,11 @@ namespace
 				}
 
 				// Kljuc "svojstvo=vrijednost[,svojstvo=vrijednost]" -> indeks stanja
-				uint16 State = 0;
+				uint16 KeyState = 0;
 				bool bKeyOk = true;
 				TArray<FString> Parts;
 				Pair.Key.ParseIntoArray(Parts, TEXT(","));
+				TArray<TPair<FString, FString>> KeyValues;
 				for (const FString& Part : Parts)
 				{
 					FString Name, Value;
@@ -331,9 +339,10 @@ namespace
 						bKeyOk = false;
 						break;
 					}
-					const uint16 Before = State;
-					State = Def.WithStatePropertyValue(State, Name, Value);
-					bKeyOk &= State != Before || Def.GetStatePropertyValue(State, Name) == Value;
+					const uint16 Before = KeyState;
+					KeyState = Def.WithStatePropertyValue(KeyState, Name, Value);
+					bKeyOk &= KeyState != Before || Def.GetStatePropertyValue(KeyState, Name) == Value;
+					KeyValues.Emplace(Name, Value);
 				}
 				if (!bKeyOk)
 				{
@@ -341,118 +350,136 @@ namespace
 					continue;
 				}
 
-				double Yaw = 0.0;
-				(*Variant)->TryGetNumberField(TEXT("yaw"), Yaw);
-				Def.StateYaw[State] = (float)Yaw;
-
-				double Pitch = 0.0;
-				(*Variant)->TryGetNumberField(TEXT("x"), Pitch);
-
-				// Model stanja ("model": ime iz "models"); bez njega stanje koristi prvi model
-				FString ModelName;
-				if ((*Variant)->TryGetStringField(TEXT("model"), ModelName))
+				// Kljuc koji ne navodi sva svojstva (spiljske vrijeze: samo berries, vrata bez powered) vrijedi za sva
+				// stanja s tim vrijednostima, kao Minecraftov BlockModelDefinition
+				TArray<uint16> Matches;
+				for (int32 Candidate = 0; Candidate < Def.GetNumStates(); Candidate++)
 				{
-					if (const int32* ModelIndex = ModelNames.Find(ModelName))
+					bool bMatch = true;
+					for (const TPair<FString, FString>& KeyValue : KeyValues)
+					{
+						bMatch &= Def.GetStatePropertyValue((uint16)Candidate, KeyValue.Key) == KeyValue.Value;
+					}
+					if (bMatch)
+					{
+						Matches.Add((uint16)Candidate);
+					}
+				}
+				for (const uint16 State : Matches)
+				{
+					double Yaw = 0.0;
+					(*Variant)->TryGetNumberField(TEXT("yaw"), Yaw);
+					Def.StateYaw[State] = (float)Yaw;
+
+					double Pitch = 0.0;
+					(*Variant)->TryGetNumberField(TEXT("x"), Pitch);
+
+					// Model stanja ("model": ime iz "models"); bez njega stanje koristi prvi model
+					FString ModelName;
+					if ((*Variant)->TryGetStringField(TEXT("model"), ModelName))
+					{
+						if (const int32* ModelIndex = ModelNames.Find(ModelName))
+						{
+							if (Def.StateModel.Num() == 0)
+							{
+								Def.StateModel.Init(0, Def.GetNumStates());
+							}
+							Def.StateModel[State] = (uint16)*ModelIndex;
+						}
+						else
+						{
+							UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s', varijanta '%s' - nepoznat model '%s'"), *BlockName, *Pair.Key, *ModelName);
+						}
+					}
+
+					bool bUvLock = false;
+					(*Variant)->TryGetBoolField(TEXT("uvlock"), bUvLock);
+					if (bUvLock && (Pitch != 0.0 || Yaw != 0.0) && Def.Models.Num() > 0)
 					{
 						if (Def.StateModel.Num() == 0)
 						{
 							Def.StateModel.Init(0, Def.GetNumStates());
 						}
-						Def.StateModel[State] = (uint16)*ModelIndex;
+						const int32 BaseModel = Def.StateModel[State];
+						const FString Key = FString::Printf(TEXT("%d:%d:%d"), BaseModel, FMath::RoundToInt32(Pitch), FMath::RoundToInt32(Yaw));
+						int32* Baked = UvLockModels.Find(Key);
+						if (!Baked)
+						{
+							TSharedPtr<FBlockModel> Rotated = MakeShared<FBlockModel>();
+							BlockModel::AppendRotated(*Rotated, *Def.Models[BaseModel], ModelRotation(Pitch, Yaw), /*bUvLock=*/true);
+							Rotated->Shape = Def.Models[BaseModel]->Shape;
+							Rotated->bHasShape = Def.Models[BaseModel]->bHasShape;
+							Baked = &UvLockModels.Add(Key, Def.Models.Add(Rotated));
+						}
+						Def.StateModel[State] = (uint16)*Baked;
+						Pitch = 0.0;
+						Yaw = 0.0;
+						Def.StateYaw[State] = 0.f;
 					}
-					else
-					{
-						UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s', varijanta '%s' - nepoznat model '%s'"), *BlockName, *Pair.Key, *ModelName);
-					}
-				}
 
-				bool bUvLock = false;
-				(*Variant)->TryGetBoolField(TEXT("uvlock"), bUvLock);
-				if (bUvLock && (Pitch != 0.0 || Yaw != 0.0) && Def.Models.Num() > 0)
-				{
-					if (Def.StateModel.Num() == 0)
+					// Varijanta s vlastitim obrisom (znak): Minecraftov obris stanja se ne zakrece sa
+					// stanjem (stojeci znak zakrenut za 22.5 stupnjeva ima isti obris), pa se model zakrene
+					// unaprijed, a obris stanja je zadan u celiji, u Minecraftovim pikselima
+					const TArray<TSharedPtr<FJsonValue>>* VariantShape = nullptr;
+					if ((*Variant)->TryGetArrayField(TEXT("shape"), VariantShape) && VariantShape->Num() == 6 && Def.Models.Num() > 0)
 					{
-						Def.StateModel.Init(0, Def.GetNumStates());
+						if (Def.StateModel.Num() == 0)
+						{
+							Def.StateModel.Init(0, Def.GetNumStates());
+						}
+						const FVector A = BlockModel::McToLocal(FVector3f((float)(*VariantShape)[0]->AsNumber(), (float)(*VariantShape)[1]->AsNumber(), (float)(*VariantShape)[2]->AsNumber()), 1.f);
+						const FVector B = BlockModel::McToLocal(FVector3f((float)(*VariantShape)[3]->AsNumber(), (float)(*VariantShape)[4]->AsNumber(), (float)(*VariantShape)[5]->AsNumber()), 1.f);
+						const FBox StateShape(A.ComponentMin(B), A.ComponentMax(B));
+						const int32 BaseModel = Def.StateModel[State];
+						const FString Key = FString::Printf(TEXT("shape:%d:%g:%g:%s:%s"), BaseModel, Pitch, Yaw, *StateShape.Min.ToString(), *StateShape.Max.ToString());
+						int32* Baked = UvLockModels.Find(Key);
+						if (!Baked)
+						{
+							TSharedPtr<FBlockModel> Rotated = MakeShared<FBlockModel>();
+							BlockModel::AppendRotated(*Rotated, *Def.Models[BaseModel], ModelRotation(Pitch, Yaw));
+							Rotated->Shape = StateShape;
+							Rotated->bHasShape = true;
+							Baked = &UvLockModels.Add(Key, Def.Models.Add(Rotated));
+						}
+						Def.StateModel[State] = (uint16)*Baked;
+						if (Def.StateBakedYaw.Num() == 0)
+						{
+							Def.StateBakedYaw.Init(0.f, Def.GetNumStates());
+						}
+						Def.StateBakedYaw[State] = (float)Yaw;
+						Pitch = 0.0;
+						Yaw = 0.0;
+						Def.StateYaw[State] = 0.f;
 					}
-					const int32 BaseModel = Def.StateModel[State];
-					const FString Key = FString::Printf(TEXT("%d:%d:%d"), BaseModel, FMath::RoundToInt32(Pitch), FMath::RoundToInt32(Yaw));
-					int32* Baked = UvLockModels.Find(Key);
-					if (!Baked)
-					{
-						TSharedPtr<FBlockModel> Rotated = MakeShared<FBlockModel>();
-						BlockModel::AppendRotated(*Rotated, *Def.Models[BaseModel], ModelRotation(Pitch, Yaw), /*bUvLock=*/true);
-						Rotated->Shape = Def.Models[BaseModel]->Shape;
-						Rotated->bHasShape = Def.Models[BaseModel]->bHasShape;
-						Baked = &UvLockModels.Add(Key, Def.Models.Add(Rotated));
-					}
-					Def.StateModel[State] = (uint16)*Baked;
-					Pitch = 0.0;
-					Yaw = 0.0;
-					Def.StateYaw[State] = 0.f;
-				}
 
-				// Varijanta s vlastitim obrisom (znak): Minecraftov obris stanja se ne zakrece sa
-				// stanjem (stojeci znak zakrenut za 22.5 stupnjeva ima isti obris), pa se model zakrene
-				// unaprijed, a obris stanja je zadan u celiji, u Minecraftovim pikselima
-				const TArray<TSharedPtr<FJsonValue>>* VariantShape = nullptr;
-				if ((*Variant)->TryGetArrayField(TEXT("shape"), VariantShape) && VariantShape->Num() == 6 && Def.Models.Num() > 0)
-				{
-					if (Def.StateModel.Num() == 0)
+					FVector Offset = FVector::ZeroVector;
+					const TArray<TSharedPtr<FJsonValue>>* OffsetJson = nullptr;
+					if ((*Variant)->TryGetArrayField(TEXT("offset"), OffsetJson) && OffsetJson->Num() == 3)
 					{
-						Def.StateModel.Init(0, Def.GetNumStates());
+						// Minecraftove osi (x, y gore, z) -> nase (X, Y, Z gore), pikseli -> blok
+						Offset = FVector((*OffsetJson)[0]->AsNumber(), (*OffsetJson)[2]->AsNumber(), (*OffsetJson)[1]->AsNumber()) / 16.0;
 					}
-					const FVector A = BlockModel::McToLocal(FVector3f((float)(*VariantShape)[0]->AsNumber(), (float)(*VariantShape)[1]->AsNumber(), (float)(*VariantShape)[2]->AsNumber()), 1.f);
-					const FVector B = BlockModel::McToLocal(FVector3f((float)(*VariantShape)[3]->AsNumber(), (float)(*VariantShape)[4]->AsNumber(), (float)(*VariantShape)[5]->AsNumber()), 1.f);
-					const FBox StateShape(A.ComponentMin(B), A.ComponentMax(B));
-					const int32 BaseModel = Def.StateModel[State];
-					const FString Key = FString::Printf(TEXT("shape:%d:%g:%g:%s:%s"), BaseModel, Pitch, Yaw, *StateShape.Min.ToString(), *StateShape.Max.ToString());
-					int32* Baked = UvLockModels.Find(Key);
-					if (!Baked)
-					{
-						TSharedPtr<FBlockModel> Rotated = MakeShared<FBlockModel>();
-						BlockModel::AppendRotated(*Rotated, *Def.Models[BaseModel], ModelRotation(Pitch, Yaw));
-						Rotated->Shape = StateShape;
-						Rotated->bHasShape = true;
-						Baked = &UvLockModels.Add(Key, Def.Models.Add(Rotated));
-					}
-					Def.StateModel[State] = (uint16)*Baked;
-					if (Def.StateBakedYaw.Num() == 0)
-					{
-						Def.StateBakedYaw.Init(0.f, Def.GetNumStates());
-					}
-					Def.StateBakedYaw[State] = (float)Yaw;
-					Pitch = 0.0;
-					Yaw = 0.0;
-					Def.StateYaw[State] = 0.f;
-				}
+					Def.StateTransform[State] = FTransform(ModelRotation(Pitch, Yaw), Offset);
 
-				FVector Offset = FVector::ZeroVector;
-				const TArray<TSharedPtr<FJsonValue>>* OffsetJson = nullptr;
-				if ((*Variant)->TryGetArrayField(TEXT("offset"), OffsetJson) && OffsetJson->Num() == 3)
-				{
-					// Minecraftove osi (x, y gore, z) -> nase (X, Y, Z gore), pikseli -> blok
-					Offset = FVector((*OffsetJson)[0]->AsNumber(), (*OffsetJson)[2]->AsNumber(), (*OffsetJson)[1]->AsNumber()) / 16.0;
-				}
-				Def.StateTransform[State] = FTransform(ModelRotation(Pitch, Yaw), Offset);
-
-				// Svjetlo i inacica izgleda po stanju (pec koja gori); nizovi nastaju tek kad ih neka varijanta zada
-				double Light = 0.0;
-				if ((*Variant)->TryGetNumberField(TEXT("lightLevel"), Light))
-				{
-					if (Def.StateLightLevel.Num() == 0)
+					// Svjetlo i inacica izgleda po stanju (pec koja gori); nizovi nastaju tek kad ih neka varijanta zada
+					double Light = 0.0;
+					if ((*Variant)->TryGetNumberField(TEXT("lightLevel"), Light))
 					{
-						Def.StateLightLevel.Init((uint8)FMath::Clamp(Def.LightLevel, 0, 15), Def.GetNumStates());
+						if (Def.StateLightLevel.Num() == 0)
+						{
+							Def.StateLightLevel.Init((uint8)FMath::Clamp(Def.LightLevel, 0, 15), Def.GetNumStates());
+						}
+						Def.StateLightLevel[State] = (uint8)FMath::Clamp((int32)Light, 0, 15);
 					}
-					Def.StateLightLevel[State] = (uint8)FMath::Clamp((int32)Light, 0, 15);
-				}
-				double Look = 0.0;
-				if ((*Variant)->TryGetNumberField(TEXT("variant"), Look))
-				{
-					if (Def.StateVariant.Num() == 0)
+					double Look = 0.0;
+					if ((*Variant)->TryGetNumberField(TEXT("variant"), Look))
 					{
-						Def.StateVariant.Init(0.f, Def.GetNumStates());
+						if (Def.StateVariant.Num() == 0)
+						{
+							Def.StateVariant.Init(0.f, Def.GetNumStates());
+						}
+						Def.StateVariant[State] = (float)Look;
 					}
-					Def.StateVariant[State] = (float)Look;
 				}
 			}
 		}
@@ -1006,6 +1033,24 @@ void UBlockRegistry::LoadLootTablesFromJson()
 			UE_LOG(LogTemp, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *BlockId, *FString::Join(Problems, TEXT(", ")));
 		}
 	}
+
+	// Tablice branja (harvest/<ime>): plijen desnog klika, ne loma
+	const FString HarvestFolder = Folder / TEXT("Harvest");
+	TArray<FString> HarvestFiles;
+	IFileManager::Get().FindFiles(HarvestFiles, *(HarvestFolder / TEXT("*.json")), /*Files=*/true, /*Directories=*/false);
+	for (const FString& File : HarvestFiles)
+	{
+		FString JsonString;
+		TSharedPtr<FJsonObject> Json;
+		if (!FFileHelper::LoadFileToString(JsonString, *(HarvestFolder / File))
+			|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) || !Json.IsValid())
+		{
+			UE_LOG(LogTemp, Error, TEXT("[LOOT] Harvest/%s: neispravan JSON - preskacem"), *File);
+			continue;
+		}
+		TArray<FString> Problems;
+		HarvestLootTables.Add(FPaths::GetBaseFilename(File), FLootTable::Parse(*Json, Problems));
+	}
 }
 
 void UBlockRegistry::LoadBlockTagsFromJson()
@@ -1107,6 +1152,12 @@ bool UBlockRegistry::HasBlockTag(EBlockType BlockType, FName Tag) const
 const FLootTable* UBlockRegistry::GetLootTable(EBlockType BlockType) const
 {
 	const TSharedPtr<FLootTable>* Table = LootTables.Find(BlockType);
+	return Table ? Table->Get() : nullptr;
+}
+
+const FLootTable* UBlockRegistry::GetHarvestLootTable(const FString& Name) const
+{
+	const TSharedPtr<FLootTable>* Table = HarvestLootTables.Find(Name);
 	return Table ? Table->Get() : nullptr;
 }
 

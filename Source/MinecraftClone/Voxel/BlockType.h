@@ -544,5 +544,13 @@ enum class EBlockType : uint16
 	PinkPetals,
 	SporeBlossom,
 	Vine,
-	Wildflowers
+	Wildflowers,
+	Bamboo,
+	BambooSapling,
+	BigDripleaf,
+	BigDripleafStem,
+	CaveVines,
+	CaveVinesPlant,
+	Cocoa,
+	SmallDripleaf
 };

@@ -77,6 +77,11 @@ bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection)
 	const bool bPowered = Def->GetStatePropertyValue(State, TEXT("powered")) == TEXT("true");
 	switch (Def->Behavior)
 	{
+	case EBlockBehavior::CaveVines:
+	case EBlockBehavior::CaveVinesPlant:
+		// CaveVinesBlock i CaveVinesPlantBlock.useWithoutItem -> CaveVines.use: bobice se uberu, bez njih klik ide dalje
+		return HarvestCaveVines(Pos);
+
 	case EBlockBehavior::Lever:
 		// LeverBlock.useWithoutItem: svaki klik prebaci polugu
 		SetBlockStateAt(Pos, Def->WithStatePropertyValue(State, TEXT("powered"), bPowered ? TEXT("false") : TEXT("true")));

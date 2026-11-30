@@ -126,6 +126,22 @@ float UBlockMiningComponent::GetBreakTime(FIntVector GridPos, EItemType HeldItem
 		MiningSpeed = Registry->HasBlockTag(Type, TEXT("leaves")) ? 15.0f : Registry->HasBlockTag(Type, TEXT("wool")) ? 5.0f
 			: (Type == EBlockType::Vine || Type == EBlockType::GlowLichen) ? 2.0f : 1.0f;
 	}
+	// ToolMaterial.applySwordProperties (provjereno u bytecodeu): oznaka sword_instantly_mines brzinom Float.MAX_VALUE
+	// (bambus puca na prvi udarac), sword_efficient 1.5; plijen ne mijenja (overrideSpeed)
+	const bool bSword = HeldItem == EItemType::WoodenSword || HeldItem == EItemType::StoneSword || HeldItem == EItemType::CopperSword
+		|| HeldItem == EItemType::IronSword || HeldItem == EItemType::GoldenSword || HeldItem == EItemType::DiamondSword;
+	if (bSword && Registry->HasBlockTag(Type, TEXT("sword_instantly_mines")))
+	{
+		if (bOutCanHarvest)
+		{
+			*bOutCanHarvest = bCanHarvest;
+		}
+		return 0.0f;
+	}
+	if (bSword && Registry->HasBlockTag(Type, TEXT("sword_efficient")))
+	{
+		MiningSpeed = 1.5f;
+	}
 	if (bOutCanHarvest)
 	{
 		*bOutCanHarvest = bCanHarvest;

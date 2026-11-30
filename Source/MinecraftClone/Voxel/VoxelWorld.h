@@ -419,6 +419,9 @@ public:
 	/** voxel.flatplanttest: latice, lisce na tlu, blijedi tepih, lisaj, povijusa i visece biljke ([FLATPLANT]) */
 	float RunFlatPlantTest();
 
+	/** voxel.caveplanttest: kakao, spiljske vrijeze, bambus, veliki i mali kapljicasti list ([CAVEPLANT]) */
+	float RunCavePlantTest();
+
 	/**
 	 * Nasumicni pomak modela biljke na Pos u jedinicama svijeta (Minecraftov OffsetType, lambde u
 	 * BlockBehaviour.Properties.offsetType): Mth.getSeed(x, 0, z), pa obje polovice visoke trave imaju isti.
@@ -1434,6 +1437,63 @@ private:
 
 	/** Koliko je puta blijeda viseca mahovina zasumjela (za voxel.flatplanttest) */
 	int32 PaleMossIdleSounds = 0;
+
+	// === BILJKE KOJE RASTU BEZ NEBA (VoxelWorldCavePlants.cpp, dio 6f) ===
+
+	/**
+	 * getStateForPlacement kakaa (CocoaBlock), spiljske vrijeze (GrowingPlantBlock), bambusa (BambooStalkBlock: na
+	 * podlozi mladica, na bambusu bambus) i velikog kapljicastog lista: vrsta i stanje bloka koji predmet postavi.
+	 */
+	bool GetCavePlantPlacement(const FBlockDefinition& Def, const FIntVector& Pos, const TArray<FIntVector>& Directions,
+		const FIntVector& Horizontal, EBlockType& OutType, uint16& OutState);
+
+	/**
+	 * updateShape koji mijenja vrstu ili stanje: vrh vrijeze nad vrijezom postaje tijelo i obrnuto, mladica pod
+	 * bambusom bambus, list pod listom stabljika, bambus pod starijim bambusom stari. true = blok je zamijenjen.
+	 */
+	bool UpdateCavePlantShape(const FIntVector& Pos, EBlockType Type, uint16 State);
+
+	/** isValidBonemealTarget kakaa, vrijeza, bambusa, mladice i kapljicastih listova */
+	bool IsValidCavePlantBoneMeal(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State) const;
+
+	/** performBonemeal kakaa, vrijeza, bambusa, mladice i kapljicastih listova */
+	void PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State);
+
+	/** CocoaBlock.randomTick: u 1 od 5 tickova kakao odraste za jedan */
+	void TickCocoa(const FIntVector& Pos, uint16 State);
+
+	/** GrowingPlantHeadBlock.randomTick: vrh vrijeze s vjerojatnoscu 0.1 naraste u zrak ispod sebe */
+	void TickCaveVines(const FIntVector& Pos, uint16 State);
+
+	/** BigDripleafBlock.tick: nagib lista ide dalje (unstable -> partial -> full -> none) */
+	void TickBigDripleaf(const FIntVector& Pos, uint16 State);
+
+	/** BigDripleafBlock.entityInside: likovi na tlu stoje na listu -> list se pocne naginjati */
+	void TickDripleafEntities();
+
+	/** BigDripleafBlock.setTiltAndScheduleTick: nagib, zvuk (nullptr = bez) i tick za sljedeci nagib */
+	void SetDripleafTilt(const FIntVector& Pos, uint16 State, const FString& Tilt, const TCHAR* Sound);
+
+	/** Zvucni dogadaj bloka s visinom 0.8-1.2 (branje bobica, nagib lista) */
+	void PlayCavePlantSound(const FIntVector& Pos, FName Event);
+
+	/** CaveVines.use: branje bobica desnim klikom; false = vrijeza nema bobica (klik ide dalje) */
+	bool HarvestCaveVines(const FIntVector& Pos);
+
+	/** BambooStalkBlock.getHeightAboveUpToMax / getHeightBelowUpToMax: koliko je bambusa iznad ili ispod Pos (najvise 16) */
+	int32 GetBambooHeight(const FIntVector& Pos, int32 Direction) const;
+
+	/** BambooStalkBlock.growBamboo: iznad Pos nastane bambus, lisce i starost po bambusu ispod */
+	void GrowBamboo(const FIntVector& Pos, uint16 State, int32 Age);
+
+	/** BigDripleafBlock.canPlaceAt: celija je u svijetu i zrak ili mali kapljicasti list (vode nema) */
+	bool CanPlaceBigDripleafAt(const FIntVector& Pos) const;
+
+	/** BigDripleafBlock.placeWithRandomHeight: stabljika i list visine 2-5 koliko ima mjesta */
+	void PlaceBigDripleafWithRandomHeight(const FIntVector& Pos, const FString& Facing);
+
+	/** Promjene nagiba lista (BlockTickCount, polozaj, nagib) za voxel.caveplanttest */
+	TArray<TTuple<int64, FIntVector, FString>> DripleafTiltLog;
 
 	/** Slucajnost brasna (Minecraftov level.random); test ga postavlja za ponovljive brojke */
 	FRandomStream BoneMealRandom;

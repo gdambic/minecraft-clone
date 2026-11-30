@@ -597,6 +597,52 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		// HangingMossBlock.canStayAtPosition: puna stranica bloka iznad (MultifaceBlock.canAttachTo) ili ista mahovina
 		return CanMultifaceAttach(GridPosition, FIntVector(0, 0, 1)) || GetBlockTypeAt(GridPosition + FIntVector(0, 0, 1)) == Type;
 
+	case EBlockBehavior::Cocoa:
+	{
+		// CocoaBlock.canSurvive: u smjeru facing je blok s oznakom jungle_logs
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+		const FIntVector Facing = Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
+		return Facing != FIntVector::ZeroValue && Registry->HasBlockTag(GetBlockTypeAt(GridPosition + Facing), TEXT("jungle_logs"));
+	}
+
+	case EBlockBehavior::CaveVines:
+	case EBlockBehavior::CaveVinesPlant:
+	{
+		// GrowingPlantBlock.canSurvive (rast prema dolje): iznad je vrh ili tijelo vrijeze ili cvrsta donja stranica
+		// (canAttachTo spiljskih vrijeza je uvijek true)
+		const FIntVector Above = GridPosition + FIntVector(0, 0, 1);
+		const EBlockBehavior AboveBehavior = BehaviorByType[(uint16)GetBlockTypeAt(Above)];
+		return AboveBehavior == EBlockBehavior::CaveVines || AboveBehavior == EBlockBehavior::CaveVinesPlant
+			|| IsFaceSturdy(Above, FIntVector(0, 0, -1));
+	}
+
+	case EBlockBehavior::Bamboo:
+	case EBlockBehavior::BambooSapling:
+	{
+		// BambooStalkBlock i BambooSaplingBlock.canSurvive: ispod je blok s oznakom bamboo_plantable_on
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		return Registry && Registry->HasBlockTag(GetBlockTypeAt(GridPosition + FIntVector(0, 0, -1)), TEXT("bamboo_plantable_on"));
+	}
+
+	case EBlockBehavior::BigDripleaf:
+	case EBlockBehavior::BigDripleafStem:
+	{
+		// BigDripleafBlock.canSurvive: ispod je list, stabljika ili oznaka big_dripleaf_placeable.
+		// BigDripleafStemBlock.canSurvive: ispod stabljika ili ta oznaka, a iznad stabljika ili list
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const EBlockType BelowType = GetBlockTypeAt(GridPosition + FIntVector(0, 0, -1));
+		const EBlockBehavior BelowBehavior = BehaviorByType[(uint16)BelowType];
+		const bool bPlaceable = Registry && Registry->HasBlockTag(BelowType, TEXT("big_dripleaf_placeable"));
+		if (BehaviorByType[(uint16)Type] == EBlockBehavior::BigDripleaf)
+		{
+			return bPlaceable || BelowBehavior == EBlockBehavior::BigDripleaf || BelowBehavior == EBlockBehavior::BigDripleafStem;
+		}
+		const EBlockBehavior AboveBehavior = BehaviorByType[(uint16)GetBlockTypeAt(GridPosition + FIntVector(0, 0, 1))];
+		return (bPlaceable || BelowBehavior == EBlockBehavior::BigDripleafStem)
+			&& (AboveBehavior == EBlockBehavior::BigDripleafStem || AboveBehavior == EBlockBehavior::BigDripleaf);
+	}
+
 	case EBlockBehavior::Multiface:
 	case EBlockBehavior::Vine:
 	case EBlockBehavior::MossyCarpet:
@@ -649,8 +695,9 @@ void AVoxelWorld::NotifyNeighborsChanged(const FIntVector& Pos)
 		{
 			continue;
 		}
-		// HangingMossBlock.updateShape bez oslonca samo zakaze tick (OnNeighborChangedForTicks), a tick je razbije
-		if (BehaviorByType[(uint16)Type] != EBlockBehavior::HangingMoss && !CanBlockSurvive(Type, GetBlockStateAt(Neighbor), Neighbor))
+		// Viseca mahovina, vrijeze, bambus i stabljika lista bez oslonca samo zakazu tick (OnNeighborChangedForTicks),
+		// a tick ih razbije
+		if (!BreaksOnScheduledTick(BehaviorByType[(uint16)Type]) && !CanBlockSurvive(Type, GetBlockStateAt(Neighbor), Neighbor))
 		{
 			DestroyBlockAt(Neighbor, /*bDropItems=*/true);
 			continue;
@@ -930,13 +977,16 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 		case EBlockBehavior::DoublePlant:
 		{
 			// DoublePlantBlock.getStateForPlacement: celija iznad mora biti zamjenjiva (zrak, trava);
-			// setPlacedBy postavi gornju polovicu preko onoga sto je ondje
+			// setPlacedBy postavi gornju polovicu preko onoga sto je ondje. Mali kapljicasti list
+			// (SmallDripleafBlock) gleda prema igracu, a gornja polovica preuzme smjer
 			const FIntVector Above = GridPosition + FIntVector(0, 0, 1);
 			if (!IsValidZ(Above.Z) || (GetBlockTypeAt(Above) != EBlockType::Air && !IsReplaceableFor(Above, Item)))
 			{
 				return false;
 			}
-			if (!PlaceBlockAt(GridPosition, Type, BlockDef->WithStatePropertyValue(0, TEXT("half"), TEXT("lower"))))
+			const uint16 Facing = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal * -1));
+			if (!CanBlockSurvive(Type, BlockDef->WithStatePropertyValue(Facing, TEXT("half"), TEXT("lower")), GridPosition)
+				|| !PlaceBlockAt(GridPosition, Type, BlockDef->WithStatePropertyValue(Facing, TEXT("half"), TEXT("lower"))))
 			{
 				return false;
 			}
@@ -950,7 +1000,24 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 					Actor->Destroy();
 				}
 			}
-			return PlaceBlockAt(Above, Type, BlockDef->WithStatePropertyValue(0, TEXT("half"), TEXT("upper")));
+			return PlaceBlockAt(Above, Type, BlockDef->WithStatePropertyValue(Facing, TEXT("half"), TEXT("upper")));
+		}
+
+		case EBlockBehavior::Cocoa:
+		case EBlockBehavior::CaveVines:
+		case EBlockBehavior::Bamboo:
+		case EBlockBehavior::BigDripleaf:
+		{
+			// getStateForPlacement moze dati drugi blok (bambus na podlozi postavi mladicu, vrijeza iznad vrijeze tijelo);
+			// BlockItem.canPlace trazi opstanak tog bloka
+			EBlockType PlacedType = Type;
+			uint16 PlacedState = 0;
+			if (!GetCavePlantPlacement(*BlockDef, GridPosition, Directions, Horizontal, PlacedType, PlacedState)
+				|| !CanBlockSurvive(PlacedType, PlacedState, GridPosition))
+			{
+				return false;
+			}
+			return PlaceBlockAt(GridPosition, PlacedType, PlacedState);
 		}
 
 		case EBlockBehavior::Trapdoor:

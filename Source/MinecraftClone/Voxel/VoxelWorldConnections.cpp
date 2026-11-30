@@ -45,7 +45,8 @@ namespace
 			|| Behavior == EBlockBehavior::Stairs || Behavior == EBlockBehavior::Door || Behavior == EBlockBehavior::FenceGate
 			|| Behavior == EBlockBehavior::DoublePlant || Behavior == EBlockBehavior::HugeMushroom || Behavior == EBlockBehavior::MangroveRoots
 			|| Behavior == EBlockBehavior::Multiface || Behavior == EBlockBehavior::Vine || Behavior == EBlockBehavior::MossyCarpet
-			|| Behavior == EBlockBehavior::HangingMoss;
+			|| Behavior == EBlockBehavior::HangingMoss || Behavior == EBlockBehavior::CaveVines || Behavior == EBlockBehavior::CaveVinesPlant
+			|| Behavior == EBlockBehavior::Bamboo || Behavior == EBlockBehavior::BambooSapling || Behavior == EBlockBehavior::BigDripleaf;
 	}
 
 	/** Svih sest stranica bloka, imenima svojstava HugeMushroomBlock (PROPERTY_BY_DIRECTION) */
@@ -274,6 +275,12 @@ uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, ui
 		// Polovica nema stanja po susjedima; UpdateConnections samo uklanja donju bez gornje
 		return State;
 	}
+	if (Def->Behavior == EBlockBehavior::CaveVines || Def->Behavior == EBlockBehavior::CaveVinesPlant || Def->Behavior == EBlockBehavior::Bamboo
+		|| Def->Behavior == EBlockBehavior::BambooSapling || Def->Behavior == EBlockBehavior::BigDripleaf)
+	{
+		// Promjene vrste i starosti radi UpdateCavePlantShape (VoxelWorldCavePlants.cpp)
+		return State;
+	}
 	if (Def->Behavior == EBlockBehavior::HugeMushroom)
 	{
 		// HugeMushroomBlock.updateShape: stranica do istog bloka postaje false i takva ostaje kad susjed ode.
@@ -474,6 +481,11 @@ void AVoxelWorld::UpdateConnections(const FIntVector& Pos)
 			DestroyBlockAt(Pos, /*bDropItems=*/true);
 			return;
 		}
+	}
+	// Vrijeza, bambus i veliki kapljicasti list mijenjaju vrstu po bloku iznad ili ispod (VoxelWorldCavePlants.cpp)
+	if (UpdateCavePlantShape(Pos, Type, State))
+	{
+		return;
 	}
 	const uint16 Connected = GetConnectedState(Pos, Type, State);
 	if (Connected != State && SetBlockStateAt(Pos, Connected))

@@ -64,7 +64,12 @@ enum class EBlockSoundGroup : uint8
 	LeafLitter,
 	PinkPetals,
 	SporeBlossom,
-	Vine
+	Vine,
+	Bamboo,
+	BambooSapling,
+	BigDripleaf,
+	CaveVines,
+	SmallDripleaf
 };
 
 /** Dogadaj koji se cuje - svaki ima vlastitu listu sampleova u grupi. */

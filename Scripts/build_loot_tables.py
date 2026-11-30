@@ -22,6 +22,9 @@ import minecraft_data
 
 OUT_DIR = os.path.join(minecraft_data.PROJECT_DIR, "Content", "Data", "LootTables")
 
+# Tablice branja (harvest/<ime>) blokova koje igra ima
+HARVEST_TABLES = ("cave_vine",)
+
 
 def main():
     jar = minecraft_data.open_jar()
@@ -48,6 +51,16 @@ def main():
             json.dump(table, f, indent=2)
             f.write("\n")
         written.append(name)
+
+    # Tablice plijena desnog klika na blok (LootContextParamSets.BLOCK_INTERACT, Block.dropFromBlockInteractLootTable):
+    # branje bobica spiljske vrijeze (CaveVines.use, BuiltInLootTables.HARVEST_CAVE_VINE)
+    harvest_dir = os.path.join(OUT_DIR, "Harvest")
+    os.makedirs(harvest_dir, exist_ok=True)
+    for name in HARVEST_TABLES:
+        table = minecraft_data.read_json(jar, "data/minecraft/loot_table/harvest/%s.json" % name)
+        with open(os.path.join(harvest_dir, name + ".json"), "w", encoding="utf-8", newline="\n") as f:
+            json.dump(table, f, indent=2)
+            f.write("\n")
 
     print("Zapisano tablica: %d u %s" % (len(written), OUT_DIR))
     print("Bez tablice: %s" % (", ".join(missing) or "-"))

@@ -171,6 +171,78 @@
       "asset": "/Game/Audio/Events/block_bamboo_wood_trapdoor_open/S_4"
     }
   ],
+  "block.big_dripleaf.tilt_down": [
+    {
+      "source": "block/big_dripleaf/tilt_down1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_big_dripleaf_tilt_down/S_1"
+    },
+    {
+      "source": "block/big_dripleaf/tilt_down2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_big_dripleaf_tilt_down/S_2"
+    },
+    {
+      "source": "block/big_dripleaf/tilt_down3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_big_dripleaf_tilt_down/S_3"
+    },
+    {
+      "source": "block/big_dripleaf/tilt_down4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_big_dripleaf_tilt_down/S_4"
+    },
+    {
+      "source": "block/big_dripleaf/tilt_down5.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_big_dripleaf_tilt_down/S_5"
+    }
+  ],
+  "block.big_dripleaf.tilt_up": [
+    {
+      "source": "block/big_dripleaf/tilt_up1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_big_dripleaf_tilt_up/S_1"
+    },
+    {
+      "source": "block/big_dripleaf/tilt_up2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_big_dripleaf_tilt_up/S_2"
+    },
+    {
+      "source": "block/big_dripleaf/tilt_up3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_big_dripleaf_tilt_up/S_3"
+    },
+    {
+      "source": "block/big_dripleaf/tilt_up4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_big_dripleaf_tilt_up/S_4"
+    }
+  ],
+  "block.cave_vines.pick_berries": [
+    {
+      "source": "item/sweet_berries/pick_from_bush1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cave_vines_pick_berries/S_1"
+    },
+    {
+      "source": "item/sweet_berries/pick_from_bush2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_cave_vines_pick_berries/S_2"
+    }
+  ],
   "block.cherry_wood_button.click_off": [
     {
       "source": "block/cherrywood_button/cherrywood_click.ogg",

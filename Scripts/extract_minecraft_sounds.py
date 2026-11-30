@@ -39,7 +39,9 @@ EVENT_PATTERN = re.compile(r"^block\.[a-z_0-9]+\.(hit|break|place|step|open|clos
                            r"|^item\.dye\.use$|^item\.shovel\.flatten$"   # boja na znaku, put lopatom
                            r"|^item\.bone_meal\.use$"   # kostano brasno
                            r"|^block\.pumpkin\.carve$"   # skare na bundevi
-                           r"|^block\.pale_hanging_moss\.idle$")   # blijeda viseca mahovina (animateTick)
+                           r"|^block\.pale_hanging_moss\.idle$"   # blijeda viseca mahovina (animateTick)
+                           r"|^block\.cave_vines\.pick_berries$"   # branje bobica spiljske vrijeze
+                           r"|^block\.big_dripleaf\.tilt_(down|up)$")   # nagib velikog kapljicastog lista
 
 SOUND_PREFIX = "minecraft/sounds/"
 

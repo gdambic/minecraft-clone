@@ -180,6 +180,8 @@
     "Torch"
   ],
   "climbable": [
+    "CaveVines",
+    "CaveVinesPlant",
     "Ladder",
     "Scaffolding",
     "Vine"
@@ -226,6 +228,8 @@
   ],
   "moss_replaceable": [
     "Andesite",
+    "CaveVines",
+    "CaveVinesPlant",
     "CoarseDirt",
     "Deepslate",
     "Diorite",
@@ -247,6 +251,71 @@
     "PaleOakWood",
     "StrippedPaleOakLog",
     "StrippedPaleOakWood"
+  ],
+  "jungle_logs": [
+    "JungleLog",
+    "JungleWood",
+    "StrippedJungleLog",
+    "StrippedJungleWood"
+  ],
+  "bamboo_plantable_on": [
+    "Bamboo",
+    "BambooSapling",
+    "CoarseDirt",
+    "Dirt",
+    "Grass",
+    "Gravel",
+    "MossBlock",
+    "Mud",
+    "MuddyMangroveRoots",
+    "Mycelium",
+    "PaleMossBlock",
+    "Podzol",
+    "RedSand",
+    "RootedDirt",
+    "Sand"
+  ],
+  "big_dripleaf_placeable": [
+    "Clay",
+    "CoarseDirt",
+    "Dirt",
+    "Grass",
+    "MossBlock",
+    "MossBlock",
+    "Mud",
+    "MuddyMangroveRoots",
+    "Mycelium",
+    "Podzol",
+    "RootedDirt"
+  ],
+  "small_dripleaf_placeable": [
+    "Clay",
+    "MossBlock"
+  ],
+  "sword_instantly_mines": [
+    "Bamboo",
+    "BambooSapling"
+  ],
+  "sword_efficient": [
+    "AcaciaLeaves",
+    "AzaleaLeaves",
+    "BigDripleaf",
+    "BigDripleafStem",
+    "BirchLeaves",
+    "CarvedPumpkin",
+    "CherryLeaves",
+    "Cocoa",
+    "DarkOakLeaves",
+    "FloweringAzaleaLeaves",
+    "GlowLichen",
+    "JungleLeaves",
+    "MangroveLeaves",
+    "Melon",
+    "OakLeaves",
+    "PaleOakLeaves",
+    "Pumpkin",
+    "SpruceLeaves",
+    "Vine"
   ],
   "connection_exception": [
     "AcaciaLeaves",
@@ -284,6 +353,7 @@
     "AndesiteStairs",
     "AndesiteWall",
     "AzaleaLeaves",
+    "Bamboo",
     "BambooBlock",
     "BambooDoor",
     "BambooFence",
@@ -293,6 +363,7 @@
     "BambooMosaicSlab",
     "BambooMosaicStairs",
     "BambooPlanks",
+    "BambooSapling",
     "BambooSign",
     "BambooSlab",
     "BambooStairs",

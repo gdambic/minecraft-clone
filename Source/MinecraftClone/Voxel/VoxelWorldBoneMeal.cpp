@@ -199,6 +199,15 @@ bool AVoxelWorld::IsValidBoneMealTarget(const FIntVector& Pos, EBlockType Type, 
 		// MossyCarpetBlock: tepih s dnom na koji stane tepih sa svim stranicama koje mogu nastati
 		return Def->GetStatePropertyValue(State, TEXT("bottom")) == TEXT("true") && GetMossyCarpetTopper(*Def, Pos, []() { return true; }) >= 0;
 
+	case EBoneMealType::Cocoa:
+	case EBoneMealType::CaveVines:
+	case EBoneMealType::Bamboo:
+	case EBoneMealType::BambooSapling:
+	case EBoneMealType::BigDripleaf:
+	case EBoneMealType::BigDripleafStem:
+	case EBoneMealType::SmallDripleaf:
+		return IsValidCavePlantBoneMeal(Pos, *Def, State);
+
 	default:
 		return false;
 	}
@@ -334,6 +343,16 @@ void AVoxelWorld::PerformBoneMeal(const FIntVector& Pos, EBlockType Type, uint16
 		}
 		break;
 	}
+
+	case EBoneMealType::Cocoa:
+	case EBoneMealType::CaveVines:
+	case EBoneMealType::Bamboo:
+	case EBoneMealType::BambooSapling:
+	case EBoneMealType::BigDripleaf:
+	case EBoneMealType::BigDripleafStem:
+	case EBoneMealType::SmallDripleaf:
+		PerformCavePlantBoneMeal(Pos, *Def, State);
+		break;
 
 	default:
 		break;

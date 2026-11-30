@@ -1,0 +1,38 @@
+{
+  "id": "bamboo_block",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "Bamboo"
+    },
+    {
+      "item": "Bamboo"
+    },
+    {
+      "item": "Bamboo"
+    },
+    {
+      "item": "Bamboo"
+    },
+    {
+      "item": "Bamboo"
+    },
+    {
+      "item": "Bamboo"
+    },
+    {
+      "item": "Bamboo"
+    },
+    {
+      "item": "Bamboo"
+    },
+    {
+      "item": "Bamboo"
+    }
+  ],
+  "result": {
+    "item": "BambooBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}

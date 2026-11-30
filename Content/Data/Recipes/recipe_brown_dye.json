@@ -1,0 +1,14 @@
+{
+  "id": "brown_dye",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "CocoaBeans"
+    }
+  ],
+  "result": {
+    "item": "BrownDye",
+    "count": 1
+  },
+  "gridSize": 2
+}
