@@ -153,6 +153,14 @@ void AVoxelWorld::RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, 
 		TickScaffolding(Pos, State);
 		break;
 
+	case EBlockBehavior::DirtPath:
+		// DirtPathBlock.tick -> FarmBlock.turnToDirt: postane zemlja (bez guranja entiteta prema gore)
+		if (!DirtPathCanSurvive(Pos))
+		{
+			SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Dirt);
+		}
+		break;
+
 	case EBlockBehavior::Button:
 		if (const UBlockRegistry* Registry = UBlockRegistry::Get(this))
 		{
@@ -285,6 +293,11 @@ void AVoxelWorld::OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Ty
 	{
 		ScheduleBlockTick(Pos, 1);
 	}
+	// DirtPathBlock.updateShape: blok iznad je postao cvrst - za jedan tick postane zemlja
+	if (BehaviorByType[(uint16)Type] == EBlockBehavior::DirtPath && !DirtPathCanSurvive(Pos))
+	{
+		ScheduleBlockTick(Pos, 1);
+	}
 }
 
 // === NASUMICNI TICK ===
@@ -376,7 +389,12 @@ void AVoxelWorld::RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uin
 		RandomTickProbe->FindOrAdd(Pos)++;
 	}
 
-	// Vrste koje reaguju dolaze s kasnijim koracima plana (bakar, ametist)
+	// SnowLayerBlock.randomTick: uz svjetlo blokova iznad 11 snijeg se otopi (dropResources bez alata,
+	// pa removeBlock). Ostale vrste dolaze s kasnijim koracima plana (bakar, ametist)
+	if (BehaviorByType[(uint16)Type] == EBlockBehavior::SnowLayer && GetBlockLightAt(Pos) > 11)
+	{
+		DestroyBlockAt(Pos, /*bDropItems=*/true);
+	}
 }
 
 // === voxel.ticktest ===

@@ -1190,6 +1190,14 @@
     }
   },
   {
+    "itemType": "DirtPath",
+    "displayName": "Dirt Path",
+    "display": {
+      "type": "sprite",
+      "texture": "DirtPath"
+    }
+  },
+  {
     "itemType": "EmeraldBlock",
     "displayName": "Block of Emerald",
     "material": "/Game/Blocks/Materials/MI_EmeraldBlock.MI_EmeraldBlock",
@@ -2640,6 +2648,15 @@
     }
   },
   {
+    "itemType": "RedSand",
+    "displayName": "Red Sand",
+    "material": "/Game/Blocks/Materials/MI_RedSand.MI_RedSand",
+    "display": {
+      "type": "block",
+      "block": "RedSand"
+    }
+  },
+  {
     "itemType": "RedSandstone",
     "displayName": "Red Sandstone",
     "material": "/Game/Blocks/Materials/MI_RedSandstone.MI_RedSandstone",
@@ -2724,6 +2741,15 @@
     "display": {
       "type": "block",
       "block": "RootedDirt"
+    }
+  },
+  {
+    "itemType": "Sand",
+    "displayName": "Sand",
+    "material": "/Game/Blocks/Materials/MI_Sand.MI_Sand",
+    "display": {
+      "type": "block",
+      "block": "Sand"
     }
   },
   {
@@ -2825,6 +2851,23 @@
     "display": {
       "type": "block",
       "block": "SmoothStone"
+    }
+  },
+  {
+    "itemType": "Snow",
+    "displayName": "Snow",
+    "display": {
+      "type": "sprite",
+      "texture": "Snow"
+    }
+  },
+  {
+    "itemType": "SnowBlock",
+    "displayName": "Snow Block",
+    "material": "/Game/Blocks/Materials/MI_SnowBlock.MI_SnowBlock",
+    "display": {
+      "type": "block",
+      "block": "SnowBlock"
     }
   },
   {
@@ -3380,6 +3423,14 @@
     "display": {
       "type": "block",
       "block": "YellowWool"
+    }
+  },
+  {
+    "itemType": "Snowball",
+    "displayName": "Snowball",
+    "display": {
+      "type": "sprite",
+      "texture": "Snowball"
     }
   },
   {

@@ -1,0 +1,17 @@
+{
+  "id": "snow",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "SnowBlock"
+    }
+  },
+  "result": {
+    "item": "Snow",
+    "count": 6
+  },
+  "gridSize": 3
+}

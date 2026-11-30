@@ -55,7 +55,9 @@ enum class EBlockBehavior : uint8
 	StandingSign,       // StandingSignBlock: rotation (16 smjerova) po pogledu, na cvrstoj tvari ispod sebe (isSolid)
 	CeilingHangingSign, // CeilingHangingSignBlock: rotation i attached, visi o sredini donje stranice bloka iznad
 	WallHangingSign,    // WallHangingSignBlock: greda uz blok ili viseci znak lijevo ili desno; ne otpada
-	Scaffolding         // ScaffoldingBlock: distance do oslonca (0-7) i bottom; na 7 pada ili se lomi; kolizija po liku
+	Scaffolding,        // ScaffoldingBlock: distance do oslonca (0-7) i bottom; na 7 pada ili se lomi; kolizija po liku
+	SnowLayer,          // SnowLayerBlock: layers 1-8, slaze se klikom snijegom, topi se uz svjetlo blokova iznad 11
+	DirtPath            // DirtPathBlock: nastaje lopatom; pod cvrstom tvari postane zemlja
 };
 
 /** Znakovi (Minecraftov SignBlock): imaju tekst s dvije strane */

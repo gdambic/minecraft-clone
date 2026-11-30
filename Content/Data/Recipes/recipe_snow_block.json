@@ -1,0 +1,18 @@
+{
+  "id": "snow_block",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "Snowball"
+    }
+  },
+  "result": {
+    "item": "SnowBlock",
+    "count": 1
+  },
+  "gridSize": 2
+}

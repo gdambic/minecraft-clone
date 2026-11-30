@@ -602,5 +602,31 @@
       "pitch": 1.1,
       "asset": "/Game/Audio/Events/item_dye_use/S_4"
     }
+  ],
+  "item.shovel.flatten": [
+    {
+      "source": "item/shovel/flatten1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_shovel_flatten/S_1"
+    },
+    {
+      "source": "item/shovel/flatten2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_shovel_flatten/S_2"
+    },
+    {
+      "source": "item/shovel/flatten3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_shovel_flatten/S_3"
+    },
+    {
+      "source": "item/shovel/flatten4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_shovel_flatten/S_4"
+    }
   ]
 }

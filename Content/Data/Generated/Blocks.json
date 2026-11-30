@@ -98267,6 +98267,90 @@
     ]
   },
   {
+    "blockType": "DirtPath",
+    "dropItemType": "DirtPath",
+    "placeableFromItem": "DirtPath",
+    "timeToDestroy": 0.975,
+    "toolClass": "shovel",
+    "soundGroup": "Grass",
+    "displayName": "Dirt Path",
+    "material": "/Game/Blocks/Materials/MI_DirtPath.MI_DirtPath",
+    "behavior": "DirtPath",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            15,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "up": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ]
+            },
+            "north": {
+              "uv": [
+                32,
+                1,
+                48,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                32,
+                1,
+                48,
+                16
+              ]
+            },
+            "west": {
+              "uv": [
+                32,
+                1,
+                48,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                32,
+                1,
+                48,
+                16
+              ]
+            }
+          }
+        }
+      ],
+      "textureSize": [
+        48,
+        16
+      ]
+    }
+  },
+  {
     "blockType": "EmeraldBlock",
     "dropItemType": "EmeraldBlock",
     "placeableFromItem": "EmeraldBlock",
@@ -151041,6 +151125,7 @@
     "toolClass": "shovel",
     "soundGroup": "Grass",
     "displayName": "Mycelium",
+    "randomTicks": true,
     "material": "/Game/Blocks/Materials/MI_Mycelium.MI_Mycelium"
   },
   {
@@ -190505,6 +190590,17 @@
     "behavior": "Facing"
   },
   {
+    "blockType": "RedSand",
+    "dropItemType": "RedSand",
+    "placeableFromItem": "RedSand",
+    "timeToDestroy": 0.75,
+    "toolClass": "shovel",
+    "soundGroup": "Sand",
+    "displayName": "Red Sand",
+    "material": "/Game/Blocks/Materials/MI_RedSand.MI_RedSand",
+    "behavior": "Falling"
+  },
+  {
     "blockType": "RedSandstone",
     "dropItemType": "RedSandstone",
     "placeableFromItem": "RedSandstone",
@@ -197450,6 +197546,17 @@
     "soundGroup": "RootedDirt",
     "displayName": "Rooted Dirt",
     "material": "/Game/Blocks/Materials/MI_RootedDirt.MI_RootedDirt"
+  },
+  {
+    "blockType": "Sand",
+    "dropItemType": "Sand",
+    "placeableFromItem": "Sand",
+    "timeToDestroy": 0.75,
+    "toolClass": "shovel",
+    "soundGroup": "Sand",
+    "displayName": "Sand",
+    "material": "/Game/Blocks/Materials/MI_Sand.MI_Sand",
+    "behavior": "Falling"
   },
   {
     "blockType": "Sandstone",
@@ -208399,6 +208506,672 @@
     "soundGroup": "Stone",
     "displayName": "Smooth Stone",
     "material": "/Game/Blocks/Materials/MI_SmoothStone.MI_SmoothStone"
+  },
+  {
+    "blockType": "Snow",
+    "dropItemType": "Snow",
+    "placeableFromItem": "Snow",
+    "timeToDestroy": 0.15,
+    "toolClass": "shovel",
+    "requiresTool": true,
+    "soundGroup": "Snow",
+    "displayName": "Snow",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_Snow.MI_Snow",
+    "behavior": "SnowLayer",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": {
+      "layers=1": [],
+      "layers=2": [
+        [
+          0,
+          0,
+          0,
+          16,
+          2,
+          16
+        ]
+      ],
+      "layers=3": [
+        [
+          0,
+          0,
+          0,
+          16,
+          4,
+          16
+        ]
+      ],
+      "layers=4": [
+        [
+          0,
+          0,
+          0,
+          16,
+          6,
+          16
+        ]
+      ],
+      "layers=5": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ]
+      ],
+      "layers=6": [
+        [
+          0,
+          0,
+          0,
+          16,
+          10,
+          16
+        ]
+      ],
+      "layers=7": [
+        [
+          0,
+          0,
+          0,
+          16,
+          12,
+          16
+        ]
+      ],
+      "layers=8": [
+        [
+          0,
+          0,
+          0,
+          16,
+          14,
+          16
+        ]
+      ]
+    },
+    "properties": {
+      "layers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            2,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "up": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "north": {
+              "uv": [
+                0,
+                14,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                14,
+                16,
+                16
+              ]
+            },
+            "west": {
+              "uv": [
+                0,
+                14,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                14,
+                16,
+                16
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "models": {
+      "snow_height4": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              4,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  12,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  12,
+                  16,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  12,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  12,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "snow_height6": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              6,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  10,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  10,
+                  16,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  10,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  10,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "snow_height8": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              8,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  8,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  8,
+                  16,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  8,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  8,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "snow_height10": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              10,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  6,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  6,
+                  16,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  6,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  6,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "snow_height12": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              12,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  4,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  4,
+                  16,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  4,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  4,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "snow_height14": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              14,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  2,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  2,
+                  16,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  2,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  2,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "snow_block": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "variants": {
+      "layers=1": {},
+      "layers=2": {
+        "model": "snow_height4"
+      },
+      "layers=3": {
+        "model": "snow_height6"
+      },
+      "layers=4": {
+        "model": "snow_height8"
+      },
+      "layers=5": {
+        "model": "snow_height10"
+      },
+      "layers=6": {
+        "model": "snow_height12"
+      },
+      "layers=7": {
+        "model": "snow_height14"
+      },
+      "layers=8": {
+        "model": "snow_block"
+      }
+    }
+  },
+  {
+    "blockType": "SnowBlock",
+    "dropItemType": "SnowBlock",
+    "placeableFromItem": "SnowBlock",
+    "timeToDestroy": 0.3,
+    "toolClass": "shovel",
+    "requiresTool": true,
+    "soundGroup": "Snow",
+    "displayName": "Snow Block",
+    "material": "/Game/Blocks/Materials/MI_SnowBlock.MI_SnowBlock"
   },
   {
     "blockType": "SpruceButton",

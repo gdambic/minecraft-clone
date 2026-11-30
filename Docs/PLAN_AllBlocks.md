@@ -1,7 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 4 su gotovi (vidi "Što je napravljeno" na kraju).
-Sljedeći je korak 5. Otvoreno je
+Stanje: odluke su donesene, koraci 1 do 5 su gotovi (vidi "Što je napravljeno" na kraju).
+Sljedeći je korak 6. Otvoreno je
 jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
@@ -668,4 +668,37 @@ Provjera: `voxel.scaffoldtest` (`[SCAFFOLD] test GOTOVO: neuspjelih provjera 0 -
 toranj i vodoravni krak (udaljenosti 0 do 7, `bottom`), pod na vrhu, uz Shift, unutar tornja
 i u skeli bez oslonca, postavljanje uz Shift, rušenje bez oslonca (deset skela ispadne), pad
 skele koja je već na 7, te igrač koji stoji na vrhu tornja i uz Shift se kroz njega spušta.
+
+Korak 5 je gotov: pijesak, crveni pijesak, sloj snijega, blok snijega i zemljani put, te gruda
+snijega kao predmet.
+
+Pijesak i crveni pijesak padaju kao šljunak (generator svakoj Minecraftovoj klasi koja nasljeđuje
+`FallingBlock` daje isto ponašanje). Tale se u staklo, a od četiri se slaže pješčenjak.
+
+Snijeg ima osam slojeva po `SnowLayerBlock` (provjereno u bytecodeu): sloj je visok dva piksela,
+kolizija je sloj niža, pa jedan sloj nema kolizije. Klik snijegom na gornju stranicu snijega doda
+sloj, a jedan sloj snijega zamijeni bilo koji blok koji se na njega postavi. Snijeg se drži na
+punoj gornjoj stranici kolizije bloka ispod (lišće da, donja ploča ne) i na punom snijegu, ne
+drži se na ledu (oznaka `snow_layer_cannot_survive_on`), a uz svjetlo blokova iznad 11 se u
+nasumičnom ticku otopi. Plijen je iz jara: grude po broju slojeva, samo lopatom i samo kad snijeg
+razbije lik. Za to tablice plijena sada poznaju uvjet `entity_properties`: igrač koji kopa ga
+ispunjava, a otapanje i otpadanje bez oslonca ne. Blok snijega daje četiri grude.
+
+Lopata desnim klikom na travu, zemlju, podzol, grubu zemlju, micelij i zemlju s korijenjem
+(`ShovelItem.FLATTENABLES`, oznaka `shovel_flattenable`) pravi zemljani put, ako iznad nije
+ništa i klik nije na donju stranicu; svira `item.shovel.flatten`. Put je visok 15 piksela, a kad
+iznad njega dođe čvrsta tvar, sljedeći tick postane zemlja. Put postavljen ispod bloka odmah je
+zemlja.
+
+Uz to: postavljanje bloka predmetom sada provjerava može li blok opstati na mjestu, kao
+Minecraftov `BlockItem.canPlace`. Do sada se to provjeravalo samo za blokove s vlastitim
+pravilima postavljanja.
+
+Pojednostavljeno: svjetlo i skrivanje susjeda vrijede po vrsti bloka, pa puni snijeg (8 slojeva)
+ne zaustavlja svjetlo. Pijesak nema čestice prašine kad visi nad zrakom (nema ih ni šljunak).
+Trava ispod snijega ne dobiva svojstvo `snowy`. Gruda snijega se još ne baca.
+
+Provjera: `voxel.groundtest` (`[GROUND] test GOTOVO: neuspjelih provjera 0 -> OK`): slojevi i
+njihova visina i kolizija, oslonac snijega, zamjena jednog sloja, otapanje uz baklju, plijen,
+zemljani put (lopata, ispod bloka, tick u zemlju), recepti i pad pijeska.
 

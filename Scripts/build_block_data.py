@@ -54,6 +54,7 @@ STEPS = [
                "LadderBlock",                                                                     # dio 4e
                "StandingSignBlock", "WallSignBlock", "CeilingHangingSignBlock", "WallHangingSignBlock",  # dio 4f1
                "ScaffoldingBlock"}),                                                              # dio 4e2
+    ("step5", None),
 ]
 
 # Ponasanje bloka s modelom po Minecraftovoj klasi
@@ -77,11 +78,13 @@ MODEL_BEHAVIORS = {
     "CeilingHangingSignBlock": "CeilingHangingSign",
     "WallHangingSignBlock": "WallHangingSign",
     "ScaffoldingBlock": "Scaffolding",
+    "SnowLayerBlock": "SnowLayer",
+    "DirtPathBlock": "DirtPath",
 }
 
 # Ponasanja kojima Minecraftova kolizija nije kutija oko modela: kolizija po stanju iz dumpa
 # (ograda i zid su visoki 1.5 bloka, otvorena vrata ograde nemaju koliziju)
-STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder", "WallHangingSign"}
+STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder", "WallHangingSign", "SnowLayer"}
 
 # Znakovi nemaju model u blockstates JSON-u: crta ih SignRenderer/HangingSignRenderer iz entitetskog
 # modela (entityModels u dumpu). Renderer modelu doda pomak, zakret oko y za -getYRotationDegrees,
@@ -127,11 +130,16 @@ USE_SOUNDS = {
 # Minecraftove oznake "connection_exception" je Block.isExceptionForConnection (provjereno
 # u bytecodeu): lisce, barijera, bundeve, lubenica i shulker kutije.
 GAME_TAGS = ("walls", "fences", "wooden_fences", "wall_post_override", "climbable", "all_hanging_signs",
-             "wall_hanging_signs")
+             "wall_hanging_signs", "snow_layer_cannot_survive_on", "snow_layer_can_survive_on")
+
+# ShovelItem.FLATTENABLES (provjereno u bytecodeu): lopata desnim klikom pravi zemljani put
+FLATTENABLES = ("grass_block", "dirt", "podzol", "coarse_dirt", "mycelium", "rooted_dirt")
 CONNECTION_EXCEPTIONS = ("barrier", "carved_pumpkin", "jack_o_lantern", "melon", "pumpkin")
 
 # Predmeti koje korak donosi uz blokove (odluka 6): boje
 EXTRA_ITEMS = {
+    # Grumen snijega: plijen i sastojak snijega (bacanje ceka projektile)
+    "step5": ["snowball"],
     "step3": ["white_dye", "orange_dye", "magenta_dye", "light_blue_dye", "yellow_dye", "lime_dye", "pink_dye",
               "gray_dye", "light_gray_dye", "cyan_dye", "purple_dye", "blue_dye", "brown_dye", "green_dye",
               "red_dye", "black_dye"],
@@ -624,6 +632,9 @@ def block_entry(jar, block_id, block, item_name, sound_group):
                 break
     entry["soundGroup"] = sound_group
     entry["displayName"] = jar.lang.get("block.minecraft." + short, name)
+    # Blok koji reagira na nasumicni tick (snijeg se topi)
+    if state["randomTicks"]:
+        entry["randomTicks"] = True
     entry["material"] = MATERIAL.format(name)
     if state["light"]:
         entry["lightLevel"] = state["light"]
@@ -685,6 +696,9 @@ def block_entry(jar, block_id, block, item_name, sound_group):
 
     # Stanja koja mijenjaju izgled: os stupa i smjer glazirane terakote
     # Stanje 0 je ono koje svijet upisuje bez stanja: zadana vrijednost ide prva (deblo axis=y)
+    # FallingBlock (pijesak, crveni pijesak): pada bez oslonca, kao sljunak
+    if any(cls.endswith("FallingBlock") for cls in block["class"]):
+        entry["behavior"] = "Falling"
     defaults = dict(part.split("=") for part in state["state"].split(",") if part)
     properties = {k: sorted(v, key=lambda value: value != defaults.get(k))
                   for k, v in block["properties"].items() if k in ("axis", "facing")}
@@ -940,6 +954,7 @@ def main():
                 for block_id, block in registry["blocks"].items()}
     tags["legacy_solid"] = sorted(b for b in game_blocks if b in defaults and defaults[b]["solid"])
     tags["center_support_down"] = sorted(b for b in game_blocks if b in defaults and defaults[b]["center"][0] == "1")
+    tags["shovel_flattenable"] = sorted(camel(b) for b in FLATTENABLES if camel(b) in game_blocks)
     write_json(os.path.join(GENERATED_DIR, "BlockTags.json"), tags)
 
     # Zvuk desnog klika svakog bloka igre (i rucno pisanih: kameni gumb, poluga) i sampleovi
@@ -952,7 +967,7 @@ def main():
             clicks[name] = {"on": sounds[0].split(":")[-1], "off": sounds[1].split(":")[-1]}
     write_json(os.path.join(GENERATED_DIR, "BlockUseSounds.json"), clicks)
     events = sorted({event for pair in clicks.values() for event in pair.values()}
-                    | {"item.dye.use"})   # DyeItem.tryApplyToSign: SoundEvents.DYE_USE
+                    | {"item.dye.use", "item.shovel.flatten"})   # DyeItem.tryApplyToSign, ShovelItem.useOn
     write_json(os.path.join(GENERATED_DIR, "SoundEvents.json"), sound_events(events))
     recipe_dir = os.path.join(DATA_DIR, "Recipes")
     os.makedirs(recipe_dir, exist_ok=True)

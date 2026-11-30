@@ -138,11 +138,30 @@ bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection)
 	}
 }
 
-bool AVoxelWorld::UseItemOnBlock(FIntVector Pos, EItemType Item)
+bool AVoxelWorld::UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector ClickedFace)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Type != EBlockType::Air && Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+
+	// ShovelItem.useOn: lopata na travi, zemlji i slicnom (oznaka shovel_flattenable) pravi zemljani
+	// put, ali ne klikom na donju stranicu i samo ako je iznad zrak; svira item.shovel.flatten
+	if (Def && UToolDataLibrary::IsCorrectTool(Item, EToolClass::Shovel) && Registry->HasBlockTag(Type, TEXT("shovel_flattenable")))
+	{
+		if (ClickedFace.Z < 0 || GetBlockTypeAt(Pos + FIntVector(0, 0, 1)) != EBlockType::Air)
+		{
+			return false;
+		}
+		SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::DirtPath);
+		float Volume = 1.f;
+		float Pitch = 1.f;
+		if (USoundBase* Sound = Registry->GetEventSound(TEXT("item.shovel.flatten"), Volume, Pitch))
+		{
+			UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), Volume, Pitch);
+		}
+		return true;
+	}
+
 	if (!Def || Def->StrippedBlock == EBlockType::Air || !UToolDataLibrary::IsCorrectTool(Item, EToolClass::Axe))
 	{
 		return false;

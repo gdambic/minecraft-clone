@@ -347,14 +347,14 @@ public:
 	 * leaf decay. bDropItems=false je lom bez dropa (kopanje bez alata koji blok
 	 * zahtijeva). Sadrzaj bloka (pec) ispadne uvijek.
 	 */
-	void DestroyBlockAt(FIntVector Pos, bool bDropItems = true, EItemType Tool = EItemType::None);
+	void DestroyBlockAt(FIntVector Pos, bool bDropItems = true, EItemType Tool = EItemType::None, bool bByEntity = false);
 
 	/**
 	 * Plijen bloka razbijenog predmetom Tool (Block.getDrops): Minecraftova tablica
 	 * plijena iz Content/Data/LootTables, a za blok bez nje jedan "dropItemType".
 	 * Random je za voxel.loottest; nullptr = nasumicno.
 	 */
-	void GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& OutDrops, FRandomStream* Random = nullptr) const;
+	void GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& OutDrops, FRandomStream* Random = nullptr, bool bByEntity = true) const;
 
 	/** Provjera tablica plijena i sadrzaja bloka ([LOOT] u logu). Vraca trajanje testa. */
 	float RunLootTest();
@@ -395,6 +395,9 @@ public:
 	 * za lika s tlocrtom polumjera Radius, ili -MAX_flt ako ga nema.
 	 */
 	float FindScaffoldingFloorZ(const FVector& Feet, float Radius, bool bDescending, float MinZ) const;
+
+	/** Provjera koraka 5: pijesak, snijeg, zemljani put ([GROUND] u logu, VoxelWorldGround.cpp). */
+	float RunGroundTest();
 
 	/** Provjera skele ([SCAFFOLD] u logu, VoxelWorldScaffolding.cpp). */
 	float RunScaffoldTest();
@@ -483,6 +486,12 @@ public:
 
 	/** Je li stranica Face bloka na poziciji cvrst oslonac (Minecraft isFaceSturdy); zrak i lisce nisu. */
 	bool IsFaceSturdy(FIntVector GridPosition, FIntVector Face) const;
+
+	/** Block.isFaceFull(getCollisionShape, UP): pokriva li kolizija bloka cijelu gornju stranicu celije */
+	bool IsCollisionTopFaceFull(const FIntVector& GridPosition) const;
+
+	/** DirtPathBlock.canSurvive: iznad nije cvrsta tvar (ili su to vrata ograde) */
+	bool DirtPathCanSurvive(const FIntVector& GridPosition) const;
 
 	/** Moze li blok te vrste i stanja opstati na poziciji (Minecraft canSurvive): baklja treba oslonac. */
 	bool CanBlockSurvive(EBlockType Type, uint16 State, FIntVector GridPosition) const;
@@ -587,7 +596,7 @@ public:
 	 * Desni klik predmetom na blok (Minecraftov Item.useOn): sjekira oguli deblo i
 	 * drvo u "strippedBlock" istog stanja (AxeItem). Vraca true ako je klik potrosen.
 	 */
-	bool UseItemOnBlock(FIntVector Pos, EItemType Item);
+	bool UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector ClickedFace = FIntVector::ZeroValue);
 
 	/**
 	 * Provjera desnog klika ([USE] u logu, Docs/PLAN_AllBlocks.md): poluga, gumb

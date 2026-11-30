@@ -1,0 +1,15 @@
+{
+  "id": "glass",
+  "type": "smelting",
+  "ingredient": {
+    "items": [
+      "Sand",
+      "RedSand"
+    ]
+  },
+  "result": {
+    "item": "Glass",
+    "count": 1
+  },
+  "cookingTime": 200
+}

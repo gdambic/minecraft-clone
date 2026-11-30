@@ -135,6 +135,12 @@ namespace
 				// ExplosionCondition: bez eksplozije uvijek prolazi
 				Result.Kind = EKind::Always;
 			}
+			else if (Type == TEXT("entity_properties") && Json->GetStringField(TEXT("entity")) == TEXT("this")
+				&& Json->GetObjectField(TEXT("predicate"))->Values.Num() == 0)
+			{
+				// LootItemEntityPropertyCondition s praznim predikatom: lik koji je razbio blok postoji
+				Result.Kind = EKind::EntityPresent;
+			}
 			else if (Type == TEXT("any_of") || Type == TEXT("all_of"))
 			{
 				Result.Kind = Type == TEXT("any_of") ? EKind::AnyOf : EKind::AllOf;
@@ -365,6 +371,8 @@ namespace
 		{
 		case EKind::Always:
 			return true;
+		case EKind::EntityPresent:
+			return Context.bHasEntity;
 		case EKind::AllOf:
 			return TestConditions(Condition.Terms, Context);
 		case EKind::AnyOf:

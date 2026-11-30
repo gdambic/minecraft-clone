@@ -24,6 +24,9 @@ struct FLootContext
 	/** Predmet kojim je blok razbijen; None = ruka ili bez razbijaca (lisce koje otpada) */
 	EItemType Tool = EItemType::None;
 
+	/** Je li blok razbio lik (LootContextParams.THIS_ENTITY); otapanje i otpadanje bez oslonca nemaju lika */
+	bool bHasEntity = false;
+
 	FRandomStream* Random = nullptr;
 };
 
@@ -57,7 +60,7 @@ public:
 
 	struct FCondition
 	{
-		enum class EKind : uint8 { Never, Always, BlockState, MatchTool, AnyOf, AllOf, Inverted, TableBonus, RandomChance };
+		enum class EKind : uint8 { Never, Always, BlockState, MatchTool, AnyOf, AllOf, Inverted, TableBonus, RandomChance, EntityPresent };
 		EKind Kind = EKind::Never;
 		TArray<FCondition> Terms;
 		EBlockType Block = EBlockType::Air;                   // BlockState

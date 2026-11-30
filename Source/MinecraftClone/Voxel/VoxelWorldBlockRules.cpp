@@ -412,6 +412,52 @@ FTransform AVoxelWorld::GetBlockInstanceTransform(const FIntVector& Pos, EBlockT
 	return FTransform(Location);
 }
 
+bool AVoxelWorld::DirtPathCanSurvive(const FIntVector& GridPosition) const
+{
+	// DirtPathBlock.canSurvive: iznad nije cvrsta tvar (isSolid), ili su iznad vrata ograde
+	const FIntVector Above = GridPosition + FIntVector(0, 0, 1);
+	const EBlockType AboveType = GetBlockTypeAt(Above);
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	return !Registry || !Registry->HasBlockTag(AboveType, TEXT("legacy_solid")) || BehaviorByType[(uint16)AboveType] == EBlockBehavior::FenceGate;
+}
+
+bool AVoxelWorld::IsCollisionTopFaceFull(const FIntVector& GridPosition) const
+{
+	// Block.isFaceFull(getCollisionShape, UP): kolizija stanja pokriva cijelu gornju stranicu celije.
+	// Blok s Minecraftovom kolizijom po stanju (stepenice, snijeg) gleda svoje kutije, ostali obris
+	// stanja (puna kocka, ploca); blok bez kolizije nema stranicu
+	const EBlockType Type = GetBlockTypeAt(GridPosition);
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
+	if (!Def || !Def->bHasCollision)
+	{
+		return false;
+	}
+	const uint16 State = GetBlockStateAt(GridPosition);
+	const auto CoversTop = [](const FBox& Box, float Half)
+	{
+		return Box.Min.X <= -Half + 0.001f && Box.Min.Y <= -Half + 0.001f && Box.Max.X >= Half - 0.001f
+			&& Box.Max.Y >= Half - 0.001f && Box.Max.Z >= Half - 0.001f;
+	};
+	if (Def->StateCollision.IsValidIndex(State) && Def->StateCollision[State].Num() > 0)
+	{
+		const FQuat Rotation = Def->GetStateTransform(State, 1.f).GetRotation();
+		for (const FBox& Box : Def->StateCollision[State])
+		{
+			if (CoversTop(Box.TransformBy(FTransform(Rotation)), 0.5f))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+	if (Def->StateCollision.IsValidIndex(State))
+	{
+		return false;
+	}
+	return Def->bFullCube || CoversTop(const_cast<AVoxelWorld*>(this)->GetBlockOutlineBox(Type, State), BlockSize * 0.5f);
+}
+
 bool AVoxelWorld::IsFaceSturdy(FIntVector GridPosition, FIntVector Face) const
 {
 	// Minecraft isFaceSturdy: puna kocka je oslonac sa svih strana; lisce
@@ -490,6 +536,29 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const FIntVector Facing = Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
 		return Facing != FIntVector::ZeroValue && Registry->HasBlockTag(GetBlockTypeAt(GridPosition - Facing), TEXT("legacy_solid"));
+	}
+
+	case EBlockBehavior::SnowLayer:
+	{
+		// SnowLayerBlock.canSurvive: ne na ledu (oznaka snow_layer_cannot_survive_on), uvijek na blatu i
+		// medu (snow_layer_can_survive_on), inace na punoj gornjoj stranici kolizije bloka ispod ili na
+		// punom snijegu (8 slojeva)
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FIntVector Below = GridPosition + FIntVector(0, 0, -1);
+		const EBlockType BelowType = GetBlockTypeAt(Below);
+		if (!Registry || Registry->HasBlockTag(BelowType, TEXT("snow_layer_cannot_survive_on")))
+		{
+			return false;
+		}
+		if (Registry->HasBlockTag(BelowType, TEXT("snow_layer_can_survive_on")))
+		{
+			return true;
+		}
+		if (BehaviorByType[(uint16)BelowType] == EBlockBehavior::SnowLayer)
+		{
+			return Registry->GetBlockDefinition(BelowType)->GetStatePropertyValue(GetBlockStateAt(Below), TEXT("layers")) == TEXT("8");
+		}
+		return IsCollisionTopFaceFull(Below);
 	}
 
 	case EBlockBehavior::StandingSign:
@@ -571,6 +640,58 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 	const FIntVector Horizontal = FMath::Abs(LookDirection.X) >= FMath::Abs(LookDirection.Y)
 		? FIntVector(LookDirection.X >= 0. ? 1 : -1, 0, 0)
 		: FIntVector(0, LookDirection.Y >= 0. ? 1 : -1, 0);
+
+	// SnowLayerBlock.canBeReplaced: snijeg na snijegu dodaje sloj (na kliknutom snijegu samo klikom
+	// na gornju stranicu); jedan sloj snijega zamijeni bilo koji drugi blok
+	{
+		const FIntVector Clicked = GridPosition - ClickedFace;
+		const auto SnowLayers = [this, Registry](const FIntVector& At)
+		{
+			const EBlockType AtType = GetBlockTypeAt(At);
+			return BehaviorByType[(uint16)AtType] == EBlockBehavior::SnowLayer
+				? FCString::Atoi(*Registry->GetBlockDefinition(AtType)->GetStatePropertyValue(GetBlockStateAt(At), TEXT("layers"))) : 0;
+		};
+		if (BlockDef->Behavior == EBlockBehavior::SnowLayer)
+		{
+			// SnowLayerBlock.getStateForPlacement: snijeg na mjestu snijega dobiva sloj vise (najvise 8)
+			const FIntVector Target = ClickedFace.Z > 0 && SnowLayers(Clicked) > 0 && SnowLayers(Clicked) < 8 ? Clicked
+				: SnowLayers(GridPosition) > 0 && SnowLayers(GridPosition) < 8 ? GridPosition : FIntVector(INT32_MAX);
+			if (Target.X != INT32_MAX)
+			{
+				const FString NewLayers = FString::FromInt(FMath::Min(8, SnowLayers(Target) + 1));
+				if (!SetBlockStateAt(Target, BlockDef->WithStatePropertyValue(GetBlockStateAt(Target), TEXT("layers"), NewLayers)))
+				{
+					return false;
+				}
+				UBlockSoundLibrary::PlayBlockSound(this, BlockDef->BlockType, EBlockSoundEvent::Place, GridToWorld(Target.X, Target.Y, Target.Z));
+				NotifyNeighborsChanged(Target);
+				return true;
+			}
+		}
+		else
+		{
+			const FIntVector Replace = ClickedFace != FIntVector::ZeroValue && SnowLayers(Clicked) == 1 ? Clicked
+				: SnowLayers(GridPosition) == 1 ? GridPosition : FIntVector(INT32_MAX);
+			if (Replace.X != INT32_MAX)
+			{
+				const uint16 SnowState = GetBlockStateAt(Replace);
+				const EBlockType SnowType = GetBlockTypeAt(Replace);
+				SetBlockType(Replace.X, Replace.Y, Replace.Z, EBlockType::Air);
+				if (PlaceItemAt(Replace, Item, ClickedFace, LookDirection, HitLocation, bSecondaryUse))
+				{
+					return true;
+				}
+				SetBlockType(Replace.X, Replace.Y, Replace.Z, SnowType, SnowState);
+				return false;
+			}
+		}
+	}
+
+	if (BlockDef->Behavior == EBlockBehavior::DirtPath && !DirtPathCanSurvive(GridPosition))
+	{
+		// DirtPathBlock.getStateForPlacement: pod cvrstom tvari se postavi zemlja
+		return PlaceBlockAt(GridPosition, EBlockType::Dirt);
+	}
 
 	if (BlockDef->Behavior == EBlockBehavior::Scaffolding)
 	{
@@ -804,6 +925,11 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 
 		default:
 			break;
+		}
+		// BlockItem.canPlace: blok mora moci opstati na mjestu (mustSurvive)
+		if (!CanBlockSurvive(Type, State, GridPosition))
+		{
+			return false;
 		}
 		// getStateForPlacement ograde, zida, ploce i stepenica: stanje po susjedima. Samo pri
 		// postavljanju igraca - blok postavljen sa zadanim stanjem (nacrt) ga zadrzava, kao setBlock

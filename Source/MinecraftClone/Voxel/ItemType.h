@@ -497,5 +497,11 @@ enum class EItemType : uint16
 	PaleOakSign,
 	SpruceHangingSign,
 	SpruceSign,
-	Scaffolding
+	Scaffolding,
+	DirtPath,
+	RedSand,
+	Sand,
+	Snow,
+	SnowBlock,
+	Snowball
 };

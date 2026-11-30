@@ -1003,6 +1003,49 @@
     }
   },
   {
+    "group": "Sand",
+    "hit": [
+      "/Game/Audio/Blocks/Sand/Hit_1",
+      "/Game/Audio/Blocks/Sand/Hit_2",
+      "/Game/Audio/Blocks/Sand/Hit_3",
+      "/Game/Audio/Blocks/Sand/Hit_4",
+      "/Game/Audio/Blocks/Sand/Hit_5"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Sand/Break_1",
+      "/Game/Audio/Blocks/Sand/Break_2",
+      "/Game/Audio/Blocks/Sand/Break_3",
+      "/Game/Audio/Blocks/Sand/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Sand/Place_1",
+      "/Game/Audio/Blocks/Sand/Place_2",
+      "/Game/Audio/Blocks/Sand/Place_3",
+      "/Game/Audio/Blocks/Sand/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "step/sand1.ogg",
+        "step/sand2.ogg",
+        "step/sand3.ogg",
+        "step/sand4.ogg",
+        "step/sand5.ogg"
+      ],
+      "break": [
+        "dig/sand1.ogg",
+        "dig/sand2.ogg",
+        "dig/sand3.ogg",
+        "dig/sand4.ogg"
+      ],
+      "place": [
+        "dig/sand1.ogg",
+        "dig/sand2.ogg",
+        "dig/sand3.ogg",
+        "dig/sand4.ogg"
+      ]
+    }
+  },
+  {
     "group": "Scaffolding",
     "hit": [
       "/Game/Audio/Blocks/Scaffolding/Hit_1",
@@ -1046,6 +1089,47 @@
         "block/scaffold/place2.ogg",
         "block/scaffold/place3.ogg",
         "block/scaffold/place4.ogg"
+      ]
+    }
+  },
+  {
+    "group": "Snow",
+    "hit": [
+      "/Game/Audio/Blocks/Snow/Hit_1",
+      "/Game/Audio/Blocks/Snow/Hit_2",
+      "/Game/Audio/Blocks/Snow/Hit_3",
+      "/Game/Audio/Blocks/Snow/Hit_4"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Snow/Break_1",
+      "/Game/Audio/Blocks/Snow/Break_2",
+      "/Game/Audio/Blocks/Snow/Break_3",
+      "/Game/Audio/Blocks/Snow/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Snow/Place_1",
+      "/Game/Audio/Blocks/Snow/Place_2",
+      "/Game/Audio/Blocks/Snow/Place_3",
+      "/Game/Audio/Blocks/Snow/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "step/snow1.ogg",
+        "step/snow2.ogg",
+        "step/snow3.ogg",
+        "step/snow4.ogg"
+      ],
+      "break": [
+        "dig/snow1.ogg",
+        "dig/snow2.ogg",
+        "dig/snow3.ogg",
+        "dig/snow4.ogg"
+      ],
+      "place": [
+        "dig/snow1.ogg",
+        "dig/snow2.ogg",
+        "dig/snow3.ogg",
+        "dig/snow4.ogg"
       ]
     }
   },

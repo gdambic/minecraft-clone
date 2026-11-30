@@ -33,7 +33,7 @@ run() {   # run <oznaka> <timeout s> <argumenti...>
 # Soak se ne gasi sam
 run soak 240 -VoxelSoakTest
 for t in torchtest furnacetest buildtest tooltest pickaxetest particletest entitylighttest cavetest deeptest \
-	cracktest pickuptest modeltest ticktest usetest loottest cubetest shapetest connecttest stairtest doortest climbtest signtest signtexttest scaffoldtest; do
+	cracktest pickuptest modeltest ticktest usetest loottest cubetest shapetest connecttest stairtest doortest climbtest signtest signtexttest scaffoldtest groundtest; do
 	run "$t" 180 "-ExecCmds=voxel.$t"
 done
 

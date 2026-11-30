@@ -173,7 +173,7 @@ bool UBlockMiningComponent::TickMining(float DeltaTime, EItemType HeldItem)
 		UpdateCrack();
 
 		// Drop samo ako je blok kopan alatom koji ga moze pozeti; sto ispadne ovisi i o alatu (skare)
-		VoxelWorld->DestroyBlockAt(BrokenPos, bCanHarvest, HeldItem);
+		VoxelWorld->DestroyBlockAt(BrokenPos, bCanHarvest, HeldItem, /*bByEntity=*/true);
 		return true;
 	}
 

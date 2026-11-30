@@ -471,5 +471,10 @@ enum class EBlockType : uint16
 	SpruceSign,
 	SpruceWallHangingSign,
 	SpruceWallSign,
-	Scaffolding
+	Scaffolding,
+	DirtPath,
+	RedSand,
+	Sand,
+	Snow,
+	SnowBlock
 };

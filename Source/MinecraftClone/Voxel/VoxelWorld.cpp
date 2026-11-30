@@ -2945,7 +2945,7 @@ bool AVoxelWorld::ResolveHitToGrid(const FHitResult& Hit, FIntVector& OutPos, EB
 	return true;
 }
 
-void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems, EItemType Tool)
+void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems, EItemType Tool, bool bByEntity)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
 	if (Type == EBlockType::Air)
@@ -2956,7 +2956,7 @@ void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems, EItemType Tool
 	if (bDropItems)
 	{
 		TArray<FLootDrop> Drops;
-		GetBlockDrops(Type, GetBlockStateAt(Pos), Tool, Drops);
+		GetBlockDrops(Type, GetBlockStateAt(Pos), Tool, Drops, nullptr, bByEntity);
 
 		// GridToWorld je srediste bloka (kocka centrirana na pivotu). Kao u
 		// Minecraftu (Block.popResource) drop dobije pomak do ±0.25 bloka po osi.
@@ -2977,7 +2977,7 @@ void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems, EItemType Tool
 	NotifyBlockDestroyed(Pos, Type);
 }
 
-void AVoxelWorld::GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& OutDrops, FRandomStream* Random) const
+void AVoxelWorld::GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& OutDrops, FRandomStream* Random, bool bByEntity) const
 {
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
@@ -3002,6 +3002,7 @@ void AVoxelWorld::GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, T
 	Context.State = State;
 	Context.BlockDef = Def;
 	Context.Tool = Tool;
+	Context.bHasEntity = bByEntity;
 	Context.Random = Random ? Random : &LocalRandom;
 	Table->GetRandomItems(Context, OutDrops);
 }

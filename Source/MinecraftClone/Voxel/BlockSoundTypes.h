@@ -46,7 +46,9 @@ enum class EBlockSoundGroup : uint8
 	BambooWoodHangingSign,
 	CherryWoodHangingSign,
 	HangingSign,
-	Scaffolding
+	Scaffolding,
+	Sand,
+	Snow
 };
 
 /** Dogadaj koji se cuje - svaki ima vlastitu listu sampleova u grupi. */
