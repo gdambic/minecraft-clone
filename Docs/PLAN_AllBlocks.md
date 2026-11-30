@@ -1,7 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 5 su gotovi (vidi "Što je napravljeno" na kraju).
-Sljedeći je korak 6. Otvoreno je
+Stanje: odluke su donesene, koraci 1 do 5 i dio 6a su gotovi (vidi "Što je napravljeno" na kraju).
+Sljedeći je korak 6, dio 6b (odjeljak 5c). Otvoreno je
 jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
@@ -222,6 +222,57 @@ bloka. Ide u dva dijela: 4f1 su blokovi (modeli za sva drva, postavljanje i oslo
 `StandingSignBlock`, `WallSignBlock`, `CeilingHangingSignBlock`, `WallHangingSignBlock`),
 a 4f2 tekst (sadržaj bloka s prednjom i stražnjom stranom, prozor za upis, crtanje
 teksta na znaku).
+
+## 5c. Korak 6 u pojedinostima
+
+Korak 6 ima 76 blokova u 40 Minecraftovih klasa. Jar je pročitan za ono o čemu ovisi
+podjela. Sadnica raste samo uz svjetlo 9 iznad sebe (`SaplingBlock.randomTick`,
+`getMaxLocalRawBrightness`), a bambus isto tako (`BambooStalkBlock.randomTick`,
+`getRawBrightness`), pa po odluci 5 sami od sebe ne rastu. Kakao (`CocoaBlock`), povijuša
+(`VineBlock`), špiljske vriježe (`GrowingPlantHeadBlock`) i viseća sadnica mangrove rastu
+bez provjere svjetla, pa rastu kao u Minecraftu. Koštano brašno ne gleda svjetlo; ono
+raste sve što Minecraft raste osim stabala, jer sadnica i azaleja traže generator drva
+koji igra nema (stabla ostalih drva dolaze s novim biomima). Klik brašnom na sadnicu za
+sada ne radi ništa i brašno se ne troši.
+
+Korak ide u šest dijelova, svaki s testom.
+
+Dio 6a: lišće svih drva i sadnice. Lišće dobiva Minecraftovu udaljenost do debla
+(`distance` 1 do 7) i oznaku `persistent` za lišće koje je postavio igrač
+(`LeavesBlock`). Udaljenost se računa po šest susjeda kad se susjed promijeni, a lišće
+na udaljenosti 7 koje nije postavio igrač istrune u nasumičnom ticku. To zamjenjuje
+današnje trulenje hrastovog i brezovog lišća pretragom do šest blokova, a generator
+stabala lišću upisuje udaljenost kao Minecraftov `TreeFeature`. Boja lišća je
+Minecraftova (`BlockColors`): smreka i breza stalnu boju, hrast, prašuma, akacija, tamni
+hrast, mangrova i povijuša boju bioma. Sadnice svih drva, sadnica mangrove, azaleja i
+cvjetna azaleja postavljaju se kao blokovi na zemlju, bez kolizije, i ne rastu.
+
+Dio 6b: trava i cvijeće. Niska trava, paprat, grm, suhi grm, suha trava, svjetlucavi grm,
+cvijeće, oko-cvijet (otvara se noću, zatvara danju), te dvostruke biljke: visoka trava,
+velika paprat, suncokret, jorgovan, ružin grm, božur i vrčasta biljka. Biljke stoje na
+zemlji, nemaju koliziju, travu zamijeni blok koji se na nju postavi, a model je
+pomaknut za nasumični pomak po položaju kao Minecraftov `OffsetType`. Uz njih dolaze
+škare (recept, brzina kopanja, uvjet `match_tool` u tablicama plijena), bez kojih trava
+i lišće ispuštaju samo ono što Minecraft ispušta bez njih.
+
+Dio 6c: koštano brašno. Predmet s receptom iz kosti i bloka kosti, desni klik po
+`BonemealableBlock` svakog bloka (trava po travnatom bloku, visoka trava iz niske,
+cvijeće koje se umnoži, mahovina koja se širi) i zelene čestice.
+
+Dio 6d: puni blokovi. Bundeva, izrezbarena bundeva (škare je izrezbare), lubenica s
+krišom lubenice, blokovi velikih gljiva sa stranicama po susjedima
+(`HugeMushroomBlock`), mahovina, blijeda mahovina i korijenje mangrove. Time dobivaju
+recept mahovinasti tepih, mahovinasta kaldrma i mahovinaste kamene cigle.
+
+Dio 6e: plosnate i viseće biljke. Lišće na tlu, ružičaste latice i divlje cvijeće slažu
+se do četiri komada u bloku (`FlowerBedBlock`, `LeafLitterBlock`), blijedi mahovinasti
+tepih dobiva stranice po susjedima, a svjetlucavi lišaj i povijuša prianjaju na više
+stranica bloka (`MultifaceBlock`); povijuša je penjalica i širi se. Viseće korijenje,
+blijeda viseća mahovina i cvijet spora vise s bloka iznad.
+
+Dio 6f: biljke koje rastu bez neba. Kakao na deblu prašume, špiljske vriježe s
+bobicama koje svijetle, bambus i mladica bambusa (rastu samo brašnom), te velika i mala
+kapljičasta biljka; velika se nagne kad igrač stane na nju.
 
 ## 6. Kako se provjerava
 
@@ -702,3 +753,40 @@ Provjera: `voxel.groundtest` (`[GROUND] test GOTOVO: neuspjelih provjera 0 -> OK
 njihova visina i kolizija, oslonac snijega, zamjena jednog sloja, otapanje uz baklju, plijen,
 zemljani put (lopata, ispod bloka, tick u zemlju), recepti i pad pijeska.
 
+
+Korak 6, dio 6a, gotov je: lišće svih jedanaest drva, osam sadnica, sadnica mangrove, azaleja i
+cvjetna azaleja. Hrastovo i brezovo lišće i sadnice više nisu ručno pisani nego generirani kao ostali.
+
+Lišće prati `LeavesBlock` (provjereno u bytecodeu). Nosi udaljenost do debla (`distance`, 1 do 7) i
+`persistent`. Kad se susjed promijeni, lišće zakaže tick ako susjed nije deblo ili udaljenost ne
+odgovara, a u ticku uzme najmanju udaljenost susjeda plus jedan; deblo je svaki blok s oznakom `logs`
+(udaljenost 0), a svaki blok sa svojstvom `distance` daje svoju vrijednost (u Minecraftu i skela).
+Promjena se javlja susjedima, pa se udaljenost širi tick po tick. Lišće koje je postavio igrač je
+`persistent` i ne trune; ostalo lišće na udaljenosti 7 istrune u nasumičnom ticku i ispusti plijen
+bez alata. Time je uklonjeno staro trulenje (pretraga do šest blokova svake 2.5 sekunde). Generator
+stabala lišću upisuje udaljenost pretragom od debla kroz krošnju, kao `TreeFeature.updateLeaves`, pa
+chunk sa stablom sada ima zapisana stanja. Lišće u izložbi je `persistent`, jer uz njega nema debla.
+Svjetlo kroz lišće pada kao kroz zrak: Minecraft oduzima `max(1, lightBlock)`, a lišće ima 1.
+
+Boja je Minecraftova (`BlockColors`, `FoliageColor`): smreka 619961 i breza 80A755 stalno, hrast,
+prašuma, akacija, tamni hrast i mangrova boja bioma, a trešnja, azaleja i blijedi hrast bez boje.
+Materijal lišća sada boji sve stranice, a ikona lišća crta stražnje plohe kroz rupe, kao Minecraft.
+
+Sadnice, azaleje i sadnica mangrove stoje na bloku s oznakom `dirt` (`VegetationBlock.mayPlaceOn`),
+azaleja i sadnica mangrove još i na glini, i otpadnu s plijenom kad podloge nestane. Postavljena
+sadnica mangrove je odrasla (`age` 4) i ne visi; viseća treba lišće mangrove iznad sebe. Azaleja je
+grm s kolizijom od pet kutija, ostale biljke su prolazne. Sadnice ne rastu (odluka 5).
+
+Model biljke (`block/cross`) ima ravne elemente s obje suprotne stranice u istoj ravnini; Minecraft
+svaku crta samo s njezine strane, a materijal modela u igri je dvostran, pa su se stranice borile oko
+piksela i treperile. Stranica ravnog elementa koji ima i suprotnu stranicu sada je pomaknuta 0.02
+piksela prema van, pa se s bilo koje strane vidi ona koja gleda prema promatraču.
+
+Pojednostavljeno: lišće ne ispušta čestice lišća koje pada (`TintedParticleLeavesBlock`), ni kapi
+vode. Ikona lišća nosi boju prvog bioma, a Minecraft predmetu lišća daje stalnu boju (`FOLIAGE_DEFAULT`),
+kao što igra već radi i za travu.
+
+Provjera: `voxel.leaftest` (`[LEAF] test GOTOVO: neuspjelih provjera 0 -> OK`): podaci lišća i
+biljaka, boja, udaljenost svakog lišća stabala oko igrača prema `updateDistance`, niz lišća uz deblo
+(1 do 6, pa 7), trulenje samo na 7, niz bez debla (sve 7, sve istrune, igračevo ostaje), postavljanje
+sadnica, viseća sadnica mangrove, otpadanje bez zemlje i kolizija azaleje.

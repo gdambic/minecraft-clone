@@ -55,7 +55,17 @@ STEPS = [
                "StandingSignBlock", "WallSignBlock", "CeilingHangingSignBlock", "WallHangingSignBlock",  # dio 4f1
                "ScaffoldingBlock"}),                                                              # dio 4e2
     ("step5", None),
+    ("step6", {"TintedParticleLeavesBlock", "UntintedParticleLeavesBlock", "MangroveLeavesBlock",     # dio 6a
+               "SaplingBlock", "MangrovePropaguleBlock", "AzaleaBlock"}),
 ]
+
+# Boja lisca po BlockColors (provjereno u bytecodeu): smreka i breza stalna boja (FoliageColor
+# FOLIAGE_EVERGREEN, FOLIAGE_BIRCH), ostalo navedeno boja bioma; tresnja, azaleja i blijedi hrast bez boje
+LEAF_TINTS = {"spruce_leaves": "evergreen", "birch_leaves": "birch", "oak_leaves": "foliage", "jungle_leaves": "foliage",
+              "acacia_leaves": "foliage", "dark_oak_leaves": "foliage", "mangrove_leaves": "foliage"}
+
+# Biljka uz VegetationBlock.mayPlaceOn (oznaka dirt) stoji jos i na ovim blokovima (AzaleaBlock, MangrovePropaguleBlock)
+VEGETATION_ALSO_ON = {"AzaleaBlock": ["clay"], "MangrovePropaguleBlock": ["clay"]}
 
 # Ponasanje bloka s modelom po Minecraftovoj klasi
 MODEL_BEHAVIORS = {
@@ -78,6 +88,9 @@ MODEL_BEHAVIORS = {
     "CeilingHangingSignBlock": "CeilingHangingSign",
     "WallHangingSignBlock": "WallHangingSign",
     "ScaffoldingBlock": "Scaffolding",
+    "SaplingBlock": "Vegetation",
+    "AzaleaBlock": "Vegetation",
+    "MangrovePropaguleBlock": "MangrovePropagule",
     "SnowLayerBlock": "SnowLayer",
     "DirtPathBlock": "DirtPath",
 }
@@ -129,7 +142,7 @@ USE_SOUNDS = {
 # Oznake blokova koje pravila igre citaju (Content/Data/Generated/BlockTags.json). Uz
 # Minecraftove oznake "connection_exception" je Block.isExceptionForConnection (provjereno
 # u bytecodeu): lisce, barijera, bundeve, lubenica i shulker kutije.
-GAME_TAGS = ("walls", "fences", "wooden_fences", "wall_post_override", "climbable", "all_hanging_signs",
+GAME_TAGS = ("dirt", "logs", "walls", "fences", "wooden_fences", "wall_post_override", "climbable", "all_hanging_signs",
              "wall_hanging_signs", "snow_layer_cannot_survive_on", "snow_layer_can_survive_on")
 
 # ShovelItem.FLATTENABLES (provjereno u bytecodeu): lopata desnim klikom pravi zemljani put
@@ -154,6 +167,7 @@ TIER_TAGS = (("needs_diamond_tool", "Diamond"), ("needs_iron_tool", "Iron"), ("n
 # Kocka iz modela: roditelj -> (gornja, bocna, donja) kljuc teksture u modelu
 CUBE_PARENTS = {
     "block/cube_all": ("all", "all", "all"),
+    "block/leaves": ("all", "all", "all"),
     "block/cube_column": ("end", "side", "end"),
     "block/cube_column_horizontal": ("end", "side", "end"),
     "block/cube_column_uv_locked_x": ("end", "side", "end"),
@@ -677,6 +691,13 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry["properties"] = properties
         if behavior in STATE_COLLISION:
             entry["collision"] = state_collision(block, properties)
+        if behavior in ("Vegetation", "MangrovePropagule"):
+            also = VEGETATION_ALSO_ON.get(block["class"][0])
+            if also:
+                entry["placeOn"] = [camel(b) for b in also]
+            # Azaleja ima koliziju (grm), ostale biljke ne
+            if state["collision"]:
+                entry["collision"] = state_collision(block, properties)
         # ScaffoldingBlock.getCollisionShape ovisi o liku (iznad skele, Shift), pa blok nema kolizije
         # u svijetu, a kutiju za nisan zadrzava; pod pod nogama racuna UVoxelCharacterMovement
         if behavior == "Scaffolding":
@@ -692,6 +713,23 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         models, textures = translate_models(jar, short)
         entry.update(models)
         entry["atlas"] = textures
+        return entry
+
+    # LeavesBlock: kocka s izrezanim pikselima i stanjem koje ne mijenja izgled (udaljenost do debla,
+    # postavio igrac). Svjetlo prolazi kao kroz zrak: LightEngine oduzima max(1, lightBlock), a lisce ima 1.
+    # Susjede sakriva kao i dosad hrastovo lisce (Minecraft ih s "fancy" grafikom crta).
+    if "LeavesBlock" in block["class"]:
+        defaults = dict(part.split("=") for part in state["state"].split(",") if part)
+        entry.pop("fullCube", None)
+        entry.pop("translucent", None)
+        entry["blocksLight"] = False
+        entry["sturdy"] = False
+        entry["masked"] = True
+        entry["behavior"] = "Leaves"
+        entry["properties"] = {k: sorted(v, key=lambda value: value != defaults.get(k))
+                               for k, v in block["properties"].items() if k in ("distance", "persistent")}
+        if short in LEAF_TINTS:
+            entry["biomeTint"] = LEAF_TINTS[short]
         return entry
 
     # Stanja koja mijenjaju izgled: os stupa i smjer glazirane terakote

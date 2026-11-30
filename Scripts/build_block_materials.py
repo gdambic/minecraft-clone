@@ -495,9 +495,10 @@ def build_master_material(asset_name, masked, with_tint=False, light_collection=
     top_mask = sharp_mask(10.0, 400)
     bottom_mask = sharp_mask(-10.0, 620)
 
-    # --- biome tint grana (samo opaque master dok je lisce izvan opsega) ---
+    # --- biome tint grana: opaque master boja vrh trave i rub, masked (lisce) sve strane ---
     top_source = samplers["Top"]
     side_source = samplers["Side"]
+    bottom_source = samplers["Bottom"]
     if with_tint:
         custom_data = _expr(material, unreal.MaterialExpressionPerInstanceCustomData3Vector,
                             -1100, -600)
@@ -520,6 +521,17 @@ def build_master_material(asset_name, masked, with_tint=False, light_collection=
         _connect(final_tint, "", tinted_top, "B")
         top_source = tinted_top
 
+    if with_tint and masked:
+        # Lisce (BlockColors): Minecraftov model lisca ima tintindex na svih sest stranica
+        tinted_side = _expr(material, unreal.MaterialExpressionMultiply, -700, -100)
+        _connect(samplers["Side"], "", tinted_side, "A")
+        _connect(final_tint, "", tinted_side, "B")
+        side_source = tinted_side
+        tinted_bottom = _expr(material, unreal.MaterialExpressionMultiply, -700, 100)
+        _connect(samplers["Bottom"], "", tinted_bottom, "A")
+        _connect(final_tint, "", tinted_bottom, "B")
+        bottom_source = tinted_bottom
+    elif with_tint:
         # Side: tintani overlay (rub trave) preko netintane zemlje
         overlay = _expr(material, unreal.MaterialExpressionTextureSampleParameter2D,
                         -1100, -100)
@@ -605,7 +617,7 @@ def build_master_material(asset_name, masked, with_tint=False, light_collection=
 
     lerp_bottom = _expr(material, unreal.MaterialExpressionLinearInterpolate, 50, 200)
     _connect(lerp_top, "", lerp_bottom, "A")
-    _connect(samplers["Bottom"], "", lerp_bottom, "B")
+    _connect(bottom_source, "", lerp_bottom, "B")
     _connect(bottom_mask, "", lerp_bottom, "Alpha")
 
     _connect_property(lerp_bottom, "", material, unreal.MaterialProperty.MP_BASE_COLOR)
@@ -997,13 +1009,12 @@ def main():
 
     fix_texture_import_settings()
 
-    # Tint grana samo u opaque masteru - lisce (masked) je izvan opsega dok
-    # se biome tint ne prosiri na foliage (PLAN_Biomes.md)
+    # Tint grana u opaque masteru (trava) i masked masteru (lisce, sve strane)
     light_collection = ensure_light_collection()
     masters = {
         MASTER_OPAQUE: build_master_material(MASTER_OPAQUE, masked=False, with_tint=True,
                                              light_collection=light_collection),
-        MASTER_MASKED: build_master_material(MASTER_MASKED, masked=True,
+        MASTER_MASKED: build_master_material(MASTER_MASKED, masked=True, with_tint=True,
                                              light_collection=light_collection),
         MASTER_TRANSLUCENT: build_master_material(MASTER_TRANSLUCENT, masked=False, translucent=True,
                                                   light_collection=light_collection),

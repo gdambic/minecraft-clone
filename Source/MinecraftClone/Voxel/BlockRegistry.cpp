@@ -108,6 +108,18 @@ namespace
 			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Stripped);
 			Def.StrippedBlock = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
 		}
+		const TArray<TSharedPtr<FJsonValue>>* PlaceOn = nullptr;
+		if (Entry->TryGetArrayField(TEXT("placeOn"), PlaceOn))
+		{
+			for (const TSharedPtr<FJsonValue>& Name : *PlaceOn)
+			{
+				const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Name->AsString());
+				if (Value != INDEX_NONE)
+				{
+					Def.PlaceOn.Add((EBlockType)Value);
+				}
+			}
+		}
 
 		// "properties": { "facing": ["north", "south", "west", "east"] }
 		const TSharedPtr<FJsonObject>* Properties = nullptr;
@@ -1216,9 +1228,10 @@ int32 UBlockRegistry::GetBiomeCount() const
 
 FLinearColor UBlockRegistry::GetDefaultBiomeTint(EBiomeTintType TintType) const
 {
-	if (TintType == EBiomeTintType::None)
+	FLinearColor Fixed;
+	if (GetFixedTint(TintType, Fixed))
 	{
-		return FLinearColor::White;
+		return Fixed;
 	}
 	const FBiomeDefinition& Biome = GetBiome(0);
 	return TintType == EBiomeTintType::Foliage ? Biome.FoliageTint : Biome.GrassTint;

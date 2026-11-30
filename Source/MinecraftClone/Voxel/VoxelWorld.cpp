@@ -553,9 +553,20 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 			}
 			Params.ShowcaseBlocks.Add(Def.BlockType);
 
-			// Redovi izlozbe su sjeverno od mjesta na kojem igrac pocinje, pa pec gleda na jug, prema njemu
-			Params.ShowcaseStates.Add(Def.Behavior == EBlockBehavior::Furnace
-				? Def.WithStatePropertyValue(0, TEXT("facing"), TEXT("south")) : 0);
+			// Redovi izlozbe su sjeverno od mjesta na kojem igrac pocinje, pa pec gleda na jug, prema njemu.
+			// Lisce u izlozbi nema debla, pa je postavljeno kao da ga je postavio igrac (ne trune)
+			Params.ShowcaseStates.Add(Def.Behavior == EBlockBehavior::Furnace ? Def.WithStatePropertyValue(0, TEXT("facing"), TEXT("south"))
+				: Def.Behavior == EBlockBehavior::Leaves ? Def.WithStatePropertyValue(0, TEXT("persistent"), TEXT("true"))
+				: 0);
+		}
+
+		// Lisce stabala: stanje za svaku udaljenost do debla (hrast i breza imaju ista svojstva)
+		if (const FBlockDefinition* Leaves = Registry->GetBlockDefinition(EBlockType::OakLeaves))
+		{
+			for (int32 Distance = 1; Distance <= 7; Distance++)
+			{
+				Params.LeafDistanceStates[Distance] = Leaves->WithStatePropertyValue(0, TEXT("distance"), FString::FromInt(Distance));
+			}
 		}
 	}
 
@@ -737,15 +748,6 @@ void AVoxelWorld::GenerateWorld()
 	UE_LOG(LogTemp, Warning, TEXT("[PERF]   fiksni (assets)      %8.1f ms  (%.0f%%)"),
 		AssetMs, TotalMs > 0.0 ? AssetMs / TotalMs * 100.0 : 0.0);
 	UE_LOG(LogTemp, Warning, TEXT("[PERF] ================================================"));
-
-	// Pokreni timer za leaf decay (svakih 2.5 sekundi)
-	GetWorld()->GetTimerManager().SetTimer(
-		LeafDecayTimerHandle,
-		this,
-		&AVoxelWorld::ProcessLeafDecay,
-		2.5f,
-		true // Looping
-	);
 
 	// Streaming petlja - puni svijet oko igraca do punih radijusa i dalje ga odrzava
 	GetWorld()->GetTimerManager().SetTimer(
@@ -1062,9 +1064,6 @@ void AVoxelWorld::UnloadChunk(const FIntPoint& Coord)
 	{
 		RemoveDeepSection(*Chunk, Section);
 	}
-
-	// Decay provjere za pozicije koje vise nisu ucitane su bespredmetne
-	LeavesToCheck.RemoveAll([&Coord](const FIntVector& P) { return GridToChunk(P) == Coord; });
 
 	StashBlockTicksOfChunk(Coord);
 
@@ -3060,16 +3059,6 @@ void AVoxelWorld::NotifyBlockDestroyed(FIntVector GridPosition, EBlockType Destr
 	// Susjedi su mozda upravo postali izlozeni -> lazy instanca
 	EnsureNeighborVisuals(GridPosition);
 
-	// Leaf decay notifikacije
-	if (DestroyedType == EBlockType::OakLog || DestroyedType == EBlockType::BirchLog)
-	{
-		OnLogDestroyed(GridPosition);
-	}
-	else if (DestroyedType == EBlockType::OakLeaves || DestroyedType == EBlockType::BirchLeaves)
-	{
-		OnLeafDecayed(GridPosition);
-	}
-
 	// Baklja koja se oslanjala na ovaj blok otpada
 	NotifyNeighborsChanged(GridPosition);
 }
@@ -3119,9 +3108,10 @@ FBiomeDefinition AVoxelWorld::GetBiomeAt(int32 X, int32 Y) const
 
 FLinearColor AVoxelWorld::GetBiomeTintAt(FIntVector Pos, EBiomeTintType TintType) const
 {
-	if (TintType == EBiomeTintType::None)
+	FLinearColor Fixed;
+	if (GetFixedTint(TintType, Fixed))
 	{
-		return FLinearColor::White;
+		return Fixed;
 	}
 	const FBiomeDefinition Biome = GetBiomeAt(Pos.X, Pos.Y);
 	return TintType == EBiomeTintType::Foliage ? Biome.FoliageTint : Biome.GrassTint;
@@ -3870,154 +3860,3 @@ void AVoxelWorld::SpawnMobs()
 	}
 }
 
-// === LEAF DECAY ===
-
-void AVoxelWorld::OnLogDestroyed(FIntVector LogPosition)
-{
-	// Dodaj svo lišće unutar 6 blokova (Manhattan distance) u listu za provjeru
-	for (int32 X = -6; X <= 6; X++)
-	{
-		for (int32 Y = -6; Y <= 6; Y++)
-		{
-			for (int32 Z = -6; Z <= 6; Z++)
-			{
-				// Manhattan distance provjera
-				if (FMath::Abs(X) + FMath::Abs(Y) + FMath::Abs(Z) > 6)
-				{
-					continue;
-				}
-
-				FIntVector CheckPos = LogPosition + FIntVector(X, Y, Z);
-				EBlockType Type = GetBlockTypeAt(CheckPos);
-
-				if (Type == EBlockType::OakLeaves || Type == EBlockType::BirchLeaves)
-				{
-					LeavesToCheck.AddUnique(CheckPos);
-				}
-			}
-		}
-	}
-}
-
-void AVoxelWorld::OnLeafDecayed(FIntVector LeafPosition)
-{
-	// Kad list propadne, dodaj sve listove unutar Manhattan 6 u listu za provjeru
-	// Ovo hvata listove koji su možda već bili provjereni ali su izgubili vezu
-	for (int32 X = -6; X <= 6; X++)
-	{
-		for (int32 Y = -6; Y <= 6; Y++)
-		{
-			for (int32 Z = -6; Z <= 6; Z++)
-			{
-				if (FMath::Abs(X) + FMath::Abs(Y) + FMath::Abs(Z) > 6)
-				{
-					continue;
-				}
-
-				FIntVector CheckPos = LeafPosition + FIntVector(X, Y, Z);
-				EBlockType Type = GetBlockTypeAt(CheckPos);
-
-				if (Type == EBlockType::OakLeaves || Type == EBlockType::BirchLeaves)
-				{
-					LeavesToCheck.AddUnique(CheckPos);
-				}
-			}
-		}
-	}
-}
-
-void AVoxelWorld::ProcessLeafDecay()
-{
-	if (LeavesToCheck.Num() == 0)
-	{
-		return;
-	}
-
-	// Procesiraj batch listova po tikcu (performance)
-	int32 BatchSize = FMath::Min(10, LeavesToCheck.Num());
-
-	for (int32 i = 0; i < BatchSize; i++)
-	{
-		FIntVector LeafPos = LeavesToCheck[0];
-		LeavesToCheck.RemoveAt(0);
-
-		// Provjeri je li još uvijek lišće (u podacima)
-		EBlockType Type = GetBlockTypeAt(LeafPos);
-		if (Type != EBlockType::OakLeaves && Type != EBlockType::BirchLeaves)
-		{
-			continue;
-		}
-
-		// Provjeri ima li vezu s logom
-		if (!HasLogConnection(LeafPos))
-		{
-			// Nema veze - decay: instant unistenje bez promoviranja u actor; plijen
-			// iz tablice lisca bez alata (sadnica, stap, jabuka)
-			DestroyBlockAt(LeafPos);
-		}
-	}
-}
-
-bool AVoxelWorld::HasLogConnection(FIntVector LeafPosition) const
-{
-	// BFS pretraga za log unutar 6 blokova Manhattan distance
-	TSet<FIntVector> Visited;
-	TArray<FIntVector> Queue;
-	Queue.Add(LeafPosition);
-
-	while (Queue.Num() > 0)
-	{
-		FIntVector Current = Queue[0];
-		Queue.RemoveAt(0);
-
-		if (Visited.Contains(Current))
-		{
-			continue;
-		}
-		Visited.Add(Current);
-
-		// Provjeri Manhattan distance od početne pozicije
-		int32 Distance = FMath::Abs(Current.X - LeafPosition.X) +
-		                 FMath::Abs(Current.Y - LeafPosition.Y) +
-		                 FMath::Abs(Current.Z - LeafPosition.Z);
-		if (Distance > 6)
-		{
-			continue;
-		}
-
-		// BFS je dotakao neucitan chunk - prekini konzervativno kao "ima vezu"
-		// (plan 3.8): decay je kozmetika, bolje lazno "povezano" nego rupa u
-		// krosnji cije je deblo iza granice ucitanog svijeta.
-		const FVoxelChunk* Chunk = FindChunk(GridToChunk(Current));
-		if (!Chunk || Chunk->State == EChunkState::Generating)
-		{
-			return true;
-		}
-
-		EBlockType Type = GetBlockTypeAt(Current);
-		if (Type == EBlockType::Air)
-		{
-			continue;
-		}
-
-		// Pronašli smo log - lišće je podržano
-		if (Type == EBlockType::OakLog || Type == EBlockType::BirchLog)
-		{
-			return true;
-		}
-
-		// Nastavi BFS kroz lišće
-		if (Type == EBlockType::OakLeaves || Type == EBlockType::BirchLeaves)
-		{
-			// Dodaj 6 susjeda
-			Queue.Add(Current + FIntVector(1, 0, 0));
-			Queue.Add(Current + FIntVector(-1, 0, 0));
-			Queue.Add(Current + FIntVector(0, 1, 0));
-			Queue.Add(Current + FIntVector(0, -1, 0));
-			Queue.Add(Current + FIntVector(0, 0, 1));
-			Queue.Add(Current + FIntVector(0, 0, -1));
-		}
-	}
-
-	return false;
-}

@@ -5379,6 +5379,36 @@
     }
   },
   {
+    "blockType": "AcaciaLeaves",
+    "dropItemType": "AcaciaLeaves",
+    "placeableFromItem": "AcaciaLeaves",
+    "timeToDestroy": 0.3,
+    "soundGroup": "Grass",
+    "displayName": "Acacia Leaves",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_AcaciaLeaves.MI_AcaciaLeaves",
+    "blocksLight": false,
+    "sturdy": false,
+    "masked": true,
+    "behavior": "Leaves",
+    "properties": {
+      "distance": [
+        "7",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "persistent": [
+        "false",
+        "true"
+      ]
+    },
+    "biomeTint": "foliage"
+  },
+  {
     "blockType": "AcaciaLog",
     "dropItemType": "AcaciaLog",
     "placeableFromItem": "AcaciaLog",
@@ -5416,6 +5446,109 @@
     "soundGroup": "Wood",
     "displayName": "Acacia Planks",
     "material": "/Game/Blocks/Materials/MI_AcaciaPlanks.MI_AcaciaPlanks"
+  },
+  {
+    "blockType": "AcaciaSapling",
+    "dropItemType": "AcaciaSapling",
+    "placeableFromItem": "AcaciaSapling",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Acacia Sapling",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_AcaciaSapling.MI_AcaciaSapling",
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "stage": [
+        "0",
+        "1"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "AcaciaSign",
@@ -16005,6 +16138,332 @@
         }
       }
     ]
+  },
+  {
+    "blockType": "Azalea",
+    "dropItemType": "Azalea",
+    "placeableFromItem": "Azalea",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Azalea",
+    "displayName": "Azalea",
+    "material": "/Game/Blocks/Materials/MI_Azalea.MI_Azalea",
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "supportsCenter": true,
+    "placeOn": [
+      "Clay"
+    ],
+    "collision": {
+      "": [
+        [
+          6,
+          0,
+          6,
+          10,
+          16,
+          10
+        ],
+        [
+          0,
+          8,
+          0,
+          6,
+          16,
+          16
+        ],
+        [
+          6,
+          8,
+          0,
+          16,
+          16,
+          6
+        ],
+        [
+          6,
+          8,
+          10,
+          16,
+          16,
+          16
+        ],
+        [
+          10,
+          8,
+          6,
+          16,
+          16,
+          10
+        ]
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0,
+            16,
+            0
+          ],
+          "to": [
+            16,
+            16,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                16,
+                16,
+                0
+              ]
+            },
+            "up": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            0,
+            5,
+            0
+          ],
+          "to": [
+            16,
+            16,
+            0.01
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                16,
+                0,
+                32,
+                11
+              ]
+            },
+            "south": {
+              "uv": [
+                32,
+                0,
+                16,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            0,
+            5,
+            15.99
+          ],
+          "to": [
+            16,
+            16,
+            16
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                32,
+                0,
+                16,
+                11
+              ]
+            },
+            "south": {
+              "uv": [
+                16,
+                0,
+                32,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            0,
+            5,
+            0
+          ],
+          "to": [
+            0.01,
+            16,
+            16
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                16,
+                0,
+                32,
+                11
+              ]
+            },
+            "east": {
+              "uv": [
+                32,
+                0,
+                16,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            15.99,
+            5,
+            0
+          ],
+          "to": [
+            16,
+            16,
+            16
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                32,
+                0,
+                16,
+                11
+              ]
+            },
+            "east": {
+              "uv": [
+                16,
+                0,
+                32,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            0.1,
+            0,
+            8
+          ],
+          "to": [
+            15.9,
+            15.9,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                32,
+                0,
+                48,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                32,
+                0,
+                48,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.1
+          ],
+          "to": [
+            8,
+            15.9,
+            15.9
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                32,
+                0,
+                48,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                32,
+                0,
+                48,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        }
+      ],
+      "textureSize": [
+        48,
+        16
+      ]
+    }
+  },
+  {
+    "blockType": "AzaleaLeaves",
+    "dropItemType": "AzaleaLeaves",
+    "placeableFromItem": "AzaleaLeaves",
+    "timeToDestroy": 0.3,
+    "soundGroup": "AzaleaLeaves",
+    "displayName": "Azalea Leaves",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_AzaleaLeaves.MI_AzaleaLeaves",
+    "blocksLight": false,
+    "sturdy": false,
+    "masked": true,
+    "behavior": "Leaves",
+    "properties": {
+      "distance": [
+        "7",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "persistent": [
+        "false",
+        "true"
+      ]
+    }
   },
   {
     "blockType": "BambooBlock",
@@ -33172,6 +33631,139 @@
         0.0
       ],
       "guiTexture": "T_HangingSignGui_Birch"
+    }
+  },
+  {
+    "blockType": "BirchLeaves",
+    "dropItemType": "BirchLeaves",
+    "placeableFromItem": "BirchLeaves",
+    "timeToDestroy": 0.3,
+    "soundGroup": "Grass",
+    "displayName": "Birch Leaves",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_BirchLeaves.MI_BirchLeaves",
+    "blocksLight": false,
+    "sturdy": false,
+    "masked": true,
+    "behavior": "Leaves",
+    "properties": {
+      "distance": [
+        "7",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "persistent": [
+        "false",
+        "true"
+      ]
+    },
+    "biomeTint": "birch"
+  },
+  {
+    "blockType": "BirchSapling",
+    "dropItemType": "BirchSapling",
+    "placeableFromItem": "BirchSapling",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Birch Sapling",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_BirchSapling.MI_BirchSapling",
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "stage": [
+        "0",
+        "1"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        }
+      ]
     }
   },
   {
@@ -51402,6 +51994,35 @@
     }
   },
   {
+    "blockType": "CherryLeaves",
+    "dropItemType": "CherryLeaves",
+    "placeableFromItem": "CherryLeaves",
+    "timeToDestroy": 0.3,
+    "soundGroup": "CherryLeaves",
+    "displayName": "Cherry Leaves",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_CherryLeaves.MI_CherryLeaves",
+    "blocksLight": false,
+    "sturdy": false,
+    "masked": true,
+    "behavior": "Leaves",
+    "properties": {
+      "distance": [
+        "7",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "persistent": [
+        "false",
+        "true"
+      ]
+    }
+  },
+  {
     "blockType": "CherryLog",
     "dropItemType": "CherryLog",
     "placeableFromItem": "CherryLog",
@@ -51439,6 +52060,109 @@
     "soundGroup": "CherryWood",
     "displayName": "Cherry Planks",
     "material": "/Game/Blocks/Materials/MI_CherryPlanks.MI_CherryPlanks"
+  },
+  {
+    "blockType": "CherrySapling",
+    "dropItemType": "CherrySapling",
+    "placeableFromItem": "CherrySapling",
+    "timeToDestroy": 0.0,
+    "soundGroup": "CherrySapling",
+    "displayName": "Cherry Sapling",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_CherrySapling.MI_CherrySapling",
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "stage": [
+        "0",
+        "1"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "CherrySign",
@@ -75062,6 +75786,36 @@
     }
   },
   {
+    "blockType": "DarkOakLeaves",
+    "dropItemType": "DarkOakLeaves",
+    "placeableFromItem": "DarkOakLeaves",
+    "timeToDestroy": 0.3,
+    "soundGroup": "Grass",
+    "displayName": "Dark Oak Leaves",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_DarkOakLeaves.MI_DarkOakLeaves",
+    "blocksLight": false,
+    "sturdy": false,
+    "masked": true,
+    "behavior": "Leaves",
+    "properties": {
+      "distance": [
+        "7",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "persistent": [
+        "false",
+        "true"
+      ]
+    },
+    "biomeTint": "foliage"
+  },
+  {
     "blockType": "DarkOakLog",
     "dropItemType": "DarkOakLog",
     "placeableFromItem": "DarkOakLog",
@@ -75099,6 +75853,109 @@
     "soundGroup": "Wood",
     "displayName": "Dark Oak Planks",
     "material": "/Game/Blocks/Materials/MI_DarkOakPlanks.MI_DarkOakPlanks"
+  },
+  {
+    "blockType": "DarkOakSapling",
+    "dropItemType": "DarkOakSapling",
+    "placeableFromItem": "DarkOakSapling",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Dark Oak Sapling",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_DarkOakSapling.MI_DarkOakSapling",
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "stage": [
+        "0",
+        "1"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "DarkOakSign",
@@ -98373,6 +99230,332 @@
     "material": "/Game/Blocks/Materials/MI_FletchingTable.MI_FletchingTable"
   },
   {
+    "blockType": "FloweringAzalea",
+    "dropItemType": "FloweringAzalea",
+    "placeableFromItem": "FloweringAzalea",
+    "timeToDestroy": 0.0,
+    "soundGroup": "FloweringAzalea",
+    "displayName": "Flowering Azalea",
+    "material": "/Game/Blocks/Materials/MI_FloweringAzalea.MI_FloweringAzalea",
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "supportsCenter": true,
+    "placeOn": [
+      "Clay"
+    ],
+    "collision": {
+      "": [
+        [
+          6,
+          0,
+          6,
+          10,
+          16,
+          10
+        ],
+        [
+          0,
+          8,
+          0,
+          6,
+          16,
+          16
+        ],
+        [
+          6,
+          8,
+          0,
+          16,
+          16,
+          6
+        ],
+        [
+          6,
+          8,
+          10,
+          16,
+          16,
+          16
+        ],
+        [
+          10,
+          8,
+          6,
+          16,
+          16,
+          10
+        ]
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0,
+            16,
+            0
+          ],
+          "to": [
+            16,
+            16,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                16,
+                16,
+                0
+              ]
+            },
+            "up": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            0,
+            5,
+            0
+          ],
+          "to": [
+            16,
+            16,
+            0.01
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                16,
+                0,
+                32,
+                11
+              ]
+            },
+            "south": {
+              "uv": [
+                32,
+                0,
+                16,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            0,
+            5,
+            15.99
+          ],
+          "to": [
+            16,
+            16,
+            16
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                32,
+                0,
+                16,
+                11
+              ]
+            },
+            "south": {
+              "uv": [
+                16,
+                0,
+                32,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            0,
+            5,
+            0
+          ],
+          "to": [
+            0.01,
+            16,
+            16
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                16,
+                0,
+                32,
+                11
+              ]
+            },
+            "east": {
+              "uv": [
+                32,
+                0,
+                16,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            15.99,
+            5,
+            0
+          ],
+          "to": [
+            16,
+            16,
+            16
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                32,
+                0,
+                16,
+                11
+              ]
+            },
+            "east": {
+              "uv": [
+                16,
+                0,
+                32,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            0.1,
+            0,
+            8
+          ],
+          "to": [
+            15.9,
+            15.9,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                32,
+                0,
+                48,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                32,
+                0,
+                48,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.1
+          ],
+          "to": [
+            8,
+            15.9,
+            15.9
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                32,
+                0,
+                48,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                32,
+                0,
+                48,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        }
+      ],
+      "textureSize": [
+        48,
+        16
+      ]
+    }
+  },
+  {
+    "blockType": "FloweringAzaleaLeaves",
+    "dropItemType": "FloweringAzaleaLeaves",
+    "placeableFromItem": "FloweringAzaleaLeaves",
+    "timeToDestroy": 0.3,
+    "soundGroup": "AzaleaLeaves",
+    "displayName": "Flowering Azalea Leaves",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_FloweringAzaleaLeaves.MI_FloweringAzaleaLeaves",
+    "blocksLight": false,
+    "sturdy": false,
+    "masked": true,
+    "behavior": "Leaves",
+    "properties": {
+      "distance": [
+        "7",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "persistent": [
+        "false",
+        "true"
+      ]
+    }
+  },
+  {
     "blockType": "Glass",
     "dropItemType": "Glass",
     "placeableFromItem": "Glass",
@@ -115016,6 +116199,36 @@
     }
   },
   {
+    "blockType": "JungleLeaves",
+    "dropItemType": "JungleLeaves",
+    "placeableFromItem": "JungleLeaves",
+    "timeToDestroy": 0.3,
+    "soundGroup": "Grass",
+    "displayName": "Jungle Leaves",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_JungleLeaves.MI_JungleLeaves",
+    "blocksLight": false,
+    "sturdy": false,
+    "masked": true,
+    "behavior": "Leaves",
+    "properties": {
+      "distance": [
+        "7",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "persistent": [
+        "false",
+        "true"
+      ]
+    },
+    "biomeTint": "foliage"
+  },
+  {
     "blockType": "JungleLog",
     "dropItemType": "JungleLog",
     "placeableFromItem": "JungleLog",
@@ -115053,6 +116266,109 @@
     "soundGroup": "Wood",
     "displayName": "Jungle Planks",
     "material": "/Game/Blocks/Materials/MI_JunglePlanks.MI_JunglePlanks"
+  },
+  {
+    "blockType": "JungleSapling",
+    "dropItemType": "JungleSapling",
+    "placeableFromItem": "JungleSapling",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Jungle Sapling",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_JungleSapling.MI_JungleSapling",
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "stage": [
+        "0",
+        "1"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "JungleSign",
@@ -127810,6 +129126,36 @@
     }
   },
   {
+    "blockType": "MangroveLeaves",
+    "dropItemType": "MangroveLeaves",
+    "placeableFromItem": "MangroveLeaves",
+    "timeToDestroy": 0.3,
+    "soundGroup": "Grass",
+    "displayName": "Mangrove Leaves",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_MangroveLeaves.MI_MangroveLeaves",
+    "blocksLight": false,
+    "sturdy": false,
+    "masked": true,
+    "behavior": "Leaves",
+    "properties": {
+      "distance": [
+        "7",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "persistent": [
+        "false",
+        "true"
+      ]
+    },
+    "biomeTint": "foliage"
+  },
+  {
     "blockType": "MangroveLog",
     "dropItemType": "MangroveLog",
     "placeableFromItem": "MangroveLog",
@@ -127847,6 +129193,3500 @@
     "soundGroup": "Wood",
     "displayName": "Mangrove Planks",
     "material": "/Game/Blocks/Materials/MI_MangrovePlanks.MI_MangrovePlanks"
+  },
+  {
+    "blockType": "MangrovePropagule",
+    "dropItemType": "MangrovePropagule",
+    "placeableFromItem": "MangrovePropagule",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Mangrove Propagule",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_MangrovePropagule.MI_MangrovePropagule",
+    "fullCube": false,
+    "behavior": "MangrovePropagule",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "age": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "hanging": [
+        "false",
+        "true"
+      ],
+      "stage": [
+        "0",
+        "1"
+      ]
+    },
+    "placeOn": [
+      "Clay"
+    ],
+    "model": {
+      "elements": [
+        {
+          "from": [
+            4.5,
+            9,
+            8
+          ],
+          "to": [
+            11.5,
+            15,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                4,
+                1,
+                11,
+                7
+              ]
+            },
+            "south": {
+              "uv": [
+                4,
+                1,
+                11,
+                7
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              0,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            8,
+            9,
+            4.5
+          ],
+          "to": [
+            8,
+            15,
+            11.5
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                4,
+                1,
+                11,
+                7
+              ]
+            },
+            "east": {
+              "uv": [
+                4,
+                1,
+                11,
+                7
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              0,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            7
+          ],
+          "to": [
+            8,
+            9,
+            9
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                7,
+                7,
+                9,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                7,
+                7,
+                9,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              0,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            7,
+            0,
+            8
+          ],
+          "to": [
+            9,
+            9,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                7,
+                7,
+                9,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                7,
+                7,
+                9,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              0,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        }
+      ],
+      "textureSize": [
+        32,
+        16
+      ]
+    },
+    "models": {
+      "mangrove_propagule_hanging_0": {
+        "elements": [
+          {
+            "from": [
+              7,
+              13.61104,
+              10.07193
+            ],
+            "to": [
+              9,
+              13.61104,
+              12.07193
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ]
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 180
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "x",
+              "angle": 22.5
+            }
+          },
+          {
+            "from": [
+              10.07193,
+              13.61104,
+              7
+            ],
+            "to": [
+              12.07193,
+              13.61104,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 90
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 90
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "z",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              7,
+              13.61104,
+              3.92807
+            ],
+            "to": [
+              9,
+              13.61104,
+              5.92807
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 180
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "x",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              3.92807,
+              13.61104,
+              7
+            ],
+            "to": [
+              5.92807,
+              13.61104,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 270
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 270
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "z",
+              "angle": 22.5
+            }
+          },
+          {
+            "from": [
+              7,
+              13,
+              7
+            ],
+            "to": [
+              9,
+              14,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  3,
+                  18,
+                  5
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 0
+            }
+          },
+          {
+            "from": [
+              7,
+              14,
+              8
+            ],
+            "to": [
+              9,
+              16,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              7,
+              14,
+              8
+            ],
+            "to": [
+              9,
+              16,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      },
+      "mangrove_propagule_hanging_1": {
+        "elements": [
+          {
+            "from": [
+              7,
+              10,
+              7
+            ],
+            "to": [
+              9,
+              13,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  5,
+                  18,
+                  7
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  5,
+                  18,
+                  7
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 0
+            }
+          },
+          {
+            "from": [
+              7,
+              13.61104,
+              10.07193
+            ],
+            "to": [
+              9,
+              13.61104,
+              12.07193
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ]
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 180
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "x",
+              "angle": 22.5
+            }
+          },
+          {
+            "from": [
+              10.07193,
+              13.61104,
+              7
+            ],
+            "to": [
+              12.07193,
+              13.61104,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 90
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 90
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "z",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              7,
+              13.61104,
+              3.92807
+            ],
+            "to": [
+              9,
+              13.61104,
+              5.92807
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 180
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "x",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              3.92807,
+              13.61104,
+              7
+            ],
+            "to": [
+              5.92807,
+              13.61104,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 270
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 270
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "z",
+              "angle": 22.5
+            }
+          },
+          {
+            "from": [
+              7,
+              13,
+              7
+            ],
+            "to": [
+              9,
+              14,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  3,
+                  18,
+                  5
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 0
+            }
+          },
+          {
+            "from": [
+              7,
+              14,
+              8
+            ],
+            "to": [
+              9,
+              16,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              7,
+              14,
+              8
+            ],
+            "to": [
+              9,
+              16,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      },
+      "mangrove_propagule_hanging_2": {
+        "elements": [
+          {
+            "from": [
+              7,
+              10,
+              7
+            ],
+            "to": [
+              9,
+              13,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  10,
+                  18,
+                  12
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  5,
+                  18,
+                  7
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 0
+            }
+          },
+          {
+            "from": [
+              7,
+              13.61104,
+              10.07193
+            ],
+            "to": [
+              9,
+              13.61104,
+              12.07193
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ]
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 180
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "x",
+              "angle": 22.5
+            }
+          },
+          {
+            "from": [
+              10.07193,
+              13.61104,
+              7
+            ],
+            "to": [
+              12.07193,
+              13.61104,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 90
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 90
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "z",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              7,
+              13.61104,
+              3.92807
+            ],
+            "to": [
+              9,
+              13.61104,
+              5.92807
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 180
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "x",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              3.92807,
+              13.61104,
+              7
+            ],
+            "to": [
+              5.92807,
+              13.61104,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 270
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 270
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "z",
+              "angle": 22.5
+            }
+          },
+          {
+            "from": [
+              7,
+              13,
+              7
+            ],
+            "to": [
+              9,
+              14,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  3,
+                  18,
+                  5
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 0
+            }
+          },
+          {
+            "from": [
+              7,
+              14,
+              8
+            ],
+            "to": [
+              9,
+              16,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              7,
+              14,
+              8
+            ],
+            "to": [
+              9,
+              16,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 45
+            }
+          },
+          {
+            "from": [
+              7,
+              7,
+              8
+            ],
+            "to": [
+              9,
+              10,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  27,
+                  10,
+                  29,
+                  10
+                ]
+              },
+              "up": {
+                "uv": [
+                  27,
+                  0,
+                  29,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  19,
+                  7,
+                  21,
+                  10
+                ]
+              },
+              "south": {
+                "uv": [
+                  19,
+                  7,
+                  21,
+                  10
+                ]
+              },
+              "west": {
+                "uv": [
+                  27,
+                  0,
+                  27,
+                  10
+                ]
+              },
+              "east": {
+                "uv": [
+                  29,
+                  0,
+                  29,
+                  10
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 45
+            }
+          },
+          {
+            "from": [
+              7,
+              7,
+              8
+            ],
+            "to": [
+              9,
+              10,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  27,
+                  10,
+                  29,
+                  10
+                ],
+                "rotation": 180
+              },
+              "up": {
+                "uv": [
+                  27,
+                  0,
+                  29,
+                  0
+                ],
+                "rotation": 180
+              },
+              "north": {
+                "uv": [
+                  19,
+                  7,
+                  21,
+                  10
+                ]
+              },
+              "south": {
+                "uv": [
+                  19,
+                  7,
+                  21,
+                  10
+                ]
+              },
+              "west": {
+                "uv": [
+                  29,
+                  0,
+                  29,
+                  10
+                ]
+              },
+              "east": {
+                "uv": [
+                  27,
+                  0,
+                  27,
+                  10
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      },
+      "mangrove_propagule_hanging_3": {
+        "elements": [
+          {
+            "from": [
+              7,
+              10,
+              7
+            ],
+            "to": [
+              9,
+              13,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  10,
+                  18,
+                  12
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  5,
+                  18,
+                  7
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 0
+            }
+          },
+          {
+            "from": [
+              7,
+              13.61104,
+              10.07193
+            ],
+            "to": [
+              9,
+              13.61104,
+              12.07193
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ]
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 180
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "x",
+              "angle": 22.5
+            }
+          },
+          {
+            "from": [
+              10.07193,
+              13.61104,
+              7
+            ],
+            "to": [
+              12.07193,
+              13.61104,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 90
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 90
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "z",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              7,
+              13.61104,
+              3.92807
+            ],
+            "to": [
+              9,
+              13.61104,
+              5.92807
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 180
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "x",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              3.92807,
+              13.61104,
+              7
+            ],
+            "to": [
+              5.92807,
+              13.61104,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 270
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 270
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "z",
+              "angle": 22.5
+            }
+          },
+          {
+            "from": [
+              7,
+              13,
+              7
+            ],
+            "to": [
+              9,
+              14,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  3,
+                  18,
+                  5
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 0
+            }
+          },
+          {
+            "from": [
+              7,
+              14,
+              8
+            ],
+            "to": [
+              9,
+              16,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              7,
+              14,
+              8
+            ],
+            "to": [
+              9,
+              16,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 45
+            }
+          },
+          {
+            "from": [
+              7,
+              3,
+              8
+            ],
+            "to": [
+              9,
+              10,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  27,
+                  10,
+                  29,
+                  10
+                ]
+              },
+              "up": {
+                "uv": [
+                  27,
+                  0,
+                  29,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  19,
+                  3,
+                  21,
+                  10
+                ]
+              },
+              "south": {
+                "uv": [
+                  19,
+                  3,
+                  21,
+                  10
+                ]
+              },
+              "west": {
+                "uv": [
+                  27,
+                  0,
+                  27,
+                  10
+                ]
+              },
+              "east": {
+                "uv": [
+                  29,
+                  0,
+                  29,
+                  10
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 45
+            }
+          },
+          {
+            "from": [
+              7,
+              3,
+              8
+            ],
+            "to": [
+              9,
+              10,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  27,
+                  10,
+                  29,
+                  10
+                ],
+                "rotation": 180
+              },
+              "up": {
+                "uv": [
+                  27,
+                  0,
+                  29,
+                  0
+                ],
+                "rotation": 180
+              },
+              "north": {
+                "uv": [
+                  19,
+                  3,
+                  21,
+                  10
+                ]
+              },
+              "south": {
+                "uv": [
+                  19,
+                  3,
+                  21,
+                  10
+                ]
+              },
+              "west": {
+                "uv": [
+                  29,
+                  0,
+                  29,
+                  10
+                ]
+              },
+              "east": {
+                "uv": [
+                  27,
+                  0,
+                  27,
+                  10
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      },
+      "mangrove_propagule_hanging_4": {
+        "elements": [
+          {
+            "from": [
+              7,
+              10,
+              7
+            ],
+            "to": [
+              9,
+              13,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  10,
+                  18,
+                  12
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  5,
+                  18,
+                  7
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  7,
+                  18,
+                  10
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 0
+            }
+          },
+          {
+            "from": [
+              7,
+              13.61104,
+              10.07193
+            ],
+            "to": [
+              9,
+              13.61104,
+              12.07193
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ]
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 180
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "x",
+              "angle": 22.5
+            }
+          },
+          {
+            "from": [
+              10.07193,
+              13.61104,
+              7
+            ],
+            "to": [
+              12.07193,
+              13.61104,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 90
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 90
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "z",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              7,
+              13.61104,
+              3.92807
+            ],
+            "to": [
+              9,
+              13.61104,
+              5.92807
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 180
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "x",
+              "angle": -22.5
+            }
+          },
+          {
+            "from": [
+              3.92807,
+              13.61104,
+              7
+            ],
+            "to": [
+              5.92807,
+              13.61104,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  22,
+                  3,
+                  24,
+                  5
+                ],
+                "rotation": 270
+              },
+              "up": {
+                "uv": [
+                  24,
+                  3,
+                  26,
+                  5
+                ],
+                "rotation": 270
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "z",
+              "angle": 22.5
+            }
+          },
+          {
+            "from": [
+              7,
+              13,
+              7
+            ],
+            "to": [
+              9,
+              14,
+              9
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  3,
+                  18,
+                  5
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  2,
+                  18,
+                  3
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 0
+            }
+          },
+          {
+            "from": [
+              7,
+              14,
+              8
+            ],
+            "to": [
+              9,
+              16,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          },
+          {
+            "from": [
+              7,
+              14,
+              8
+            ],
+            "to": [
+              9,
+              16,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "south": {
+                "uv": [
+                  16,
+                  0,
+                  18,
+                  2
+                ]
+              },
+              "west": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              },
+              "east": {
+                "uv": [
+                  16,
+                  0,
+                  16,
+                  2
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 45
+            }
+          },
+          {
+            "from": [
+              7,
+              0,
+              8
+            ],
+            "to": [
+              9,
+              10,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  27,
+                  10,
+                  29,
+                  10
+                ]
+              },
+              "up": {
+                "uv": [
+                  27,
+                  0,
+                  29,
+                  0
+                ]
+              },
+              "north": {
+                "uv": [
+                  19,
+                  0,
+                  21,
+                  10
+                ]
+              },
+              "south": {
+                "uv": [
+                  19,
+                  0,
+                  21,
+                  10
+                ]
+              },
+              "west": {
+                "uv": [
+                  27,
+                  0,
+                  27,
+                  10
+                ]
+              },
+              "east": {
+                "uv": [
+                  29,
+                  0,
+                  29,
+                  10
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": 45
+            }
+          },
+          {
+            "from": [
+              7,
+              0,
+              8
+            ],
+            "to": [
+              9,
+              10,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  27,
+                  10,
+                  29,
+                  10
+                ],
+                "rotation": 180
+              },
+              "up": {
+                "uv": [
+                  27,
+                  0,
+                  29,
+                  0
+                ],
+                "rotation": 180
+              },
+              "north": {
+                "uv": [
+                  19,
+                  0,
+                  21,
+                  10
+                ]
+              },
+              "south": {
+                "uv": [
+                  19,
+                  0,
+                  21,
+                  10
+                ]
+              },
+              "west": {
+                "uv": [
+                  29,
+                  0,
+                  29,
+                  10
+                ]
+              },
+              "east": {
+                "uv": [
+                  27,
+                  0,
+                  27,
+                  10
+                ]
+              }
+            },
+            "rotation": {
+              "origin": [
+                8,
+                16,
+                8
+              ],
+              "axis": "y",
+              "angle": -45
+            }
+          }
+        ],
+        "textureSize": [
+          32,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "age=0,hanging=false": {},
+      "age=0,hanging=true": {
+        "model": "mangrove_propagule_hanging_0"
+      },
+      "age=1,hanging=false": {},
+      "age=1,hanging=true": {
+        "model": "mangrove_propagule_hanging_1"
+      },
+      "age=2,hanging=false": {},
+      "age=2,hanging=true": {
+        "model": "mangrove_propagule_hanging_2"
+      },
+      "age=3,hanging=false": {},
+      "age=3,hanging=true": {
+        "model": "mangrove_propagule_hanging_3"
+      },
+      "age=4,hanging=false": {},
+      "age=4,hanging=true": {
+        "model": "mangrove_propagule_hanging_4"
+      }
+    }
   },
   {
     "blockType": "MangroveSign",
@@ -155999,6 +160839,139 @@
     }
   },
   {
+    "blockType": "OakLeaves",
+    "dropItemType": "OakLeaves",
+    "placeableFromItem": "OakLeaves",
+    "timeToDestroy": 0.3,
+    "soundGroup": "Grass",
+    "displayName": "Oak Leaves",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_OakLeaves.MI_OakLeaves",
+    "blocksLight": false,
+    "sturdy": false,
+    "masked": true,
+    "behavior": "Leaves",
+    "properties": {
+      "distance": [
+        "7",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "persistent": [
+        "false",
+        "true"
+      ]
+    },
+    "biomeTint": "foliage"
+  },
+  {
+    "blockType": "OakSapling",
+    "dropItemType": "OakSapling",
+    "placeableFromItem": "OakSapling",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Oak Sapling",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_OakSapling.MI_OakSapling",
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "stage": [
+        "0",
+        "1"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        }
+      ]
+    }
+  },
+  {
     "blockType": "OakSign",
     "dropItemType": "OakSign",
     "placeableFromItem": "OakSign",
@@ -166441,6 +171414,35 @@
     }
   },
   {
+    "blockType": "PaleOakLeaves",
+    "dropItemType": "PaleOakLeaves",
+    "placeableFromItem": "PaleOakLeaves",
+    "timeToDestroy": 0.3,
+    "soundGroup": "Grass",
+    "displayName": "Pale Oak Leaves",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_PaleOakLeaves.MI_PaleOakLeaves",
+    "blocksLight": false,
+    "sturdy": false,
+    "masked": true,
+    "behavior": "Leaves",
+    "properties": {
+      "distance": [
+        "7",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "persistent": [
+        "false",
+        "true"
+      ]
+    }
+  },
+  {
     "blockType": "PaleOakLog",
     "dropItemType": "PaleOakLog",
     "placeableFromItem": "PaleOakLog",
@@ -166478,6 +171480,109 @@
     "soundGroup": "Wood",
     "displayName": "Pale Oak Planks",
     "material": "/Game/Blocks/Materials/MI_PaleOakPlanks.MI_PaleOakPlanks"
+  },
+  {
+    "blockType": "PaleOakSapling",
+    "dropItemType": "PaleOakSapling",
+    "placeableFromItem": "PaleOakSapling",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Pale Oak Sapling",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_PaleOakSapling.MI_PaleOakSapling",
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "stage": [
+        "0",
+        "1"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "PaleOakSign",
@@ -214553,6 +219658,36 @@
     }
   },
   {
+    "blockType": "SpruceLeaves",
+    "dropItemType": "SpruceLeaves",
+    "placeableFromItem": "SpruceLeaves",
+    "timeToDestroy": 0.3,
+    "soundGroup": "Grass",
+    "displayName": "Spruce Leaves",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_SpruceLeaves.MI_SpruceLeaves",
+    "blocksLight": false,
+    "sturdy": false,
+    "masked": true,
+    "behavior": "Leaves",
+    "properties": {
+      "distance": [
+        "7",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "persistent": [
+        "false",
+        "true"
+      ]
+    },
+    "biomeTint": "evergreen"
+  },
+  {
     "blockType": "SpruceLog",
     "dropItemType": "SpruceLog",
     "placeableFromItem": "SpruceLog",
@@ -214590,6 +219725,109 @@
     "soundGroup": "Wood",
     "displayName": "Spruce Planks",
     "material": "/Game/Blocks/Materials/MI_SprucePlanks.MI_SprucePlanks"
+  },
+  {
+    "blockType": "SpruceSapling",
+    "dropItemType": "SpruceSapling",
+    "placeableFromItem": "SpruceSapling",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Grass",
+    "displayName": "Spruce Sapling",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_SpruceSapling.MI_SpruceSapling",
+    "fullCube": false,
+    "behavior": "Vegetation",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "stage": [
+        "0",
+        "1"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "SpruceSign",

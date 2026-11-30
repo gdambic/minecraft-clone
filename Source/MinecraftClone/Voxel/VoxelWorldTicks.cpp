@@ -153,6 +153,10 @@ void AVoxelWorld::RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, 
 		TickScaffolding(Pos, State);
 		break;
 
+	case EBlockBehavior::Leaves:
+		TickLeaves(Pos, State);
+		break;
+
 	case EBlockBehavior::DirtPath:
 		// DirtPathBlock.tick -> FarmBlock.turnToDirt: postane zemlja (bez guranja entiteta prema gore)
 		if (!DirtPathCanSurvive(Pos))
@@ -281,7 +285,7 @@ void AVoxelWorld::OnBlockPlacedForTicks(const FIntVector& Pos, EBlockType Type)
 	}
 }
 
-void AVoxelWorld::OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Type)
+void AVoxelWorld::OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Type, const FIntVector& From)
 {
 	// FallingBlock.updateShape: promjena bilo kojeg susjeda
 	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Falling)
@@ -292,6 +296,17 @@ void AVoxelWorld::OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Ty
 	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Scaffolding)
 	{
 		ScheduleBlockTick(Pos, 1);
+	}
+	// LeavesBlock.updateShape: tick za jedan tick ako susjed nije deblo ili udaljenost ne odgovara
+	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Leaves)
+	{
+		const int32 Distance = GetLeafDistanceSource(From) + 1;
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+		if (Distance != 1 || (Def && FCString::Atoi(*Def->GetStatePropertyValue(GetBlockStateAt(Pos), TEXT("distance"))) != Distance))
+		{
+			ScheduleBlockTick(Pos, 1);
+		}
 	}
 	// DirtPathBlock.updateShape: blok iznad je postao cvrst - za jedan tick postane zemlja
 	if (BehaviorByType[(uint16)Type] == EBlockBehavior::DirtPath && !DirtPathCanSurvive(Pos))
@@ -392,6 +407,11 @@ void AVoxelWorld::RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uin
 	// SnowLayerBlock.randomTick: uz svjetlo blokova iznad 11 snijeg se otopi (dropResources bez alata,
 	// pa removeBlock). Ostale vrste dolaze s kasnijim koracima plana (bakar, ametist)
 	if (BehaviorByType[(uint16)Type] == EBlockBehavior::SnowLayer && GetBlockLightAt(Pos) > 11)
+	{
+		DestroyBlockAt(Pos, /*bDropItems=*/true);
+	}
+	// LeavesBlock.randomTick: lisce koje trune ispusti plijen (dropResources bez alata) i nestane
+	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Leaves && IsLeafDecaying(Type, State))
 	{
 		DestroyBlockAt(Pos, /*bDropItems=*/true);
 	}
@@ -600,12 +620,13 @@ float AVoxelWorld::RunTickTest()
 		DestroyBlockAt(Floor, false);
 	}
 
-	// 6. Nasumicni tick: kamen privremeno reagira; broj tickova u chunku mora odgovarati udjelu
-	// kamena (3 celije po odsjecku po ticku), a tick smije dobiti samo kamen
+	// 6. Nasumicni tick: kamen privremeno reagira, a ostale vrste (lisce, sadnice) ne; broj tickova u
+	// chunku mora odgovarati udjelu kamena (3 celije po odsjecku po ticku), a tick smije dobiti samo kamen
 	{
 		const FIntPoint Coord = GridToChunk(Base);
 		FVoxelChunk* Chunk = FindChunk(Coord);
-		const bool bWasTicking = bRandomTicksByType[(uint16)EBlockType::Stone];
+		TArray<bool> SavedRandomTicks(bRandomTicksByType, MaxBlockTypes);
+		FMemory::Memzero(bRandomTicksByType, MaxBlockTypes * sizeof(bool));
 		bRandomTicksByType[(uint16)EBlockType::Stone] = true;
 
 		double ExpectedPerTick = 0.0;
@@ -646,7 +667,7 @@ float AVoxelWorld::RunTickTest()
 			MaskBits = FMath::CountBits(Chunk->RandomTickMask);
 		}
 		RandomTickProbe = nullptr;
-		bRandomTicksByType[(uint16)EBlockType::Stone] = bWasTicking;
+		FMemory::Memcpy(bRandomTicksByType, SavedRandomTicks.GetData(), MaxBlockTypes * sizeof(bool));
 		if (Chunk)
 		{
 			Chunk->bRandomTickMaskValid = false;

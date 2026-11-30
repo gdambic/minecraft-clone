@@ -298,16 +298,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World|Mobs")
 	TArray<FMobSpawnEntry> MobSpawns;
 
-	// === LEAF DECAY ===
-
-	/** Poziva se kad se log uništi - pokreće provjeru decay-a obližnjeg lišća */
-	UFUNCTION(BlueprintCallable, Category = "World")
-	void OnLogDestroyed(FIntVector LogPosition);
-
-	/** Poziva se kad list propadne - dodaje susjede u listu za provjeru */
-	UFUNCTION(BlueprintCallable, Category = "World")
-	void OnLeafDecayed(FIntVector LeafPosition);
-
 	/**
 	 * Vraca ABlock actor na poziciji - postoji SAMO za trenutno promovirani
 	 * (fokusirani) blok. Za tip bloka na proizvoljnoj poziciji koristiti
@@ -398,6 +388,9 @@ public:
 
 	/** Provjera koraka 5: pijesak, snijeg, zemljani put ([GROUND] u logu, VoxelWorldGround.cpp). */
 	float RunGroundTest();
+
+	/** Provjera dijela 6a: lisce i sadnice ([LEAF] u logu, VoxelWorldPlants.cpp). */
+	float RunLeafTest();
 
 	/** Provjera skele ([SCAFFOLD] u logu, VoxelWorldScaffolding.cpp). */
 	float RunScaffoldTest();
@@ -1272,7 +1265,7 @@ private:
 
 	/** Blok je upravo postavljen (onPlace) ili mu se promijenio susjed (updateShape) */
 	void OnBlockPlacedForTicks(const FIntVector& Pos, EBlockType Type);
-	void OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Type);
+	void OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Type, const FIntVector& From);
 
 	/** Smije li blok koji pada uci u celiju (FallingBlock.isFree) */
 	bool IsFreeForFalling(const FIntVector& Pos) const;
@@ -1282,6 +1275,18 @@ private:
 
 	/** ScaffoldingBlock.tick: nova udaljenost i bottom; na 7 skela pada (ako je vec bila 7) ili se lomi */
 	void TickScaffolding(const FIntVector& Pos, uint16 State);
+
+	/** LeavesBlock.getDistanceAt: deblo (oznaka logs) 0, blok sa svojstvom distance njegova vrijednost, inace 7 */
+	int32 GetLeafDistanceSource(const FIntVector& Pos) const;
+
+	/** LeavesBlock.updateDistance: najmanja udaljenost susjeda + 1, najvise 7 */
+	int32 ComputeLeafDistance(const FIntVector& Pos) const;
+
+	/** LeavesBlock.tick: upisi novu udaljenost (setBlock s obavijesti susjedima) */
+	void TickLeaves(const FIntVector& Pos, uint16 State);
+
+	/** LeavesBlock.decaying: lisce koje nije postavio igrac na udaljenosti 7 */
+	bool IsLeafDecaying(EBlockType Type, uint16 State) const;
 
 	float BlockTickAccumulator = 0.f;
 
@@ -1424,17 +1429,4 @@ private:
 	 */
 	void SpawnShowcaseItems();
 
-	// === LEAF DECAY ===
-
-	/** Lista lišća koje čeka provjeru decay-a */
-	TArray<FIntVector> LeavesToCheck;
-
-	/** Timer handle za procesiranje decay-a */
-	FTimerHandle LeafDecayTimerHandle;
-
-	/** Procesiraj pending decay provjere */
-	void ProcessLeafDecay();
-
-	/** Provjeri ima li lišće na poziciji vezu s logom */
-	bool HasLogConnection(FIntVector LeafPosition) const;
 };

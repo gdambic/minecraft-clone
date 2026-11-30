@@ -341,11 +341,19 @@ UStaticMesh* BlockModel::BuildStaticMesh(UObject* Outer, FName Name, const FBloc
 				McCorner((McVertex[2] + Shift) % 4), McCorner((McVertex[3] + Shift) % 4)
 			};
 
+			// Ravan element (biljka, block/cross) ima obje suprotne stranice u istoj ravnini. Minecraft
+			// svaku crta samo s njezine strane; materijal modela je dvostran, pa bi se dvije stranice na
+			// istoj dubini borile oko piksela. Svaka se pomakne za djelic piksela prema van: s bilo koje
+			// strane blize je ona koja gleda prema promatracu.
+			const int32 Axis = Face / 2 == 0 ? 1 : Face / 2 == 1 ? 2 : 0;
+			const bool bFlat = A[Axis] == B[Axis] && Element.Faces[Face ^ 1].bPresent;
+			const FVector3f Push = bFlat ? FaceCorners[Face].Normal * 0.02f : FVector3f::ZeroVector;
+
 			FVector3f LocalCorners[4];
 			FVertexInstanceID Instances[4];
 			for (int32 Corner = 0; Corner < 4; Corner++)
 			{
-				FVector3f Point = FaceCorners[Face].Corners[Corner];
+				FVector3f Point = FaceCorners[Face].Corners[Corner] + Push;
 				if (Element.bHasRotation)
 				{
 					Point = RotateMc(Point, Element.RotationOrigin, Element.RotationAxis, Element.RotationAngle);

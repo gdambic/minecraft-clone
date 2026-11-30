@@ -385,7 +385,7 @@ TArray<EBlockType> FChunkGenerator::GenerateChunkData(const FChunkGenParams& Par
 	}
 	for (const FTreeCandidate& Tree : Candidates)
 	{
-		WriteTree(Blocks, Coord, Tree);
+		WriteTree(Params, Blocks, OutStates, Coord, Tree);
 	}
 
 	return Blocks;
@@ -442,28 +442,33 @@ void FChunkGenerator::GetTreeCandidates(const FChunkGenParams& Params, const FIn
 	}
 }
 
-void FChunkGenerator::WriteBlockIfAir(TArray<EBlockType>& Blocks, const FIntPoint& Coord,
+bool FChunkGenerator::WriteBlockIfAir(TArray<EBlockType>& Blocks, const FIntPoint& Coord,
 	const FIntVector& GridPos, EBlockType Type)
 {
 	using namespace VoxelGrid;
 
 	if (GridToChunk(GridPos) != Coord || !IsValidZ(GridPos.Z))
 	{
-		return;
+		return false;
 	}
 
 	EBlockType& Cell = Blocks[LocalIndex(GridToLocal(GridPos))];
 	if (Cell == EBlockType::Air)
 	{
 		Cell = Type;
+		return true;
 	}
+	return false;
 }
 
-void FChunkGenerator::WriteTree(TArray<EBlockType>& Blocks, const FIntPoint& Coord, const FTreeCandidate& Tree)
+void FChunkGenerator::WriteTree(const FChunkGenParams& Params, TArray<EBlockType>& Blocks, TArray<uint16>* OutStates,
+	const FIntPoint& Coord, const FTreeCandidate& Tree)
 {
+	using namespace VoxelGrid;
+
 	// Oblik identican FTreeGenerator::GenerateOakTree/GenerateBirchTree:
 	// deblo TrunkHeight blokova, krosnja 2 sloja radijusa 2 (od vrha debla - 2)
-	// pa 2 sloja radijusa 1.
+	// pa 2 sloja radijusa 1. Sloj radijusa 2 je bez kutova.
 	const EBlockType TrunkType = (Tree.Type == ETreeType::Oak) ? EBlockType::OakLog : EBlockType::BirchLog;
 	const EBlockType LeafType = (Tree.Type == ETreeType::Oak) ? EBlockType::OakLeaves : EBlockType::BirchLeaves;
 
@@ -475,26 +480,79 @@ void FChunkGenerator::WriteTree(TArray<EBlockType>& Blocks, const FIntPoint& Coo
 		WriteBlockIfAir(Blocks, Coord, Tree.Base + FIntVector(0, 0, Z), TrunkType);
 	}
 
-	const FIntVector CanopyCenter = Tree.Base + FIntVector(0, 0, Tree.TrunkHeight - 2);
-	WriteCanopyLayer(Blocks, Coord, CanopyCenter, LeafType, 2);
-	WriteCanopyLayer(Blocks, Coord, CanopyCenter + FIntVector(0, 0, 1), LeafType, 2);
-	WriteCanopyLayer(Blocks, Coord, CanopyCenter + FIntVector(0, 0, 2), LeafType, 1);
-	WriteCanopyLayer(Blocks, Coord, CanopyCenter + FIntVector(0, 0, 3), LeafType, 1);
-}
-
-void FChunkGenerator::WriteCanopyLayer(TArray<EBlockType>& Blocks, const FIntPoint& Coord,
-	const FIntVector& Center, EBlockType LeafType, int32 Radius)
-{
-	for (int32 X = -Radius; X <= Radius; X++)
+	// Krosnja u lokalnoj kutiji stabla: X i Y od -2 do 2, Z od 0 do TrunkHeight + 1
+	constexpr int32 Side = 5;
+	const int32 Height = Tree.TrunkHeight + 2;
+	const auto BoxIndex = [Height](int32 X, int32 Y, int32 Z) { return ((Z * Side) + (Y + 2)) * Side + (X + 2); };
+	TArray<int8> Distance;
+	Distance.Init(-1, Side * Side * Height);   // -1 = nije lisce ovog stabla
+	const int32 CanopyZ = Tree.TrunkHeight - 2;
+	for (int32 Layer = 0; Layer < 4; Layer++)
 	{
-		for (int32 Y = -Radius; Y <= Radius; Y++)
+		const int32 Radius = Layer < 2 ? 2 : 1;
+		for (int32 X = -Radius; X <= Radius; X++)
 		{
-			// 5x5 sloj (Radius=2) je bez kutova - isto kao FTreeGenerator::GenerateCanopy
-			if (Radius == 2 && FMath::Abs(X) == 2 && FMath::Abs(Y) == 2)
+			for (int32 Y = -Radius; Y <= Radius; Y++)
+			{
+				const bool bTrunk = X == 0 && Y == 0 && CanopyZ + Layer < Tree.TrunkHeight;
+				if (!bTrunk && !(Radius == 2 && FMath::Abs(X) == 2 && FMath::Abs(Y) == 2))
+				{
+					Distance[BoxIndex(X, Y, CanopyZ + Layer)] = 7;
+				}
+			}
+		}
+	}
+
+	// TreeFeature.updateLeaves: pretraga od debla kroz lisce, svaki korak udaljenost + 1 (do 6)
+	TArray<FIntVector> Queue;
+	for (int32 Z = 0; Z < Tree.TrunkHeight; Z++)
+	{
+		Queue.Add(FIntVector(0, 0, Z));
+	}
+	static const FIntVector Steps[6] = { FIntVector(1, 0, 0), FIntVector(-1, 0, 0), FIntVector(0, 1, 0),
+		FIntVector(0, -1, 0), FIntVector(0, 0, 1), FIntVector(0, 0, -1) };
+	for (int32 Head = 0; Head < Queue.Num(); Head++)
+	{
+		const FIntVector Cell = Queue[Head];
+		const int32 Here = Cell.X == 0 && Cell.Y == 0 && Cell.Z < Tree.TrunkHeight ? 0 : Distance[BoxIndex(Cell.X, Cell.Y, Cell.Z)];
+		for (const FIntVector& Step : Steps)
+		{
+			const FIntVector Next = Cell + Step;
+			if (FMath::Abs(Next.X) > 2 || FMath::Abs(Next.Y) > 2 || Next.Z < 0 || Next.Z >= Height)
 			{
 				continue;
 			}
-			WriteBlockIfAir(Blocks, Coord, Center + FIntVector(X, Y, 0), LeafType);
+			int8& NextDistance = Distance[BoxIndex(Next.X, Next.Y, Next.Z)];
+			if (NextDistance > Here + 1 && Here + 1 < 7)
+			{
+				NextDistance = (int8)(Here + 1);
+				Queue.Add(Next);
+			}
+		}
+	}
+
+	for (int32 Z = 0; Z < Height; Z++)
+	{
+		for (int32 Y = -2; Y <= 2; Y++)
+		{
+			for (int32 X = -2; X <= 2; X++)
+			{
+				const int32 LeafDistance = Distance[BoxIndex(X, Y, Z)];
+				const FIntVector Pos = Tree.Base + FIntVector(X, Y, Z);
+				if (LeafDistance < 0 || !WriteBlockIfAir(Blocks, Coord, Pos, LeafType))
+				{
+					continue;
+				}
+				const uint16 State = Params.LeafDistanceStates[LeafDistance];
+				if (OutStates && State != 0)
+				{
+					if (OutStates->Num() != BlocksPerChunk)
+					{
+						OutStates->SetNumZeroed(BlocksPerChunk);
+					}
+					(*OutStates)[LocalIndex(GridToLocal(Pos))] = State;
+				}
+			}
 		}
 	}
 }

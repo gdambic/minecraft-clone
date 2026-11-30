@@ -6,15 +6,30 @@
 
 /**
  * Koji biome tint blok prima (JSON polje "biomeTint" u Blocks.json).
- * None = blok se ne boja po biomu (default).
+ * None = blok se ne boja po biomu (default). Evergreen i Birch nisu boja bioma
+ * nego Minecraftova stalna boja lisca smreke i breze (BlockColors, FoliageColor).
  */
 UENUM(BlueprintType)
 enum class EBiomeTintType : uint8
 {
 	None,
 	Grass,
-	Foliage
+	Foliage,
+	Evergreen,
+	Birch
 };
+
+/** Stalna boja (FoliageColor.FOLIAGE_EVERGREEN 0x619961, FOLIAGE_BIRCH 0x80A755); false = boja ovisi o biomu */
+inline bool GetFixedTint(EBiomeTintType TintType, FLinearColor& OutTint)
+{
+	switch (TintType)
+	{
+	case EBiomeTintType::None: OutTint = FLinearColor::White; return true;
+	case EBiomeTintType::Evergreen: OutTint = FLinearColor(FColor(0x61, 0x99, 0x61)); return true;
+	case EBiomeTintType::Birch: OutTint = FLinearColor(FColor(0x80, 0xA7, 0x55)); return true;
+	default: return false;
+	}
+}
 
 /**
  * Kako biom dobiva mjesto u svijetu (JSON polje "placement" u Biomes.json).

@@ -57,7 +57,10 @@ enum class EBlockBehavior : uint8
 	WallHangingSign,    // WallHangingSignBlock: greda uz blok ili viseci znak lijevo ili desno; ne otpada
 	Scaffolding,        // ScaffoldingBlock: distance do oslonca (0-7) i bottom; na 7 pada ili se lomi; kolizija po liku
 	SnowLayer,          // SnowLayerBlock: layers 1-8, slaze se klikom snijegom, topi se uz svjetlo blokova iznad 11
-	DirtPath            // DirtPathBlock: nastaje lopatom; pod cvrstom tvari postane zemlja
+	DirtPath,           // DirtPathBlock: nastaje lopatom; pod cvrstom tvari postane zemlja
+	Leaves,             // LeavesBlock: distance do debla (1-7) po susjedima, persistent kad ga postavi igrac; na 7 istrune u nasumicnom ticku
+	Vegetation,         // VegetationBlock (sadnica, azaleja): stoji na bloku s oznakom dirt (ili PlaceOn); bez oslonca otpada
+	MangrovePropagule   // MangrovePropaguleBlock: kao Vegetation (i na glini); viseca (hanging) treba lisce mangrove iznad
 };
 
 /** Znakovi (Minecraftov SignBlock): imaju tekst s dvije strane */
@@ -289,6 +292,9 @@ struct MINECRAFTCLONE_API FBlockDefinition
 
 	/** Blok u koji ga sjekira pretvori desnim klikom (JSON "strippedBlock", AxeItem.STRIPPABLES); Air = nijedan */
 	EBlockType StrippedBlock = EBlockType::Air;
+
+	/** Biljka stoji i na ovim blokovima, uz oznaku dirt (JSON "placeOn"; azaleja i sadnica mangrove na glini) */
+	TArray<EBlockType> PlaceOn;
 
 	/** Svojstva stanja (JSON "properties"); prazno = blok ima jedno stanje */
 	TArray<FBlockStateProperty> StateProperties;

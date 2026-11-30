@@ -105,6 +105,12 @@ struct FChunkGenParams
 	EBlockType ShowcaseWallBlock = EBlockType::Air;
 	EBlockType ShowcaseWallSupport = EBlockType::Stone;
 	uint16 ShowcaseWallStates[4] = { 0, 0, 0, 0 };
+
+	/**
+	 * Stanje lisca stabla za udaljenost do debla 1..7 (LeavesBlock distance, persistent=false);
+	 * indeks je udaljenost. Hrastovo i brezovo lisce imaju ista svojstva, pa isto stanje.
+	 */
+	uint16 LeafDistanceStates[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 };
 
 /** Deterministicki kandidat stabla - izracunljiv za BILO KOJI chunk samo iz seeda i koordinate. */
@@ -202,14 +208,14 @@ public:
 		TArray<FTreeCandidate>& OutCandidates);
 
 private:
-	/** Upisi blok u Blocks array chunka Coord ako pozicija pada u taj chunk i celija je Air. */
-	static void WriteBlockIfAir(TArray<EBlockType>& Blocks, const FIntPoint& Coord,
+	/** Upisi blok u Blocks array chunka Coord ako pozicija pada u taj chunk i celija je Air; true = upisan. */
+	static bool WriteBlockIfAir(TArray<EBlockType>& Blocks, const FIntPoint& Coord,
 		const FIntVector& GridPos, EBlockType Type);
 
-	/** Upisi blokove jednog stabla (deblo + krosnja) - samo dio koji pada u chunk Coord. */
-	static void WriteTree(TArray<EBlockType>& Blocks, const FIntPoint& Coord, const FTreeCandidate& Tree);
-
-	/** Jedan sloj krosnje: kvadrat (2R+1)x(2R+1), za R=2 bez kutova (oblik iz FTreeGenerator::GenerateCanopy). */
-	static void WriteCanopyLayer(TArray<EBlockType>& Blocks, const FIntPoint& Coord,
-		const FIntVector& Center, EBlockType LeafType, int32 Radius);
+	/**
+	 * Upisi blokove jednog stabla (deblo + krosnja) - samo dio koji pada u chunk Coord. Lisce dobiva
+	 * udaljenost do debla kao u Minecraftovom TreeFeature.updateLeaves (pretraga kroz krosnju od debla).
+	 */
+	static void WriteTree(const FChunkGenParams& Params, TArray<EBlockType>& Blocks, TArray<uint16>* OutStates,
+		const FIntPoint& Coord, const FTreeCandidate& Tree);
 };

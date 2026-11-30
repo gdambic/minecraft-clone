@@ -528,6 +528,25 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		// CarpetBlock.canSurvive: !level.isEmptyBlock(pos.below())
 		return GetBlockTypeAt(GridPosition + FIntVector(0, 0, -1)) != EBlockType::Air;
 
+	case EBlockBehavior::Vegetation:
+	case EBlockBehavior::MangrovePropagule:
+	{
+		// VegetationBlock.canSurvive -> mayPlaceOn(blok ispod): oznaka dirt ili oranica (igra je nema);
+		// AzaleaBlock i MangrovePropaguleBlock jos i glina. Viseca sadnica mangrove treba lisce mangrove iznad.
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+		if (!Def)
+		{
+			return false;
+		}
+		if (Def->Behavior == EBlockBehavior::MangrovePropagule && Def->GetStatePropertyValue(State, TEXT("hanging")) == TEXT("true"))
+		{
+			return GetBlockTypeAt(GridPosition + FIntVector(0, 0, 1)) == EBlockType::MangroveLeaves;
+		}
+		const EBlockType BelowType = GetBlockTypeAt(GridPosition + FIntVector(0, 0, -1));
+		return Registry->HasBlockTag(BelowType, TEXT("dirt")) || Def->PlaceOn.Contains(BelowType);
+	}
+
 	case EBlockBehavior::WallSign:
 	{
 		// WallSignBlock.canSurvive: blok iza znaka je cvrsta tvar (isSolid), ne
@@ -608,7 +627,7 @@ void AVoxelWorld::NotifyNeighborsChanged(const FIntVector& Pos)
 			continue;
 		}
 		UpdateConnections(Neighbor);
-		OnNeighborChangedForTicks(Neighbor, Type);
+		OnNeighborChangedForTicks(Neighbor, Type, Pos);
 	}
 }
 
@@ -821,6 +840,17 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 			State = BlockDef->WithStatePropertyValue(State, TEXT("half"), bTop ? TEXT("top") : TEXT("bottom"));
 			break;
 		}
+
+		case EBlockBehavior::Leaves:
+			// LeavesBlock.getStateForPlacement: persistent, udaljenost po susjedima (updateDistance)
+			State = BlockDef->WithStatePropertyValue(0, TEXT("persistent"), TEXT("true"));
+			State = BlockDef->WithStatePropertyValue(State, TEXT("distance"), FString::FromInt(ComputeLeafDistance(GridPosition)));
+			break;
+
+		case EBlockBehavior::MangrovePropagule:
+			// MangrovePropaguleBlock.getStateForPlacement: postavljena sadnica je odrasla (age 4), ne visi
+			State = BlockDef->WithStatePropertyValue(0, TEXT("age"), TEXT("4"));
+			break;
 
 		case EBlockBehavior::Facing:
 			// GlazedTerracottaBlock.getStateForPlacement: facing = getHorizontalDirection().getOpposite()

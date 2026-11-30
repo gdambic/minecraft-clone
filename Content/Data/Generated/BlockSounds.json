@@ -1,5 +1,141 @@
 [
   {
+    "group": "Azalea",
+    "hit": [
+      "/Game/Audio/Blocks/Azalea/Hit_1",
+      "/Game/Audio/Blocks/Azalea/Hit_2",
+      "/Game/Audio/Blocks/Azalea/Hit_3",
+      "/Game/Audio/Blocks/Azalea/Hit_4",
+      "/Game/Audio/Blocks/Azalea/Hit_5",
+      "/Game/Audio/Blocks/Azalea/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Azalea/Break_1",
+      "/Game/Audio/Blocks/Azalea/Break_2",
+      "/Game/Audio/Blocks/Azalea/Break_3",
+      "/Game/Audio/Blocks/Azalea/Break_4",
+      "/Game/Audio/Blocks/Azalea/Break_5",
+      "/Game/Audio/Blocks/Azalea/Break_6"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Azalea/Place_1",
+      "/Game/Audio/Blocks/Azalea/Place_2",
+      "/Game/Audio/Blocks/Azalea/Place_3",
+      "/Game/Audio/Blocks/Azalea/Place_4",
+      "/Game/Audio/Blocks/Azalea/Place_5",
+      "/Game/Audio/Blocks/Azalea/Place_6"
+    ],
+    "sources": {
+      "hit": [
+        "block/azalea/step1.ogg",
+        "block/azalea/step2.ogg",
+        "block/azalea/step3.ogg",
+        "block/azalea/step4.ogg",
+        "block/azalea/step5.ogg",
+        "block/azalea/step6.ogg"
+      ],
+      "break": [
+        "block/azalea/break1.ogg",
+        "block/azalea/break2.ogg",
+        "block/azalea/break3.ogg",
+        "block/azalea/break4.ogg",
+        "block/azalea/break5.ogg",
+        "block/azalea/break6.ogg"
+      ],
+      "place": [
+        "block/azalea/break1.ogg",
+        "block/azalea/break2.ogg",
+        "block/azalea/break3.ogg",
+        "block/azalea/break4.ogg",
+        "block/azalea/break5.ogg",
+        "block/azalea/break6.ogg"
+      ]
+    }
+  },
+  {
+    "group": "AzaleaLeaves",
+    "hit": [
+      "/Game/Audio/Blocks/AzaleaLeaves/Hit_1",
+      "/Game/Audio/Blocks/AzaleaLeaves/Hit_2",
+      "/Game/Audio/Blocks/AzaleaLeaves/Hit_3",
+      "/Game/Audio/Blocks/AzaleaLeaves/Hit_4",
+      "/Game/Audio/Blocks/AzaleaLeaves/Hit_5"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_1",
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_2",
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_3",
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_4",
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_5",
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_6",
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_7",
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_8",
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_9",
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_10",
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_11",
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_12",
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_13",
+      "/Game/Audio/Blocks/AzaleaLeaves/Break_14"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_1",
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_2",
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_3",
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_4",
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_5",
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_6",
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_7",
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_8",
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_9",
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_10",
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_11",
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_12",
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_13",
+      "/Game/Audio/Blocks/AzaleaLeaves/Place_14"
+    ],
+    "sources": {
+      "hit": [
+        "block/azalea_leaves/step1.ogg",
+        "block/azalea_leaves/step2.ogg",
+        "block/azalea_leaves/step3.ogg",
+        "block/azalea_leaves/step4.ogg",
+        "block/azalea_leaves/step5.ogg"
+      ],
+      "break": [
+        "block/azalea_leaves/break1.ogg",
+        "block/azalea_leaves/break1.ogg",
+        "block/azalea_leaves/break2.ogg",
+        "block/azalea_leaves/break2.ogg",
+        "block/azalea_leaves/break3.ogg",
+        "block/azalea_leaves/break3.ogg",
+        "block/azalea_leaves/break4.ogg",
+        "block/azalea_leaves/break4.ogg",
+        "block/azalea_leaves/break5.ogg",
+        "block/azalea_leaves/break5.ogg",
+        "block/azalea_leaves/break6.ogg",
+        "block/azalea_leaves/break6.ogg",
+        "block/azalea_leaves/break7.ogg",
+        "block/azalea_leaves/break7.ogg"
+      ],
+      "place": [
+        "block/azalea_leaves/break1.ogg",
+        "block/azalea_leaves/break1.ogg",
+        "block/azalea_leaves/break2.ogg",
+        "block/azalea_leaves/break2.ogg",
+        "block/azalea_leaves/break3.ogg",
+        "block/azalea_leaves/break3.ogg",
+        "block/azalea_leaves/break4.ogg",
+        "block/azalea_leaves/break4.ogg",
+        "block/azalea_leaves/break5.ogg",
+        "block/azalea_leaves/break5.ogg",
+        "block/azalea_leaves/break6.ogg",
+        "block/azalea_leaves/break6.ogg",
+        "block/azalea_leaves/break7.ogg",
+        "block/azalea_leaves/break7.ogg"
+      ]
+    }
+  },
+  {
     "group": "BambooWood",
     "hit": [
       "/Game/Audio/Blocks/BambooWood/Hit_1",
@@ -178,6 +314,104 @@
         "block/chain/break2.ogg",
         "block/chain/break3.ogg",
         "block/chain/break4.ogg"
+      ]
+    }
+  },
+  {
+    "group": "CherryLeaves",
+    "hit": [
+      "/Game/Audio/Blocks/CherryLeaves/Hit_1",
+      "/Game/Audio/Blocks/CherryLeaves/Hit_2",
+      "/Game/Audio/Blocks/CherryLeaves/Hit_3",
+      "/Game/Audio/Blocks/CherryLeaves/Hit_4",
+      "/Game/Audio/Blocks/CherryLeaves/Hit_5"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/CherryLeaves/Break_1",
+      "/Game/Audio/Blocks/CherryLeaves/Break_2",
+      "/Game/Audio/Blocks/CherryLeaves/Break_3",
+      "/Game/Audio/Blocks/CherryLeaves/Break_4",
+      "/Game/Audio/Blocks/CherryLeaves/Break_5"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/CherryLeaves/Place_1",
+      "/Game/Audio/Blocks/CherryLeaves/Place_2",
+      "/Game/Audio/Blocks/CherryLeaves/Place_3",
+      "/Game/Audio/Blocks/CherryLeaves/Place_4",
+      "/Game/Audio/Blocks/CherryLeaves/Place_5"
+    ],
+    "sources": {
+      "hit": [
+        "block/cherry_leaves/step1.ogg",
+        "block/cherry_leaves/step2.ogg",
+        "block/cherry_leaves/step3.ogg",
+        "block/cherry_leaves/step4.ogg",
+        "block/cherry_leaves/step5.ogg"
+      ],
+      "break": [
+        "block/cherry_leaves/break1.ogg",
+        "block/cherry_leaves/break2.ogg",
+        "block/cherry_leaves/break3.ogg",
+        "block/cherry_leaves/break4.ogg",
+        "block/cherry_leaves/break5.ogg"
+      ],
+      "place": [
+        "block/cherry_leaves/break1.ogg",
+        "block/cherry_leaves/break2.ogg",
+        "block/cherry_leaves/break3.ogg",
+        "block/cherry_leaves/break4.ogg",
+        "block/cherry_leaves/break5.ogg"
+      ]
+    }
+  },
+  {
+    "group": "CherrySapling",
+    "hit": [
+      "/Game/Audio/Blocks/CherrySapling/Hit_1",
+      "/Game/Audio/Blocks/CherrySapling/Hit_2",
+      "/Game/Audio/Blocks/CherrySapling/Hit_3",
+      "/Game/Audio/Blocks/CherrySapling/Hit_4",
+      "/Game/Audio/Blocks/CherrySapling/Hit_5"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/CherrySapling/Break_1",
+      "/Game/Audio/Blocks/CherrySapling/Break_2",
+      "/Game/Audio/Blocks/CherrySapling/Break_3",
+      "/Game/Audio/Blocks/CherrySapling/Break_4",
+      "/Game/Audio/Blocks/CherrySapling/Break_5",
+      "/Game/Audio/Blocks/CherrySapling/Break_6"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/CherrySapling/Place_1",
+      "/Game/Audio/Blocks/CherrySapling/Place_2",
+      "/Game/Audio/Blocks/CherrySapling/Place_3",
+      "/Game/Audio/Blocks/CherrySapling/Place_4",
+      "/Game/Audio/Blocks/CherrySapling/Place_5",
+      "/Game/Audio/Blocks/CherrySapling/Place_6"
+    ],
+    "sources": {
+      "hit": [
+        "block/bamboo/sapling_hit1.ogg",
+        "block/bamboo/sapling_hit2.ogg",
+        "block/bamboo/sapling_hit3.ogg",
+        "block/bamboo/sapling_hit4.ogg",
+        "block/bamboo/sapling_hit5.ogg"
+      ],
+      "break": [
+        "block/bamboo/sapling_place1.ogg",
+        "block/bamboo/sapling_place2.ogg",
+        "block/bamboo/sapling_place3.ogg",
+        "block/bamboo/sapling_place4.ogg",
+        "block/bamboo/sapling_place5.ogg",
+        "block/bamboo/sapling_place6.ogg"
+      ],
+      "place": [
+        "block/bamboo/sapling_place1.ogg",
+        "block/bamboo/sapling_place2.ogg",
+        "block/bamboo/sapling_place3.ogg",
+        "block/bamboo/sapling_place4.ogg",
+        "block/bamboo/sapling_place5.ogg",
+        "block/bamboo/sapling_place6.ogg"
       ]
     }
   },
@@ -419,6 +653,59 @@
         "block/deepslate_bricks/place4.ogg",
         "block/deepslate_bricks/place5.ogg",
         "block/deepslate_bricks/place6.ogg"
+      ]
+    }
+  },
+  {
+    "group": "FloweringAzalea",
+    "hit": [
+      "/Game/Audio/Blocks/FloweringAzalea/Hit_1",
+      "/Game/Audio/Blocks/FloweringAzalea/Hit_2",
+      "/Game/Audio/Blocks/FloweringAzalea/Hit_3",
+      "/Game/Audio/Blocks/FloweringAzalea/Hit_4",
+      "/Game/Audio/Blocks/FloweringAzalea/Hit_5",
+      "/Game/Audio/Blocks/FloweringAzalea/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/FloweringAzalea/Break_1",
+      "/Game/Audio/Blocks/FloweringAzalea/Break_2",
+      "/Game/Audio/Blocks/FloweringAzalea/Break_3",
+      "/Game/Audio/Blocks/FloweringAzalea/Break_4",
+      "/Game/Audio/Blocks/FloweringAzalea/Break_5",
+      "/Game/Audio/Blocks/FloweringAzalea/Break_6"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/FloweringAzalea/Place_1",
+      "/Game/Audio/Blocks/FloweringAzalea/Place_2",
+      "/Game/Audio/Blocks/FloweringAzalea/Place_3",
+      "/Game/Audio/Blocks/FloweringAzalea/Place_4",
+      "/Game/Audio/Blocks/FloweringAzalea/Place_5",
+      "/Game/Audio/Blocks/FloweringAzalea/Place_6"
+    ],
+    "sources": {
+      "hit": [
+        "block/azalea/step1.ogg",
+        "block/azalea/step2.ogg",
+        "block/azalea/step3.ogg",
+        "block/azalea/step4.ogg",
+        "block/azalea/step5.ogg",
+        "block/azalea/step6.ogg"
+      ],
+      "break": [
+        "block/azalea/break1.ogg",
+        "block/azalea/break2.ogg",
+        "block/azalea/break3.ogg",
+        "block/azalea/break4.ogg",
+        "block/azalea/break5.ogg",
+        "block/azalea/break6.ogg"
+      ],
+      "place": [
+        "block/azalea/break1.ogg",
+        "block/azalea/break2.ogg",
+        "block/azalea/break3.ogg",
+        "block/azalea/break4.ogg",
+        "block/azalea/break5.ogg",
+        "block/azalea/break6.ogg"
       ]
     }
   },

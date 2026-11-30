@@ -99,30 +99,6 @@
     }
   },
   {
-    "blockType": "OakLeaves",
-    "sturdy": false,
-    "blocksLight": false,
-    "dropItemType": "OakSapling",
-    "placeableFromItem": "None",
-    "timeToDestroy": 0.3,
-    "displayName": "Oak Leaves",
-    "masked": true,
-    "material": "/Game/Blocks/Materials/MI_OakLeaves.MI_OakLeaves",
-    "soundGroup": "Grass"
-  },
-  {
-    "blockType": "BirchLeaves",
-    "sturdy": false,
-    "blocksLight": false,
-    "dropItemType": "BirchSapling",
-    "placeableFromItem": "None",
-    "timeToDestroy": 0.3,
-    "displayName": "Birch Leaves",
-    "masked": true,
-    "material": "/Game/Blocks/Materials/MI_BirchLeaves.MI_BirchLeaves",
-    "soundGroup": "Grass"
-  },
-  {
     "blockType": "OakPlanks",
     "dropItemType": "OakPlanks",
     "placeableFromItem": "OakPlanks",

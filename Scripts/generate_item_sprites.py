@@ -117,7 +117,8 @@ def _load_default_tints():
         value = value.lstrip("#")
         return (int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16))
 
-    tints = {}
+    # Stalne boje lisca smreke i breze (FoliageColor, isto kao GetFixedTint u BiomeDefinition.h)
+    tints = {"evergreen": (0x61, 0x99, 0x61), "birch": (0x80, 0xA7, 0x55)}
     for key, field in (("grass", "grassTint"), ("foliage", "foliageTint")):
         value = biomes[0].get(field)
         if value:
@@ -255,11 +256,17 @@ def _read_texture_pixels(texture, tmp_dir, kismet_rendering):
 # Koordinate platna: x desno, y dolje. F = prednji-gornji vrh kocke (centar).
 # ---------------------------------------------------------------------------
 
-def _compose_icon(top_pixels, side_pixels, left_pixels=None):
+def _compose_icon(top_pixels, side_pixels, left_pixels=None, cutout=False):
     """
     Vrati CANVAS x CANVAS RGBA piksele slozene izometrijske kocke. left_pixels
     je tekstura lijeve plohe ako se razlikuje od bocne: blok s prednjom
     stranicom (pec) je na ikoni okrenut njome ulijevo, kao u Minecraftu.
+
+    cutout (lisce, "masked" u Blocks.json): izvoz teksture nema alfu, a prozirni
+    pikseli Minecraftove teksture su crni (0, 0, 0). Kao u Minecraftovom crtanju
+    kocke s izrezanim pikselima, kroz rupe se vide straznje plohe: one se crtaju
+    prve (donja 0.5, straznje bocne zamijenjenog sjencanja), a crni piksel prednje
+    plohe ne pokriva ono iza sebe.
     """
     if left_pixels is None:
         left_pixels = side_pixels
@@ -271,15 +278,23 @@ def _compose_icon(top_pixels, side_pixels, left_pixels=None):
     w_vec = (0.0, EDGE)                    # okomito dolje
 
     # (ploha, E1, E2, tekstura, sjencanje); tex v=0 je GORNJI rub teksture
+    # (ploha, ishodiste, E1, E2, tekstura, sjencanje)
     faces = [
-        ("top", u_vec, v_vec, top_pixels, SHADE_TOP),
-        ("right", u_vec, w_vec, side_pixels, SHADE_RIGHT),
-        ("left", v_vec, w_vec, left_pixels, SHADE_LEFT),
+        ("top", (fx, fy), u_vec, v_vec, top_pixels, SHADE_TOP),
+        ("right", (fx, fy), u_vec, w_vec, side_pixels, SHADE_RIGHT),
+        ("left", (fx, fy), v_vec, w_vec, left_pixels, SHADE_LEFT),
     ]
+    if cutout:
+        back = [
+            ("bottom", (fx + w_vec[0], fy + w_vec[1]), u_vec, v_vec, top_pixels, 0.5),
+            ("back-left", (fx + v_vec[0], fy + v_vec[1]), u_vec, w_vec, side_pixels, SHADE_LEFT),
+            ("back-right", (fx + u_vec[0], fy + u_vec[1]), v_vec, w_vec, side_pixels, SHADE_RIGHT),
+        ]
+        faces = back + faces
 
     canvas = [[(0, 0, 0, 0)] * CANVAS for _ in range(CANVAS)]
 
-    for _name, e1, e2, tex, shade in faces:
+    for _name, (fx, fy), e1, e2, tex, shade in faces:
         tw, th, tp = tex
         det = e1[0] * e2[1] - e1[1] * e2[0]
         if abs(det) < 1e-6:
@@ -300,6 +315,8 @@ def _compose_icon(top_pixels, side_pixels, left_pixels=None):
                     tx = min(tw - 1, int(u * tw))
                     ty = min(th - 1, int(v * th))
                     r, g, b = tp[ty][tx]
+                    if cutout and r == 0 and g == 0 and b == 0:
+                        continue
                     canvas[py][px] = (int(r * shade), int(g * shade), int(b * shade), 255)
 
     return canvas
@@ -420,7 +437,8 @@ def main():
                     block_name, biome_tint))
             else:
                 top_pixels = _apply_tint(top_pixels, tint)
-                side_pixels = _apply_tint(side_pixels, tint, gray_only=True)
+                # Lisce je tintano na svim stranicama, trava samo na sivom rubu
+                side_pixels = _apply_tint(side_pixels, tint, gray_only=not blocks_by_type[block_name].get("masked"))
 
         # Blok s prednjom stranicom ("frontFace" u Blocks.json): na lijevoj plohi je prednja
         left_pixels = None
@@ -429,7 +447,7 @@ def main():
             if front_tex is not None:
                 left_pixels = _read_texture_pixels(front_tex, tmp_dir, kismet_rendering)
 
-        canvas = _compose_icon(top_pixels, side_pixels, left_pixels)
+        canvas = _compose_icon(top_pixels, side_pixels, left_pixels, cutout=bool(blocks_by_type[block_name].get("masked")))
 
         texture_name = "T_Item_{0}".format(block_name)
         png_path = os.path.join(tmp_dir, texture_name + ".png")

@@ -47,24 +47,6 @@
     }
   },
   {
-    "itemType": "OakSapling",
-    "burnTime": 100,
-    "displayName": "Oak Sapling",
-    "material": "/Game/Blocks/Materials/MI_OakLeaves.MI_OakLeaves",
-    "display": {
-      "type": "none"
-    }
-  },
-  {
-    "itemType": "BirchSapling",
-    "burnTime": 100,
-    "displayName": "Birch Sapling",
-    "material": "/Game/Blocks/Materials/MI_BirchLeaves.MI_BirchLeaves",
-    "display": {
-      "type": "none"
-    }
-  },
-  {
     "itemType": "OakPlanks",
     "burnTime": 300,
     "displayName": "Oak Planks",

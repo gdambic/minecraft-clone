@@ -47,6 +47,15 @@
     }
   },
   {
+    "itemType": "AcaciaLeaves",
+    "displayName": "Acacia Leaves",
+    "material": "/Game/Blocks/Materials/MI_AcaciaLeaves.MI_AcaciaLeaves",
+    "display": {
+      "type": "block",
+      "block": "AcaciaLeaves"
+    }
+  },
+  {
     "itemType": "AcaciaLog",
     "burnTime": 300,
     "displayName": "Acacia Log",
@@ -64,6 +73,15 @@
     "display": {
       "type": "block",
       "block": "AcaciaPlanks"
+    }
+  },
+  {
+    "itemType": "AcaciaSapling",
+    "burnTime": 100,
+    "displayName": "Acacia Sapling",
+    "display": {
+      "type": "sprite",
+      "texture": "AcaciaSapling"
     }
   },
   {
@@ -136,6 +154,24 @@
     "display": {
       "type": "sprite",
       "texture": "AndesiteWall"
+    }
+  },
+  {
+    "itemType": "Azalea",
+    "burnTime": 100,
+    "displayName": "Azalea",
+    "display": {
+      "type": "sprite",
+      "texture": "Azalea"
+    }
+  },
+  {
+    "itemType": "AzaleaLeaves",
+    "displayName": "Azalea Leaves",
+    "material": "/Game/Blocks/Materials/MI_AzaleaLeaves.MI_AzaleaLeaves",
+    "display": {
+      "type": "block",
+      "block": "AzaleaLeaves"
     }
   },
   {
@@ -316,6 +352,24 @@
     "display": {
       "type": "sprite",
       "texture": "BirchHangingSign"
+    }
+  },
+  {
+    "itemType": "BirchLeaves",
+    "displayName": "Birch Leaves",
+    "material": "/Game/Blocks/Materials/MI_BirchLeaves.MI_BirchLeaves",
+    "display": {
+      "type": "block",
+      "block": "BirchLeaves"
+    }
+  },
+  {
+    "itemType": "BirchSapling",
+    "burnTime": 100,
+    "displayName": "Birch Sapling",
+    "display": {
+      "type": "sprite",
+      "texture": "BirchSapling"
     }
   },
   {
@@ -654,6 +708,15 @@
     }
   },
   {
+    "itemType": "CherryLeaves",
+    "displayName": "Cherry Leaves",
+    "material": "/Game/Blocks/Materials/MI_CherryLeaves.MI_CherryLeaves",
+    "display": {
+      "type": "block",
+      "block": "CherryLeaves"
+    }
+  },
+  {
     "itemType": "CherryLog",
     "burnTime": 300,
     "displayName": "Cherry Log",
@@ -671,6 +734,15 @@
     "display": {
       "type": "block",
       "block": "CherryPlanks"
+    }
+  },
+  {
+    "itemType": "CherrySapling",
+    "burnTime": 100,
+    "displayName": "Cherry Sapling",
+    "display": {
+      "type": "sprite",
+      "texture": "CherrySapling"
     }
   },
   {
@@ -1023,6 +1095,15 @@
     }
   },
   {
+    "itemType": "DarkOakLeaves",
+    "displayName": "Dark Oak Leaves",
+    "material": "/Game/Blocks/Materials/MI_DarkOakLeaves.MI_DarkOakLeaves",
+    "display": {
+      "type": "block",
+      "block": "DarkOakLeaves"
+    }
+  },
+  {
     "itemType": "DarkOakLog",
     "burnTime": 300,
     "displayName": "Dark Oak Log",
@@ -1040,6 +1121,15 @@
     "display": {
       "type": "block",
       "block": "DarkOakPlanks"
+    }
+  },
+  {
+    "itemType": "DarkOakSapling",
+    "burnTime": 100,
+    "displayName": "Dark Oak Sapling",
+    "display": {
+      "type": "sprite",
+      "texture": "DarkOakSapling"
     }
   },
   {
@@ -1214,6 +1304,24 @@
     "display": {
       "type": "block",
       "block": "FletchingTable"
+    }
+  },
+  {
+    "itemType": "FloweringAzalea",
+    "burnTime": 100,
+    "displayName": "Flowering Azalea",
+    "display": {
+      "type": "sprite",
+      "texture": "FloweringAzalea"
+    }
+  },
+  {
+    "itemType": "FloweringAzaleaLeaves",
+    "displayName": "Flowering Azalea Leaves",
+    "material": "/Game/Blocks/Materials/MI_FloweringAzaleaLeaves.MI_FloweringAzaleaLeaves",
+    "display": {
+      "type": "block",
+      "block": "FloweringAzaleaLeaves"
     }
   },
   {
@@ -1461,6 +1569,15 @@
     }
   },
   {
+    "itemType": "JungleLeaves",
+    "displayName": "Jungle Leaves",
+    "material": "/Game/Blocks/Materials/MI_JungleLeaves.MI_JungleLeaves",
+    "display": {
+      "type": "block",
+      "block": "JungleLeaves"
+    }
+  },
+  {
     "itemType": "JungleLog",
     "burnTime": 300,
     "displayName": "Jungle Log",
@@ -1478,6 +1595,15 @@
     "display": {
       "type": "block",
       "block": "JunglePlanks"
+    }
+  },
+  {
+    "itemType": "JungleSapling",
+    "burnTime": 100,
+    "displayName": "Jungle Sapling",
+    "display": {
+      "type": "sprite",
+      "texture": "JungleSapling"
     }
   },
   {
@@ -1846,6 +1972,15 @@
     }
   },
   {
+    "itemType": "MangroveLeaves",
+    "displayName": "Mangrove Leaves",
+    "material": "/Game/Blocks/Materials/MI_MangroveLeaves.MI_MangroveLeaves",
+    "display": {
+      "type": "block",
+      "block": "MangroveLeaves"
+    }
+  },
+  {
     "itemType": "MangroveLog",
     "burnTime": 300,
     "displayName": "Mangrove Log",
@@ -1863,6 +1998,15 @@
     "display": {
       "type": "block",
       "block": "MangrovePlanks"
+    }
+  },
+  {
+    "itemType": "MangrovePropagule",
+    "burnTime": 100,
+    "displayName": "Mangrove Propagule",
+    "display": {
+      "type": "sprite",
+      "texture": "MangrovePropagule"
     }
   },
   {
@@ -2077,6 +2221,24 @@
     }
   },
   {
+    "itemType": "OakLeaves",
+    "displayName": "Oak Leaves",
+    "material": "/Game/Blocks/Materials/MI_OakLeaves.MI_OakLeaves",
+    "display": {
+      "type": "block",
+      "block": "OakLeaves"
+    }
+  },
+  {
+    "itemType": "OakSapling",
+    "burnTime": 100,
+    "displayName": "Oak Sapling",
+    "display": {
+      "type": "sprite",
+      "texture": "OakSapling"
+    }
+  },
+  {
     "itemType": "OakSlab",
     "burnTime": 150,
     "displayName": "Oak Slab",
@@ -2251,6 +2413,15 @@
     }
   },
   {
+    "itemType": "PaleOakLeaves",
+    "displayName": "Pale Oak Leaves",
+    "material": "/Game/Blocks/Materials/MI_PaleOakLeaves.MI_PaleOakLeaves",
+    "display": {
+      "type": "block",
+      "block": "PaleOakLeaves"
+    }
+  },
+  {
     "itemType": "PaleOakLog",
     "burnTime": 300,
     "displayName": "Pale Oak Log",
@@ -2268,6 +2439,15 @@
     "display": {
       "type": "block",
       "block": "PaleOakPlanks"
+    }
+  },
+  {
+    "itemType": "PaleOakSapling",
+    "burnTime": 100,
+    "displayName": "Pale Oak Sapling",
+    "display": {
+      "type": "sprite",
+      "texture": "PaleOakSapling"
     }
   },
   {
@@ -2918,6 +3098,15 @@
     }
   },
   {
+    "itemType": "SpruceLeaves",
+    "displayName": "Spruce Leaves",
+    "material": "/Game/Blocks/Materials/MI_SpruceLeaves.MI_SpruceLeaves",
+    "display": {
+      "type": "block",
+      "block": "SpruceLeaves"
+    }
+  },
+  {
     "itemType": "SpruceLog",
     "burnTime": 300,
     "displayName": "Spruce Log",
@@ -2935,6 +3124,15 @@
     "display": {
       "type": "block",
       "block": "SprucePlanks"
+    }
+  },
+  {
+    "itemType": "SpruceSapling",
+    "burnTime": 100,
+    "displayName": "Spruce Sapling",
+    "display": {
+      "type": "sprite",
+      "texture": "SpruceSapling"
     }
   },
   {
@@ -3426,14 +3624,6 @@
     }
   },
   {
-    "itemType": "Snowball",
-    "displayName": "Snowball",
-    "display": {
-      "type": "sprite",
-      "texture": "Snowball"
-    }
-  },
-  {
     "itemType": "WhiteDye",
     "signTextColor": 16777215,
     "displayName": "White Dye",
@@ -3575,6 +3765,14 @@
     "display": {
       "type": "sprite",
       "texture": "BlackDye"
+    }
+  },
+  {
+    "itemType": "Snowball",
+    "displayName": "Snowball",
+    "display": {
+      "type": "sprite",
+      "texture": "Snowball"
     }
   }
 ]
