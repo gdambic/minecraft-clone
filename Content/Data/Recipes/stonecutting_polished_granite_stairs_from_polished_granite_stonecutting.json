@@ -1,0 +1,11 @@
+{
+  "id": "polished_granite_stairs_from_polished_granite_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "PolishedGranite"
+  },
+  "result": {
+    "item": "PolishedGraniteStairs",
+    "count": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "andesite_stairs_from_andesite_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Andesite"
+  },
+  "result": {
+    "item": "AndesiteStairs",
+    "count": 1
+  }
+}

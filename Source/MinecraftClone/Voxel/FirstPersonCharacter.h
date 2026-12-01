@@ -40,7 +40,8 @@ enum class EOpenScreen : uint8
 	CraftingTable,
 	Furnace,
 	SignEdit,     // prozor za upis teksta na znak (USignEditScreenWidget, nije ekran inventara)
-	Container     // skrinja ili bacva (UContainerScreenWidget)
+	Container,    // skrinja ili bacva (UContainerScreenWidget)
+	Stonecutter   // rezac kamena (UStonecutterScreenWidget)
 };
 
 /**
@@ -206,6 +207,12 @@ public:
 	 */
 	bool OpenContainerAt(const FIntVector& Pos);
 
+	/** Desni klik na rezac kamena na Pos (StonecutterBlock.useWithoutItem): otvori njegov prozor. False ako na Pos nije rezac. */
+	bool OpenStonecutterAt(const FIntVector& Pos);
+
+	/** Prozor rezaca kamena (za testove) */
+	UInventoryScreenWidget* GetStonecutterScreen() const { return StonecutterScreen; }
+
 	/** Vraća InventoryComponent */
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
 	UInventoryComponent* GetInventoryComponent() const { return InventoryComponent; }
@@ -367,6 +374,10 @@ protected:
 	/** Prozor skrinje i bacve (UContainerScreenWidget, takoder bez WBP-a) */
 	UPROPERTY()
 	TObjectPtr<UInventoryScreenWidget> ContainerScreen;
+
+	/** Prozor rezaca kamena (UStonecutterScreenWidget, bez WBP-a) */
+	UPROPERTY()
+	TObjectPtr<UInventoryScreenWidget> StonecutterScreen;
 
 	/** Blokovi otvorenog spremnika i njihova vrsta (za zatvaranje i provjeru da jos postoje) */
 	TArray<FIntVector> OpenContainerPositions;

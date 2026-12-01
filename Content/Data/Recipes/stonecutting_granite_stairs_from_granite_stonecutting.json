@@ -1,0 +1,11 @@
+{
+  "id": "granite_stairs_from_granite_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Granite"
+  },
+  "result": {
+    "item": "GraniteStairs",
+    "count": 1
+  }
+}

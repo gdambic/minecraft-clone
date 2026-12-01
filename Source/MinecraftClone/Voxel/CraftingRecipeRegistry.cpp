@@ -13,7 +13,8 @@ void UCraftingRecipeRegistry::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	LoadAllRecipes();
-	UE_LOG(LogTemp, Log, TEXT("CraftingRecipeRegistry: Initialized with %d recipes and %d smelting recipes"), Recipes.Num(), SmeltingRecipes.Num());
+	UE_LOG(LogTemp, Log, TEXT("CraftingRecipeRegistry: Initialized with %d recipes, %d smelting recipes and %d stonecutter recipes"),
+		Recipes.Num(), SmeltingRecipes.Num(), StonecutterRecipes.Num());
 }
 
 void UCraftingRecipeRegistry::LoadAllRecipes()
@@ -52,6 +53,20 @@ void UCraftingRecipeRegistry::LoadAllRecipes()
 				}
 				continue;
 			}
+			if (PeekType == TEXT("stonecutting"))
+			{
+				// Polja su ista kao kod taljenja, bez vremena
+				FSmeltingRecipe Parsed;
+				if (ParseSmeltingRecipe(Peek, Parsed))
+				{
+					StonecutterRecipes.Add({ Parsed.RecipeId, Parsed.Ingredients, Parsed.Result });
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("CraftingRecipeRegistry: Invalid stonecutting recipe in %s"), *FileName);
+				}
+				continue;
+			}
 
 			FCraftingRecipe Recipe;
 			if (ParseRecipeFromJson(JsonString, Recipe))
@@ -77,6 +92,12 @@ void UCraftingRecipeRegistry::LoadAllRecipes()
 			UE_LOG(LogTemp, Warning, TEXT("CraftingRecipeRegistry: Failed to load %s"), *FullPath);
 		}
 	}
+
+	// RecipeManager.prepare cita recepte u TreeMap po id-u (Identifier.compareTo: put, pa razlikuje velika slova)
+	StonecutterRecipes.Sort([](const FStonecutterRecipe& A, const FStonecutterRecipe& B)
+		{
+			return A.RecipeId.Compare(B.RecipeId, ESearchCase::CaseSensitive) < 0;
+		});
 }
 
 bool UCraftingRecipeRegistry::ParseRecipeFromJson(const FString& JsonString, FCraftingRecipe& OutRecipe)
@@ -237,6 +258,28 @@ const FSmeltingRecipe* UCraftingRecipeRegistry::FindSmeltingRecipe(EItemType Inp
 		}
 	}
 	return nullptr;
+}
+
+void UCraftingRecipeRegistry::GetStonecutterRecipes(EItemType Input, TArray<const FStonecutterRecipe*>& Out) const
+{
+	Out.Reset();
+	if (Input == EItemType::None)
+	{
+		return;
+	}
+	for (const FStonecutterRecipe& Recipe : StonecutterRecipes)
+	{
+		if (Recipe.Ingredients.Contains(Input))
+		{
+			Out.Add(&Recipe);
+		}
+	}
+}
+
+bool UCraftingRecipeRegistry::IsStonecutterInput(EItemType Input) const
+{
+	return Input != EItemType::None && StonecutterRecipes.ContainsByPredicate(
+		[Input](const FStonecutterRecipe& Recipe) { return Recipe.Ingredients.Contains(Input); });
 }
 
 const FCraftingRecipe* UCraftingRecipeRegistry::FindMatchingRecipe(const TArray<EItemType>& CraftingGrid, int32 GridSize) const

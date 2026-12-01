@@ -10,6 +10,7 @@
 class UDataTable;
 class AVoxelWorld;
 struct FCraftingRecipe;
+struct FStonecutterRecipe;
 struct FBlockEntity;
 
 /** Struktura za pojedinačni slot inventara */
@@ -75,6 +76,14 @@ public:
 	static constexpr int32 FurnaceInputIndex = 46;        // ono sto se tali
 	static constexpr int32 FurnaceFuelIndex = 47;         // gorivo
 	static constexpr int32 FurnaceResultIndex = 48;       // rezultat
+
+	/**
+	 * Polja rezaca kamena (Docs/PLAN_AllBlocks.md, dio 7c): ulaz i rezultat dok je otvoren njegov
+	 * prozor. Kao u Minecraftovom StonecutterMenu pripadaju prozoru, a ne bloku: pri zatvaranju
+	 * se rezultat brise, a ulaz vraca igracu.
+	 */
+	static constexpr int32 StonecutterInputIndex = 46;
+	static constexpr int32 StonecutterResultIndex = 47;
 
 	UInventoryComponent();
 
@@ -154,6 +163,23 @@ public:
 
 	/** Sadrzaj otvorene peci (nullptr ako nijedna nije otvorena ili je razbijena) */
 	FBlockEntity* GetOpenFurnace() const;
+
+	/** Otvori polja rezaca kamena na Pos (prozor rezaca se otvara); zatvara ih CloseContainer */
+	void OpenStonecutter(AVoxelWorld* World, FIntVector GridPosition);
+
+	bool IsStonecutterOpen() const { return bStonecutterOpen; }
+
+	/** Recepti za predmet u ulazu rezaca, redom kojim ih prozor prikazuje */
+	void GetStonecutterRecipes(TArray<const FStonecutterRecipe*>& Out) const;
+
+	/** Odabrani recept rezaca (-1 = nijedan); brise se kad se u ulazu promijeni vrsta predmeta */
+	int32 GetSelectedStonecutterRecipe() const { return SelectedStonecutterRecipe; }
+
+	/**
+	 * StonecutterMenu.clickMenuButton: odaberi recept i postavi rezultat. Vraca false kad je
+	 * recept vec odabran (prozor tada ne svira klik).
+	 */
+	bool SelectStonecutterRecipe(int32 RecipeIndex);
 
 	/**
 	 * Smije li se predmet staviti u polje (Minecraftov Slot.mayPlace): polje
@@ -321,6 +347,41 @@ private:
 
 	/** Klik na polje rezultata punom rukom: isti predmet prelazi u ruku ako stane (u polje se nista ne stavlja) */
 	bool TakeFurnaceResult();
+
+	/** Otvoren prozor rezaca kamena: polja 46 i 47 su StonecutterSlots */
+	bool bStonecutterOpen = false;
+	FIntVector StonecutterPosition = FIntVector::ZeroValue;
+
+	/** Ulaz i rezultat rezaca; mutable jer FindContainerSlot (const) vraca polje za izmjenu kao i kod blokova */
+	mutable TArray<FInventorySlot> StonecutterSlots;
+
+	int32 SelectedStonecutterRecipe = -1;
+
+	/** Vrsta predmeta zadnji put videna u ulazu (StonecutterMenu.input): po njoj se prepoznaje promjena */
+	EItemType StonecutterInputShadow = EItemType::None;
+
+	/** Tick zadnjeg zvuka rezanja: zvuk svira najvise jednom po ticku (StonecutterMenu.lastSoundTime) */
+	int64 LastStonecutterSoundTick = -1;
+
+	bool IsStonecutterResultSlot(int32 SlotIndex) const { return bStonecutterOpen && SlotIndex == StonecutterResultIndex; }
+
+	/** StonecutterMenu.slotsChanged: druga vrsta u ulazu brise odabrani recept i rezultat */
+	void OnStonecutterInputChanged();
+
+	/** StonecutterMenu.setupResultSlot: rezultat odabranog recepta (prazno ako ga nema) */
+	void SetupStonecutterResult();
+
+	/**
+	 * Klik na rezultat rezaca (AbstractContainerMenu.doClick, ClickType.PICKUP): prazna ruka uzima
+	 * sve ili lijevom, a desnom polovicu (zaokruzeno navise); puna ruka istog predmeta uzima sve ako stane.
+	 */
+	bool TakeStonecutterResult(bool bHalf);
+
+	/** Rezultat je uzet (StonecutterMenu$2.onTake): ulaz gubi jedan predmet, rezultat se postavlja iznova, zvuk */
+	void FinishStonecutterTake();
+
+	/** StonecutterMenu.quickMoveStack za polja rezaca i za inventar dok je rezac otvoren */
+	bool QuickMoveStonecutter(int32 SlotIndex);
 
 	/** Item koji igrač trenutno drži (za UI drag & drop) */
 	UPROPERTY(VisibleAnywhere, Category = "Inventory")

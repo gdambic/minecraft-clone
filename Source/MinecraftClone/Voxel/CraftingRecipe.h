@@ -156,3 +156,14 @@ struct FSmeltingRecipe
 	FCraftingResult Result;
 	int32 CookingTime = 200;
 };
+
+/**
+ * Recept rezaca kamena (Minecraft "minecraft:stonecutting", StonecutterRecipe): jedan predmet
+ * ulazi, izlazi rezultat s brojem komada (ploca 2). JSON: "ingredient" (item ili items), "result".
+ */
+struct FStonecutterRecipe
+{
+	FString RecipeId;
+	TArray<EItemType> Ingredients;
+	FCraftingResult Result;
+};

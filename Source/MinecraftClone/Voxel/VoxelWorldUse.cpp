@@ -76,6 +76,18 @@ void AVoxelWorld::PlayUseSoundAt(const FVector& Location, EBlockType Type, bool 
 	}
 }
 
+void AVoxelWorld::PlayEventSoundAt(const FIntVector& Pos, FName Event)
+{
+	UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	float Volume = 1.f;
+	float Pitch = 1.f;
+	EventSoundsPlayed++;
+	if (USoundBase* Sound = Registry ? Registry->GetEventSound(Event, Volume, Pitch) : nullptr)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), Volume, Pitch);
+	}
+}
+
 bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);

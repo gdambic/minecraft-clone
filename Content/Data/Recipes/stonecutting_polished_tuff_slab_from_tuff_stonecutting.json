@@ -1,0 +1,11 @@
+{
+  "id": "polished_tuff_slab_from_tuff_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Tuff"
+  },
+  "result": {
+    "item": "PolishedTuffSlab",
+    "count": 2
+  }
+}

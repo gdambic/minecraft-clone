@@ -1,0 +1,11 @@
+{
+  "id": "diorite_slab_from_diorite_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Diorite"
+  },
+  "result": {
+    "item": "DioriteSlab",
+    "count": 2
+  }
+}

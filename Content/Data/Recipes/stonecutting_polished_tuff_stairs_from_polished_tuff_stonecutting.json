@@ -1,0 +1,11 @@
+{
+  "id": "polished_tuff_stairs_from_polished_tuff_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "PolishedTuff"
+  },
+  "result": {
+    "item": "PolishedTuffStairs",
+    "count": 1
+  }
+}

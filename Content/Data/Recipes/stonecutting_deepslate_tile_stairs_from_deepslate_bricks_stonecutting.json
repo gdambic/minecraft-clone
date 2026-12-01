@@ -1,0 +1,11 @@
+{
+  "id": "deepslate_tile_stairs_from_deepslate_bricks_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "DeepslateBricks"
+  },
+  "result": {
+    "item": "DeepslateTileStairs",
+    "count": 1
+  }
+}

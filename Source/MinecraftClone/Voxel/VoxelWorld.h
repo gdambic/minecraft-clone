@@ -498,6 +498,15 @@ public:
 	int32 UseSoundsPlayed = 0;
 	FVector LastUseSoundLocation = FVector::ZeroVector;
 
+	/** Minecraftov zvucni dogadaj (Generated/SoundEvents.json) u sredini bloka, npr. ui.stonecutter.take_result */
+	void PlayEventSoundAt(const FIntVector& Pos, FName Event);
+
+	/** Broj zvukova iz PlayEventSoundAt (za testove) */
+	int32 EventSoundsPlayed = 0;
+
+	/** Broj odradenih tickova blokova od pocetka igre (Minecraftov getGameTime) */
+	int64 GetBlockTickCount() const { return BlockTickCount; }
+
 	/** Postavi blok na Pos u stanje po susjedima; promjena se javlja susjedima */
 	void UpdateConnections(const FIntVector& Pos);
 
@@ -742,6 +751,9 @@ public:
 
 	/** Provjera skrinje i bacve ([CHEST] u logu). Vraca trajanje testa. */
 	float RunChestTest();
+
+	/** Provjera rezaca kamena ([STONECUTTER] u logu). Vraca trajanje testa. */
+	float RunStonecutterTest();
 
 	// === PEC (VoxelWorldFurnace.cpp, Docs/PLAN_Furnace.md) ===
 

@@ -1,0 +1,11 @@
+{
+  "id": "polished_andesite_slab_from_andesite_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Andesite"
+  },
+  "result": {
+    "item": "PolishedAndesiteSlab",
+    "count": 2
+  }
+}

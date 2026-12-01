@@ -1,0 +1,11 @@
+{
+  "id": "tuff_brick_wall_from_tuff_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Tuff"
+  },
+  "result": {
+    "item": "TuffBrickWall",
+    "count": 1
+  }
+}

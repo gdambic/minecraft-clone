@@ -1,0 +1,11 @@
+{
+  "id": "andesite_wall_from_andesite_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Andesite"
+  },
+  "result": {
+    "item": "AndesiteWall",
+    "count": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "diorite_wall_from_diorite_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Diorite"
+  },
+  "result": {
+    "item": "DioriteWall",
+    "count": 1
+  }
+}

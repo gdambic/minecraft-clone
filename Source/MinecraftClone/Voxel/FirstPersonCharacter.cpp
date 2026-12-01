@@ -19,6 +19,7 @@
 #include "InventoryScreenWidget.h"
 #include "FurnaceScreenWidget.h"
 #include "ContainerScreenWidget.h"
+#include "StonecutterScreenWidget.h"
 #include "SignEditScreenWidget.h"
 #include "Blueprint/UserWidget.h"
 #include "CreatureBase.h"
@@ -396,6 +397,7 @@ void AFirstPersonCharacter::BeginPlay()
 	CraftingTableScreen = CreateScreen(CraftingTableScreenClass);
 	FurnaceScreen = CreateScreen(UFurnaceScreenWidget::StaticClass());
 	ContainerScreen = CreateScreen(UContainerScreenWidget::StaticClass());
+	StonecutterScreen = CreateScreen(UStonecutterScreenWidget::StaticClass());
 
 	if (FirstPersonCameraComponent)
 	{
@@ -435,6 +437,7 @@ UInventoryScreenWidget* AFirstPersonCharacter::GetScreenWidget(EOpenScreen Scree
 	case EOpenScreen::CraftingTable: return CraftingTableScreen;
 	case EOpenScreen::Furnace:       return FurnaceScreen;
 	case EOpenScreen::Container:     return ContainerScreen;
+	case EOpenScreen::Stonecutter:   return StonecutterScreen;
 	default:                         return nullptr;
 	}
 }
@@ -1066,6 +1069,9 @@ bool AFirstPersonCharacter::TryInteractWithFocusedBlock()
 	case EBlockInteraction::Container:
 		return OpenContainerAt(CurrentlyLookedAtBlock->GridPosition);
 
+	case EBlockInteraction::Stonecutter:
+		return OpenStonecutterAt(CurrentlyLookedAtBlock->GridPosition);
+
 	default:
 		return false;
 	}
@@ -1104,6 +1110,31 @@ bool AFirstPersonCharacter::OpenContainerAt(const FIntVector& Pos)
 	}
 	UE_LOG(LogMinecraftClone, Log, TEXT("Interact: spremnik na (%d,%d,%d), polja %d"), Pos.X, Pos.Y, Pos.Z,
 		InventoryComponent ? InventoryComponent->GetOpenContainerSlotCount() : 0);
+	return true;
+}
+
+bool AFirstPersonCharacter::OpenStonecutterAt(const FIntVector& Pos)
+{
+	UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const EBlockType Type = VoxelWorld ? VoxelWorld->GetBlockTypeAt(Pos) : EBlockType::Air;
+	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
+	if (!Def || Def->Interaction != EBlockInteraction::Stonecutter)
+	{
+		return false;
+	}
+	OpenCraftingTablePos = Pos;
+	OpenContainerType = Type;
+	// OpenScreen zatvara prethodni ekran (i vraca ulaz prethodnog rezaca), pa se polja otvaraju tek nakon njega
+	OpenScreen(EOpenScreen::Stonecutter);
+	if (InventoryComponent)
+	{
+		InventoryComponent->OpenStonecutter(VoxelWorld, Pos);
+	}
+	if (StonecutterScreen)
+	{
+		StonecutterScreen->RefreshAll();
+	}
+	UE_LOG(LogMinecraftClone, Log, TEXT("Interact: rezac kamena na (%d,%d,%d)"), Pos.X, Pos.Y, Pos.Z);
 	return true;
 }
 
@@ -1156,14 +1187,14 @@ void AFirstPersonCharacter::TickOpenScreenSafety()
 	}
 
 	if ((CurrentOpenScreen != EOpenScreen::CraftingTable && CurrentOpenScreen != EOpenScreen::Furnace
-		&& CurrentOpenScreen != EOpenScreen::Container) || !VoxelWorld)
+		&& CurrentOpenScreen != EOpenScreen::Container && CurrentOpenScreen != EOpenScreen::Stonecutter) || !VoxelWorld)
 	{
 		return;
 	}
 
 	// Blok unisten (npr. izvana) -> zatvori ekran; dvostruka skrinja se zatvara i kad nestane druga polovica
 	const EBlockType Expected = CurrentOpenScreen == EOpenScreen::Furnace || CurrentOpenScreen == EOpenScreen::Container
-		? OpenContainerType : EBlockType::CraftingTable;
+		|| CurrentOpenScreen == EOpenScreen::Stonecutter ? OpenContainerType : EBlockType::CraftingTable;
 	bool bGone = VoxelWorld->GetBlockTypeAt(OpenCraftingTablePos) != Expected;
 	for (const FIntVector& Pos : OpenContainerPositions)
 	{

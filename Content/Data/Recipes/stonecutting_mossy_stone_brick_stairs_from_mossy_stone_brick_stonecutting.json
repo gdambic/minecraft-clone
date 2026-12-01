@@ -1,0 +1,11 @@
+{
+  "id": "mossy_stone_brick_stairs_from_mossy_stone_brick_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "MossyStoneBricks"
+  },
+  "result": {
+    "item": "MossyStoneBrickStairs",
+    "count": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "polished_granite_slab_from_polished_granite_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "PolishedGranite"
+  },
+  "result": {
+    "item": "PolishedGraniteSlab",
+    "count": 2
+  }
+}

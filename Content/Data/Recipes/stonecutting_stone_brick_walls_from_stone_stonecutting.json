@@ -1,0 +1,11 @@
+{
+  "id": "stone_brick_walls_from_stone_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Stone"
+  },
+  "result": {
+    "item": "StoneBrickWall",
+    "count": 1
+  }
+}

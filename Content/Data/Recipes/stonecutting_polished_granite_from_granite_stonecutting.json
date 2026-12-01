@@ -1,0 +1,11 @@
+{
+  "id": "polished_granite_from_granite_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Granite"
+  },
+  "result": {
+    "item": "PolishedGranite",
+    "count": 1
+  }
+}

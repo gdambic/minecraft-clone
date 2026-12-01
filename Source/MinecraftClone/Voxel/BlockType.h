@@ -556,5 +556,6 @@ enum class EBlockType : uint16
 	Barrel,
 	Chest,
 	BlastFurnace,
-	Smoker
+	Smoker,
+	Stonecutter
 };

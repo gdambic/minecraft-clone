@@ -33,6 +33,17 @@ public:
 
 	const TArray<FSmeltingRecipe>& GetSmeltingRecipes() const { return SmeltingRecipes; }
 
+	/**
+	 * Recepti rezaca kamena za predmet u ulazu, redom kojim ih prozor prikazuje
+	 * (SelectableRecipe$SingleInputSet.selectByInput; RecipeManager ih slaze po id-u recepta)
+	 */
+	void GetStonecutterRecipes(EItemType Input, TArray<const FStonecutterRecipe*>& Out) const;
+
+	/** Ima li rezac kamena ijedan recept za predmet (SingleInputSet.acceptsInput) */
+	bool IsStonecutterInput(EItemType Input) const;
+
+	const TArray<FStonecutterRecipe>& GetAllStonecutterRecipes() const { return StonecutterRecipes; }
+
 	/** Dohvati sve učitane recepte */
 	UFUNCTION(BlueprintCallable, Category = "Crafting")
 	const TArray<FCraftingRecipe>& GetAllRecipes() const { return Recipes; }
@@ -84,6 +95,9 @@ private:
 	TArray<FCraftingRecipe> Recipes;
 
 	TArray<FSmeltingRecipe> SmeltingRecipes;
+
+	/** Svi recepti rezaca kamena, poredani po id-u recepta */
+	TArray<FStonecutterRecipe> StonecutterRecipes;
 
 	/** "item": "X" ili "items": ["X", "Y"] -> popis predmeta (prazan ako nista nije ispravno) */
 	TArray<EItemType> ParseItemList(const TSharedPtr<FJsonObject>& Object) const;

@@ -1,0 +1,11 @@
+{
+  "id": "tuff_brick_stairs_from_tuff_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Tuff"
+  },
+  "result": {
+    "item": "TuffBrickStairs",
+    "count": 1
+  }
+}

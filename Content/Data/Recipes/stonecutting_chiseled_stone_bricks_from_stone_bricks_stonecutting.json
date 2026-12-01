@@ -1,0 +1,11 @@
+{
+  "id": "chiseled_stone_bricks_from_stone_bricks_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "StoneBricks"
+  },
+  "result": {
+    "item": "ChiseledStoneBricks",
+    "count": 1
+  }
+}

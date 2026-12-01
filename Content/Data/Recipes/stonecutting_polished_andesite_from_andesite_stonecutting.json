@@ -1,0 +1,11 @@
+{
+  "id": "polished_andesite_from_andesite_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Andesite"
+  },
+  "result": {
+    "item": "PolishedAndesite",
+    "count": 1
+  }
+}

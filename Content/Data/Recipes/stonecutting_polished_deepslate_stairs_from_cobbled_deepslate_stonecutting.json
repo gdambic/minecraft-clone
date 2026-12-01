@@ -1,0 +1,11 @@
+{
+  "id": "polished_deepslate_stairs_from_cobbled_deepslate_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "CobbledDeepslate"
+  },
+  "result": {
+    "item": "PolishedDeepslateStairs",
+    "count": 1
+  }
+}

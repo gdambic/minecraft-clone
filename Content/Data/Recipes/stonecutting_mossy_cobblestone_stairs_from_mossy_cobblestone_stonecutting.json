@@ -1,0 +1,11 @@
+{
+  "id": "mossy_cobblestone_stairs_from_mossy_cobblestone_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "MossyCobblestone"
+  },
+  "result": {
+    "item": "MossyCobblestoneStairs",
+    "count": 1
+  }
+}

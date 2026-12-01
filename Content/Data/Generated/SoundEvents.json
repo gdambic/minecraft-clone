@@ -1074,5 +1074,39 @@
       "pitch": 1.0,
       "asset": "/Game/Audio/Events/item_shovel_flatten/S_4"
     }
+  ],
+  "ui.stonecutter.select_recipe": [
+    {
+      "source": "random/click.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/ui_stonecutter_select_recipe/S_1"
+    }
+  ],
+  "ui.stonecutter.take_result": [
+    {
+      "source": "ui/stonecutter/cut1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/ui_stonecutter_take_result/S_1"
+    },
+    {
+      "source": "ui/stonecutter/cut1.ogg",
+      "volume": 1.0,
+      "pitch": 0.92,
+      "asset": "/Game/Audio/Events/ui_stonecutter_take_result/S_2"
+    },
+    {
+      "source": "ui/stonecutter/cut2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/ui_stonecutter_take_result/S_3"
+    },
+    {
+      "source": "ui/stonecutter/cut2.ogg",
+      "volume": 1.0,
+      "pitch": 0.92,
+      "asset": "/Game/Audio/Events/ui_stonecutter_take_result/S_4"
+    }
   ]
 }

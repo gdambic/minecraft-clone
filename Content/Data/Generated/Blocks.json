@@ -251337,6 +251337,152 @@
     }
   },
   {
+    "blockType": "Stonecutter",
+    "dropItemType": "Stonecutter",
+    "placeableFromItem": "Stonecutter",
+    "timeToDestroy": 5.25,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "Stone",
+    "displayName": "Stonecutter",
+    "material": "/Game/Blocks/Materials/MI_Stonecutter.MI_Stonecutter",
+    "behavior": "Facing",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ]
+    },
+    "interaction": "Stonecutter",
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            9,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "up": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ]
+            },
+            "north": {
+              "uv": [
+                32,
+                7,
+                48,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                32,
+                7,
+                48,
+                16
+              ]
+            },
+            "west": {
+              "uv": [
+                32,
+                7,
+                48,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                32,
+                7,
+                48,
+                16
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            1,
+            9,
+            8
+          ],
+          "to": [
+            15,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                49,
+                9,
+                63,
+                16
+              ],
+              "tint": true
+            },
+            "south": {
+              "uv": [
+                63,
+                9,
+                49,
+                16
+              ],
+              "tint": true
+            }
+          }
+        }
+      ],
+      "textureSize": [
+        64,
+        16
+      ]
+    },
+    "variants": {
+      "facing=east": {
+        "yaw": 90
+      },
+      "facing=north": {},
+      "facing=south": {
+        "yaw": 180
+      },
+      "facing=west": {
+        "yaw": 270
+      }
+    },
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      9,
+      16
+    ]
+  },
+  {
     "blockType": "StrippedAcaciaLog",
     "dropItemType": "StrippedAcaciaLog",
     "placeableFromItem": "StrippedAcaciaLog",

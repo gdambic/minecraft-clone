@@ -1,0 +1,11 @@
+{
+  "id": "cobbled_deepslate_slab_from_cobbled_deepslate_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "CobbledDeepslate"
+  },
+  "result": {
+    "item": "CobbledDeepslateSlab",
+    "count": 2
+  }
+}

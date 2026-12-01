@@ -1,0 +1,11 @@
+{
+  "id": "cobblestone_wall_from_cobblestone_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Cobblestone"
+  },
+  "result": {
+    "item": "CobblestoneWall",
+    "count": 1
+  }
+}

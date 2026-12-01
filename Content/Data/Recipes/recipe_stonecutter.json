@@ -1,0 +1,21 @@
+{
+  "id": "stonecutter",
+  "type": "shaped",
+  "pattern": [
+    " I ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "Stone"
+    },
+    "I": {
+      "item": "IronIngot"
+    }
+  },
+  "result": {
+    "item": "Stonecutter",
+    "count": 1
+  },
+  "gridSize": 3
+}

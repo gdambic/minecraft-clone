@@ -5,6 +5,7 @@
 #include "CraftingRecipe.h"
 #include "CraftingRecipeRegistry.h"
 #include "ItemDrop.h"
+#include "Algo/Reverse.h"
 #include "Kismet/GameplayStatics.h"
 #include "VoxelWorld.h"
 
@@ -17,6 +18,9 @@ UInventoryComponent::UInventoryComponent()
 
 	// Inicijaliziraj 10 crafting slotova (9 input za max 3x3 + 1 output)
 	CraftingSlots.SetNum(TotalCraftingSlots);
+
+	// Ulaz i rezultat rezaca kamena
+	StonecutterSlots.SetNum(2);
 }
 
 void UInventoryComponent::BeginPlay()
@@ -43,6 +47,10 @@ FInventorySlot* UInventoryComponent::FindContainerSlot(int32 SlotIndex) const
 {
 	AVoxelWorld* World = FurnaceWorld.Get();
 	int32 Local = SlotIndex - ContainerSlotStartIndex;
+	if (bStonecutterOpen)
+	{
+		return StonecutterSlots.IsValidIndex(Local) ? &StonecutterSlots[Local] : nullptr;
+	}
 	if (!World || Local < 0)
 	{
 		return nullptr;
@@ -65,6 +73,10 @@ FInventorySlot* UInventoryComponent::FindContainerSlot(int32 SlotIndex) const
 
 int32 UInventoryComponent::GetOpenContainerSlotCount() const
 {
+	if (bStonecutterOpen)
+	{
+		return StonecutterSlots.Num();
+	}
 	AVoxelWorld* World = FurnaceWorld.Get();
 	int32 Count = 0;
 	for (const FIntVector& Pos : ContainerPositions)
@@ -96,6 +108,24 @@ void UInventoryComponent::OpenFurnace(AVoxelWorld* World, FIntVector GridPositio
 
 void UInventoryComponent::CloseContainer()
 {
+	// StonecutterMenu.removed: rezultat nestaje, ulaz se vraca igracu (clearContainer), a ono sto ne stane padne kraj njega
+	if (bStonecutterOpen)
+	{
+		bStonecutterOpen = false;
+		const FInventorySlot Input = StonecutterSlots[0];
+		StonecutterSlots[0].Clear();
+		StonecutterSlots[1].Clear();
+		SelectedStonecutterRecipe = -1;
+		StonecutterInputShadow = EItemType::None;
+		const int32 Leftover = Input.IsEmpty() ? 0 : AddItem(Input.ItemType, Input.Quantity);
+		if (AActor* Owner = GetOwner())
+		{
+			for (int32 i = 0; i < Leftover; i++)
+			{
+				AItemDrop::SpawnItemDrop(Owner, Input.ItemType, Owner->GetActorLocation());
+			}
+		}
+	}
 	ContainerPositions.Reset();
 	FurnaceWorld = nullptr;
 	FurnaceInputShadow = EItemType::None;
@@ -109,7 +139,7 @@ FBlockEntity* UInventoryComponent::GetOpenFurnace() const
 
 bool UInventoryComponent::CanPlaceInSlot(int32 SlotIndex, EItemType ItemType) const
 {
-	if (IsCraftingOutputSlot(SlotIndex) || (SlotIndex == FurnaceResultIndex && GetOpenFurnace()))
+	if (IsCraftingOutputSlot(SlotIndex) || (SlotIndex == FurnaceResultIndex && GetOpenFurnace()) || IsStonecutterResultSlot(SlotIndex))
 	{
 		return false;
 	}
@@ -405,6 +435,11 @@ void UInventoryComponent::BroadcastSlotChanged(int32 SlotIndex)
 			}
 			FurnaceInputShadow = Now;
 		}
+	}
+
+	if (SlotIndex == StonecutterInputIndex && bStonecutterOpen)
+	{
+		OnStonecutterInputChanged();
 	}
 
 	if (IsValidSlotIndex(SlotIndex))
@@ -760,6 +795,10 @@ bool UInventoryComponent::PickUpItem(int32 SlotIndex)
 	{
 		return TakeCraftingOutput();
 	}
+	if (IsStonecutterResultSlot(SlotIndex))
+	{
+		return TakeStonecutterResult(/*bHalf=*/false);
+	}
 
 	// Ako već držimo item, ne možemo uzeti drugi
 	if (!HeldItem.IsEmpty())
@@ -843,6 +882,10 @@ bool UInventoryComponent::PlaceItem(int32 SlotIndex)
 	if (SlotIndex == FurnaceResultIndex && GetOpenFurnace())
 	{
 		return TakeFurnaceResult();
+	}
+	if (IsStonecutterResultSlot(SlotIndex))
+	{
+		return TakeStonecutterResult(/*bHalf=*/false);
 	}
 	if (!CanPlaceInSlot(SlotIndex, HeldItem.ItemType))
 	{
@@ -930,6 +973,12 @@ bool UInventoryComponent::PickUpHalf(int32 SlotIndex)
 		return PickUpItem(SlotIndex);
 	}
 
+	// Rezultat rezaca nije polje rezultata izrade: desni klik uzme polovicu, a rezanje svejedno trosi jedan predmet
+	if (IsStonecutterResultSlot(SlotIndex))
+	{
+		return TakeStonecutterResult(/*bHalf=*/true);
+	}
+
 	FInventorySlot* TargetSlot = FindSlotPtr(SlotIndex);
 
 	if (TargetSlot->IsEmpty())
@@ -964,6 +1013,12 @@ bool UInventoryComponent::PlaceOne(int32 SlotIndex)
 	if (IsCraftingOutputSlot(SlotIndex))
 	{
 		return TakeCraftingOutput();
+	}
+
+	// Puna ruka na rezultatu rezaca: obje tipke uzimaju cijeli rezultat ako stane
+	if (IsStonecutterResultSlot(SlotIndex))
+	{
+		return TakeStonecutterResult(/*bHalf=*/false);
 	}
 
 	return PlaceAmount(SlotIndex, 1);
@@ -1053,7 +1108,11 @@ int32 UInventoryComponent::CollectAll()
 	TArray<int32> Order;
 	for (int32 Index = ContainerSlotStartIndex; IsContainerSlotIndex(Index); ++Index)
 	{
-		Order.Add(Index);
+		// StonecutterMenu.canTakeItemForPickAll: iz rezultata rezaca se ne skuplja
+		if (!IsStonecutterResultSlot(Index))
+		{
+			Order.Add(Index);
+		}
 	}
 	for (int32 Index = CraftingInputStartIndex; Index < CraftingOutputIndex; ++Index)
 	{
@@ -1149,6 +1208,11 @@ bool UInventoryComponent::QuickMove(int32 SlotIndex)
 		}
 
 		return CraftCount > 0;
+	}
+
+	if (bStonecutterOpen && (IsContainerSlotIndex(SlotIndex) || SlotIndex < TotalSlots))
+	{
+		return QuickMoveStonecutter(SlotIndex);
 	}
 
 	// Polje skrinje ili bacve (ChestMenu.quickMoveStack): u igracev inventar od kraja, hotbar prvi
@@ -1404,4 +1468,217 @@ void UInventoryComponent::ReturnHeldItem()
 	// Isprazni ruku
 	HeldItem.Clear();
 	HeldItemSlotIndex = -1;
+}
+
+// ==================== Rezac kamena ====================
+
+void UInventoryComponent::OpenStonecutter(AVoxelWorld* World, FIntVector GridPosition)
+{
+	CloseContainer();
+	FurnaceWorld = World;
+	StonecutterPosition = GridPosition;
+	bStonecutterOpen = World != nullptr;
+	StonecutterSlots.Init(FInventorySlot(), 2);
+	SelectedStonecutterRecipe = -1;
+	StonecutterInputShadow = EItemType::None;
+	LastStonecutterSoundTick = -1;
+}
+
+void UInventoryComponent::GetStonecutterRecipes(TArray<const FStonecutterRecipe*>& Out) const
+{
+	Out.Reset();
+	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
+	if (bStonecutterOpen && Recipes && !StonecutterSlots[0].IsEmpty())
+	{
+		Recipes->GetStonecutterRecipes(StonecutterSlots[0].ItemType, Out);
+	}
+}
+
+bool UInventoryComponent::SelectStonecutterRecipe(int32 RecipeIndex)
+{
+	if (!bStonecutterOpen || RecipeIndex == SelectedStonecutterRecipe)
+	{
+		return false;
+	}
+	TArray<const FStonecutterRecipe*> Recipes;
+	GetStonecutterRecipes(Recipes);
+	if (Recipes.IsValidIndex(RecipeIndex))
+	{
+		SelectedStonecutterRecipe = RecipeIndex;
+		SetupStonecutterResult();
+	}
+	return true;
+}
+
+void UInventoryComponent::OnStonecutterInputChanged()
+{
+	// Promjena kolicine iste vrste ne dira ni odabir ni rezultat
+	const EItemType Now = StonecutterSlots[0].IsEmpty() ? EItemType::None : StonecutterSlots[0].ItemType;
+	if (Now == StonecutterInputShadow)
+	{
+		return;
+	}
+	StonecutterInputShadow = Now;
+	SelectedStonecutterRecipe = -1;
+	StonecutterSlots[1].Clear();
+	BroadcastSlotChanged(StonecutterResultIndex);
+}
+
+void UInventoryComponent::SetupStonecutterResult()
+{
+	TArray<const FStonecutterRecipe*> Recipes;
+	GetStonecutterRecipes(Recipes);
+	FInventorySlot& Result = StonecutterSlots[1];
+	if (Recipes.IsValidIndex(SelectedStonecutterRecipe))
+	{
+		Result.ItemType = Recipes[SelectedStonecutterRecipe]->Result.ItemType;
+		Result.Quantity = Recipes[SelectedStonecutterRecipe]->Result.Count;
+	}
+	else
+	{
+		Result.Clear();
+	}
+	BroadcastSlotChanged(StonecutterResultIndex);
+}
+
+bool UInventoryComponent::TakeStonecutterResult(bool bHalf)
+{
+	FInventorySlot& Result = StonecutterSlots[1];
+	if (Result.IsEmpty())
+	{
+		return false;
+	}
+
+	// Slot.tryRemove: polje u koje se ne moze stavljati (allowModification false) punoj ruci daje samo cijeli rezultat
+	int32 Take = Result.Quantity;
+	if (HeldItem.IsEmpty())
+	{
+		Take = bHalf ? (Result.Quantity + 1) / 2 : Result.Quantity;
+		HeldItem.ItemType = Result.ItemType;
+		HeldItem.Quantity = Take;
+		HeldItemSlotIndex = StonecutterResultIndex;
+	}
+	else
+	{
+		if (HeldItem.ItemType != Result.ItemType || GetMaxStackSize(HeldItem.ItemType) - HeldItem.Quantity < Result.Quantity)
+		{
+			return false;
+		}
+		HeldItem.Quantity += Take;
+	}
+	Result.Quantity -= Take;
+	if (Result.Quantity <= 0)
+	{
+		Result.Clear();
+	}
+	BroadcastSlotChanged(StonecutterResultIndex);
+	FinishStonecutterTake();
+	return true;
+}
+
+void UInventoryComponent::FinishStonecutterTake()
+{
+	// inputSlot.remove(1); ako u ulazu jos ima predmeta, rezultat se postavi iznova (i preko ostatka u polju)
+	FInventorySlot& Input = StonecutterSlots[0];
+	if (!Input.IsEmpty())
+	{
+		Input.Quantity--;
+		if (Input.Quantity <= 0)
+		{
+			Input.Clear();
+		}
+		BroadcastSlotChanged(StonecutterInputIndex);
+		SetupStonecutterResult();
+	}
+
+	// Zvuk rezanja na bloku, najvise jednom po ticku
+	AVoxelWorld* World = FurnaceWorld.Get();
+	if (World && World->GetBlockTickCount() != LastStonecutterSoundTick)
+	{
+		LastStonecutterSoundTick = World->GetBlockTickCount();
+		World->PlayEventSoundAt(StonecutterPosition, TEXT("ui.stonecutter.take_result"));
+	}
+}
+
+bool UInventoryComponent::QuickMoveStonecutter(int32 SlotIndex)
+{
+	// Indeksi izbornika: 0 ulaz, 1 rezultat, 2-28 glavni inventar (nasi 0-26), 29-37 hotbar (nasi 27-35)
+	const auto Range = [](int32 Start, int32 End, bool bReverse)
+	{
+		TArray<int32> Out;
+		for (int32 Index = Start; Index < End; Index++)
+		{
+			Out.Add(Index);
+		}
+		if (bReverse)
+		{
+			Algo::Reverse(Out);
+		}
+		return Out;
+	};
+
+	// Rezultat: reze dok ima ulaza i dok rezultat stane, u inventar od kraja (hotbar prvi);
+	// ostatak koji ne stane padne kraj igraca (quickMoveStack: player.drop za indeks 1)
+	if (IsStonecutterResultSlot(SlotIndex))
+	{
+		FInventorySlot& Result = StonecutterSlots[1];
+		const TArray<int32> Targets = Range(0, TotalSlots, /*bReverse=*/true);
+		int32 Cuts = 0;
+		while (!Result.IsEmpty() && Cuts < 64 * TotalSlots)
+		{
+			const EItemType Type = Result.ItemType;
+			const int32 Before = Result.Quantity;
+			MoveItemStackTo(Result, Targets);
+			const int32 Left = Result.IsEmpty() ? 0 : Result.Quantity;
+			if (Left == Before)
+			{
+				break;
+			}
+			Result.Clear();
+			BroadcastSlotChanged(StonecutterResultIndex);
+			FinishStonecutterTake();
+			if (AActor* Owner = Left > 0 ? GetOwner() : nullptr)
+			{
+				for (int32 i = 0; i < Left; i++)
+				{
+					AItemDrop::SpawnItemDrop(Owner, Type, Owner->GetActorLocation());
+				}
+			}
+			Cuts++;
+			if (Result.ItemType != Type)
+			{
+				break;
+			}
+		}
+		return Cuts > 0;
+	}
+
+	FInventorySlot* Source = FindSlotPtr(SlotIndex);
+	if (!Source || Source->IsEmpty())
+	{
+		return false;
+	}
+
+	// Ulaz: u inventar od pocetka (glavni dio, pa hotbar). Iz inventara predmet koji rezac
+	// prima ide samo u ulaz, a ostalo izmedu glavnog dijela i hotbara
+	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
+	TArray<int32> Targets;
+	if (SlotIndex == StonecutterInputIndex)
+	{
+		Targets = Range(0, TotalSlots, false);
+	}
+	else if (Recipes && Recipes->IsStonecutterInput(Source->ItemType))
+	{
+		Targets = { StonecutterInputIndex };
+	}
+	else
+	{
+		Targets = SlotIndex < HotbarStartIndex ? Range(HotbarStartIndex, TotalSlots, false) : Range(0, HotbarStartIndex, false);
+	}
+	if (!MoveItemStackTo(*Source, Targets))
+	{
+		return false;
+	}
+	BroadcastSlotChanged(SlotIndex);
+	return true;
 }

@@ -1,0 +1,11 @@
+{
+  "id": "polished_diorite_stairs_from_diorite_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Diorite"
+  },
+  "result": {
+    "item": "PolishedDioriteStairs",
+    "count": 1
+  }
+}

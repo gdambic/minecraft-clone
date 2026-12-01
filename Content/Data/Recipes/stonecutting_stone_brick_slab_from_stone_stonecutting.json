@@ -1,0 +1,11 @@
+{
+  "id": "stone_brick_slab_from_stone_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Stone"
+  },
+  "result": {
+    "item": "StoneBrickSlab",
+    "count": 2
+  }
+}

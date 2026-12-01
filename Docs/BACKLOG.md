@@ -64,6 +64,13 @@ polovicu po mjestu klika. Ostaje tekst znaka i stojeći znak.
 `VoxelWorldParticles.cpp`: taj konstruktor postoji samo u editor buildu.
 Editor target i headless testovi rade.
 
+## 0h. Animirane teksture blokova su mirne
+
+Minecraftove animirane teksture (stupac sličica s `.mcmeta`; u igri su to pila rezača
+kamena, upaljeno lice visoke peći i dimilice te svjetla grma s krijesnicama) uvoz bloka reže na prvu sličicu
+(`import_block_textures.py`, `add_atlas`). Animacija treba materijal koji po vremenu
+bira sličicu (`frametime` u tickovima, `interpolate`).
+
 ## 1. NavMeshBoundsVolume u leveli je divovski
 
 **Problem:** NavMeshBoundsVolume u `Lvl_ThirdPerson` je višestruko veći od

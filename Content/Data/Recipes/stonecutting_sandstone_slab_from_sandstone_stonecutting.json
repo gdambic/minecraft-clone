@@ -1,0 +1,11 @@
+{
+  "id": "sandstone_slab_from_sandstone_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Sandstone"
+  },
+  "result": {
+    "item": "SandstoneSlab",
+    "count": 2
+  }
+}

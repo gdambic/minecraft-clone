@@ -1,0 +1,11 @@
+{
+  "id": "polished_deepslate_wall_from_cobbled_deepslate_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "CobbledDeepslate"
+  },
+  "result": {
+    "item": "PolishedDeepslateWall",
+    "count": 1
+  }
+}

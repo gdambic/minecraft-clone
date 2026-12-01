@@ -1,0 +1,11 @@
+{
+  "id": "polished_tuff_wall_from_polished_tuff_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "PolishedTuff"
+  },
+  "result": {
+    "item": "PolishedTuffWall",
+    "count": 1
+  }
+}

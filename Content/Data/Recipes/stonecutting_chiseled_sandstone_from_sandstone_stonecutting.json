@@ -1,0 +1,11 @@
+{
+  "id": "chiseled_sandstone_from_sandstone_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Sandstone"
+  },
+  "result": {
+    "item": "ChiseledSandstone",
+    "count": 1
+  }
+}

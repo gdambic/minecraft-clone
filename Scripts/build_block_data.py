@@ -67,7 +67,8 @@ STEPS = [
                "CocoaBlock", "CaveVinesBlock", "CaveVinesPlantBlock", "BambooStalkBlock", "BambooSaplingBlock",   # dio 6f
                "BigDripleafBlock", "BigDripleafStemBlock", "SmallDripleafBlock"}),
     ("step7", {"ChestBlock", "BarrelBlock",                                                       # dio 7a
-               "BlastFurnaceBlock", "SmokerBlock"}),                                              # dio 7b
+               "BlastFurnaceBlock", "SmokerBlock",                                                # dio 7b
+               "StonecutterBlock"}),                                                              # dio 7c
 ]
 
 # Boja lisca po BlockColors (provjereno u bytecodeu): smreka i breza stalna boja (FoliageColor
@@ -198,6 +199,8 @@ MODEL_BEHAVIORS = {
     "BarrelBlock": "Barrel",
     "BlastFurnaceBlock": "Furnace",
     "SmokerBlock": "Furnace",
+    # StonecutterBlock.getStateForPlacement: facing suprotno od pogleda, kao glazirana terakota
+    "StonecutterBlock": "Facing",
     "CaveVinesBlock": "CaveVines",
     "CaveVinesPlantBlock": "CaveVinesPlant",
     "BambooStalkBlock": "Bamboo",
@@ -1082,6 +1085,9 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry["containerSize"] = 3
             entry["interaction"] = "Furnace"
             entry["recipeType"] = FURNACE_RECIPE_TYPES[block["class"][0]]
+        # Rezac kamena (dio 7c): desni klik otvara StonecutterMenu; blok nema sadrzaj, ulaz se pri zatvaranju vraca igracu
+        if block["class"][0] == "StonecutterBlock":
+            entry["interaction"] = "Stonecutter"
         if behavior in SIGN_RENDER:
             # Zidni znak se ne postavlja sam: predmet postavlja stojeci (ili stropni) i nosi zidni kao wallBlock
             if behavior in ("WallSign", "WallHangingSign"):
@@ -1099,7 +1105,8 @@ def block_entry(jar, block_id, block, item_name, sound_group):
                 light = max(s["light"] for s in block["states"] if wanted <= set(s["state"].split(",")))
                 if light:
                     variant["lightLevel"] = light
-        if behavior in PLANT_BEHAVIORS:
+        # Obris iz dumpa i za rezac kamena: Block.column(16, 0, 9), a pila u modelu seze do vrha bloka
+        if behavior in PLANT_BEHAVIORS or block["class"][0] == "StonecutterBlock":
             plant_shape(entry, block)
         if behavior in STATE_SHAPE_BEHAVIORS:
             entry["stateShapes"] = state_shapes(block, properties)
@@ -1241,6 +1248,12 @@ def translate_recipe(jar, recipe_id, recipe, known):
             return None
         return {"id": recipe_id, "type": kind, "ingredient": item, "result": out_result,
                 "cookingTime": recipe.get("cookingtime", 200 if kind == "smelting" else 100)}
+    # Rezac kamena (StonecutterRecipe): jedan predmet ulazi, rezultat s brojem komada
+    if kind == "stonecutting":
+        item = ingredient(recipe["ingredient"])
+        if item is None:
+            return None
+        return {"id": recipe_id, "type": kind, "ingredient": item, "result": out_result}
     return None
 
 
@@ -1369,7 +1382,7 @@ def main():
             continue
         translated = translate_recipe(jar, recipe_id, recipe, known_items)
         if translated:
-            prefix = translated["type"] + "_" if translated["type"] in ("smelting", "blasting", "smoking") else "recipe_"
+            prefix = translated["type"] + "_" if translated["type"] in ("smelting", "blasting", "smoking", "stonecutting") else "recipe_"
             recipes[prefix + recipe_id] = translated
 
     # Zvucne grupe koje igra jos nema
@@ -1434,6 +1447,8 @@ def main():
                        "block.blastfurnace.fire_crackle", "block.smoker.smoke",   # BlastFurnaceBlock i SmokerBlock.animateTick   # HangingMossBlock.animateTick ispod blijedog hrasta
                        "block.cave_vines.pick_berries",   # CaveVines.use
                        "block.big_dripleaf.tilt_down", "block.big_dripleaf.tilt_up",   # BigDripleafBlock.setTiltAndScheduleTick, resetTilt
+                       # StonecutterScreen.mouseClicked (odabir recepta), StonecutterMenu rezultat (uzimanje)
+                       "ui.stonecutter.select_recipe", "ui.stonecutter.take_result",
                        # EyeblossomBlock.Type: randomTick svira dugi zvuk, odgodeni tick (val prema susjedima) kratki
                        "block.eyeblossom.open_long", "block.eyeblossom.open", "block.eyeblossom.close_long", "block.eyeblossom.close"})
     write_json(os.path.join(GENERATED_DIR, "SoundEvents.json"), sound_events(events))

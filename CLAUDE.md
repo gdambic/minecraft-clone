@@ -282,6 +282,12 @@ tablice plijena stvorenja (20000 izvlačenja: svinja 1-3 svinjetine, ovca 1-2 ov
 `furnace_smelt` dok gori) i stvarno ubijenu svinju i ovcu; `[BLAST] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz.
 Proces se nakon testa sam ugasi.
 
+Rezač kamena (dio 7c) provjerava `voxel.stonecuttertest`: podaci, obris i kolizija 9 piksela, recept i plijen, 131 recept
+`stonecutting` poredan po id-u, polja ulaza i rezultata (46 i 47 dok je prozor otvoren), uzimanje rezultata lijevom, desnom
+i punom rukom (svako troši jedan predmet ulaza), zvuk rezanja jednom po ticku, Shift+klik po `StonecutterMenu` (i s punim
+inventarom), povrat ulaza pri zatvaranju i prozor (gumb recepta, kotačić, klizač); `[STONECUTTER] test GOTOVO: neuspjelih
+provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
+
 Ljestve i penjanje provjerava `voxel.climbtest` (počinje 4 s nakon starta, kad igrač stoji na
 tlu): postavljanje, penjanje 235.2 UU/s, spuštanje 300 UU/s, Shift 0, otpadanje bez zida;
 `[CLIMB] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
@@ -329,6 +335,7 @@ proces se nakon testova sam ugasi da se log flusha.
 //   gradevine po nacrtu: GreenWool, BlackWool, GrayWool, SmoothStoneSlab (type), StoneButton i Lever
 //   (face + facing), OakWallSign (facing), RedstoneTorch, RedstoneWallTorch (facing)
 //   OakFence (north, east, south, west; model slozen iz dijelova)
+//   Stonecutter (facing; "interaction": "Stonecutter" otvara UStonecutterScreenWidget)
 // EItemType: None, Dirt, Stone, Grass, OakLog, BirchLog, OakSapling, BirchSapling, ...
 //   podzemlje: Cobblestone, Deepslate, CobbledDeepslate, Granite, Diorite, Tuff, Flint, Coal,
 //   RawIron, RawCopper, RawGold, Redstone, LapisLazuli, Diamond, Emerald, Torch
@@ -372,7 +379,7 @@ Source/MinecraftClone/
 - Teksturu baklje, materijale sa svjetlom blokova i čestice plamena i dima (`Content/Blocks/Particles`) uvozi Tools > MinecraftClone > Import Torch (`Scripts/import_torch_assets.py`); `MPC_BlockLight` nosi jačinu svjetla za sve materijale blokova. Ista naredba pokreće `Scripts/build_entity_light.py`, koji svjetlo dodaje materijalima stvorenja (`M_Zombie`, `M_Sheep`) i gradi `M_EntityColor` za ruku i buzdovan; novi materijal stvorenja treba dopisati u `ENTITY_MATERIALS` te skripte
 - Teksture blokova i predmeta podzemlja uvozi Tools > MinecraftClone > Import Underground Blocks (`Scripts/import_underground_assets.py`, izvlači ih iz jara i gradi materijale i ikone)
 - Zvukove desnog klika (vrata, poklopci, vrata ograde, gumbi, poluga) uvozi Import Block Sounds iz `Content/Data/Generated/SoundEvents.json` u `/Game/Audio/Events/<dogadaj>`; koji blok svira koji događaj piše `Generated/BlockUseSounds.json`
-- Teksture peći, sličice njezinog prozora (`Content/UI/Furnace`) i zvuk vatre uvozi Tools > MinecraftClone > Import Furnace (`Scripts/import_furnace_assets.py`)
+- Teksture peći, sličice njezinog prozora (`Content/UI/Furnace`), sličice prozora rezača kamena (`Content/UI/Stonecutter`) i zvuk vatre uvozi Tools > MinecraftClone > Import Furnace (`Scripts/import_furnace_assets.py`)
 - `Content/Data/Structures/` - nacrti građevina (paleta blokova sa stanjima + slojevi odozdo prema gore). Piše ih `python Scripts/grabcraft_import.py <adresa na grabcraft.com>`, koji skine JSON nacrta i prevede imena blokova tablicom `RULES`; nepoznato ime je greška i nacrt se ne zapisuje. Teksture blokova za građevine uvozi Tools > MinecraftClone > Import Structure Blocks (`Scripts/import_structure_blocks.py`); novi blok = enum, `Blocks.json`, redak u toj skripti i redak u `RULES` (Docs/PLAN_Structures.md)
 - `Content/Data/Generated/` - `Blocks.json`, `Items.json` i `BlockSounds.json` za blokove koje ruka ne piše: `python Scripts/build_block_data.py` (gotovi koraci su u popisu `STEPS` u skripti) ih napiše iz Minecraftovog registra i jara (uz to dopiše vrste na kraj `EBlockType`, `EItemType` i `EBlockSoundGroup`, prepiše cijelu mapu `Content/Data/Recipes` i upiše teksture u `Intermediate/MinecraftData/block_textures.json`). Igra ih čita iza ručno pisanih datoteka. Teksture, materijale i ikone uvozi Tools > MinecraftClone > Import Block Textures (`Scripts/import_block_textures.py`), zvukove Import Block Sounds. Redoslijed: `minecraft_data.py`, `build_block_data.py`, `build_loot_tables.py`, build, uvoz u editoru
 - `Content/Data/LootTables/<id bloka>.json` - Minecraftove tablice plijena, prepisane iz jara nepromijenjene (`python Scripts/build_loot_tables.py`, nakon `python Scripts/minecraft_data.py`); tablicu bloka (i posuđenu, npr. zidna baklja ima tablicu baklje) čita iz `registry.json`. Blok bez tablice ispusti jedan `dropItemType` (Limestone); Bedrock ne ispusti ništa. Tablice stvorenja (`ENTITY_TABLES` u skripti, svinja i ovca, s tablicama na koje upućuju) su u `LootTables/Entities/<put>.json`; stvorenje navodi svoju (`ACreatureBase::GetLootTableId`) i ispusti je pri smrti
@@ -523,7 +530,7 @@ Detailed docs in Croatian available in `Docs/`:
 - `PLAN_Torches.md` - Baklje po Minecraftu: stanje bloka po ćeliji, svojstva bloka (kolizija, obris, oslonac), postavljanje, razine svjetla blokova, plamen i dim, svjetlo na stvorenjima, dropovima i ruci (implementirano)
 - `PLAN_Furnace.md` - Peć po Minecraftu: blok s osam stanja, sadržaj peći u svijetu, taljenje, gorivo, prozor peći, čestice i zvuk (implementirano, čeka pregled u editoru)
 - `PLAN_Structures.md` - Građevine po nacrtu s Grabcrafta: uvoz nacrta, slaganje sloj po sloj, blokovi koji nisu kocke (ploča, gumb, poluga, znak, redstone baklja) i položaj modela po stanju (implementirano za Green ATV)
-- `PLAN_AllBlocks.md` - Svi preostali Minecraftovi blokovi osim Nethera, Enda i redstonea: donesene odluke, što čeka koji sustav i deset koraka rada (koraci 1-6 gotovi, korak 7 u šest dijelova (odjeljak 5d), 7a gotov)
+- `PLAN_AllBlocks.md` - Svi preostali Minecraftovi blokovi osim Nethera, Enda i redstonea: donesene odluke, što čeka koji sustav i deset koraka rada (koraci 1-6 gotovi, korak 7 u šest dijelova (odjeljak 5d), 7a-7c gotovi)
 - `BLOCK_AUDIT.md` - Generirani popis svih Minecraftovih blokova po skupinama (ima ga, koji korak, što čeka); piše ga `python Scripts/minecraft_block_audit.py --write`
 - `PLAN_Chunks.md` - Chunk sustav i beskonačan svijet (streaming oko igrača, async generacija)
 - `PLAN_BlockOutline.md` - Minecraft obrub fokusiranog bloka (screen-space linije u vlastitom scene proxyju)

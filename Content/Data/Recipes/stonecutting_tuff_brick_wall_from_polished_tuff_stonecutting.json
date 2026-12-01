@@ -1,0 +1,11 @@
+{
+  "id": "tuff_brick_wall_from_polished_tuff_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "PolishedTuff"
+  },
+  "result": {
+    "item": "TuffBrickWall",
+    "count": 1
+  }
+}

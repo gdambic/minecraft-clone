@@ -1,0 +1,11 @@
+{
+  "id": "granite_wall_from_granite_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Granite"
+  },
+  "result": {
+    "item": "GraniteWall",
+    "count": 1
+  }
+}

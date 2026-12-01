@@ -13,6 +13,9 @@ instalacije:
      (burn_progress) te njihove prazne obrise izrezane iz gui/container/furnace.png.
      Minecraftove slicice imaju sivu pozadinu prozora (198,198,198); ona se
      pretvara u prozirno jer nas prozor nije siv.
+     Uz njih slicice prozora rezaca kamena u /Game/UI/Stonecutter (dio 7c plana svih
+     blokova): gumb recepta (obican, odabran, pod misem) i klizac (aktivan, ugasen),
+     cijele i bez izmjene boje jer su same gumbi
   4. pet zvukova pucketanja vatre (block.furnace.fire_crackle) iz Minecraftovog
      spremista asseta (`.minecraft/assets`) u /Game/Audio/Blocks/Furnace
   5. pokrene build_block_materials.py (M_VoxelBlock_Front i MI_Furnace) i
@@ -66,6 +69,16 @@ UI_TEXTURES = (
     ("T_FurnaceArrowEmpty", "gui/container/furnace.png", (79, 34, 24, 16)),
 )
 GUI_BACKGROUND = (198, 198, 198)
+
+# Slicice prozora rezaca kamena (StonecutterScreen): (ime asseta, unos u jaru)
+STONECUTTER_UI_DIR = "/Game/UI/Stonecutter"
+STONECUTTER_UI_TEXTURES = (
+    ("T_StonecutterRecipe", "gui/sprites/container/stonecutter/recipe.png"),
+    ("T_StonecutterRecipeSelected", "gui/sprites/container/stonecutter/recipe_selected.png"),
+    ("T_StonecutterRecipeHighlighted", "gui/sprites/container/stonecutter/recipe_highlighted.png"),
+    ("T_StonecutterScroller", "gui/sprites/container/stonecutter/scroller.png"),
+    ("T_StonecutterScrollerDisabled", "gui/sprites/container/stonecutter/scroller_disabled.png"),
+)
 
 SOUND_DIR = "/Game/Audio/Blocks/Furnace"
 SOUND_COUNT = 5
@@ -232,6 +245,19 @@ def import_textures(jar):
         tasks.append(import_task(target, UI_DIR, name))
         expected.append("{0}/{1}".format(UI_DIR, name))
         ui_paths.append("{0}/{1}".format(UI_DIR, name))
+
+    for name, entry in STONECUTTER_UI_TEXTURES:
+        try:
+            data = jar.read(TEXTURES + entry)
+        except KeyError:
+            _fail("u jaru nema " + TEXTURES + entry)
+            continue
+        target = os.path.join(OUTPUT_DIR, name + ".png")
+        with open(target, "wb") as handle:
+            handle.write(data)
+        tasks.append(import_task(target, STONECUTTER_UI_DIR, name))
+        expected.append("{0}/{1}".format(STONECUTTER_UI_DIR, name))
+        ui_paths.append("{0}/{1}".format(STONECUTTER_UI_DIR, name))
 
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
     for path in expected:

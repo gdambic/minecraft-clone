@@ -1,0 +1,11 @@
+{
+  "id": "chiseled_tuff_from_tuff_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Tuff"
+  },
+  "result": {
+    "item": "ChiseledTuff",
+    "count": 1
+  }
+}

@@ -20,7 +20,8 @@ enum class EBlockInteraction : uint8
 	None,
 	CraftingTable,
 	Furnace,
-	Container   // Skrinja i bacva: prozor s poljima sadrzaja bloka (ContainerScreen)
+	Container,  // Skrinja i bacva: prozor s poljima sadrzaja bloka (ContainerScreen)
+	Stonecutter // Rezac kamena: prozor s receptima za predmet u ulazu (StonecutterScreen)
 };
 
 /**

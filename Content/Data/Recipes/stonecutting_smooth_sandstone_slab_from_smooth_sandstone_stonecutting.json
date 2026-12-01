@@ -1,0 +1,11 @@
+{
+  "id": "smooth_sandstone_slab_from_smooth_sandstone_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "SmoothSandstone"
+  },
+  "result": {
+    "item": "SmoothSandstoneSlab",
+    "count": 2
+  }
+}

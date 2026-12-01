@@ -1,0 +1,11 @@
+{
+  "id": "granite_slab_from_granite_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Granite"
+  },
+  "result": {
+    "item": "GraniteSlab",
+    "count": 2
+  }
+}

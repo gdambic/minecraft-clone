@@ -14,16 +14,16 @@
 
 namespace
 {
-	const TCHAR* GSlotWidgetClassPath = TEXT("/Game/Blueprints/UI/WBP_InventorySlot.WBP_InventorySlot_C");
-	const TCHAR* GInventoryPanelClassPath = TEXT("/Game/Blueprints/UI/WBP_PlayerInventoryPanel.WBP_PlayerInventoryPanel_C");
-	const TCHAR* GCraftingTableScreenClassPath = TEXT("/Game/Blueprints/UI/WBP_CraftingTable.WBP_CraftingTable_C");
+	const TCHAR* GContainerSlotClassPath = TEXT("/Game/Blueprints/UI/WBP_InventorySlot.WBP_InventorySlot_C");
+	const TCHAR* GContainerPanelClassPath = TEXT("/Game/Blueprints/UI/WBP_PlayerInventoryPanel.WBP_PlayerInventoryPanel_C");
+	const TCHAR* GContainerTableClassPath = TEXT("/Game/Blueprints/UI/WBP_CraftingTable.WBP_CraftingTable_C");
 
 	/** Koliko nasih jedinica zauzima jedan Minecraftov piksel prozora (kao u prozoru peci) */
-	constexpr float PixelScale = 78.f / 18.f;
+	constexpr float ContainerPixelScale = 78.f / 18.f;
 
 	/** Minecraftov slot je 18 piksela; red ima devet polja */
-	constexpr float SlotPixels = 18.f;
-	constexpr int32 Columns = 9;
+	constexpr float ContainerSlotPixels = 18.f;
+	constexpr int32 ContainerColumns = 9;
 }
 
 bool UContainerScreenWidget::Initialize()
@@ -38,16 +38,16 @@ bool UContainerScreenWidget::Initialize()
 
 void UContainerScreenWidget::BuildLayout()
 {
-	UClass* SlotClass = LoadClass<UInventorySlotWidget>(nullptr, GSlotWidgetClassPath);
-	UClass* PanelClass = LoadClass<UPlayerInventoryPanel>(nullptr, GInventoryPanelClassPath);
+	UClass* SlotClass = LoadClass<UInventorySlotWidget>(nullptr, GContainerSlotClassPath);
+	UClass* PanelClass = LoadClass<UPlayerInventoryPanel>(nullptr, GContainerPanelClassPath);
 	if (!SlotClass || !PanelClass)
 	{
-		UE_LOG(LogTemp, Error, TEXT("ContainerScreen: nema %s ili %s"), GSlotWidgetClassPath, GInventoryPanelClassPath);
+		UE_LOG(LogTemp, Error, TEXT("ContainerScreen: nema %s ili %s"), GContainerSlotClassPath, GContainerPanelClassPath);
 		return;
 	}
 	// Slot koji prati mis je isti kao na ekranu radnog stola (postavke su u njegovom WBP-u)
 	CursorSlotWidgetClass = SlotClass;
-	if (UClass* TableClass = LoadClass<UInventoryScreenWidget>(nullptr, GCraftingTableScreenClassPath))
+	if (UClass* TableClass = LoadClass<UInventoryScreenWidget>(nullptr, GContainerTableClassPath))
 	{
 		const UInventoryScreenWidget* Table = GetDefault<UInventoryScreenWidget>(TableClass);
 		CursorSlotSize = Table->CursorSlotSize;
@@ -80,8 +80,8 @@ void UContainerScreenWidget::BuildLayout()
 	Column->AddChildToVerticalBox(TitleText);
 
 	SlotArea = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("ContainerArea"));
-	SlotArea->SetWidthOverride(Columns * SlotPixels * PixelScale);
-	SlotArea->SetHeightOverride(3 * SlotPixels * PixelScale);
+	SlotArea->SetWidthOverride(ContainerColumns * ContainerSlotPixels * ContainerPixelScale);
+	SlotArea->SetHeightOverride(3 * ContainerSlotPixels * ContainerPixelScale);
 	if (UVerticalBoxSlot* AreaSlot = Column->AddChildToVerticalBox(SlotArea))
 	{
 		AreaSlot->SetHorizontalAlignment(HAlign_Center);
@@ -98,7 +98,7 @@ void UContainerScreenWidget::BuildLayout()
 		SlotWidget->OnSlotInteracted.AddDynamic(this, &UContainerScreenWidget::HandleSlotInteracted);
 		if (UCanvasPanelSlot* CanvasSlot = Fields->AddChildToCanvas(SlotWidget))
 		{
-			CanvasSlot->SetPosition(FVector2D((float)(Index % Columns), (float)(Index / Columns)) * SlotPixels * PixelScale);
+			CanvasSlot->SetPosition(FVector2D((float)(Index % ContainerColumns), (float)(Index / ContainerColumns)) * ContainerSlotPixels * ContainerPixelScale);
 			CanvasSlot->SetAutoSize(true);
 		}
 		ContainerSlotWidgets.Add(SlotWidget);
@@ -127,11 +127,11 @@ void UContainerScreenWidget::RefreshExtraPanels()
 		return;
 	}
 	const int32 Count = InventoryComp->GetOpenContainerSlotCount();
-	const int32 Rows = FMath::DivideAndRoundUp(Count, Columns);
+	const int32 Rows = FMath::DivideAndRoundUp(Count, ContainerColumns);
 	if (Rows != ShownRows && SlotArea)
 	{
 		ShownRows = Rows;
-		SlotArea->SetHeightOverride(FMath::Max(Rows, 1) * SlotPixels * PixelScale);
+		SlotArea->SetHeightOverride(FMath::Max(Rows, 1) * ContainerSlotPixels * ContainerPixelScale);
 	}
 	for (int32 Index = 0; Index < ContainerSlotWidgets.Num(); Index++)
 	{

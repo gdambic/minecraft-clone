@@ -1,0 +1,11 @@
+{
+  "id": "stone_stairs_from_stone_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "Stone"
+  },
+  "result": {
+    "item": "StoneStairs",
+    "count": 1
+  }
+}

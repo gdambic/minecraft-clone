@@ -1,0 +1,11 @@
+{
+  "id": "deepslate_tile_slab_from_polished_deepslate_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "PolishedDeepslate"
+  },
+  "result": {
+    "item": "DeepslateTileSlab",
+    "count": 2
+  }
+}

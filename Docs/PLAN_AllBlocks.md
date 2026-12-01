@@ -1,7 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 6 su gotovi, a od koraka 7 dijelovi 7a i 7b (vidi "Što je napravljeno"
-na kraju). Sljedeći je dio 7c (rezač kamena). Otvoreno je
+Stanje: odluke su donesene, koraci 1 do 6 su gotovi, a od koraka 7 dijelovi 7a, 7b i 7c (vidi "Što je napravljeno"
+na kraju). Sljedeći je dio 7d (kompostište i tegle). Otvoreno je
 jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
@@ -1120,3 +1120,35 @@ izrade i taljenja po vrsti, postavljanje i kopanje, visoka peć (ugljen 800 tick
 po ugljenu, ne pali se uz svinjetinu), dimilica (štap 50 tickova, hlađenje po dva, svinjetina nakon 100, ne pali se uz
 željezo), Shift+klik, čestice i zvukovi, tablice svinje i ovce na 20000 izvlačenja (prosjek 2.0 svinjetine, 1.5 ovčetine,
 točno jedna vuna, crna ovca crnu, ostrižena bez vune, goruća svinja pečenu) te ubijena svinja i ovca, i izložba.
+
+Korak 7, dio 7c, gotov je: rezač kamena s prozorom recepata.
+
+Rezač je blok s modelom iz jara i četiri smjera; postavlja se licem prema igraču kao glazirana terakota
+(`StonecutterBlock.getStateForPlacement`). Obris i kolizija su stupac od 9 piksela iz dumpa (`Block.column(16, 0, 9)`),
+a ne kutija oko modela, jer pila u modelu seže do vrha bloka. Generator prevodi recepte `stonecutting` iz jara: od 254
+njih 131 ima sastojak i rezultat koje igra ima (ostali traže blokove Nethera, Enda i blokove koji još nisu dodani).
+Igra ih slaže po id-u recepta, kao Minecraftov `RecipeManager`, pa kamen daje redom isklesane kamene cigle, ploču, stepenice
+i zid od kamenih cigli, kamene cigle, kamenu ploču i kamene stepenice.
+
+Rezač nema sadržaj bloka. Kao u `StonecutterMenu`, ulaz i rezultat pripadaju prozoru: inventar ih drži kao polja 46 i 47
+dok je prozor otvoren, a pri zatvaranju se rezultat briše, a ulaz vraća igraču (ono što ne stane padne kraj njega).
+Klik na gumb recepta postavi rezultat; druga vrsta predmeta u ulazu briše odabir, a više predmeta iste vrste ga ne dira.
+Uzimanje rezultata troši jedan predmet ulaza i postavlja rezultat iznova. Pravila klika su Minecraftova (`Slot.tryRemove`):
+puna ruka istog predmeta uzima cijeli rezultat ako stane, a desni klik praznom rukom uzme polovicu rezultata i svejedno
+potroši cijeli predmet, pa se od kamena dobije jedna ploča umjesto dvije. Shift+klik na rezultat reže sve dok ima ulaza
+i dok rezultat stane u inventar (od kraja, hotbar prvi), a dio koji ne stane padne kraj igrača. Shift+klik iz inventara
+šalje u ulaz samo predmet koji rezač prima, ostalo ide između glavnog dijela i hotbara. Dvostruki klik ne skuplja iz
+rezultata. Zvuk rezanja (`ui.stonecutter.take_result`) svira na bloku najviše jednom po ticku, a klik na gumb recepta
+(`ui.stonecutter.select_recipe`) bez položaja u svijetu.
+
+Prozor (`UStonecutterScreenWidget`) slaže `StonecutterScreen`: mreža od četiri stupca i tri vidljiva reda gumba 16x18
+piksela od (52, 14), klizač 12x15 u stazi od 54 piksela, kotačić miša pomiče za red, a vučenje klizača računa položaj kao
+Minecraft. Sličice gumba i klizača uvozi Tools > MinecraftClone > Import Furnace u `/Game/UI/Stonecutter`.
+
+Pojednostavljeno: pila u Minecraftu ima animiranu teksturu (tri sličice, jedna po ticku); igra kod svih animiranih
+tekstura zasad uzima prvu sličicu (BACKLOG 0h). Prozor nema opise predmeta pod mišem, kao ni ostali prozori.
+
+Provjera: `voxel.stonecuttertest` (`[STONECUTTER] test GOTOVO: neuspjelih provjera 0 -> OK`), 22 provjere: podaci,
+obris i kolizija, recept i plijen, broj i redoslijed recepata, postavljanje, odabir, uzimanje lijevom, desnom i punom
+rukom, zvuk po ticku, dvostruki klik, promjena ulaza, Shift+klik na rezultat, iz inventara, iz ulaza i s punim
+inventarom, zatvaranje te prozor kroz lik (klik na gumb, kotačić, klizač, povrat ulaza).

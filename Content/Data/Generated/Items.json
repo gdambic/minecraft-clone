@@ -3646,6 +3646,14 @@
     }
   },
   {
+    "itemType": "Stonecutter",
+    "displayName": "Stonecutter",
+    "display": {
+      "type": "sprite",
+      "texture": "Stonecutter"
+    }
+  },
+  {
     "itemType": "StrippedAcaciaLog",
     "burnTime": 300,
     "displayName": "Stripped Acacia Log",
@@ -4094,47 +4102,6 @@
     }
   },
   {
-    "itemType": "Snowball",
-    "maxStackSize": 16,
-    "displayName": "Snowball",
-    "display": {
-      "type": "sprite",
-      "texture": "Snowball"
-    }
-  },
-  {
-    "itemType": "Porkchop",
-    "displayName": "Raw Porkchop",
-    "display": {
-      "type": "sprite",
-      "texture": "Porkchop"
-    }
-  },
-  {
-    "itemType": "CookedPorkchop",
-    "displayName": "Cooked Porkchop",
-    "display": {
-      "type": "sprite",
-      "texture": "CookedPorkchop"
-    }
-  },
-  {
-    "itemType": "Mutton",
-    "displayName": "Raw Mutton",
-    "display": {
-      "type": "sprite",
-      "texture": "Mutton"
-    }
-  },
-  {
-    "itemType": "CookedMutton",
-    "displayName": "Cooked Mutton",
-    "display": {
-      "type": "sprite",
-      "texture": "CookedMutton"
-    }
-  },
-  {
     "itemType": "WhiteDye",
     "signTextColor": 16777215,
     "displayName": "White Dye",
@@ -4279,6 +4246,15 @@
     }
   },
   {
+    "itemType": "Snowball",
+    "maxStackSize": 16,
+    "displayName": "Snowball",
+    "display": {
+      "type": "sprite",
+      "texture": "Snowball"
+    }
+  },
+  {
     "itemType": "Shears",
     "maxStackSize": 1,
     "displayName": "Shears",
@@ -4309,6 +4285,38 @@
     "display": {
       "type": "sprite",
       "texture": "MelonSlice"
+    }
+  },
+  {
+    "itemType": "Porkchop",
+    "displayName": "Raw Porkchop",
+    "display": {
+      "type": "sprite",
+      "texture": "Porkchop"
+    }
+  },
+  {
+    "itemType": "CookedPorkchop",
+    "displayName": "Cooked Porkchop",
+    "display": {
+      "type": "sprite",
+      "texture": "CookedPorkchop"
+    }
+  },
+  {
+    "itemType": "Mutton",
+    "displayName": "Raw Mutton",
+    "display": {
+      "type": "sprite",
+      "texture": "Mutton"
+    }
+  },
+  {
+    "itemType": "CookedMutton",
+    "displayName": "Cooked Mutton",
+    "display": {
+      "type": "sprite",
+      "texture": "CookedMutton"
     }
   }
 ]
