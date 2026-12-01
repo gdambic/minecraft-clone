@@ -2,7 +2,8 @@
 // prepisana iz jara: LootPool.addRandomItem(s), CompositeEntryBase i njegove
 // podklase, UniformGenerator, BinomialDistributionGenerator, SetItemCountFunction,
 // ApplyBonusCount (OreDrops, UniformBonusCount, BinomialWithBonusCount),
-// LimitCount, BonusLevelTableCondition i LootItemRandomChanceCondition.
+// LimitCount, BonusLevelTableCondition, LootItemRandomChanceCondition, NestedLootTable,
+// SmeltItemFunction i LootItemEntityPropertyCondition (zastavice, boja ovce).
 
 #include "LootTable.h"
 #include "BlockDefinition.h"
@@ -135,11 +136,9 @@ namespace
 				// ExplosionCondition: bez eksplozije uvijek prolazi
 				Result.Kind = EKind::Always;
 			}
-			else if (Type == TEXT("entity_properties") && Json->GetStringField(TEXT("entity")) == TEXT("this")
-				&& Json->GetObjectField(TEXT("predicate"))->Values.Num() == 0)
+			else if (Type == TEXT("entity_properties"))
 			{
-				// LootItemEntityPropertyCondition s praznim predikatom: lik koji je razbio blok postoji
-				Result.Kind = EKind::EntityPresent;
+				Result = EntityProperties(*Json);
 			}
 			else if (Type == TEXT("any_of") || Type == TEXT("all_of"))
 			{
@@ -279,6 +278,60 @@ namespace
 			return Result;
 		}
 
+		/**
+		 * LootItemEntityPropertyCondition. Lik "this" (onaj koji je razbio blok ili stvorenje cija je tablica):
+		 * prazan predikat = lik postoji, flags.is_on_fire, boja ovce (components minecraft:sheep/color) i
+		 * ostrizenost (type_specific sheep). Napadacevo oruzje sa zacaranjem (direct_attacker, equipment)
+		 * ne prolazi, jer predmeti u igri nemaju zacaranja.
+		 */
+		FLootTable::FCondition EntityProperties(const FJsonObject& Json)
+		{
+			using EKind = FLootTable::FCondition::EKind;
+			FLootTable::FCondition Result;
+			const FString Entity = Json.GetStringField(TEXT("entity"));
+			const TSharedPtr<FJsonObject>* Predicate = nullptr;
+			Json.TryGetObjectField(TEXT("predicate"), Predicate);
+			if (Entity == TEXT("direct_attacker") && Predicate && (*Predicate)->Values.Num() == 1 && (*Predicate)->HasField(TEXT("equipment")))
+			{
+				return Result;
+			}
+			if (Entity != TEXT("this") || !Predicate)
+			{
+				Problem(TEXT("entity_properties za ") + Entity);
+				return Result;
+			}
+			Result.Kind = EKind::EntityProperties;
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : (*Predicate)->Values)
+			{
+				const TSharedPtr<FJsonObject>* Object = nullptr;
+				Pair.Value->TryGetObject(Object);
+				bool Flag = false;
+				FString Color;
+				FString SpecificType;
+				if (Pair.Key == TEXT("flags") && Object && (*Object)->Values.Num() == 1 && (*Object)->TryGetBoolField(TEXT("is_on_fire"), Flag))
+				{
+					Result.OnFire = Flag;
+				}
+				else if (Pair.Key == TEXT("components") && Object && (*Object)->Values.Num() == 1
+					&& (*Object)->TryGetStringField(TEXT("minecraft:sheep/color"), Color))
+				{
+					Result.SheepColor = Color;
+				}
+				else if (Pair.Key == TEXT("type_specific") && Object && (*Object)->Values.Num() == 2
+					&& (*Object)->TryGetStringField(TEXT("type"), SpecificType) && SpecificType == TEXT("minecraft:sheep")
+					&& (*Object)->TryGetBoolField(TEXT("sheared"), Flag))
+				{
+					Result.Sheared = Flag;
+				}
+				else
+				{
+					Problem(TEXT("entity_properties s ") + Pair.Key);
+					Result.Kind = EKind::Never;
+				}
+			}
+			return Result;
+		}
+
 		TArray<FLootTable::FFunction> Functions(const FJsonObject& Owner)
 		{
 			using EKind = FLootTable::FFunction::EKind;
@@ -340,10 +393,16 @@ namespace
 						}
 					}
 				}
-				else if (Type != TEXT("explosion_decay") && Type != TEXT("copy_components") && Type != TEXT("copy_state"))
+				else if (Type == TEXT("furnace_smelt"))
+				{
+					Function.Kind = EKind::FurnaceSmelt;
+				}
+				else if (Type != TEXT("explosion_decay") && Type != TEXT("copy_components") && Type != TEXT("copy_state")
+					&& Type != TEXT("enchanted_count_increase"))
 				{
 					// explosion_decay bez eksplozije ne radi nista; copy_components i copy_state
-					// prepisuju ime i stanje u predmet, a predmeti u igri to jos ne nose
+					// prepisuju ime i stanje u predmet, a predmeti u igri to jos ne nose;
+					// enchanted_count_increase (Looting) uz razinu 0 ne mijenja nista
 					Problem(TEXT("funkcija ") + Type);
 				}
 				Result.Add(MoveTemp(Function));
@@ -376,6 +435,12 @@ namespace
 			{
 				Result.Kind = EKind::Empty;
 			}
+			else if (Type == TEXT("loot_table") && Json->TryGetStringField(TEXT("value"), Result.TableId))
+			{
+				// NestedLootTable s imenom tablice (ne s tablicom upisanom u unos)
+				Result.Kind = EKind::LootTable;
+				Result.TableId.RemoveFromStart(TEXT("minecraft:"));
+			}
 			else if (Type == TEXT("alternatives") || Type == TEXT("group") || Type == TEXT("sequence"))
 			{
 				Result.Kind = Type == TEXT("alternatives") ? EKind::Alternatives : Type == TEXT("group") ? EKind::Group : EKind::Sequence;
@@ -401,8 +466,19 @@ namespace
 		{
 		case EKind::Always:
 			return true;
-		case EKind::EntityPresent:
-			return Context.bHasEntity;
+		case EKind::EntityProperties:
+			if (!Context.bHasEntity || (Condition.OnFire.IsSet() && Condition.OnFire.GetValue() != Context.bEntityOnFire))
+			{
+				return false;
+			}
+			if (!Condition.SheepColor.IsEmpty() || Condition.Sheared.IsSet())
+			{
+				// Predikat ovce na liku koji nije ovca ne prolazi
+				return !Context.SheepColor.IsEmpty()
+					&& (Condition.SheepColor.IsEmpty() || Condition.SheepColor == Context.SheepColor)
+					&& (!Condition.Sheared.IsSet() || Condition.Sheared.GetValue() == Context.bSheared);
+			}
+			return true;
 		case EKind::AllOf:
 			return TestConditions(Condition.Terms, Context);
 		case EKind::AnyOf:
@@ -459,9 +535,10 @@ namespace
 		return true;
 	}
 
-	/** Funkcije redom, svaka samo ako joj prolaze uvjeti (LootItemConditionalFunction) */
-	int32 ApplyFunctions(const TArray<FLootTable::FFunction>& Functions, int32 Count, const FLootContext& Context)
+	/** Funkcije redom, svaka samo ako joj prolaze uvjeti (LootItemConditionalFunction); mijenjaju broj komada ili predmet */
+	void ApplyFunctions(const TArray<FLootTable::FFunction>& Functions, FLootDrop& Drop, const FLootContext& Context)
 	{
+		int32& Count = Drop.Count;
 		using EKind = FLootTable::FFunction::EKind;
 		FRandomStream& Random = *Context.Random;
 		for (const FLootTable::FFunction& Function : Functions)
@@ -498,11 +575,20 @@ namespace
 					Count = FMath::Min(Count, Function.Max->GetInt(Random));
 				}
 				break;
+			case EKind::FurnaceSmelt:
+			{
+				// SmeltItemFunction: rezultat recepta taljenja (RecipeType.SMELTING) s istim brojem komada; bez recepta predmet ostaje
+				const EItemType Smelted = Context.Smelt && Drop.Item != EItemType::None ? Context.Smelt(Drop.Item) : EItemType::None;
+				if (Smelted != EItemType::None)
+				{
+					Drop.Item = Smelted;
+				}
+				break;
+			}
 			default:
 				break;
 			}
 		}
-		return Count;
 	}
 
 	/** LootPoolEntryContainer.expand: true = unos (ili dijete) se moze izvuci */
@@ -517,6 +603,7 @@ namespace
 		{
 		case EKind::Item:
 		case EKind::Empty:
+		case EKind::LootTable:
 			Out.Add(&Entry);
 			return true;
 		case EKind::Alternatives:
@@ -666,17 +753,29 @@ void FLootTable::GetRandomItems(const FLootContext& Context, TArray<FLootDrop>& 
 					}
 				}
 			}
-			if (Chosen->Kind != FEntry::EKind::Item)
+			// Predmet nastaje s jednim komadom; unos loot_table daje sve sto izvuce njegova tablica
+			// (NestedLootTable.createItemStack). Na svaki komad funkcije unosa, pa bazena, pa tablice.
+			TArray<FLootDrop> Produced;
+			if (Chosen->Kind == FEntry::EKind::Item)
 			{
-				continue;
+				Produced.Add({ Chosen->Item, 1 });
 			}
-			// Predmet nastaje s jednim komadom; funkcije unosa, pa bazena, pa tablice
-			int32 Count = ApplyFunctions(Chosen->Functions, 1, Context);
-			Count = ApplyFunctions(Pool.Functions, Count, Context);
-			Count = ApplyFunctions(Functions, Count, Context);
-			if (Chosen->Item != EItemType::None && Count > 0)
+			else if (Chosen->Kind == FEntry::EKind::LootTable && Context.ResolveTable)
 			{
-				OutDrops.Add({ Chosen->Item, Count });
+				if (const FLootTable* Nested = Context.ResolveTable(Chosen->TableId))
+				{
+					Nested->GetRandomItems(Context, Produced);
+				}
+			}
+			for (FLootDrop& Drop : Produced)
+			{
+				ApplyFunctions(Chosen->Functions, Drop, Context);
+				ApplyFunctions(Pool.Functions, Drop, Context);
+				ApplyFunctions(Functions, Drop, Context);
+				if (Drop.Item != EItemType::None && Drop.Count > 0)
+				{
+					OutDrops.Add(Drop);
+				}
 			}
 		}
 	}

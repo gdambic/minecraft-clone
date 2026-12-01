@@ -32,13 +32,15 @@ void UCraftingRecipeRegistry::LoadAllRecipes()
 
 		if (FFileHelper::LoadFileToString(JsonString, *FullPath))
 		{
-			// Recept taljenja je druga vrsta recepta i ide u svoj popis
+			// Recept taljenja (pec, visoka pec, dimilica) je druga vrsta recepta i ide u svoj popis
 			TSharedPtr<FJsonObject> Peek;
 			TSharedRef<TJsonReader<>> PeekReader = TJsonReaderFactory<>::Create(JsonString);
-			if (FJsonSerializer::Deserialize(PeekReader, Peek) && Peek.IsValid()
-				&& Peek->GetStringField(TEXT("type")).Equals(TEXT("smelting"), ESearchCase::IgnoreCase))
+			const FString PeekType = FJsonSerializer::Deserialize(PeekReader, Peek) && Peek.IsValid() ? Peek->GetStringField(TEXT("type")) : FString();
+			if (PeekType == TEXT("smelting") || PeekType == TEXT("blasting") || PeekType == TEXT("smoking"))
 			{
 				FSmeltingRecipe Smelting;
+				Smelting.Type = PeekType == TEXT("blasting") ? ECookingRecipeType::Blasting
+					: PeekType == TEXT("smoking") ? ECookingRecipeType::Smoking : ECookingRecipeType::Smelting;
 				if (ParseSmeltingRecipe(Peek, Smelting))
 				{
 					SmeltingRecipes.Add(Smelting);
@@ -221,7 +223,7 @@ bool UCraftingRecipeRegistry::ParseSmeltingRecipe(const TSharedPtr<FJsonObject>&
 	return !OutRecipe.RecipeId.IsEmpty() && OutRecipe.Ingredients.Num() > 0 && OutRecipe.Result.IsValid();
 }
 
-const FSmeltingRecipe* UCraftingRecipeRegistry::FindSmeltingRecipe(EItemType Input) const
+const FSmeltingRecipe* UCraftingRecipeRegistry::FindSmeltingRecipe(EItemType Input, ECookingRecipeType Type) const
 {
 	if (Input == EItemType::None)
 	{
@@ -229,7 +231,7 @@ const FSmeltingRecipe* UCraftingRecipeRegistry::FindSmeltingRecipe(EItemType Inp
 	}
 	for (const FSmeltingRecipe& Recipe : SmeltingRecipes)
 	{
-		if (Recipe.Ingredients.Contains(Input))
+		if (Recipe.Type == Type && Recipe.Ingredients.Contains(Input))
 		{
 			return &Recipe;
 		}

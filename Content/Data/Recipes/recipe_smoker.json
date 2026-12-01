@@ -1,0 +1,59 @@
+{
+  "id": "smoker",
+  "type": "shaped",
+  "pattern": [
+    " # ",
+    "#X#",
+    " # "
+  ],
+  "key": {
+    "#": {
+      "items": [
+        "DarkOakLog",
+        "DarkOakWood",
+        "StrippedDarkOakLog",
+        "StrippedDarkOakWood",
+        "PaleOakLog",
+        "PaleOakWood",
+        "StrippedPaleOakLog",
+        "StrippedPaleOakWood",
+        "OakLog",
+        "OakWood",
+        "StrippedOakLog",
+        "StrippedOakWood",
+        "AcaciaLog",
+        "AcaciaWood",
+        "StrippedAcaciaLog",
+        "StrippedAcaciaWood",
+        "BirchLog",
+        "BirchWood",
+        "StrippedBirchLog",
+        "StrippedBirchWood",
+        "JungleLog",
+        "JungleWood",
+        "StrippedJungleLog",
+        "StrippedJungleWood",
+        "SpruceLog",
+        "SpruceWood",
+        "StrippedSpruceLog",
+        "StrippedSpruceWood",
+        "MangroveLog",
+        "MangroveWood",
+        "StrippedMangroveLog",
+        "StrippedMangroveWood",
+        "CherryLog",
+        "CherryWood",
+        "StrippedCherryLog",
+        "StrippedCherryWood"
+      ]
+    },
+    "X": {
+      "item": "Furnace"
+    }
+  },
+  "result": {
+    "item": "Smoker",
+    "count": 1
+  },
+  "gridSize": 3
+}

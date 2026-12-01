@@ -1,4 +1,8 @@
 #include "CreatureBase.h"
+#include "BlockRegistry.h"
+#include "CraftingRecipeRegistry.h"
+#include "ItemDrop.h"
+#include "LootTable.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "NavigationInvokerComponent.h"
 #include "BlockLightReceiverComponent.h"
@@ -162,10 +166,46 @@ void ACreatureBase::EndKnockback()
 	}
 }
 
+void ACreatureBase::GetLootDrops(TArray<FLootDrop>& OutDrops, FRandomStream& Random) const
+{
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FString TableId = GetLootTableId();
+	const FLootTable* Table = Registry && !TableId.IsEmpty() ? Registry->GetEntityLootTable(TableId) : nullptr;
+	if (!Table)
+	{
+		return;
+	}
+	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
+	FLootContext Context;
+	Context.bHasEntity = true;
+	Context.Random = &Random;
+	Context.ResolveTable = [Registry](const FString& Id) { return Registry->GetEntityLootTable(Id); };
+	Context.Smelt = [Recipes](EItemType Item)
+	{
+		const FSmeltingRecipe* Recipe = Recipes ? Recipes->FindSmeltingRecipe(Item) : nullptr;
+		return Recipe ? Recipe->Result.ItemType : EItemType::None;
+	};
+	FillLootContext(Context);
+	Table->GetRandomItems(Context, OutDrops);
+}
+
 void ACreatureBase::OnDeath()
 {
 	// Mob koji umre u letu ne smije ostati s pauziranim AI-em prije unistenja
 	EndKnockback();
+
+	// Plijen iz tablice stvorenja, svaki komad zaseban drop malo iznad stvorenja
+	FRandomStream Random(FMath::Rand());
+	TArray<FLootDrop> Drops;
+	GetLootDrops(Drops, Random);
+	for (const FLootDrop& Drop : Drops)
+	{
+		for (int32 i = 0; i < Drop.Count; i++)
+		{
+			const FVector Offset(FMath::RandRange(-30.0f, 30.0f), FMath::RandRange(-30.0f, 30.0f), 50.0f);
+			AItemDrop::SpawnItemDrop(this, Drop.Item, GetActorLocation() + Offset);
+		}
+	}
 
 	// Base implementation - override in child classes
 	Destroy();

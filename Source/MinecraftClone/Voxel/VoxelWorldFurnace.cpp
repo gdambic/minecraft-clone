@@ -92,10 +92,18 @@ int32 AVoxelWorld::GetFuelBurnTime(EItemType Item) const
 	return Def ? FMath::Max(Def->BurnTime, 0) : 0;
 }
 
-bool AVoxelWorld::CanSmeltItem(EItemType Item) const
+bool AVoxelWorld::CanSmeltItem(EItemType Item, ECookingRecipeType Type) const
 {
 	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
-	return Recipes && Recipes->FindSmeltingRecipe(Item) != nullptr;
+	return Recipes && Recipes->FindSmeltingRecipe(Item, Type) != nullptr;
+}
+
+ECookingRecipeType AVoxelWorld::GetFurnaceRecipeType(const FIntVector& Pos) const
+{
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const EBlockType Type = GetBlockTypeAt(Pos);
+	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
+	return Def ? Def->FurnaceRecipeType : ECookingRecipeType::Smelting;
 }
 
 void AVoxelWorld::ResetFurnaceCooking(FIntVector GridPosition)
@@ -108,7 +116,8 @@ void AVoxelWorld::ResetFurnaceCooking(FIntVector GridPosition)
 	// setItem: novo trajanje po receptu novog predmeta (200 ako recepta nema), napredak na nulu
 	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
 	const FInventorySlot& Input = Data->Slots[FFurnaceData::SlotInput];
-	const FSmeltingRecipe* Recipe = Recipes && !Input.IsEmpty() ? Recipes->FindSmeltingRecipe(Input.ItemType) : nullptr;
+	const FSmeltingRecipe* Recipe = Recipes && !Input.IsEmpty()
+		? Recipes->FindSmeltingRecipe(Input.ItemType, GetFurnaceRecipeType(GridPosition)) : nullptr;
 	Data->Furnace.CookingTotalTime = Recipe ? Recipe->CookingTime : FFurnaceData::DefaultCookingTime;
 	Data->Furnace.CookingTimer = 0;
 }
@@ -126,6 +135,10 @@ void AVoxelWorld::StepFurnace(const FIntVector& Pos, FBlockEntity& Data)
 	FInventorySlot& Fuel = Data.Slots[FFurnaceData::SlotFuel];
 	FInventorySlot& Result = Data.Slots[FFurnaceData::SlotResult];
 
+	// Visoka pec i dimilica: samo recepti svoje vrste, gorivo upola krace (BlastFurnaceBlockEntity.getBurnDuration)
+	const ECookingRecipeType RecipeType = GetFurnaceRecipeType(Pos);
+	const int32 BurnDivisor = RecipeType == ECookingRecipeType::Smelting ? 1 : 2;
+
 	const bool bWasLit = Data.Furnace.IsLit();
 	if (bWasLit)
 	{
@@ -137,7 +150,7 @@ void AVoxelWorld::StepFurnace(const FIntVector& Pos, FBlockEntity& Data)
 
 	if (Data.Furnace.IsLit() || (bHasFuel && bHasInput))
 	{
-		const FSmeltingRecipe* Recipe = bHasInput ? Recipes->FindSmeltingRecipe(Input.ItemType) : nullptr;
+		const FSmeltingRecipe* Recipe = bHasInput ? Recipes->FindSmeltingRecipe(Input.ItemType, RecipeType) : nullptr;
 
 		// canBurn: ima sto taliti i rezultat ima kamo (prazno polje ili isti predmet koji jos stane)
 		const auto CanBurn = [&]()
@@ -161,7 +174,7 @@ void AVoxelWorld::StepFurnace(const FIntVector& Pos, FBlockEntity& Data)
 		// Novi komad goriva pali se samo kad ima sto taliti
 		if (!Data.Furnace.IsLit() && CanBurn())
 		{
-			Data.Furnace.LitTimeRemaining = GetFuelBurnTime(Fuel.ItemType);
+			Data.Furnace.LitTimeRemaining = GetFuelBurnTime(Fuel.ItemType) / BurnDivisor;
 			Data.Furnace.LitTotalTime = Data.Furnace.LitTimeRemaining;
 			if (Data.Furnace.IsLit() && bHasFuel)
 			{

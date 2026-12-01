@@ -7,6 +7,7 @@
 #include "ToolData.h"
 #include "BlockSoundTypes.h"
 #include "BlockModel.h"
+#include "CraftingRecipe.h"
 #include "BlockDefinition.generated.h"
 
 /**
@@ -356,6 +357,12 @@ struct MINECRAFTCLONE_API FBlockDefinition
 
 	/** Broj polja sadrzaja bloka (JSON "containerSize", FBlockEntity); 0 = blok nema sadrzaj. Pec 3. */
 	int32 ContainerSize = 0;
+
+	/**
+	 * Recepti koje pec prima (JSON "recipeType": smelting, blasting, smoking; AbstractFurnaceBlockEntity.recipeType).
+	 * Visokoj peci i dimilici gorivo gori upola krace (getBurnDuration / 2).
+	 */
+	ECookingRecipeType FurnaceRecipeType = ECookingRecipeType::Smelting;
 
 	/** Tekst znaka (JSON "sign"); bValid samo za znakove */
 	FSignTextParams Sign;

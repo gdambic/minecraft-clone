@@ -13,6 +13,7 @@ Pokretanje: python Scripts/build_loot_tables.py
 
 import json
 import os
+import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,6 +25,24 @@ OUT_DIR = os.path.join(minecraft_data.PROJECT_DIR, "Content", "Data", "LootTable
 
 # Tablice branja (harvest/<ime>) blokova koje igra ima
 HARVEST_TABLES = ("cave_vine",)
+
+# Tablice plijena stvorenja koja igra ima (entities/<ime>, dio 7b); s njima i tablice na koje upucuju
+# unosi "loot_table" (vuna ovce po boji, entities/sheep/<boja>)
+ENTITY_TABLES = ("pig", "sheep")
+
+
+def nested_tables(node):
+    """Id-evi tablica iz unosa vrste loot_table, bilo gdje u tablici."""
+    found = []
+    if isinstance(node, dict):
+        if node.get("type") == "minecraft:loot_table" and isinstance(node.get("value"), str):
+            found.append(node["value"].split(":")[-1])
+        for value in node.values():
+            found += nested_tables(value)
+    elif isinstance(node, list):
+        for value in node:
+            found += nested_tables(value)
+    return found
 
 
 def main():
@@ -62,7 +81,26 @@ def main():
             json.dump(table, f, indent=2)
             f.write("\n")
 
-    print("Zapisano tablica: %d u %s" % (len(written), OUT_DIR))
+    # Tablice stvorenja: Entities/<put iza entities/>.json, npr. Entities/sheep/white.json za entities/sheep/white
+    entities_dir = os.path.join(OUT_DIR, "Entities")
+    if os.path.isdir(entities_dir):
+        shutil.rmtree(entities_dir)
+    pending = ["entities/" + name for name in ENTITY_TABLES]
+    entity_written = set()
+    while pending:
+        table_id = pending.pop()
+        if table_id in entity_written:
+            continue
+        table = minecraft_data.read_json(jar, "data/minecraft/loot_table/%s.json" % table_id)
+        path = os.path.join(entities_dir, *table_id.split("/")[1:]) + ".json"
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(table, f, indent=2)
+            f.write("\n")
+        entity_written.add(table_id)
+        pending += nested_tables(table)
+
+    print("Zapisano tablica: %d u %s, stvorenja %d" % (len(written), OUT_DIR, len(entity_written)))
     print("Bez tablice: %s" % (", ".join(missing) or "-"))
 
 

@@ -154,13 +154,6 @@
     }
   },
   {
-    "itemType": "Porkchop",
-    "displayName": "Porkchop",
-    "display": {
-      "type": "none"
-    }
-  },
-  {
     "itemType": "Andesite",
     "displayName": "Andesite",
     "material": "/Game/Blocks/Materials/MI_Andesite.MI_Andesite",

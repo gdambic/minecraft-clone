@@ -4,6 +4,9 @@
 #include "GameFramework/Character.h"
 #include "CreatureBase.generated.h"
 
+struct FLootContext;
+struct FLootDrop;
+
 class UBehaviorTree;
 class UNavigationInvokerComponent;
 
@@ -87,6 +90,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Creature|Stats")
 	virtual void OnDeath();
 
+	/**
+	 * Plijen iz Minecraftove tablice stvorenja (GetLootTableId; LivingEntity.dropFromLootTable).
+	 * OnDeath ga ispusta; test ga zove s vlastitim sjemenom.
+	 */
+	void GetLootDrops(TArray<FLootDrop>& OutDrops, FRandomStream& Random) const;
+
+	/** Id tablice plijena bez "minecraft:" ("entities/pig"); prazno = stvorenje ne ispusta nista */
+	virtual FString GetLootTableId() const { return FString(); }
+
 	/** Apply damage to creature, returns true if creature died */
 	UFUNCTION(BlueprintCallable, Category = "Creature|Stats")
 	virtual bool TakeDamage(float DamageAmount);
@@ -107,6 +119,9 @@ public:
 	bool IsInKnockback() const { return bInKnockback; }
 
 protected:
+	/** Ono sto tablica plijena zna o stvorenju osim da postoji (ovca: boja i ostrizenost) */
+	virtual void FillLootContext(FLootContext& Context) const {}
+
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
 

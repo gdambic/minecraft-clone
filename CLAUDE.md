@@ -275,6 +275,13 @@ stanje `lid` i actor dok je podignut), jedan zvuk dvostruke između polovica, 54
 po `ChestMenu`, ispadanje sadržaja, bačva u šest smjerova sa svojstvom `open` i otvaranje kroz lik;
 `[CHEST] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
 
+Visoku peć, dimilicu i plijen svinje i ovce (dio 7b) provjerava `voxel.blasttest`: podaci i recepti, recepti taljenja po
+vrsti (`blasting` rude, `smoking` meso, 100 tickova), gorivo upola kraće (ugljen 800 tickova, i dalje osam predmeta),
+odbijanje tuđih recepata, Shift+klik u dimilicu, dim (visoka peć na prednjoj stranici, dimilica 1.1 bloka iznad dna),
+tablice plijena stvorenja (20000 izvlačenja: svinja 1-3 svinjetine, ovca 1-2 ovčetine i vuna svoje boje, ostrižena bez vune,
+`furnace_smelt` dok gori) i stvarno ubijenu svinju i ovcu; `[BLAST] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz.
+Proces se nakon testa sam ugasi.
+
 Ljestve i penjanje provjerava `voxel.climbtest` (počinje 4 s nakon starta, kad igrač stoji na
 tlu): postavljanje, penjanje 235.2 UU/s, spuštanje 300 UU/s, Shift 0, otpadanje bez zida;
 `[CLIMB] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
@@ -368,7 +375,7 @@ Source/MinecraftClone/
 - Teksture peći, sličice njezinog prozora (`Content/UI/Furnace`) i zvuk vatre uvozi Tools > MinecraftClone > Import Furnace (`Scripts/import_furnace_assets.py`)
 - `Content/Data/Structures/` - nacrti građevina (paleta blokova sa stanjima + slojevi odozdo prema gore). Piše ih `python Scripts/grabcraft_import.py <adresa na grabcraft.com>`, koji skine JSON nacrta i prevede imena blokova tablicom `RULES`; nepoznato ime je greška i nacrt se ne zapisuje. Teksture blokova za građevine uvozi Tools > MinecraftClone > Import Structure Blocks (`Scripts/import_structure_blocks.py`); novi blok = enum, `Blocks.json`, redak u toj skripti i redak u `RULES` (Docs/PLAN_Structures.md)
 - `Content/Data/Generated/` - `Blocks.json`, `Items.json` i `BlockSounds.json` za blokove koje ruka ne piše: `python Scripts/build_block_data.py` (gotovi koraci su u popisu `STEPS` u skripti) ih napiše iz Minecraftovog registra i jara (uz to dopiše vrste na kraj `EBlockType`, `EItemType` i `EBlockSoundGroup`, prepiše cijelu mapu `Content/Data/Recipes` i upiše teksture u `Intermediate/MinecraftData/block_textures.json`). Igra ih čita iza ručno pisanih datoteka. Teksture, materijale i ikone uvozi Tools > MinecraftClone > Import Block Textures (`Scripts/import_block_textures.py`), zvukove Import Block Sounds. Redoslijed: `minecraft_data.py`, `build_block_data.py`, `build_loot_tables.py`, build, uvoz u editoru
-- `Content/Data/LootTables/<id bloka>.json` - Minecraftove tablice plijena, prepisane iz jara nepromijenjene (`python Scripts/build_loot_tables.py`, nakon `python Scripts/minecraft_data.py`); tablicu bloka (i posuđenu, npr. zidna baklja ima tablicu baklje) čita iz `registry.json`. Blok bez tablice ispusti jedan `dropItemType` (Limestone); Bedrock ne ispusti ništa
+- `Content/Data/LootTables/<id bloka>.json` - Minecraftove tablice plijena, prepisane iz jara nepromijenjene (`python Scripts/build_loot_tables.py`, nakon `python Scripts/minecraft_data.py`); tablicu bloka (i posuđenu, npr. zidna baklja ima tablicu baklje) čita iz `registry.json`. Blok bez tablice ispusti jedan `dropItemType` (Limestone); Bedrock ne ispusti ništa. Tablice stvorenja (`ENTITY_TABLES` u skripti, svinja i ovca, s tablicama na koje upućuju) su u `LootTables/Entities/<put>.json`; stvorenje navodi svoju (`ACreatureBase::GetLootTableId`) i ispusti je pri smrti
 - `Content/Data/Recipes/` - recepti, svi prevedeni iz jara (`build_block_data.py`; ručno se ne pišu) (JSON, file-per-recipe): izrada (`shaped`/`shapeless`; ključ je `"item"` ili popis `"items"` koji se smiju miješati; uzorak vrijedi i zrcalno, kao u Minecraftu) i taljenje (`"type": "smelting"`, datoteke `smelting_*.json`)
 - Podaci iz Minecraftovog koda: `python Scripts/minecraft_data.py` pokrene Minecraft iz lokalnog jara (`Scripts/minecraft_dump/BlockDump.java`, refleksijom preko Mojangovih mappingsa) i u `Intermediate/MinecraftData/registry.json` ispiše svaki blok i svako stanje: klasu, čvrstoću, zvuk, svjetlo, obris, koliziju, čvrste stranice i predmet. Odatle se čitaju vrijednosti koje u jaru nisu u JSON-u
 - `Content/Data/BlockSounds.json` - sampleovi po sound grupi; assetovi u `Content/Audio/Blocks/` (uvozi ih `Scripts/import_block_sounds.py`)

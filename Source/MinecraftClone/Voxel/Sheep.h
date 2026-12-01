@@ -7,7 +7,8 @@
 class UHeadLookComponent;
 
 /**
- * Sheep - passive mob that wanders, flees when attacked, and drops wool on death.
+ * Sheep - passive mob that wanders, flees when attacked, and drops wool on death
+ * (Minecraftova tablica entities/sheep: 1-2 sirove ovcetine i vuna svoje boje dok nije ostrizena).
  */
 UCLASS()
 class MINECRAFTCLONE_API ASheep : public AMobBase
@@ -25,22 +26,9 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Sheep|HeadLook")
 	UHeadLookComponent* HeadLook;
 
-	// ==================== Loot ====================
-
-	/** Minimum wool dropped on death */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sheep|Loot")
-	int32 WoolDropMin = 1;
-
-	/** Maximum wool dropped on death */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sheep|Loot")
-	int32 WoolDropMax = 3;
-
-	// ==================== Functions ====================
-
-	/** Called when sheep dies - spawns wool drops */
-	virtual void OnDeath() override;
+	virtual FString GetLootTableId() const override { return TEXT("entities/sheep"); }
 
 protected:
-	/** Spawn wool items at current location */
-	void DropWool();
+	/** Ovce u igri su bijele i ne mogu se ostrici */
+	virtual void FillLootContext(FLootContext& Context) const override;
 };

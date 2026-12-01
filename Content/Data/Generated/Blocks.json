@@ -41173,6 +41173,210 @@
     "material": "/Game/Blocks/Materials/MI_BlackTerracotta.MI_BlackTerracotta"
   },
   {
+    "blockType": "BlastFurnace",
+    "dropItemType": "BlastFurnace",
+    "placeableFromItem": "BlastFurnace",
+    "timeToDestroy": 5.25,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "Stone",
+    "displayName": "Blast Furnace",
+    "material": "/Game/Blocks/Materials/MI_BlastFurnace.MI_BlastFurnace",
+    "behavior": "Furnace",
+    "fullCube": true,
+    "blocksLight": true,
+    "sturdy": true,
+    "supportsCenter": true,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "lit": [
+        "false",
+        "true"
+      ]
+    },
+    "containerSize": 3,
+    "interaction": "Furnace",
+    "recipeType": "blasting",
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            16,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "up": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "north": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                32,
+                0,
+                48,
+                16
+              ]
+            },
+            "west": {
+              "uv": [
+                32,
+                0,
+                48,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                32,
+                0,
+                48,
+                16
+              ]
+            }
+          }
+        }
+      ],
+      "textureSize": [
+        64,
+        16
+      ]
+    },
+    "models": {
+      "blast_furnace_on": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  48,
+                  0,
+                  64,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  32,
+                  0,
+                  48,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  32,
+                  0,
+                  48,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  32,
+                  0,
+                  48,
+                  16
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          64,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "facing=east,lit=false": {
+        "yaw": 90
+      },
+      "facing=east,lit=true": {
+        "yaw": 90,
+        "model": "blast_furnace_on",
+        "lightLevel": 13
+      },
+      "facing=north,lit=false": {},
+      "facing=north,lit=true": {
+        "model": "blast_furnace_on",
+        "lightLevel": 13
+      },
+      "facing=south,lit=false": {
+        "yaw": 180
+      },
+      "facing=south,lit=true": {
+        "yaw": 180,
+        "model": "blast_furnace_on",
+        "lightLevel": 13
+      },
+      "facing=west,lit=false": {
+        "yaw": 270
+      },
+      "facing=west,lit=true": {
+        "yaw": 270,
+        "model": "blast_furnace_on",
+        "lightLevel": 13
+      }
+    }
+  },
+  {
     "blockType": "BlueCarpet",
     "dropItemType": "BlueCarpet",
     "placeableFromItem": "BlueCarpet",
@@ -228518,6 +228722,210 @@
       13,
       14
     ]
+  },
+  {
+    "blockType": "Smoker",
+    "dropItemType": "Smoker",
+    "placeableFromItem": "Smoker",
+    "timeToDestroy": 5.25,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "Stone",
+    "displayName": "Smoker",
+    "material": "/Game/Blocks/Materials/MI_Smoker.MI_Smoker",
+    "behavior": "Furnace",
+    "fullCube": true,
+    "blocksLight": true,
+    "sturdy": true,
+    "supportsCenter": true,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "lit": [
+        "false",
+        "true"
+      ]
+    },
+    "containerSize": 3,
+    "interaction": "Furnace",
+    "recipeType": "smoking",
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            16,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "up": {
+              "uv": [
+                16,
+                0,
+                32,
+                16
+              ]
+            },
+            "north": {
+              "uv": [
+                32,
+                0,
+                48,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                48,
+                0,
+                64,
+                16
+              ]
+            },
+            "west": {
+              "uv": [
+                48,
+                0,
+                64,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                48,
+                0,
+                64,
+                16
+              ]
+            }
+          }
+        }
+      ],
+      "textureSize": [
+        80,
+        16
+      ]
+    },
+    "models": {
+      "smoker_on": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  16,
+                  0,
+                  32,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  64,
+                  0,
+                  80,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  48,
+                  0,
+                  64,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  48,
+                  0,
+                  64,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  48,
+                  0,
+                  64,
+                  16
+                ]
+              }
+            }
+          }
+        ],
+        "textureSize": [
+          80,
+          16
+        ]
+      }
+    },
+    "variants": {
+      "facing=east,lit=false": {
+        "yaw": 90
+      },
+      "facing=east,lit=true": {
+        "yaw": 90,
+        "model": "smoker_on",
+        "lightLevel": 13
+      },
+      "facing=north,lit=false": {},
+      "facing=north,lit=true": {
+        "model": "smoker_on",
+        "lightLevel": 13
+      },
+      "facing=south,lit=false": {
+        "yaw": 180
+      },
+      "facing=south,lit=true": {
+        "yaw": 180,
+        "model": "smoker_on",
+        "lightLevel": 13
+      },
+      "facing=west,lit=false": {
+        "yaw": 270
+      },
+      "facing=west,lit=true": {
+        "yaw": 270,
+        "model": "smoker_on",
+        "lightLevel": 13
+      }
+    }
   },
   {
     "blockType": "SmoothRedSandstone",

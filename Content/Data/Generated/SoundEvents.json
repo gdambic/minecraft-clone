@@ -251,6 +251,38 @@
       "asset": "/Game/Audio/Events/block_big_dripleaf_tilt_up/S_4"
     }
   ],
+  "block.blastfurnace.fire_crackle": [
+    {
+      "source": "block/blastfurnace/blastfurnace1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_blastfurnace_fire_crackle/S_1"
+    },
+    {
+      "source": "block/blastfurnace/blastfurnace2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_blastfurnace_fire_crackle/S_2"
+    },
+    {
+      "source": "block/blastfurnace/blastfurnace3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_blastfurnace_fire_crackle/S_3"
+    },
+    {
+      "source": "block/blastfurnace/blastfurnace4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_blastfurnace_fire_crackle/S_4"
+    },
+    {
+      "source": "block/blastfurnace/blastfurnace5.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_blastfurnace_fire_crackle/S_5"
+    }
+  ],
   "block.cave_vines.pick_berries": [
     {
       "source": "item/sweet_berries/pick_from_bush1.ogg",
@@ -747,6 +779,38 @@
       "volume": 1.0,
       "pitch": 1.0,
       "asset": "/Game/Audio/Events/block_pumpkin_carve/S_2"
+    }
+  ],
+  "block.smoker.smoke": [
+    {
+      "source": "block/smoker/smoker1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_smoker_smoke/S_1"
+    },
+    {
+      "source": "block/smoker/smoker2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_smoker_smoke/S_2"
+    },
+    {
+      "source": "block/smoker/smoker3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_smoker_smoke/S_3"
+    },
+    {
+      "source": "block/smoker/smoker4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_smoker_smoke/S_4"
+    },
+    {
+      "source": "block/smoker/smoker5.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_smoker_smoke/S_5"
     }
   ],
   "block.stone_button.click_off": [

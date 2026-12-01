@@ -66,7 +66,8 @@ STEPS = [
                "HangingRootsBlock", "HangingMossBlock", "SporeBlossomBlock",
                "CocoaBlock", "CaveVinesBlock", "CaveVinesPlantBlock", "BambooStalkBlock", "BambooSaplingBlock",   # dio 6f
                "BigDripleafBlock", "BigDripleafStemBlock", "SmallDripleafBlock"}),
-    ("step7", {"ChestBlock", "BarrelBlock"}),                                                     # dio 7a
+    ("step7", {"ChestBlock", "BarrelBlock",                                                       # dio 7a
+               "BlastFurnaceBlock", "SmokerBlock"}),                                              # dio 7b
 ]
 
 # Boja lisca po BlockColors (provjereno u bytecodeu): smreka i breza stalna boja (FoliageColor
@@ -195,6 +196,8 @@ MODEL_BEHAVIORS = {
     "CocoaBlock": "Cocoa",
     "ChestBlock": "Chest",
     "BarrelBlock": "Barrel",
+    "BlastFurnaceBlock": "Furnace",
+    "SmokerBlock": "Furnace",
     "CaveVinesBlock": "CaveVines",
     "CaveVinesPlantBlock": "CaveVinesPlant",
     "BambooStalkBlock": "Bamboo",
@@ -286,10 +289,17 @@ EXTRA_ITEMS = {
     "step6": ["shears", "bone_meal", "bone",
               # Kriska lubenice: plijen i sastojak lubenice (hrana se ne jede dok nema gladi)
               "melon_slice"],
+    # Hrana (odluka 6): svinja i ovca ispustaju sirovo meso po tablicama plijena, peci i dimilica ga peku
+    "step7": ["porkchop", "cooked_porkchop", "mutton", "cooked_mutton"],
     "step3": ["white_dye", "orange_dye", "magenta_dye", "light_blue_dye", "yellow_dye", "lime_dye", "pink_dye",
               "gray_dye", "light_gray_dye", "cyan_dye", "purple_dye", "blue_dye", "brown_dye", "green_dye",
               "red_dye", "black_dye"],
 }
+
+# Visoka pec i dimilica (dio 7b), provjereno u bytecodeu: BlastFurnaceBlockEntity i SmokerBlockEntity primaju samo
+# recepte svoje vrste (RecipeType.BLASTING, SMOKING) i gorivo im gori upola krace (getBurnDuration / 2); animateTick
+# visoke peci pusta dim na prednjoj stranici, dimilice na vrhu. Obicna pec (rucno pisana) prima smelting.
+FURNACE_RECIPE_TYPES = {"BlastFurnaceBlock": "blasting", "SmokerBlock": "smoking"}
 
 # Recepti koji se ne prevode: beton nastaje samo iz praha (odluka 2)
 SKIP_RECIPE = re.compile(r"concrete")
@@ -1066,6 +1076,12 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             return entry
         if behavior == "Barrel":
             entry["fullCube"] = True
+        # Visoka pec i dimilica: puna neprozirna kocka s tri polja i prozorom peci, kao rucno pisana pec
+        if behavior == "Furnace":
+            entry["fullCube"] = True
+            entry["containerSize"] = 3
+            entry["interaction"] = "Furnace"
+            entry["recipeType"] = FURNACE_RECIPE_TYPES[block["class"][0]]
         if behavior in SIGN_RENDER:
             # Zidni znak se ne postavlja sam: predmet postavlja stojeci (ili stropni) i nosi zidni kao wallBlock
             if behavior in ("WallSign", "WallHangingSign"):
@@ -1218,12 +1234,13 @@ def translate_recipe(jar, recipe_id, recipe, known):
             ingredients.append(item)
         return {"id": recipe_id, "type": "shapeless", "ingredients": ingredients, "result": out_result,
                 "gridSize": 2 if len(ingredients) <= 4 else 3}
-    if kind == "smelting":
+    # Taljenje u peci, visokoj peci i dimilici (AbstractCookingRecipe); svi recepti u jaru navode cookingtime
+    if kind in ("smelting", "blasting", "smoking"):
         item = ingredient(recipe["ingredient"])
         if item is None:
             return None
-        return {"id": recipe_id, "type": "smelting", "ingredient": item, "result": out_result,
-                "cookingTime": recipe.get("cookingtime", 200)}
+        return {"id": recipe_id, "type": kind, "ingredient": item, "result": out_result,
+                "cookingTime": recipe.get("cookingtime", 200 if kind == "smelting" else 100)}
     return None
 
 
@@ -1352,7 +1369,7 @@ def main():
             continue
         translated = translate_recipe(jar, recipe_id, recipe, known_items)
         if translated:
-            prefix = "smelting_" if translated["type"] == "smelting" else "recipe_"
+            prefix = translated["type"] + "_" if translated["type"] in ("smelting", "blasting", "smoking") else "recipe_"
             recipes[prefix + recipe_id] = translated
 
     # Zvucne grupe koje igra jos nema
@@ -1413,7 +1430,8 @@ def main():
                     | {"item.dye.use", "item.shovel.flatten",   # DyeItem.tryApplyToSign, ShovelItem.useOn
                        "item.bone_meal.use",   # LevelEventHandler, dogadaj 1505 (BoneMealItem.useOn)
                        "block.pumpkin.carve",   # PumpkinBlock.useItemOn (skare)
-                       "block.pale_hanging_moss.idle",   # HangingMossBlock.animateTick ispod blijedog hrasta
+                       "block.pale_hanging_moss.idle",
+                       "block.blastfurnace.fire_crackle", "block.smoker.smoke",   # BlastFurnaceBlock i SmokerBlock.animateTick   # HangingMossBlock.animateTick ispod blijedog hrasta
                        "block.cave_vines.pick_berries",   # CaveVines.use
                        "block.big_dripleaf.tilt_down", "block.big_dripleaf.tilt_up",   # BigDripleafBlock.setTiltAndScheduleTick, resetTilt
                        # EyeblossomBlock.Type: randomTick svira dugi zvuk, odgodeni tick (val prema susjedima) kratki

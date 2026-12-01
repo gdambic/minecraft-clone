@@ -106,7 +106,9 @@ float AVoxelWorld::RunShapeTest()
 			const FString Name = Entry->AsObject()->GetStringField(TEXT("blockType"));
 			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Name);
 			const FBlockDefinition* Def = Value != INDEX_NONE ? Registry->GetBlockDefinition((EBlockType)Value) : nullptr;
-			bool bOk = Def && Def->Models.Num() > 0 && Def->Behavior != EBlockBehavior::None && !Def->bFullCube;
+			// Model nije puna kocka, osim bacve, visoke peci i dimilice: puna neprozirna kocka s modelom po stanju (dio 7a, 7b)
+			const bool bOpaqueModel = Def && (Def->Behavior == EBlockBehavior::Barrel || Def->Behavior == EBlockBehavior::Furnace);
+			bool bOk = Def && Def->Models.Num() > 0 && Def->Behavior != EBlockBehavior::None && (!Def->bFullCube || bOpaqueModel);
 			for (int32 State = 0; bOk && State < Def->GetNumStates(); State++)
 			{
 				bOk &= Def->Models.IsValidIndex(Def->GetStateModel(State)) && Def->Models[Def->GetStateModel(State)].IsValid();

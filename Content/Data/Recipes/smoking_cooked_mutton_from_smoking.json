@@ -1,0 +1,12 @@
+{
+  "id": "cooked_mutton_from_smoking",
+  "type": "smoking",
+  "ingredient": {
+    "item": "Mutton"
+  },
+  "result": {
+    "item": "CookedMutton",
+    "count": 1
+  },
+  "cookingTime": 100
+}

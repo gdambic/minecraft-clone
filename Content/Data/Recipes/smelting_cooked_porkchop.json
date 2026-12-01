@@ -1,0 +1,12 @@
+{
+  "id": "cooked_porkchop",
+  "type": "smelting",
+  "ingredient": {
+    "item": "Porkchop"
+  },
+  "result": {
+    "item": "CookedPorkchop",
+    "count": 1
+  },
+  "cookingTime": 200
+}

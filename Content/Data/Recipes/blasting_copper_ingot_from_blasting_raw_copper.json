@@ -1,0 +1,12 @@
+{
+  "id": "copper_ingot_from_blasting_raw_copper",
+  "type": "blasting",
+  "ingredient": {
+    "item": "RawCopper"
+  },
+  "result": {
+    "item": "CopperIngot",
+    "count": 1
+  },
+  "cookingTime": 100
+}

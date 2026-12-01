@@ -294,6 +294,36 @@ bool AVoxelWorld::AnimateBlock(const FIntVector& Pos)
 		{
 			return false;
 		}
+		if (Def->FurnaceRecipeType != ECookingRecipeType::Smelting)
+		{
+			// BlastFurnaceBlock.animateTick: samo dim na prednjoj stranici, do 9 piksela iznad dna celije.
+			// SmokerBlock.animateTick: dim nad sredinom, 1.1 bloka iznad dna. Oba u svakom desetom pozivu sviraju svoj zvuk.
+			const bool bBlast = Def->FurnaceRecipeType == ECookingRecipeType::Blasting;
+			UBlockRegistry* Sounds = UBlockRegistry::Get(this);
+			float Volume = 1.f;
+			float Pitch = 1.f;
+			USoundBase* Sound = ParticleRandom.FRand() < 0.1f
+				? Sounds->GetEventSound(bBlast ? TEXT("block.blastfurnace.fire_crackle") : TEXT("block.smoker.smoke"), Volume, Pitch)
+				: nullptr;
+			if (Sound)
+			{
+				UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), Volume, Pitch, 0.f,
+					Sounds->GetBlockSoundAttenuation());
+			}
+			if (!bBlast)
+			{
+				SpawnBlockParticle(1, FVector(Pos.X, Pos.Y, Pos.Z - 0.5 + 1.1));
+				return true;
+			}
+			const FIntVector Facing = Def->GetFacing(State);
+			const double Sideways = ParticleRandom.FRand() * 0.6 - 0.3;
+			const double Up = ParticleRandom.FRand() * 9.0 / 16.0;
+			SpawnBlockParticle(1, FVector(
+				Pos.X + (Facing.X != 0 ? Facing.X * 0.52 : Sideways),
+				Pos.Y + (Facing.Y != 0 ? Facing.Y * 0.52 : Sideways),
+				Pos.Z - 0.5 + Up));
+			return true;
+		}
 		if (ParticleRandom.FRand() < 0.1f)
 		{
 			PlayFurnaceCrackle(GridToWorld(Pos.X, Pos.Y, Pos.Z));

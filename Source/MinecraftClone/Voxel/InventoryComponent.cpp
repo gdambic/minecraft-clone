@@ -1232,7 +1232,8 @@ bool UInventoryComponent::QuickMove(int32 SlotIndex)
 	{
 		const EItemType Type = SourceSlot->ItemType;
 		const AVoxelWorld* World = FurnaceWorld.Get();
-		const int32 TargetIndex = World->CanSmeltItem(Type) ? FurnaceInputIndex
+		// AbstractFurnaceMenu.canSmelt: samo recepti vrste te peci (visoka pec blasting, dimilica smoking)
+		const int32 TargetIndex = World->CanSmeltItem(Type, World->GetFurnaceRecipeType(ContainerPositions[0])) ? FurnaceInputIndex
 			: World->GetFuelBurnTime(Type) > 0 ? FurnaceFuelIndex : INDEX_NONE;
 		if (TargetIndex != INDEX_NONE)
 		{

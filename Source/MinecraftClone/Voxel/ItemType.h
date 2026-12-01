@@ -582,5 +582,10 @@ enum class EItemType : uint16
 	CocoaBeans,
 	SmallDripleaf,
 	Barrel,
-	Chest
+	Chest,
+	BlastFurnace,
+	Smoker,
+	CookedPorkchop,
+	Mutton,
+	CookedMutton
 };

@@ -516,6 +516,14 @@
     }
   },
   {
+    "itemType": "BlastFurnace",
+    "displayName": "Blast Furnace",
+    "display": {
+      "type": "sprite",
+      "texture": "BlastFurnace"
+    }
+  },
+  {
     "itemType": "BlueCarpet",
     "burnTime": 67,
     "displayName": "Blue Carpet",
@@ -3364,6 +3372,14 @@
     }
   },
   {
+    "itemType": "Smoker",
+    "displayName": "Smoker",
+    "display": {
+      "type": "sprite",
+      "texture": "Smoker"
+    }
+  },
+  {
     "itemType": "SmoothRedSandstone",
     "displayName": "Smooth Red Sandstone",
     "material": "/Game/Blocks/Materials/MI_SmoothRedSandstone.MI_SmoothRedSandstone",
@@ -4078,6 +4094,47 @@
     }
   },
   {
+    "itemType": "Snowball",
+    "maxStackSize": 16,
+    "displayName": "Snowball",
+    "display": {
+      "type": "sprite",
+      "texture": "Snowball"
+    }
+  },
+  {
+    "itemType": "Porkchop",
+    "displayName": "Raw Porkchop",
+    "display": {
+      "type": "sprite",
+      "texture": "Porkchop"
+    }
+  },
+  {
+    "itemType": "CookedPorkchop",
+    "displayName": "Cooked Porkchop",
+    "display": {
+      "type": "sprite",
+      "texture": "CookedPorkchop"
+    }
+  },
+  {
+    "itemType": "Mutton",
+    "displayName": "Raw Mutton",
+    "display": {
+      "type": "sprite",
+      "texture": "Mutton"
+    }
+  },
+  {
+    "itemType": "CookedMutton",
+    "displayName": "Cooked Mutton",
+    "display": {
+      "type": "sprite",
+      "texture": "CookedMutton"
+    }
+  },
+  {
     "itemType": "WhiteDye",
     "signTextColor": 16777215,
     "displayName": "White Dye",
@@ -4219,15 +4276,6 @@
     "display": {
       "type": "sprite",
       "texture": "BlackDye"
-    }
-  },
-  {
-    "itemType": "Snowball",
-    "maxStackSize": 16,
-    "displayName": "Snowball",
-    "display": {
-      "type": "sprite",
-      "texture": "Snowball"
     }
   },
   {

@@ -1051,8 +1051,14 @@ bool AFirstPersonCharacter::TryInteractWithFocusedBlock()
 		return true;
 
 	case EBlockInteraction::Furnace:
+		// Pec, visoka pec ili dimilica: isti prozor s imenom bloka (container.blast_furnace, container.smoker)
 		OpenCraftingTablePos = CurrentlyLookedAtBlock->GridPosition;
+		OpenContainerType = CurrentlyLookedAtBlock->BlockType;
 		OpenScreen(EOpenScreen::Furnace);
+		if (UFurnaceScreenWidget* Screen = Cast<UFurnaceScreenWidget>(FurnaceScreen))
+		{
+			Screen->SetTitle(Def->DisplayName);
+		}
 		UE_LOG(LogMinecraftClone, Log, TEXT("Interact: Furnace na (%d,%d,%d)"),
 			OpenCraftingTablePos.X, OpenCraftingTablePos.Y, OpenCraftingTablePos.Z);
 		return true;
@@ -1156,8 +1162,8 @@ void AFirstPersonCharacter::TickOpenScreenSafety()
 	}
 
 	// Blok unisten (npr. izvana) -> zatvori ekran; dvostruka skrinja se zatvara i kad nestane druga polovica
-	const EBlockType Expected = CurrentOpenScreen == EOpenScreen::Furnace ? EBlockType::Furnace
-		: CurrentOpenScreen == EOpenScreen::Container ? OpenContainerType : EBlockType::CraftingTable;
+	const EBlockType Expected = CurrentOpenScreen == EOpenScreen::Furnace || CurrentOpenScreen == EOpenScreen::Container
+		? OpenContainerType : EBlockType::CraftingTable;
 	bool bGone = VoxelWorld->GetBlockTypeAt(OpenCraftingTablePos) != Expected;
 	for (const FIntVector& Pos : OpenContainerPositions)
 	{

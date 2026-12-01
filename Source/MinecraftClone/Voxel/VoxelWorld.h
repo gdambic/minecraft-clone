@@ -758,11 +758,14 @@ public:
 	 */
 	void ResetFurnaceCooking(FIntVector GridPosition);
 
-	/** Koliko tickova predmet gori u peci (0 = nije gorivo) */
+	/** Koliko tickova predmet gori u peci (0 = nije gorivo); visoka pec i dimilica ga trose upola brze */
 	int32 GetFuelBurnTime(EItemType Item) const;
 
-	/** Postoji li recept taljenja za predmet */
-	bool CanSmeltItem(EItemType Item) const;
+	/** Postoji li recept taljenja zadane vrste za predmet (pec smelting, visoka pec blasting, dimilica smoking) */
+	bool CanSmeltItem(EItemType Item, ECookingRecipeType Type = ECookingRecipeType::Smelting) const;
+
+	/** Vrsta recepata koje prima pec na Pos (Smelting i kad na Pos nije pec) */
+	ECookingRecipeType GetFurnaceRecipeType(const FIntVector& Pos) const;
 
 	/** Jedan tick (1/20 s) jedne peci, po AbstractFurnaceBlockEntity.serverTick */
 	void StepFurnace(const FIntVector& Pos, FBlockEntity& Data);
@@ -775,6 +778,13 @@ public:
 	 * pravila polja, ispadanje sadrzaja i ponovno ucitavanje chunka. Vraca trajanje testa.
 	 */
 	float RunFurnaceTest();
+
+	/**
+	 * Provjera visoke peci i dimilice te plijena svinje i ovce ([BLAST] u logu, dio 7b):
+	 * podaci i recepti, taljenje po vrsti recepta, gorivo upola krace, cestice i tablice plijena.
+	 * Vraca trajanje testa.
+	 */
+	float RunBlastFurnaceTest();
 
 	/**
 	 * Slozi gradevinu iz Content/Data/Structures/<Name>.json ispred igraca

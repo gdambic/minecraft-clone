@@ -554,5 +554,7 @@ enum class EBlockType : uint16
 	Cocoa,
 	SmallDripleaf,
 	Barrel,
-	Chest
+	Chest,
+	BlastFurnace,
+	Smoker
 };

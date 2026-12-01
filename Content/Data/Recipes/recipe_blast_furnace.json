@@ -1,0 +1,25 @@
+{
+  "id": "blast_furnace",
+  "type": "shaped",
+  "pattern": [
+    "III",
+    "IXI",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "SmoothStone"
+    },
+    "I": {
+      "item": "IronIngot"
+    },
+    "X": {
+      "item": "Furnace"
+    }
+  },
+  "result": {
+    "item": "BlastFurnace",
+    "count": 1
+  },
+  "gridSize": 3
+}

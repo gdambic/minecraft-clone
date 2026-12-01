@@ -133,13 +133,25 @@ struct FCraftingRecipe
 };
 
 /**
- * Recept taljenja u peci (Minecraft "minecraft:smelting"): jedan predmet ulazi,
- * jedan izlazi. JSON: "type": "smelting", "ingredient" (item ili items),
+ * Vrsta recepta taljenja (Minecraftov RecipeType): pec prima smelting, visoka pec
+ * blasting, dimilica smoking (AbstractFurnaceBlockEntity.recipeType)
+ */
+enum class ECookingRecipeType : uint8
+{
+	Smelting,
+	Blasting,
+	Smoking
+};
+
+/**
+ * Recept taljenja u peci (Minecraft "minecraft:smelting", "blasting", "smoking"):
+ * jedan predmet ulazi, jedan izlazi. JSON: "type", "ingredient" (item ili items),
  * "result", "cookingTime" u tickovima (200 = 10 s).
  */
 struct FSmeltingRecipe
 {
 	FString RecipeId;
+	ECookingRecipeType Type = ECookingRecipeType::Smelting;
 	TArray<EItemType> Ingredients;
 	FCraftingResult Result;
 	int32 CookingTime = 200;

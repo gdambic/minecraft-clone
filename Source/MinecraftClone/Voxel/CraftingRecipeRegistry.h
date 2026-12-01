@@ -28,8 +28,8 @@ public:
 	 */
 	const FCraftingRecipe* FindMatchingRecipe(const TArray<EItemType>& CraftingGrid, int32 GridSize) const;
 
-	/** Recept taljenja za predmet (nullptr = predmet se ne moze taliti) */
-	const FSmeltingRecipe* FindSmeltingRecipe(EItemType Input) const;
+	/** Recept taljenja zadane vrste za predmet (nullptr = predmet se tom vrstom ne moze taliti) */
+	const FSmeltingRecipe* FindSmeltingRecipe(EItemType Input, ECookingRecipeType Type = ECookingRecipeType::Smelting) const;
 
 	const TArray<FSmeltingRecipe>& GetSmeltingRecipes() const { return SmeltingRecipes; }
 

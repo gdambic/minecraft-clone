@@ -171,6 +171,9 @@ public:
 	/** Tablica plijena desnog klika (Content/Data/LootTables/Harvest/<ime>.json, npr. cave_vine); nullptr = nema je */
 	const FLootTable* GetHarvestLootTable(const FString& Name) const;
 
+	/** Tablica plijena stvorenja po Minecraftovom id-u bez "minecraft:" ("entities/pig", "entities/sheep/white"); nullptr = nema je */
+	const FLootTable* GetEntityLootTable(const FString& TableId) const;
+
 	UFUNCTION(BlueprintCallable, Category = "BlockRegistry", meta = (WorldContext = "WorldContextObject"))
 	static UBlockRegistry* Get(const UObject* WorldContextObject);
 
@@ -242,6 +245,9 @@ private:
 
 	/** Tablice branja (Minecraftov harvest/<ime>, Block.dropFromBlockInteractLootTable) po imenu */
 	TMap<FString, TSharedPtr<FLootTable>> HarvestLootTables;
+
+	/** Content/Data/LootTables/Entities: tablice stvorenja po id-u (entities/pig) */
+	TMap<FString, TSharedPtr<FLootTable>> EntityLootTables;
 
 	/** Mapa svih item definicija */
 	UPROPERTY()

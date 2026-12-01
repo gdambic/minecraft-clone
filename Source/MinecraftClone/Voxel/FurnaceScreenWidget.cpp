@@ -73,6 +73,14 @@ bool UFurnaceScreenWidget::Initialize()
 	return bFirstTime;
 }
 
+void UFurnaceScreenWidget::SetTitle(const FText& Title)
+{
+	if (TitleText)
+	{
+		TitleText->SetText(Title);
+	}
+}
+
 void UFurnaceScreenWidget::BuildLayout()
 {
 	UClass* SlotClass = LoadClass<UInventorySlotWidget>(nullptr, GSlotWidgetClassPath);
@@ -115,9 +123,9 @@ void UFurnaceScreenWidget::BuildLayout()
 	UVerticalBox* Column = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("MainContainer"));
 	Frame->SetContent(Column);
 
-	UTextBlock* Title = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TitleText"));
-	Title->SetText(FText::FromString(TEXT("Furnace")));
-	Column->AddChildToVerticalBox(Title);
+	TitleText = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TitleText"));
+	TitleText->SetText(FText::FromString(TEXT("Furnace")));
+	Column->AddChildToVerticalBox(TitleText);
 
 	USizeBox* Area = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("FurnaceArea"));
 	Area->SetWidthOverride(AreaWidth * PixelScale);

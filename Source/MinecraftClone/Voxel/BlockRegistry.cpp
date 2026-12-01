@@ -76,6 +76,12 @@ namespace
 		Entry->TryGetBoolField(TEXT("randomTicks"), Def.bRandomTicks);
 		Entry->TryGetNumberField(TEXT("pressTicks"), Def.PressTicks);
 		Entry->TryGetNumberField(TEXT("containerSize"), Def.ContainerSize);
+		FString RecipeType;
+		if (Entry->TryGetStringField(TEXT("recipeType"), RecipeType))
+		{
+			Def.FurnaceRecipeType = RecipeType == TEXT("blasting") ? ECookingRecipeType::Blasting
+				: RecipeType == TEXT("smoking") ? ECookingRecipeType::Smoking : ECookingRecipeType::Smelting;
+		}
 
 		// "sign": tekst znaka (build_block_data.py, SIGN_TEXT)
 		const TSharedPtr<FJsonObject>* SignJson = nullptr;
@@ -1057,6 +1063,37 @@ void UBlockRegistry::LoadLootTablesFromJson()
 		TArray<FString> Problems;
 		HarvestLootTables.Add(FPaths::GetBaseFilename(File), FLootTable::Parse(*Json, Problems));
 	}
+
+	// Tablice stvorenja (Entities/<put>.json -> "entities/<put>", npr. entities/sheep/white), s podmapama
+	const FString EntityFolder = Folder / TEXT("Entities");
+	TArray<FString> EntityFiles;
+	IFileManager::Get().FindFilesRecursive(EntityFiles, *EntityFolder, TEXT("*.json"), /*Files=*/true, /*Directories=*/false);
+	for (const FString& Path : EntityFiles)
+	{
+		FString Relative = Path;
+		FPaths::MakePathRelativeTo(Relative, *(EntityFolder + TEXT("/")));
+		const FString TableId = TEXT("entities/") + FPaths::ChangeExtension(Relative, TEXT("")).Replace(TEXT("\\"), TEXT("/"));
+		FString JsonString;
+		TSharedPtr<FJsonObject> Json;
+		if (!FFileHelper::LoadFileToString(JsonString, *Path)
+			|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) || !Json.IsValid())
+		{
+			UE_LOG(LogTemp, Error, TEXT("[LOOT] %s: neispravan JSON - preskacem"), *TableId);
+			continue;
+		}
+		TArray<FString> Problems;
+		EntityLootTables.Add(TableId, FLootTable::Parse(*Json, Problems));
+		if (Problems.Num() > 0)
+		{
+			UE_LOG(LogTemp, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *TableId, *FString::Join(Problems, TEXT(", ")));
+		}
+	}
+}
+
+const FLootTable* UBlockRegistry::GetEntityLootTable(const FString& TableId) const
+{
+	const TSharedPtr<FLootTable>* Table = EntityLootTables.Find(TableId);
+	return Table ? Table->Get() : nullptr;
 }
 
 void UBlockRegistry::LoadBlockTagsFromJson()

@@ -1,0 +1,12 @@
+{
+  "id": "cooked_mutton",
+  "type": "smelting",
+  "ingredient": {
+    "item": "Mutton"
+  },
+  "result": {
+    "item": "CookedMutton",
+    "count": 1
+  },
+  "cookingTime": 200
+}

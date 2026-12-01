@@ -8,10 +8,13 @@ class FJsonObject;
 class FJsonValue;
 struct FBlockDefinition;
 
+class FLootTable;
+
 /**
  * Ono sto tablica plijena zna o lomu bloka (Minecraft LootContext s parametrima
- * BLOCK_STATE i TOOL). Eksplozija ne postoji, a predmeti nemaju zacaranja, pa
- * survives_explosion uvijek prolazi i razina Fortunea i Silk Toucha je 0.
+ * BLOCK_STATE i TOOL) ili o smrti stvorenja (THIS_ENTITY). Eksplozija ne postoji, a
+ * predmeti nemaju zacaranja, pa survives_explosion uvijek prolazi i razina Fortunea,
+ * Silk Toucha i Lootinga je 0.
  */
 struct FLootContext
 {
@@ -26,6 +29,19 @@ struct FLootContext
 
 	/** Je li blok razbio lik (LootContextParams.THIS_ENTITY); otapanje i otpadanje bez oslonca nemaju lika */
 	bool bHasEntity = false;
+
+	/** Tablica stvorenja: gori li stvorenje (EntityFlagsPredicate is_on_fire); vatre u igri jos nema */
+	bool bEntityOnFire = false;
+
+	/** Tablica ovce: boja (DyeColor, "white") i je li ostrizena; prazno = lik nije ovca */
+	FString SheepColor;
+	bool bSheared = false;
+
+	/** Unos loot_table: tablica po id-u bez "minecraft:" ("entities/sheep/white"); bez njega unos ne daje nista */
+	TFunction<const FLootTable*(const FString& TableId)> ResolveTable;
+
+	/** Funkcija furnace_smelt: rezultat recepta taljenja za predmet (None = nema recepta, predmet ostaje) */
+	TFunction<EItemType(EItemType Item)> Smelt;
 
 	/**
 	 * Uvjet location_check (LootContextParams.ORIGIN): je li na pomaku od bloka (nase osi, Z gore) blok
@@ -44,10 +60,10 @@ struct FLootDrop
 };
 
 /**
- * Tablica plijena bloka, procitana iz Minecraftovog JSON-a (Content/Data/LootTables,
+ * Tablica plijena bloka ili stvorenja, procitana iz Minecraftovog JSON-a (Content/Data/LootTables,
  * prepisuje ih Scripts/build_loot_tables.py) i racunata kao Minecraftov LootTable:
  * bazeni s brojem izvlacenja, unosi s tezinom i uvjetima (alternatives, group,
- * sequence), funkcije koje mijenjaju broj komada.
+ * sequence, loot_table), funkcije koje mijenjaju broj komada ili predmet.
  */
 class MINECRAFTCLONE_API FLootTable
 {
@@ -66,7 +82,7 @@ public:
 
 	struct FCondition
 	{
-		enum class EKind : uint8 { Never, Always, BlockState, MatchTool, AnyOf, AllOf, Inverted, TableBonus, RandomChance, EntityPresent, LocationCheck };
+		enum class EKind : uint8 { Never, Always, BlockState, MatchTool, AnyOf, AllOf, Inverted, TableBonus, RandomChance, EntityProperties, LocationCheck };
 		EKind Kind = EKind::Never;
 		TArray<FCondition> Terms;
 		EBlockType Block = EBlockType::Air;                   // BlockState, LocationCheck
@@ -76,11 +92,14 @@ public:
 		bool bNeedsEnchantment = false;                       // MatchTool s predicates.enchantments
 		TArray<float> Chances;                                // TableBonus
 		FNumber Chance;                                       // RandomChance
+		TOptional<bool> OnFire;                               // EntityProperties: flags.is_on_fire
+		FString SheepColor;                                   // EntityProperties: components minecraft:sheep/color
+		TOptional<bool> Sheared;                              // EntityProperties: type_specific sheep sheared
 	};
 
 	struct FFunction
 	{
-		enum class EKind : uint8 { None, SetCount, OreDrops, UniformBonusCount, BinomialBonusCount, LimitCount };
+		enum class EKind : uint8 { None, SetCount, OreDrops, UniformBonusCount, BinomialBonusCount, LimitCount, FurnaceSmelt };
 		EKind Kind = EKind::None;
 		TArray<FCondition> Conditions;
 		FNumber Count;                // SetCount
@@ -93,9 +112,10 @@ public:
 
 	struct FEntry
 	{
-		enum class EKind : uint8 { Item, Empty, Alternatives, Group, Sequence, Unknown };
+		enum class EKind : uint8 { Item, Empty, Alternatives, Group, Sequence, LootTable, Unknown };
 		EKind Kind = EKind::Unknown;
 		EItemType Item = EItemType::None;   // None uz Item = predmet kojeg igra nema; zauzme mjesto, ne ispadne nista
+		FString TableId;                    // LootTable: id tablice bez "minecraft:" (NestedLootTable)
 		int32 Weight = 1;
 		TArray<FCondition> Conditions;
 		TArray<FFunction> Functions;

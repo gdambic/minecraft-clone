@@ -1,7 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 6 su gotovi, a od koraka 7 dio 7a (vidi "Što je napravljeno"
-na kraju). Sljedeći je dio 7b (visoka peć i dimilica). Otvoreno je
+Stanje: odluke su donesene, koraci 1 do 6 su gotovi, a od koraka 7 dijelovi 7a i 7b (vidi "Što je napravljeno"
+na kraju). Sljedeći je dio 7c (rezač kamena). Otvoreno je
 jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
@@ -1093,3 +1093,30 @@ postavljanje i spajanje (i Shiftom), razdvajanje pri lomu, blokiranje kamenom i 
 ticka, 1.00 nakon deset, 0.50 pet tickova nakon zatvaranja, zatvoren nakon jedanaest, prednji brid 15 piksela iznad
 šarke), jedan zvuk dvostruke u sredini, 54 polja i Shift+klik, ispadanje sadržaja, bačva i otvaranje kroz lik.
 Testovi peći, plijena, modela i desnog klika daju isti rezultat. Prozor i poklopac treba pogledati u editoru.
+
+Korak 7, dio 7b, gotov je: visoka peć, dimilica, sirovo i pečeno meso svinje i ovce te plijen stvorenja iz tablica.
+
+Visoka peć i dimilica su peć s drugom vrstom recepata. Generator ih piše iz jara kao modele po stanju (`facing`, `lit`,
+svjetlo 13 dok gori) s poljem `"recipeType"` (`blasting`, `smoking`); ručno pisana peć ostaje `smelting`. Recepti taljenja
+nose svoju vrstu, pa svaka peć traži samo svoje: visoka peć sirovo željezo, bakar i zlato (rude kao blokovi ne postoje kao
+predmeti), dimilica svinjetinu i ovčetinu, sve za 100 tickova. Gorivo im gori upola kraće (`BlastFurnaceBlockEntity` i
+`SmokerBlockEntity.getBurnDuration` dijele s dva, provjereno u bytecodeu), pa jedan ugljen i dalje istali osam predmeta.
+Shift+klik i polje ulaza poštuju vrstu peći (`AbstractFurnaceMenu.canSmelt`), a prozor peći nosi ime bloka. Visoka peć
+dok gori pušta samo dim na prednjoj stranici do 9 piksela iznad dna, dimilica dim 1.1 bloka iznad dna sredine; svaka u
+desetini poziva svira svoj zvuk (`block.blastfurnace.fire_crackle`, `block.smoker.smoke`).
+
+Svinja i ovca više nemaju ručno pisan plijen: `build_loot_tables.py` prepisuje tablice `entities/pig` i `entities/sheep`
+s tablicama na koje upućuju (vuna po boji) u `LootTables/Entities`, a stvorenje pri smrti izvuče svoju tablicu
+(`ACreatureBase::GetLootTableId`). Tablica plijena zato sada zna unos `loot_table`, uvjet o liku (`is_on_fire`, boja
+ovce, ostriženost; zacarano napadačevo oružje nikad ne prolazi) i funkciju `furnace_smelt`; `enchanted_count_increase`
+uz Looting 0 ne radi ništa. Svinja ispusti 1-3 sirove svinjetine, ovca 1-2 ovčetine i blok bijele vune umjesto starog
+predmeta `Wool`. Ovce u igri su bijele i ne mogu se ostrići, a stvorenja ne gore, pa pečeno meso pri smrti ne ispada.
+
+Pojednostavljeno: svinja nema Blueprint s modelom (`BP_Pig`), pa je u svijetu nema i svinjetina u igri nema izvor;
+test provjerava plijen na samoj C++ klasi. Peć ne daje iskustvo, jer igra nema iskustva.
+
+Provjera: `voxel.blasttest` (`[BLAST] test GOTOVO: neuspjelih provjera 0 -> OK`), 19 provjera: podaci, ikone, recepti
+izrade i taljenja po vrsti, postavljanje i kopanje, visoka peć (ugljen 800 tickova, poluga nakon 100, osam bakrenih poluga
+po ugljenu, ne pali se uz svinjetinu), dimilica (štap 50 tickova, hlađenje po dva, svinjetina nakon 100, ne pali se uz
+željezo), Shift+klik, čestice i zvukovi, tablice svinje i ovce na 20000 izvlačenja (prosjek 2.0 svinjetine, 1.5 ovčetine,
+točno jedna vuna, crna ovca crnu, ostrižena bez vune, goruća svinja pečenu) te ubijena svinja i ovca, i izložba.

@@ -1,7 +1,6 @@
 #include "Sheep.h"
 #include "HeadLookComponent.h"
-#include "ItemDrop.h"
-#include "ItemType.h"
+#include "LootTable.h"
 
 ASheep::ASheep()
 {
@@ -25,36 +24,8 @@ void ASheep::Tick(float DeltaTime)
 	HeadLook->SetSuppressed(GetCurrentThreat() != nullptr);
 }
 
-void ASheep::OnDeath()
+void ASheep::FillLootContext(FLootContext& Context) const
 {
-	// Drop wool before destroying
-	DropWool();
-
-	// Call parent implementation (destroys actor)
-	Super::OnDeath();
-}
-
-void ASheep::DropWool()
-{
-	if (!GetWorld()) return;
-
-	// Calculate random drop amount
-	int32 DropCount = FMath::RandRange(WoolDropMin, WoolDropMax);
-
-	FVector SpawnLocation = GetActorLocation();
-
-	// Spawn wool drops
-	for (int32 i = 0; i < DropCount; ++i)
-	{
-		// Add small random offset so items don't stack perfectly
-		FVector Offset(
-			FMath::RandRange(-30.0f, 30.0f),
-			FMath::RandRange(-30.0f, 30.0f),
-			50.0f  // Spawn slightly above ground
-		);
-
-		AItemDrop::SpawnItemDrop(this, EItemType::Wool, SpawnLocation + Offset);
-	}
-
-	UE_LOG(LogTemp, Log, TEXT("Sheep: Dropped %d wool"), DropCount);
+	Context.SheepColor = TEXT("white");
+	Context.bSheared = false;
 }

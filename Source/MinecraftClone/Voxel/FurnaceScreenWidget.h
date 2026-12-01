@@ -5,6 +5,7 @@
 #include "FurnaceScreenWidget.generated.h"
 
 class UImage;
+class UTextBlock;
 class UTexture2D;
 
 /**
@@ -26,6 +27,9 @@ class MINECRAFTCLONE_API UFurnaceScreenWidget : public UInventoryScreenWidget
 public:
 	virtual bool Initialize() override;
 
+	/** Naslov prozora: ime bloka (Furnace, Blast Furnace, Smoker) */
+	void SetTitle(const FText& Title);
+
 protected:
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 	virtual void RefreshExtraPanels() override;
@@ -41,6 +45,9 @@ private:
 	/** Widgeti polja peci, redom ulaz, gorivo, rezultat (indeksi 46-48) */
 	UPROPERTY()
 	TArray<TObjectPtr<UInventorySlotWidget>> FurnaceSlotWidgets;
+
+	UPROPERTY()
+	TObjectPtr<UTextBlock> TitleText;
 
 	UPROPERTY()
 	TObjectPtr<UImage> FlameImage;
