@@ -54,6 +54,9 @@ constexpr int32 NumBlockParticleKinds = 5;
 constexpr int32 SporeFallParticleKind = 3;
 constexpr int32 SporeAirParticleKind = 4;
 
+/** ComposterBlock: puno kompostiste (razina 7) postaje spremno nakon 20 tickova (addItem, onPlace) */
+constexpr int32 ComposterReadyTicks = 20;
+
 /** Jedan unos u spawn listi pasivnih mobova: koja klasa i koliko komada. */
 USTRUCT(BlueprintType)
 struct FMobSpawnEntry
@@ -754,6 +757,18 @@ public:
 
 	/** Provjera rezaca kamena ([STONECUTTER] u logu). Vraca trajanje testa. */
 	float RunStonecutterTest();
+
+	// === KOMPOSTISTE I TEGLE (VoxelWorldComposter.cpp, Docs/PLAN_AllBlocks.md, dio 7d) ===
+
+	/**
+	 * Desni klik predmetom iz ruke na kompostiste ili teglu (ComposterBlock i FlowerPotBlock.useItemOn, pa
+	 * useWithoutItem). OutConsumed = koliko predmeta ode iz ruke, OutReturned = predmet koji igrac dobije
+	 * (biljka iz tegle). true = klik je potrosen i nista se dalje ne postavlja.
+	 */
+	bool UseBlockWithItem(FIntVector Pos, EItemType Held, int32& OutConsumed, EItemType& OutReturned);
+
+	/** Provjera kompostista i tegli ([COMPOST] u logu). Vraca trajanje testa. */
+	float RunCompostTest();
 
 	// === PEC (VoxelWorldFurnace.cpp, Docs/PLAN_Furnace.md) ===
 
@@ -1580,6 +1595,24 @@ private:
 
 	/** BigDripleafBlock.placeWithRandomHeight: stabljika i list visine 2-5 koliko ima mjesta */
 	void PlaceBigDripleafWithRandomHeight(const FIntVector& Pos, const FString& Facing);
+
+	/** ComposterBlock.addItem: razina raste sa sansom predmeta (prazno kompostiste uvijek); true = razina je porasla */
+	bool AddCompost(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State, float Chance);
+
+	/** ComposterBlock.handleFill (dogadaj 1500): zvuk punjenja i deset iskri iznad sadrzaja */
+	void PlayComposterFill(const FIntVector& Pos, bool bSuccess);
+
+	/** ComposterBlock.extractProduce: kostano brasno iskoci iznad kompostista, kompostiste se isprazni */
+	void ExtractComposterProduce(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State);
+
+	/** ComposterBlock.tick: puno kompostiste (razina 7) postaje spremno (8) */
+	void TickComposter(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State);
+
+	/** FlowerPotBlock.randomTick: oko-cvijet u tegli se otvori ili zatvori po dobu dana */
+	void TickPottedEyeblossom(const FIntVector& Pos, EBlockType Type);
+
+	/** Slucajnost kompostista (Minecraftov level.random); test ga postavlja za ponovljive brojke */
+	FRandomStream ComposterRandom;
 
 	/** Promjene nagiba lista (BlockTickCount, polozaj, nagib) za voxel.caveplanttest */
 	TArray<TTuple<int64, FIntVector, FString>> DripleafTiltLog;

@@ -1,0 +1,12 @@
+{
+  "id": "brick",
+  "type": "smelting",
+  "ingredient": {
+    "item": "ClayBall"
+  },
+  "result": {
+    "item": "Brick",
+    "count": 1
+  },
+  "cookingTime": 200
+}

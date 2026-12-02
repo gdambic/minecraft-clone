@@ -1,7 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 6 su gotovi, a od koraka 7 dijelovi 7a, 7b i 7c (vidi "Što je napravljeno"
-na kraju). Sljedeći je dio 7d (kompostište i tegle). Otvoreno je
+Stanje: odluke su donesene, koraci 1 do 6 su gotovi, a od koraka 7 dijelovi 7a do 7d (vidi "Što je napravljeno"
+na kraju). Sljedeći je dio 7e (gramofon, police i ukrasna posuda). Otvoreno je
 jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
@@ -276,7 +276,7 @@ kapljičasta biljka; velika se nagne kad igrač stane na nju.
 
 ## 5d. Korak 7 u pojedinostima
 
-Korak 7 ima 49 blokova. Polovicu čine tegle s biljkom (36), a ostalo su spremnici, peći,
+Korak 7 ima 49 blokova. Više od polovice čine tegle s biljkom (29), a ostalo su spremnici, peći,
 rezač kamena, kompostište, gramofon, ukrasna posuda i stvaratelj mobova. Zajedničko im je
 da nose sadržaj bloka ili da desni klik na njih nešto radi, pa se oslanjaju na sadržaj
 bloka iz koraka 2 i na prozor peći, koji se ovdje poopćuje u prozor spremnika. Korak ide u
@@ -299,7 +299,8 @@ Dio 7c: rezač kamena. Prozor s popisom recepata `stonecutting` iz jara za predm
 
 Dio 7d: kompostište i tegle. Kompostište puni razine po vjerojatnostima iz
 `ComposterBlock.COMPOSTABLES` i na vrhu daje koštano brašno. Tegla prima biljku desnim
-klikom i postaje jedan od 36 blokova tegle s biljkom (`FlowerPotBlock`).
+klikom i postaje jedan od 29 blokova tegle s biljkom (`FlowerPotBlock`); tegle s kaktusom, gljivama i biljkama
+Nethera čekaju svoje biljke.
 
 Dio 7e: gramofon, police i ukrasna posuda. Gramofon svira ploču; ploče nemaju izvor u igri,
 pa postoje samo u izložbi. Polica drži tri predmeta i mijenja ih s rukom igrača
@@ -1152,3 +1153,27 @@ Provjera: `voxel.stonecuttertest` (`[STONECUTTER] test GOTOVO: neuspjelih provje
 obris i kolizija, recept i plijen, broj i redoslijed recepata, postavljanje, odabir, uzimanje lijevom, desnom i punom
 rukom, zvuk po ticku, dvostruki klik, promjena ulaza, Shift+klik na rezultat, iz inventara, iz ulaza i s punim
 inventarom, zatvaranje te prozor kroz lik (klik na gumb, kotačić, klizač, povrat ulaza).
+
+Korak 7, dio 7d, gotov je: kompostište i tegle.
+
+Kompostište ima devet razina (`ComposterBlock`). Desni klik predmetom koji se kompostira potroši jedan predmet i s
+njegovom šansom podigne razinu; prazno kompostište naraste uvijek. Šanse su Minecraftove (`COMPOSTABLES`, lišće 0.3,
+kriška lubenice 0.5, cvijeće 0.65, blok gljive 0.85): dump ih čita iz igre i generator ih upisuje u
+`Generated/Compostables.json` za sve predmete koje igra ima. Puno kompostište (razina 7) ne prima ništa, a za 20 tickova
+postane spremno (8) uz zvuk. Desni klik na spremno kompostište, bilo čime, izbaci jedno koštano brašno iznad bloka i
+isprazni ga. Svako punjenje svira zvuk (uspješno ili ne) i diže deset iskri iznad sadržaja, s trajanjem 3 do 7 tickova.
+Kolizija je dno od 2 piksela i četiri zida po dumpu, pa igrač može stati u kompostište. Razbijeno spremno kompostište
+ispusti i brašno, po tablici plijena. Lijevak i komparator čekaju redstone.
+
+Tegla prima biljku desnim klikom (`FlowerPotBlock`) i postaje jedan od 29 blokova tegle s biljkom; dump za svaku teglu
+ispisuje biljku koju drži (`potted`). Puna tegla vraća biljku na klik praznom rukom ili predmetom koji ne ide u teglu, i to
+ravno u inventar (što ne stane, padne kraj igrača). Kao u Minecraftu, klik na teglu nikad ne postavlja blok: prazna
+tegla klik potroši i kad predmet ne ide u nju, pa se uz teglu gradi uz Shift. Oko-cvijet u tegli se otvara noću i zatvara
+danju u nasumičnom ticku, bez vala prema susjedima. Paprat u tegli ima boju trave bioma. Razbijena tegla ispusti teglu i
+biljku. Tegla se pravi od tri cigle, pa su uz nju došle gruda gline (glina ispušta četiri) i cigla, koja se peče iz grude.
+
+Provjera: `voxel.composttest` (`[COMPOST] test GOTOVO: neuspjelih provjera 0 -> OK`), 22 provjere: podaci, tegle s
+biljkom, šanse, recepti, plijen gline, postavljanje i kolizija, punjenje sa zvukom i iskrama, klik koji ide dalje,
+punjenje do 7 i prijelaz u 8 nakon 20 tickova, plijen, vađenje brašna, postavljeno puno kompostište, udio uspjeha od
+20000 pokušaja (lišće 0.3003, gljiva 0.8497), tegla s praznom rukom i zemljom, sadnja i vađenje svih 29 biljaka, sadnja
+i vađenje kroz lik te oko-cvijet u tegli.

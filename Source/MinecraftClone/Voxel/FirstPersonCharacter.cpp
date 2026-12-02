@@ -736,6 +736,15 @@ void AFirstPersonCharacter::PlaceBlock()
 		}
 	}
 
+	// Kompostiste i tegla (useItemOn, pa useWithoutItem); Shift s predmetom preskace blok kao kod znaka
+	{
+		const FInventorySlot HeldSlot = InventoryComponent->GetSlot(UInventoryComponent::HotbarStartIndex + SelectedItemIndex);
+		if (!(bDescendHeld && !HeldSlot.IsEmpty()) && UseBlockWithHeldItem(CurrentlyLookedAtBlock->GridPosition))
+		{
+			return;
+		}
+	}
+
 	// Blok koji na klik mijenja sam sebe (poluga, gumb) takoder ima prednost
 	if (VoxelWorld->UseBlockAt(CurrentlyLookedAtBlock->GridPosition,
 		FirstPersonCameraComponent ? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector()))
@@ -1016,6 +1025,33 @@ void AFirstPersonCharacter::ApplyScreenInputMode(bool bUIMode)
 		PC->SetShowMouseCursor(false);
 		PC->SetInputMode(FInputModeGameOnly());
 	}
+}
+
+bool AFirstPersonCharacter::UseBlockWithHeldItem(const FIntVector& Pos)
+{
+	if (!VoxelWorld || !InventoryComponent)
+	{
+		return false;
+	}
+	const int32 HotbarSlotIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
+	const FInventorySlot Slot = InventoryComponent->GetSlot(HotbarSlotIndex);
+	int32 Consumed = 0;
+	EItemType Returned = EItemType::None;
+	if (!VoxelWorld->UseBlockWithItem(Pos, Slot.IsEmpty() ? EItemType::None : Slot.ItemType, Consumed, Returned))
+	{
+		return false;
+	}
+	if (Consumed > 0)
+	{
+		const int32 Left = Slot.Quantity - Consumed;
+		InventoryComponent->SetSlot(HotbarSlotIndex, Left > 0 ? Slot.ItemType : EItemType::None, FMath::Max(Left, 0));
+	}
+	// FlowerPotBlock.useWithoutItem: player.addItem, a ako ne stane, player.drop
+	if (Returned != EItemType::None && InventoryComponent->AddItem(Returned, 1) > 0)
+	{
+		AItemDrop::SpawnItemDrop(this, Returned, GetActorLocation() + GetActorForwardVector() * 50.f);
+	}
+	return true;
 }
 
 bool AFirstPersonCharacter::TryInteractWithFocusedBlock()

@@ -1,0 +1,18 @@
+{
+  "id": "clay",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "ClayBall"
+    }
+  },
+  "result": {
+    "item": "Clay",
+    "count": 1
+  },
+  "gridSize": 2
+}

@@ -210,6 +210,13 @@ public:
 	/** Desni klik na rezac kamena na Pos (StonecutterBlock.useWithoutItem): otvori njegov prozor. False ako na Pos nije rezac. */
 	bool OpenStonecutterAt(const FIntVector& Pos);
 
+	/**
+	 * Desni klik predmetom iz odabranog polja na kompostiste ili teglu na Pos (AVoxelWorld::UseBlockWithItem):
+	 * potroseni predmet ode iz ruke, a biljka iz tegle ide u inventar (Player.addItem, a sto ne stane ispadne).
+	 * True = klik je potrosen.
+	 */
+	bool UseBlockWithHeldItem(const FIntVector& Pos);
+
 	/** Prozor rezaca kamena (za testove) */
 	UInventoryScreenWidget* GetStonecutterScreen() const { return StonecutterScreen; }
 

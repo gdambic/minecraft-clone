@@ -171,6 +171,12 @@ public:
 	/** Tablica plijena desnog klika (Content/Data/LootTables/Harvest/<ime>.json, npr. cave_vine); nullptr = nema je */
 	const FLootTable* GetHarvestLootTable(const FString& Name) const;
 
+	/** Vjerojatnost da predmet podigne razinu kompostista (ComposterBlock.COMPOSTABLES); negativno = ne kompostira se */
+	float GetCompostChance(EItemType Item) const;
+
+	/** Tegla s biljkom za blok biljke (FlowerPotBlock.POTTED_BY_CONTENT); Air = biljka ne ide u teglu */
+	EBlockType GetPottedBlock(EBlockType Plant) const;
+
 	/** Tablica plijena stvorenja po Minecraftovom id-u bez "minecraft:" ("entities/pig", "entities/sheep/white"); nullptr = nema je */
 	const FLootTable* GetEntityLootTable(const FString& TableId) const;
 
@@ -211,6 +217,9 @@ protected:
 	/** Generated/SoundEvents.json i BlockUseSounds.json */
 	void LoadUseSoundsFromJson();
 
+	/** Generated/Compostables.json (ComposterBlock.COMPOSTABLES) */
+	void LoadCompostablesFromJson();
+
 	/**
 	 * Za svaku EBlockType/EItemType vrijednost bez JSON definicije registrira
 	 * fallback (defaultna kocka bez materijala = siva) + UE_LOG(Error).
@@ -248,6 +257,12 @@ private:
 
 	/** Content/Data/LootTables/Entities: tablice stvorenja po id-u (entities/pig) */
 	TMap<FString, TSharedPtr<FLootTable>> EntityLootTables;
+
+	/** Vjerojatnost kompostiranja po predmetu (Generated/Compostables.json) */
+	TMap<EItemType, float> CompostChances;
+
+	/** Tegla s biljkom po bloku biljke (obrat FlowerPotBlock.POTTED_BY_CONTENT) */
+	TMap<EBlockType, EBlockType> PottedByContent;
 
 	/** Mapa svih item definicija */
 	UPROPERTY()

@@ -345,6 +345,11 @@ public class BlockDump
 		// Podaci pojedinih klasa blokova koji nisu u stanju ni u svojstvima
 		Class<?> buttonClass = cls("net.minecraft.world.level.block.ButtonBlock");
 		Field ticksToStayPressed = field("net.minecraft.world.level.block.ButtonBlock", "ticksToStayPressed");
+		// Tegla: blok biljke koju drzi (FlowerPotBlock.potted; zrak = prazna tegla)
+		Class<?> flowerPotClass = cls("net.minecraft.world.level.block.FlowerPotBlock");
+		Field potted = field("net.minecraft.world.level.block.FlowerPotBlock", "potted");
+		// Kompostiste: vjerojatnost da predmet podigne razinu (ComposterBlock.COMPOSTABLES, puni ga Bootstrap)
+		Map<?, ?> compostables = (Map<?, ?>) field("net.minecraft.world.level.block.ComposterBlock", "COMPOSTABLES").get(null);
 
 		// Vrata, poklopac i gumb nose BlockSetType (zvukovi, otvara li ga ruka), vrata ograde WoodType
 		Class<?> setTypeClass = cls("net.minecraft.world.level.block.state.properties.BlockSetType");
@@ -392,6 +397,10 @@ public class BlockDump
 				if (buttonClass.isInstance(block))
 				{
 					out.print(",\"ticksToStayPressed\":" + ticksToStayPressed.getInt(block));
+				}
+				if (flowerPotClass.isInstance(block))
+				{
+					out.print(",\"potted\":" + quote(getKey.invoke(blockRegistry, potted.get(block))));
 				}
 				// Polje tipa BlockSetType ili WoodType u lancu klasa bloka
 				for (Class<?> c = block.getClass(); c != null; c = c.getSuperclass())
@@ -603,6 +612,10 @@ public class BlockDump
 				if (wallItemClass.isInstance(item))
 				{
 					out.print(",\"wallBlock\":" + quote(getKey.invoke(blockRegistry, wallBlock.get(item))));
+				}
+				if (compostables.containsKey(item))
+				{
+					out.print(",\"compost\":" + number(((Number) compostables.get(item)).doubleValue()));
 				}
 				out.print("}");
 			}

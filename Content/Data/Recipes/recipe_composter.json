@@ -1,0 +1,30 @@
+{
+  "id": "composter",
+  "type": "shaped",
+  "pattern": [
+    "# #",
+    "# #",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "items": [
+        "OakSlab",
+        "SpruceSlab",
+        "BirchSlab",
+        "JungleSlab",
+        "AcaciaSlab",
+        "DarkOakSlab",
+        "PaleOakSlab",
+        "MangroveSlab",
+        "BambooSlab",
+        "CherrySlab"
+      ]
+    }
+  },
+  "result": {
+    "item": "Composter",
+    "count": 1
+  },
+  "gridSize": 3
+}

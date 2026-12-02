@@ -68,7 +68,8 @@ STEPS = [
                "BigDripleafBlock", "BigDripleafStemBlock", "SmallDripleafBlock"}),
     ("step7", {"ChestBlock", "BarrelBlock",                                                       # dio 7a
                "BlastFurnaceBlock", "SmokerBlock",                                                # dio 7b
-               "StonecutterBlock"}),                                                              # dio 7c
+               "StonecutterBlock",                                                                # dio 7c
+               "ComposterBlock", "FlowerPotBlock"}),                                              # dio 7d
 ]
 
 # Boja lisca po BlockColors (provjereno u bytecodeu): smreka i breza stalna boja (FoliageColor
@@ -142,7 +143,7 @@ STATE_SHAPE_BEHAVIORS = ("FlowerBed", "LeafLitter", "Multiface", "Vine", "MossyC
 # BlockColors (provjereno u bytecodeu): boja trave bioma na plohama s tintindex; ostale biljke bez boje.
 # Latice i divlje cvijece (dio 6e) boju trave daju samo plohama s tintindex 1 (stabljike), a model
 # druge plohe i nema s tintindex.
-GRASS_TINTS = ("short_grass", "fern", "bush", "tall_grass", "large_fern", "pink_petals", "wildflowers")
+GRASS_TINTS = ("short_grass", "fern", "bush", "tall_grass", "large_fern", "pink_petals", "wildflowers", "potted_fern")
 
 # BlockColors za blokove s modelom koji nisu trava: povijusa ima boju lisca bioma, lisce na tlu boju
 # suhog lisca (BiomeColors.getAverageDryFoliageColor, colormap/dry_foliage.png)
@@ -151,6 +152,8 @@ MODEL_TINTS = {"vine": "foliage", "leaf_litter": "dryFoliage"}
 # Ponasanje bloka s modelom po Minecraftovoj klasi
 MODEL_BEHAVIORS = {
     "SlabBlock": "Slab",
+    "ComposterBlock": "Composter",
+    "FlowerPotBlock": "FlowerPot",
     "ButtonBlock": "Button",
     "ChainBlock": "Pillar",
     "WoolCarpetBlock": "Carpet",
@@ -217,7 +220,7 @@ BAMBOO_COLLISION = [[6.5, 0, 6.5, 9.5, 16, 9.5]]
 # Ponasanja kojima Minecraftova kolizija nije kutija oko modela: kolizija po stanju iz dumpa
 # (ograda i zid su visoki 1.5 bloka, otvorena vrata ograde nemaju koliziju)
 STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder", "WallHangingSign", "SnowLayer",
-                   "MossyCarpet", "BigDripleaf", "Cocoa"}
+                   "MossyCarpet", "BigDripleaf", "Cocoa", "Composter", "FlowerPot"}
 
 # Znakovi nemaju model u blockstates JSON-u: crta ih SignRenderer/HangingSignRenderer iz entitetskog
 # modela (entityModels u dumpu). Renderer modelu doda pomak, zakret oko y za -getYRotationDegrees,
@@ -293,7 +296,9 @@ EXTRA_ITEMS = {
               # Kriska lubenice: plijen i sastojak lubenice (hrana se ne jede dok nema gladi)
               "melon_slice"],
     # Hrana (odluka 6): svinja i ovca ispustaju sirovo meso po tablicama plijena, peci i dimilica ga peku
-    "step7": ["porkchop", "cooked_porkchop", "mutton", "cooked_mutton"],
+    "step7": ["porkchop", "cooked_porkchop", "mutton", "cooked_mutton",
+              # Tegla (dio 7d) se pravi od cigli; cigla se pece od grude gline, koju ispusta glina
+              "clay_ball", "brick"],
     "step3": ["white_dye", "orange_dye", "magenta_dye", "light_blue_dye", "yellow_dye", "lime_dye", "pink_dye",
               "gray_dye", "light_gray_dye", "cyan_dye", "purple_dye", "blue_dye", "brown_dye", "green_dye",
               "red_dye", "black_dye"],
@@ -1085,6 +1090,9 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry["containerSize"] = 3
             entry["interaction"] = "Furnace"
             entry["recipeType"] = FURNACE_RECIPE_TYPES[block["class"][0]]
+        # Tegla (dio 7d): blok biljke koju drzi (FlowerPotBlock.potted); prazna tegla ga nema
+        if behavior == "FlowerPot" and block["potted"] != "minecraft:air":
+            entry["pottedPlant"] = camel(block["potted"])
         # Rezac kamena (dio 7c): desni klik otvara StonecutterMenu; blok nema sadrzaj, ulaz se pri zatvaranju vraca igracu
         if block["class"][0] == "StonecutterBlock":
             entry["interaction"] = "Stonecutter"
@@ -1106,7 +1114,7 @@ def block_entry(jar, block_id, block, item_name, sound_group):
                 if light:
                     variant["lightLevel"] = light
         # Obris iz dumpa i za rezac kamena: Block.column(16, 0, 9), a pila u modelu seze do vrha bloka
-        if behavior in PLANT_BEHAVIORS or block["class"][0] == "StonecutterBlock":
+        if behavior in PLANT_BEHAVIORS or behavior == "FlowerPot" or block["class"][0] == "StonecutterBlock":
             plant_shape(entry, block)
         if behavior in STATE_SHAPE_BEHAVIORS:
             entry["stateShapes"] = state_shapes(block, properties)
@@ -1429,6 +1437,11 @@ def main():
     tags["redstone_conductor"] = sorted(b for b in game_blocks if b in defaults and defaults[b]["conductor"])
     tags["shovel_flattenable"] = sorted(camel(b) for b in FLATTENABLES if camel(b) in game_blocks)
     write_json(os.path.join(GENERATED_DIR, "BlockTags.json"), tags)
+    # ComposterBlock.COMPOSTABLES: vjerojatnost da predmet podigne razinu kompostista, za sve predmete igre
+    game_items = hand_items | {e["itemType"] for e in items}
+    write_json(os.path.join(GENERATED_DIR, "Compostables.json"),
+               {camel(item_id): item["compost"] for item_id, item in sorted(registry["items"].items())
+                if "compost" in item and camel(item_id) in game_items})
 
     # Zvuk desnog klika svakog bloka igre (i rucno pisanih: kameni gumb, poluga) i sampleovi
     # dogadaja iz Minecraftovog sounds.json, s glasnocom i visinom koje sounds.json zadaje po sampleu
@@ -1446,6 +1459,8 @@ def main():
                        "block.pale_hanging_moss.idle",
                        "block.blastfurnace.fire_crackle", "block.smoker.smoke",   # BlastFurnaceBlock i SmokerBlock.animateTick   # HangingMossBlock.animateTick ispod blijedog hrasta
                        "block.cave_vines.pick_berries",   # CaveVines.use
+                       # ComposterBlock: punjenje (handleFill), puno (tick), praznjenje (extractProduce)
+                       "block.composter.fill", "block.composter.fill_success", "block.composter.ready", "block.composter.empty",
                        "block.big_dripleaf.tilt_down", "block.big_dripleaf.tilt_up",   # BigDripleafBlock.setTiltAndScheduleTick, resetTilt
                        # StonecutterScreen.mouseClicked (odabir recepta), StonecutterMenu rezultat (uzimanje)
                        "ui.stonecutter.select_recipe", "ui.stonecutter.take_result",

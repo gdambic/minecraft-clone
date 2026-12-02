@@ -114,6 +114,12 @@ namespace
 			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Stripped);
 			Def.StrippedBlock = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
 		}
+		FString Potted;
+		if (Entry->TryGetStringField(TEXT("pottedPlant"), Potted))
+		{
+			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Potted);
+			Def.PottedPlant = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
+		}
 		FString Carved;
 		if (Entry->TryGetStringField(TEXT("shearsCarve"), Carved))
 		{
@@ -733,10 +739,20 @@ void UBlockRegistry::Initialize(FSubsystemCollectionBase& Collection)
 	LoadLootTablesFromJson();
 	LoadBlockTagsFromJson();
 	LoadUseSoundsFromJson();
+	LoadCompostablesFromJson();
 
 	// Fallback nakon oba loadera - rupa u JSON-u ne smije znaciti rupu u igri
 	RegisterFallbackBlocks();
 	RegisterFallbackItems();
+
+	// FlowerPotBlock: svaka tegla s biljkom upise se pod svoju biljku (POTTED_BY_CONTENT)
+	for (const TPair<EBlockType, FBlockDefinition>& Pair : BlockDefinitions)
+	{
+		if (Pair.Value.PottedPlant != EBlockType::Air)
+		{
+			PottedByContent.Add(Pair.Value.PottedPlant, Pair.Key);
+		}
+	}
 
 	UE_LOG(LogTemp, Log, TEXT("BlockRegistry: Initialized with %d blocks, %d items, %d biomes, %d sound grupa and %d tablica plijena"),
 		BlockDefinitions.Num(), ItemDefinitions.Num(), BiomeDefinitions.Num(), BlockSoundSets.Num(), LootTables.Num());
@@ -1088,6 +1104,40 @@ void UBlockRegistry::LoadLootTablesFromJson()
 			UE_LOG(LogTemp, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *TableId, *FString::Join(Problems, TEXT(", ")));
 		}
 	}
+}
+
+void UBlockRegistry::LoadCompostablesFromJson()
+{
+	const FString Path = FPaths::ProjectContentDir() / TEXT("Data") / TEXT("Generated") / TEXT("Compostables.json");
+	FString JsonString;
+	TSharedPtr<FJsonObject> Json;
+	if (!FFileHelper::LoadFileToString(JsonString, *Path)
+		|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) || !Json.IsValid())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("BlockRegistry: nema %s - nista se ne kompostira"), *Path);
+		return;
+	}
+	for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Json->Values)
+	{
+		const int64 Value = StaticEnum<EItemType>()->GetValueByNameString(Pair.Key);
+		if (Value != INDEX_NONE)
+		{
+			CompostChances.Add((EItemType)Value, (float)Pair.Value->AsNumber());
+		}
+	}
+}
+
+float UBlockRegistry::GetCompostChance(EItemType Item) const
+{
+	// Object2FloatMap.defaultReturnValue(-1)
+	const float* Chance = CompostChances.Find(Item);
+	return Chance ? *Chance : -1.f;
+}
+
+EBlockType UBlockRegistry::GetPottedBlock(EBlockType Plant) const
+{
+	const EBlockType* Potted = PottedByContent.Find(Plant);
+	return Potted ? *Potted : EBlockType::Air;
 }
 
 const FLootTable* UBlockRegistry::GetEntityLootTable(const FString& TableId) const

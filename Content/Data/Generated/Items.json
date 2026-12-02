@@ -1040,6 +1040,15 @@
     }
   },
   {
+    "itemType": "Composter",
+    "burnTime": 300,
+    "displayName": "Composter",
+    "display": {
+      "type": "sprite",
+      "texture": "Composter"
+    }
+  },
+  {
     "itemType": "Cornflower",
     "displayName": "Cornflower",
     "display": {
@@ -1461,6 +1470,14 @@
     "display": {
       "type": "block",
       "block": "FletchingTable"
+    }
+  },
+  {
+    "itemType": "FlowerPot",
+    "displayName": "Flower Pot",
+    "display": {
+      "type": "sprite",
+      "texture": "FlowerPot"
     }
   },
   {
@@ -4102,6 +4119,39 @@
     }
   },
   {
+    "itemType": "Shears",
+    "maxStackSize": 1,
+    "displayName": "Shears",
+    "display": {
+      "type": "sprite",
+      "texture": "Shears"
+    }
+  },
+  {
+    "itemType": "BoneMeal",
+    "displayName": "Bone Meal",
+    "display": {
+      "type": "sprite",
+      "texture": "BoneMeal"
+    }
+  },
+  {
+    "itemType": "Bone",
+    "displayName": "Bone",
+    "display": {
+      "type": "sprite",
+      "texture": "Bone"
+    }
+  },
+  {
+    "itemType": "MelonSlice",
+    "displayName": "Melon Slice",
+    "display": {
+      "type": "sprite",
+      "texture": "MelonSlice"
+    }
+  },
+  {
     "itemType": "WhiteDye",
     "signTextColor": 16777215,
     "displayName": "White Dye",
@@ -4246,48 +4296,6 @@
     }
   },
   {
-    "itemType": "Snowball",
-    "maxStackSize": 16,
-    "displayName": "Snowball",
-    "display": {
-      "type": "sprite",
-      "texture": "Snowball"
-    }
-  },
-  {
-    "itemType": "Shears",
-    "maxStackSize": 1,
-    "displayName": "Shears",
-    "display": {
-      "type": "sprite",
-      "texture": "Shears"
-    }
-  },
-  {
-    "itemType": "BoneMeal",
-    "displayName": "Bone Meal",
-    "display": {
-      "type": "sprite",
-      "texture": "BoneMeal"
-    }
-  },
-  {
-    "itemType": "Bone",
-    "displayName": "Bone",
-    "display": {
-      "type": "sprite",
-      "texture": "Bone"
-    }
-  },
-  {
-    "itemType": "MelonSlice",
-    "displayName": "Melon Slice",
-    "display": {
-      "type": "sprite",
-      "texture": "MelonSlice"
-    }
-  },
-  {
     "itemType": "Porkchop",
     "displayName": "Raw Porkchop",
     "display": {
@@ -4317,6 +4325,31 @@
     "display": {
       "type": "sprite",
       "texture": "CookedMutton"
+    }
+  },
+  {
+    "itemType": "ClayBall",
+    "displayName": "Clay Ball",
+    "display": {
+      "type": "sprite",
+      "texture": "ClayBall"
+    }
+  },
+  {
+    "itemType": "Brick",
+    "displayName": "Brick",
+    "display": {
+      "type": "sprite",
+      "texture": "Brick"
+    }
+  },
+  {
+    "itemType": "Snowball",
+    "maxStackSize": 16,
+    "displayName": "Snowball",
+    "display": {
+      "type": "sprite",
+      "texture": "Snowball"
     }
   }
 ]

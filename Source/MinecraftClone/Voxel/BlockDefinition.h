@@ -83,7 +83,9 @@ enum class EBlockBehavior : uint8
 	BigDripleaf,        // BigDripleafBlock: list na stabljici; nagne se (tilt) kad lik stane na njega
 	BigDripleafStem,    // BigDripleafStemBlock: stabljika izmedu podloge i lista
 	Chest,              // ChestBlock: facing prema igracu, type single/left/right po susjednoj skrinji; lid = poklopac podignut (nije Minecraftovo)
-	Barrel              // BarrelBlock: facing (6 smjerova) suprotno od pogleda, open dok je prozor otvoren
+	Barrel,             // BarrelBlock: facing (6 smjerova) suprotno od pogleda, open dok je prozor otvoren
+	Composter,          // ComposterBlock: level 0-8 puni se predmetima (Compostables.json), na 8 daje kostano brasno
+	FlowerPot           // FlowerPotBlock: prazna tegla prima biljku desnim klikom (PottedPlant), puna je vraca
 };
 
 /**
@@ -396,6 +398,9 @@ struct MINECRAFTCLONE_API FBlockDefinition
 
 	/** Blok u koji ga skare izrezbare desnim klikom (JSON "shearsCarve", PumpkinBlock.useItemOn); Air = nijedan */
 	EBlockType ShearsCarveBlock = EBlockType::Air;
+
+	/** Biljka u tegli (JSON "pottedPlant", FlowerPotBlock.potted); Air = prazna tegla ili blok nije tegla */
+	EBlockType PottedPlant = EBlockType::Air;
 
 	/** Kostano brasno (JSON "bonemeal"); Type None = blok ne reagira na brasno */
 	FBoneMealRule BoneMeal;

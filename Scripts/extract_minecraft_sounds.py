@@ -43,7 +43,8 @@ EVENT_PATTERN = re.compile(r"^block\.[a-z_0-9]+\.(hit|break|place|step|open|clos
                            r"|^block\.cave_vines\.pick_berries$"   # branje bobica spiljske vrijeze
                            r"|^block\.big_dripleaf\.tilt_(down|up)$"   # nagib velikog kapljicastog lista
                            r"|^block\.blastfurnace\.fire_crackle$|^block\.smoker\.smoke$"   # visoka pec i dimilica (animateTick)
-                           r"|^ui\.stonecutter\.(select_recipe|take_result)$")   # rezac kamena
+                           r"|^ui\.stonecutter\.(select_recipe|take_result)$"   # rezac kamena
+                           r"|^block\.composter\.(fill|fill_success|ready|empty)$")   # kompostiste
 
 SOUND_PREFIX = "minecraft/sounds/"
 

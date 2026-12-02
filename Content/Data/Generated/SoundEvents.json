@@ -473,6 +473,104 @@
       "asset": "/Game/Audio/Events/block_chest_open/S_1"
     }
   ],
+  "block.composter.empty": [
+    {
+      "source": "block/composter/empty1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_composter_empty/S_1"
+    },
+    {
+      "source": "block/composter/empty2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_composter_empty/S_2"
+    },
+    {
+      "source": "block/composter/empty3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_composter_empty/S_3"
+    }
+  ],
+  "block.composter.fill": [
+    {
+      "source": "block/composter/fill1.ogg",
+      "volume": 0.3,
+      "pitch": 0.8,
+      "asset": "/Game/Audio/Events/block_composter_fill/S_1"
+    },
+    {
+      "source": "block/composter/fill2.ogg",
+      "volume": 0.3,
+      "pitch": 0.8,
+      "asset": "/Game/Audio/Events/block_composter_fill/S_2"
+    },
+    {
+      "source": "block/composter/fill3.ogg",
+      "volume": 0.3,
+      "pitch": 0.8,
+      "asset": "/Game/Audio/Events/block_composter_fill/S_3"
+    },
+    {
+      "source": "block/composter/fill4.ogg",
+      "volume": 0.3,
+      "pitch": 0.8,
+      "asset": "/Game/Audio/Events/block_composter_fill/S_4"
+    }
+  ],
+  "block.composter.fill_success": [
+    {
+      "source": "block/composter/fill_success1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_composter_fill_success/S_1"
+    },
+    {
+      "source": "block/composter/fill_success2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_composter_fill_success/S_2"
+    },
+    {
+      "source": "block/composter/fill_success3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_composter_fill_success/S_3"
+    },
+    {
+      "source": "block/composter/fill_success4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_composter_fill_success/S_4"
+    }
+  ],
+  "block.composter.ready": [
+    {
+      "source": "block/composter/ready1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_composter_ready/S_1"
+    },
+    {
+      "source": "block/composter/ready2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_composter_ready/S_2"
+    },
+    {
+      "source": "block/composter/ready3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_composter_ready/S_3"
+    },
+    {
+      "source": "block/composter/ready4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_composter_ready/S_4"
+    }
+  ],
   "block.eyeblossom.close": [
     {
       "source": "block/eyeblossom/eyeblossom_close1.ogg",

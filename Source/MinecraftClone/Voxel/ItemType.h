@@ -588,5 +588,9 @@ enum class EItemType : uint16
 	CookedPorkchop,
 	Mutton,
 	CookedMutton,
-	Stonecutter
+	Stonecutter,
+	Composter,
+	FlowerPot,
+	ClayBall,
+	Brick
 };

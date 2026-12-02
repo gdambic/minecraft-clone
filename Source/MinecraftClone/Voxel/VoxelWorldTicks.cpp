@@ -183,6 +183,16 @@ void AVoxelWorld::RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, 
 		TickBigDripleaf(Pos, State);
 		break;
 
+	case EBlockBehavior::Composter:
+		if (const UBlockRegistry* Registry = UBlockRegistry::Get(this))
+		{
+			if (const FBlockDefinition* Def = Registry->GetBlockDefinition(Type))
+			{
+				TickComposter(Pos, *Def, State);
+			}
+		}
+		break;
+
 	case EBlockBehavior::DirtPath:
 		// DirtPathBlock.tick -> FarmBlock.turnToDirt: postane zemlja (bez guranja entiteta prema gore)
 		if (!DirtPathCanSurvive(Pos))
@@ -308,6 +318,16 @@ void AVoxelWorld::OnBlockPlacedForTicks(const FIntVector& Pos, EBlockType Type)
 	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Scaffolding)
 	{
 		ScheduleBlockTick(Pos, 1);
+	}
+	// ComposterBlock.onPlace: postavljeno puno kompostiste (razina 7) postaje spremno za 20 tickova
+	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Composter)
+	{
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+		if (Def && Def->GetStatePropertyValue(GetBlockStateAt(Pos), TEXT("level")) == TEXT("7"))
+		{
+			ScheduleBlockTick(Pos, ComposterReadyTicks);
+		}
 	}
 }
 
@@ -466,6 +486,11 @@ void AVoxelWorld::RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uin
 	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::CaveVines)
 	{
 		TickCaveVines(Pos, State);
+	}
+	// FlowerPotBlock.randomTick: oko-cvijet u tegli (ostale tegle nemaju nasumicni tick)
+	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::FlowerPot)
+	{
+		TickPottedEyeblossom(Pos, Type);
 	}
 }
 
