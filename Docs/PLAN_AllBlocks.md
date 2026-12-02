@@ -1,8 +1,6 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 6 su gotovi, a od koraka 7 dijelovi 7a do 7e (vidi "Što je napravljeno"
-na kraju). Sljedeći je dio 7f (stvaratelj mobova). Otvoreno je
-jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
+Stanje: odluke su donesene, koraci 1 do 7 su gotovi (vidi "Što je napravljeno" na kraju). Sljedeći je korak 8.
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
 korak rada počinje čitanjem klase bloka i podataka iz jara, kao kod baklji i peći.
@@ -63,8 +61,8 @@ se u postojeća četiri bioma dodaje ono što u njih po Minecraftu spada: pijesa
 pješčenjak u pustinju, trava i cvijeće na ravnicu, pijesak i glina na obalu i dno mora,
 ametistne geode u podzemlje. Novi biomi se ne rade.
 
-Otvoreno: stvaratelj mobova. Sve što mu treba već postoji (ovca, svinja, zombi), pa je
-pretpostavka da se radi u cijelosti. To još nije potvrđeno.
+Stvaratelj mobova radi se u cijelosti (dio 7f), za stvorenja koja igra ima s modelom: ovcu i
+zombija. Svinja nema model (BP_Pig), pa njezino jaje čeka.
 
 ## 3. Što čeka i na što
 
@@ -133,8 +131,8 @@ penjanjem, mahovina. Uz njih škare i koštano brašno. Za bambus, kakao i povij
 jaru treba provjeriti ovisi li im rast o svjetlu; ako ovisi, ne rastu.
 
 Korak 7: spremnici i radni blokovi. Škrinja i dvostruka škrinja, bačva, visoka peć,
-dimilica s hranom, rezač kamena, kompostište, tegla za biljku, gramofon. Stvaratelj
-mobova, ako se potvrdi.
+dimilica s hranom, rezač kamena, kompostište, tegla za biljku, gramofon i stvaratelj
+mobova.
 
 Korak 8: svjetla. Fenjer, svijeće i izrezbarena bundeva sa svijećom, na postojećem
 sustavu svjetla blokova.
@@ -306,7 +304,7 @@ Dio 7e: gramofon, police i ukrasna posuda. Gramofon svira ploču; ploče nemaju 
 pa postoje samo u izložbi. Polica drži tri predmeta i mijenja ih s rukom igrača
 (`ShelfBlock`). Ukrasna posuda drži jednu hrpu predmeta i zaljulja se kad se puni.
 
-Dio 7f: stvaratelj mobova, uz pretpostavku iz drugog odjeljka da se radi u cijelosti.
+Dio 7f: stvaratelj mobova, u cijelosti (odluka na kraju drugog odjeljka).
 Stvara stvorenja po `BaseSpawner` (kašnjenje, domet, najviše stvorenja u blizini), a vrstu
 mu zadaje jaje za stvaranje. Pravila svjetla za stvaranje pročitati iz jara; ako traže
 svjetlo neba, po odluci 5 vrijedi samo svjetlo blokova.
@@ -1216,3 +1214,37 @@ Provjera: `voxel.shelftest` (`[SHELF] test GOTOVO: neuspjelih provjera 0 -> OK`)
 postavljanje i polja po točki pogotka (obje strane), zamjena, uzimanje i ostavljanje sa zvukovima, prikaz predmeta,
 lom police, umetanje ploče i natpis, 3581 tick pjesme sa 179 nota, izbacivanje, lom gramofona koji svira, punjenje
 posude (zvuk, oblaci, ljuljanje), nagib ljuljanja po formuli (0.80 i 3.09 stupnjeva), puna posuda, lom rukom i krampom.
+
+Korak 7, dio 7f, gotov je: stvaratelj mobova i jaja za stvaranje. Time je gotov cijeli korak 7.
+
+Stvaratelj je kocka s izrezanim pikselima (Minecraftov model `cube_all_inner_faces` ima i unutarnje plohe sa
+zrcaljenim UV-om, što daje isto što i dvostrani masked materijal). Ne sakriva susjede, svjetlo prolazi kao kroz lišće,
+kopa se krampom 7.5 s i ne ispušta ništa. Sadržaj bloka nastaje kad se blok postavi i nosi vrstu stvorenja i brojače
+iz `BaseSpawner`a sa zadanim vrijednostima: kašnjenje 20, pa 200 do 799 tickova, četiri pokušaja po ciklusu, domet
+stvaranja 4 bloka, najviše šest stvorenja iste vrste u kocki stvaratelja proširenoj za 4, igrač bliže od 16 blokova.
+Prazan stvaratelj samo odbrojava. Jaje na stvaratelju mu zada vrstu i potroši se; jaje drugdje stvori stvorenje na
+kliknutom bloku ili do njega, s visinom po koliziji kao `EntityType.getYOffset` (na ploči stoji na ploči).
+
+Pokušaj stvaranja ponavlja `serverTick`: nasumično mjesto u dometu (visina od bloka ispod do bloka iznad), kutija
+stvorenja ne smije sjeći kolizijsku kutiju bloka, pa pravila mjesta po vrsti. Ovca traži travnati blok ispod i svjetlo
+veće od 8 (`Animal.checkAnimalSpawnRules`). Zombi traži svjetlo blokova 0 (`Monster.isDarkEnoughToSpawn` s
+Overworldovim `monster_spawn_block_light_limit` 0). Po odluci 5 svjetlo neba ne postoji, pa vrijedi samo svjetlo
+blokova: stvaratelj zombija radi u svakoj mračnoj prostoriji, i na površini. Slijede brojanje stvorenja iste klase,
+`getWalkTargetValue` i provjera da u kutiji nema mora ni drugog lika. Svako stvorenje donese 20 dima i plamena oko
+stvaratelja i 20 oblaka oko sebe (`ExplodeParticle`, iste sličice kao dim). Ciklus u kojem ništa ne nastane ne mijenja
+kašnjenje, pa stvaratelj pokušava svaki tick.
+
+Klijentski dio (`clientTick`) dok je igrač blizu svaki tick pusti dim i plamen unutar kaveza i vrti stvorenje za
+1000 / (kašnjenje + 200) stupnjeva / 10. Stvorenje u kavezu je `ASpawnerDisplayActor`: mesh, materijali i animacija iz
+Blueprinta stvorenja, mjerilo 0.53125 podijeljeno najvećom dimenzijom (zombi 0.2724, ovca 0.4087), nagib 30 stupnjeva
+unatrag i svjetlo baklji iz ćelije stvaratelja. Dimenzije i kategoriju stvorenja dump čita iz `EntityType` jajeta
+(`"spawnEgg"` u `Items.json`). Jaja nemaju izvor u igri, pa leže u izložbi iza ploča.
+
+UE-ov `CharacterMovement` lik pri stvaranju odmah spusti na pod ispod sebe ako je blizu (`AdjustFloorHeight`), dok
+Minecraftovo stvorenje padne tek u svom ticku. Mjesto koje stvaratelj zada je Minecraftovo.
+
+Provjera: `voxel.spawnertest` (`[SPAWNER] test GOTOVO: neuspjelih provjera 0 -> OK`), 21 provjera: podaci bloka i
+jaja, sadržaj pri postavljanju, prazan stvaratelj, jaje na stvaratelju, razdioba kašnjenja (20000 izvlačenja,
+prosjek 499.7), stvaranje zombija u mraku do granice od šest, igrač izvan dometa, vrtnja i čestice, prikaz zombija i
+ovce, baklja koja priječi zombija, ovca samo na travi uz svjetlo veće od 8, jaje na travu, na ploču i na bočnu
+stranicu zida te lom bez plijena.

@@ -238,6 +238,7 @@ void AVoxelWorld::Tick(float DeltaSeconds)
 	TickBlocks(DeltaSeconds);
 	SyncSignTexts();
 	SyncShelfItems();
+	SyncSpawnerDisplays();
 	SyncJukeboxAudio();
 	FlushLightDirty();
 	UpdateLightIntensity();

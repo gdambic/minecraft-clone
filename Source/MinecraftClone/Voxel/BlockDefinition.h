@@ -88,7 +88,8 @@ enum class EBlockBehavior : uint8
 	FlowerPot,          // FlowerPotBlock: prazna tegla prima biljku desnim klikom (PottedPlant), puna je vraca
 	Shelf,              // ShelfBlock: tri polja; desni klik zamijeni hrpu iz ruke s poljem pod nisanom (bez struje)
 	Jukebox,            // JukeboxBlock: ploca iz ruke ide unutra i svira (has_record), klik bez ploce je izbaci
-	DecoratedPot        // DecoratedPotBlock: jedna hrpa ulazi komad po komad i posuda se zaljulja; alat je razbije (cracked)
+	DecoratedPot,       // DecoratedPotBlock: jedna hrpa ulazi komad po komad i posuda se zaljulja; alat je razbije (cracked)
+	Spawner             // SpawnerBlock: stvara stvorenja po BaseSpawner; vrstu mu zadaje jaje za stvaranje
 };
 
 /**
@@ -680,6 +681,32 @@ struct MINECRAFTCLONE_API FJukeboxSongDefinition
 };
 
 /**
+ * Jaje za stvaranje (JSON "spawnEgg"; SpawnEggItem s komponentom ENTITY_DATA): vrsta stvorenja bez
+ * "minecraft:" i njegove dimenzije u blokovima (EntityType.getWidth/getHeight), kojima stvaratelj
+ * provjerava mjesto i broji stvorenja oko sebe. Friendly = MobCategory.isFriendly.
+ */
+USTRUCT()
+struct MINECRAFTCLONE_API FSpawnEggDefinition
+{
+	GENERATED_BODY()
+
+	/** Vrsta stvorenja (sheep, zombie); None = predmet nije jaje */
+	UPROPERTY()
+	FName Entity;
+
+	UPROPERTY()
+	float Width = 0.f;
+
+	UPROPERTY()
+	float Height = 0.f;
+
+	/** Cita ga BlockRegistry (JsonObjectToUStruct trazi "bFriendly") */
+	bool bFriendly = true;
+
+	bool IsValid() const { return !Entity.IsNone(); }
+};
+
+/**
  * Definicija itema - sadrži podatke za item drop vizuale i UI.
  * Registrira se u UBlockRegistry.
  */
@@ -736,6 +763,10 @@ struct MINECRAFTCLONE_API FItemDefinition
 	/** Pjesma ploce (JSON "jukeboxSong"); nevaljana = predmet ne ide u gramofon */
 	UPROPERTY()
 	FJukeboxSongDefinition JukeboxSong;
+
+	/** Jaje za stvaranje (JSON "spawnEgg"); nevaljano = predmet nije jaje */
+	UPROPERTY()
+	FSpawnEggDefinition SpawnEgg;
 
 	/** Je li definicija validna */
 	bool IsValid() const { return ItemType != EItemType::None; }

@@ -785,6 +785,16 @@ void AFirstPersonCharacter::PlaceBlock()
 
 	// Predmet koji djeluje na blok (sjekira guli deblo), prije postavljanja
 	const FIntVector UseFace(FMath::RoundToInt(CurrentHitNormal.X), FMath::RoundToInt(CurrentHitNormal.Y), FMath::RoundToInt(CurrentHitNormal.Z));
+	// Jaje za stvaranje (SpawnEggItem.useOn): vrsta stvaratelju ili stvorenje na kliknutom bloku; uspjeh trosi jedno
+	bool bConsumeEgg = false;
+	if (VoxelWorld->UseSpawnEgg(CurrentlyLookedAtBlock->GridPosition, Slot.ItemType, UseFace, bConsumeEgg))
+	{
+		if (bConsumeEgg)
+		{
+			InventoryComponent->SetSlot(HotbarSlotIndex, Slot.Quantity > 1 ? Slot.ItemType : EItemType::None, Slot.Quantity - 1);
+		}
+		return;
+	}
 	if (VoxelWorld->UseItemOnBlock(CurrentlyLookedAtBlock->GridPosition, Slot.ItemType, UseFace,
 		FirstPersonCameraComponent ? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector()))
 	{

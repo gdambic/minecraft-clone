@@ -505,7 +505,7 @@ void AVoxelWorld::UpdateBlockParticleVisuals(float PartialTick)
 			// SingleQuadParticle crta kvadrat od -size do +size, pa je stranica dvostruka.
 			// SuspendedTownParticle ne mijenja velicinu
 			const float Size = Kind == 0 ? Particle.QuadSize * (1.f - Progress * Progress * 0.5f)
-				: Kind == 1 || Kind == NoteParticleKind ? Particle.QuadSize * FMath::Clamp(Progress * 32.f, 0.f, 1.f)
+				: (Kind == 1 && Particle.bGrowIn) || Kind == NoteParticleKind ? Particle.QuadSize * FMath::Clamp(Progress * 32.f, 0.f, 1.f)
 				: Particle.QuadSize;
 			const FVector Position = FMath::Lerp(Particle.PreviousPosition, Particle.Position, (double)PartialTick);
 			Transforms.Emplace(CameraRotation, WorldOrigin + Position * BlockSize, FVector(2.f * Size * BlockSize));

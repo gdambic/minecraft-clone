@@ -600,5 +600,6 @@ enum class EBlockType : uint16
 	MangroveShelf,
 	OakShelf,
 	PaleOakShelf,
-	SpruceShelf
+	SpruceShelf,
+	Spawner
 };

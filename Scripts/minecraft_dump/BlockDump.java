@@ -373,6 +373,16 @@ public class BlockDump
 		Method blockItemBlock = method("net.minecraft.world.item.BlockItem", "getBlock");
 		Class<?> wallItemClass = cls("net.minecraft.world.item.StandingAndWallBlockItem");
 		Field wallBlock = field("net.minecraft.world.item.StandingAndWallBlockItem", "wallBlock");
+		// Jaje za stvaranje (SpawnEggItem): vrsta iz komponente ENTITY_DATA (TypedEntityData.type), njezine dimenzije
+		// (EntityType.getWidth/getHeight, kutija stvaranja i brojanje oko stvaratelja) i kategorija (MobCategory)
+		Object entityRegistry = field("net.minecraft.core.registries.BuiltInRegistries", "ENTITY_TYPE").get(null);
+		Object entityData = field("net.minecraft.core.component.DataComponents", "ENTITY_DATA").get(null);
+		Method typedEntityType = method("net.minecraft.world.item.component.TypedEntityData", "type");
+		Method entityWidth = method("net.minecraft.world.entity.EntityType", "getWidth");
+		Method entityHeight = method("net.minecraft.world.entity.EntityType", "getHeight");
+		Method entityCategory = method("net.minecraft.world.entity.EntityType", "getCategory");
+		Method categoryName = method("net.minecraft.world.entity.MobCategory", "getName");
+		Method categoryFriendly = method("net.minecraft.world.entity.MobCategory", "isFriendly");
 
 		try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(Paths.get(argv[1]), StandardCharsets.UTF_8)))
 		{
@@ -630,6 +640,17 @@ public class BlockDump
 				{
 					Object songKey = ((java.util.Optional<?>) eitherKey.invoke(playableSong.get(playable))).orElseThrow();
 					out.print(",\"jukeboxSong\":" + quote(keyIdentifier.invoke(songKey)));
+				}
+				Object spawnData = componentGet.invoke(itemComponents.invoke(item), entityData);
+				if (spawnData != null)
+				{
+					Object entityType = typedEntityType.invoke(spawnData);
+					Object category = entityCategory.invoke(entityType);
+					out.print(",\"spawnEgg\":{\"entity\":" + quote(getKey.invoke(entityRegistry, entityType))
+						+ ",\"width\":" + number((Float) entityWidth.invoke(entityType))
+						+ ",\"height\":" + number((Float) entityHeight.invoke(entityType))
+						+ ",\"category\":" + quote(categoryName.invoke(category))
+						+ ",\"friendly\":" + categoryFriendly.invoke(category) + "}");
 				}
 				if (compostables.containsKey(item))
 				{

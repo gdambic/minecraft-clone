@@ -66,6 +66,37 @@ struct FSignData
 };
 
 /**
+ * Stvaratelj (BaseSpawner u SpawnerBlockEntity): vrsta stvorenja i brojaci, sa zadanim vrijednostima iz
+ * konstruktora BaseSpawner. Minecraftov stvaratelj ima popis vrsta s tezinama (spawnPotentials); jaje
+ * zadaje jednu vrstu, pa je ovdje samo sljedeca (nextSpawnData). None = prazan stvaratelj, ne stvara nista.
+ */
+struct FSpawnerData
+{
+	/** Vrsta stvorenja (sheep, zombie) */
+	FName Entity;
+
+	/** Tickova do sljedeceg pokusaja (serverTick); -1 = odmah izracunaj novo kasnjenje */
+	int32 SpawnDelay = 20;
+
+	/**
+	 * Isto kasnjenje kako ga vidi klijent (clientTick): broji se samo dok je igrac blizu, a dogadaj 1 iz
+	 * delay() ga vrati na MinSpawnDelay. Po njemu se vrti stvorenje u kavezu (1000 / (kasnjenje + 200)).
+	 */
+	int32 ClientSpawnDelay = 20;
+
+	int32 MinSpawnDelay = 200;
+	int32 MaxSpawnDelay = 800;
+	int32 SpawnCount = 4;
+	int32 MaxNearbyEntities = 6;
+	int32 RequiredPlayerRange = 16;
+	int32 SpawnRange = 4;
+
+	/** Kut stvorenja u kavezu (stupnjevi / 10; renderer crta spin * 10) i kut iz prethodnog ticka */
+	double Spin = 0.0;
+	double OSpin = 0.0;
+};
+
+/**
  * Sadrzaj bloka (Minecraft BlockEntity): ono sto blok nosi uz vrstu i stanje.
  * Pripada bloku u svijetu, ne igracu - cuva ga AVoxelWorld po polozaju bloka.
  * Nastaje pri prvom pristupu za vrstu koja u Blocks.json ima "containerSize" ili je znak,
@@ -95,6 +126,9 @@ struct FBlockEntity
 	/** Ukrasna posuda (DecoratedPotBlockEntity.wobble): tick svijeta pocetka ljuljanja i vrsta (-1 = nema) */
 	int64 WobbleStartTick = 0;
 	int32 WobbleStyle = -1;
+
+	/** Stvaratelj; ostali blokovi ga ne koriste */
+	FSpawnerData Spawner;
 
 	/** Raste pri svakoj promjeni polja; prikaz predmeta na polici se po njemu gradi iznova */
 	int32 Revision = 0;

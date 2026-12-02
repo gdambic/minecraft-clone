@@ -625,5 +625,8 @@ enum class EItemType : uint16
 	MusicDiscStrad,
 	MusicDiscTears,
 	MusicDiscWait,
-	MusicDiscWard
+	MusicDiscWard,
+	Spawner,
+	SheepSpawnEgg,
+	ZombieSpawnEgg
 };

@@ -893,6 +893,12 @@ void UBlockRegistry::LoadItemsFromJson()
 			Def.Mesh = FSoftObjectPath(GDefaultBlockMeshPath);
 		}
 
+		const TSharedPtr<FJsonObject>* SpawnEgg = nullptr;
+		if ((*EntryObject)->TryGetObjectField(TEXT("spawnEgg"), SpawnEgg))
+		{
+			(*SpawnEgg)->TryGetBoolField(TEXT("friendly"), Def.SpawnEgg.bFriendly);
+		}
+
 		RegisterItem(Def);
 	}
 }

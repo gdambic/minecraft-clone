@@ -326,6 +326,11 @@ void AVoxelWorld::OnBlockPlacedForTicks(const FIntVector& Pos, EBlockType Type)
 	{
 		ScheduleBlockTick(Pos, 1);
 	}
+	// SpawnerBlock je BaseEntityBlock: sadrzaj (i s njim kasnjenje) nastaje kad se blok postavi, pa tece od tada
+	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Spawner)
+	{
+		GetBlockEntity(Pos);
+	}
 	// ComposterBlock.onPlace: postavljeno puno kompostiste (razina 7) postaje spremno za 20 tickova
 	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Composter)
 	{

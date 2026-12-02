@@ -22,6 +22,9 @@ class AFallingBlock;
 class ASignTextActor;
 class ABlockPartActor;
 class AShelfItemsActor;
+class ASpawnerDisplayActor;
+class ACreatureBase;
+class ACharacter;
 class UAudioComponent;
 class USoundAttenuation;
 class UMaterialInterface;
@@ -52,6 +55,8 @@ struct FBlockParticle
 	float GravityDecay = 1.f;
 	float FrictionDecay = 1.f;
 	bool bCollides = false;
+	/** BaseAshSmokeParticle.getQuadSize: dim naraste u prvoj 1/32 trajanja; oblak stvorenja (ExplodeParticle) ne */
+	bool bGrowIn = true;
 	FLinearColor Color = FLinearColor::White;
 };
 
@@ -802,6 +807,24 @@ public:
 
 	/** Provjera police, gramofona i ukrasne posude ([SHELF] u logu). Vraca trajanje testa. */
 	float RunShelfTest();
+
+	// === STVARATELJ (VoxelWorldSpawner.cpp, Docs/PLAN_AllBlocks.md, dio 7f) ===
+
+	/**
+	 * SpawnEggItem.useOn: jaje na stvaratelju mu zadaje vrstu (setEntityId), drugdje stvori stvorenje na kliknutom
+	 * bloku ili do njega (EntityType.spawn s pomakom po koliziji). false = predmet nije jaje; bOutConsume = jaje
+	 * se trosi (uspjeh), inace je klik potrosen bez ucinka (FAIL).
+	 */
+	bool UseSpawnEgg(const FIntVector& Clicked, EItemType Item, const FIntVector& ClickedFace, bool& bOutConsume);
+
+	/** Klasa stvorenja za vrstu iz jaja (sheep -> BP_Sheep iz MobSpawns, zombie -> ZombieClass); nullptr = igra je nema */
+	TSubclassOf<ACreatureBase> GetCreatureClass(FName Entity) const;
+
+	/** Podaci jaja za vrstu stvorenja (dimenzije, kategorija); nullptr = igra nema jaje te vrste */
+	const FSpawnEggDefinition* FindSpawnEgg(FName Entity) const;
+
+	/** Provjera stvaratelja i jaja ([SPAWNER] u logu). Vraca trajanje testa. */
+	float RunSpawnerTest();
 
 	// === PEC (VoxelWorldFurnace.cpp, Docs/PLAN_Furnace.md) ===
 
@@ -1674,6 +1697,45 @@ private:
 	/** Predmeti na policama (ShelfRenderer): actor za svaku policu s predmetom u ucitanom chunku */
 	void SyncShelfItems();
 
+	/** SpawnerBlockEntity.serverTick i clientTick (20 puta u sekundi dok je chunk ucitan) */
+	void StepSpawner(const FIntVector& Pos, FBlockEntity& Entity);
+
+	/** BaseSpawner.serverTick: kasnjenje, do SpawnCount pokusaja stvaranja, granica stvorenja u blizini */
+	void ServerTickSpawner(const FIntVector& Pos, FSpawnerData& Spawner, bool bNearPlayer);
+
+	/** BaseSpawner.clientTick: dim i plamen u kavezu, vrtnja stvorenja */
+	void ClientTickSpawner(const FIntVector& Pos, FSpawnerData& Spawner, bool bNearPlayer);
+
+	/** BaseSpawner.delay: novo kasnjenje MinSpawnDelay..MaxSpawnDelay - 1 i dogadaj 1 klijentu */
+	void DelaySpawner(FSpawnerData& Spawner);
+
+	/** BaseSpawner.isNearPlayer: igrac (stopala) blize od RequiredPlayerRange sredini stvaratelja */
+	bool IsPlayerNearSpawner(const FIntVector& Pos, int32 Range) const;
+
+	/** Stvorenje u kavezu (SpawnerRenderer): actor za svaki stvaratelj s vrstom u ucitanom chunku, vrtnja izmedu tickova */
+	void SyncSpawnerDisplays();
+
+	/**
+	 * Kolizijske kutije bloka na Pos u blokovima, u koordinatama mreze (celija X ide od X - 0.5 do X + 0.5);
+	 * kolizija po stanju iz dumpa, inace obris modela, inace puna kocka. Prolazan blok ne daje nista.
+	 */
+	void GetCellCollisionBoxes(const FIntVector& Pos, TArray<FBox>& Out);
+
+	/** Level.noCollision za kutiju u blokovima: ne sijece ni jednu kutiju kolizije blokova */
+	bool IsBoxFreeOfBlocks(const FBox& Box);
+
+	/** Kutija lika u blokovima, u koordinatama mreze (kapsula) */
+	FBox GetCharacterBox(const ACharacter* Character) const;
+
+	/** Stvori stvorenje sa stopalima na Feet (blokovi, mreza) i Minecraftovim kutom yRot */
+	ACreatureBase* SpawnCreatureAtFeet(TSubclassOf<ACreatureBase> Class, const FVector& Feet, float McYaw);
+
+	/** Mob.spawnAnim -> LivingEntity.makePoofParticles: 20 oblaka oko stvorenja (ExplodeParticle) */
+	void SpawnPoofParticles(const FVector& Feet, const FSpawnEggDefinition& Egg);
+
+	/** ExplodeParticle (POOF) na Position s brzinom Velocity (blokovi po ticku) */
+	void SpawnPoofParticle(const FVector& Position, const FVector& Velocity);
+
 	/** DecoratedPotBlock.playerWillDestroy: alat iz ShatterTools razbije posudu (cracked) prije loma */
 	void ShatterDecoratedPot(const FIntVector& Pos, EItemType Tool);
 
@@ -1703,6 +1765,26 @@ private:
 	/** Predmeti na polici po polozaju police */
 	UPROPERTY(Transient)
 	TMap<FIntVector, TObjectPtr<AShelfItemsActor>> ShelfItemActors;
+
+	/** Stvorenje u kavezu po polozaju stvaratelja */
+	UPROPERTY(Transient)
+	TMap<FIntVector, TObjectPtr<ASpawnerDisplayActor>> SpawnerDisplays;
+
+	/** Minecraftov level.random za stvaratelje (polozaj, kasnjenje, pravila svjetla); test ga postavlja za ponovljive brojke */
+	FRandomStream SpawnerRandom;
+
+	/** Broj stvorenja koja su stvaratelji stvorili (za testove) */
+	int32 SpawnerSpawnedCount = 0;
+
+	/**
+	 * Stopala (blokovi mreze) zadnjeg stvorenja iz SpawnCreatureAtFeet, za testove: UE-ov CharacterMovement lik pri
+	 * stvaranju odmah spusti na pod ispod sebe (AdjustFloorHeight), a Minecraftovo stvorenje padne tek u svom ticku
+	 */
+	FVector LastCreatureSpawnFeet = FVector::ZeroVector;
+
+	/** Jaja po vrsti stvorenja, iz Items.json pri prvom upitu */
+	mutable TMap<FName, FSpawnEggDefinition> SpawnEggCache;
+	mutable bool bSpawnEggCacheBuilt = false;
 
 	/** Posude koje se ljuljaju */
 	TSet<FIntVector> WobblingPots;

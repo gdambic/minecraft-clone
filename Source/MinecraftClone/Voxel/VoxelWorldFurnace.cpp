@@ -60,7 +60,7 @@ FBlockEntity* AVoxelWorld::GetBlockEntity(FIntVector GridPosition, bool bCreate)
 	const EBlockType Type = GetBlockTypeAt(GridPosition);
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (!Def || (Def->ContainerSize <= 0 && !IsSignBehavior(Def->Behavior)))
+	if (!Def || (Def->ContainerSize <= 0 && !IsSignBehavior(Def->Behavior) && Def->Behavior != EBlockBehavior::Spawner))
 	{
 		return nullptr;
 	}
@@ -263,6 +263,11 @@ int32 AVoxelWorld::StepLoadedFurnaces()
 		else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Jukebox)
 		{
 			StepJukebox(Pair.Key, Pair.Value);
+		}
+		// SpawnerBlock.getTicker: serverTick i clientTick svaki tick dok je chunk u memoriji
+		else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Spawner)
+		{
+			StepSpawner(Pair.Key, Pair.Value);
 		}
 	}
 	for (const FIntVector& Pos : Orphans)

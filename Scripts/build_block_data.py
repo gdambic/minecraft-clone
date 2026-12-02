@@ -70,7 +70,8 @@ STEPS = [
                "BlastFurnaceBlock", "SmokerBlock",                                                # dio 7b
                "StonecutterBlock",                                                                # dio 7c
                "ComposterBlock", "FlowerPotBlock",                                                 # dio 7d
-               "ShelfBlock", "JukeboxBlock", "DecoratedPotBlock"}),                               # dio 7e
+               "ShelfBlock", "JukeboxBlock", "DecoratedPotBlock",                                 # dio 7e
+               "SpawnerBlock"}),                                                                  # dio 7f
 ]
 
 # Boja lisca po BlockColors (provjereno u bytecodeu): smreka i breza stalna boja (FoliageColor
@@ -310,7 +311,9 @@ EXTRA_ITEMS = {
     # Hrana (odluka 6): svinja i ovca ispustaju sirovo meso po tablicama plijena, peci i dimilica ga peku
     "step7": ["porkchop", "cooked_porkchop", "mutton", "cooked_mutton",
               # Tegla (dio 7d) se pravi od cigli; cigla se pece od grude gline, koju ispusta glina
-              "clay_ball", "brick"],
+              "clay_ball", "brick",
+              # Jaja za stvaranje (dio 7f): samo stvorenja koja igra ima s modelom (svinja jos nema BP_Pig)
+              "sheep_spawn_egg", "zombie_spawn_egg"],
     "step3": ["white_dye", "orange_dye", "magenta_dye", "light_blue_dye", "yellow_dye", "lime_dye", "pink_dye",
               "gray_dye", "light_gray_dye", "cyan_dye", "purple_dye", "blue_dye", "brown_dye", "green_dye",
               "red_dye", "black_dye"],
@@ -1189,6 +1192,17 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry["biomeTint"] = LEAF_TINTS[short]
         return entry
 
+    # Stvaratelj (dio 7f): kocka s izrezanim pikselima. Model cube_all_inner_faces ima i unutarnje plohe sa zrcaljenim
+    # UV-om, sto je isto sto i dvostrani masked materijal. Ne sakriva susjede (occlude false), svjetlo prolazi kao kroz
+    # lisce (lightBlock 1); vrstu stvorenja i kasnjenje nosi sadrzaj bloka (SpawnerBlockEntity, BaseSpawner)
+    if block["class"][0] == "SpawnerBlock":
+        entry.pop("translucent", None)
+        entry["fullCube"] = False
+        entry["blocksLight"] = state["lightBlock"] > 1
+        entry["masked"] = True
+        entry["behavior"] = "Spawner"
+        return entry
+
     # Gramofon (dio 7e): kocka s jednim poljem (JukeboxBlockEntity) i svojstvom has_record, koje ne mijenja izgled
     if block["class"][0] == "JukeboxBlock":
         entry["behavior"] = "Jukebox"
@@ -1264,6 +1278,11 @@ def item_entry(jar, item_id, fuel, display_block=None):
                                 "comparatorOutput": song["comparator_output"],
                                 "description": jar.lang[song["description"]["translate"]],
                                 "nowPlaying": jar.lang["record.nowPlaying"]}
+    # Jaje za stvaranje (SpawnEggItem): vrsta stvorenja, dimenzije (EntityType.getWidth/getHeight) i je li prijateljsko
+    if "spawnEgg" in item:
+        egg = item["spawnEgg"]
+        entry["spawnEgg"] = {"entity": egg["entity"].split(":")[-1], "width": egg["width"], "height": egg["height"],
+                             "friendly": egg["friendly"]}
     entry["displayName"] = jar.lang.get("block.minecraft." + short) or jar.lang.get("item.minecraft." + short, name)
     if display_block:
         entry["material"] = MATERIAL.format(display_block)

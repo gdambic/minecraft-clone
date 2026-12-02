@@ -2197,6 +2197,49 @@
     }
   },
   {
+    "group": "Spawner",
+    "hit": [
+      "/Game/Audio/Blocks/Spawner/Hit_1",
+      "/Game/Audio/Blocks/Spawner/Hit_2",
+      "/Game/Audio/Blocks/Spawner/Hit_3",
+      "/Game/Audio/Blocks/Spawner/Hit_4",
+      "/Game/Audio/Blocks/Spawner/Hit_5"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Spawner/Break_1",
+      "/Game/Audio/Blocks/Spawner/Break_2",
+      "/Game/Audio/Blocks/Spawner/Break_3",
+      "/Game/Audio/Blocks/Spawner/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Spawner/Place_1",
+      "/Game/Audio/Blocks/Spawner/Place_2",
+      "/Game/Audio/Blocks/Spawner/Place_3",
+      "/Game/Audio/Blocks/Spawner/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/spawner/step1.ogg",
+        "block/spawner/step2.ogg",
+        "block/spawner/step3.ogg",
+        "block/spawner/step4.ogg",
+        "block/spawner/step5.ogg"
+      ],
+      "break": [
+        "block/spawner/break1.ogg",
+        "block/spawner/break2.ogg",
+        "block/spawner/break3.ogg",
+        "block/spawner/break4.ogg"
+      ],
+      "place": [
+        "block/spawner/break1.ogg",
+        "block/spawner/break2.ogg",
+        "block/spawner/break3.ogg",
+        "block/spawner/break4.ogg"
+      ]
+    }
+  },
+  {
     "group": "SporeBlossom",
     "hit": [
       "/Game/Audio/Blocks/SporeBlossom/Hit_1",

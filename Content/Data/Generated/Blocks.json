@@ -260632,6 +260632,21 @@
     "material": "/Game/Blocks/Materials/MI_SnowBlock.MI_SnowBlock"
   },
   {
+    "blockType": "Spawner",
+    "dropItemType": "Spawner",
+    "placeableFromItem": "Spawner",
+    "timeToDestroy": 7.5,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "Spawner",
+    "displayName": "Monster Spawner",
+    "material": "/Game/Blocks/Materials/MI_Spawner.MI_Spawner",
+    "fullCube": false,
+    "blocksLight": false,
+    "masked": true,
+    "behavior": "Spawner"
+  },
+  {
     "blockType": "SporeBlossom",
     "dropItemType": "SporeBlossom",
     "placeableFromItem": "SporeBlossom",
