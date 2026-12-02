@@ -571,6 +571,64 @@
       "asset": "/Game/Audio/Events/block_composter_ready/S_4"
     }
   ],
+  "block.decorated_pot.insert": [
+    {
+      "source": "block/decorated_pot/insert1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_decorated_pot_insert/S_1"
+    },
+    {
+      "source": "block/decorated_pot/insert2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_decorated_pot_insert/S_2"
+    },
+    {
+      "source": "block/decorated_pot/insert3.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_decorated_pot_insert/S_3"
+    },
+    {
+      "source": "block/decorated_pot/insert4.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_decorated_pot_insert/S_4"
+    }
+  ],
+  "block.decorated_pot.insert_fail": [
+    {
+      "source": "block/decorated_pot/insert_fail1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_decorated_pot_insert_fail/S_1"
+    },
+    {
+      "source": "block/decorated_pot/insert_fail2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_decorated_pot_insert_fail/S_2"
+    },
+    {
+      "source": "block/decorated_pot/insert_fail3.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_decorated_pot_insert_fail/S_3"
+    },
+    {
+      "source": "block/decorated_pot/insert_fail4.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_decorated_pot_insert_fail/S_4"
+    },
+    {
+      "source": "block/decorated_pot/insert_fail5.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_decorated_pot_insert_fail/S_5"
+    }
+  ],
   "block.eyeblossom.close": [
     {
       "source": "block/eyeblossom/eyeblossom_close1.ogg",
@@ -879,6 +937,84 @@
       "asset": "/Game/Audio/Events/block_pumpkin_carve/S_2"
     }
   ],
+  "block.shelf.place_item": [
+    {
+      "source": "block/shelf/place_item1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_shelf_place_item/S_1"
+    },
+    {
+      "source": "block/shelf/place_item2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_shelf_place_item/S_2"
+    },
+    {
+      "source": "block/shelf/place_item3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_shelf_place_item/S_3"
+    },
+    {
+      "source": "block/shelf/place_item4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_shelf_place_item/S_4"
+    }
+  ],
+  "block.shelf.single_swap": [
+    {
+      "source": "block/shelf/single_swap1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_shelf_single_swap/S_1"
+    },
+    {
+      "source": "block/shelf/single_swap2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_shelf_single_swap/S_2"
+    },
+    {
+      "source": "block/shelf/single_swap3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_shelf_single_swap/S_3"
+    },
+    {
+      "source": "block/shelf/single_swap4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_shelf_single_swap/S_4"
+    }
+  ],
+  "block.shelf.take_item": [
+    {
+      "source": "block/shelf/single_swap1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_shelf_take_item/S_1"
+    },
+    {
+      "source": "block/shelf/single_swap2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_shelf_take_item/S_2"
+    },
+    {
+      "source": "block/shelf/single_swap3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_shelf_take_item/S_3"
+    },
+    {
+      "source": "block/shelf/single_swap4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_shelf_take_item/S_4"
+    }
+  ],
   "block.smoker.smoke": [
     {
       "source": "block/smoker/smoker1.ogg",
@@ -1171,6 +1307,174 @@
       "volume": 1.0,
       "pitch": 1.0,
       "asset": "/Game/Audio/Events/item_shovel_flatten/S_4"
+    }
+  ],
+  "music_disc.11": [
+    {
+      "source": "records/11.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_11/S_1"
+    }
+  ],
+  "music_disc.13": [
+    {
+      "source": "records/13.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_13/S_1"
+    }
+  ],
+  "music_disc.5": [
+    {
+      "source": "records/5.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_5/S_1"
+    }
+  ],
+  "music_disc.blocks": [
+    {
+      "source": "records/blocks.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_blocks/S_1"
+    }
+  ],
+  "music_disc.cat": [
+    {
+      "source": "records/cat.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_cat/S_1"
+    }
+  ],
+  "music_disc.chirp": [
+    {
+      "source": "records/chirp.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_chirp/S_1"
+    }
+  ],
+  "music_disc.creator": [
+    {
+      "source": "records/creator.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_creator/S_1"
+    }
+  ],
+  "music_disc.creator_music_box": [
+    {
+      "source": "records/creator_music_box.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_creator_music_box/S_1"
+    }
+  ],
+  "music_disc.far": [
+    {
+      "source": "records/far.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_far/S_1"
+    }
+  ],
+  "music_disc.lava_chicken": [
+    {
+      "source": "records/lava_chicken.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_lava_chicken/S_1"
+    }
+  ],
+  "music_disc.mall": [
+    {
+      "source": "records/mall.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_mall/S_1"
+    }
+  ],
+  "music_disc.mellohi": [
+    {
+      "source": "records/mellohi.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_mellohi/S_1"
+    }
+  ],
+  "music_disc.otherside": [
+    {
+      "source": "records/otherside.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_otherside/S_1"
+    }
+  ],
+  "music_disc.pigstep": [
+    {
+      "source": "records/pigstep.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_pigstep/S_1"
+    }
+  ],
+  "music_disc.precipice": [
+    {
+      "source": "records/precipice.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_precipice/S_1"
+    }
+  ],
+  "music_disc.relic": [
+    {
+      "source": "records/relic.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_relic/S_1"
+    }
+  ],
+  "music_disc.stal": [
+    {
+      "source": "records/stal.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_stal/S_1"
+    }
+  ],
+  "music_disc.strad": [
+    {
+      "source": "records/strad.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_strad/S_1"
+    }
+  ],
+  "music_disc.tears": [
+    {
+      "source": "records/tears.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_tears/S_1"
+    }
+  ],
+  "music_disc.wait": [
+    {
+      "source": "records/wait.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_wait/S_1"
+    }
+  ],
+  "music_disc.ward": [
+    {
+      "source": "records/ward.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/music_disc_ward/S_1"
     }
   ],
   "ui.stonecutter.select_recipe": [

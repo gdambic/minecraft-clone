@@ -4,6 +4,10 @@
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Components/TextBlock.h"
+#include "Components/CanvasPanel.h"
+#include "Components/CanvasPanelSlot.h"
+#include "EngineUtils.h"
+#include "VoxelWorld.h"
 #include "BlockRegistry.h"
 #include "Engine/DataTable.h"
 
@@ -14,6 +18,27 @@ void UHotbarWidget::NativeConstruct()
 	// Ime itema je skriveno dok se odabrani item ne promijeni
 	ItemNameTimeLeft = 0.0f;
 	ApplyItemNameOpacity();
+
+	// Natpis gramofona: isti font i sidro kao ime predmeta, u istom canvasu
+	UCanvasPanel* Canvas = SelectedItemName ? Cast<UCanvasPanel>(SelectedItemName->GetParent()) : nullptr;
+	if (Canvas && !OverlayMessage)
+	{
+		OverlayMessage = NewObject<UTextBlock>(this, TEXT("OverlayMessage"));
+		OverlayMessage->SetFont(SelectedItemName->GetFont());
+		OverlayMessage->SetJustification(ETextJustify::Center);
+		OverlayMessage->SetShadowOffset(SelectedItemName->GetShadowOffset());
+		OverlayMessage->SetShadowColorAndOpacity(SelectedItemName->GetShadowColorAndOpacity());
+		OverlayMessage->SetVisibility(ESlateVisibility::Hidden);
+		if (UCanvasPanelSlot* OverlaySlot = Canvas->AddChildToCanvas(OverlayMessage))
+		{
+			if (const UCanvasPanelSlot* NameSlot = Cast<UCanvasPanelSlot>(SelectedItemName->Slot))
+			{
+				OverlaySlot->SetLayout(NameSlot->GetLayout());
+				OverlaySlot->SetAutoSize(NameSlot->GetAutoSize());
+				OverlaySlot->SetZOrder(NameSlot->GetZOrder());
+			}
+		}
+	}
 
 	// Automatski pronađi player charactera ako nije postavljen
 	if (!PlayerCharacter)
@@ -239,6 +264,47 @@ void UHotbarWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 		ItemNameTimeLeft = FMath::Max(0.0f, ItemNameTimeLeft - InDeltaTime);
 		ApplyItemNameOpacity();
 	}
+	UpdateOverlayMessage();
+}
+
+void UHotbarWidget::UpdateOverlayMessage()
+{
+	if (!OverlayMessage)
+	{
+		return;
+	}
+	if (!OverlayWorld.IsValid() && GetWorld())
+	{
+		for (TActorIterator<AVoxelWorld> It(GetWorld()); It; ++It)
+		{
+			OverlayWorld = *It;
+			break;
+		}
+	}
+	FString Text;
+	float TicksLeft = 0.f;
+	if (!OverlayWorld.IsValid() || !OverlayWorld->GetNowPlayingOverlay(Text, TicksLeft) || (int32)(TicksLeft * 255.f / 20.f) <= 0)
+	{
+		OverlayMessage->SetVisibility(ESlateVisibility::Hidden);
+		return;
+	}
+	// Gui.renderOverlayMessage: alfa (int)(t * 255 / 20) do 255; boja Mth.hsvToArgb(t / 50, 0.7, 0.6) u prikaznom prostoru
+	const float Opacity = FMath::Min((int32)(TicksLeft * 255.f / 20.f), 255) / 255.f;
+	const FLinearColor Hsv(FMath::Fmod(TicksLeft / 50.f, 1.f) * 360.f, 0.7f, 0.6f);
+	FLinearColor Color(FColor(Hsv.HSVToLinearRGB().ToFColor(false)));
+	Color.A = Opacity;
+	OverlayMessage->SetText(FText::FromString(Text));
+	OverlayMessage->SetColorAndOpacity(FSlateColor(Color));
+	// Jedan redak iznad imena predmeta
+	if (UCanvasPanelSlot* OverlaySlot = Cast<UCanvasPanelSlot>(OverlayMessage->Slot))
+	{
+		if (const UCanvasPanelSlot* NameSlot = SelectedItemName ? Cast<UCanvasPanelSlot>(SelectedItemName->Slot) : nullptr)
+		{
+			const float LineHeight = SelectedItemName->GetDesiredSize().Y > 0.f ? SelectedItemName->GetDesiredSize().Y : (float)SelectedItemName->GetFont().Size;
+			OverlaySlot->SetPosition(NameSlot->GetPosition() - FVector2D(0., LineHeight));
+		}
+	}
+	OverlayMessage->SetVisibility(ESlateVisibility::HitTestInvisible);
 }
 
 void UHotbarWidget::UpdateItemNameHighlight(bool bAllowShow)

@@ -97,11 +97,14 @@ def encode_png(width, height, rgba):
 
 
 def join_horizontally(images):
-    """Slozi slike iste visine slijeva nadesno u jednu."""
-    height = images[0][1]
+    """Slozi slike slijeva nadesno u jednu; nize slike stoje uz gornji rub, ispod njih je prozirno."""
+    height = max(image[1] for image in images)
     width = sum(image[0] for image in images)
     rgba = bytearray()
     for y in range(height):
-        for image_width, _, pixels in images:
-            rgba += pixels[y * image_width * 4:(y + 1) * image_width * 4]
+        for image_width, image_height, pixels in images:
+            if y < image_height:
+                rgba += pixels[y * image_width * 4:(y + 1) * image_width * 4]
+            else:
+                rgba += bytes(image_width * 4)
     return width, height, bytes(rgba)

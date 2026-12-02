@@ -115,7 +115,7 @@ public:
 	 * nestane. Vraca nullptr samo ako ni Stone grupa nema sampleova.
 	 * Assetovi se ucitavaju lijeno i kesiraju. Samo C++.
 	 */
-	USoundBase* GetRandomBlockSound(EBlockType BlockType, EBlockSoundEvent Event);
+	USoundBase* GetRandomBlockSound(EBlockType BlockType, EBlockSoundEvent Event, EBlockSoundGroup GroupOverride = EBlockSoundGroup::None);
 
 	/** Grupa bloka nakon fallbacka (nikad None ako BlockSounds.json postoji) */
 	UFUNCTION(Category = "BlockRegistry")

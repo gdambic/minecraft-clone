@@ -85,6 +85,15 @@
     }
   },
   {
+    "itemType": "AcaciaShelf",
+    "burnTime": 300,
+    "displayName": "Acacia Shelf",
+    "display": {
+      "type": "sprite",
+      "texture": "AcaciaShelf"
+    }
+  },
+  {
     "itemType": "AcaciaSign",
     "wallBlock": "AcaciaWallSign",
     "maxStackSize": 16,
@@ -295,6 +304,15 @@
     }
   },
   {
+    "itemType": "BambooShelf",
+    "burnTime": 300,
+    "displayName": "Bamboo Shelf",
+    "display": {
+      "type": "sprite",
+      "texture": "BambooShelf"
+    }
+  },
+  {
     "itemType": "BambooSign",
     "wallBlock": "BambooWallSign",
     "maxStackSize": 16,
@@ -412,6 +430,15 @@
     "display": {
       "type": "sprite",
       "texture": "BirchSapling"
+    }
+  },
+  {
+    "itemType": "BirchShelf",
+    "burnTime": 300,
+    "displayName": "Birch Shelf",
+    "display": {
+      "type": "sprite",
+      "texture": "BirchShelf"
     }
   },
   {
@@ -834,6 +861,15 @@
     "display": {
       "type": "sprite",
       "texture": "CherrySapling"
+    }
+  },
+  {
+    "itemType": "CherryShelf",
+    "burnTime": 300,
+    "displayName": "Cherry Shelf",
+    "display": {
+      "type": "sprite",
+      "texture": "CherryShelf"
     }
   },
   {
@@ -1274,6 +1310,15 @@
     }
   },
   {
+    "itemType": "DarkOakShelf",
+    "burnTime": 300,
+    "displayName": "Dark Oak Shelf",
+    "display": {
+      "type": "sprite",
+      "texture": "DarkOakShelf"
+    }
+  },
+  {
     "itemType": "DarkOakSign",
     "wallBlock": "DarkOakWallSign",
     "maxStackSize": 16,
@@ -1328,6 +1373,14 @@
     "display": {
       "type": "sprite",
       "texture": "DeadBush"
+    }
+  },
+  {
+    "itemType": "DecoratedPot",
+    "displayName": "Decorated Pot",
+    "display": {
+      "type": "sprite",
+      "texture": "DecoratedPot"
     }
   },
   {
@@ -1712,6 +1765,16 @@
     }
   },
   {
+    "itemType": "Jukebox",
+    "burnTime": 300,
+    "displayName": "Jukebox",
+    "material": "/Game/Blocks/Materials/MI_Jukebox.MI_Jukebox",
+    "display": {
+      "type": "block",
+      "block": "Jukebox"
+    }
+  },
+  {
     "itemType": "JungleButton",
     "burnTime": 100,
     "displayName": "Jungle Button",
@@ -1794,6 +1857,15 @@
     "display": {
       "type": "sprite",
       "texture": "JungleSapling"
+    }
+  },
+  {
+    "itemType": "JungleShelf",
+    "burnTime": 300,
+    "displayName": "Jungle Shelf",
+    "display": {
+      "type": "sprite",
+      "texture": "JungleShelf"
     }
   },
   {
@@ -2242,6 +2314,15 @@
     }
   },
   {
+    "itemType": "MangroveShelf",
+    "burnTime": 300,
+    "displayName": "Mangrove Shelf",
+    "display": {
+      "type": "sprite",
+      "texture": "MangroveShelf"
+    }
+  },
+  {
     "itemType": "MangroveSign",
     "wallBlock": "MangroveWallSign",
     "maxStackSize": 16,
@@ -2506,6 +2587,15 @@
     }
   },
   {
+    "itemType": "OakShelf",
+    "burnTime": 300,
+    "displayName": "Oak Shelf",
+    "display": {
+      "type": "sprite",
+      "texture": "OakShelf"
+    }
+  },
+  {
     "itemType": "OakSlab",
     "burnTime": 150,
     "displayName": "Oak Slab",
@@ -2764,6 +2854,15 @@
     "display": {
       "type": "sprite",
       "texture": "PaleOakSapling"
+    }
+  },
+  {
+    "itemType": "PaleOakShelf",
+    "burnTime": 300,
+    "displayName": "Pale Oak Shelf",
+    "display": {
+      "type": "sprite",
+      "texture": "PaleOakShelf"
     }
   },
   {
@@ -3566,6 +3665,15 @@
     }
   },
   {
+    "itemType": "SpruceShelf",
+    "burnTime": 300,
+    "displayName": "Spruce Shelf",
+    "display": {
+      "type": "sprite",
+      "texture": "SpruceShelf"
+    }
+  },
+  {
     "itemType": "SpruceSign",
     "wallBlock": "SpruceWallSign",
     "maxStackSize": 16,
@@ -4119,6 +4227,63 @@
     }
   },
   {
+    "itemType": "Porkchop",
+    "displayName": "Raw Porkchop",
+    "display": {
+      "type": "sprite",
+      "texture": "Porkchop"
+    }
+  },
+  {
+    "itemType": "CookedPorkchop",
+    "displayName": "Cooked Porkchop",
+    "display": {
+      "type": "sprite",
+      "texture": "CookedPorkchop"
+    }
+  },
+  {
+    "itemType": "Mutton",
+    "displayName": "Raw Mutton",
+    "display": {
+      "type": "sprite",
+      "texture": "Mutton"
+    }
+  },
+  {
+    "itemType": "CookedMutton",
+    "displayName": "Cooked Mutton",
+    "display": {
+      "type": "sprite",
+      "texture": "CookedMutton"
+    }
+  },
+  {
+    "itemType": "ClayBall",
+    "displayName": "Clay Ball",
+    "display": {
+      "type": "sprite",
+      "texture": "ClayBall"
+    }
+  },
+  {
+    "itemType": "Brick",
+    "displayName": "Brick",
+    "display": {
+      "type": "sprite",
+      "texture": "Brick"
+    }
+  },
+  {
+    "itemType": "Snowball",
+    "maxStackSize": 16,
+    "displayName": "Snowball",
+    "display": {
+      "type": "sprite",
+      "texture": "Snowball"
+    }
+  },
+  {
     "itemType": "Shears",
     "maxStackSize": 1,
     "displayName": "Shears",
@@ -4296,60 +4461,339 @@
     }
   },
   {
-    "itemType": "Porkchop",
-    "displayName": "Raw Porkchop",
+    "itemType": "MusicDisc11",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.11",
+      "lengthInSeconds": 71.0,
+      "comparatorOutput": 11,
+      "description": "C418 - 11",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
     "display": {
       "type": "sprite",
-      "texture": "Porkchop"
+      "texture": "MusicDisc11"
     }
   },
   {
-    "itemType": "CookedPorkchop",
-    "displayName": "Cooked Porkchop",
+    "itemType": "MusicDisc13",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.13",
+      "lengthInSeconds": 178.0,
+      "comparatorOutput": 1,
+      "description": "C418 - 13",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
     "display": {
       "type": "sprite",
-      "texture": "CookedPorkchop"
+      "texture": "MusicDisc13"
     }
   },
   {
-    "itemType": "Mutton",
-    "displayName": "Raw Mutton",
+    "itemType": "MusicDisc5",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.5",
+      "lengthInSeconds": 178.0,
+      "comparatorOutput": 15,
+      "description": "Samuel Åberg - 5",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
     "display": {
       "type": "sprite",
-      "texture": "Mutton"
+      "texture": "MusicDisc5"
     }
   },
   {
-    "itemType": "CookedMutton",
-    "displayName": "Cooked Mutton",
+    "itemType": "MusicDiscBlocks",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.blocks",
+      "lengthInSeconds": 345.0,
+      "comparatorOutput": 3,
+      "description": "C418 - blocks",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
     "display": {
       "type": "sprite",
-      "texture": "CookedMutton"
+      "texture": "MusicDiscBlocks"
     }
   },
   {
-    "itemType": "ClayBall",
-    "displayName": "Clay Ball",
+    "itemType": "MusicDiscCat",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.cat",
+      "lengthInSeconds": 185.0,
+      "comparatorOutput": 2,
+      "description": "C418 - cat",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
     "display": {
       "type": "sprite",
-      "texture": "ClayBall"
+      "texture": "MusicDiscCat"
     }
   },
   {
-    "itemType": "Brick",
-    "displayName": "Brick",
+    "itemType": "MusicDiscChirp",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.chirp",
+      "lengthInSeconds": 185.0,
+      "comparatorOutput": 4,
+      "description": "C418 - chirp",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
     "display": {
       "type": "sprite",
-      "texture": "Brick"
+      "texture": "MusicDiscChirp"
     }
   },
   {
-    "itemType": "Snowball",
-    "maxStackSize": 16,
-    "displayName": "Snowball",
+    "itemType": "MusicDiscCreator",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.creator",
+      "lengthInSeconds": 176.0,
+      "comparatorOutput": 12,
+      "description": "Lena Raine - Creator",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
     "display": {
       "type": "sprite",
-      "texture": "Snowball"
+      "texture": "MusicDiscCreator"
+    }
+  },
+  {
+    "itemType": "MusicDiscCreatorMusicBox",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.creator_music_box",
+      "lengthInSeconds": 73.0,
+      "comparatorOutput": 11,
+      "description": "Lena Raine - Creator (Music Box)",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscCreatorMusicBox"
+    }
+  },
+  {
+    "itemType": "MusicDiscFar",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.far",
+      "lengthInSeconds": 174.0,
+      "comparatorOutput": 5,
+      "description": "C418 - far",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscFar"
+    }
+  },
+  {
+    "itemType": "MusicDiscLavaChicken",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.lava_chicken",
+      "lengthInSeconds": 134.0,
+      "comparatorOutput": 9,
+      "description": "Hyper Potions - Lava Chicken",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscLavaChicken"
+    }
+  },
+  {
+    "itemType": "MusicDiscMall",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.mall",
+      "lengthInSeconds": 197.0,
+      "comparatorOutput": 6,
+      "description": "C418 - mall",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscMall"
+    }
+  },
+  {
+    "itemType": "MusicDiscMellohi",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.mellohi",
+      "lengthInSeconds": 96.0,
+      "comparatorOutput": 7,
+      "description": "C418 - mellohi",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscMellohi"
+    }
+  },
+  {
+    "itemType": "MusicDiscOtherside",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.otherside",
+      "lengthInSeconds": 195.0,
+      "comparatorOutput": 14,
+      "description": "Lena Raine - otherside",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscOtherside"
+    }
+  },
+  {
+    "itemType": "MusicDiscPigstep",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.pigstep",
+      "lengthInSeconds": 149.0,
+      "comparatorOutput": 13,
+      "description": "Lena Raine - Pigstep",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscPigstep"
+    }
+  },
+  {
+    "itemType": "MusicDiscPrecipice",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.precipice",
+      "lengthInSeconds": 299.0,
+      "comparatorOutput": 13,
+      "description": "Aaron Cherof - Precipice",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscPrecipice"
+    }
+  },
+  {
+    "itemType": "MusicDiscRelic",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.relic",
+      "lengthInSeconds": 218.0,
+      "comparatorOutput": 14,
+      "description": "Aaron Cherof - Relic",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscRelic"
+    }
+  },
+  {
+    "itemType": "MusicDiscStal",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.stal",
+      "lengthInSeconds": 150.0,
+      "comparatorOutput": 8,
+      "description": "C418 - stal",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscStal"
+    }
+  },
+  {
+    "itemType": "MusicDiscStrad",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.strad",
+      "lengthInSeconds": 188.0,
+      "comparatorOutput": 9,
+      "description": "C418 - strad",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscStrad"
+    }
+  },
+  {
+    "itemType": "MusicDiscTears",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.tears",
+      "lengthInSeconds": 175.0,
+      "comparatorOutput": 10,
+      "description": "Amos Roddy - Tears",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscTears"
+    }
+  },
+  {
+    "itemType": "MusicDiscWait",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.wait",
+      "lengthInSeconds": 238.0,
+      "comparatorOutput": 12,
+      "description": "C418 - wait",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscWait"
+    }
+  },
+  {
+    "itemType": "MusicDiscWard",
+    "maxStackSize": 1,
+    "jukeboxSong": {
+      "soundEvent": "music_disc.ward",
+      "lengthInSeconds": 251.0,
+      "comparatorOutput": 10,
+      "description": "C418 - ward",
+      "nowPlaying": "Now Playing: %s"
+    },
+    "displayName": "Music Disc",
+    "display": {
+      "type": "sprite",
+      "texture": "MusicDiscWard"
     }
   }
 ]

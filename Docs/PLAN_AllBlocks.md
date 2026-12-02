@@ -1,7 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 6 su gotovi, a od koraka 7 dijelovi 7a do 7d (vidi "Što je napravljeno"
-na kraju). Sljedeći je dio 7e (gramofon, police i ukrasna posuda). Otvoreno je
+Stanje: odluke su donesene, koraci 1 do 6 su gotovi, a od koraka 7 dijelovi 7a do 7e (vidi "Što je napravljeno"
+na kraju). Sljedeći je dio 7f (stvaratelj mobova). Otvoreno je
 jedno pitanje (stvaratelj mobova, na kraju drugog odjeljka).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
@@ -1177,3 +1177,42 @@ biljkom, šanse, recepti, plijen gline, postavljanje i kolizija, punjenje sa zvu
 punjenje do 7 i prijelaz u 8 nakon 20 tickova, plijen, vađenje brašna, postavljeno puno kompostište, udio uspjeha od
 20000 pokušaja (lišće 0.3003, gljiva 0.8497), tegla s praznom rukom i zemljom, sadnja i vađenje svih 29 biljaka, sadnja
 i vađenje kroz lik te oko-cvijet u tegli.
+
+Korak 7, dio 7e, gotov je: police, gramofon i ukrasna posuda.
+
+Polica (deset drva bez Nethera) ima tri polja (`ShelfBlockEntity`). Desni klik na prednju stranicu zamijeni cijelu hrpu
+iz ruke s poljem pod nišanom (`ShelfBlock.swapSingleItem`): polje se bira po vodoravnoj točki pogotka, u tri jednaka
+dijela, slijeva nadesno gledano s prednje strane (`SelectableSlotContainer.getHitSlot`). Prazna ruka uzima predmet,
+predmet na prazno polje ga ostavlja, predmet na puno polje ih zamijeni; svaki slučaj ima svoj zvuk, a klik na prazno
+polje praznom rukom ne radi ništa. Polica se postavlja licem prema igraču. Svojstva `powered` i `side_chain` postoje i
+model ih prati, ali bez redstonea ostaju `false` i `unconnected`, pa nema zamjene cijelog hotbara. Predmete crta
+`AShelfItemsActor` po `ShelfRenderer`u: mjerilo 0.25, pomak (polje - 1) * 0.3125 u stranu i 0.25 prema stražnjoj ploči,
+sredina na pola visine; ravna slika gleda prema van, blok je okrenut za 180 stupnjeva (`on_shelf` iz `block.json`).
+Izgled predmeta je isti kao kod dropa. Razbijena polica ispusti sebe i sve iz polja.
+
+Gramofon je kocka s jednim poljem i svojstvom `has_record`. Ploča iz ruke ulazi (jedan komad) i svira; dump za svaki
+predmet ispisuje pjesmu iz komponente `JUKEBOX_PLAYABLE`, a generator iz `data/minecraft/jukebox_song` upisuje zvuk,
+trajanje, izlaz komparatora i opis u `Items.json` (`"jukeboxSong"`). Igra ima svih 21 ploča; nemaju izvor u svijetu, pa
+leže u izložbi (red Y = 22). Pjesma traje svoje trajanje plus 20 tickova (`JukeboxSong.hasFinished`), svakih 20 tickova
+iznad gramofona izleti nota (`NoteParticle`, boja po nasumičnoj visini tona) i nakon kraja ploča ostaje unutra. Zvuk se
+čuje do 64 bloka s linearnim padom (`SimpleSoundInstance.forJukeboxSong`, glasnoća 4). Klik na gramofon s pločom, čime
+god, izbaci ploču iznad bloka; razbijen gramofon također je izbaci. Iznad hotbara se tri sekunde vidi "Now Playing: ..."
+s bojom koja se vrti (`Gui.setNowPlaying`). Chunk koji ode iz memorije ugasi zvuk; kad se vrati, pjesma se ne nastavlja
+čuti, kao u Minecraftu. Izlaz komparatora i signal čekaju redstone.
+
+Ukrasna posuda nema model u blockstates JSON-u: generator je slaže iz dva sloja `DecoratedPotRenderer`a iz dumpa, kao
+škrinju, sa stranama bez krhotine (krhotine dolaze s arheologijom). Desni klik hrpom stavlja jedan komad unutra dok je
+posuda prazna ili ima isti predmet i nije puna; zvuk punjenja je viši što je posuda punija (0.7 + 0.5 * punoća), iz
+posude se digne sedam oblaka prašine (`DustPlumeParticle`, sličice dima) i posuda se zaljulja. Druga vrsta ili prazna
+ruka daju zvuk neuspjeha i drugo ljuljanje. Ljuljanje je zakret instance (ili fokusiranog actora) oko donje sredine po
+formulama renderera, 7 odnosno 10 tickova. Posuda se postavlja okrenuta u smjeru pogleda. Razbijena rukom ispusti sebe i
+sadržaj; alatom iz oznake `breaks_decorated_pots` (krampe, sjekire, lopate, mačevi, buzdovan) se prvo razbije
+(`cracked`), zvuči kao razbijena posuda (`SoundType.DECORATED_POT_CRACKED`, `"crackedSoundGroup"`) i ispusti četiri
+cigle. Tablice plijena za to koriste unos `dynamic` (`sherds`), koji igra sada razumije.
+
+Pjesme ploča zauzimaju oko 214 MB u `Content/Audio/Events`, jer Unreal pri uvozu sprema nekomprimirani izvor. Zato nisu u repou (`.gitignore`); uvoze se lokalno naredbom Import Block Sounds.
+
+Provjera: `voxel.shelftest` (`[SHELF] test GOTOVO: neuspjelih provjera 0 -> OK`), 20 provjera: podaci, ploče, recepti,
+postavljanje i polja po točki pogotka (obje strane), zamjena, uzimanje i ostavljanje sa zvukovima, prikaz predmeta,
+lom police, umetanje ploče i natpis, 3581 tick pjesme sa 179 nota, izbacivanje, lom gramofona koji svira, punjenje
+posude (zvuk, oblaci, ljuljanje), nagib ljuljanja po formuli (0.80 i 3.09 stupnjeva), puna posuda, lom rukom i krampom.

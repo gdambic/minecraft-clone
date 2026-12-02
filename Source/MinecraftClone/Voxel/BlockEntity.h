@@ -84,4 +84,18 @@ struct FBlockEntity
 
 	/** Tekst znaka; ostali blokovi ga ne koriste */
 	FSignData Sign;
+
+	/**
+	 * Gramofon (JukeboxSongPlayer): svira li pjesma ploce iz polja 0 i koliko tickova od pocetka.
+	 * Pjesma traje lengthInTicks + 20 tickova, pa stane; ploca ostaje unutra (has_record).
+	 */
+	bool bSongPlaying = false;
+	int64 SongTicks = 0;
+
+	/** Ukrasna posuda (DecoratedPotBlockEntity.wobble): tick svijeta pocetka ljuljanja i vrsta (-1 = nema) */
+	int64 WobbleStartTick = 0;
+	int32 WobbleStyle = -1;
+
+	/** Raste pri svakoj promjeni polja; prikaz predmeta na polici se po njemu gradi iznova */
+	int32 Revision = 0;
 };

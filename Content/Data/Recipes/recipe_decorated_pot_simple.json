@@ -1,0 +1,19 @@
+{
+  "id": "decorated_pot_simple",
+  "type": "shaped",
+  "pattern": [
+    " # ",
+    "# #",
+    " # "
+  ],
+  "key": {
+    "#": {
+      "item": "Brick"
+    }
+  },
+  "result": {
+    "item": "DecoratedPot",
+    "count": 1
+  },
+  "gridSize": 3
+}

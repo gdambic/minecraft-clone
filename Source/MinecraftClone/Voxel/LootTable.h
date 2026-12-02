@@ -10,6 +10,13 @@ struct FBlockDefinition;
 
 class FLootTable;
 
+/** Jedan ispali predmet i broj komada */
+struct FLootDrop
+{
+	EItemType Item = EItemType::None;
+	int32 Count = 0;
+};
+
 /**
  * Ono sto tablica plijena zna o lomu bloka (Minecraft LootContext s parametrima
  * BLOCK_STATE i TOOL) ili o smrti stvorenja (THIS_ENTITY). Eksplozija ne postoji, a
@@ -49,14 +56,13 @@ struct FLootContext
 	 */
 	TFunction<bool(const FIntVector& Offset, EBlockType Block, const TArray<TPair<FString, FString>>& Properties)> CheckLocation;
 
-	FRandomStream* Random = nullptr;
-};
+	/**
+	 * Unos dynamic (DynamicLoot, LootParams.addDynamicDrops): predmeti koje daje sadrzaj bloka pod tim imenom
+	 * ("sherds" = cetiri strane ukrasne posude). Bez njega unos ne daje nista.
+	 */
+	TFunction<void(const FString& Name, TArray<FLootDrop>& OutDrops)> DynamicDrops;
 
-/** Jedan ispali predmet i broj komada */
-struct FLootDrop
-{
-	EItemType Item = EItemType::None;
-	int32 Count = 0;
+	FRandomStream* Random = nullptr;
 };
 
 /**
@@ -112,10 +118,10 @@ public:
 
 	struct FEntry
 	{
-		enum class EKind : uint8 { Item, Empty, Alternatives, Group, Sequence, LootTable, Unknown };
+		enum class EKind : uint8 { Item, Empty, Alternatives, Group, Sequence, LootTable, Dynamic, Unknown };
 		EKind Kind = EKind::Unknown;
 		EItemType Item = EItemType::None;   // None uz Item = predmet kojeg igra nema; zauzme mjesto, ne ispadne nista
-		FString TableId;                    // LootTable: id tablice bez "minecraft:" (NestedLootTable)
+		FString TableId;                    // LootTable: id tablice bez "minecraft:" (NestedLootTable); Dynamic: ime ("sherds")
 		int32 Weight = 1;
 		TArray<FCondition> Conditions;
 		TArray<FFunction> Functions;

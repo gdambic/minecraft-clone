@@ -31,11 +31,11 @@ public:
 	/**
 	 * Odsviraj zvuk bloka na zadanoj poziciji (sredina bloka). Vraca komponentu
 	 * koja svira (nullptr ako blok nema sample ili je potrosen budzet frame-a) -
-	 * pozivatelj je moze ugasiti prije sljedeceg zvuka.
+	 * pozivatelj je moze ugasiti prije sljedeceg zvuka. GroupOverride = grupa stanja bloka
+	 * (Block.getSoundType po stanju, razbijena ukrasna posuda); None = grupa bloka.
 	 */
-	UFUNCTION(Category = "Block|Sound", meta = (WorldContext = "WorldContextObject"))
 	static UAudioComponent* PlayBlockSound(const UObject* WorldContextObject, EBlockType BlockType,
-		EBlockSoundEvent Event, const FVector& Location);
+		EBlockSoundEvent Event, const FVector& Location, EBlockSoundGroup GroupOverride = EBlockSoundGroup::None);
 
 	/** Razmak izmedu dva zvuka kopanja u sekundama (vanilla: 4 ticka = 0.2 s) */
 	UFUNCTION(BlueprintPure, Category = "Block|Sound")

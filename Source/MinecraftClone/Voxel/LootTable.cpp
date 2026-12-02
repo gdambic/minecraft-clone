@@ -441,6 +441,12 @@ namespace
 				Result.Kind = EKind::LootTable;
 				Result.TableId.RemoveFromStart(TEXT("minecraft:"));
 			}
+			else if (Type == TEXT("dynamic") && Json->TryGetStringField(TEXT("name"), Result.TableId))
+			{
+				// DynamicLoot: predmete daje sadrzaj bloka (krhotine ukrasne posude)
+				Result.Kind = EKind::Dynamic;
+				Result.TableId.RemoveFromStart(TEXT("minecraft:"));
+			}
 			else if (Type == TEXT("alternatives") || Type == TEXT("group") || Type == TEXT("sequence"))
 			{
 				Result.Kind = Type == TEXT("alternatives") ? EKind::Alternatives : Type == TEXT("group") ? EKind::Group : EKind::Sequence;
@@ -604,6 +610,7 @@ namespace
 		case EKind::Item:
 		case EKind::Empty:
 		case EKind::LootTable:
+		case EKind::Dynamic:
 			Out.Add(&Entry);
 			return true;
 		case EKind::Alternatives:
@@ -766,6 +773,10 @@ void FLootTable::GetRandomItems(const FLootContext& Context, TArray<FLootDrop>& 
 				{
 					Nested->GetRandomItems(Context, Produced);
 				}
+			}
+			else if (Chosen->Kind == FEntry::EKind::Dynamic && Context.DynamicDrops)
+			{
+				Context.DynamicDrops(Chosen->TableId, Produced);
 			}
 			for (FLootDrop& Drop : Produced)
 			{

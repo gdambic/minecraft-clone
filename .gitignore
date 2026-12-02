@@ -38,3 +38,7 @@ Thumbs.db
 Content/Fab/
 Content/Characters/
 Content/Weapons/
+
+# Pjesme glazbenih ploca (~214 MB nekomprimiranog izvora); lokalno ih uvozi
+# Tools > MinecraftClone > Import Block Sounds iz Minecraftovih zvukova
+Content/Audio/Events/music_disc_*/

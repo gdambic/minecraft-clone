@@ -85,7 +85,10 @@ enum class EBlockBehavior : uint8
 	Chest,              // ChestBlock: facing prema igracu, type single/left/right po susjednoj skrinji; lid = poklopac podignut (nije Minecraftovo)
 	Barrel,             // BarrelBlock: facing (6 smjerova) suprotno od pogleda, open dok je prozor otvoren
 	Composter,          // ComposterBlock: level 0-8 puni se predmetima (Compostables.json), na 8 daje kostano brasno
-	FlowerPot           // FlowerPotBlock: prazna tegla prima biljku desnim klikom (PottedPlant), puna je vraca
+	FlowerPot,          // FlowerPotBlock: prazna tegla prima biljku desnim klikom (PottedPlant), puna je vraca
+	Shelf,              // ShelfBlock: tri polja; desni klik zamijeni hrpu iz ruke s poljem pod nisanom (bez struje)
+	Jukebox,            // JukeboxBlock: ploca iz ruke ide unutra i svira (has_record), klik bez ploce je izbaci
+	DecoratedPot        // DecoratedPotBlock: jedna hrpa ulazi komad po komad i posuda se zaljulja; alat je razbije (cracked)
 };
 
 /**
@@ -402,6 +405,12 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	/** Biljka u tegli (JSON "pottedPlant", FlowerPotBlock.potted); Air = prazna tegla ili blok nije tegla */
 	EBlockType PottedPlant = EBlockType::Air;
 
+	/** Predmeti koji blok razbiju u krhotine (JSON "shatterTools", oznaka breaks_decorated_pots); ukrasna posuda */
+	TArray<EItemType> ShatterTools;
+
+	/** Zvuk razbijenog stanja (JSON "crackedSoundGroup", DecoratedPotBlock.getSoundType uz cracked=true); None = isti */
+	EBlockSoundGroup CrackedSoundGroup = EBlockSoundGroup::None;
+
 	/** Kostano brasno (JSON "bonemeal"); Type None = blok ne reagira na brasno */
 	FBoneMealRule BoneMeal;
 
@@ -640,6 +649,37 @@ struct MINECRAFTCLONE_API FItemDisplayDefinition
 };
 
 /**
+ * Pjesma ploce za gramofon (JSON "jukeboxSong"; JukeboxPlayable -> data/minecraft/jukebox_song):
+ * dogadaj zvuka, trajanje, izlaz komparatora, opis i natpis "Now Playing: %s" (record.nowPlaying).
+ */
+USTRUCT()
+struct MINECRAFTCLONE_API FJukeboxSongDefinition
+{
+	GENERATED_BODY()
+
+	/** Dogadaj zvuka bez "minecraft:" (music_disc.13); None = predmet nije ploca */
+	UPROPERTY()
+	FName SoundEvent;
+
+	UPROPERTY()
+	float LengthInSeconds = 0.f;
+
+	UPROPERTY()
+	int32 ComparatorOutput = 0;
+
+	UPROPERTY()
+	FString Description;
+
+	UPROPERTY()
+	FString NowPlaying;
+
+	bool IsValid() const { return !SoundEvent.IsNone(); }
+
+	/** JukeboxSong.lengthInTicks: Mth.ceil(lengthInSeconds * 20) */
+	int32 LengthInTicks() const { return FMath::CeilToInt(LengthInSeconds * 20.f); }
+};
+
+/**
  * Definicija itema - sadrži podatke za item drop vizuale i UI.
  * Registrira se u UBlockRegistry.
  */
@@ -692,6 +732,10 @@ struct MINECRAFTCLONE_API FItemDefinition
 	 */
 	UPROPERTY(EditAnywhere, Category = "Item")
 	int32 SignTextColor = -1;
+
+	/** Pjesma ploce (JSON "jukeboxSong"); nevaljana = predmet ne ide u gramofon */
+	UPROPERTY()
+	FJukeboxSongDefinition JukeboxSong;
 
 	/** Je li definicija validna */
 	bool IsValid() const { return ItemType != EItemType::None; }

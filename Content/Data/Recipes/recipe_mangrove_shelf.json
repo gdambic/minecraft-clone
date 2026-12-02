@@ -1,0 +1,19 @@
+{
+  "id": "mangrove_shelf",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "   ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedMangroveLog"
+    }
+  },
+  "result": {
+    "item": "MangroveShelf",
+    "count": 6
+  },
+  "gridSize": 3
+}

@@ -69,7 +69,8 @@ STEPS = [
     ("step7", {"ChestBlock", "BarrelBlock",                                                       # dio 7a
                "BlastFurnaceBlock", "SmokerBlock",                                                # dio 7b
                "StonecutterBlock",                                                                # dio 7c
-               "ComposterBlock", "FlowerPotBlock"}),                                              # dio 7d
+               "ComposterBlock", "FlowerPotBlock",                                                 # dio 7d
+               "ShelfBlock", "JukeboxBlock", "DecoratedPotBlock"}),                               # dio 7e
 ]
 
 # Boja lisca po BlockColors (provjereno u bytecodeu): smreka i breza stalna boja (FoliageColor
@@ -153,6 +154,8 @@ MODEL_TINTS = {"vine": "foliage", "leaf_litter": "dryFoliage"}
 MODEL_BEHAVIORS = {
     "SlabBlock": "Slab",
     "ComposterBlock": "Composter",
+    "ShelfBlock": "Shelf",
+    "DecoratedPotBlock": "DecoratedPot",
     "FlowerPotBlock": "FlowerPot",
     "ButtonBlock": "Button",
     "ChainBlock": "Pillar",
@@ -220,7 +223,7 @@ BAMBOO_COLLISION = [[6.5, 0, 6.5, 9.5, 16, 9.5]]
 # Ponasanja kojima Minecraftova kolizija nije kutija oko modela: kolizija po stanju iz dumpa
 # (ograda i zid su visoki 1.5 bloka, otvorena vrata ograde nemaju koliziju)
 STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder", "WallHangingSign", "SnowLayer",
-                   "MossyCarpet", "BigDripleaf", "Cocoa", "Composter", "FlowerPot"}
+                   "MossyCarpet", "BigDripleaf", "Cocoa", "Composter", "FlowerPot", "Shelf", "DecoratedPot"}
 
 # Znakovi nemaju model u blockstates JSON-u: crta ih SignRenderer/HangingSignRenderer iz entitetskog
 # modela (entityModels u dumpu). Renderer modelu doda pomak, zakret oko y za -getYRotationDegrees,
@@ -243,6 +246,15 @@ SIGN_TEXTURE_SIZE = (64, 32)
 # pomaka dijela lid (ChestModel.setupAnim). Tekstura po vrsti (Sheets.chooseMaterial) je 64 x 64.
 CHEST_KINDS = (("single", "entity/chest/normal"), ("left", "entity/chest/normal_left"), ("right", "entity/chest/normal_right"))
 CHEST_TEXTURE_SIZE = 64
+
+# Ukrasna posuda (dio 7e) nema model u blockstates JSON-u: crta je DecoratedPotRenderer iz dva sloja (entityModels
+# decorated_pot_base: vrat, gornja i donja ploha, tekstura 32 x 32; decorated_pot_sides: cetiri strane, 16 x 16),
+# provjereno u bytecodeu. Renderer modelu doda samo zakret oko y za 180 - facing.toYRot oko sredine bloka. Strana
+# bez krhotine (posuda od cigli) crta Sheets.DECORATED_POT_SIDE. Lom alatom iz oznake breaks_decorated_pots razbije
+# posudu (cracked) i tada zvuci po SoundType.DECORATED_POT_CRACKED (getSoundType); inace po DECORATED_POT.
+POT_LAYERS = (("decorated_pot_base", "entity/decorated_pot/decorated_pot_base", 32),
+              ("decorated_pot_sides", "entity/decorated_pot/decorated_pot_side", 16))
+POT_SOUND, POT_CRACKED_SOUND = "DECORATED_POT", "DECORATED_POT_CRACKED"
 
 # Tekst na znaku (dio 4f2), provjereno u bytecodeu. Visina retka i najveca sirina retka su iz bloka
 # entiteta (SignBlockEntity 10 i 90, HangingSignBlockEntity 9 i 60), pomak teksta iz renderera
@@ -755,6 +767,31 @@ def chest_models(jar, block, properties):
     return result, {"atlas": [texture for _kind, texture in CHEST_KINDS], "icon": result["model"]}
 
 
+def pot_models(jar, block, properties):
+    """
+    Model i stanja ukrasne posude: oba sloja DecoratedPotRendera u jednom modelu, teksture slojeva slozene
+    slijeva nadesno u T_DecoratedPot. Zakret stanja je facing.toYRot - 180 (renderer zakrece za 180 - toYRot).
+    """
+    identity = _translate(0.0, 0.0, 0.0)
+    size = [sum(layer[2] for layer in POT_LAYERS), max(layer[2] for layer in POT_LAYERS)]
+    quads, offset = [], 0
+    for name, _texture, layer_size in POT_LAYERS:
+        sign_quads(jar.entity_models[name], identity, quads, (layer_size, layer_size), offset)
+        offset += layer_size
+    to_y_rot = {"south": 0, "west": 90, "north": 180, "east": 270}   # Direction.toYRot
+    variants = {}
+    for state in block["states"]:
+        values = dict(part.split("=") for part in state["state"].split(",") if part)
+        if values.get("waterlogged") == "true":
+            continue
+        key = ",".join("%s=%s" % (k, values[k]) for k in properties)
+        boxes = state["shape"]
+        shape = [min(b[i] for b in boxes) for i in range(3)] + [max(b[i] for b in boxes) for i in range(3, 6)]
+        variants[key] = {"yaw": (to_y_rot[values["facing"]] + 180) % 360, "shape": shape}
+    model = {"textureSize": size, "quads": quads}
+    return {"model": model, "variants": variants}, {"atlas": [layer[1] for layer in POT_LAYERS], "icon": model}
+
+
 def build_font(jar):
     """
     Font.json: slova Minecraftovih bitmap fontova, po BitmapProvider.Definition.load (provjereno u
@@ -1084,6 +1121,21 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             return entry
         if behavior == "Barrel":
             entry["fullCube"] = True
+        # Polica (dio 7e): tri polja (ShelfBlockEntity), desni klik zamijeni predmet iz ruke s poljem pod nisanom.
+        # Svjetlo prolazi kao kroz skrinju (lightBlock 1).
+        if behavior == "Shelf":
+            entry["containerSize"] = 3
+            entry["blocksLight"] = state["lightBlock"] > 1
+        # Ukrasna posuda (dio 7e): jedno polje (DecoratedPotBlockEntity) koje prima jednu hrpu, model iz renderera
+        if behavior == "DecoratedPot":
+            entry["containerSize"] = 1
+            entry["blocksLight"] = state["lightBlock"] > 1
+            entry["shatterTools"] = jar.item_tag("breaks_decorated_pots")
+            entry["crackedSoundGroup"] = snake_of_sound(POT_CRACKED_SOUND)
+            models, textures = pot_models(jar, block, entry["properties"])
+            entry.update(models)
+            entry["atlas"] = textures
+            return entry
         # Visoka pec i dimilica: puna neprozirna kocka s tri polja i prozorom peci, kao rucno pisana pec
         if behavior == "Furnace":
             entry["fullCube"] = True
@@ -1137,6 +1189,13 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry["biomeTint"] = LEAF_TINTS[short]
         return entry
 
+    # Gramofon (dio 7e): kocka s jednim poljem (JukeboxBlockEntity) i svojstvom has_record, koje ne mijenja izgled
+    if block["class"][0] == "JukeboxBlock":
+        entry["behavior"] = "Jukebox"
+        entry["containerSize"] = 1
+        entry["properties"] = {"has_record": ["false", "true"]}
+        return entry
+
     # Stanja koja mijenjaju izgled: os stupa i smjer glazirane terakote
     # Stanje 0 je ono koje svijet upisuje bez stanja: zadana vrijednost ide prva (deblo axis=y)
     # FallingBlock (pijesak, crveni pijesak): pada bez oslonca, kao sljunak
@@ -1168,6 +1227,9 @@ def item_texture(jar, item_id):
     short = item_id.split(":")[-1]
     definition = (jar.json("assets/minecraft/items/%s.json" % short) or {}).get("model", {})
     model = definition.get("model")
+    # Predmet koji crta renderer (minecraft:special, ukrasna posuda): osnovni model je u "base"
+    if isinstance(model, dict):
+        model = definition.get("base")
     _elements, textures = resolve_model(jar, model) if model else ([], {})
     texture = textures.get("layer0", "item/" + short).split(":")[-1]
     tint = next((t for t in definition.get("tints", []) if t.get("type") == "minecraft:grass"), None)
@@ -1195,6 +1257,13 @@ def item_entry(jar, item_id, fuel, display_block=None):
         entry["signTextColor"] = jar.dye_text_colors[short[:-4]]
     if short in fuel:
         entry["burnTime"] = fuel[short]
+    # Ploca (JukeboxPlayable): pjesma iz data/minecraft/jukebox_song (zvuk, trajanje, opis) i natpis "Now Playing"
+    if "jukeboxSong" in item:
+        song = jar.json("data/minecraft/jukebox_song/%s.json" % item["jukeboxSong"].split(":")[-1])
+        entry["jukeboxSong"] = {"soundEvent": song["sound_event"].split(":")[-1], "lengthInSeconds": song["length_in_seconds"],
+                                "comparatorOutput": song["comparator_output"],
+                                "description": jar.lang[song["description"]["translate"]],
+                                "nowPlaying": jar.lang["record.nowPlaying"]}
     entry["displayName"] = jar.lang.get("block.minecraft." + short) or jar.lang.get("item.minecraft." + short, name)
     if display_block:
         entry["material"] = MATERIAL.format(display_block)
@@ -1337,8 +1406,12 @@ def main():
             if not cube:
                 skipped.append(block_id.split(":")[-1] + " (nije kocka)")
                 continue
-        group = snake_of_sound(block["sound"])
-        sound_types[group] = block["sound"]
+        # DecoratedPotBlock.getSoundType: zvuk ovisi o stanju (cracked), polje bloka je zadani STONE
+        sound = POT_SOUND if block["class"][0] == "DecoratedPotBlock" else block["sound"]
+        group = snake_of_sound(sound)
+        sound_types[group] = sound
+        if block["class"][0] == "DecoratedPotBlock":
+            sound_types[snake_of_sound(POT_CRACKED_SOUND)] = POT_CRACKED_SOUND
         item_id = block["item"]
         entry = block_entry(jar, block_id, block, camel(item_id), group)
         if cube and "front" in cube:
@@ -1379,6 +1452,17 @@ def main():
         for item_id in EXTRA_ITEMS.get(step, []):
             if camel(item_id) not in hand_items:
                 items.append(item_entry(jar, "minecraft:" + item_id, fuel))
+    # Ploce za gramofon (dio 7e): svaki predmet s pjesmom; nemaju izvor u igri, pa leze samo u izlozbi
+    if "step7" in steps:
+        for item_id, item in sorted(registry["items"].items()):
+            if "jukeboxSong" in item and camel(item_id) not in hand_items:
+                items.append(item_entry(jar, item_id, fuel))
+
+    # Alati koji razbiju ukrasnu posudu: samo predmeti koje igra ima
+    known_now = hand_items | {e["itemType"] for e in items}
+    for entry in blocks:
+        if "shatterTools" in entry:
+            entry["shatterTools"] = sorted(camel(i) for i in entry["shatterTools"] if camel(i) in known_now)
 
     # Recepti: rezultat i sastojci su predmeti koje igra ima (stari i novi)
     known_items = hand_items | {e["itemType"] for e in items}
@@ -1462,10 +1546,15 @@ def main():
                        # ComposterBlock: punjenje (handleFill), puno (tick), praznjenje (extractProduce)
                        "block.composter.fill", "block.composter.fill_success", "block.composter.ready", "block.composter.empty",
                        "block.big_dripleaf.tilt_down", "block.big_dripleaf.tilt_up",   # BigDripleafBlock.setTiltAndScheduleTick, resetTilt
+                       # ShelfBlock.useItemOn (polica bez struje), DecoratedPotBlock.useItemOn i useWithoutItem
+                       "block.shelf.take_item", "block.shelf.single_swap", "block.shelf.place_item",
+                       "block.decorated_pot.insert", "block.decorated_pot.insert_fail",
                        # StonecutterScreen.mouseClicked (odabir recepta), StonecutterMenu rezultat (uzimanje)
                        "ui.stonecutter.select_recipe", "ui.stonecutter.take_result",
                        # EyeblossomBlock.Type: randomTick svira dugi zvuk, odgodeni tick (val prema susjedima) kratki
-                       "block.eyeblossom.open_long", "block.eyeblossom.open", "block.eyeblossom.close_long", "block.eyeblossom.close"})
+                       "block.eyeblossom.open_long", "block.eyeblossom.open", "block.eyeblossom.close_long", "block.eyeblossom.close"}
+                    # Pjesme ploca (JukeboxSongPlayer.play, LevelEventHandler dogadaj 1010)
+                    | {e["jukeboxSong"]["soundEvent"] for e in items if "jukeboxSong" in e})
     write_json(os.path.join(GENERATED_DIR, "SoundEvents.json"), sound_events(events))
     recipe_dir = os.path.join(DATA_DIR, "Recipes")
     os.makedirs(recipe_dir, exist_ok=True)
@@ -1481,8 +1570,10 @@ def main():
     ui.update(jar.sign_gui_textures)
     write_json(UI_TEXTURES_PATH, ui)
     # Slika predmeta koji se crta kao ravna slika (boje, lanac, staklena ploca)
+    # Id predmeta iz registra: ime igre se ne moze vratiti u id pravilom (music_disc_13 -> MusicDisc13)
+    item_ids = {camel(item_id): item_id for item_id in registry["items"]}
     write_json(os.path.join(minecraft_data.CACHE_DIR, "item_textures.json"),
-               {e["itemType"]: item_texture(jar, "minecraft:" + re.sub(r"(?<!^)(?=[A-Z])", "_", e["itemType"]).lower())
+               {e["itemType"]: item_texture(jar, item_ids[e["itemType"]])
                 for e in items if e["display"]["type"] == "sprite"})
 
     print("Blokova %d (novih u enumu %d), predmeta %d (novih %d), recepata %d, zvucnih grupa %d (novih %d)" % (

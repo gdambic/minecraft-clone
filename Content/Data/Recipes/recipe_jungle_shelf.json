@@ -1,0 +1,19 @@
+{
+  "id": "jungle_shelf",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "   ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedJungleLog"
+    }
+  },
+  "result": {
+    "item": "JungleShelf",
+    "count": 6
+  },
+  "gridSize": 3
+}

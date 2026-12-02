@@ -21,6 +21,9 @@ class UBlockCrackComponent;
 class AFallingBlock;
 class ASignTextActor;
 class ABlockPartActor;
+class AShelfItemsActor;
+class UAudioComponent;
+class USoundAttenuation;
 class UMaterialInterface;
 class UMaterialInstanceDynamic;
 class UMaterialParameterCollection;
@@ -45,14 +48,22 @@ struct FBlockParticle
 	float Gravity = 0.f;
 	/** Brzina se po ticku mnozi s ovim (plamen i dim 0.96, SuspendedTownParticle.tick 0.99) */
 	float Friction = 0.96f;
+	/** Gravitacija i trenje se po ticku mnoze s ovim (DustPlumeParticle.tick 0.88 i 0.92); ostale cestice 1 */
+	float GravityDecay = 1.f;
+	float FrictionDecay = 1.f;
 	bool bCollides = false;
 	FLinearColor Color = FLinearColor::White;
 };
 
-/** Vrste cestica blokova: plamen, dim, iskra kostanog brasna, spora koja pada i spora u zraku (cvijet spora) */
-constexpr int32 NumBlockParticleKinds = 5;
+/**
+ * Vrste cestica blokova: plamen, dim (i oblak prasine ukrasne posude, iste slicice), iskra kostanog brasna,
+ * spora koja pada, spora u zraku (cvijet spora) i nota gramofona
+ */
+constexpr int32 NumBlockParticleKinds = 6;
+constexpr int32 SmokeParticleKind = 1;
 constexpr int32 SporeFallParticleKind = 3;
 constexpr int32 SporeAirParticleKind = 4;
+constexpr int32 NoteParticleKind = 5;
 
 /** ComposterBlock: puno kompostiste (razina 7) postaje spremno nakon 20 tickova (addItem, onPlace) */
 constexpr int32 ComposterReadyTicks = 20;
@@ -504,8 +515,9 @@ public:
 	/** Minecraftov zvucni dogadaj (Generated/SoundEvents.json) u sredini bloka, npr. ui.stonecutter.take_result */
 	void PlayEventSoundAt(const FIntVector& Pos, FName Event);
 
-	/** Broj zvukova iz PlayEventSoundAt (za testove) */
+	/** Broj zvukova iz PlayEventSoundAt i dogadaj zadnjeg (za testove) */
 	int32 EventSoundsPlayed = 0;
+	FName LastEventSound;
 
 	/** Broj odradenih tickova blokova od pocetka igre (Minecraftov getGameTime) */
 	int64 GetBlockTickCount() const { return BlockTickCount; }
@@ -769,6 +781,27 @@ public:
 
 	/** Provjera kompostista i tegli ([COMPOST] u logu). Vraca trajanje testa. */
 	float RunCompostTest();
+
+	// === POLICA, GRAMOFON I UKRASNA POSUDA (VoxelWorldShelves.cpp, Docs/PLAN_AllBlocks.md, dio 7e) ===
+
+	/**
+	 * Desni klik hrpom iz ruke na policu, gramofon ili ukrasnu posudu (useItemOn, pa useWithoutItem).
+	 * HitLocation i HitNormal su tocka i stranica pogotka (polje police). InOutHeld je hrpa u ruci prije
+	 * i poslije klika. true = klik je potrosen i nista se dalje ne postavlja.
+	 */
+	bool UseBlockWithStack(FIntVector Pos, const FVector& HitLocation, const FVector& HitNormal, FInventorySlot& InOutHeld);
+
+	/** SelectableSlotContainer.getHitSlot police: polje 0-2 pod tockom pogotka na prednjoj stranici; -1 = nije prednja */
+	int32 GetShelfHitSlot(const FIntVector& Pos, const FVector& HitLocation, const FVector& HitNormal);
+
+	/** Zvucna grupa stanja bloka (DecoratedPotBlock.getSoundType: razbijena posuda); None = grupa bloka */
+	EBlockSoundGroup GetStateSoundGroup(const FIntVector& Pos, EBlockType Type) const;
+
+	/** Natpis "Now Playing" iznad hotbara (Gui.setNowPlaying): tekst i preostali tickovi (60 na pocetku); false = nema ga */
+	bool GetNowPlayingOverlay(FString& OutText, float& OutTicksLeft) const;
+
+	/** Provjera police, gramofona i ukrasne posude ([SHELF] u logu). Vraca trajanje testa. */
+	float RunShelfTest();
 
 	// === PEC (VoxelWorldFurnace.cpp, Docs/PLAN_Furnace.md) ===
 
@@ -1613,6 +1646,73 @@ private:
 
 	/** Slucajnost kompostista (Minecraftov level.random); test ga postavlja za ponovljive brojke */
 	FRandomStream ComposterRandom;
+
+	/** JukeboxBlockEntity.setTheItem s plocom: pjesma krene od nule, has_record, natpis "Now Playing" */
+	void StartJukeboxSong(const FIntVector& Pos, FBlockEntity& Entity);
+
+	/** JukeboxSongPlayer.stop: pjesma stane (dogadaj 1011 gasi zvuk) */
+	void StopJukeboxSong(const FIntVector& Pos, FBlockEntity& Entity);
+
+	/** JukeboxBlockEntity.popOutTheItem: ploca iskoci iznad gramofona, has_record se ugasi */
+	void PopOutJukeboxItem(const FIntVector& Pos, FBlockEntity& Entity);
+
+	/** JukeboxSongPlayer.tick (20 puta u sekundi dok je chunk ucitan): nota svakih 20 tickova, kraj pjesme */
+	void StepJukebox(const FIntVector& Pos, FBlockEntity& Entity);
+
+	/** Gasi zvuk gramofona ciji sadrzaj vise ne svira ili chunk nije u memoriji (BlockEntity.setRemoved) */
+	void SyncJukeboxAudio();
+
+	/** DecoratedPotBlockEntity.wobble: posuda se zaljulja (0 POSITIVE 7 tickova, 1 NEGATIVE 10 tickova) */
+	void WobbleDecoratedPot(const FIntVector& Pos, FBlockEntity& Entity, int32 Style);
+
+	/** DecoratedPotRenderer: zakret posude koja se ljulja, izmedu tickova (Partial 0..1) */
+	void UpdatePotWobbles(float Partial);
+
+	/** Transform vizuala bloka (instanca ili fokusirani actor) mimo stanja; posuda koja se ljulja */
+	void SetBlockVisualTransform(const FIntVector& Pos, const FTransform& Transform);
+
+	/** Predmeti na policama (ShelfRenderer): actor za svaku policu s predmetom u ucitanom chunku */
+	void SyncShelfItems();
+
+	/** DecoratedPotBlock.playerWillDestroy: alat iz ShatterTools razbije posudu (cracked) prije loma */
+	void ShatterDecoratedPot(const FIntVector& Pos, EItemType Tool);
+
+	/** Nota gramofona (NoteParticle) iznad bloka; NotePitch 0..1 zadaje boju */
+	void SpawnNoteParticle(const FVector& Position, float NotePitch);
+
+	/** Oblak prasine iz ukrasne posude (DustPlumeParticle) */
+	void SpawnDustPlumeParticle(const FVector& Position);
+
+	/** Particle(level, x, y, z, xa, ya, za): pocetna brzina cestice s nasumicnim smjerom, u blokovima po ticku */
+	FVector RandomParticleVelocity(const FVector& InitialVelocity);
+
+	/** Dio ticka proteklog od zadnjeg ticka blokova (0..1), za crtanje izmedu tickova */
+	float LastTickPartial = 0.f;
+
+	/** Visina tona zadnjeg zvuka punjenja posude (0.7 + 0.5 * punoca), za testove */
+	float LastPotInsertPitch = 0.f;
+
+	/** Zvuk pjesme po gramofonu dok svira */
+	UPROPERTY(Transient)
+	TMap<FIntVector, TObjectPtr<UAudioComponent>> JukeboxAudio;
+
+	/** LINEAR pad zvuka pjesme do 64 blokova (SimpleSoundInstance.forJukeboxSong, glasnoca 4 * 16) */
+	UPROPERTY(Transient)
+	TObjectPtr<USoundAttenuation> JukeboxAttenuation;
+
+	/** Predmeti na polici po polozaju police */
+	UPROPERTY(Transient)
+	TMap<FIntVector, TObjectPtr<AShelfItemsActor>> ShelfItemActors;
+
+	/** Posude koje se ljuljaju */
+	TSet<FIntVector> WobblingPots;
+
+	/** Gui.overlayMessageString i overlayMessageTime za "Now Playing" */
+	FString NowPlayingText;
+	int32 NowPlayingTicks = 0;
+
+	/** Broj pjesama koje su krenule (za testove; headless run zvuk ne svira) */
+	int32 JukeboxSongsStarted = 0;
 
 	/** Promjene nagiba lista (BlockTickCount, polozaj, nagib) za voxel.caveplanttest */
 	TArray<TTuple<int64, FIntVector, FString>> DripleafTiltLog;

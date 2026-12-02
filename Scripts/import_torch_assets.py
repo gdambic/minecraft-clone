@@ -17,8 +17,9 @@ najnovija verzija koja ima jar):
      slozi u jednu traku 64x8 i uveze kao T_Particle_Smoke, a iskru kostanog
      brasna (`textures/particle/glint.png`) kao T_Particle_Glint, a sporu
      cvijeta spora (particles/spore_blossom_air.json: drip_fall) kao
-     T_Particle_DripFall; izgradi M_BlockParticle te MI_ParticleFlame,
-     MI_ParticleSmoke, MI_ParticleGlint i MI_ParticleSpore u /Game/Blocks/Particles
+     T_Particle_DripFall, a notu gramofona (`textures/particle/note.png`) kao
+     T_Particle_Note; izgradi M_BlockParticle te MI_ParticleFlame, MI_ParticleSmoke,
+     MI_ParticleGlint, MI_ParticleSpore i MI_ParticleNote u /Game/Blocks/Particles
 
 Model baklje nije asset: C++ ga gradi iz polja "model" u Blocks.json.
 
@@ -281,6 +282,12 @@ def import_particles(jar):
         with open(drip_png, "wb") as handle:
             handle.write(jar.read("assets/minecraft/textures/particle/drip_fall.png"))
         sources["T_Particle_DripFall"] = drip_png
+
+        # Nota gramofona (particles/note.json: note); boju po visini tona daje NoteParticle
+        note_png = os.path.join(OUTPUT_DIR, "particle_note.png")
+        with open(note_png, "wb") as handle:
+            handle.write(jar.read("assets/minecraft/textures/particle/note.png"))
+        sources["T_Particle_Note"] = note_png
     except (KeyError, ValueError) as error:
         _fail("cestice: {0}".format(error))
         return
@@ -319,7 +326,8 @@ def import_particles(jar):
             ("MI_ParticleFlame", "T_Particle_Flame", 1.0),
             ("MI_ParticleSmoke", "T_Particle_Smoke", float(len(SMOKE_FRAMES))),
             ("MI_ParticleGlint", "T_Particle_Glint", 1.0),
-            ("MI_ParticleSpore", "T_Particle_DripFall", 1.0)):
+            ("MI_ParticleSpore", "T_Particle_DripFall", 1.0),
+            ("MI_ParticleNote", "T_Particle_Note", 1.0)):
         if texture_name not in textures:
             continue
         instance = _load("{0}/{1}.{1}".format(PARTICLE_DIR, instance_name))

@@ -40,11 +40,13 @@ namespace
 		TEXT("/Game/Blocks/Particles/MI_ParticleSmoke.MI_ParticleSmoke"),
 		TEXT("/Game/Blocks/Particles/MI_ParticleGlint.MI_ParticleGlint"),
 		TEXT("/Game/Blocks/Particles/MI_ParticleSpore.MI_ParticleSpore"),
-		TEXT("/Game/Blocks/Particles/MI_ParticleSpore.MI_ParticleSpore")
+		TEXT("/Game/Blocks/Particles/MI_ParticleSpore.MI_ParticleSpore"),
+		TEXT("/Game/Blocks/Particles/MI_ParticleNote.MI_ParticleNote")
 	};
 
 	const TCHAR* GParticleComponentNames[NumBlockParticleKinds] = {
-		TEXT("ISM_ParticleFlame"), TEXT("ISM_ParticleSmoke"), TEXT("ISM_ParticleGlint"), TEXT("ISM_ParticleSporeFall"), TEXT("ISM_ParticleSporeAir")
+		TEXT("ISM_ParticleFlame"), TEXT("ISM_ParticleSmoke"), TEXT("ISM_ParticleGlint"), TEXT("ISM_ParticleSporeFall"), TEXT("ISM_ParticleSporeAir"),
+		TEXT("ISM_ParticleNote")
 	};
 
 	/**
@@ -183,6 +185,21 @@ void AVoxelWorld::EnsureParticleComponents()
 	}
 }
 
+FVector AVoxelWorld::RandomParticleVelocity(const FVector& InitialVelocity)
+{
+	// Particle(level, x, y, z, xa, ya, za): zadana brzina plus nasumican smjer, pa duljina
+	// (r + r + 1) * 0.15 * 0.4 i 0.1 prema gore
+	FVector Velocity(
+		InitialVelocity.X + (ParticleRandom.FRand() * 2.f - 1.f) * 0.4f,
+		InitialVelocity.Y + (ParticleRandom.FRand() * 2.f - 1.f) * 0.4f,
+		InitialVelocity.Z + (ParticleRandom.FRand() * 2.f - 1.f) * 0.4f);
+	const double Speed = (ParticleRandom.FRand() + ParticleRandom.FRand() + 1.f) * 0.15f;
+	const double Length = FMath::Max(Velocity.Size(), UE_DOUBLE_SMALL_NUMBER);
+	Velocity = Velocity / Length * Speed * 0.4;
+	Velocity.Z += 0.1;
+	return Velocity;
+}
+
 void AVoxelWorld::SpawnBlockParticle(int32 Kind, const FVector& Position, const FVector& InitialVelocity)
 {
 	FBlockParticle Particle;
@@ -202,16 +219,7 @@ void AVoxelWorld::SpawnBlockParticle(int32 Kind, const FVector& Position, const 
 		return;
 	}
 
-	// Particle(level, x, y, z, xa, ya, za): zadana brzina plus nasumican smjer, pa duljina
-	// (r + r + 1) * 0.15 * 0.4 i 0.1 prema gore
-	FVector Velocity(
-		InitialVelocity.X + (ParticleRandom.FRand() * 2.f - 1.f) * 0.4f,
-		InitialVelocity.Y + (ParticleRandom.FRand() * 2.f - 1.f) * 0.4f,
-		InitialVelocity.Z + (ParticleRandom.FRand() * 2.f - 1.f) * 0.4f);
-	const double Speed = (ParticleRandom.FRand() + ParticleRandom.FRand() + 1.f) * 0.15f;
-	const double Length = FMath::Max(Velocity.Size(), UE_DOUBLE_SMALL_NUMBER);
-	Velocity = Velocity / Length * Speed * 0.4;
-	Velocity.Z += 0.1;
+	FVector Velocity = RandomParticleVelocity(InitialVelocity);
 
 	// SingleQuadParticle: quadSize = 0.1 * (r * 0.5 + 0.5) * 2
 	Particle.QuadSize = 0.1f * (ParticleRandom.FRand() * 0.5f + 0.5f) * 2.f;
@@ -241,6 +249,19 @@ void AVoxelWorld::SpawnBlockParticle(int32 Kind, const FVector& Position, const 
 		Particle.Friction = 1.f;
 		Particle.bCollides = false;
 		Particle.Color = SporeColor();
+	}
+	else if (Kind == NoteParticleKind)
+	{
+		// NoteParticle: brzina na stotinku i 0.2 prema gore, trenje 0.66, ubrzanje kad je put gore zatvoren,
+		// velicina * 1.5, trajanje 6 tickova. Boja dolazi iz SpawnNoteParticle (visina tona).
+		Velocity *= 0.01;
+		Velocity.Z += 0.2;
+		Particle.QuadSize *= 1.5f;
+		Particle.Lifetime = 6;
+		Particle.Gravity = 0.f;
+		Particle.Friction = 0.66f;
+		Particle.bCollides = true;
+		Particle.Color = FLinearColor::White;
 	}
 	else if (Kind == 2)
 	{
@@ -397,6 +418,8 @@ void AVoxelWorld::StepBlockParticles()
 				Particles.RemoveAtSwap(Index);
 				continue;
 			}
+			Particle.Gravity *= Particle.GravityDecay;
+			Particle.Friction *= Particle.FrictionDecay;
 			Particle.Velocity.Z -= (Kind == SporeFallParticleKind ? 1.0 : 0.04) * Particle.Gravity;
 
 			// Particle.move: os po os; puna kocka zaustavlja cesticu koja ima fiziku (dim)
@@ -482,7 +505,7 @@ void AVoxelWorld::UpdateBlockParticleVisuals(float PartialTick)
 			// SingleQuadParticle crta kvadrat od -size do +size, pa je stranica dvostruka.
 			// SuspendedTownParticle ne mijenja velicinu
 			const float Size = Kind == 0 ? Particle.QuadSize * (1.f - Progress * Progress * 0.5f)
-				: Kind == 1 ? Particle.QuadSize * FMath::Clamp(Progress * 32.f, 0.f, 1.f)
+				: Kind == 1 || Kind == NoteParticleKind ? Particle.QuadSize * FMath::Clamp(Progress * 32.f, 0.f, 1.f)
 				: Particle.QuadSize;
 			const FVector Position = FMath::Lerp(Particle.PreviousPosition, Particle.Position, (double)PartialTick);
 			Transforms.Emplace(CameraRotation, WorldOrigin + Position * BlockSize, FVector(2.f * Size * BlockSize));

@@ -362,6 +362,13 @@ public class BlockDump
 		Field soundEventLocation = field("net.minecraft.sounds.SoundEvent", "location");
 
 		Method maxStack = method(ITEM, "getDefaultMaxStackSize");
+		// Ploca za gramofon: pjesma iz komponente JUKEBOX_PLAYABLE (JukeboxPlayable.song -> EitherHolder.key)
+		Method itemComponents = method(ITEM, "components");
+		Method componentGet = method("net.minecraft.core.component.DataComponentGetter", "get", "net.minecraft.core.component.DataComponentType");
+		Object jukeboxPlayable = field("net.minecraft.core.component.DataComponents", "JUKEBOX_PLAYABLE").get(null);
+		Field playableSong = field("net.minecraft.world.item.JukeboxPlayable", "song");
+		Method eitherKey = method("net.minecraft.world.item.EitherHolder", "key");
+		Method keyIdentifier = method("net.minecraft.resources.ResourceKey", "identifier");
 		Class<?> blockItemClass = cls("net.minecraft.world.item.BlockItem");
 		Method blockItemBlock = method("net.minecraft.world.item.BlockItem", "getBlock");
 		Class<?> wallItemClass = cls("net.minecraft.world.item.StandingAndWallBlockItem");
@@ -568,6 +575,11 @@ public class BlockDump
 			out.print(",\n\"chest_left\":" + modelPart(bakeRoot.invoke(method(chestModel, "createDoubleBodyLeftLayer").invoke(null))));
 			out.print(",\n\"chest_right\":" + modelPart(bakeRoot.invoke(method(chestModel, "createDoubleBodyRightLayer").invoke(null))));
 
+			// Ukrasna posuda (DecoratedPotRenderer): vrat, gornja i donja ploha, te cetiri strane
+			String potRenderer = "net.minecraft.client.renderer.blockentity.DecoratedPotRenderer";
+			out.print(",\n\"decorated_pot_base\":" + modelPart(bakeRoot.invoke(method(potRenderer, "createBaseLayer").invoke(null))));
+			out.print(",\n\"decorated_pot_sides\":" + modelPart(bakeRoot.invoke(method(potRenderer, "createSidesLayer").invoke(null))));
+
 			// Zvukovi bloka po SoundType: dogadaji (block.glass.break...) te glasnoca i visina
 			out.println("\n},\"soundTypes\":{");
 			String soundTypeClass = "net.minecraft.world.level.block.SoundType";
@@ -612,6 +624,12 @@ public class BlockDump
 				if (wallItemClass.isInstance(item))
 				{
 					out.print(",\"wallBlock\":" + quote(getKey.invoke(blockRegistry, wallBlock.get(item))));
+				}
+				Object playable = componentGet.invoke(itemComponents.invoke(item), jukeboxPlayable);
+				if (playable != null)
+				{
+					Object songKey = ((java.util.Optional<?>) eitherKey.invoke(playableSong.get(playable))).orElseThrow();
+					out.print(",\"jukeboxSong\":" + quote(keyIdentifier.invoke(songKey)));
 				}
 				if (compostables.containsKey(item))
 				{

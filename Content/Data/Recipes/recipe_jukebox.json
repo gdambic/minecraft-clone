@@ -1,0 +1,33 @@
+{
+  "id": "jukebox",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "items": [
+        "OakPlanks",
+        "SprucePlanks",
+        "BirchPlanks",
+        "JunglePlanks",
+        "AcaciaPlanks",
+        "DarkOakPlanks",
+        "PaleOakPlanks",
+        "MangrovePlanks",
+        "BambooPlanks",
+        "CherryPlanks"
+      ]
+    },
+    "X": {
+      "item": "Diamond"
+    }
+  },
+  "result": {
+    "item": "Jukebox",
+    "count": 1
+  },
+  "gridSize": 3
+}

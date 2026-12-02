@@ -393,7 +393,23 @@ void AVoxelWorld::SpawnShowcaseItems()
 		}
 		RowY += 2;
 	}
-	UE_LOG(LogTemp, Log, TEXT("VoxelWorld: izlozba predmeta - krampe, sjekire, lopate i macevi u redovima Y=14, 16, 18, 20, X=4..14"));
+	// Ploce za gramofon (dio 7e) nemaju izvor u igri: sve leze u redu Y = 22, jedna do druge
+	int32 DiscX = 4;
+	if (const UBlockRegistry* Registry = UBlockRegistry::Get(this))
+	{
+		const UEnum* ItemEnum = StaticEnum<EItemType>();
+		for (int32 Index = 0; Index < ItemEnum->NumEnums() - 1; Index++)
+		{
+			const EItemType Item = (EItemType)ItemEnum->GetValueByIndex(Index);
+			const FItemDefinition* Def = Registry->GetItemDefinition(Item);
+			if (Def && Def->JukeboxSong.IsValid())
+			{
+				AItemDrop::SpawnItemDrop(this, Item, GridToWorld(DiscX, 22, GetGroundHeightAt(DiscX, 22) + 2));
+				DiscX++;
+			}
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("VoxelWorld: izlozba predmeta - krampe, sjekire, lopate i macevi u redovima Y=14, 16, 18, 20, X=4..14; ploce Y=22, X=4..%d"), DiscX - 1);
 }
 
 FTransform AVoxelWorld::GetBlockInstanceTransform(const FIntVector& Pos, EBlockType Type, uint16 State)
@@ -1087,6 +1103,17 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 		case EBlockBehavior::Facing:
 			// GlazedTerracottaBlock.getStateForPlacement: facing = getHorizontalDirection().getOpposite()
 			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal * -1));
+			break;
+
+		case EBlockBehavior::Shelf:
+			// ShelfBlock.getStateForPlacement: facing = getHorizontalDirection().getOpposite(); powered = hasNeighborSignal,
+			// a struje u igri nema
+			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal * -1));
+			break;
+
+		case EBlockBehavior::DecoratedPot:
+			// DecoratedPotBlock.getStateForPlacement: facing = getHorizontalDirection (bez okretanja), cracked = false
+			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal));
 			break;
 
 		case EBlockBehavior::Chest:

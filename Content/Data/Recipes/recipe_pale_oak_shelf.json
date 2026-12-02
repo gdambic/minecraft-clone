@@ -1,0 +1,19 @@
+{
+  "id": "pale_oak_shelf",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "   ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedPaleOakLog"
+    }
+  },
+  "result": {
+    "item": "PaleOakShelf",
+    "count": 6
+  },
+  "gridSize": 3
+}

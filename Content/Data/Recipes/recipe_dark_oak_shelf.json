@@ -1,0 +1,19 @@
+{
+  "id": "dark_oak_shelf",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "   ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedDarkOakLog"
+    }
+  },
+  "result": {
+    "item": "DarkOakShelf",
+    "count": 6
+  },
+  "gridSize": 3
+}

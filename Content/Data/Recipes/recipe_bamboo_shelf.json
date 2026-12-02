@@ -1,0 +1,19 @@
+{
+  "id": "bamboo_shelf",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "   ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedBambooBlock"
+    }
+  },
+  "result": {
+    "item": "BambooShelf",
+    "count": 6
+  },
+  "gridSize": 3
+}

@@ -237,6 +237,8 @@ void AVoxelWorld::Tick(float DeltaSeconds)
 	TickFurnaces(DeltaSeconds);
 	TickBlocks(DeltaSeconds);
 	SyncSignTexts();
+	SyncShelfItems();
+	SyncJukeboxAudio();
 	FlushLightDirty();
 	UpdateLightIntensity();
 	TickBlockParticles(DeltaSeconds);
@@ -555,8 +557,11 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 
 			// Redovi izlozbe su sjeverno od mjesta na kojem igrac pocinje, pa pec, skrinja i bacva gledaju na jug, prema njemu.
 			// Lisce u izlozbi nema debla, pa je postavljeno kao da ga je postavio igrac (ne trune)
+			// Polica gleda prema igracu, a ukrasna posuda kao da ju je postavio igrac koji gleda na sjever
 			Params.ShowcaseStates.Add(Def.Behavior == EBlockBehavior::Furnace || Def.Behavior == EBlockBehavior::Chest || Def.Behavior == EBlockBehavior::Barrel
+				|| Def.Behavior == EBlockBehavior::Shelf
 				? Def.WithStatePropertyValue(0, TEXT("facing"), TEXT("south"))
+				: Def.Behavior == EBlockBehavior::DecoratedPot ? Def.WithStatePropertyValue(0, TEXT("facing"), TEXT("north"))
 				: Def.Behavior == EBlockBehavior::Leaves ? Def.WithStatePropertyValue(0, TEXT("persistent"), TEXT("true"))
 				: 0);
 		}
@@ -2959,6 +2964,12 @@ void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems, EItemType Tool
 		return;
 	}
 
+	// Lik koji lomi ukrasnu posudu alatom je prvo razbije (DecoratedPotBlock.playerWillDestroy)
+	if (bByEntity)
+	{
+		ShatterDecoratedPot(Pos, Tool);
+	}
+
 	if (bDropItems)
 	{
 		TArray<FLootDrop> Drops;
@@ -3008,6 +3019,21 @@ void AVoxelWorld::GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, T
 	Context.Block = Type;
 	Context.State = State;
 	Context.BlockDef = Def;
+	if (Def->Behavior == EBlockBehavior::DecoratedPot)
+	{
+		// DecoratedPotBlock.getDrops: krhotine su strane posude (PotDecorations.ordered: back, left, right, front);
+		// strana bez krhotine daje ciglu, a igra krhotina nema
+		Context.DynamicDrops = [](const FString& Name, TArray<FLootDrop>& Out)
+		{
+			if (Name == TEXT("sherds"))
+			{
+				for (int32 Side = 0; Side < 4; Side++)
+				{
+					Out.Add({ EItemType::Brick, 1 });
+				}
+			}
+		};
+	}
 	Context.Tool = Tool;
 	Context.bHasEntity = bByEntity;
 	Context.Random = Random ? Random : &LocalRandom;
@@ -3063,7 +3089,7 @@ void AVoxelWorld::NotifyBlockDestroyed(FIntVector GridPosition, EBlockType Destr
 	// Jedina tocka kroz koju prolazi svako unistenje (kopanje, DestroyBlockAt,
 	// leaf decay), a chunk unload ne ide kroz nju - zato zvuk loma stoji ovdje.
 	UBlockSoundLibrary::PlayBlockSound(this, DestroyedType, EBlockSoundEvent::Break,
-		GridToWorld(GridPosition.X, GridPosition.Y, GridPosition.Z));
+		GridToWorld(GridPosition.X, GridPosition.Y, GridPosition.Z), GetStateSoundGroup(GridPosition, DestroyedType));
 
 	// Razbijen blok sa sadrzajem (pec) ispusti sve sto je u njemu, cime god bio
 	// razbijen (BaseContainerBlockEntity.preRemoveSideEffects)

@@ -151,6 +151,19 @@ private:
 	/** Postavi alfu/vidljivost natpisa prema ItemNameTimeLeft */
 	void ApplyItemNameOpacity();
 
+	/**
+	 * Natpis iznad imena predmeta (Gui.renderOverlayMessage: "Now Playing" gramofona). Nastaje u kodu kao
+	 * kopija SelectedItemName jedan redak iznad njega (Minecraft: 68 prema 59 GUI piksela od dna).
+	 */
+	UPROPERTY()
+	TObjectPtr<UTextBlock> OverlayMessage;
+
+	/** Svijet iz kojeg se cita natpis */
+	TWeakObjectPtr<class AVoxelWorld> OverlayWorld;
+
+	/** Natpis po stanju svijeta: alfa min(1, t / 20), boja hsv(t / 50, 0.7, 0.6) uz t = preostali tickovi */
+	void UpdateOverlayMessage();
+
 	/** Provjeri je li index validan za hotbar */
 	bool IsValidHotbarIndex(int32 Index) const;
 

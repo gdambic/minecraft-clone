@@ -69,7 +69,10 @@ enum class EBlockSoundGroup : uint8
 	BambooSapling,
 	BigDripleaf,
 	CaveVines,
-	SmallDripleaf
+	SmallDripleaf,
+	DecoratedPot,
+	DecoratedPotCracked,
+	Shelf
 };
 
 /** Dogadaj koji se cuje - svaki ima vlastitu listu sampleova u grupi. */

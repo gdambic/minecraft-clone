@@ -95,7 +95,7 @@ namespace
 }
 
 UAudioComponent* UBlockSoundLibrary::PlayBlockSound(const UObject* WorldContextObject, EBlockType BlockType,
-	EBlockSoundEvent Event, const FVector& Location)
+	EBlockSoundEvent Event, const FVector& Location, EBlockSoundGroup GroupOverride)
 {
 	if (BlockType == EBlockType::Air)
 	{
@@ -108,7 +108,7 @@ UAudioComponent* UBlockSoundLibrary::PlayBlockSound(const UObject* WorldContextO
 		return nullptr;
 	}
 
-	USoundBase* Sound = Registry->GetRandomBlockSound(BlockType, Event);
+	USoundBase* Sound = Registry->GetRandomBlockSound(BlockType, Event, GroupOverride);
 	if (!Sound)
 	{
 		return nullptr;

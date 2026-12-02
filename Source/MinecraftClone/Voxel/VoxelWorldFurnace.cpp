@@ -7,6 +7,7 @@
 #include "Block.h"
 #include "BlockMiningComponent.h"
 #include "BlockRegistry.h"
+#include "Components/AudioComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
@@ -258,6 +259,11 @@ int32 AVoxelWorld::StepLoadedFurnaces()
 			StepFurnace(Pair.Key, Pair.Value);
 			Stepped++;
 		}
+		// JukeboxBlock.getTicker: pjesma tece dok je chunk u memoriji
+		else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Jukebox)
+		{
+			StepJukebox(Pair.Key, Pair.Value);
+		}
 	}
 	for (const FIntVector& Pos : Orphans)
 	{
@@ -285,8 +291,28 @@ void AVoxelWorld::TickFurnaces(float DeltaSeconds)
 void AVoxelWorld::RemoveBlockEntityAt(const FIntVector& Pos, bool bDropContents)
 {
 	FBlockEntity Data;
-	if (!BlockEntities.RemoveAndCopyValue(Pos, Data) || !bDropContents)
+	if (!BlockEntities.RemoveAndCopyValue(Pos, Data))
 	{
+		return;
+	}
+	// Gramofon (JukeboxBlockEntity.setRemoved): zvuk pjesme stane
+	TObjectPtr<UAudioComponent> Audio;
+	if (JukeboxAudio.RemoveAndCopyValue(Pos, Audio) && Audio)
+	{
+		Audio->Stop();
+	}
+	if (!bDropContents)
+	{
+		return;
+	}
+	// JukeboxBlockEntity.preRemoveSideEffects -> popOutTheItem: ploca iskoci iznad bloka
+	if (BehaviorByType[(uint16)Data.Type] == EBlockBehavior::Jukebox)
+	{
+		if (Data.Slots.Num() > 0 && !Data.Slots[0].IsEmpty())
+		{
+			const FVector Offset((ParticleRandom.FRand() - 0.5f) * 0.7f, (ParticleRandom.FRand() - 0.5f) * 0.7f, 0.51f);
+			AItemDrop::SpawnItemDrop(this, Data.Slots[0].ItemType, GridToWorld(Pos.X, Pos.Y, Pos.Z) + Offset * BlockSize);
+		}
 		return;
 	}
 

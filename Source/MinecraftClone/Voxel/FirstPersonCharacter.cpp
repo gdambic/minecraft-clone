@@ -736,6 +736,18 @@ void AFirstPersonCharacter::PlaceBlock()
 		}
 	}
 
+	// Polica, gramofon i ukrasna posuda: hrpa iz ruke (polica je zamijeni cijelu, polje po tocki pogotka)
+	{
+		const int32 HeldIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
+		FInventorySlot Held = InventoryComponent->GetSlot(HeldIndex);
+		if (!(bDescendHeld && !Held.IsEmpty())
+			&& VoxelWorld->UseBlockWithStack(CurrentlyLookedAtBlock->GridPosition, CurrentHitLocation, CurrentHitNormal, Held))
+		{
+			InventoryComponent->SetSlot(HeldIndex, Held.IsEmpty() ? EItemType::None : Held.ItemType, Held.IsEmpty() ? 0 : Held.Quantity);
+			return;
+		}
+	}
+
 	// Kompostiste i tegla (useItemOn, pa useWithoutItem); Shift s predmetom preskace blok kao kod znaka
 	{
 		const FInventorySlot HeldSlot = InventoryComponent->GetSlot(UInventoryComponent::HotbarStartIndex + SelectedItemIndex);

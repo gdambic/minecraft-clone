@@ -120,6 +120,24 @@ namespace
 			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Potted);
 			Def.PottedPlant = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
 		}
+		const TArray<TSharedPtr<FJsonValue>>* ShatterTools = nullptr;
+		if (Entry->TryGetArrayField(TEXT("shatterTools"), ShatterTools))
+		{
+			for (const TSharedPtr<FJsonValue>& Tool : *ShatterTools)
+			{
+				const int64 Value = StaticEnum<EItemType>()->GetValueByNameString(Tool->AsString());
+				if (Value != INDEX_NONE)
+				{
+					Def.ShatterTools.Add((EItemType)Value);
+				}
+			}
+		}
+		FString CrackedGroup;
+		if (Entry->TryGetStringField(TEXT("crackedSoundGroup"), CrackedGroup))
+		{
+			const int64 Value = StaticEnum<EBlockSoundGroup>()->GetValueByNameString(CrackedGroup);
+			Def.CrackedSoundGroup = Value == INDEX_NONE ? EBlockSoundGroup::None : (EBlockSoundGroup)Value;
+		}
 		FString Carved;
 		if (Entry->TryGetStringField(TEXT("shearsCarve"), Carved))
 		{
@@ -931,12 +949,14 @@ EBlockSoundGroup UBlockRegistry::GetBlockSoundGroup(EBlockType BlockType) const
 	return BlockSoundSets.Contains(Group) ? Group : EBlockSoundGroup::Stone;
 }
 
-USoundBase* UBlockRegistry::GetRandomBlockSound(EBlockType BlockType, EBlockSoundEvent Event)
+USoundBase* UBlockRegistry::GetRandomBlockSound(EBlockType BlockType, EBlockSoundEvent Event, EBlockSoundGroup GroupOverride)
 {
-	const EBlockSoundGroup Group = GetBlockSoundGroup(BlockType);
+	// Zvuk po stanju (razbijena ukrasna posuda): grupa stanja umjesto grupe bloka
+	const EBlockSoundGroup Group = GroupOverride != EBlockSoundGroup::None && BlockSoundSets.Contains(GroupOverride)
+		? GroupOverride : GetBlockSoundGroup(BlockType);
 
 	const FBlockDefinition* Def = GetBlockDefinition(BlockType);
-	if ((!Def || Def->SoundGroup != Group) && !ReportedSoundFallbacks.Contains(BlockType))
+	if ((!Def || (Def->SoundGroup != Group && Group != GroupOverride)) && !ReportedSoundFallbacks.Contains(BlockType))
 	{
 		ReportedSoundFallbacks.Add(BlockType);
 		UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s' nema sound grupu - koristim Stone"),

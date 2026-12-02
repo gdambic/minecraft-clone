@@ -588,5 +588,17 @@ enum class EBlockType : uint16
 	PottedRedTulip,
 	PottedSpruceSapling,
 	PottedTorchflower,
-	PottedWhiteTulip
+	PottedWhiteTulip,
+	AcaciaShelf,
+	BambooShelf,
+	BirchShelf,
+	CherryShelf,
+	DarkOakShelf,
+	DecoratedPot,
+	Jukebox,
+	JungleShelf,
+	MangroveShelf,
+	OakShelf,
+	PaleOakShelf,
+	SpruceShelf
 };

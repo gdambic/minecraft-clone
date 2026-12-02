@@ -1,0 +1,19 @@
+{
+  "id": "oak_shelf",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "   ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedOakLog"
+    }
+  },
+  "result": {
+    "item": "OakShelf",
+    "count": 6
+  },
+  "gridSize": 3
+}

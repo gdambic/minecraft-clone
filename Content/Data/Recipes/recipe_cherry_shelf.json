@@ -1,0 +1,19 @@
+{
+  "id": "cherry_shelf",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "   ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedCherryLog"
+    }
+  },
+  "result": {
+    "item": "CherryShelf",
+    "count": 6
+  },
+  "gridSize": 3
+}

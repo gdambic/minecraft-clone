@@ -1,0 +1,19 @@
+{
+  "id": "acacia_shelf",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "   ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedAcaciaLog"
+    }
+  },
+  "result": {
+    "item": "AcaciaShelf",
+    "count": 6
+  },
+  "gridSize": 3
+}

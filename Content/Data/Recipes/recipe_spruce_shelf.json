@@ -1,0 +1,19 @@
+{
+  "id": "spruce_shelf",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "   ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "StrippedSpruceLog"
+    }
+  },
+  "result": {
+    "item": "SpruceShelf",
+    "count": 6
+  },
+  "gridSize": 3
+}

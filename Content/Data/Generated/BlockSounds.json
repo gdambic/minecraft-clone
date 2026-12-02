@@ -749,6 +749,94 @@
     }
   },
   {
+    "group": "DecoratedPot",
+    "hit": [
+      "/Game/Audio/Blocks/DecoratedPot/Hit_1",
+      "/Game/Audio/Blocks/DecoratedPot/Hit_2",
+      "/Game/Audio/Blocks/DecoratedPot/Hit_3",
+      "/Game/Audio/Blocks/DecoratedPot/Hit_4",
+      "/Game/Audio/Blocks/DecoratedPot/Hit_5"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/DecoratedPot/Break_1",
+      "/Game/Audio/Blocks/DecoratedPot/Break_2",
+      "/Game/Audio/Blocks/DecoratedPot/Break_3",
+      "/Game/Audio/Blocks/DecoratedPot/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/DecoratedPot/Place_1",
+      "/Game/Audio/Blocks/DecoratedPot/Place_2",
+      "/Game/Audio/Blocks/DecoratedPot/Place_3",
+      "/Game/Audio/Blocks/DecoratedPot/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/decorated_pot/step1.ogg",
+        "block/decorated_pot/step2.ogg",
+        "block/decorated_pot/step3.ogg",
+        "block/decorated_pot/step4.ogg",
+        "block/decorated_pot/step5.ogg"
+      ],
+      "break": [
+        "block/decorated_pot/break1.ogg",
+        "block/decorated_pot/break2.ogg",
+        "block/decorated_pot/break3.ogg",
+        "block/decorated_pot/break4.ogg"
+      ],
+      "place": [
+        "block/decorated_pot/break1.ogg",
+        "block/decorated_pot/break2.ogg",
+        "block/decorated_pot/break3.ogg",
+        "block/decorated_pot/break4.ogg"
+      ]
+    }
+  },
+  {
+    "group": "DecoratedPotCracked",
+    "hit": [
+      "/Game/Audio/Blocks/DecoratedPotCracked/Hit_1",
+      "/Game/Audio/Blocks/DecoratedPotCracked/Hit_2",
+      "/Game/Audio/Blocks/DecoratedPotCracked/Hit_3",
+      "/Game/Audio/Blocks/DecoratedPotCracked/Hit_4",
+      "/Game/Audio/Blocks/DecoratedPotCracked/Hit_5"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/DecoratedPotCracked/Break_1",
+      "/Game/Audio/Blocks/DecoratedPotCracked/Break_2",
+      "/Game/Audio/Blocks/DecoratedPotCracked/Break_3",
+      "/Game/Audio/Blocks/DecoratedPotCracked/Break_4",
+      "/Game/Audio/Blocks/DecoratedPotCracked/Break_5"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/DecoratedPotCracked/Place_1",
+      "/Game/Audio/Blocks/DecoratedPotCracked/Place_2",
+      "/Game/Audio/Blocks/DecoratedPotCracked/Place_3",
+      "/Game/Audio/Blocks/DecoratedPotCracked/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/decorated_pot/step1.ogg",
+        "block/decorated_pot/step2.ogg",
+        "block/decorated_pot/step3.ogg",
+        "block/decorated_pot/step4.ogg",
+        "block/decorated_pot/step5.ogg"
+      ],
+      "break": [
+        "block/decorated_pot/shatter1.ogg",
+        "block/decorated_pot/shatter2.ogg",
+        "block/decorated_pot/shatter3.ogg",
+        "block/decorated_pot/shatter4.ogg",
+        "block/decorated_pot/shatter5.ogg"
+      ],
+      "place": [
+        "block/decorated_pot/break1.ogg",
+        "block/decorated_pot/break2.ogg",
+        "block/decorated_pot/break3.ogg",
+        "block/decorated_pot/break4.ogg"
+      ]
+    }
+  },
+  {
     "group": "Deepslate",
     "hit": [
       "/Game/Audio/Blocks/Deepslate/Hit_1",
@@ -1960,6 +2048,57 @@
         "block/scaffold/place2.ogg",
         "block/scaffold/place3.ogg",
         "block/scaffold/place4.ogg"
+      ]
+    }
+  },
+  {
+    "group": "Shelf",
+    "hit": [
+      "/Game/Audio/Blocks/Shelf/Hit_1",
+      "/Game/Audio/Blocks/Shelf/Hit_2",
+      "/Game/Audio/Blocks/Shelf/Hit_3",
+      "/Game/Audio/Blocks/Shelf/Hit_4",
+      "/Game/Audio/Blocks/Shelf/Hit_5"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Shelf/Break_1",
+      "/Game/Audio/Blocks/Shelf/Break_2",
+      "/Game/Audio/Blocks/Shelf/Break_3",
+      "/Game/Audio/Blocks/Shelf/Break_4",
+      "/Game/Audio/Blocks/Shelf/Break_5",
+      "/Game/Audio/Blocks/Shelf/Break_6"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Shelf/Place_1",
+      "/Game/Audio/Blocks/Shelf/Place_2",
+      "/Game/Audio/Blocks/Shelf/Place_3",
+      "/Game/Audio/Blocks/Shelf/Place_4",
+      "/Game/Audio/Blocks/Shelf/Place_5",
+      "/Game/Audio/Blocks/Shelf/Place_6"
+    ],
+    "sources": {
+      "hit": [
+        "block/chiseled_bookshelf/step1.ogg",
+        "block/chiseled_bookshelf/step2.ogg",
+        "block/chiseled_bookshelf/step3.ogg",
+        "block/chiseled_bookshelf/step4.ogg",
+        "block/chiseled_bookshelf/step5.ogg"
+      ],
+      "break": [
+        "block/chiseled_bookshelf/break1.ogg",
+        "block/chiseled_bookshelf/break2.ogg",
+        "block/chiseled_bookshelf/break3.ogg",
+        "block/chiseled_bookshelf/break4.ogg",
+        "block/chiseled_bookshelf/break5.ogg",
+        "block/chiseled_bookshelf/break6.ogg"
+      ],
+      "place": [
+        "block/chiseled_bookshelf/break1.ogg",
+        "block/chiseled_bookshelf/break2.ogg",
+        "block/chiseled_bookshelf/break3.ogg",
+        "block/chiseled_bookshelf/break4.ogg",
+        "block/chiseled_bookshelf/break5.ogg",
+        "block/chiseled_bookshelf/break6.ogg"
       ]
     }
   },
