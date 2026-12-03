@@ -377,6 +377,14 @@
     }
   },
   {
+    "itemType": "Bell",
+    "displayName": "Bell",
+    "display": {
+      "type": "sprite",
+      "texture": "Bell"
+    }
+  },
+  {
     "itemType": "BigDripleaf",
     "displayName": "Big Dripleaf",
     "display": {
@@ -5213,87 +5221,53 @@
     }
   },
   {
-    "itemType": "Porkchop",
-    "displayName": "Raw Porkchop",
+    "itemType": "Honeycomb",
+    "showcase": true,
+    "displayName": "Honeycomb",
     "display": {
       "type": "sprite",
-      "texture": "Porkchop"
+      "texture": "Honeycomb"
     }
   },
   {
-    "itemType": "CookedPorkchop",
-    "displayName": "Cooked Porkchop",
+    "itemType": "CopperNugget",
+    "displayName": "Copper Nugget",
     "display": {
       "type": "sprite",
-      "texture": "CookedPorkchop"
+      "texture": "CopperNugget"
     }
   },
   {
-    "itemType": "Mutton",
-    "displayName": "Raw Mutton",
+    "itemType": "AmethystShard",
+    "displayName": "Amethyst Shard",
     "display": {
       "type": "sprite",
-      "texture": "Mutton"
+      "texture": "AmethystShard"
     }
   },
   {
-    "itemType": "CookedMutton",
-    "displayName": "Cooked Mutton",
+    "itemType": "ResinBrick",
+    "displayName": "Resin Brick",
     "display": {
       "type": "sprite",
-      "texture": "CookedMutton"
+      "texture": "ResinBrick"
     }
   },
   {
-    "itemType": "ClayBall",
-    "displayName": "Clay Ball",
+    "itemType": "String",
+    "displayName": "String",
     "display": {
       "type": "sprite",
-      "texture": "ClayBall"
+      "texture": "String"
     }
   },
   {
-    "itemType": "Brick",
-    "displayName": "Brick",
+    "itemType": "SlimeBall",
+    "showcase": true,
+    "displayName": "Slimeball",
     "display": {
       "type": "sprite",
-      "texture": "Brick"
-    }
-  },
-  {
-    "itemType": "SheepSpawnEgg",
-    "spawnEgg": {
-      "entity": "sheep",
-      "width": 0.9,
-      "height": 1.3,
-      "friendly": true
-    },
-    "displayName": "Sheep Spawn Egg",
-    "display": {
-      "type": "sprite",
-      "texture": "SheepSpawnEgg"
-    }
-  },
-  {
-    "itemType": "ZombieSpawnEgg",
-    "spawnEgg": {
-      "entity": "zombie",
-      "width": 0.6,
-      "height": 1.95,
-      "friendly": false
-    },
-    "displayName": "Zombie Spawn Egg",
-    "display": {
-      "type": "sprite",
-      "texture": "ZombieSpawnEgg"
-    }
-  },
-  {
-    "itemType": "IronNugget",
-    "displayName": "Iron Nugget",
-    "display": {
-      "type": "sprite",
-      "texture": "IronNugget"
+      "texture": "SlimeBall"
     }
   },
   {
@@ -5328,6 +5302,15 @@
     "display": {
       "type": "sprite",
       "texture": "MelonSlice"
+    }
+  },
+  {
+    "itemType": "Snowball",
+    "maxStackSize": 16,
+    "displayName": "Snowball",
+    "display": {
+      "type": "sprite",
+      "texture": "Snowball"
     }
   },
   {
@@ -5477,62 +5460,87 @@
     }
   },
   {
-    "itemType": "Snowball",
-    "maxStackSize": 16,
-    "displayName": "Snowball",
+    "itemType": "Porkchop",
+    "displayName": "Raw Porkchop",
     "display": {
       "type": "sprite",
-      "texture": "Snowball"
+      "texture": "Porkchop"
     }
   },
   {
-    "itemType": "Honeycomb",
-    "showcase": true,
-    "displayName": "Honeycomb",
+    "itemType": "CookedPorkchop",
+    "displayName": "Cooked Porkchop",
     "display": {
       "type": "sprite",
-      "texture": "Honeycomb"
+      "texture": "CookedPorkchop"
     }
   },
   {
-    "itemType": "CopperNugget",
-    "displayName": "Copper Nugget",
+    "itemType": "Mutton",
+    "displayName": "Raw Mutton",
     "display": {
       "type": "sprite",
-      "texture": "CopperNugget"
+      "texture": "Mutton"
     }
   },
   {
-    "itemType": "AmethystShard",
-    "displayName": "Amethyst Shard",
+    "itemType": "CookedMutton",
+    "displayName": "Cooked Mutton",
     "display": {
       "type": "sprite",
-      "texture": "AmethystShard"
+      "texture": "CookedMutton"
     }
   },
   {
-    "itemType": "ResinBrick",
-    "displayName": "Resin Brick",
+    "itemType": "ClayBall",
+    "displayName": "Clay Ball",
     "display": {
       "type": "sprite",
-      "texture": "ResinBrick"
+      "texture": "ClayBall"
     }
   },
   {
-    "itemType": "String",
-    "displayName": "String",
+    "itemType": "Brick",
+    "displayName": "Brick",
     "display": {
       "type": "sprite",
-      "texture": "String"
+      "texture": "Brick"
     }
   },
   {
-    "itemType": "SlimeBall",
-    "showcase": true,
-    "displayName": "Slimeball",
+    "itemType": "SheepSpawnEgg",
+    "spawnEgg": {
+      "entity": "sheep",
+      "width": 0.9,
+      "height": 1.3,
+      "friendly": true
+    },
+    "displayName": "Sheep Spawn Egg",
     "display": {
       "type": "sprite",
-      "texture": "SlimeBall"
+      "texture": "SheepSpawnEgg"
+    }
+  },
+  {
+    "itemType": "ZombieSpawnEgg",
+    "spawnEgg": {
+      "entity": "zombie",
+      "width": 0.6,
+      "height": 1.95,
+      "friendly": false
+    },
+    "displayName": "Zombie Spawn Egg",
+    "display": {
+      "type": "sprite",
+      "texture": "ZombieSpawnEgg"
+    }
+  },
+  {
+    "itemType": "IronNugget",
+    "displayName": "Iron Nugget",
+    "display": {
+      "type": "sprite",
+      "texture": "IronNugget"
     }
   },
   {

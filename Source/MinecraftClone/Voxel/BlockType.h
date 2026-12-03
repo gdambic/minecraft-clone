@@ -719,5 +719,6 @@ enum class EBlockType : uint16
 	ResinClump,
 	SmallAmethystBud,
 	Cobweb,
-	SlimeBlock
+	SlimeBlock,
+	Bell
 };

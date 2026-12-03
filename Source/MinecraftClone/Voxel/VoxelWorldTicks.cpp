@@ -61,6 +61,7 @@ void AVoxelWorld::TickBlocks(float DeltaSeconds)
 	const float Partial = BlockTickAccumulator / GBlockTickSeconds;
 	LastTickPartial = Partial;
 	UpdateChestLidVisuals(Partial);
+	UpdateBellVisuals(Partial);
 	UpdatePotWobbles(Partial);
 	for (AFallingBlock* Falling : FallingBlocks)
 	{
@@ -81,6 +82,7 @@ void AVoxelWorld::StepBlockTick()
 	RunRandomTicks();
 	TickDripleafEntities();
 	TickChestLids();
+	TickBells();
 	// Gui.tick: natpis "Now Playing" traje 60 tickova
 	if (NowPlayingTicks > 0)
 	{

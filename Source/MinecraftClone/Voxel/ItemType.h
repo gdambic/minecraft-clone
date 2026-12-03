@@ -752,5 +752,6 @@ enum class EItemType : uint16
 	Cobweb,
 	SlimeBlock,
 	String,
-	SlimeBall
+	SlimeBall,
+	Bell
 };

@@ -628,6 +628,9 @@ public class BlockDump
 			out.print(",\n\"decorated_pot_base\":" + modelPart(bakeRoot.invoke(method(potRenderer, "createBaseLayer").invoke(null))));
 			out.print(",\n\"decorated_pot_sides\":" + modelPart(bakeRoot.invoke(method(potRenderer, "createSidesLayer").invoke(null))));
 
+			// Zvono (BellModel): tijelo s rubom, koje se ljulja oko pomaka dijela bell_body
+			out.print(",\n\"bell_body\":" + modelPart(bakeRoot.invoke(method("net.minecraft.client.model.object.bell.BellModel", "createBodyLayer").invoke(null))));
+
 			// Zvukovi bloka po SoundType: dogadaji (block.glass.break...) te glasnoca i visina
 			out.println("\n},\"soundTypes\":{");
 			String soundTypeClass = "net.minecraft.world.level.block.SoundType";

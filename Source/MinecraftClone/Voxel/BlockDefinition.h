@@ -93,7 +93,8 @@ enum class EBlockBehavior : uint8
 	Lantern,            // LanternBlock: stoji na sredini gornje stranice bloka ispod ili visi (hanging) sa sredine donje stranice bloka iznad
 	AmethystCluster,    // AmethystClusterBlock (pupoljak i grozd ametista): facing = kliknuta stranica, na cvrstoj stranici bloka iza sebe
 	Slime,              // SlimeBlock: odbije lika koji padne na njega (bez Shifta) i uspori onoga koji hoda po njemu (UVoxelCharacterMovement)
-	Cobweb              // WebBlock: lik u njemu se krece pomakom pomnozenim s (0.25, 0.05, 0.25), brzina mu se svaki tick ponisti
+	Cobweb,             // WebBlock: lik u njemu se krece pomakom pomnozenim s (0.25, 0.05, 0.25), brzina mu se svaki tick ponisti
+	Bell                // BellBlock: pod, strop, jedan ili dva zida; desni klik po pravoj strani zazvoni i zaljulja tijelo (shaking, nije Minecraftovo)
 };
 
 /**
@@ -533,6 +534,12 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	 * u Minecraftovim pikselima celije; samo za ponasanje Chest
 	 */
 	FVector3f ChestLidPivot = FVector3f::ZeroVector;
+
+	/**
+	 * Tocka oko koje se ljulja tijelo zvona (JSON "bellPivot", pomak dijela bell_body u BellModel),
+	 * u Minecraftovim pikselima celije; samo za ponasanje Bell
+	 */
+	FVector3f BellPivot = FVector3f::ZeroVector;
 
 	/** Model bloka koji nije kocka (JSON "model"); nullptr = Mesh. Isto sto i Models[0]. */
 	TSharedPtr<const FBlockModel> Model;

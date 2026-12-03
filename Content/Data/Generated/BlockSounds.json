@@ -114,6 +114,45 @@
     }
   },
   {
+    "group": "Anvil",
+    "hit": [
+      "/Game/Audio/Blocks/Anvil/Hit_1",
+      "/Game/Audio/Blocks/Anvil/Hit_2",
+      "/Game/Audio/Blocks/Anvil/Hit_3",
+      "/Game/Audio/Blocks/Anvil/Hit_4",
+      "/Game/Audio/Blocks/Anvil/Hit_5",
+      "/Game/Audio/Blocks/Anvil/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Anvil/Break_1",
+      "/Game/Audio/Blocks/Anvil/Break_2",
+      "/Game/Audio/Blocks/Anvil/Break_3",
+      "/Game/Audio/Blocks/Anvil/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Anvil/Place_1"
+    ],
+    "sources": {
+      "hit": [
+        "step/stone1.ogg",
+        "step/stone2.ogg",
+        "step/stone3.ogg",
+        "step/stone4.ogg",
+        "step/stone5.ogg",
+        "step/stone6.ogg"
+      ],
+      "break": [
+        "dig/stone1.ogg",
+        "dig/stone2.ogg",
+        "dig/stone3.ogg",
+        "dig/stone4.ogg"
+      ],
+      "place": [
+        "random/anvil_land.ogg"
+      ]
+    }
+  },
+  {
     "group": "Azalea",
     "hit": [
       "/Game/Audio/Blocks/Azalea/Hit_1",

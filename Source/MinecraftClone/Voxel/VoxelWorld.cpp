@@ -1049,6 +1049,7 @@ void AVoxelWorld::UnloadChunk(const FIntPoint& Coord)
 		CrackComponent->ClearCracksInChunk(Coord);
 	}
 	CloseChestLidsInChunk(Coord);
+	StopBellsInChunk(Coord);
 
 	if (Chunk->WaterMesh)
 	{

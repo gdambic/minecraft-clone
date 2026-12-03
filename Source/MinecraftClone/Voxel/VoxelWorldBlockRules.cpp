@@ -639,6 +639,31 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		return CanSupportCenter(GridPosition + FIntVector(0, 0, bHanging ? 1 : -1), /*bTop=*/!bHanging);
 	}
 
+	case EBlockBehavior::Bell:
+	{
+		// BellBlock.canSurvive: pod (getConnectedDirection UP) - cvrsta gornja stranica bloka ispod; strop - Block.canSupportCenter
+		// donje stranice bloka iznad; zid - cvrsta stranica bloka u smjeru facing (FaceAttachedHorizontalDirectionalBlock.canAttach).
+		// Zvono na dva zida BellBlock.updateShape nikad ne rusi (svede ga na jedan zid, GetBellConnectedState), pa ovdje opstaje;
+		// postavlja se samo kad oba zida drze
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+		const FString Attachment = Def ? Def->GetStatePropertyValue(State, TEXT("attachment")) : FString();
+		if (Attachment == TEXT("floor"))
+		{
+			return IsFaceSturdy(GridPosition + FIntVector(0, 0, -1), FIntVector(0, 0, 1));
+		}
+		if (Attachment == TEXT("ceiling"))
+		{
+			return CanSupportCenter(GridPosition + FIntVector(0, 0, 1), /*bTop=*/false);
+		}
+		if (Attachment == TEXT("double_wall"))
+		{
+			return true;
+		}
+		const FIntVector Facing = Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
+		return Facing != FIntVector::ZeroValue && IsFaceSturdy(GridPosition + Facing, Facing * -1);
+	}
+
 	case EBlockBehavior::AmethystCluster:
 	{
 		// AmethystClusterBlock.canSurvive: blok u smjeru facing.getOpposite() ima cvrstu stranicu facing
@@ -1328,6 +1353,38 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 				}
 			}
 			return false;
+
+		case EBlockBehavior::Bell:
+		{
+			// BellBlock.getStateForPlacement: klik na gornju ili donju stranicu daje pod ili strop (facing = vodoravni pogled);
+			// klik na bok daje zid (facing prema kliknutom bloku), dva zida kad drze oba susjeda na toj osi. Zid koji ne drzi:
+			// pod ako je ispod cvrsta gornja stranica, inace strop, s istim facing
+			const auto CanAttach = [this](const FIntVector& Pos, const FIntVector& Direction)
+			{
+				return IsFaceSturdy(Pos + Direction, Direction * -1);
+			};
+			if (ClickedFace.Z != 0)
+			{
+				uint16 Candidate = BlockDef->WithStatePropertyValue(0, TEXT("attachment"), ClickedFace.Z < 0 ? TEXT("ceiling") : TEXT("floor"));
+				Candidate = BlockDef->WithStatePropertyValue(Candidate, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal));
+				return CanBlockSurvive(Type, Candidate, GridPosition) && PlaceBlockAt(GridPosition, Type, Candidate);
+			}
+			if (ClickedFace == FIntVector::ZeroValue)
+			{
+				return false;
+			}
+			const FIntVector Facing = ClickedFace * -1;
+			const bool bDouble = CanAttach(GridPosition, Facing) && CanAttach(GridPosition, ClickedFace);
+			uint16 Candidate = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Facing));
+			Candidate = BlockDef->WithStatePropertyValue(Candidate, TEXT("attachment"), bDouble ? TEXT("double_wall") : TEXT("single_wall"));
+			if (CanAttach(GridPosition, Facing))
+			{
+				return PlaceBlockAt(GridPosition, Type, Candidate);
+			}
+			const bool bFloor = IsFaceSturdy(GridPosition + FIntVector(0, 0, -1), FIntVector(0, 0, 1));
+			Candidate = BlockDef->WithStatePropertyValue(Candidate, TEXT("attachment"), bFloor ? TEXT("floor") : TEXT("ceiling"));
+			return CanBlockSurvive(Type, Candidate, GridPosition) && PlaceBlockAt(GridPosition, Type, Candidate);
+		}
 
 		case EBlockBehavior::WallSign:
 			// WallSignBlock.getStateForPlacement: prvi vodoravni smjer s popisa u

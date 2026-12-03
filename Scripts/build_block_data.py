@@ -74,7 +74,7 @@ STEPS = [
                "SpawnerBlock"}),                                                                  # dio 7f
     # Svijece cekaju kresivo (pali ih samo FlintAndSteelItem), a kresivo ceka vatru (odluka 4)
     ("step8", {"LanternBlock", "CarvedPumpkinBlock"}),
-    ("step9", lambda short, block: copper_family(short) in COPPER_9A + COPPER_9B or short in PART_9C + PART_9D),   # dijelovi 9a-9d
+    ("step9", lambda short, block: copper_family(short) in COPPER_9A + COPPER_9B or short in PART_9C + PART_9D + PART_9E),   # dijelovi 9a-9e
 ]
 
 # Dio 9a: bakrene kocke, rezana ploca i stepenice u svim stupnjevima oksidacije i s voskom, te blok sirovog bakra
@@ -92,6 +92,9 @@ PART_9C = ("amethyst_block", "budding_amethyst", "small_amethyst_bud", "medium_a
 
 # Dio 9d: blok sluzi (odbija i usporava lika, SlimeBlock) i paucina (usporava lika u sebi, WebBlock)
 PART_9D = ("slime_block", "cobweb")
+
+# Dio 9e: zvono (BellBlock, BellBlockEntity)
+PART_9E = ("bell",)
 
 
 def base_class(block):
@@ -195,6 +198,7 @@ MODEL_TINTS = {"vine": "foliage", "leaf_litter": "dryFoliage"}
 # Ponasanje bloka s modelom po Minecraftovoj klasi
 MODEL_BEHAVIORS = {
     "SlabBlock": "Slab",
+    "BellBlock": "Bell",
     "ComposterBlock": "Composter",
     "ShelfBlock": "Shelf",
     "DecoratedPotBlock": "DecoratedPot",
@@ -279,7 +283,7 @@ BAMBOO_COLLISION = [[6.5, 0, 6.5, 9.5, 16, 9.5]]
 # (ograda i zid su visoki 1.5 bloka, otvorena vrata ograde nemaju koliziju)
 STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder", "WallHangingSign", "SnowLayer",
                    "MossyCarpet", "BigDripleaf", "Cocoa", "Composter", "FlowerPot", "Shelf", "DecoratedPot", "Lantern",
-                   "AmethystCluster"}
+                   "AmethystCluster", "Bell"}
 
 # Znakovi nemaju model u blockstates JSON-u: crta ih SignRenderer/HangingSignRenderer iz entitetskog
 # modela (entityModels u dumpu). Renderer modelu doda pomak, zakret oko y za -getYRotationDegrees,
@@ -323,6 +327,9 @@ CHEST_TEXTURE_SIZE = 64
 POT_LAYERS = (("decorated_pot_base", "entity/decorated_pot/decorated_pot_base", 32),
               ("decorated_pot_sides", "entity/decorated_pot/decorated_pot_side", 16))
 POT_SOUND, POT_CRACKED_SOUND = "DECORATED_POT", "DECORATED_POT_CRACKED"
+
+# Zvono (dio 9e): tijelo crta BellRenderer iz BellModel (entityModels bell_body) teksturom entity/bell/bell_body (32 x 32)
+BELL_TEXTURE, BELL_TEXTURE_SIZE = "entity/bell/bell_body", 32
 
 # Tekst na znaku (dio 4f2), provjereno u bytecodeu. Visina retka i najveca sirina retka su iz bloka
 # entiteta (SignBlockEntity 10 i 90, HangingSignBlockEntity 9 i 60), pomak teksta iz renderera
@@ -880,6 +887,70 @@ def pot_models(jar, block, properties):
     return {"model": model, "variants": variants}, {"atlas": [layer[1] for layer in POT_LAYERS], "icon": model}
 
 
+def _rotate_quads_y(quads, degrees):
+    """Cetverokuti zakrenuti oko okomite osi kroz sredinu celije: obrat zakreta y iz blockstates JSON-a za degrees."""
+    angle = math.radians(degrees)
+    c, s = round(math.cos(angle), 6), round(math.sin(angle), 6)
+    out = []
+    for quad in quads:
+        nx, ny, nz = quad["normal"]
+        vertices = [[round(8 + (x - 8) * c + (z - 8) * s, 4), y, round(8 - (x - 8) * s + (z - 8) * c, 4), u, v]
+                    for x, y, z, u, v in quad["vertices"]]
+        out.append({"normal": [round(nx * c + nz * s, 5), ny, round(-nx * s + nz * c, 5)], "vertices": vertices})
+    return out
+
+
+def bell_models(jar, block, properties):
+    """
+    Modeli i stanja zvona (dio 9e). Okvir je Minecraftov model iz blockstates JSON-a (bell_floor, bell_ceiling, bell_wall,
+    bell_between_walls), a tijelo crta BellRenderer iz BellModel bez zakreta po smjeru (provjereno u bytecodeu). Za svaki
+    okvir i zakret jedan model s tijelom, kojem je tijelo zakrenuto natrag da u svijetu ostane nezakrenuto, i jedan bez
+    tijela (stanje shaking=true: tijelo tada crta AVoxelWorld kao zaseban mesh koji se ljulja). Model "body" je samo
+    tijelo. Svojstvo shaking nije Minecraftovo. Teksture okvira slazu se slijeva nadesno, a tijelo (32 x 32) je zadnje.
+    """
+    states = jar.json("assets/minecraft/blockstates/bell.json")["variants"]
+    atlas = []
+    frames = {}
+    for variant in states.values():
+        name = variant["model"].split("/")[-1]
+        if name not in frames:
+            frames[name] = translate_model(jar, variant["model"], atlas)["elements"]
+    slot = 16 * len(atlas)
+    size = [slot + BELL_TEXTURE_SIZE, BELL_TEXTURE_SIZE]
+    root = jar.entity_models["bell_body"]
+    body = []
+    sign_quads(root, _translate(0.0, 0.0, 0.0), body, (BELL_TEXTURE_SIZE, BELL_TEXTURE_SIZE), slot)
+    pose = root["children"]["bell_body"]["pose"]
+    if any(pose[3:]):
+        sys.exit("bell_body: tijelo zvona ima zakret u mirovanju")
+
+    models = {"body": {"textureSize": size, "quads": body}}
+    for name, elements in frames.items():
+        models[name] = {"textureSize": size, "elements": elements}
+    variants, collision = {}, {}
+    for state in block["states"]:
+        values = dict(part.split("=") for part in state["state"].split(",") if part)
+        source = states["attachment=%s,facing=%s" % (values["attachment"], values["facing"])]
+        frame, yaw = source["model"].split("/")[-1], source.get("y", 0)
+        whole = "%s_y%d" % (frame, yaw)
+        if whole not in models:
+            models[whole] = {"textureSize": size, "elements": frames[frame], "quads": _rotate_quads_y(body, yaw)}
+        boxes = state["shape"]
+        shape = [min(b[i] for b in boxes) for i in range(3)] + [max(b[i] for b in boxes) for i in range(3, 6)]
+        for shaking in properties["shaking"]:
+            values["shaking"] = shaking
+            key = ",".join("%s=%s" % (k, values[k]) for k in properties)
+            variants[key] = {"model": frame if shaking == "true" else whole, "yaw": yaw, "shape": shape}
+            collision[key] = state["collision"]
+    default = variants[",".join("%s=%s" % (k, v[0]) for k, v in properties.items())]["model"]
+    for variant in variants.values():
+        if variant["model"] == default:
+            del variant["model"]
+    result = {"model": models.pop(default), "models": models, "variants": variants, "collision": collision,
+              "bellPivot": pose[:3]}
+    return result, {"atlas": atlas + [BELL_TEXTURE], "icon": None}
+
+
 def build_font(jar):
     """
     Font.json: slova Minecraftovih bitmap fontova, po BitmapProvider.Definition.load (provjereno u
@@ -963,8 +1034,13 @@ def center_support(block, properties):
         if values.get("waterlogged") == "true" or any(values[k] != default_values[k] for k in values
                                                        if k not in properties and k != "waterlogged"):
             continue
-        key = ",".join("%s=%s" % (k, values[k]) for k in properties if k in values)
-        result[key] = state.get("center", "00")[:2]
+        # Svojstvo koje Minecraft nema (lid skrinje, shaking zvona) ne mijenja oslonac: kljuc za svaku vrijednost
+        keys = [""]
+        for k in properties:
+            choices = [values[k]] if k in values else properties[k]
+            keys = [(key + "," if key else "") + "%s=%s" % (k, choice) for key in keys for choice in choices]
+        for key in keys:
+            result[key] = state.get("center", "00")[:2]
     return result if len(set(result.values())) > 1 else None
 
 
@@ -1247,6 +1323,13 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             return entry
         if behavior == "Barrel":
             entry["fullCube"] = True
+        # Zvono (dio 9e): desni klik po pravoj strani zazvoni (BellBlock.onHit), tijelo se ljulja 50 tickova
+        if behavior == "Bell":
+            entry["properties"]["shaking"] = ["false", "true"]
+            models, textures = bell_models(jar, block, entry["properties"])
+            entry.update(models)
+            entry["atlas"] = textures
+            return entry
         # Polica (dio 7e): tri polja (ShelfBlockEntity), desni klik zamijeni predmet iz ruke s poljem pod nisanom.
         # Svjetlo prolazi kao kroz skrinju (lightBlock 1).
         if behavior == "Shelf":
@@ -1570,7 +1653,7 @@ def main():
             sound_types[snake_of_sound(POT_CRACKED_SOUND)] = POT_CRACKED_SOUND
         item_id = block["item"]
         entry = block_entry(jar, block_id, block, camel(item_id), group)
-        center = center_support(block, list(entry.get("properties", {})))
+        center = center_support(block, entry.get("properties", {}))
         if center:
             entry["centerSupport"] = center
         if cube and "front" in cube:
@@ -1714,6 +1797,7 @@ def main():
                        # ShelfBlock.useItemOn (polica bez struje), DecoratedPotBlock.useItemOn i useWithoutItem
                        "block.shelf.take_item", "block.shelf.single_swap", "block.shelf.place_item",
                        "block.decorated_pot.insert", "block.decorated_pot.insert_fail",
+                       "block.bell.use",   # BellBlock.attemptToRing
                        # StonecutterScreen.mouseClicked (odabir recepta), StonecutterMenu rezultat (uzimanje)
                        "ui.stonecutter.select_recipe", "ui.stonecutter.take_result",
                        # EyeblossomBlock.Type: randomTick svira dugi zvuk, odgodeni tick (val prema susjedima) kratki

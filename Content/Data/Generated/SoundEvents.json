@@ -193,6 +193,44 @@
       "asset": "/Game/Audio/Events/block_barrel_open/S_2"
     }
   ],
+  "block.bell.use": [
+    {
+      "source": "block/bell/bell_use01.ogg",
+      "volume": 12.0,
+      "pitch": 0.93,
+      "asset": "/Game/Audio/Events/block_bell_use/S_1"
+    },
+    {
+      "source": "block/bell/bell_use01.ogg",
+      "volume": 12.0,
+      "pitch": 0.95,
+      "asset": "/Game/Audio/Events/block_bell_use/S_2"
+    },
+    {
+      "source": "block/bell/bell_use01.ogg",
+      "volume": 12.0,
+      "pitch": 0.97,
+      "asset": "/Game/Audio/Events/block_bell_use/S_3"
+    },
+    {
+      "source": "block/bell/bell_use02.ogg",
+      "volume": 12.0,
+      "pitch": 0.93,
+      "asset": "/Game/Audio/Events/block_bell_use/S_4"
+    },
+    {
+      "source": "block/bell/bell_use02.ogg",
+      "volume": 12.0,
+      "pitch": 0.95,
+      "asset": "/Game/Audio/Events/block_bell_use/S_5"
+    },
+    {
+      "source": "block/bell/bell_use02.ogg",
+      "volume": 12.0,
+      "pitch": 0.97,
+      "asset": "/Game/Audio/Events/block_bell_use/S_6"
+    }
+  ],
   "block.big_dripleaf.tilt_down": [
     {
       "source": "block/big_dripleaf/tilt_down1.ogg",

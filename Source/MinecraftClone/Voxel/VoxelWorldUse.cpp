@@ -76,16 +76,16 @@ void AVoxelWorld::PlayUseSoundAt(const FVector& Location, EBlockType Type, bool 
 	}
 }
 
-void AVoxelWorld::PlayEventSoundAt(const FIntVector& Pos, FName Event)
+void AVoxelWorld::PlayEventSoundAt(const FIntVector& Pos, FName Event, float Volume, float Pitch)
 {
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	float Volume = 1.f;
-	float Pitch = 1.f;
+	float SoundVolume = 1.f;
+	float SoundPitch = 1.f;
 	EventSoundsPlayed++;
 	LastEventSound = Event;
-	if (USoundBase* Sound = Registry ? Registry->GetEventSound(Event, Volume, Pitch) : nullptr)
+	if (USoundBase* Sound = Registry ? Registry->GetEventSound(Event, SoundVolume, SoundPitch) : nullptr)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), Volume, Pitch);
+		UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), SoundVolume * Volume, SoundPitch * Pitch);
 	}
 }
 

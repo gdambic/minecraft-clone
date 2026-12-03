@@ -1,6 +1,6 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 8 su gotovi (vidi "Što je napravljeno" na kraju). U radu je korak 9, dijelovi 9a do 9d su gotovi, sljedeći je 9e.
+Stanje: odluke su donesene, koraci 1 do 8 su gotovi (vidi "Što je napravljeno" na kraju). U radu je korak 9, dijelovi 9a do 9e su gotovi, sljedeći je 9f.
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
 korak rada počinje čitanjem klase bloka i podataka iz jara, kao kod baklji i peći.
@@ -1434,3 +1434,26 @@ Provjera: `voxel.slimetest` (`[SLIME] test GOTOVO: neuspjelih provjera 0 -> OK`)
 recepti (blok sluzi i natrag, vuna od konca, skela), kopanje i plijen paučine, igrač pada 8 blokova na sluz (516.2 UU prema
 516.2), Shift (bez odskoka), hod po sluzi (163.5 UU/s prema 600 * 0.2724), led (hod i klizanje), hod kroz paučinu (68.1 UU/s),
 pad kroz paučinu (-7.84 UU/s), zombi pada 5.2 bloka na sluz (352.9 UU) i zombi u paučini (-7.84 UU/s).
+
+Korak 9, dio 9e, gotov je: zvono. Zvono se postavlja na pod, pod strop, na zid ili između dva zida
+(`BellBlock.getStateForPlacement`): klik na gornju ili donju stranicu daje pod ili strop okrenut po pogledu igrača, klik na
+bok daje zid okrenut prema kliknutom bloku, a dva zida kad drže oba susjeda na toj osi. Kad bok ne drži (bok ploče), zvono
+stane na pod ako je ispod čvrsta stranica, inače visi sa stropa. Zvono na dva zida ne pada kad nestane jedan zid, nego
+ostane visjeti o drugom, a zvono na jednom zidu prijeđe na dva kad se nasuprot pojavi zid (`BellBlock.updateShape`). Zvono
+nema izvor u igri osim izložbe; recepta nema ni u Minecraftu.
+
+Desni klik zazvoni samo po pravoj strani (`BellBlock.isProperHit`): ne odozgo ni odozdo i ne iznad 0.8124 visine bloka;
+zvono na podu po osi svog okvira, zvono na zidu po drugoj vodoravnoj osi, a zvono sa stropa sa svake strane. Klik po drugoj
+strani ide dalje kao i za svaki blok. Zvuk je `block.bell.use` glasnoćom 2. Tijelo se 50 tickova ljulja od strane udarca,
+kutom sin(t / π) / (4 + t / 3) oko točke (8, 12, 8) (`BellBlockEntity`, `BellModel.setupAnim`), a novi udarac ga pokrene
+iznova. Signal, prepad i projektili ne postoje u igri, pa ni njihova pravila zvona.
+
+Okvir je Minecraftov model bloka, a tijelo dolazi iz entitetskog modela `BellModel` (dump ga ispisuje kao `bell_body`).
+Kao kod škrinje, model bloka u mirovanju nosi i tijelo, a dok se ljulja blok je u stanju `shaking=true` (nije Minecraftovo),
+okvir je bez tijela i tijelo crta `ABlockPartActor`. Renderer tijelo ne okreće po smjeru zvona, pa ga generator u modelu
+svakog zakreta okvira okrene natrag. Generator usput svojstva kojih Minecraft nema (`lid`, `shaking`) proširi i u
+`centerSupport`, inače bi stanja s njima ostala bez oslonca.
+
+Provjera: `voxel.belltest` (`[BELL] test GOTOVO: neuspjelih provjera 0 -> OK`), 8 provjera: podaci, obris po stanju,
+postavljanje (pod, strop, zid, dva zida, bok ploče, bez oslonca), zidovi (jedan i dva, otpadanje s plijenom), zvonjava po
+strani, ljuljanje (smjer i kut ruba tijela, novi udarac, kraj nakon 50 tickova), lom dok se ljulja i plijen.

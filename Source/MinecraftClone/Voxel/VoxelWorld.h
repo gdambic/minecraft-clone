@@ -457,6 +457,23 @@ public:
 	/** voxel.slimetest: blok sluzi i paucina (odbijanje, hod, pad kroz paucinu, igrac i zombi), led (dio 9d, [SLIME]) */
 	float RunSlimeTest();
 
+	/** voxel.belltest: zvono (postavljanje, oslonac, zidovi, zvonjava po strani, ljuljanje; dio 9e, [BELL]) */
+	float RunBellTest();
+
+	// === ZVONO (VoxelWorldBell.cpp, Docs/PLAN_AllBlocks.md, dio 9e) ===
+
+	/**
+	 * Desni klik na zvono (BellBlock.useWithoutItem -> onHit): HitLocation i HitNormal su tocka i stranica pogotka.
+	 * Zazvoni samo klik po pravoj strani (isProperHit). true = klik je potrosen.
+	 */
+	bool RingBellAt(const FIntVector& Pos, const FVector& HitLocation, const FVector& HitNormal);
+
+	/** BellBlock.attemptToRing: zvuk i ljuljanje u smjeru Direction (stranica pogotka); false = na Pos nije zvono */
+	bool AttemptToRingBell(const FIntVector& Pos, const FIntVector& Direction);
+
+	/** Tijelo zvona koje se ljulja (actor) ili nullptr; za testove */
+	ABlockPartActor* GetBellBodyActor(const FIntVector& Pos) const;
+
 	/** voxel.coppertest: bakrene kocke, oksidacija, struganje, vosak i cestice (dio 9a); vraca trajanje u sekundama */
 	float RunCopperTest();
 
@@ -545,8 +562,11 @@ public:
 	int32 UseSoundsPlayed = 0;
 	FVector LastUseSoundLocation = FVector::ZeroVector;
 
-	/** Minecraftov zvucni dogadaj (Generated/SoundEvents.json) u sredini bloka, npr. ui.stonecutter.take_result */
-	void PlayEventSoundAt(const FIntVector& Pos, FName Event);
+	/**
+	 * Minecraftov zvucni dogadaj (Generated/SoundEvents.json) u sredini bloka, npr. ui.stonecutter.take_result;
+	 * Volume i Pitch su iz poziva Level.playSound (zvono 2.0 i 1.0) i mnoze vrijednosti iz sounds.json
+	 */
+	void PlayEventSoundAt(const FIntVector& Pos, FName Event, float Volume = 1.f, float Pitch = 1.f);
 
 	/** Broj zvukova iz PlayEventSoundAt i dogadaj zadnjeg (za testove) */
 	int32 EventSoundsPlayed = 0;
@@ -1468,6 +1488,37 @@ private:
 
 	/** Tick poklopaca (0.1 po ticku prema otvoreno ili zatvoreno); stanje lid i actor prate otvorenost */
 	void TickChestLids();
+
+	/**
+	 * Zvono koje se ljulja (BellBlockEntity: ticks, shaking, clickDirection). Dok traje, blok je u stanju shaking=true
+	 * (okvir bez tijela), a tijelo crta Actor. Ne sprema se: chunk koji ode zaustavi ljuljanje.
+	 */
+	struct FBellSwing
+	{
+		int32 Ticks = 0;
+		FIntVector Direction = FIntVector::ZeroValue;
+		TWeakObjectPtr<ABlockPartActor> Actor;
+	};
+	TMap<FIntVector, FBellSwing> BellSwings;
+
+	/** Mesh tijela zvona po vrsti bloka, u prostoru tocke ljuljanja */
+	UPROPERTY(Transient)
+	TMap<EBlockType, TObjectPtr<UStaticMesh>> BellBodyMeshes;
+
+	/** BellBlockEntity.clientTick: ljuljanje traje 50 tickova; stanje shaking i actor prate ljuljanje */
+	void TickBells();
+
+	/** Zvono pocne ili nastavi ljuljanje: stanje shaking=true i actor s meshom tijela */
+	void StartBellBody(const FIntVector& Pos, FBellSwing& Swing);
+
+	/** BellModel.setupAnim: zakret tijela izmedu dva ticka (Partial 0..1), svaki frame */
+	void UpdateBellVisuals(float Partial);
+
+	/** Chunk se unistava: zvona u njemu prestanu se ljuljati */
+	void StopBellsInChunk(const FIntPoint& Coord);
+
+	/** BellBlock.updateShape: zvono na dva zida bez jednog zida visi o drugom, zvono na zidu uz novi zid nasuprot visi o oba */
+	uint16 GetBellConnectedState(const FBlockDefinition& Def, const FIntVector& Pos, uint16 State) const;
 
 	/** Zakret poklopaca izmedu dva ticka (Partial 0..1), svaki frame */
 	void UpdateChestLidVisuals(float Partial);

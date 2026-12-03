@@ -760,6 +760,12 @@ void AFirstPersonCharacter::PlaceBlock()
 		{
 			return;
 		}
+		// Zvono (useWithoutItem): zazvoni klik po pravoj strani; klik po drugoj ide dalje (postavljanje)
+		if (!(bDescendHeld && !HeldSlot.IsEmpty())
+			&& VoxelWorld->RingBellAt(CurrentlyLookedAtBlock->GridPosition, CurrentHitLocation, CurrentHitNormal))
+		{
+			return;
+		}
 	}
 
 	// Blok koji na klik mijenja sam sebe (poluga, gumb) takoder ima prednost
