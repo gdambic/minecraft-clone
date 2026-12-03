@@ -91,7 +91,9 @@ enum class EBlockBehavior : uint8
 	DecoratedPot,       // DecoratedPotBlock: jedna hrpa ulazi komad po komad i posuda se zaljulja; alat je razbije (cracked)
 	Spawner,            // SpawnerBlock: stvara stvorenja po BaseSpawner; vrstu mu zadaje jaje za stvaranje
 	Lantern,            // LanternBlock: stoji na sredini gornje stranice bloka ispod ili visi (hanging) sa sredine donje stranice bloka iznad
-	AmethystCluster     // AmethystClusterBlock (pupoljak i grozd ametista): facing = kliknuta stranica, na cvrstoj stranici bloka iza sebe
+	AmethystCluster,    // AmethystClusterBlock (pupoljak i grozd ametista): facing = kliknuta stranica, na cvrstoj stranici bloka iza sebe
+	Slime,              // SlimeBlock: odbije lika koji padne na njega (bez Shifta) i uspori onoga koji hoda po njemu (UVoxelCharacterMovement)
+	Cobweb              // WebBlock: lik u njemu se krece pomakom pomnozenim s (0.25, 0.05, 0.25), brzina mu se svaki tick ponisti
 };
 
 /**
@@ -375,6 +377,9 @@ struct MINECRAFTCLONE_API FBlockDefinition
 
 	/** Koliko tickova gumb ostaje pritisnut (JSON "pressTicks"; kameni 20, drveni 30) */
 	int32 PressTicks = 20;
+
+	/** Trenje bloka (JSON "friction", Minecraftov BlockBehaviour.friction): zadano 0.6, sluz 0.8, led 0.98 */
+	float Friction = 0.6f;
 
 	/** Broj polja sadrzaja bloka (JSON "containerSize", FBlockEntity); 0 = blok nema sadrzaj. Pec 3. */
 	int32 ContainerSize = 0;

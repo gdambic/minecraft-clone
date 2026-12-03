@@ -47167,7 +47167,8 @@
     "toolClass": "pickaxe",
     "soundGroup": "Glass",
     "displayName": "Blue Ice",
-    "material": "/Game/Blocks/Materials/MI_BlueIce.MI_BlueIce"
+    "material": "/Game/Blocks/Materials/MI_BlueIce.MI_BlueIce",
+    "friction": 0.989
   },
   {
     "blockType": "BlueOrchid",
@@ -85447,6 +85448,113 @@
       "east=tall,north=tall,south=tall,up=false,west=low": "11",
       "east=tall,north=tall,south=tall,up=false,west=tall": "11"
     }
+  },
+  {
+    "blockType": "Cobweb",
+    "dropItemType": "Cobweb",
+    "placeableFromItem": "Cobweb",
+    "timeToDestroy": 6.0,
+    "requiresTool": true,
+    "soundGroup": "Cobweb",
+    "displayName": "Cobweb",
+    "material": "/Game/Blocks/Materials/MI_Cobweb.MI_Cobweb",
+    "fullCube": false,
+    "behavior": "Cobweb",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    },
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ]
   },
   {
     "blockType": "Cocoa",
@@ -228783,7 +228891,8 @@
     "toolClass": "pickaxe",
     "soundGroup": "Glass",
     "displayName": "Packed Ice",
-    "material": "/Game/Blocks/Materials/MI_PackedIce.MI_PackedIce"
+    "material": "/Game/Blocks/Materials/MI_PackedIce.MI_PackedIce",
+    "friction": 0.98
   },
   {
     "blockType": "PackedMud",
@@ -299624,6 +299733,150 @@
       13,
       14
     ]
+  },
+  {
+    "blockType": "SlimeBlock",
+    "dropItemType": "SlimeBlock",
+    "placeableFromItem": "SlimeBlock",
+    "timeToDestroy": 0.0,
+    "soundGroup": "SlimeBlock",
+    "displayName": "Slime Block",
+    "material": "/Game/Blocks/Materials/MI_SlimeBlock.MI_SlimeBlock",
+    "friction": 0.8,
+    "fullCube": false,
+    "translucent": true,
+    "behavior": "Slime",
+    "blocksLight": false,
+    "sturdy": true,
+    "supportsCenter": true,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            3,
+            3,
+            3
+          ],
+          "to": [
+            13,
+            13,
+            13
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                3,
+                3,
+                13,
+                13
+              ]
+            },
+            "up": {
+              "uv": [
+                3,
+                3,
+                13,
+                13
+              ]
+            },
+            "north": {
+              "uv": [
+                3,
+                3,
+                13,
+                13
+              ]
+            },
+            "south": {
+              "uv": [
+                3,
+                3,
+                13,
+                13
+              ]
+            },
+            "west": {
+              "uv": [
+                3,
+                3,
+                13,
+                13
+              ]
+            },
+            "east": {
+              "uv": [
+                3,
+                3,
+                13,
+                13
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            16,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "up": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          }
+        }
+      ]
+    }
   },
   {
     "blockType": "SmallAmethystBud",

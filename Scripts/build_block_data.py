@@ -74,7 +74,7 @@ STEPS = [
                "SpawnerBlock"}),                                                                  # dio 7f
     # Svijece cekaju kresivo (pali ih samo FlintAndSteelItem), a kresivo ceka vatru (odluka 4)
     ("step8", {"LanternBlock", "CarvedPumpkinBlock"}),
-    ("step9", lambda short, block: copper_family(short) in COPPER_9A + COPPER_9B or short in PART_9C),   # dijelovi 9a-9c
+    ("step9", lambda short, block: copper_family(short) in COPPER_9A + COPPER_9B or short in PART_9C + PART_9D),   # dijelovi 9a-9d
 ]
 
 # Dio 9a: bakrene kocke, rezana ploca i stepenice u svim stupnjevima oksidacije i s voskom, te blok sirovog bakra
@@ -89,6 +89,9 @@ COPPER_9B = ("copper_door", "copper_trapdoor", "copper_bars", "copper_chain", "c
 PART_9C = ("amethyst_block", "budding_amethyst", "small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud",
            "amethyst_cluster", "resin_block", "resin_bricks", "resin_brick_slab", "resin_brick_stairs", "resin_brick_wall",
            "chiseled_resin_bricks", "resin_clump", "dripstone_block", "heavy_core")
+
+# Dio 9d: blok sluzi (odbija i usporava lika, SlimeBlock) i paucina (usporava lika u sebi, WebBlock)
+PART_9D = ("slime_block", "cobweb")
 
 
 def base_class(block):
@@ -263,6 +266,9 @@ MODEL_BEHAVIORS = {
     # model bez pravila postavljanja i opstanka (HeavyCoreBlock ima samo obris)
     "AmethystClusterBlock": "AmethystCluster",
     "HeavyCoreBlock": "None",
+    # Dio 9d: blok sluzi je model od dvije kocke (vanjska i unutarnja), paucina krizni model bez kolizije
+    "SlimeBlock": "Slime",
+    "WebBlock": "Cobweb",
 }
 
 # BambooStalkBlock.getCollisionShape (provjereno u bytecodeu): Block.column(3, 0, 16) pomaknut za getOffset.
@@ -386,14 +392,16 @@ EXTRA_ITEMS = {
               # Bakreni grumen (dio 9b): sastojak bakrenog lanca, fenjera i baklje; dobiva se iz poluge i taljenjem bakrenih alata
               "copper_nugget",
               # Dio 9c: krhotina ametista (plijen grozda, sastojak ametistnog bloka) i cigla smole (taljenjem grumena smole)
-              "amethyst_shard", "resin_brick"],
+              "amethyst_shard", "resin_brick",
+              # Dio 9d: konac (plijen paucine bez skara) i sluzava kuglica (sastojak bloka sluzi; sluzi nema, pa lezi u izlozbi)
+              "string", "slime_ball"],
     "step3": ["white_dye", "orange_dye", "magenta_dye", "light_blue_dye", "yellow_dye", "lime_dye", "pink_dye",
               "gray_dye", "light_gray_dye", "cyan_dye", "purple_dye", "blue_dye", "brown_dye", "green_dye",
               "red_dye", "black_dye"],
 }
 
 # Predmeti bez izvora u igri (odluke 6 i 8): leze u izlozbi kod spawna ("showcase" u Items.json)
-SHOWCASE_ITEMS = ("bone", "green_dye", "black_dye", "honeycomb")
+SHOWCASE_ITEMS = ("bone", "green_dye", "black_dye", "honeycomb", "slime_ball")
 
 # Visoka pec i dimilica (dio 7b), provjereno u bytecodeu: BlastFurnaceBlockEntity i SmokerBlockEntity primaju samo
 # recepte svoje vrste (RecipeType.BLASTING, SMOKING) i gorivo im gori upola krace (getBurnDuration / 2); animateTick
@@ -1122,6 +1130,9 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry["shapeOffset"] = True
     if state["light"]:
         entry["lightLevel"] = state["light"]
+    # Trenje bloka (BlockBehaviour.Properties.friction; zadano 0.6): kretanje po njemu (LivingEntity.travel), sluz 0.8
+    if block.get("friction", 0.6) != 0.6:
+        entry["friction"] = round(block["friction"], 4)
     # Prozirna kocka (staklo): ne sakriva susjede; propusta svjetlo ako mu je lightBlock 0
     if not state["occlude"]:
         entry["fullCube"] = False
@@ -1154,12 +1165,13 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         defaults = dict(part.split("=") for part in state["state"].split(",") if part)
         entry.pop("translucent", None)
         entry.pop("blocksLight", None)
-        # ItemBlockRenderTypes u 1.21.11: svako staklo i staklena ploca su u sloju TRANSLUCENT
-        if "glass" in short:
+        # ItemBlockRenderTypes u 1.21.11: svako staklo i staklena ploca su u sloju TRANSLUCENT, a i blok sluzi
+        if "glass" in short or base_class(block) == "SlimeBlock":
             entry["translucent"] = True
         entry["behavior"] = behavior
         entry["fullCube"] = False
-        entry["blocksLight"] = state["lightBlock"] > 0
+        # LightEngine oduzima max(1, lightBlock): lightBlock 1 (paucina, sluz, lisce) propusta svjetlo kao zrak
+        entry["blocksLight"] = state["lightBlock"] > 1
         entry["sturdy"] = state["sturdy"] == "111111"
         # BaseTorchBlock.canSurvive: canSupportCenter gornje stranice ("center" iz dumpa, redom down, up, ...)
         if state.get("center", "00")[1] == "1":
@@ -1280,7 +1292,8 @@ def block_entry(jar, block_id, block, item_name, sound_group):
                 if light:
                     variant["lightLevel"] = light
         # Obris iz dumpa i za rezac kamena: Block.column(16, 0, 9), a pila u modelu seze do vrha bloka
-        if behavior in PLANT_BEHAVIORS or behavior in ("FlowerPot", "Torch", "WallTorch") or base_class(block) in ("StonecutterBlock", "HeavyCoreBlock"):
+        # Paucina: obris je puna kocka (Block.getShape), a krizni model je uzi
+        if behavior in PLANT_BEHAVIORS or behavior in ("FlowerPot", "Torch", "WallTorch", "Cobweb") or base_class(block) in ("StonecutterBlock", "HeavyCoreBlock"):
             plant_shape(entry, block)
         if behavior in STATE_SHAPE_BEHAVIORS:
             entry["stateShapes"] = state_shapes(block, properties)

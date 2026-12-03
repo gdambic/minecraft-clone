@@ -1,0 +1,22 @@
+{
+  "id": "scaffolding",
+  "type": "shaped",
+  "pattern": [
+    "I~I",
+    "I I",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "Bamboo"
+    },
+    "~": {
+      "item": "String"
+    }
+  },
+  "result": {
+    "item": "Scaffolding",
+    "count": 6
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,14 @@
+{
+  "id": "slime_ball",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "SlimeBlock"
+    }
+  ],
+  "result": {
+    "item": "SlimeBall",
+    "count": 9
+  },
+  "gridSize": 2
+}

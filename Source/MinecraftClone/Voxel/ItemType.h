@@ -748,5 +748,9 @@ enum class EItemType : uint16
 	ResinClump,
 	SmallAmethystBud,
 	AmethystShard,
-	ResinBrick
+	ResinBrick,
+	Cobweb,
+	SlimeBlock,
+	String,
+	SlimeBall
 };

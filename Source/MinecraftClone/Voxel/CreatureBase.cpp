@@ -10,8 +10,11 @@
 #include "BrainComponent.h"
 #include "CombatLibrary.h"
 #include "MinecraftClone.h"
+#include "VoxelCharacterMovement.h"
 
+// Kretanje igraca vrijedi i za stvorenja: blokovi koji mijenjaju kretanje (sluz, paucina, led) djeluju na svakog lika
 ACreatureBase::ACreatureBase()
+	: Super(FObjectInitializer::Get().SetDefaultSubobjectClass<UVoxelCharacterMovement>(ACharacter::CharacterMovementComponentName))
 {
 	PrimaryActorTick.bCanEverTick = true;
 

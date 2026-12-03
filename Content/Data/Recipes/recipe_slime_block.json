@@ -1,0 +1,19 @@
+{
+  "id": "slime_block",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "SlimeBall"
+    }
+  },
+  "result": {
+    "item": "SlimeBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}

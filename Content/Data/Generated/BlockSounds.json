@@ -824,6 +824,59 @@
     }
   },
   {
+    "group": "Cobweb",
+    "hit": [
+      "/Game/Audio/Blocks/Cobweb/Hit_1",
+      "/Game/Audio/Blocks/Cobweb/Hit_2",
+      "/Game/Audio/Blocks/Cobweb/Hit_3",
+      "/Game/Audio/Blocks/Cobweb/Hit_4",
+      "/Game/Audio/Blocks/Cobweb/Hit_5",
+      "/Game/Audio/Blocks/Cobweb/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Cobweb/Break_1",
+      "/Game/Audio/Blocks/Cobweb/Break_2",
+      "/Game/Audio/Blocks/Cobweb/Break_3",
+      "/Game/Audio/Blocks/Cobweb/Break_4",
+      "/Game/Audio/Blocks/Cobweb/Break_5",
+      "/Game/Audio/Blocks/Cobweb/Break_6"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Cobweb/Place_1",
+      "/Game/Audio/Blocks/Cobweb/Place_2",
+      "/Game/Audio/Blocks/Cobweb/Place_3",
+      "/Game/Audio/Blocks/Cobweb/Place_4",
+      "/Game/Audio/Blocks/Cobweb/Place_5",
+      "/Game/Audio/Blocks/Cobweb/Place_6"
+    ],
+    "sources": {
+      "hit": [
+        "block/cobweb/step1.ogg",
+        "block/cobweb/step2.ogg",
+        "block/cobweb/step3.ogg",
+        "block/cobweb/step4.ogg",
+        "block/cobweb/step5.ogg",
+        "block/cobweb/step6.ogg"
+      ],
+      "break": [
+        "block/cobweb/break1.ogg",
+        "block/cobweb/break2.ogg",
+        "block/cobweb/break3.ogg",
+        "block/cobweb/break4.ogg",
+        "block/cobweb/break5.ogg",
+        "block/cobweb/break6.ogg"
+      ],
+      "place": [
+        "block/cobweb/break1.ogg",
+        "block/cobweb/break2.ogg",
+        "block/cobweb/break3.ogg",
+        "block/cobweb/break4.ogg",
+        "block/cobweb/break5.ogg",
+        "block/cobweb/break6.ogg"
+      ]
+    }
+  },
+  {
     "group": "Copper",
     "hit": [
       "/Game/Audio/Blocks/Copper/Hit_1",
@@ -2634,6 +2687,49 @@
         "block/chiseled_bookshelf/break4.ogg",
         "block/chiseled_bookshelf/break5.ogg",
         "block/chiseled_bookshelf/break6.ogg"
+      ]
+    }
+  },
+  {
+    "group": "SlimeBlock",
+    "hit": [
+      "/Game/Audio/Blocks/SlimeBlock/Hit_1",
+      "/Game/Audio/Blocks/SlimeBlock/Hit_2",
+      "/Game/Audio/Blocks/SlimeBlock/Hit_3",
+      "/Game/Audio/Blocks/SlimeBlock/Hit_4",
+      "/Game/Audio/Blocks/SlimeBlock/Hit_5"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/SlimeBlock/Break_1",
+      "/Game/Audio/Blocks/SlimeBlock/Break_2",
+      "/Game/Audio/Blocks/SlimeBlock/Break_3",
+      "/Game/Audio/Blocks/SlimeBlock/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/SlimeBlock/Place_1",
+      "/Game/Audio/Blocks/SlimeBlock/Place_2",
+      "/Game/Audio/Blocks/SlimeBlock/Place_3",
+      "/Game/Audio/Blocks/SlimeBlock/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "mob/slime/small1.ogg",
+        "mob/slime/small2.ogg",
+        "mob/slime/small3.ogg",
+        "mob/slime/small4.ogg",
+        "mob/slime/small5.ogg"
+      ],
+      "break": [
+        "mob/slime/big1.ogg",
+        "mob/slime/big2.ogg",
+        "mob/slime/big3.ogg",
+        "mob/slime/big4.ogg"
+      ],
+      "place": [
+        "mob/slime/big1.ogg",
+        "mob/slime/big2.ogg",
+        "mob/slime/big3.ogg",
+        "mob/slime/big4.ogg"
       ]
     }
   },

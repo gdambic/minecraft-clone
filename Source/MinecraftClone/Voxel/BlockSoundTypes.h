@@ -85,7 +85,9 @@ enum class EBlockSoundGroup : uint8
 	MediumAmethystBud,
 	Resin,
 	ResinBricks,
-	SmallAmethystBud
+	SmallAmethystBud,
+	Cobweb,
+	SlimeBlock
 };
 
 /** Dogadaj koji se cuje - svaki ima vlastitu listu sampleova u grupi. */

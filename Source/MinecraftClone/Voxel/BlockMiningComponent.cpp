@@ -117,8 +117,10 @@ float UBlockMiningComponent::GetBreakTime(FIntVector GridPos, EItemType HeldItem
 	// Minecraft model: pravi alat kopa brze za svoj mining speed, a blok koji
 	// alat zahtijeva bez njega traje dulje i ne ostavlja drop (canHarvest).
 	const bool bCorrectTool = UToolDataLibrary::IsCorrectTool(HeldItem, Def->ToolClass);
-	const bool bCanHarvest = UToolDataLibrary::CanHarvest(HeldItem, Def->ToolClass, Def->bRequiresTool, Def->RequiredToolTier);
+	bool bCanHarvest = UToolDataLibrary::CanHarvest(HeldItem, Def->ToolClass, Def->bRequiresTool, Def->RequiredToolTier);
 	float MiningSpeed = bCorrectTool ? UToolDataLibrary::GetToolData(HeldItem).MiningSpeed : 1.0f;
+	const bool bSword = HeldItem == EItemType::WoodenSword || HeldItem == EItemType::StoneSword || HeldItem == EItemType::CopperSword
+		|| HeldItem == EItemType::IronSword || HeldItem == EItemType::GoldenSword || HeldItem == EItemType::DiamondSword;
 	// ShearsItem.createToolProperties (provjereno u bytecodeu): lisce 15, vuna 5, povijusa i svjetlucavi
 	// lisaj 2, ostalo 1 (paucina 15 dolazi s njom)
 	if (HeldItem == EItemType::Shears)
@@ -128,8 +130,6 @@ float UBlockMiningComponent::GetBreakTime(FIntVector GridPos, EItemType HeldItem
 	}
 	// ToolMaterial.applySwordProperties (provjereno u bytecodeu): oznaka sword_instantly_mines brzinom Float.MAX_VALUE
 	// (bambus puca na prvi udarac), sword_efficient 1.5; plijen ne mijenja (overrideSpeed)
-	const bool bSword = HeldItem == EItemType::WoodenSword || HeldItem == EItemType::StoneSword || HeldItem == EItemType::CopperSword
-		|| HeldItem == EItemType::IronSword || HeldItem == EItemType::GoldenSword || HeldItem == EItemType::DiamondSword;
 	if (bSword && Registry->HasBlockTag(Type, TEXT("sword_instantly_mines")))
 	{
 		if (bOutCanHarvest)
@@ -141,6 +141,13 @@ float UBlockMiningComponent::GetBreakTime(FIntVector GridPos, EItemType HeldItem
 	if (bSword && Registry->HasBlockTag(Type, TEXT("sword_efficient")))
 	{
 		MiningSpeed = 1.5f;
+	}
+	// Mac i skare imaju pravilo minesAndDrops(paucina, 15) (ToolMaterial.applySwordProperties, ShearsItem.createToolProperties):
+	// kopaju je brzinom 15 i s njima ispusta plijen, iako paucina trazi alat
+	if ((bSword || HeldItem == EItemType::Shears) && Type == EBlockType::Cobweb)
+	{
+		MiningSpeed = 15.0f;
+		bCanHarvest = true;
 	}
 	if (bOutCanHarvest)
 	{

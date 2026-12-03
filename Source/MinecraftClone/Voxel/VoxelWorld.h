@@ -454,6 +454,9 @@ public:
 	/** voxel.amethysttest: ametist (pupoljci, rast, plijen), smola, kapljicnjak i teska jezgra (dio 9c, [AMETHYST]) */
 	float RunAmethystTest();
 
+	/** voxel.slimetest: blok sluzi i paucina (odbijanje, hod, pad kroz paucinu, igrac i zombi), led (dio 9d, [SLIME]) */
+	float RunSlimeTest();
+
 	/** voxel.coppertest: bakrene kocke, oksidacija, struganje, vosak i cestice (dio 9a); vraca trajanje u sekundama */
 	float RunCopperTest();
 
@@ -502,6 +505,7 @@ public:
 
 	/** Pocetak voxel.climbtest kad igrac stoji na tlu */
 	void StartClimbTest();
+	void StartSlimeTest();
 
 	/** IsClimbableAt za svjetsku poziciju (stopala lika) */
 	bool IsClimbableAtWorld(const FVector& WorldPosition, FIntVector* OutFacing = nullptr) const;

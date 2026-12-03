@@ -65,6 +65,11 @@ AFirstPersonCharacter::AFirstPersonCharacter(const FObjectInitializer& ObjectIni
 	GetMesh()->SetVisibility(false);
 
 	// Configure character movement
+	if (UVoxelCharacterMovement* VoxelMove = Cast<UVoxelCharacterMovement>(GetCharacterMovement()))
+	{
+		// Pod skele drzi samo igraca (ScaffoldingBlock.getCollisionShape)
+		VoxelMove->SetStandsOnScaffolding(true);
+	}
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 	GetCharacterMovement()->AirControl = 0.5f;
 	// Minecraftov atribut step_height igraca je 0.6 bloka: na plocu i stepenicu se

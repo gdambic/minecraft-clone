@@ -75,6 +75,7 @@ namespace
 		Entry->TryGetBoolField(TEXT("sturdy"), Def.bSturdy);
 		Entry->TryGetBoolField(TEXT("randomTicks"), Def.bRandomTicks);
 		Entry->TryGetNumberField(TEXT("pressTicks"), Def.PressTicks);
+		Entry->TryGetNumberField(TEXT("friction"), Def.Friction);
 		Entry->TryGetNumberField(TEXT("containerSize"), Def.ContainerSize);
 		FString RecipeType;
 		if (Entry->TryGetStringField(TEXT("recipeType"), RecipeType))

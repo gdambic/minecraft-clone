@@ -1,6 +1,6 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 8 su gotovi (vidi "Što je napravljeno" na kraju). U radu je korak 9, dijelovi 9a do 9c su gotovi, sljedeći je 9d.
+Stanje: odluke su donesene, koraci 1 do 8 su gotovi (vidi "Što je napravljeno" na kraju). U radu je korak 9, dijelovi 9a do 9d su gotovi, sljedeći je 9e.
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
 korak rada počinje čitanjem klase bloka i podataka iz jara, kao kod baklji i peći.
@@ -1397,3 +1397,40 @@ recepti (ametistni blok, zatamnjeno staklo, blok smole i natrag, cigle, isklesan
 strop, ne na ogradu i lišće), otpadanje (grozd ispusti dvije krhotine, pupoljak ništa), rast u 30000 tickova (0.2017 prema
 0.2, svaki smjer oko 1/30), stupnjevi do grozda, plijen, svjetlo i grumen smole (dvije stranice, brašno ne radi ništa,
 otpadanje po stranicama).
+
+Korak 9, dio 9d, gotov je: blok sluzi i paučina. Oba bloka postoje u igri, uz sluzavu kuglicu i konac. Sluzava kuglica
+nema izvor (sluzi nema), pa leži u izložbi; konac ispušta paučina, pa sada postoje i recepti koji su ga čekali: bijela vuna
+od četiri konca i skela.
+
+Pravila kretanja žive u `UVoxelCharacterMovement`, koje sada imaju i stvorenja (`ACreatureBase` mu zadaje taj razred), pa
+vrijede za igrača i za zombija jednako. Pod skele ostaje samo igraču, kao i dosad. Lik koji padne na sluz bez Shifta odskoči
+(`SlimeBlock.updateEntityMovementAfterFallOn`, `bounceUp`): u Minecraftu se okomita brzina obrne, a otpor zraka 0.98 po ticku
+smanjuje svaki sljedeći odskok. Igra nema Minecraftov otpor zraka, pa `MinecraftSlimeBounceHeight` po tickovima simulira pad
+s iste visine i dizanje nakon obrata, a lik dobije brzinu koja ga digne točno toliko (s 8 blokova 5.16 bloka, s 5 blokova
+3.53). Brzina sudara do 0.08 bloka po ticku ne podigne lika ni za jedan tick, pa stojeći lik ne poskakuje. Hod po sluzi ide
+po `LivingEntity.travel` s trenjem 0.8 i `SlimeBlock.stepOn`, koji svaki tick pomnoži vodoravnu brzinu s 0.4 + |vy| * 0.2;
+stojeći lik na sluzi svaki tick malo odskoči, pa mu se |vy| ustali na 0.08 * 0.98 / 1.98 i faktor je 0.408. Stalna brzina
+hoda po sluzi je zato 0.272 brzine hoda; uz Shift stepOn ne vrijedi i lik ne odskače.
+
+Trenje bloka je novo polje `friction` u `Blocks.json` (iz dumpa, kad nije 0.6), a hod po bloku s drugim trenjem ide istom
+formulom: brzina po ticku je (v + A) * K, s A = 0.216 / trenje³ i K = trenje * 0.91. Zato i led koji igra već ima (zbijeni
+0.98, plavi 0.989) sada kliže: do stalne brzine raste sporo i nakon puštanja klizi, po ticku zadržava 0.892 brzine. Po
+običnom bloku hod je i dalje UE-ov.
+
+Paučina nema kolizije; lik koji je u njoj (`WebBlock.entityInside`) pomak pomnoži s (0.25, 0.05, 0.25), a brzina mu se svaki
+tick poništi (`Entity.makeStuckInBlock`, `Entity.move`). Pomak je zato ubrzanje jednog ticka: po tlu 0.1135 brzine hoda, u
+zraku petina toga, a pad je stalan, 0.0784 * 0.05 bloka po ticku (7.84 UU/s). Mač i škare imaju pravilo `minesAndDrops`
+za paučinu brzinom 15 (`ToolMaterial.applySwordProperties`, `ShearsItem.createToolProperties`): kopaju je 0.4 s i s njima
+ispušta plijen, škare paučinu, mač konac; rukom i drugim alatom traje 20 s bez plijena. Sluz puca odmah.
+
+Sluz je model od dvije kocke (vanjska i unutarnja) u prozirnom sloju, paučina križni model s obrisom pune kocke. Oba bloka
+propuštaju svjetlo: generator za blokove s modelom sada piše `blocksLight` tek za lightBlock veći od 1, jer Minecraft oduzima
+max(1, lightBlock), pa je lightBlock 1 isto što i zrak. Postojećim blokovima se time ništa ne mijenja.
+
+Dropovi nisu dio ovog dijela: njihov pad u igri nije Minecraftov (stalna brzina 400 UU/s), pa ne odskaču od sluzi i ne
+zapinju u paučini.
+
+Provjera: `voxel.slimetest` (`[SLIME] test GOTOVO: neuspjelih provjera 0 -> OK`), 11 provjera: podaci (i trenje leda),
+recepti (blok sluzi i natrag, vuna od konca, skela), kopanje i plijen paučine, igrač pada 8 blokova na sluz (516.2 UU prema
+516.2), Shift (bez odskoka), hod po sluzi (163.5 UU/s prema 600 * 0.2724), led (hod i klizanje), hod kroz paučinu (68.1 UU/s),
+pad kroz paučinu (-7.84 UU/s), zombi pada 5.2 bloka na sluz (352.9 UU) i zombi u paučini (-7.84 UU/s).

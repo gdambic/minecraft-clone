@@ -1,0 +1,18 @@
+{
+  "id": "white_wool_from_string",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "String"
+    }
+  },
+  "result": {
+    "item": "WhiteWool",
+    "count": 1
+  },
+  "gridSize": 2
+}
