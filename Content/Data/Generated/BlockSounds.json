@@ -1,5 +1,119 @@
 [
   {
+    "group": "Amethyst",
+    "hit": [
+      "/Game/Audio/Blocks/Amethyst/Hit_1",
+      "/Game/Audio/Blocks/Amethyst/Hit_2",
+      "/Game/Audio/Blocks/Amethyst/Hit_3",
+      "/Game/Audio/Blocks/Amethyst/Hit_4",
+      "/Game/Audio/Blocks/Amethyst/Hit_5",
+      "/Game/Audio/Blocks/Amethyst/Hit_6",
+      "/Game/Audio/Blocks/Amethyst/Hit_7",
+      "/Game/Audio/Blocks/Amethyst/Hit_8",
+      "/Game/Audio/Blocks/Amethyst/Hit_9",
+      "/Game/Audio/Blocks/Amethyst/Hit_10",
+      "/Game/Audio/Blocks/Amethyst/Hit_11",
+      "/Game/Audio/Blocks/Amethyst/Hit_12"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Amethyst/Break_1",
+      "/Game/Audio/Blocks/Amethyst/Break_2",
+      "/Game/Audio/Blocks/Amethyst/Break_3",
+      "/Game/Audio/Blocks/Amethyst/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Amethyst/Place_1",
+      "/Game/Audio/Blocks/Amethyst/Place_2",
+      "/Game/Audio/Blocks/Amethyst/Place_3",
+      "/Game/Audio/Blocks/Amethyst/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/amethyst/step1.ogg",
+        "block/amethyst/step2.ogg",
+        "block/amethyst/step3.ogg",
+        "block/amethyst/step4.ogg",
+        "block/amethyst/step5.ogg",
+        "block/amethyst/step6.ogg",
+        "block/amethyst/step7.ogg",
+        "block/amethyst/step8.ogg",
+        "block/amethyst/step9.ogg",
+        "block/amethyst/step10.ogg",
+        "block/amethyst/step11.ogg",
+        "block/amethyst/step12.ogg"
+      ],
+      "break": [
+        "block/amethyst/break1.ogg",
+        "block/amethyst/break2.ogg",
+        "block/amethyst/break3.ogg",
+        "block/amethyst/break4.ogg"
+      ],
+      "place": [
+        "block/amethyst/place1.ogg",
+        "block/amethyst/place2.ogg",
+        "block/amethyst/place3.ogg",
+        "block/amethyst/place4.ogg"
+      ]
+    }
+  },
+  {
+    "group": "AmethystCluster",
+    "hit": [
+      "/Game/Audio/Blocks/AmethystCluster/Hit_1",
+      "/Game/Audio/Blocks/AmethystCluster/Hit_2",
+      "/Game/Audio/Blocks/AmethystCluster/Hit_3",
+      "/Game/Audio/Blocks/AmethystCluster/Hit_4",
+      "/Game/Audio/Blocks/AmethystCluster/Hit_5",
+      "/Game/Audio/Blocks/AmethystCluster/Hit_6",
+      "/Game/Audio/Blocks/AmethystCluster/Hit_7",
+      "/Game/Audio/Blocks/AmethystCluster/Hit_8",
+      "/Game/Audio/Blocks/AmethystCluster/Hit_9",
+      "/Game/Audio/Blocks/AmethystCluster/Hit_10",
+      "/Game/Audio/Blocks/AmethystCluster/Hit_11",
+      "/Game/Audio/Blocks/AmethystCluster/Hit_12"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/AmethystCluster/Break_1",
+      "/Game/Audio/Blocks/AmethystCluster/Break_2",
+      "/Game/Audio/Blocks/AmethystCluster/Break_3",
+      "/Game/Audio/Blocks/AmethystCluster/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/AmethystCluster/Place_1",
+      "/Game/Audio/Blocks/AmethystCluster/Place_2",
+      "/Game/Audio/Blocks/AmethystCluster/Place_3",
+      "/Game/Audio/Blocks/AmethystCluster/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/amethyst/step1.ogg",
+        "block/amethyst/step2.ogg",
+        "block/amethyst/step3.ogg",
+        "block/amethyst/step4.ogg",
+        "block/amethyst/step5.ogg",
+        "block/amethyst/step6.ogg",
+        "block/amethyst/step7.ogg",
+        "block/amethyst/step8.ogg",
+        "block/amethyst/step9.ogg",
+        "block/amethyst/step10.ogg",
+        "block/amethyst/step11.ogg",
+        "block/amethyst/step12.ogg"
+      ],
+      "break": [
+        "block/amethyst_cluster/break1.ogg",
+        "block/amethyst_cluster/break2.ogg",
+        "block/amethyst_cluster/break3.ogg",
+        "block/amethyst_cluster/break4.ogg"
+      ],
+      "place": [
+        "block/amethyst_cluster/place1.ogg",
+        "block/amethyst_cluster/place2.ogg",
+        "block/amethyst_cluster/place3.ogg",
+        "block/amethyst_cluster/place4.ogg"
+      ]
+    }
+  },
+  {
     "group": "Azalea",
     "hit": [
       "/Game/Audio/Blocks/Azalea/Hit_1",
@@ -1080,6 +1194,55 @@
     }
   },
   {
+    "group": "DripstoneBlock",
+    "hit": [
+      "/Game/Audio/Blocks/DripstoneBlock/Hit_1",
+      "/Game/Audio/Blocks/DripstoneBlock/Hit_2",
+      "/Game/Audio/Blocks/DripstoneBlock/Hit_3",
+      "/Game/Audio/Blocks/DripstoneBlock/Hit_4",
+      "/Game/Audio/Blocks/DripstoneBlock/Hit_5",
+      "/Game/Audio/Blocks/DripstoneBlock/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/DripstoneBlock/Break_1",
+      "/Game/Audio/Blocks/DripstoneBlock/Break_2",
+      "/Game/Audio/Blocks/DripstoneBlock/Break_3",
+      "/Game/Audio/Blocks/DripstoneBlock/Break_4",
+      "/Game/Audio/Blocks/DripstoneBlock/Break_5"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/DripstoneBlock/Place_1",
+      "/Game/Audio/Blocks/DripstoneBlock/Place_2",
+      "/Game/Audio/Blocks/DripstoneBlock/Place_3",
+      "/Game/Audio/Blocks/DripstoneBlock/Place_4",
+      "/Game/Audio/Blocks/DripstoneBlock/Place_5"
+    ],
+    "sources": {
+      "hit": [
+        "block/dripstone/step1.ogg",
+        "block/dripstone/step2.ogg",
+        "block/dripstone/step3.ogg",
+        "block/dripstone/step4.ogg",
+        "block/dripstone/step5.ogg",
+        "block/dripstone/step6.ogg"
+      ],
+      "break": [
+        "block/dripstone/break1.ogg",
+        "block/dripstone/break2.ogg",
+        "block/dripstone/break3.ogg",
+        "block/dripstone/break4.ogg",
+        "block/dripstone/break5.ogg"
+      ],
+      "place": [
+        "block/dripstone/break1.ogg",
+        "block/dripstone/break2.ogg",
+        "block/dripstone/break3.ogg",
+        "block/dripstone/break4.ogg",
+        "block/dripstone/break5.ogg"
+      ]
+    }
+  },
+  {
     "group": "FloweringAzalea",
     "hit": [
       "/Game/Audio/Blocks/FloweringAzalea/Hit_1",
@@ -1307,6 +1470,47 @@
     }
   },
   {
+    "group": "HeavyCore",
+    "hit": [
+      "/Game/Audio/Blocks/HeavyCore/Hit_1",
+      "/Game/Audio/Blocks/HeavyCore/Hit_2",
+      "/Game/Audio/Blocks/HeavyCore/Hit_3",
+      "/Game/Audio/Blocks/HeavyCore/Hit_4"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/HeavyCore/Break_1",
+      "/Game/Audio/Blocks/HeavyCore/Break_2",
+      "/Game/Audio/Blocks/HeavyCore/Break_3",
+      "/Game/Audio/Blocks/HeavyCore/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/HeavyCore/Place_1",
+      "/Game/Audio/Blocks/HeavyCore/Place_2",
+      "/Game/Audio/Blocks/HeavyCore/Place_3",
+      "/Game/Audio/Blocks/HeavyCore/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/heavy_core/step1.ogg",
+        "block/heavy_core/step2.ogg",
+        "block/heavy_core/step3.ogg",
+        "block/heavy_core/step4.ogg"
+      ],
+      "break": [
+        "block/heavy_core/break1.ogg",
+        "block/heavy_core/break2.ogg",
+        "block/heavy_core/break3.ogg",
+        "block/heavy_core/break4.ogg"
+      ],
+      "place": [
+        "block/heavy_core/break1.ogg",
+        "block/heavy_core/break2.ogg",
+        "block/heavy_core/break3.ogg",
+        "block/heavy_core/break4.ogg"
+      ]
+    }
+  },
+  {
     "group": "Iron",
     "hit": [
       "/Game/Audio/Blocks/Iron/Hit_1",
@@ -1460,6 +1664,63 @@
     }
   },
   {
+    "group": "LargeAmethystBud",
+    "hit": [
+      "/Game/Audio/Blocks/LargeAmethystBud/Hit_1",
+      "/Game/Audio/Blocks/LargeAmethystBud/Hit_2",
+      "/Game/Audio/Blocks/LargeAmethystBud/Hit_3",
+      "/Game/Audio/Blocks/LargeAmethystBud/Hit_4",
+      "/Game/Audio/Blocks/LargeAmethystBud/Hit_5",
+      "/Game/Audio/Blocks/LargeAmethystBud/Hit_6",
+      "/Game/Audio/Blocks/LargeAmethystBud/Hit_7",
+      "/Game/Audio/Blocks/LargeAmethystBud/Hit_8",
+      "/Game/Audio/Blocks/LargeAmethystBud/Hit_9",
+      "/Game/Audio/Blocks/LargeAmethystBud/Hit_10",
+      "/Game/Audio/Blocks/LargeAmethystBud/Hit_11",
+      "/Game/Audio/Blocks/LargeAmethystBud/Hit_12"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/LargeAmethystBud/Break_1",
+      "/Game/Audio/Blocks/LargeAmethystBud/Break_2",
+      "/Game/Audio/Blocks/LargeAmethystBud/Break_3",
+      "/Game/Audio/Blocks/LargeAmethystBud/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/LargeAmethystBud/Place_1",
+      "/Game/Audio/Blocks/LargeAmethystBud/Place_2",
+      "/Game/Audio/Blocks/LargeAmethystBud/Place_3",
+      "/Game/Audio/Blocks/LargeAmethystBud/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/amethyst/step1.ogg",
+        "block/amethyst/step2.ogg",
+        "block/amethyst/step3.ogg",
+        "block/amethyst/step4.ogg",
+        "block/amethyst/step5.ogg",
+        "block/amethyst/step6.ogg",
+        "block/amethyst/step7.ogg",
+        "block/amethyst/step8.ogg",
+        "block/amethyst/step9.ogg",
+        "block/amethyst/step10.ogg",
+        "block/amethyst/step11.ogg",
+        "block/amethyst/step12.ogg"
+      ],
+      "break": [
+        "block/amethyst_cluster/break1.ogg",
+        "block/amethyst_cluster/break2.ogg",
+        "block/amethyst_cluster/break3.ogg",
+        "block/amethyst_cluster/break4.ogg"
+      ],
+      "place": [
+        "block/amethyst_cluster/place1.ogg",
+        "block/amethyst_cluster/place2.ogg",
+        "block/amethyst_cluster/place3.ogg",
+        "block/amethyst_cluster/place4.ogg"
+      ]
+    }
+  },
+  {
     "group": "LeafLitter",
     "hit": [
       "/Game/Audio/Blocks/LeafLitter/Hit_1",
@@ -1558,6 +1819,63 @@
         "block/mangrove_roots/break4.ogg",
         "block/mangrove_roots/break5.ogg",
         "block/mangrove_roots/break6.ogg"
+      ]
+    }
+  },
+  {
+    "group": "MediumAmethystBud",
+    "hit": [
+      "/Game/Audio/Blocks/MediumAmethystBud/Hit_1",
+      "/Game/Audio/Blocks/MediumAmethystBud/Hit_2",
+      "/Game/Audio/Blocks/MediumAmethystBud/Hit_3",
+      "/Game/Audio/Blocks/MediumAmethystBud/Hit_4",
+      "/Game/Audio/Blocks/MediumAmethystBud/Hit_5",
+      "/Game/Audio/Blocks/MediumAmethystBud/Hit_6",
+      "/Game/Audio/Blocks/MediumAmethystBud/Hit_7",
+      "/Game/Audio/Blocks/MediumAmethystBud/Hit_8",
+      "/Game/Audio/Blocks/MediumAmethystBud/Hit_9",
+      "/Game/Audio/Blocks/MediumAmethystBud/Hit_10",
+      "/Game/Audio/Blocks/MediumAmethystBud/Hit_11",
+      "/Game/Audio/Blocks/MediumAmethystBud/Hit_12"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/MediumAmethystBud/Break_1",
+      "/Game/Audio/Blocks/MediumAmethystBud/Break_2",
+      "/Game/Audio/Blocks/MediumAmethystBud/Break_3",
+      "/Game/Audio/Blocks/MediumAmethystBud/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/MediumAmethystBud/Place_1",
+      "/Game/Audio/Blocks/MediumAmethystBud/Place_2",
+      "/Game/Audio/Blocks/MediumAmethystBud/Place_3",
+      "/Game/Audio/Blocks/MediumAmethystBud/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/amethyst/step1.ogg",
+        "block/amethyst/step2.ogg",
+        "block/amethyst/step3.ogg",
+        "block/amethyst/step4.ogg",
+        "block/amethyst/step5.ogg",
+        "block/amethyst/step6.ogg",
+        "block/amethyst/step7.ogg",
+        "block/amethyst/step8.ogg",
+        "block/amethyst/step9.ogg",
+        "block/amethyst/step10.ogg",
+        "block/amethyst/step11.ogg",
+        "block/amethyst/step12.ogg"
+      ],
+      "break": [
+        "block/amethyst_cluster/break1.ogg",
+        "block/amethyst_cluster/break2.ogg",
+        "block/amethyst_cluster/break3.ogg",
+        "block/amethyst_cluster/break4.ogg"
+      ],
+      "place": [
+        "block/amethyst_cluster/place1.ogg",
+        "block/amethyst_cluster/place2.ogg",
+        "block/amethyst_cluster/place3.ogg",
+        "block/amethyst_cluster/place4.ogg"
       ]
     }
   },
@@ -2062,6 +2380,78 @@
     }
   },
   {
+    "group": "Resin",
+    "hit": [],
+    "break": [
+      "/Game/Audio/Blocks/Resin/Break_1",
+      "/Game/Audio/Blocks/Resin/Break_2",
+      "/Game/Audio/Blocks/Resin/Break_3",
+      "/Game/Audio/Blocks/Resin/Break_4",
+      "/Game/Audio/Blocks/Resin/Break_5"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Resin/Place_1",
+      "/Game/Audio/Blocks/Resin/Place_2",
+      "/Game/Audio/Blocks/Resin/Place_3",
+      "/Game/Audio/Blocks/Resin/Place_4"
+    ],
+    "sources": {
+      "hit": [],
+      "break": [
+        "block/resin/resin_break1.ogg",
+        "block/resin/resin_break2.ogg",
+        "block/resin/resin_break3.ogg",
+        "block/resin/resin_break4.ogg",
+        "block/resin/resin_break5.ogg"
+      ],
+      "place": [
+        "block/resin/resin_place1.ogg",
+        "block/resin/resin_place2.ogg",
+        "block/resin/resin_place3.ogg",
+        "block/resin/resin_place4.ogg"
+      ]
+    }
+  },
+  {
+    "group": "ResinBricks",
+    "hit": [
+      "/Game/Audio/Blocks/ResinBricks/Hit_1",
+      "/Game/Audio/Blocks/ResinBricks/Hit_2",
+      "/Game/Audio/Blocks/ResinBricks/Hit_3",
+      "/Game/Audio/Blocks/ResinBricks/Hit_4",
+      "/Game/Audio/Blocks/ResinBricks/Hit_5"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/ResinBricks/Break_1"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/ResinBricks/Place_1",
+      "/Game/Audio/Blocks/ResinBricks/Place_2",
+      "/Game/Audio/Blocks/ResinBricks/Place_3",
+      "/Game/Audio/Blocks/ResinBricks/Place_4",
+      "/Game/Audio/Blocks/ResinBricks/Place_5"
+    ],
+    "sources": {
+      "hit": [
+        "block/resin_bricks/resin_brick_hit1.ogg",
+        "block/resin_bricks/resin_brick_hit2.ogg",
+        "block/resin_bricks/resin_brick_hit3.ogg",
+        "block/resin_bricks/resin_brick_hit4.ogg",
+        "block/resin_bricks/resin_brick_hit5.ogg"
+      ],
+      "break": [
+        "block/resin_bricks/resin_brick_break.ogg"
+      ],
+      "place": [
+        "block/resin_bricks/resin_brick_place1.ogg",
+        "block/resin_bricks/resin_brick_place2.ogg",
+        "block/resin_bricks/resin_brick_place3.ogg",
+        "block/resin_bricks/resin_brick_place4.ogg",
+        "block/resin_bricks/resin_brick_place5.ogg"
+      ]
+    }
+  },
+  {
     "group": "RootedDirt",
     "hit": [
       "/Game/Audio/Blocks/RootedDirt/Hit_1",
@@ -2244,6 +2634,63 @@
         "block/chiseled_bookshelf/break4.ogg",
         "block/chiseled_bookshelf/break5.ogg",
         "block/chiseled_bookshelf/break6.ogg"
+      ]
+    }
+  },
+  {
+    "group": "SmallAmethystBud",
+    "hit": [
+      "/Game/Audio/Blocks/SmallAmethystBud/Hit_1",
+      "/Game/Audio/Blocks/SmallAmethystBud/Hit_2",
+      "/Game/Audio/Blocks/SmallAmethystBud/Hit_3",
+      "/Game/Audio/Blocks/SmallAmethystBud/Hit_4",
+      "/Game/Audio/Blocks/SmallAmethystBud/Hit_5",
+      "/Game/Audio/Blocks/SmallAmethystBud/Hit_6",
+      "/Game/Audio/Blocks/SmallAmethystBud/Hit_7",
+      "/Game/Audio/Blocks/SmallAmethystBud/Hit_8",
+      "/Game/Audio/Blocks/SmallAmethystBud/Hit_9",
+      "/Game/Audio/Blocks/SmallAmethystBud/Hit_10",
+      "/Game/Audio/Blocks/SmallAmethystBud/Hit_11",
+      "/Game/Audio/Blocks/SmallAmethystBud/Hit_12"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/SmallAmethystBud/Break_1",
+      "/Game/Audio/Blocks/SmallAmethystBud/Break_2",
+      "/Game/Audio/Blocks/SmallAmethystBud/Break_3",
+      "/Game/Audio/Blocks/SmallAmethystBud/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/SmallAmethystBud/Place_1",
+      "/Game/Audio/Blocks/SmallAmethystBud/Place_2",
+      "/Game/Audio/Blocks/SmallAmethystBud/Place_3",
+      "/Game/Audio/Blocks/SmallAmethystBud/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/amethyst/step1.ogg",
+        "block/amethyst/step2.ogg",
+        "block/amethyst/step3.ogg",
+        "block/amethyst/step4.ogg",
+        "block/amethyst/step5.ogg",
+        "block/amethyst/step6.ogg",
+        "block/amethyst/step7.ogg",
+        "block/amethyst/step8.ogg",
+        "block/amethyst/step9.ogg",
+        "block/amethyst/step10.ogg",
+        "block/amethyst/step11.ogg",
+        "block/amethyst/step12.ogg"
+      ],
+      "break": [
+        "block/amethyst_cluster/break1.ogg",
+        "block/amethyst_cluster/break2.ogg",
+        "block/amethyst_cluster/break3.ogg",
+        "block/amethyst_cluster/break4.ogg"
+      ],
+      "place": [
+        "block/amethyst_cluster/place1.ogg",
+        "block/amethyst_cluster/place2.ogg",
+        "block/amethyst_cluster/place3.ogg",
+        "block/amethyst_cluster/place4.ogg"
       ]
     }
   },

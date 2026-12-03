@@ -74,7 +74,7 @@ STEPS = [
                "SpawnerBlock"}),                                                                  # dio 7f
     # Svijece cekaju kresivo (pali ih samo FlintAndSteelItem), a kresivo ceka vatru (odluka 4)
     ("step8", {"LanternBlock", "CarvedPumpkinBlock"}),
-    ("step9", lambda short, block: copper_family(short) in COPPER_9A + COPPER_9B),               # dijelovi 9a i 9b
+    ("step9", lambda short, block: copper_family(short) in COPPER_9A + COPPER_9B or short in PART_9C),   # dijelovi 9a-9c
 ]
 
 # Dio 9a: bakrene kocke, rezana ploca i stepenice u svim stupnjevima oksidacije i s voskom, te blok sirovog bakra
@@ -83,6 +83,12 @@ COPPER_9A = ("copper", "copper_block", "cut_copper", "chiseled_copper", "copper_
 # Dio 9b: bakreni oblici (vrata, poklopci, resetke prozora, lanci, fenjeri, skrinje) i bakrena baklja
 COPPER_9B = ("copper_door", "copper_trapdoor", "copper_bars", "copper_chain", "copper_lantern", "copper_chest",
              "copper_torch", "copper_wall_torch")
+
+# Dio 9c: ametist (blok, pupajuci, tri pupoljka i grozd), smola (blok, cigle s plocom, stepenicama, zidom i isklesane,
+# grumen), kapljicnjak i teska jezgra
+PART_9C = ("amethyst_block", "budding_amethyst", "small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud",
+           "amethyst_cluster", "resin_block", "resin_bricks", "resin_brick_slab", "resin_brick_stairs", "resin_brick_wall",
+           "chiseled_resin_bricks", "resin_clump", "dripstone_block", "heavy_core")
 
 
 def base_class(block):
@@ -170,7 +176,9 @@ STATE_SHAPE_BEHAVIORS = ("FlowerBed", "LeafLitter", "Multiface", "Vine", "MossyC
                          # Bambus je multipart (nema varijanti): obris s velikim liscem je 10 piksela, inace 6
                          "Bamboo",
                          # Fenjer: stojeci i viseci obris (LanternBlock.SHAPE_STANDING, SHAPE_HANGING)
-                         "Lantern")
+                         "Lantern",
+                         # Pupoljak i grozd ametista: obris po smjeru (AmethystClusterBlock.shapes, Shapes.rotateAll)
+                         "AmethystCluster")
 
 # BlockColors (provjereno u bytecodeu): boja trave bioma na plohama s tintindex; ostale biljke bez boje.
 # Latice i divlje cvijece (dio 6e) boju trave daju samo plohama s tintindex 1 (stabljike), a model
@@ -227,6 +235,8 @@ MODEL_BEHAVIORS = {
     "LeafLitterBlock": "LeafLitter",
     "MossyCarpetBlock": "MossyCarpet",
     "GlowLichenBlock": "Multiface",
+    # Grumen smole (dio 9c): MultifaceBlock bez svjetla i bez sirenja brasnom
+    "MultifaceBlock": "Multiface",
     "VineBlock": "Vine",
     "HangingRootsBlock": "HangingRoots",
     "HangingMossBlock": "HangingMoss",
@@ -249,6 +259,10 @@ MODEL_BEHAVIORS = {
     # Bakrena baklja (dio 9b); obicna baklja je rucno pisana
     "TorchBlock": "Torch",
     "WallTorchBlock": "WallTorch",
+    # Dio 9c: pupoljak i grozd ametista (facing = kliknuta stranica, na cvrstoj stranici iza sebe); teska jezgra je
+    # model bez pravila postavljanja i opstanka (HeavyCoreBlock ima samo obris)
+    "AmethystClusterBlock": "AmethystCluster",
+    "HeavyCoreBlock": "None",
 }
 
 # BambooStalkBlock.getCollisionShape (provjereno u bytecodeu): Block.column(3, 0, 16) pomaknut za getOffset.
@@ -258,7 +272,8 @@ BAMBOO_COLLISION = [[6.5, 0, 6.5, 9.5, 16, 9.5]]
 # Ponasanja kojima Minecraftova kolizija nije kutija oko modela: kolizija po stanju iz dumpa
 # (ograda i zid su visoki 1.5 bloka, otvorena vrata ograde nemaju koliziju)
 STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder", "WallHangingSign", "SnowLayer",
-                   "MossyCarpet", "BigDripleaf", "Cocoa", "Composter", "FlowerPot", "Shelf", "DecoratedPot", "Lantern"}
+                   "MossyCarpet", "BigDripleaf", "Cocoa", "Composter", "FlowerPot", "Shelf", "DecoratedPot", "Lantern",
+                   "AmethystCluster"}
 
 # Znakovi nemaju model u blockstates JSON-u: crta ih SignRenderer/HangingSignRenderer iz entitetskog
 # modela (entityModels u dumpu). Renderer modelu doda pomak, zakret oko y za -getYRotationDegrees,
@@ -342,6 +357,9 @@ GAME_TAGS = ("copper_chests", "dirt", "logs", "leaves", "wool", "dry_vegetation_
              "jungle_logs", "bamboo_plantable_on", "big_dripleaf_placeable", "small_dripleaf_placeable",
              "sword_instantly_mines", "sword_efficient")
 
+# Oznake predmeta koje tablice plijena traze u match_tool ("items": "#minecraft:..."): grozd ametista krampom daje 4 krhotine
+GAME_ITEM_TAGS = ("cluster_max_harvestables",)
+
 # ShovelItem.FLATTENABLES (provjereno u bytecodeu): lopata desnim klikom pravi zemljani put
 FLATTENABLES = ("grass_block", "dirt", "podzol", "coarse_dirt", "mycelium", "rooted_dirt")
 CONNECTION_EXCEPTIONS = ("barrier", "carved_pumpkin", "jack_o_lantern", "melon", "pumpkin")
@@ -366,7 +384,9 @@ EXTRA_ITEMS = {
     # Sace (HoneycombItem) voskom zaustavi oksidaciju bakra; daju ga pcele (odluka 8), pa lezi samo u izlozbi
     "step9": ["honeycomb",
               # Bakreni grumen (dio 9b): sastojak bakrenog lanca, fenjera i baklje; dobiva se iz poluge i taljenjem bakrenih alata
-              "copper_nugget"],
+              "copper_nugget",
+              # Dio 9c: krhotina ametista (plijen grozda, sastojak ametistnog bloka) i cigla smole (taljenjem grumena smole)
+              "amethyst_shard", "resin_brick"],
     "step3": ["white_dye", "orange_dye", "magenta_dye", "light_blue_dye", "yellow_dye", "lime_dye", "pink_dye",
               "gray_dye", "light_gray_dye", "cyan_dye", "purple_dye", "blue_dye", "brown_dye", "green_dye",
               "red_dye", "black_dye"],
@@ -1164,8 +1184,12 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         elif short in MODEL_TINTS:
             entry["biomeTint"] = MODEL_TINTS[short]
         # GlowLichenBlock.emission(7): svjetlo 7 dok ima ijednu stranicu, a lisaj bez stranica ne postoji
+        # Grumen smole ima lightBlock 1, a LightEngine oduzima max(1, lightBlock): svjetlo prolazi kao kroz zrak
         if behavior == "Multiface":
             entry["lightLevel"] = max(s["light"] for s in block["states"])
+            entry["blocksLight"] = state["lightBlock"] > 1
+            if not entry["lightLevel"]:
+                del entry["lightLevel"]
         if behavior in ("Vegetation", "MangrovePropagule", "Eyeblossom", "DoublePlant"):
             also = VEGETATION_ALSO_ON.get(base_class(block))
             if also:
@@ -1256,7 +1280,7 @@ def block_entry(jar, block_id, block, item_name, sound_group):
                 if light:
                     variant["lightLevel"] = light
         # Obris iz dumpa i za rezac kamena: Block.column(16, 0, 9), a pila u modelu seze do vrha bloka
-        if behavior in PLANT_BEHAVIORS or behavior in ("FlowerPot", "Torch", "WallTorch") or base_class(block) == "StonecutterBlock":
+        if behavior in PLANT_BEHAVIORS or behavior in ("FlowerPot", "Torch", "WallTorch") or base_class(block) in ("StonecutterBlock", "HeavyCoreBlock"):
             plant_shape(entry, block)
         if behavior in STATE_SHAPE_BEHAVIORS:
             entry["stateShapes"] = state_shapes(block, properties)
@@ -1643,6 +1667,10 @@ def main():
     tags["redstone_conductor"] = sorted(b for b in game_blocks if b in defaults and defaults[b]["conductor"])
     tags["shovel_flattenable"] = sorted(camel(b) for b in FLATTENABLES if camel(b) in game_blocks)
     write_json(os.path.join(GENERATED_DIR, "BlockTags.json"), tags)
+    # Oznake predmeta (tablice plijena): samo predmeti koje igra ima
+    known_items_now = hand_items | {e["itemType"] for e in items}
+    write_json(os.path.join(GENERATED_DIR, "ItemTags.json"),
+               {tag: sorted(camel(i) for i in jar.item_tag(tag) if camel(i) in known_items_now) for tag in GAME_ITEM_TAGS})
     # ComposterBlock.COMPOSTABLES: vjerojatnost da predmet podigne razinu kompostista, za sve predmete igre
     game_items = hand_items | {e["itemType"] for e in items}
     write_json(os.path.join(GENERATED_DIR, "Compostables.json"),

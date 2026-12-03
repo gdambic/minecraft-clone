@@ -731,5 +731,22 @@ enum class EItemType : uint16
 	WeatheredCopperDoor,
 	WeatheredCopperLantern,
 	WeatheredCopperTrapdoor,
-	CopperNugget
+	CopperNugget,
+	AmethystBlock,
+	AmethystCluster,
+	BuddingAmethyst,
+	ChiseledResinBricks,
+	DripstoneBlock,
+	HeavyCore,
+	LargeAmethystBud,
+	MediumAmethystBud,
+	ResinBlock,
+	ResinBrickSlab,
+	ResinBrickStairs,
+	ResinBrickWall,
+	ResinBricks,
+	ResinClump,
+	SmallAmethystBud,
+	AmethystShard,
+	ResinBrick
 };

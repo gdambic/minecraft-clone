@@ -451,6 +451,9 @@ public:
 	/** voxel.lanterntest: fenjer (stojeci i viseci, oslonac, otpadanje), svjetiljka od bundeve, svjetlo, recepti ([LANTERN]) */
 	float RunLanternTest();
 
+	/** voxel.amethysttest: ametist (pupoljci, rast, plijen), smola, kapljicnjak i teska jezgra (dio 9c, [AMETHYST]) */
+	float RunAmethystTest();
+
 	/** voxel.coppertest: bakrene kocke, oksidacija, struganje, vosak i cestice (dio 9a); vraca trajanje u sekundama */
 	float RunCopperTest();
 
@@ -1511,6 +1514,9 @@ private:
 	void RunRandomTicks();
 	int32 RunRandomTicksInChunk(FVoxelChunk& Chunk);
 	void RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uint16 State);
+
+	/** BuddingAmethystBlock.randomTick: na susjednoj stranici nastane pupoljak ili naraste za stupanj (VoxelWorldAmethyst.cpp) */
+	void TickBuddingAmethyst(const FIntVector& Pos);
 
 	/** ChangeOverTimeBlock.changeOverTime: bakar u nasumicnom ticku prijede u sljedeci stupanj oksidacije */
 	void TickWeathering(const FIntVector& Pos, const FBlockDefinition& Def);

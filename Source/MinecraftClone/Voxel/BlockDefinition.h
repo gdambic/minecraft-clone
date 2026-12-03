@@ -90,7 +90,8 @@ enum class EBlockBehavior : uint8
 	Jukebox,            // JukeboxBlock: ploca iz ruke ide unutra i svira (has_record), klik bez ploce je izbaci
 	DecoratedPot,       // DecoratedPotBlock: jedna hrpa ulazi komad po komad i posuda se zaljulja; alat je razbije (cracked)
 	Spawner,            // SpawnerBlock: stvara stvorenja po BaseSpawner; vrstu mu zadaje jaje za stvaranje
-	Lantern             // LanternBlock: stoji na sredini gornje stranice bloka ispod ili visi (hanging) sa sredine donje stranice bloka iznad
+	Lantern,            // LanternBlock: stoji na sredini gornje stranice bloka ispod ili visi (hanging) sa sredine donje stranice bloka iznad
+	AmethystCluster     // AmethystClusterBlock (pupoljak i grozd ametista): facing = kliknuta stranica, na cvrstoj stranici bloka iza sebe
 };
 
 /**

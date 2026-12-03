@@ -702,5 +702,20 @@ enum class EBlockType : uint16
 	WeatheredCopperChest,
 	WeatheredCopperDoor,
 	WeatheredCopperLantern,
-	WeatheredCopperTrapdoor
+	WeatheredCopperTrapdoor,
+	AmethystBlock,
+	AmethystCluster,
+	BuddingAmethyst,
+	ChiseledResinBricks,
+	DripstoneBlock,
+	HeavyCore,
+	LargeAmethystBud,
+	MediumAmethystBud,
+	ResinBlock,
+	ResinBrickSlab,
+	ResinBrickStairs,
+	ResinBrickWall,
+	ResinBricks,
+	ResinClump,
+	SmallAmethystBud
 };

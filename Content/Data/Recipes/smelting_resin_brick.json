@@ -1,0 +1,12 @@
+{
+  "id": "resin_brick",
+  "type": "smelting",
+  "ingredient": {
+    "item": "ResinClump"
+  },
+  "result": {
+    "item": "ResinBrick",
+    "count": 1
+  },
+  "cookingTime": 200
+}

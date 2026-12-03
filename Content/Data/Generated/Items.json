@@ -150,6 +150,23 @@
     }
   },
   {
+    "itemType": "AmethystBlock",
+    "displayName": "Block of Amethyst",
+    "material": "/Game/Blocks/Materials/MI_AmethystBlock.MI_AmethystBlock",
+    "display": {
+      "type": "block",
+      "block": "AmethystBlock"
+    }
+  },
+  {
+    "itemType": "AmethystCluster",
+    "displayName": "Amethyst Cluster",
+    "display": {
+      "type": "sprite",
+      "texture": "AmethystCluster"
+    }
+  },
+  {
     "itemType": "AndesiteSlab",
     "displayName": "Andesite Slab",
     "display": {
@@ -754,6 +771,15 @@
     }
   },
   {
+    "itemType": "BuddingAmethyst",
+    "displayName": "Budding Amethyst",
+    "material": "/Game/Blocks/Materials/MI_BuddingAmethyst.MI_BuddingAmethyst",
+    "display": {
+      "type": "block",
+      "block": "BuddingAmethyst"
+    }
+  },
+  {
     "itemType": "Bush",
     "displayName": "Bush",
     "display": {
@@ -954,6 +980,15 @@
     "display": {
       "type": "block",
       "block": "ChiseledRedSandstone"
+    }
+  },
+  {
+    "itemType": "ChiseledResinBricks",
+    "displayName": "Chiseled Resin Bricks",
+    "material": "/Game/Blocks/Materials/MI_ChiseledResinBricks.MI_ChiseledResinBricks",
+    "display": {
+      "type": "block",
+      "block": "ChiseledResinBricks"
     }
   },
   {
@@ -1600,6 +1635,15 @@
     }
   },
   {
+    "itemType": "DripstoneBlock",
+    "displayName": "Dripstone Block",
+    "material": "/Game/Blocks/Materials/MI_DripstoneBlock.MI_DripstoneBlock",
+    "display": {
+      "type": "block",
+      "block": "DripstoneBlock"
+    }
+  },
+  {
     "itemType": "EmeraldBlock",
     "displayName": "Block of Emerald",
     "material": "/Game/Blocks/Materials/MI_EmeraldBlock.MI_EmeraldBlock",
@@ -1933,6 +1977,14 @@
     }
   },
   {
+    "itemType": "HeavyCore",
+    "displayName": "Heavy Core",
+    "display": {
+      "type": "sprite",
+      "texture": "HeavyCore"
+    }
+  },
+  {
     "itemType": "IronBars",
     "displayName": "Iron Bars",
     "display": {
@@ -2158,6 +2210,14 @@
     "display": {
       "type": "block",
       "block": "LapisBlock"
+    }
+  },
+  {
+    "itemType": "LargeAmethystBud",
+    "displayName": "Large Amethyst Bud",
+    "display": {
+      "type": "sprite",
+      "texture": "LargeAmethystBud"
     }
   },
   {
@@ -2594,6 +2654,14 @@
     "display": {
       "type": "block",
       "block": "MangroveWood"
+    }
+  },
+  {
+    "itemType": "MediumAmethystBud",
+    "displayName": "Medium Amethyst Bud",
+    "display": {
+      "type": "sprite",
+      "texture": "MediumAmethystBud"
     }
   },
   {
@@ -3730,6 +3798,56 @@
     }
   },
   {
+    "itemType": "ResinBlock",
+    "displayName": "Block of Resin",
+    "material": "/Game/Blocks/Materials/MI_ResinBlock.MI_ResinBlock",
+    "display": {
+      "type": "block",
+      "block": "ResinBlock"
+    }
+  },
+  {
+    "itemType": "ResinBrickSlab",
+    "displayName": "Resin Brick Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "ResinBrickSlab"
+    }
+  },
+  {
+    "itemType": "ResinBrickStairs",
+    "displayName": "Resin Brick Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "ResinBrickStairs"
+    }
+  },
+  {
+    "itemType": "ResinBrickWall",
+    "displayName": "Resin Brick Wall",
+    "display": {
+      "type": "sprite",
+      "texture": "ResinBrickWall"
+    }
+  },
+  {
+    "itemType": "ResinBricks",
+    "displayName": "Resin Bricks",
+    "material": "/Game/Blocks/Materials/MI_ResinBricks.MI_ResinBricks",
+    "display": {
+      "type": "block",
+      "block": "ResinBricks"
+    }
+  },
+  {
+    "itemType": "ResinClump",
+    "displayName": "Resin Clump",
+    "display": {
+      "type": "sprite",
+      "texture": "ResinClump"
+    }
+  },
+  {
     "itemType": "RootedDirt",
     "displayName": "Rooted Dirt",
     "material": "/Game/Blocks/Materials/MI_RootedDirt.MI_RootedDirt",
@@ -3812,6 +3930,14 @@
     "display": {
       "type": "sprite",
       "texture": "ShortGrass"
+    }
+  },
+  {
+    "itemType": "SmallAmethystBud",
+    "displayName": "Small Amethyst Bud",
+    "display": {
+      "type": "sprite",
+      "texture": "SmallAmethystBud"
     }
   },
   {
@@ -5071,6 +5197,39 @@
     }
   },
   {
+    "itemType": "Honeycomb",
+    "showcase": true,
+    "displayName": "Honeycomb",
+    "display": {
+      "type": "sprite",
+      "texture": "Honeycomb"
+    }
+  },
+  {
+    "itemType": "CopperNugget",
+    "displayName": "Copper Nugget",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperNugget"
+    }
+  },
+  {
+    "itemType": "AmethystShard",
+    "displayName": "Amethyst Shard",
+    "display": {
+      "type": "sprite",
+      "texture": "AmethystShard"
+    }
+  },
+  {
+    "itemType": "ResinBrick",
+    "displayName": "Resin Brick",
+    "display": {
+      "type": "sprite",
+      "texture": "ResinBrick"
+    }
+  },
+  {
     "itemType": "Shears",
     "maxStackSize": 1,
     "displayName": "Shears",
@@ -5102,14 +5261,6 @@
     "display": {
       "type": "sprite",
       "texture": "MelonSlice"
-    }
-  },
-  {
-    "itemType": "IronNugget",
-    "displayName": "Iron Nugget",
-    "display": {
-      "type": "sprite",
-      "texture": "IronNugget"
     }
   },
   {
@@ -5259,23 +5410,6 @@
     }
   },
   {
-    "itemType": "Honeycomb",
-    "showcase": true,
-    "displayName": "Honeycomb",
-    "display": {
-      "type": "sprite",
-      "texture": "Honeycomb"
-    }
-  },
-  {
-    "itemType": "CopperNugget",
-    "displayName": "Copper Nugget",
-    "display": {
-      "type": "sprite",
-      "texture": "CopperNugget"
-    }
-  },
-  {
     "itemType": "Porkchop",
     "displayName": "Raw Porkchop",
     "display": {
@@ -5358,6 +5492,14 @@
     "display": {
       "type": "sprite",
       "texture": "Snowball"
+    }
+  },
+  {
+    "itemType": "IronNugget",
+    "displayName": "Iron Nugget",
+    "display": {
+      "type": "sprite",
+      "texture": "IronNugget"
     }
   },
   {

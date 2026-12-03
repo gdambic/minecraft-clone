@@ -76,7 +76,16 @@ enum class EBlockSoundGroup : uint8
 	Spawner,
 	Lantern,
 	Copper,
-	CopperGrate
+	CopperGrate,
+	Amethyst,
+	AmethystCluster,
+	DripstoneBlock,
+	HeavyCore,
+	LargeAmethystBud,
+	MediumAmethystBud,
+	Resin,
+	ResinBricks,
+	SmallAmethystBud
 };
 
 /** Dogadaj koji se cuje - svaki ima vlastitu listu sampleova u grupi. */

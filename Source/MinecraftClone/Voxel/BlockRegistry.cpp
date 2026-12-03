@@ -805,8 +805,9 @@ void UBlockRegistry::Initialize(FSubsystemCollectionBase& Collection)
 	LoadItemsFromJson();
 	LoadBiomesFromJson();
 	LoadBlockSoundsFromJson();
-	LoadLootTablesFromJson();
 	LoadBlockTagsFromJson();
+	LoadItemTagsFromJson();
+	LoadLootTablesFromJson();
 	LoadUseSoundsFromJson();
 	LoadCompostablesFromJson();
 
@@ -1145,7 +1146,7 @@ void UBlockRegistry::LoadLootTablesFromJson()
 
 		// Ono sto igra ne zna (predmet, alat, uvjet) ne daje nista; ispis jednom po tablici
 		TArray<FString> Problems;
-		LootTables.Add(Block, FLootTable::Parse(*Json, Problems));
+		LootTables.Add(Block, FLootTable::Parse(*Json, Problems, &ItemTags));
 		if (Problems.Num() > 0)
 		{
 			UE_LOG(LogTemp, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *BlockId, *FString::Join(Problems, TEXT(", ")));
@@ -1167,7 +1168,7 @@ void UBlockRegistry::LoadLootTablesFromJson()
 			continue;
 		}
 		TArray<FString> Problems;
-		HarvestLootTables.Add(FPaths::GetBaseFilename(File), FLootTable::Parse(*Json, Problems));
+		HarvestLootTables.Add(FPaths::GetBaseFilename(File), FLootTable::Parse(*Json, Problems, &ItemTags));
 	}
 
 	// Tablice stvorenja (Entities/<put>.json -> "entities/<put>", npr. entities/sheep/white), s podmapama
@@ -1188,7 +1189,7 @@ void UBlockRegistry::LoadLootTablesFromJson()
 			continue;
 		}
 		TArray<FString> Problems;
-		EntityLootTables.Add(TableId, FLootTable::Parse(*Json, Problems));
+		EntityLootTables.Add(TableId, FLootTable::Parse(*Json, Problems, &ItemTags));
 		if (Problems.Num() > 0)
 		{
 			UE_LOG(LogTemp, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *TableId, *FString::Join(Problems, TEXT(", ")));
@@ -1256,6 +1257,32 @@ void UBlockRegistry::LoadBlockTagsFromJson()
 			if (Value != INDEX_NONE)
 			{
 				Members.Add((EBlockType)Value);
+			}
+		}
+	}
+}
+
+void UBlockRegistry::LoadItemTagsFromJson()
+{
+	// Oznake predmeta (Content/Data/Generated/ItemTags.json): samo predmeti koje igra ima
+	const FString Path = FPaths::ProjectContentDir() / TEXT("Data") / TEXT("Generated") / TEXT("ItemTags.json");
+	FString JsonString;
+	TSharedPtr<FJsonObject> Json;
+	if (!FFileHelper::LoadFileToString(JsonString, *Path)
+		|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) || !Json.IsValid())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("BlockRegistry: nema %s - predmeti nemaju oznake"), *Path);
+		return;
+	}
+	for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Json->Values)
+	{
+		TArray<EItemType>& Members = ItemTags.FindOrAdd(Pair.Key);
+		for (const TSharedPtr<FJsonValue>& Name : Pair.Value->AsArray())
+		{
+			const int64 Value = StaticEnum<EItemType>()->GetValueByNameString(Name->AsString());
+			if (Value != INDEX_NONE)
+			{
+				Members.Add((EItemType)Value);
 			}
 		}
 	}

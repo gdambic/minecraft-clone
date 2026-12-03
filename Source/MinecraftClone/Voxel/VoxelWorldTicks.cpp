@@ -499,6 +499,11 @@ void AVoxelWorld::RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uin
 	{
 		TickCaveVines(Pos, State);
 	}
+	// BuddingAmethystBlock.randomTick: na susjednoj stranici nastane ili naraste pupoljak ametista
+	else if (Type == EBlockType::BuddingAmethyst)
+	{
+		TickBuddingAmethyst(Pos);
+	}
 	// FlowerPotBlock.randomTick: oko-cvijet u tegli (ostale tegle nemaju nasumicni tick)
 	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::FlowerPot)
 	{

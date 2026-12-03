@@ -1,0 +1,18 @@
+{
+  "id": "chiseled_resin_bricks",
+  "type": "shaped",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "ResinBrickSlab"
+    }
+  },
+  "result": {
+    "item": "ChiseledResinBricks",
+    "count": 1
+  },
+  "gridSize": 2
+}

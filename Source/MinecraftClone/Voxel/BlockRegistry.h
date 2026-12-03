@@ -213,6 +213,8 @@ protected:
 
 	/** Content/Data/Generated/BlockTags.json (pise ga Scripts/build_block_data.py) */
 	void LoadBlockTagsFromJson();
+	/** Content/Data/Generated/ItemTags.json: oznake predmeta za tablice plijena (match_tool "#oznaka") */
+	void LoadItemTagsFromJson();
 
 	/** Generated/SoundEvents.json i BlockUseSounds.json */
 	void LoadUseSoundsFromJson();
@@ -248,6 +250,7 @@ private:
 
 	/** Oznake blokova: ime oznake -> vrste */
 	TMap<FName, TSet<EBlockType>> BlockTags;
+	TMap<FString, TArray<EItemType>> ItemTags;
 
 	/** Tablice plijena po vrsti bloka */
 	TMap<EBlockType, TSharedPtr<FLootTable>> LootTables;

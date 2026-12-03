@@ -140,9 +140,10 @@ public:
 	/**
 	 * Procitaj tablicu iz Minecraftovog JSON-a. U OutProblems ide sve sto igra ne
 	 * zna (predmet, uvjet, funkcija, vrsta unosa); takav uvjet nikad ne prolazi,
-	 * takva funkcija ne radi nista.
+	 * takva funkcija ne radi nista. ItemTags = oznake predmeta igre (match_tool s "#oznakom").
 	 */
-	static TSharedPtr<FLootTable> Parse(const FJsonObject& Json, TArray<FString>& OutProblems);
+	static TSharedPtr<FLootTable> Parse(const FJsonObject& Json, TArray<FString>& OutProblems,
+		const TMap<FString, TArray<EItemType>>* ItemTags = nullptr);
 
 	/** Izvuci plijen (LootTable.getRandomItems); OutDrops dobiva samo predmete s barem jednim komadom */
 	void GetRandomItems(const FLootContext& Context, TArray<FLootDrop>& OutDrops) const;

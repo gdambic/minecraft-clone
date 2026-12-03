@@ -1,0 +1,19 @@
+{
+  "id": "resin_brick_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ResinBricks"
+    }
+  },
+  "result": {
+    "item": "ResinBrickStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

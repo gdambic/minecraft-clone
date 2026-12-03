@@ -108,7 +108,9 @@ float AVoxelWorld::RunShapeTest()
 			const FBlockDefinition* Def = Value != INDEX_NONE ? Registry->GetBlockDefinition((EBlockType)Value) : nullptr;
 			// Model nije puna kocka, osim bacve, visoke peci i dimilice: puna neprozirna kocka s modelom po stanju (dio 7a, 7b)
 			const bool bOpaqueModel = Def && (Def->Behavior == EBlockBehavior::Barrel || Def->Behavior == EBlockBehavior::Furnace);
-			bool bOk = Def && Def->Models.Num() > 0 && Def->Behavior != EBlockBehavior::None && (!Def->bFullCube || bOpaqueModel);
+			// Ponasanje None samo kad ga generator izricito navodi: klasa bez pravila postavljanja i opstanka (teska jezgra)
+			const bool bBehavior = Def && (Def->Behavior != EBlockBehavior::None || Entry->AsObject()->GetStringField(TEXT("behavior")) == TEXT("None"));
+			bool bOk = Def && Def->Models.Num() > 0 && bBehavior && (!Def->bFullCube || bOpaqueModel);
 			for (int32 State = 0; bOk && State < Def->GetNumStates(); State++)
 			{
 				bOk &= Def->Models.IsValidIndex(Def->GetStateModel(State)) && Def->Models[Def->GetStateModel(State)].IsValid();

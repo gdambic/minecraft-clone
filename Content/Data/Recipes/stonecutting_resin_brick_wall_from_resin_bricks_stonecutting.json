@@ -1,0 +1,11 @@
+{
+  "id": "resin_brick_wall_from_resin_bricks_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "ResinBricks"
+  },
+  "result": {
+    "item": "ResinBrickWall",
+    "count": 1
+  }
+}

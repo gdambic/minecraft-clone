@@ -639,6 +639,15 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		return CanSupportCenter(GridPosition + FIntVector(0, 0, bHanging ? 1 : -1), /*bTop=*/!bHanging);
 	}
 
+	case EBlockBehavior::AmethystCluster:
+	{
+		// AmethystClusterBlock.canSurvive: blok u smjeru facing.getOpposite() ima cvrstu stranicu facing
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+		const FIntVector Facing = Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
+		return Facing != FIntVector::ZeroValue && IsFaceSturdy(GridPosition - Facing, Facing);
+	}
+
 	case EBlockBehavior::HangingMoss:
 		// HangingMossBlock.canStayAtPosition: puna stranica bloka iznad (MultifaceBlock.canAttachTo) ili ista mahovina
 		return CanMultifaceAttach(GridPosition, FIntVector(0, 0, 1)) || GetBlockTypeAt(GridPosition + FIntVector(0, 0, 1)) == Type;
@@ -1173,6 +1182,12 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Nearest * -1));
 			break;
 		}
+
+		case EBlockBehavior::AmethystCluster:
+			// AmethystClusterBlock.getStateForPlacement: facing = getClickedFace (pupoljak raste od kliknute stranice)
+			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"),
+				ClickedFace == FIntVector::ZeroValue ? TEXT("up") : BlockFacing::NameFromDirection(ClickedFace));
+			break;
 
 		case EBlockBehavior::Pillar:
 		{

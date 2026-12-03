@@ -1,0 +1,18 @@
+{
+  "id": "resin_brick_wall",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ResinBricks"
+    }
+  },
+  "result": {
+    "item": "ResinBrickWall",
+    "count": 6
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,14 @@
+{
+  "id": "resin_clump",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "ResinBlock"
+    }
+  ],
+  "result": {
+    "item": "ResinClump",
+    "count": 9
+  },
+  "gridSize": 2
+}

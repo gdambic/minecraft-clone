@@ -1,6 +1,6 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 8 su gotovi (vidi "Što je napravljeno" na kraju). U radu je korak 9, dijelovi 9a i 9b su gotovi, sljedeći je 9c.
+Stanje: odluke su donesene, koraci 1 do 8 su gotovi (vidi "Što je napravljeno" na kraju). U radu je korak 9, dijelovi 9a do 9c su gotovi, sljedeći je 9d.
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
 korak rada počinje čitanjem klase bloka i podataka iz jara, kao kod baklji i peći.
@@ -1370,3 +1370,30 @@ sa smjerom, šarkom i otvorenošću, sjekira na gornjoj i saće na donjoj mijenj
 (oksidirana i s voskom postanu bakrena dvostruka škrinja sa sadržajem, desna i otvorena ne oksidiraju, lijeva oksidira
 s desnom, saće i sjekira na obje), oksidacija lanca, fenjera i rešetke sa stanjem i bakrena baklja (pod, zid, svjetlo,
 zeleni plamen i dim).
+
+Korak 9, dio 9c, gotov je: ametist i ukrasni blokovi. Ametistni blok, pupajući ametist, mali, srednji i veliki pupoljak,
+grozd ametista, blok smole, cigle smole s pločom, stepenicama i zidom, isklesane cigle smole, grumen smole, kapljičnjak i
+teška jezgra postoje u igri (15 blokova), uz krhotinu ametista i ciglu smole.
+
+Pupajući ametist u nasumičnom ticku s vjerojatnošću 1/5 odabere jedan od šest smjerova (`BuddingAmethystBlock.randomTick`):
+u zrak dođe mali pupoljak, a pupoljak koji gleda u taj smjer naraste u srednji, veliki pa grozd. Pupoljci i grozd su novo
+ponašanje `AmethystCluster`: gledaju na kliknutu stranicu i opstaju dok blok iza njih ima čvrstu stranicu
+(`AmethystClusterBlock.canSurvive`); obris i kolizija su po smjeru iz dumpa, a svjetlo 1, 2, 4 i 5. Grozd krampom ispušta
+četiri krhotine, inače dvije, a pupoljci i pupajući ametist bez Silk Toucha ništa. Tablica grozda pita oznaku predmeta
+`cluster_max_harvestables`, pa igra sada čita i oznake predmeta: generator ih piše u `Generated/ItemTags.json`
+(`GAME_ITEM_TAGS`), a tablice plijena ih koriste u uvjetu `match_tool`.
+
+Grumen smole je Minecraftov `MultifaceBlock`, isto ponašanje kao svjetlucavi lišaj, bez svjetla i bez širenja brašnom; svjetlo
+propušta jer mu je lightBlock 1. Teška jezgra je model bez pravila postavljanja i opstanka (`HeavyCoreBlock` ima samo obris),
+pa u `Blocks.json` nosi `"behavior": "None"`. Ostali blokovi su kocke ili postojeće ploče, stepenice i zidovi. Grumen
+smole, teška jezgra i pupajući ametist nemaju izvor u igri (geoda, škripave srži i trial komora nema), pa ih ima samo izložba;
+kapljičnjak se pravi od šiljastog kapljičnjaka, koji čeka, pa i on zasad nema recept.
+
+Usput su ispravljena dva zastarjela očekivanja testova: visoka peć od dijela 9b ima pet recepata (bakreni alati u grumen), a
+provjera modela u shapetestu prihvaća ponašanje None kad ga generator izričito navodi.
+
+Provjera: `voxel.amethysttest` (`[AMETHYST] test GOTOVO: neuspjelih provjera 0 -> OK`), 10 provjera: podaci, obris po smjeru,
+recepti (ametistni blok, zatamnjeno staklo, blok smole i natrag, cigle, isklesane, taljenje grumena), postavljanje (vrh, bok,
+strop, ne na ogradu i lišće), otpadanje (grozd ispusti dvije krhotine, pupoljak ništa), rast u 30000 tickova (0.2017 prema
+0.2, svaki smjer oko 1/30), stupnjevi do grozda, plijen, svjetlo i grumen smole (dvije stranice, brašno ne radi ništa,
+otpadanje po stranicama).

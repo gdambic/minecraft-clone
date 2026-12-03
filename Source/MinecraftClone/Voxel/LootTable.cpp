@@ -60,6 +60,7 @@ namespace
 	struct FParser
 	{
 		TArray<FString>& Problems;
+		const TMap<FString, TArray<EItemType>>* ItemTags;   // Oznake predmeta igre ("cluster_max_harvestables")
 
 		void Problem(const FString& What)
 		{
@@ -240,9 +241,25 @@ namespace
 								}
 							}
 							// Alat kojeg igra nema nitko ne moze drzati, pa se samo preskoci
+							// Oznaka ("#minecraft:cluster_max_harvestables") vrijedi za svaki predmet igre koji je nosi
 							for (const FString& Id : Ids)
 							{
-								const EItemType Item = Id.StartsWith(TEXT("#")) ? EItemType::None : FLootTable::ItemFromId(Id);
+								if (Id.StartsWith(TEXT("#")))
+								{
+									FString Tag = Id.Mid(1);
+									Tag.RemoveFromStart(TEXT("minecraft:"));
+									const TArray<EItemType>* Members = ItemTags ? ItemTags->Find(Tag) : nullptr;
+									if (!Members || Members->Num() == 0)
+									{
+										Problem(TEXT("alat ") + Id);
+									}
+									else
+									{
+										Result.Items.Append(*Members);
+									}
+									continue;
+								}
+								const EItemType Item = FLootTable::ItemFromId(Id);
 								if (Item == EItemType::None)
 								{
 									Problem(TEXT("alat ") + Id);
@@ -683,9 +700,9 @@ float FLootTable::FNumber::GetFloat(FRandomStream& Random) const
 	}
 }
 
-TSharedPtr<FLootTable> FLootTable::Parse(const FJsonObject& Json, TArray<FString>& OutProblems)
+TSharedPtr<FLootTable> FLootTable::Parse(const FJsonObject& Json, TArray<FString>& OutProblems, const TMap<FString, TArray<EItemType>>* ItemTags)
 {
-	FParser Parser{ OutProblems };
+	FParser Parser{ OutProblems, ItemTags };
 	TSharedPtr<FLootTable> Table = MakeShared<FLootTable>();
 	Table->Functions = Parser.Functions(Json);
 

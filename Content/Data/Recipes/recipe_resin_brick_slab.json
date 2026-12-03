@@ -1,0 +1,17 @@
+{
+  "id": "resin_brick_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ResinBricks"
+    }
+  },
+  "result": {
+    "item": "ResinBrickSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

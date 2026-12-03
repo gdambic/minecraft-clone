@@ -11697,6 +11697,267 @@
     ]
   },
   {
+    "blockType": "AmethystBlock",
+    "dropItemType": "AmethystBlock",
+    "placeableFromItem": "AmethystBlock",
+    "timeToDestroy": 2.25,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "Amethyst",
+    "displayName": "Block of Amethyst",
+    "material": "/Game/Blocks/Materials/MI_AmethystBlock.MI_AmethystBlock"
+  },
+  {
+    "blockType": "AmethystCluster",
+    "dropItemType": "AmethystCluster",
+    "placeableFromItem": "AmethystCluster",
+    "timeToDestroy": 2.25,
+    "toolClass": "pickaxe",
+    "soundGroup": "AmethystCluster",
+    "displayName": "Amethyst Cluster",
+    "material": "/Game/Blocks/Materials/MI_AmethystCluster.MI_AmethystCluster",
+    "lightLevel": 5,
+    "fullCube": false,
+    "behavior": "AmethystCluster",
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "facing": [
+        "up",
+        "north",
+        "east",
+        "south",
+        "west",
+        "down"
+      ]
+    },
+    "collision": {
+      "facing=north": [
+        [
+          3,
+          3,
+          9,
+          13,
+          13,
+          16
+        ]
+      ],
+      "facing=east": [
+        [
+          0,
+          3,
+          3,
+          7,
+          13,
+          13
+        ]
+      ],
+      "facing=south": [
+        [
+          3,
+          3,
+          0,
+          13,
+          13,
+          7
+        ]
+      ],
+      "facing=west": [
+        [
+          9,
+          3,
+          3,
+          16,
+          13,
+          13
+        ]
+      ],
+      "facing=up": [
+        [
+          3,
+          0,
+          3,
+          13,
+          7,
+          13
+        ]
+      ],
+      "facing=down": [
+        [
+          3,
+          9,
+          3,
+          13,
+          16,
+          13
+        ]
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    },
+    "variants": {
+      "facing=down": {
+        "x": 180
+      },
+      "facing=east": {
+        "x": 90,
+        "yaw": 90
+      },
+      "facing=north": {
+        "x": 90
+      },
+      "facing=south": {
+        "x": 90,
+        "yaw": 180
+      },
+      "facing=up": {},
+      "facing=west": {
+        "x": 90,
+        "yaw": 270
+      }
+    },
+    "stateShapes": {
+      "facing=north": [
+        3,
+        3,
+        9,
+        13,
+        13,
+        16
+      ],
+      "facing=east": [
+        0,
+        3,
+        3,
+        7,
+        13,
+        13
+      ],
+      "facing=south": [
+        3,
+        3,
+        0,
+        13,
+        13,
+        7
+      ],
+      "facing=west": [
+        9,
+        3,
+        3,
+        16,
+        13,
+        13
+      ],
+      "facing=up": [
+        3,
+        0,
+        3,
+        13,
+        7,
+        13
+      ],
+      "facing=down": [
+        3,
+        9,
+        3,
+        13,
+        16,
+        13
+      ]
+    },
+    "centerSupport": {
+      "facing=north": "00",
+      "facing=east": "00",
+      "facing=south": "00",
+      "facing=west": "00",
+      "facing=up": "10",
+      "facing=down": "01"
+    }
+  },
+  {
     "blockType": "AndesiteSlab",
     "dropItemType": "AndesiteSlab",
     "placeableFromItem": "AndesiteSlab",
@@ -55127,6 +55388,18 @@
     "material": "/Game/Blocks/Materials/MI_BrownWool.MI_BrownWool"
   },
   {
+    "blockType": "BuddingAmethyst",
+    "dropItemType": "BuddingAmethyst",
+    "placeableFromItem": "BuddingAmethyst",
+    "timeToDestroy": 2.25,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "Amethyst",
+    "displayName": "Budding Amethyst",
+    "randomTicks": true,
+    "material": "/Game/Blocks/Materials/MI_BuddingAmethyst.MI_BuddingAmethyst"
+  },
+  {
     "blockType": "Bush",
     "dropItemType": "Bush",
     "placeableFromItem": "Bush",
@@ -71995,6 +72268,17 @@
     "soundGroup": "Stone",
     "displayName": "Chiseled Red Sandstone",
     "material": "/Game/Blocks/Materials/MI_ChiseledRedSandstone.MI_ChiseledRedSandstone"
+  },
+  {
+    "blockType": "ChiseledResinBricks",
+    "dropItemType": "ChiseledResinBricks",
+    "placeableFromItem": "ChiseledResinBricks",
+    "timeToDestroy": 2.25,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "ResinBricks",
+    "displayName": "Chiseled Resin Bricks",
+    "material": "/Game/Blocks/Materials/MI_ChiseledResinBricks.MI_ChiseledResinBricks"
   },
   {
     "blockType": "ChiseledSandstone",
@@ -130712,6 +130996,17 @@
     }
   },
   {
+    "blockType": "DripstoneBlock",
+    "dropItemType": "DripstoneBlock",
+    "placeableFromItem": "DripstoneBlock",
+    "timeToDestroy": 2.25,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "DripstoneBlock",
+    "displayName": "Dripstone Block",
+    "material": "/Game/Blocks/Materials/MI_DripstoneBlock.MI_DripstoneBlock"
+  },
+  {
     "blockType": "EmeraldBlock",
     "dropItemType": "EmeraldBlock",
     "placeableFromItem": "EmeraldBlock",
@@ -151125,6 +151420,94 @@
     ]
   },
   {
+    "blockType": "HeavyCore",
+    "dropItemType": "HeavyCore",
+    "placeableFromItem": "HeavyCore",
+    "timeToDestroy": 15.0,
+    "toolClass": "pickaxe",
+    "soundGroup": "HeavyCore",
+    "displayName": "Heavy Core",
+    "material": "/Game/Blocks/Materials/MI_HeavyCore.MI_HeavyCore",
+    "behavior": "None",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "model": {
+      "elements": [
+        {
+          "from": [
+            4,
+            0,
+            4
+          ],
+          "to": [
+            12,
+            8,
+            12
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                8,
+                0,
+                16,
+                8
+              ]
+            },
+            "up": {
+              "uv": [
+                0,
+                0,
+                8,
+                8
+              ]
+            },
+            "north": {
+              "uv": [
+                0,
+                8,
+                8,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                8,
+                8,
+                16
+              ]
+            },
+            "west": {
+              "uv": [
+                0,
+                8,
+                8,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                8,
+                8,
+                16
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "shape": [
+      4,
+      0,
+      4,
+      12,
+      8,
+      12
+    ]
+  },
+  {
     "blockType": "IronBars",
     "dropItemType": "IronBars",
     "placeableFromItem": "IronBars",
@@ -166338,6 +166721,256 @@
     "soundGroup": "Stone",
     "displayName": "Block of Lapis Lazuli",
     "material": "/Game/Blocks/Materials/MI_LapisBlock.MI_LapisBlock"
+  },
+  {
+    "blockType": "LargeAmethystBud",
+    "dropItemType": "LargeAmethystBud",
+    "placeableFromItem": "LargeAmethystBud",
+    "timeToDestroy": 2.25,
+    "toolClass": "pickaxe",
+    "soundGroup": "MediumAmethystBud",
+    "displayName": "Large Amethyst Bud",
+    "material": "/Game/Blocks/Materials/MI_LargeAmethystBud.MI_LargeAmethystBud",
+    "lightLevel": 4,
+    "fullCube": false,
+    "behavior": "AmethystCluster",
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "facing": [
+        "up",
+        "north",
+        "east",
+        "south",
+        "west",
+        "down"
+      ]
+    },
+    "collision": {
+      "facing=north": [
+        [
+          3,
+          3,
+          11,
+          13,
+          13,
+          16
+        ]
+      ],
+      "facing=east": [
+        [
+          0,
+          3,
+          3,
+          5,
+          13,
+          13
+        ]
+      ],
+      "facing=south": [
+        [
+          3,
+          3,
+          0,
+          13,
+          13,
+          5
+        ]
+      ],
+      "facing=west": [
+        [
+          11,
+          3,
+          3,
+          16,
+          13,
+          13
+        ]
+      ],
+      "facing=up": [
+        [
+          3,
+          0,
+          3,
+          13,
+          5,
+          13
+        ]
+      ],
+      "facing=down": [
+        [
+          3,
+          11,
+          3,
+          13,
+          16,
+          13
+        ]
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    },
+    "variants": {
+      "facing=down": {
+        "x": 180
+      },
+      "facing=east": {
+        "x": 90,
+        "yaw": 90
+      },
+      "facing=north": {
+        "x": 90
+      },
+      "facing=south": {
+        "x": 90,
+        "yaw": 180
+      },
+      "facing=up": {},
+      "facing=west": {
+        "x": 90,
+        "yaw": 270
+      }
+    },
+    "stateShapes": {
+      "facing=north": [
+        3,
+        3,
+        11,
+        13,
+        13,
+        16
+      ],
+      "facing=east": [
+        0,
+        3,
+        3,
+        5,
+        13,
+        13
+      ],
+      "facing=south": [
+        3,
+        3,
+        0,
+        13,
+        13,
+        5
+      ],
+      "facing=west": [
+        11,
+        3,
+        3,
+        16,
+        13,
+        13
+      ],
+      "facing=up": [
+        3,
+        0,
+        3,
+        13,
+        5,
+        13
+      ],
+      "facing=down": [
+        3,
+        11,
+        3,
+        13,
+        16,
+        13
+      ]
+    },
+    "centerSupport": {
+      "facing=north": "00",
+      "facing=east": "00",
+      "facing=south": "00",
+      "facing=west": "00",
+      "facing=up": "10",
+      "facing=down": "01"
+    }
   },
   {
     "blockType": "LargeFern",
@@ -185770,6 +186403,256 @@
       }
     },
     "behavior": "Pillar"
+  },
+  {
+    "blockType": "MediumAmethystBud",
+    "dropItemType": "MediumAmethystBud",
+    "placeableFromItem": "MediumAmethystBud",
+    "timeToDestroy": 2.25,
+    "toolClass": "pickaxe",
+    "soundGroup": "LargeAmethystBud",
+    "displayName": "Medium Amethyst Bud",
+    "material": "/Game/Blocks/Materials/MI_MediumAmethystBud.MI_MediumAmethystBud",
+    "lightLevel": 2,
+    "fullCube": false,
+    "behavior": "AmethystCluster",
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "facing": [
+        "up",
+        "north",
+        "east",
+        "south",
+        "west",
+        "down"
+      ]
+    },
+    "collision": {
+      "facing=north": [
+        [
+          3,
+          3,
+          12,
+          13,
+          13,
+          16
+        ]
+      ],
+      "facing=east": [
+        [
+          0,
+          3,
+          3,
+          4,
+          13,
+          13
+        ]
+      ],
+      "facing=south": [
+        [
+          3,
+          3,
+          0,
+          13,
+          13,
+          4
+        ]
+      ],
+      "facing=west": [
+        [
+          12,
+          3,
+          3,
+          16,
+          13,
+          13
+        ]
+      ],
+      "facing=up": [
+        [
+          3,
+          0,
+          3,
+          13,
+          4,
+          13
+        ]
+      ],
+      "facing=down": [
+        [
+          3,
+          12,
+          3,
+          13,
+          16,
+          13
+        ]
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    },
+    "variants": {
+      "facing=down": {
+        "x": 180
+      },
+      "facing=east": {
+        "x": 90,
+        "yaw": 90
+      },
+      "facing=north": {
+        "x": 90
+      },
+      "facing=south": {
+        "x": 90,
+        "yaw": 180
+      },
+      "facing=up": {},
+      "facing=west": {
+        "x": 90,
+        "yaw": 270
+      }
+    },
+    "stateShapes": {
+      "facing=north": [
+        3,
+        3,
+        12,
+        13,
+        13,
+        16
+      ],
+      "facing=east": [
+        0,
+        3,
+        3,
+        4,
+        13,
+        13
+      ],
+      "facing=south": [
+        3,
+        3,
+        0,
+        13,
+        13,
+        4
+      ],
+      "facing=west": [
+        12,
+        3,
+        3,
+        16,
+        13,
+        13
+      ],
+      "facing=up": [
+        3,
+        0,
+        3,
+        13,
+        4,
+        13
+      ],
+      "facing=down": [
+        3,
+        12,
+        3,
+        13,
+        16,
+        13
+      ]
+    },
+    "centerSupport": {
+      "facing=north": "00",
+      "facing=east": "00",
+      "facing=south": "00",
+      "facing=west": "00",
+      "facing=up": "10",
+      "facing=down": "01"
+    }
   },
   {
     "blockType": "Melon",
@@ -283436,6 +284319,7255 @@
     "material": "/Game/Blocks/Materials/MI_ReinforcedDeepslate.MI_ReinforcedDeepslate"
   },
   {
+    "blockType": "ResinBlock",
+    "dropItemType": "ResinBlock",
+    "placeableFromItem": "ResinBlock",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Resin",
+    "displayName": "Block of Resin",
+    "material": "/Game/Blocks/Materials/MI_ResinBlock.MI_ResinBlock"
+  },
+  {
+    "blockType": "ResinBrickSlab",
+    "dropItemType": "ResinBrickSlab",
+    "placeableFromItem": "ResinBrickSlab",
+    "timeToDestroy": 2.25,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "ResinBricks",
+    "displayName": "Resin Brick Slab",
+    "material": "/Game/Blocks/Materials/MI_ResinBrickSlab.MI_ResinBrickSlab",
+    "behavior": "Slab",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "type": [
+        "bottom",
+        "top",
+        "double"
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            8,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "up": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "north": {
+              "uv": [
+                0,
+                8,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                8,
+                16,
+                16
+              ]
+            },
+            "west": {
+              "uv": [
+                0,
+                8,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                8,
+                16,
+                16
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "models": {
+      "resin_bricks": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "resin_brick_slab_top": {
+        "elements": [
+          {
+            "from": [
+              0,
+              8,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  8
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  8
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  8
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  8
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "variants": {
+      "type=bottom": {},
+      "type=double": {
+        "model": "resin_bricks"
+      },
+      "type=top": {
+        "model": "resin_brick_slab_top"
+      }
+    },
+    "centerSupport": {
+      "type=top": "01",
+      "type=bottom": "10",
+      "type=double": "11"
+    }
+  },
+  {
+    "blockType": "ResinBrickStairs",
+    "dropItemType": "ResinBrickStairs",
+    "placeableFromItem": "ResinBrickStairs",
+    "timeToDestroy": 2.25,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "ResinBricks",
+    "displayName": "Resin Brick Stairs",
+    "material": "/Game/Blocks/Materials/MI_ResinBrickStairs.MI_ResinBrickStairs",
+    "behavior": "Stairs",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "half": [
+        "bottom",
+        "top"
+      ],
+      "shape": [
+        "straight",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+      ]
+    },
+    "collision": {
+      "facing=north,half=top,shape=straight": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          8
+        ],
+        [
+          0,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=north,half=top,shape=inner_left": [
+        [
+          0,
+          0,
+          0,
+          8,
+          16,
+          16
+        ],
+        [
+          8,
+          0,
+          0,
+          16,
+          16,
+          8
+        ],
+        [
+          8,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=north,half=top,shape=inner_right": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          8
+        ],
+        [
+          8,
+          0,
+          8,
+          16,
+          16,
+          16
+        ],
+        [
+          0,
+          8,
+          8,
+          8,
+          16,
+          16
+        ]
+      ],
+      "facing=north,half=top,shape=outer_left": [
+        [
+          0,
+          0,
+          0,
+          8,
+          16,
+          8
+        ],
+        [
+          0,
+          8,
+          8,
+          16,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=north,half=top,shape=outer_right": [
+        [
+          8,
+          0,
+          0,
+          16,
+          16,
+          8
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=north,half=bottom,shape=straight": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=north,half=bottom,shape=inner_left": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=north,half=bottom,shape=inner_right": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          16,
+          16,
+          8
+        ],
+        [
+          8,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=north,half=bottom,shape=outer_left": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          8
+        ]
+      ],
+      "facing=north,half=bottom,shape=outer_right": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=south,half=top,shape=straight": [
+        [
+          0,
+          0,
+          8,
+          16,
+          16,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=south,half=top,shape=inner_left": [
+        [
+          0,
+          0,
+          8,
+          16,
+          16,
+          16
+        ],
+        [
+          8,
+          0,
+          0,
+          16,
+          16,
+          8
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          8
+        ]
+      ],
+      "facing=south,half=top,shape=inner_right": [
+        [
+          0,
+          0,
+          0,
+          8,
+          16,
+          16
+        ],
+        [
+          8,
+          0,
+          8,
+          16,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=south,half=top,shape=outer_left": [
+        [
+          8,
+          0,
+          8,
+          16,
+          16,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=south,half=top,shape=outer_right": [
+        [
+          0,
+          0,
+          8,
+          8,
+          16,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          16,
+          16,
+          8
+        ],
+        [
+          8,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=south,half=bottom,shape=straight": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=south,half=bottom,shape=inner_left": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          8,
+          16,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=south,half=bottom,shape=inner_right": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=south,half=bottom,shape=outer_left": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          8,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=south,half=bottom,shape=outer_right": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          8,
+          8,
+          16,
+          16
+        ]
+      ],
+      "facing=west,half=top,shape=straight": [
+        [
+          0,
+          0,
+          0,
+          8,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=west,half=top,shape=inner_left": [
+        [
+          0,
+          0,
+          0,
+          8,
+          16,
+          16
+        ],
+        [
+          8,
+          0,
+          8,
+          16,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=west,half=top,shape=inner_right": [
+        [
+          0,
+          0,
+          0,
+          8,
+          16,
+          16
+        ],
+        [
+          8,
+          0,
+          0,
+          16,
+          16,
+          8
+        ],
+        [
+          8,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=west,half=top,shape=outer_left": [
+        [
+          0,
+          0,
+          8,
+          8,
+          16,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          16,
+          16,
+          8
+        ],
+        [
+          8,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=west,half=top,shape=outer_right": [
+        [
+          0,
+          0,
+          0,
+          8,
+          16,
+          8
+        ],
+        [
+          0,
+          8,
+          8,
+          16,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=west,half=bottom,shape=straight": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          16
+        ]
+      ],
+      "facing=west,half=bottom,shape=inner_left": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=west,half=bottom,shape=inner_right": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=west,half=bottom,shape=outer_left": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          8,
+          8,
+          16,
+          16
+        ]
+      ],
+      "facing=west,half=bottom,shape=outer_right": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          8
+        ]
+      ],
+      "facing=east,half=top,shape=straight": [
+        [
+          8,
+          0,
+          0,
+          16,
+          16,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          16
+        ]
+      ],
+      "facing=east,half=top,shape=inner_left": [
+        [
+          0,
+          0,
+          0,
+          16,
+          16,
+          8
+        ],
+        [
+          8,
+          0,
+          8,
+          16,
+          16,
+          16
+        ],
+        [
+          0,
+          8,
+          8,
+          8,
+          16,
+          16
+        ]
+      ],
+      "facing=east,half=top,shape=inner_right": [
+        [
+          0,
+          0,
+          8,
+          16,
+          16,
+          16
+        ],
+        [
+          8,
+          0,
+          0,
+          16,
+          16,
+          8
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          8
+        ]
+      ],
+      "facing=east,half=top,shape=outer_left": [
+        [
+          8,
+          0,
+          0,
+          16,
+          16,
+          8
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=east,half=top,shape=outer_right": [
+        [
+          8,
+          0,
+          8,
+          16,
+          16,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          8,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=east,half=bottom,shape=straight": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=east,half=bottom,shape=inner_left": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          0,
+          16,
+          16,
+          8
+        ],
+        [
+          8,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ],
+      "facing=east,half=bottom,shape=inner_right": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          0,
+          8,
+          8,
+          16,
+          16,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=east,half=bottom,shape=outer_left": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          8,
+          8,
+          0,
+          16,
+          16,
+          8
+        ]
+      ],
+      "facing=east,half=bottom,shape=outer_right": [
+        [
+          0,
+          0,
+          0,
+          16,
+          8,
+          16
+        ],
+        [
+          8,
+          8,
+          8,
+          16,
+          16,
+          16
+        ]
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            8,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "up": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "north": {
+              "uv": [
+                0,
+                8,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                8,
+                16,
+                16
+              ]
+            },
+            "west": {
+              "uv": [
+                0,
+                8,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                8,
+                16,
+                16
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            8,
+            8,
+            0
+          ],
+          "to": [
+            16,
+            16,
+            16
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                8,
+                0,
+                16,
+                16
+              ]
+            },
+            "north": {
+              "uv": [
+                0,
+                0,
+                8,
+                8
+              ]
+            },
+            "south": {
+              "uv": [
+                8,
+                0,
+                16,
+                8
+              ]
+            },
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                8
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                8
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            0,
+            8,
+            8
+          ],
+          "to": [
+            8,
+            16,
+            16
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                0,
+                8,
+                8,
+                16
+              ]
+            },
+            "north": {
+              "uv": [
+                8,
+                0,
+                16,
+                8
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                8,
+                8
+              ]
+            },
+            "west": {
+              "uv": [
+                8,
+                0,
+                16,
+                8
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "models": {
+      "resin_brick_stairs_outer": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              8,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  8,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  8,
+                  16,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  8,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  8,
+                  16,
+                  16
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              8,
+              8,
+              8
+            ],
+            "to": [
+              16,
+              16,
+              16
+            ],
+            "faces": {
+              "up": {
+                "uv": [
+                  8,
+                  8,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  0,
+                  8,
+                  8
+                ]
+              },
+              "south": {
+                "uv": [
+                  8,
+                  0,
+                  16,
+                  8
+                ]
+              },
+              "west": {
+                "uv": [
+                  8,
+                  0,
+                  16,
+                  8
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  0,
+                  8,
+                  8
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "resin_brick_stairs": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0
+            ],
+            "to": [
+              16,
+              8,
+              16
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  8,
+                  16,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  8,
+                  16,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  8,
+                  16,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  8,
+                  16,
+                  16
+                ]
+              }
+            }
+          },
+          {
+            "from": [
+              8,
+              8,
+              0
+            ],
+            "to": [
+              16,
+              16,
+              16
+            ],
+            "faces": {
+              "up": {
+                "uv": [
+                  8,
+                  0,
+                  16,
+                  16
+                ]
+              },
+              "north": {
+                "uv": [
+                  0,
+                  0,
+                  8,
+                  8
+                ]
+              },
+              "south": {
+                "uv": [
+                  8,
+                  0,
+                  16,
+                  8
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  8
+                ]
+              },
+              "east": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  8
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "variants": {
+      "facing=east,half=bottom,shape=inner_left": {
+        "yaw": 270,
+        "uvlock": true
+      },
+      "facing=east,half=bottom,shape=inner_right": {},
+      "facing=east,half=bottom,shape=outer_left": {
+        "yaw": 270,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=east,half=bottom,shape=outer_right": {
+        "model": "resin_brick_stairs_outer"
+      },
+      "facing=east,half=bottom,shape=straight": {
+        "model": "resin_brick_stairs"
+      },
+      "facing=east,half=top,shape=inner_left": {
+        "x": 180,
+        "uvlock": true
+      },
+      "facing=east,half=top,shape=inner_right": {
+        "x": 180,
+        "yaw": 90,
+        "uvlock": true
+      },
+      "facing=east,half=top,shape=outer_left": {
+        "x": 180,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=east,half=top,shape=outer_right": {
+        "x": 180,
+        "yaw": 90,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=east,half=top,shape=straight": {
+        "x": 180,
+        "model": "resin_brick_stairs",
+        "uvlock": true
+      },
+      "facing=north,half=bottom,shape=inner_left": {
+        "yaw": 180,
+        "uvlock": true
+      },
+      "facing=north,half=bottom,shape=inner_right": {
+        "yaw": 270,
+        "uvlock": true
+      },
+      "facing=north,half=bottom,shape=outer_left": {
+        "yaw": 180,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=north,half=bottom,shape=outer_right": {
+        "yaw": 270,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=north,half=bottom,shape=straight": {
+        "yaw": 270,
+        "model": "resin_brick_stairs",
+        "uvlock": true
+      },
+      "facing=north,half=top,shape=inner_left": {
+        "x": 180,
+        "yaw": 270,
+        "uvlock": true
+      },
+      "facing=north,half=top,shape=inner_right": {
+        "x": 180,
+        "uvlock": true
+      },
+      "facing=north,half=top,shape=outer_left": {
+        "x": 180,
+        "yaw": 270,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=north,half=top,shape=outer_right": {
+        "x": 180,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=north,half=top,shape=straight": {
+        "x": 180,
+        "yaw": 270,
+        "model": "resin_brick_stairs",
+        "uvlock": true
+      },
+      "facing=south,half=bottom,shape=inner_left": {},
+      "facing=south,half=bottom,shape=inner_right": {
+        "yaw": 90,
+        "uvlock": true
+      },
+      "facing=south,half=bottom,shape=outer_left": {
+        "model": "resin_brick_stairs_outer"
+      },
+      "facing=south,half=bottom,shape=outer_right": {
+        "yaw": 90,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=south,half=bottom,shape=straight": {
+        "yaw": 90,
+        "model": "resin_brick_stairs",
+        "uvlock": true
+      },
+      "facing=south,half=top,shape=inner_left": {
+        "x": 180,
+        "yaw": 90,
+        "uvlock": true
+      },
+      "facing=south,half=top,shape=inner_right": {
+        "x": 180,
+        "yaw": 180,
+        "uvlock": true
+      },
+      "facing=south,half=top,shape=outer_left": {
+        "x": 180,
+        "yaw": 90,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=south,half=top,shape=outer_right": {
+        "x": 180,
+        "yaw": 180,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=south,half=top,shape=straight": {
+        "x": 180,
+        "yaw": 90,
+        "model": "resin_brick_stairs",
+        "uvlock": true
+      },
+      "facing=west,half=bottom,shape=inner_left": {
+        "yaw": 90,
+        "uvlock": true
+      },
+      "facing=west,half=bottom,shape=inner_right": {
+        "yaw": 180,
+        "uvlock": true
+      },
+      "facing=west,half=bottom,shape=outer_left": {
+        "yaw": 90,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=west,half=bottom,shape=outer_right": {
+        "yaw": 180,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=west,half=bottom,shape=straight": {
+        "yaw": 180,
+        "model": "resin_brick_stairs",
+        "uvlock": true
+      },
+      "facing=west,half=top,shape=inner_left": {
+        "x": 180,
+        "yaw": 180,
+        "uvlock": true
+      },
+      "facing=west,half=top,shape=inner_right": {
+        "x": 180,
+        "yaw": 270,
+        "uvlock": true
+      },
+      "facing=west,half=top,shape=outer_left": {
+        "x": 180,
+        "yaw": 180,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=west,half=top,shape=outer_right": {
+        "x": 180,
+        "yaw": 270,
+        "model": "resin_brick_stairs_outer",
+        "uvlock": true
+      },
+      "facing=west,half=top,shape=straight": {
+        "x": 180,
+        "yaw": 180,
+        "model": "resin_brick_stairs",
+        "uvlock": true
+      }
+    },
+    "centerSupport": {
+      "facing=north,half=top,shape=straight": "01",
+      "facing=north,half=top,shape=inner_left": "01",
+      "facing=north,half=top,shape=inner_right": "01",
+      "facing=north,half=top,shape=outer_left": "01",
+      "facing=north,half=top,shape=outer_right": "01",
+      "facing=north,half=bottom,shape=straight": "10",
+      "facing=north,half=bottom,shape=inner_left": "10",
+      "facing=north,half=bottom,shape=inner_right": "10",
+      "facing=north,half=bottom,shape=outer_left": "10",
+      "facing=north,half=bottom,shape=outer_right": "10",
+      "facing=south,half=top,shape=straight": "01",
+      "facing=south,half=top,shape=inner_left": "01",
+      "facing=south,half=top,shape=inner_right": "01",
+      "facing=south,half=top,shape=outer_left": "01",
+      "facing=south,half=top,shape=outer_right": "01",
+      "facing=south,half=bottom,shape=straight": "10",
+      "facing=south,half=bottom,shape=inner_left": "10",
+      "facing=south,half=bottom,shape=inner_right": "10",
+      "facing=south,half=bottom,shape=outer_left": "10",
+      "facing=south,half=bottom,shape=outer_right": "10",
+      "facing=west,half=top,shape=straight": "01",
+      "facing=west,half=top,shape=inner_left": "01",
+      "facing=west,half=top,shape=inner_right": "01",
+      "facing=west,half=top,shape=outer_left": "01",
+      "facing=west,half=top,shape=outer_right": "01",
+      "facing=west,half=bottom,shape=straight": "10",
+      "facing=west,half=bottom,shape=inner_left": "10",
+      "facing=west,half=bottom,shape=inner_right": "10",
+      "facing=west,half=bottom,shape=outer_left": "10",
+      "facing=west,half=bottom,shape=outer_right": "10",
+      "facing=east,half=top,shape=straight": "01",
+      "facing=east,half=top,shape=inner_left": "01",
+      "facing=east,half=top,shape=inner_right": "01",
+      "facing=east,half=top,shape=outer_left": "01",
+      "facing=east,half=top,shape=outer_right": "01",
+      "facing=east,half=bottom,shape=straight": "10",
+      "facing=east,half=bottom,shape=inner_left": "10",
+      "facing=east,half=bottom,shape=inner_right": "10",
+      "facing=east,half=bottom,shape=outer_left": "10",
+      "facing=east,half=bottom,shape=outer_right": "10"
+    }
+  },
+  {
+    "blockType": "ResinBrickWall",
+    "dropItemType": "ResinBrickWall",
+    "placeableFromItem": "ResinBrickWall",
+    "timeToDestroy": 2.25,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "ResinBricks",
+    "displayName": "Resin Brick Wall",
+    "material": "/Game/Blocks/Materials/MI_ResinBrickWall.MI_ResinBrickWall",
+    "behavior": "Wall",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "supportsCenter": true,
+    "properties": {
+      "east": [
+        "none",
+        "low",
+        "tall"
+      ],
+      "north": [
+        "none",
+        "low",
+        "tall"
+      ],
+      "south": [
+        "none",
+        "low",
+        "tall"
+      ],
+      "up": [
+        "true",
+        "false"
+      ],
+      "west": [
+        "none",
+        "low",
+        "tall"
+      ]
+    },
+    "collision": {
+      "east=none,north=none,south=none,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ]
+      ],
+      "east=none,north=none,south=none,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ]
+      ],
+      "east=none,north=none,south=none,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ]
+      ],
+      "east=none,north=none,south=none,up=false,west=none": [],
+      "east=none,north=none,south=none,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ]
+      ],
+      "east=none,north=none,south=none,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ]
+      ],
+      "east=none,north=none,south=low,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=none,south=low,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=none,south=low,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=none,south=low,up=false,west=none": [
+        [
+          5,
+          0,
+          5,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=none,south=low,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=none,south=low,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=none,south=tall,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=none,south=tall,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=none,south=tall,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=none,south=tall,up=false,west=none": [
+        [
+          5,
+          0,
+          5,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=none,south=tall,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=none,south=tall,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=low,south=none,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=none,north=low,south=none,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=none,north=low,south=none,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=none,north=low,south=none,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          11
+        ]
+      ],
+      "east=none,north=low,south=none,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ]
+      ],
+      "east=none,north=low,south=none,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ]
+      ],
+      "east=none,north=low,south=low,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=low,south=low,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=low,south=low,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=low,south=low,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=low,south=low,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=low,south=low,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=low,south=tall,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=low,south=tall,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=low,south=tall,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=low,south=tall,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=low,south=tall,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=low,south=tall,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=tall,south=none,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=none,north=tall,south=none,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=none,north=tall,south=none,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=none,north=tall,south=none,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          11
+        ]
+      ],
+      "east=none,north=tall,south=none,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ]
+      ],
+      "east=none,north=tall,south=none,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ]
+      ],
+      "east=none,north=tall,south=low,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=tall,south=low,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=tall,south=low,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=tall,south=low,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=tall,south=low,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=tall,south=low,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=tall,south=tall,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=tall,south=tall,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=tall,south=tall,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          12,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=tall,south=tall,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=tall,south=tall,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=none,north=tall,south=tall,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          11,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=none,south=none,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=none,south=none,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ]
+      ],
+      "east=low,north=none,south=none,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ]
+      ],
+      "east=low,north=none,south=none,up=false,west=none": [
+        [
+          5,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=none,south=none,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=none,south=none,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=none,south=low,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=none,south=low,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=none,south=low,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=none,south=low,up=false,west=none": [
+        [
+          5,
+          0,
+          5,
+          11,
+          24,
+          16
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=none,south=low,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=none,south=low,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=none,south=tall,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=none,south=tall,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=none,south=tall,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=none,south=tall,up=false,west=none": [
+        [
+          5,
+          0,
+          5,
+          11,
+          24,
+          16
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=none,south=tall,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=none,south=tall,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=low,south=none,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=low,south=none,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=low,north=low,south=none,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=low,north=low,south=none,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          11
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=low,south=none,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ]
+      ],
+      "east=low,north=low,south=none,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ]
+      ],
+      "east=low,north=low,south=low,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=low,south=low,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=low,south=low,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=low,south=low,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          16
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=low,south=low,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=low,south=low,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=low,south=tall,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=low,south=tall,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=low,south=tall,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=low,south=tall,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          16
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=low,south=tall,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=low,south=tall,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=tall,south=none,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=tall,south=none,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=low,north=tall,south=none,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=low,north=tall,south=none,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          11
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=tall,south=none,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ]
+      ],
+      "east=low,north=tall,south=none,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ]
+      ],
+      "east=low,north=tall,south=low,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=tall,south=low,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=tall,south=low,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=tall,south=low,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          16
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=tall,south=low,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=tall,south=low,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=tall,south=tall,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=tall,south=tall,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=tall,south=tall,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=tall,south=tall,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          16
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=low,north=tall,south=tall,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=low,north=tall,south=tall,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=none,south=none,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=none,south=none,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ]
+      ],
+      "east=tall,north=none,south=none,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ]
+      ],
+      "east=tall,north=none,south=none,up=false,west=none": [
+        [
+          5,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=none,south=none,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=none,south=none,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=none,south=low,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=none,south=low,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=none,south=low,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=none,south=low,up=false,west=none": [
+        [
+          5,
+          0,
+          5,
+          11,
+          24,
+          16
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=none,south=low,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=none,south=low,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=none,south=tall,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=none,south=tall,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=none,south=tall,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=none,south=tall,up=false,west=none": [
+        [
+          5,
+          0,
+          5,
+          11,
+          24,
+          16
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=none,south=tall,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=none,south=tall,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=low,south=none,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=low,south=none,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=tall,north=low,south=none,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=tall,north=low,south=none,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          11
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=low,south=none,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ]
+      ],
+      "east=tall,north=low,south=none,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ]
+      ],
+      "east=tall,north=low,south=low,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=low,south=low,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=low,south=low,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=low,south=low,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          16
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=low,south=low,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=low,south=low,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=low,south=tall,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=low,south=tall,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=low,south=tall,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=low,south=tall,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          16
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=low,south=tall,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=low,south=tall,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=tall,south=none,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=tall,south=none,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=tall,north=tall,south=none,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ]
+      ],
+      "east=tall,north=tall,south=none,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          11
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=tall,south=none,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ]
+      ],
+      "east=tall,north=tall,south=none,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ]
+      ],
+      "east=tall,north=tall,south=low,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=tall,south=low,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=tall,south=low,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=tall,south=low,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          16
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=tall,south=low,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=tall,south=low,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=tall,south=tall,up=true,west=none": [
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ],
+        [
+          12,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=tall,south=tall,up=true,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=tall,south=tall,up=true,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          4,
+          0,
+          4,
+          12,
+          24,
+          5
+        ],
+        [
+          4,
+          0,
+          11,
+          12,
+          24,
+          12
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          4
+        ],
+        [
+          5,
+          0,
+          12,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=tall,south=tall,up=false,west=none": [
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          16
+        ],
+        [
+          11,
+          0,
+          5,
+          16,
+          24,
+          11
+        ]
+      ],
+      "east=tall,north=tall,south=tall,up=false,west=low": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ],
+      "east=tall,north=tall,south=tall,up=false,west=tall": [
+        [
+          0,
+          0,
+          5,
+          16,
+          24,
+          11
+        ],
+        [
+          5,
+          0,
+          0,
+          11,
+          24,
+          5
+        ],
+        [
+          5,
+          0,
+          11,
+          11,
+          24,
+          16
+        ]
+      ]
+    },
+    "models": {
+      "resin_brick_wall_post": {
+        "elements": [
+          {
+            "from": [
+              4,
+              0,
+              4
+            ],
+            "to": [
+              12,
+              16,
+              12
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  4,
+                  4,
+                  12,
+                  12
+                ]
+              },
+              "up": {
+                "uv": [
+                  4,
+                  4,
+                  12,
+                  12
+                ]
+              },
+              "north": {
+                "uv": [
+                  4,
+                  0,
+                  12,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  4,
+                  0,
+                  12,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  4,
+                  0,
+                  12,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  4,
+                  0,
+                  12,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "resin_brick_wall_side": {
+        "elements": [
+          {
+            "from": [
+              5,
+              0,
+              0
+            ],
+            "to": [
+              11,
+              14,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  5,
+                  8,
+                  11,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  5,
+                  0,
+                  11,
+                  8
+                ]
+              },
+              "north": {
+                "uv": [
+                  5,
+                  2,
+                  11,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  2,
+                  8,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  8,
+                  2,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "resin_brick_wall_side_tall": {
+        "elements": [
+          {
+            "from": [
+              5,
+              0,
+              0
+            ],
+            "to": [
+              11,
+              16,
+              8
+            ],
+            "faces": {
+              "down": {
+                "uv": [
+                  5,
+                  8,
+                  11,
+                  16
+                ]
+              },
+              "up": {
+                "uv": [
+                  5,
+                  0,
+                  11,
+                  8
+                ]
+              },
+              "north": {
+                "uv": [
+                  5,
+                  0,
+                  11,
+                  16
+                ]
+              },
+              "west": {
+                "uv": [
+                  0,
+                  0,
+                  8,
+                  16
+                ]
+              },
+              "east": {
+                "uv": [
+                  8,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "multipart": [
+      {
+        "when": {
+          "up": "true"
+        },
+        "apply": {
+          "model": "resin_brick_wall_post"
+        }
+      },
+      {
+        "when": {
+          "north": "low"
+        },
+        "apply": {
+          "model": "resin_brick_wall_side",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "east": "low"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "resin_brick_wall_side",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "south": "low"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "resin_brick_wall_side",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "west": "low"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "resin_brick_wall_side",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "north": "tall"
+        },
+        "apply": {
+          "model": "resin_brick_wall_side_tall",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "east": "tall"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "resin_brick_wall_side_tall",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "south": "tall"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "resin_brick_wall_side_tall",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "west": "tall"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "resin_brick_wall_side_tall",
+          "uvlock": true
+        }
+      }
+    ],
+    "centerSupport": {
+      "east=none,north=none,south=none,up=true,west=none": "11",
+      "east=none,north=none,south=none,up=true,west=low": "11",
+      "east=none,north=none,south=none,up=true,west=tall": "11",
+      "east=none,north=none,south=none,up=false,west=none": "00",
+      "east=none,north=none,south=none,up=false,west=low": "11",
+      "east=none,north=none,south=none,up=false,west=tall": "11",
+      "east=none,north=none,south=low,up=true,west=none": "11",
+      "east=none,north=none,south=low,up=true,west=low": "11",
+      "east=none,north=none,south=low,up=true,west=tall": "11",
+      "east=none,north=none,south=low,up=false,west=none": "11",
+      "east=none,north=none,south=low,up=false,west=low": "11",
+      "east=none,north=none,south=low,up=false,west=tall": "11",
+      "east=none,north=none,south=tall,up=true,west=none": "11",
+      "east=none,north=none,south=tall,up=true,west=low": "11",
+      "east=none,north=none,south=tall,up=true,west=tall": "11",
+      "east=none,north=none,south=tall,up=false,west=none": "11",
+      "east=none,north=none,south=tall,up=false,west=low": "11",
+      "east=none,north=none,south=tall,up=false,west=tall": "11",
+      "east=none,north=low,south=none,up=true,west=none": "11",
+      "east=none,north=low,south=none,up=true,west=low": "11",
+      "east=none,north=low,south=none,up=true,west=tall": "11",
+      "east=none,north=low,south=none,up=false,west=none": "11",
+      "east=none,north=low,south=none,up=false,west=low": "11",
+      "east=none,north=low,south=none,up=false,west=tall": "11",
+      "east=none,north=low,south=low,up=true,west=none": "11",
+      "east=none,north=low,south=low,up=true,west=low": "11",
+      "east=none,north=low,south=low,up=true,west=tall": "11",
+      "east=none,north=low,south=low,up=false,west=none": "11",
+      "east=none,north=low,south=low,up=false,west=low": "11",
+      "east=none,north=low,south=low,up=false,west=tall": "11",
+      "east=none,north=low,south=tall,up=true,west=none": "11",
+      "east=none,north=low,south=tall,up=true,west=low": "11",
+      "east=none,north=low,south=tall,up=true,west=tall": "11",
+      "east=none,north=low,south=tall,up=false,west=none": "11",
+      "east=none,north=low,south=tall,up=false,west=low": "11",
+      "east=none,north=low,south=tall,up=false,west=tall": "11",
+      "east=none,north=tall,south=none,up=true,west=none": "11",
+      "east=none,north=tall,south=none,up=true,west=low": "11",
+      "east=none,north=tall,south=none,up=true,west=tall": "11",
+      "east=none,north=tall,south=none,up=false,west=none": "11",
+      "east=none,north=tall,south=none,up=false,west=low": "11",
+      "east=none,north=tall,south=none,up=false,west=tall": "11",
+      "east=none,north=tall,south=low,up=true,west=none": "11",
+      "east=none,north=tall,south=low,up=true,west=low": "11",
+      "east=none,north=tall,south=low,up=true,west=tall": "11",
+      "east=none,north=tall,south=low,up=false,west=none": "11",
+      "east=none,north=tall,south=low,up=false,west=low": "11",
+      "east=none,north=tall,south=low,up=false,west=tall": "11",
+      "east=none,north=tall,south=tall,up=true,west=none": "11",
+      "east=none,north=tall,south=tall,up=true,west=low": "11",
+      "east=none,north=tall,south=tall,up=true,west=tall": "11",
+      "east=none,north=tall,south=tall,up=false,west=none": "11",
+      "east=none,north=tall,south=tall,up=false,west=low": "11",
+      "east=none,north=tall,south=tall,up=false,west=tall": "11",
+      "east=low,north=none,south=none,up=true,west=none": "11",
+      "east=low,north=none,south=none,up=true,west=low": "11",
+      "east=low,north=none,south=none,up=true,west=tall": "11",
+      "east=low,north=none,south=none,up=false,west=none": "11",
+      "east=low,north=none,south=none,up=false,west=low": "11",
+      "east=low,north=none,south=none,up=false,west=tall": "11",
+      "east=low,north=none,south=low,up=true,west=none": "11",
+      "east=low,north=none,south=low,up=true,west=low": "11",
+      "east=low,north=none,south=low,up=true,west=tall": "11",
+      "east=low,north=none,south=low,up=false,west=none": "11",
+      "east=low,north=none,south=low,up=false,west=low": "11",
+      "east=low,north=none,south=low,up=false,west=tall": "11",
+      "east=low,north=none,south=tall,up=true,west=none": "11",
+      "east=low,north=none,south=tall,up=true,west=low": "11",
+      "east=low,north=none,south=tall,up=true,west=tall": "11",
+      "east=low,north=none,south=tall,up=false,west=none": "11",
+      "east=low,north=none,south=tall,up=false,west=low": "11",
+      "east=low,north=none,south=tall,up=false,west=tall": "11",
+      "east=low,north=low,south=none,up=true,west=none": "11",
+      "east=low,north=low,south=none,up=true,west=low": "11",
+      "east=low,north=low,south=none,up=true,west=tall": "11",
+      "east=low,north=low,south=none,up=false,west=none": "11",
+      "east=low,north=low,south=none,up=false,west=low": "11",
+      "east=low,north=low,south=none,up=false,west=tall": "11",
+      "east=low,north=low,south=low,up=true,west=none": "11",
+      "east=low,north=low,south=low,up=true,west=low": "11",
+      "east=low,north=low,south=low,up=true,west=tall": "11",
+      "east=low,north=low,south=low,up=false,west=none": "11",
+      "east=low,north=low,south=low,up=false,west=low": "11",
+      "east=low,north=low,south=low,up=false,west=tall": "11",
+      "east=low,north=low,south=tall,up=true,west=none": "11",
+      "east=low,north=low,south=tall,up=true,west=low": "11",
+      "east=low,north=low,south=tall,up=true,west=tall": "11",
+      "east=low,north=low,south=tall,up=false,west=none": "11",
+      "east=low,north=low,south=tall,up=false,west=low": "11",
+      "east=low,north=low,south=tall,up=false,west=tall": "11",
+      "east=low,north=tall,south=none,up=true,west=none": "11",
+      "east=low,north=tall,south=none,up=true,west=low": "11",
+      "east=low,north=tall,south=none,up=true,west=tall": "11",
+      "east=low,north=tall,south=none,up=false,west=none": "11",
+      "east=low,north=tall,south=none,up=false,west=low": "11",
+      "east=low,north=tall,south=none,up=false,west=tall": "11",
+      "east=low,north=tall,south=low,up=true,west=none": "11",
+      "east=low,north=tall,south=low,up=true,west=low": "11",
+      "east=low,north=tall,south=low,up=true,west=tall": "11",
+      "east=low,north=tall,south=low,up=false,west=none": "11",
+      "east=low,north=tall,south=low,up=false,west=low": "11",
+      "east=low,north=tall,south=low,up=false,west=tall": "11",
+      "east=low,north=tall,south=tall,up=true,west=none": "11",
+      "east=low,north=tall,south=tall,up=true,west=low": "11",
+      "east=low,north=tall,south=tall,up=true,west=tall": "11",
+      "east=low,north=tall,south=tall,up=false,west=none": "11",
+      "east=low,north=tall,south=tall,up=false,west=low": "11",
+      "east=low,north=tall,south=tall,up=false,west=tall": "11",
+      "east=tall,north=none,south=none,up=true,west=none": "11",
+      "east=tall,north=none,south=none,up=true,west=low": "11",
+      "east=tall,north=none,south=none,up=true,west=tall": "11",
+      "east=tall,north=none,south=none,up=false,west=none": "11",
+      "east=tall,north=none,south=none,up=false,west=low": "11",
+      "east=tall,north=none,south=none,up=false,west=tall": "11",
+      "east=tall,north=none,south=low,up=true,west=none": "11",
+      "east=tall,north=none,south=low,up=true,west=low": "11",
+      "east=tall,north=none,south=low,up=true,west=tall": "11",
+      "east=tall,north=none,south=low,up=false,west=none": "11",
+      "east=tall,north=none,south=low,up=false,west=low": "11",
+      "east=tall,north=none,south=low,up=false,west=tall": "11",
+      "east=tall,north=none,south=tall,up=true,west=none": "11",
+      "east=tall,north=none,south=tall,up=true,west=low": "11",
+      "east=tall,north=none,south=tall,up=true,west=tall": "11",
+      "east=tall,north=none,south=tall,up=false,west=none": "11",
+      "east=tall,north=none,south=tall,up=false,west=low": "11",
+      "east=tall,north=none,south=tall,up=false,west=tall": "11",
+      "east=tall,north=low,south=none,up=true,west=none": "11",
+      "east=tall,north=low,south=none,up=true,west=low": "11",
+      "east=tall,north=low,south=none,up=true,west=tall": "11",
+      "east=tall,north=low,south=none,up=false,west=none": "11",
+      "east=tall,north=low,south=none,up=false,west=low": "11",
+      "east=tall,north=low,south=none,up=false,west=tall": "11",
+      "east=tall,north=low,south=low,up=true,west=none": "11",
+      "east=tall,north=low,south=low,up=true,west=low": "11",
+      "east=tall,north=low,south=low,up=true,west=tall": "11",
+      "east=tall,north=low,south=low,up=false,west=none": "11",
+      "east=tall,north=low,south=low,up=false,west=low": "11",
+      "east=tall,north=low,south=low,up=false,west=tall": "11",
+      "east=tall,north=low,south=tall,up=true,west=none": "11",
+      "east=tall,north=low,south=tall,up=true,west=low": "11",
+      "east=tall,north=low,south=tall,up=true,west=tall": "11",
+      "east=tall,north=low,south=tall,up=false,west=none": "11",
+      "east=tall,north=low,south=tall,up=false,west=low": "11",
+      "east=tall,north=low,south=tall,up=false,west=tall": "11",
+      "east=tall,north=tall,south=none,up=true,west=none": "11",
+      "east=tall,north=tall,south=none,up=true,west=low": "11",
+      "east=tall,north=tall,south=none,up=true,west=tall": "11",
+      "east=tall,north=tall,south=none,up=false,west=none": "11",
+      "east=tall,north=tall,south=none,up=false,west=low": "11",
+      "east=tall,north=tall,south=none,up=false,west=tall": "11",
+      "east=tall,north=tall,south=low,up=true,west=none": "11",
+      "east=tall,north=tall,south=low,up=true,west=low": "11",
+      "east=tall,north=tall,south=low,up=true,west=tall": "11",
+      "east=tall,north=tall,south=low,up=false,west=none": "11",
+      "east=tall,north=tall,south=low,up=false,west=low": "11",
+      "east=tall,north=tall,south=low,up=false,west=tall": "11",
+      "east=tall,north=tall,south=tall,up=true,west=none": "11",
+      "east=tall,north=tall,south=tall,up=true,west=low": "11",
+      "east=tall,north=tall,south=tall,up=true,west=tall": "11",
+      "east=tall,north=tall,south=tall,up=false,west=none": "11",
+      "east=tall,north=tall,south=tall,up=false,west=low": "11",
+      "east=tall,north=tall,south=tall,up=false,west=tall": "11"
+    }
+  },
+  {
+    "blockType": "ResinBricks",
+    "dropItemType": "ResinBricks",
+    "placeableFromItem": "ResinBricks",
+    "timeToDestroy": 2.25,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "ResinBricks",
+    "displayName": "Resin Bricks",
+    "material": "/Game/Blocks/Materials/MI_ResinBricks.MI_ResinBricks"
+  },
+  {
+    "blockType": "ResinClump",
+    "dropItemType": "ResinClump",
+    "placeableFromItem": "ResinClump",
+    "timeToDestroy": 0.0,
+    "soundGroup": "Resin",
+    "displayName": "Resin Clump",
+    "material": "/Game/Blocks/Materials/MI_ResinClump.MI_ResinClump",
+    "replaceable": true,
+    "fullCube": false,
+    "behavior": "Multiface",
+    "blocksLight": false,
+    "sturdy": false,
+    "collision": false,
+    "properties": {
+      "down": [
+        "false",
+        "true"
+      ],
+      "east": [
+        "false",
+        "true"
+      ],
+      "north": [
+        "false",
+        "true"
+      ],
+      "south": [
+        "false",
+        "true"
+      ],
+      "up": [
+        "false",
+        "true"
+      ],
+      "west": [
+        "false",
+        "true"
+      ]
+    },
+    "models": {
+      "resin_clump": {
+        "elements": [
+          {
+            "from": [
+              0,
+              0,
+              0.1
+            ],
+            "to": [
+              16,
+              16,
+              0.1
+            ],
+            "faces": {
+              "north": {
+                "uv": [
+                  16,
+                  0,
+                  0,
+                  16
+                ]
+              },
+              "south": {
+                "uv": [
+                  0,
+                  0,
+                  16,
+                  16
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "multipart": [
+      {
+        "when": {
+          "north": "true"
+        },
+        "apply": {
+          "model": "resin_clump"
+        }
+      },
+      {
+        "when": {
+          "down": "false",
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "model": "resin_clump"
+        }
+      },
+      {
+        "when": {
+          "east": "true"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "resin_clump",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "false",
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "yaw": 90,
+          "model": "resin_clump",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "south": "true"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "resin_clump",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "false",
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "yaw": 180,
+          "model": "resin_clump",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "west": "true"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "resin_clump",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "false",
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "yaw": 270,
+          "model": "resin_clump",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "up": "true"
+        },
+        "apply": {
+          "x": 270,
+          "model": "resin_clump",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "false",
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "x": 270,
+          "model": "resin_clump",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "true"
+        },
+        "apply": {
+          "x": 90,
+          "model": "resin_clump",
+          "uvlock": true
+        }
+      },
+      {
+        "when": {
+          "down": "false",
+          "east": "false",
+          "north": "false",
+          "south": "false",
+          "up": "false",
+          "west": "false"
+        },
+        "apply": {
+          "x": 90,
+          "model": "resin_clump",
+          "uvlock": true
+        }
+      }
+    ],
+    "stateShapes": {
+      "down=true,east=true,north=true,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=true,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=true,north=false,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=true,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=true,east=false,north=false,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        1,
+        16
+      ],
+      "down=false,east=true,north=true,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=true,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=true,north=false,south=false,up=false,west=false": [
+        15,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=true,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=false,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=true,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        1
+      ],
+      "down=false,east=false,north=false,south=true,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=true,up=true,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=true,up=false,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=true,up=false,west=false": [
+        0,
+        0,
+        15,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=false,up=true,west=true": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=false,up=true,west=false": [
+        0,
+        15,
+        0,
+        16,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=false,up=false,west=true": [
+        0,
+        0,
+        0,
+        1,
+        16,
+        16
+      ],
+      "down=false,east=false,north=false,south=false,up=false,west=false": [
+        0,
+        0,
+        0,
+        16,
+        16,
+        16
+      ]
+    }
+  },
+  {
     "blockType": "RootedDirt",
     "dropItemType": "RootedDirt",
     "placeableFromItem": "RootedDirt",
@@ -291492,6 +299624,256 @@
       13,
       14
     ]
+  },
+  {
+    "blockType": "SmallAmethystBud",
+    "dropItemType": "SmallAmethystBud",
+    "placeableFromItem": "SmallAmethystBud",
+    "timeToDestroy": 2.25,
+    "toolClass": "pickaxe",
+    "soundGroup": "SmallAmethystBud",
+    "displayName": "Small Amethyst Bud",
+    "material": "/Game/Blocks/Materials/MI_SmallAmethystBud.MI_SmallAmethystBud",
+    "lightLevel": 1,
+    "fullCube": false,
+    "behavior": "AmethystCluster",
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "facing": [
+        "up",
+        "north",
+        "east",
+        "south",
+        "west",
+        "down"
+      ]
+    },
+    "collision": {
+      "facing=north": [
+        [
+          4,
+          4,
+          13,
+          12,
+          12,
+          16
+        ]
+      ],
+      "facing=east": [
+        [
+          0,
+          4,
+          4,
+          3,
+          12,
+          12
+        ]
+      ],
+      "facing=south": [
+        [
+          4,
+          4,
+          0,
+          12,
+          12,
+          3
+        ]
+      ],
+      "facing=west": [
+        [
+          13,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      ],
+      "facing=up": [
+        [
+          4,
+          0,
+          4,
+          12,
+          3,
+          12
+        ]
+      ],
+      "facing=down": [
+        [
+          4,
+          13,
+          4,
+          12,
+          16,
+          12
+        ]
+      ]
+    },
+    "model": {
+      "elements": [
+        {
+          "from": [
+            0.8,
+            0,
+            8
+          ],
+          "to": [
+            15.2,
+            16,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        },
+        {
+          "from": [
+            8,
+            0,
+            0.8
+          ],
+          "to": [
+            8,
+            16,
+            15.2
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              8,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": true
+          }
+        }
+      ]
+    },
+    "variants": {
+      "facing=down": {
+        "x": 180
+      },
+      "facing=east": {
+        "x": 90,
+        "yaw": 90
+      },
+      "facing=north": {
+        "x": 90
+      },
+      "facing=south": {
+        "x": 90,
+        "yaw": 180
+      },
+      "facing=up": {},
+      "facing=west": {
+        "x": 90,
+        "yaw": 270
+      }
+    },
+    "stateShapes": {
+      "facing=north": [
+        4,
+        4,
+        13,
+        12,
+        12,
+        16
+      ],
+      "facing=east": [
+        0,
+        4,
+        4,
+        3,
+        12,
+        12
+      ],
+      "facing=south": [
+        4,
+        4,
+        0,
+        12,
+        12,
+        3
+      ],
+      "facing=west": [
+        13,
+        4,
+        4,
+        16,
+        12,
+        12
+      ],
+      "facing=up": [
+        4,
+        0,
+        4,
+        12,
+        3,
+        12
+      ],
+      "facing=down": [
+        4,
+        13,
+        4,
+        12,
+        16,
+        12
+      ]
+    },
+    "centerSupport": {
+      "facing=north": "00",
+      "facing=east": "00",
+      "facing=south": "00",
+      "facing=west": "00",
+      "facing=up": "10",
+      "facing=down": "01"
+    }
   },
   {
     "blockType": "SmallDripleaf",

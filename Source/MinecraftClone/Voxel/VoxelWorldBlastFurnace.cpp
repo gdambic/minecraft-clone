@@ -148,9 +148,9 @@ float AVoxelWorld::RunBlastFurnaceTest()
 		{
 			Counts[(int32)Recipe.Type]++;
 		}
-		// Visoka pec: sirovo zeljezo, bakar i zlato te od koraka 8 zeljezni alati u grumen
-		Check(Wrong == 0 && Counts[1] == 4 && Counts[2] == 2,
-			FString::Printf(TEXT("recepti taljenja po vrsti: provjereno %d, krivih %d (0)%s; recepata pec %d, visoka pec %d (4), dimilica %d (2)"),
+		// Visoka pec: sirovo zeljezo, bakar i zlato, od koraka 8 zeljezni alati u grumen, od dijela 9b bakreni alati u grumen
+		Check(Wrong == 0 && Counts[1] == 5 && Counts[2] == 2,
+			FString::Printf(TEXT("recepti taljenja po vrsti: provjereno %d, krivih %d (0)%s; recepata pec %d, visoka pec %d (5), dimilica %d (2)"),
 				(int32)UE_ARRAY_COUNT(Cases), Wrong, *Detail, Counts[0], Counts[1], Counts[2]));
 	}
 

@@ -1,0 +1,18 @@
+{
+  "id": "amethyst_block",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "AmethystShard"
+    }
+  },
+  "result": {
+    "item": "AmethystBlock",
+    "count": 1
+  },
+  "gridSize": 2
+}

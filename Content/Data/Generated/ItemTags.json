@@ -1,0 +1,10 @@
+{
+  "cluster_max_harvestables": [
+    "CopperPickaxe",
+    "DiamondPickaxe",
+    "GoldenPickaxe",
+    "IronPickaxe",
+    "StonePickaxe",
+    "WoodenPickaxe"
+  ]
+}

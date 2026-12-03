@@ -1,0 +1,18 @@
+{
+  "id": "resin_bricks",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "ResinBrick"
+    }
+  },
+  "result": {
+    "item": "ResinBricks",
+    "count": 1
+  },
+  "gridSize": 2
+}

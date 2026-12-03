@@ -1,0 +1,22 @@
+{
+  "id": "tinted_glass",
+  "type": "shaped",
+  "pattern": [
+    " S ",
+    "SGS",
+    " S "
+  ],
+  "key": {
+    "G": {
+      "item": "Glass"
+    },
+    "S": {
+      "item": "AmethystShard"
+    }
+  },
+  "result": {
+    "item": "TintedGlass",
+    "count": 2
+  },
+  "gridSize": 3
+}

@@ -1,0 +1,11 @@
+{
+  "id": "chiseled_resin_bricks_from_resin_bricks_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "ResinBricks"
+  },
+  "result": {
+    "item": "ChiseledResinBricks",
+    "count": 1
+  }
+}

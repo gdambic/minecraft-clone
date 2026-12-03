@@ -1,0 +1,19 @@
+{
+  "id": "resin_block",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ResinClump"
+    }
+  },
+  "result": {
+    "item": "ResinBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}
