@@ -17,6 +17,8 @@
 #include "TimerManager.h"
 
 using namespace VoxelGrid;
+using BlockFacing::ClockWise;
+using BlockFacing::CounterClockWise;
 
 namespace
 {
@@ -59,12 +61,6 @@ namespace
 		{ FIntVector(0, 0, 1), TEXT("up"), {} },
 		{ FIntVector(0, 0, -1), TEXT("down"), {} },
 	};
-
-	/** Direction.getCounterClockWise gledano odozgo: north -> west -> south -> east -> north */
-	FIntVector CounterClockWise(const FIntVector& Direction)
-	{
-		return FIntVector(Direction.Y, -Direction.X, 0);
-	}
 
 	/** Za voxel.connecttest */
 	FString StateText(const FBlockDefinition* Def, uint16 State)

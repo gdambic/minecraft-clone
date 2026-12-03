@@ -21,22 +21,13 @@
 #include "TimerManager.h"
 
 using namespace VoxelGrid;
+using BlockFacing::ClockWise;
+using BlockFacing::CounterClockWise;
 
 namespace
 {
 	/** ChestLidController.tickLid: poklopac se po ticku pomakne za 0.1 prema otvorenom ili zatvorenom */
 	constexpr float GLidStep = 0.1f;
-
-	/** Direction.getClockWise gledano odozgo: north -> east -> south -> west */
-	FIntVector ClockWise(const FIntVector& Direction)
-	{
-		return FIntVector(-Direction.Y, Direction.X, 0);
-	}
-
-	FIntVector CounterClockWise(const FIntVector& Direction)
-	{
-		return FIntVector(Direction.Y, -Direction.X, 0);
-	}
 
 	/** ChestBlock.getConnectedDirection: lijeva polovica ima par u smjeru kazaljke od facing, desna obrnuto */
 	FIntVector ChestConnectedDirection(const FBlockDefinition& Def, uint16 State)

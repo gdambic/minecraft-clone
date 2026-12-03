@@ -238,6 +238,18 @@ namespace BlockFacing
 		if (Dir == FIntVector(0, 0, -1)) { return TEXT("down"); }
 		return TEXT("");
 	}
+
+	/** Direction.getClockWise gledano odozgo: north -> east -> south -> west */
+	inline FIntVector ClockWise(const FIntVector& Direction)
+	{
+		return FIntVector(-Direction.Y, Direction.X, 0);
+	}
+
+	/** Direction.getCounterClockWise gledano odozgo: north -> west -> south -> east */
+	inline FIntVector CounterClockWise(const FIntVector& Direction)
+	{
+		return FIntVector(Direction.Y, -Direction.X, 0);
+	}
 }
 
 /**

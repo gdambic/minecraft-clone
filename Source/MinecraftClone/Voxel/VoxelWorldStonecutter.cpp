@@ -101,12 +101,12 @@ float AVoxelWorld::RunStonecutterTest()
 			FString::Printf(TEXT("plijen drvenom krampom: %s"), Drops.Num() == 1 ? *Name(Drops[0].Item) : TEXT("nije jedan predmet")));
 	}
 
-	// 2. Recepti stonecutting iz jara: 131 od 254 ima predmete koje igra ima; za ulaz poredani po id-u recepta
+	// 2. Recepti stonecutting iz jara: 199 od 254 ima predmete koje igra ima (131 u dijelu 7c, 64 bakrena u 9a, 4 smole u 9c); za ulaz poredani po id-u recepta
 	{
 		const FString Stone = RecipeNames(EItemType::Stone);
 		const FString Expected = TEXT("ChiseledStoneBricks x1, StoneBrickSlab x2, StoneBrickStairs x1, StoneBrickWall x1, StoneBricks x1, StoneSlab x2, StoneStairs x1");
-		Check(Recipes->GetAllStonecutterRecipes().Num() == 131 && Stone == Expected,
-			FString::Printf(TEXT("recepata %d (131), za kamen: %s"), Recipes->GetAllStonecutterRecipes().Num(), *Stone));
+		Check(Recipes->GetAllStonecutterRecipes().Num() == 199 && Stone == Expected,
+			FString::Printf(TEXT("recepata %d (199), za kamen: %s"), Recipes->GetAllStonecutterRecipes().Num(), *Stone));
 		TArray<const FStonecutterRecipe*> Deepslate;
 		Recipes->GetStonecutterRecipes(EItemType::CobbledDeepslate, Deepslate);
 		Check(Deepslate.Num() == 16 && Deepslate[4]->Result.ItemType == EItemType::DeepslateBrickSlab && !Recipes->IsStonecutterInput(EItemType::Dirt),

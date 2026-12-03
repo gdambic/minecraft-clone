@@ -20,6 +20,8 @@
 #include "TimerManager.h"
 
 using namespace VoxelGrid;
+using BlockFacing::ClockWise;
+using BlockFacing::CounterClockWise;
 
 namespace
 {
@@ -52,17 +54,6 @@ namespace
 			}
 		}
 		return INDEX_NONE;
-	}
-
-	/** Direction.getClockWise gledano odozgo: north -> east -> south -> west */
-	FIntVector ClockWise(const FIntVector& Direction)
-	{
-		return FIntVector(-Direction.Y, Direction.X, 0);
-	}
-
-	FIntVector CounterClockWise(const FIntVector& Direction)
-	{
-		return FIntVector(Direction.Y, -Direction.X, 0);
 	}
 
 	bool HasFace(const FBlockDefinition& Def, uint16 State, int32 Face)
