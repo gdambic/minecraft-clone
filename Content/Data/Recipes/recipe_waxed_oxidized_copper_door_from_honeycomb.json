@@ -1,0 +1,17 @@
+{
+  "id": "waxed_oxidized_copper_door_from_honeycomb",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "OxidizedCopperDoor"
+    },
+    {
+      "item": "Honeycomb"
+    }
+  ],
+  "result": {
+    "item": "WaxedOxidizedCopperDoor",
+    "count": 1
+  },
+  "gridSize": 2
+}

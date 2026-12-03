@@ -114,6 +114,31 @@ namespace
 			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Stripped);
 			Def.StrippedBlock = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
 		}
+		const TSharedPtr<FJsonObject>* Weathering = nullptr;
+		if (Entry->TryGetObjectField(TEXT("weathering"), Weathering))
+		{
+			int32 Age = -1;
+			(*Weathering)->TryGetNumberField(TEXT("age"), Age);
+			Def.WeatheringAge = (int8)Age;
+			(*Weathering)->TryGetNumberField(TEXT("chance"), Def.WeatheringChance);
+			FString Next;
+			if ((*Weathering)->TryGetStringField(TEXT("next"), Next))
+			{
+				const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Next);
+				Def.WeatheringNext = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
+			}
+		}
+		FString Flame;
+		if (Entry->TryGetStringField(TEXT("flameParticle"), Flame))
+		{
+			Def.FlameParticle = FName(*Flame);
+		}
+		FString Waxed;
+		if (Entry->TryGetStringField(TEXT("waxedBlock"), Waxed))
+		{
+			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Waxed);
+			Def.WaxedBlock = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
+		}
 		FString Potted;
 		if (Entry->TryGetStringField(TEXT("pottedPlant"), Potted))
 		{
@@ -797,6 +822,18 @@ void UBlockRegistry::Initialize(FSubsystemCollectionBase& Collection)
 			PottedByContent.Add(Pair.Value.PottedPlant, Pair.Key);
 		}
 	}
+	// WeatheringCopper.PREVIOUS_BY_BLOCK i HoneycombItem.WAX_OFF_BY_BLOCK su obrnute tablice NEXT_BY_BLOCK i WAXABLES
+	for (TPair<EBlockType, FBlockDefinition>& Pair : BlockDefinitions)
+	{
+		if (FBlockDefinition* Next = Pair.Value.WeatheringNext != EBlockType::Air ? BlockDefinitions.Find(Pair.Value.WeatheringNext) : nullptr)
+		{
+			Next->WeatheringPrevious = Pair.Key;
+		}
+		if (FBlockDefinition* Waxed = Pair.Value.WaxedBlock != EBlockType::Air ? BlockDefinitions.Find(Pair.Value.WaxedBlock) : nullptr)
+		{
+			Waxed->UnwaxedBlock = Pair.Key;
+		}
+	}
 
 	UE_LOG(LogTemp, Log, TEXT("BlockRegistry: Initialized with %d blocks, %d items, %d biomes, %d sound grupa and %d tablica plijena"),
 		BlockDefinitions.Num(), ItemDefinitions.Num(), BiomeDefinitions.Num(), BlockSoundSets.Num(), LootTables.Num());
@@ -924,6 +961,7 @@ void UBlockRegistry::LoadItemsFromJson()
 		{
 			(*SpawnEgg)->TryGetBoolField(TEXT("friendly"), Def.SpawnEgg.bFriendly);
 		}
+		(*EntryObject)->TryGetBoolField(TEXT("showcase"), Def.bShowcase);
 
 		RegisterItem(Def);
 	}

@@ -1,0 +1,17 @@
+{
+  "id": "waxed_oxidized_copper_bars_from_honeycomb",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "OxidizedCopperBars"
+    },
+    {
+      "item": "Honeycomb"
+    }
+  ],
+  "result": {
+    "item": "WaxedOxidizedCopperBars",
+    "count": 1
+  },
+  "gridSize": 2
+}

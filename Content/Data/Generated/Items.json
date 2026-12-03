@@ -930,6 +930,15 @@
     }
   },
   {
+    "itemType": "ChiseledCopper",
+    "displayName": "Chiseled Copper",
+    "material": "/Game/Blocks/Materials/MI_ChiseledCopper.MI_ChiseledCopper",
+    "display": {
+      "type": "block",
+      "block": "ChiseledCopper"
+    }
+  },
+  {
     "itemType": "ChiseledDeepslate",
     "displayName": "Chiseled Deepslate",
     "material": "/Game/Blocks/Materials/MI_ChiseledDeepslate.MI_ChiseledDeepslate",
@@ -1085,6 +1094,81 @@
     }
   },
   {
+    "itemType": "CopperBars",
+    "displayName": "Copper Bars",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperBars"
+    }
+  },
+  {
+    "itemType": "CopperBlock",
+    "displayName": "Block of Copper",
+    "material": "/Game/Blocks/Materials/MI_CopperBlock.MI_CopperBlock",
+    "display": {
+      "type": "block",
+      "block": "CopperBlock"
+    }
+  },
+  {
+    "itemType": "CopperChain",
+    "displayName": "Copper Chain",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperChain"
+    }
+  },
+  {
+    "itemType": "CopperChest",
+    "displayName": "Copper Chest",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperChest"
+    }
+  },
+  {
+    "itemType": "CopperDoor",
+    "displayName": "Copper Door",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperDoor"
+    }
+  },
+  {
+    "itemType": "CopperGrate",
+    "displayName": "Copper Grate",
+    "material": "/Game/Blocks/Materials/MI_CopperGrate.MI_CopperGrate",
+    "display": {
+      "type": "block",
+      "block": "CopperGrate"
+    }
+  },
+  {
+    "itemType": "CopperLantern",
+    "displayName": "Copper Lantern",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperLantern"
+    }
+  },
+  {
+    "itemType": "CopperTorch",
+    "wallBlock": "CopperWallTorch",
+    "displayName": "Copper Torch",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperTorch"
+    }
+  },
+  {
+    "itemType": "CopperTrapdoor",
+    "displayName": "Copper Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperTrapdoor"
+    }
+  },
+  {
     "itemType": "Cornflower",
     "displayName": "Cornflower",
     "display": {
@@ -1117,6 +1201,31 @@
     "display": {
       "type": "block",
       "block": "CrackedStoneBricks"
+    }
+  },
+  {
+    "itemType": "CutCopper",
+    "displayName": "Cut Copper",
+    "material": "/Game/Blocks/Materials/MI_CutCopper.MI_CutCopper",
+    "display": {
+      "type": "block",
+      "block": "CutCopper"
+    }
+  },
+  {
+    "itemType": "CutCopperSlab",
+    "displayName": "Cut Copper Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "CutCopperSlab"
+    }
+  },
+  {
+    "itemType": "CutCopperStairs",
+    "displayName": "Cut Copper Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "CutCopperStairs"
     }
   },
   {
@@ -1497,6 +1606,106 @@
     "display": {
       "type": "block",
       "block": "EmeraldBlock"
+    }
+  },
+  {
+    "itemType": "ExposedChiseledCopper",
+    "displayName": "Exposed Chiseled Copper",
+    "material": "/Game/Blocks/Materials/MI_ExposedChiseledCopper.MI_ExposedChiseledCopper",
+    "display": {
+      "type": "block",
+      "block": "ExposedChiseledCopper"
+    }
+  },
+  {
+    "itemType": "ExposedCopper",
+    "displayName": "Exposed Copper",
+    "material": "/Game/Blocks/Materials/MI_ExposedCopper.MI_ExposedCopper",
+    "display": {
+      "type": "block",
+      "block": "ExposedCopper"
+    }
+  },
+  {
+    "itemType": "ExposedCopperBars",
+    "displayName": "Exposed Copper Bars",
+    "display": {
+      "type": "sprite",
+      "texture": "ExposedCopperBars"
+    }
+  },
+  {
+    "itemType": "ExposedCopperChain",
+    "displayName": "Exposed Copper Chain",
+    "display": {
+      "type": "sprite",
+      "texture": "ExposedCopperChain"
+    }
+  },
+  {
+    "itemType": "ExposedCopperChest",
+    "displayName": "Exposed Copper Chest",
+    "display": {
+      "type": "sprite",
+      "texture": "ExposedCopperChest"
+    }
+  },
+  {
+    "itemType": "ExposedCopperDoor",
+    "displayName": "Exposed Copper Door",
+    "display": {
+      "type": "sprite",
+      "texture": "ExposedCopperDoor"
+    }
+  },
+  {
+    "itemType": "ExposedCopperGrate",
+    "displayName": "Exposed Copper Grate",
+    "material": "/Game/Blocks/Materials/MI_ExposedCopperGrate.MI_ExposedCopperGrate",
+    "display": {
+      "type": "block",
+      "block": "ExposedCopperGrate"
+    }
+  },
+  {
+    "itemType": "ExposedCopperLantern",
+    "displayName": "Exposed Copper Lantern",
+    "display": {
+      "type": "sprite",
+      "texture": "ExposedCopperLantern"
+    }
+  },
+  {
+    "itemType": "ExposedCopperTrapdoor",
+    "displayName": "Exposed Copper Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "ExposedCopperTrapdoor"
+    }
+  },
+  {
+    "itemType": "ExposedCutCopper",
+    "displayName": "Exposed Cut Copper",
+    "material": "/Game/Blocks/Materials/MI_ExposedCutCopper.MI_ExposedCutCopper",
+    "display": {
+      "type": "block",
+      "block": "ExposedCutCopper"
+    }
+  },
+  {
+    "itemType": "ExposedCutCopperSlab",
+    "displayName": "Exposed Cut Copper Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "ExposedCutCopperSlab"
+    }
+  },
+  {
+    "itemType": "ExposedCutCopperStairs",
+    "displayName": "Exposed Cut Copper Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "ExposedCutCopperStairs"
     }
   },
   {
@@ -2746,6 +2955,106 @@
     }
   },
   {
+    "itemType": "OxidizedChiseledCopper",
+    "displayName": "Oxidized Chiseled Copper",
+    "material": "/Game/Blocks/Materials/MI_OxidizedChiseledCopper.MI_OxidizedChiseledCopper",
+    "display": {
+      "type": "block",
+      "block": "OxidizedChiseledCopper"
+    }
+  },
+  {
+    "itemType": "OxidizedCopper",
+    "displayName": "Oxidized Copper",
+    "material": "/Game/Blocks/Materials/MI_OxidizedCopper.MI_OxidizedCopper",
+    "display": {
+      "type": "block",
+      "block": "OxidizedCopper"
+    }
+  },
+  {
+    "itemType": "OxidizedCopperBars",
+    "displayName": "Oxidized Copper Bars",
+    "display": {
+      "type": "sprite",
+      "texture": "OxidizedCopperBars"
+    }
+  },
+  {
+    "itemType": "OxidizedCopperChain",
+    "displayName": "Oxidized Copper Chain",
+    "display": {
+      "type": "sprite",
+      "texture": "OxidizedCopperChain"
+    }
+  },
+  {
+    "itemType": "OxidizedCopperChest",
+    "displayName": "Oxidized Copper Chest",
+    "display": {
+      "type": "sprite",
+      "texture": "OxidizedCopperChest"
+    }
+  },
+  {
+    "itemType": "OxidizedCopperDoor",
+    "displayName": "Oxidized Copper Door",
+    "display": {
+      "type": "sprite",
+      "texture": "OxidizedCopperDoor"
+    }
+  },
+  {
+    "itemType": "OxidizedCopperGrate",
+    "displayName": "Oxidized Copper Grate",
+    "material": "/Game/Blocks/Materials/MI_OxidizedCopperGrate.MI_OxidizedCopperGrate",
+    "display": {
+      "type": "block",
+      "block": "OxidizedCopperGrate"
+    }
+  },
+  {
+    "itemType": "OxidizedCopperLantern",
+    "displayName": "Oxidized Copper Lantern",
+    "display": {
+      "type": "sprite",
+      "texture": "OxidizedCopperLantern"
+    }
+  },
+  {
+    "itemType": "OxidizedCopperTrapdoor",
+    "displayName": "Oxidized Copper Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "OxidizedCopperTrapdoor"
+    }
+  },
+  {
+    "itemType": "OxidizedCutCopper",
+    "displayName": "Oxidized Cut Copper",
+    "material": "/Game/Blocks/Materials/MI_OxidizedCutCopper.MI_OxidizedCutCopper",
+    "display": {
+      "type": "block",
+      "block": "OxidizedCutCopper"
+    }
+  },
+  {
+    "itemType": "OxidizedCutCopperSlab",
+    "displayName": "Oxidized Cut Copper Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "OxidizedCutCopperSlab"
+    }
+  },
+  {
+    "itemType": "OxidizedCutCopperStairs",
+    "displayName": "Oxidized Cut Copper Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "OxidizedCutCopperStairs"
+    }
+  },
+  {
     "itemType": "PackedIce",
     "displayName": "Packed Ice",
     "material": "/Game/Blocks/Materials/MI_PackedIce.MI_PackedIce",
@@ -3261,6 +3570,15 @@
     "display": {
       "type": "block",
       "block": "PurpleWool"
+    }
+  },
+  {
+    "itemType": "RawCopperBlock",
+    "displayName": "Block of Raw Copper",
+    "material": "/Game/Blocks/Materials/MI_RawCopperBlock.MI_RawCopperBlock",
+    "display": {
+      "type": "block",
+      "block": "RawCopperBlock"
     }
   },
   {
@@ -4111,6 +4429,506 @@
     }
   },
   {
+    "itemType": "WaxedChiseledCopper",
+    "displayName": "Waxed Chiseled Copper",
+    "material": "/Game/Blocks/Materials/MI_WaxedChiseledCopper.MI_WaxedChiseledCopper",
+    "display": {
+      "type": "block",
+      "block": "WaxedChiseledCopper"
+    }
+  },
+  {
+    "itemType": "WaxedCopperBars",
+    "displayName": "Waxed Copper Bars",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedCopperBars"
+    }
+  },
+  {
+    "itemType": "WaxedCopperBlock",
+    "displayName": "Waxed Block of Copper",
+    "material": "/Game/Blocks/Materials/MI_WaxedCopperBlock.MI_WaxedCopperBlock",
+    "display": {
+      "type": "block",
+      "block": "WaxedCopperBlock"
+    }
+  },
+  {
+    "itemType": "WaxedCopperChain",
+    "displayName": "Waxed Copper Chain",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedCopperChain"
+    }
+  },
+  {
+    "itemType": "WaxedCopperChest",
+    "displayName": "Waxed Copper Chest",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedCopperChest"
+    }
+  },
+  {
+    "itemType": "WaxedCopperDoor",
+    "displayName": "Waxed Copper Door",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedCopperDoor"
+    }
+  },
+  {
+    "itemType": "WaxedCopperGrate",
+    "displayName": "Waxed Copper Grate",
+    "material": "/Game/Blocks/Materials/MI_WaxedCopperGrate.MI_WaxedCopperGrate",
+    "display": {
+      "type": "block",
+      "block": "WaxedCopperGrate"
+    }
+  },
+  {
+    "itemType": "WaxedCopperLantern",
+    "displayName": "Waxed Copper Lantern",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedCopperLantern"
+    }
+  },
+  {
+    "itemType": "WaxedCopperTrapdoor",
+    "displayName": "Waxed Copper Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedCopperTrapdoor"
+    }
+  },
+  {
+    "itemType": "WaxedCutCopper",
+    "displayName": "Waxed Cut Copper",
+    "material": "/Game/Blocks/Materials/MI_WaxedCutCopper.MI_WaxedCutCopper",
+    "display": {
+      "type": "block",
+      "block": "WaxedCutCopper"
+    }
+  },
+  {
+    "itemType": "WaxedCutCopperSlab",
+    "displayName": "Waxed Cut Copper Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedCutCopperSlab"
+    }
+  },
+  {
+    "itemType": "WaxedCutCopperStairs",
+    "displayName": "Waxed Cut Copper Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedCutCopperStairs"
+    }
+  },
+  {
+    "itemType": "WaxedExposedChiseledCopper",
+    "displayName": "Waxed Exposed Chiseled Copper",
+    "material": "/Game/Blocks/Materials/MI_WaxedExposedChiseledCopper.MI_WaxedExposedChiseledCopper",
+    "display": {
+      "type": "block",
+      "block": "WaxedExposedChiseledCopper"
+    }
+  },
+  {
+    "itemType": "WaxedExposedCopper",
+    "displayName": "Waxed Exposed Copper",
+    "material": "/Game/Blocks/Materials/MI_WaxedExposedCopper.MI_WaxedExposedCopper",
+    "display": {
+      "type": "block",
+      "block": "WaxedExposedCopper"
+    }
+  },
+  {
+    "itemType": "WaxedExposedCopperBars",
+    "displayName": "Waxed Exposed Copper Bars",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedExposedCopperBars"
+    }
+  },
+  {
+    "itemType": "WaxedExposedCopperChain",
+    "displayName": "Waxed Exposed Copper Chain",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedExposedCopperChain"
+    }
+  },
+  {
+    "itemType": "WaxedExposedCopperChest",
+    "displayName": "Waxed Exposed Copper Chest",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedExposedCopperChest"
+    }
+  },
+  {
+    "itemType": "WaxedExposedCopperDoor",
+    "displayName": "Waxed Exposed Copper Door",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedExposedCopperDoor"
+    }
+  },
+  {
+    "itemType": "WaxedExposedCopperGrate",
+    "displayName": "Waxed Exposed Copper Grate",
+    "material": "/Game/Blocks/Materials/MI_WaxedExposedCopperGrate.MI_WaxedExposedCopperGrate",
+    "display": {
+      "type": "block",
+      "block": "WaxedExposedCopperGrate"
+    }
+  },
+  {
+    "itemType": "WaxedExposedCopperLantern",
+    "displayName": "Waxed Exposed Copper Lantern",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedExposedCopperLantern"
+    }
+  },
+  {
+    "itemType": "WaxedExposedCopperTrapdoor",
+    "displayName": "Waxed Exposed Copper Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedExposedCopperTrapdoor"
+    }
+  },
+  {
+    "itemType": "WaxedExposedCutCopper",
+    "displayName": "Waxed Exposed Cut Copper",
+    "material": "/Game/Blocks/Materials/MI_WaxedExposedCutCopper.MI_WaxedExposedCutCopper",
+    "display": {
+      "type": "block",
+      "block": "WaxedExposedCutCopper"
+    }
+  },
+  {
+    "itemType": "WaxedExposedCutCopperSlab",
+    "displayName": "Waxed Exposed Cut Copper Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedExposedCutCopperSlab"
+    }
+  },
+  {
+    "itemType": "WaxedExposedCutCopperStairs",
+    "displayName": "Waxed Exposed Cut Copper Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedExposedCutCopperStairs"
+    }
+  },
+  {
+    "itemType": "WaxedOxidizedChiseledCopper",
+    "displayName": "Waxed Oxidized Chiseled Copper",
+    "material": "/Game/Blocks/Materials/MI_WaxedOxidizedChiseledCopper.MI_WaxedOxidizedChiseledCopper",
+    "display": {
+      "type": "block",
+      "block": "WaxedOxidizedChiseledCopper"
+    }
+  },
+  {
+    "itemType": "WaxedOxidizedCopper",
+    "displayName": "Waxed Oxidized Copper",
+    "material": "/Game/Blocks/Materials/MI_WaxedOxidizedCopper.MI_WaxedOxidizedCopper",
+    "display": {
+      "type": "block",
+      "block": "WaxedOxidizedCopper"
+    }
+  },
+  {
+    "itemType": "WaxedOxidizedCopperBars",
+    "displayName": "Waxed Oxidized Copper Bars",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedOxidizedCopperBars"
+    }
+  },
+  {
+    "itemType": "WaxedOxidizedCopperChain",
+    "displayName": "Waxed Oxidized Copper Chain",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedOxidizedCopperChain"
+    }
+  },
+  {
+    "itemType": "WaxedOxidizedCopperChest",
+    "displayName": "Waxed Oxidized Copper Chest",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedOxidizedCopperChest"
+    }
+  },
+  {
+    "itemType": "WaxedOxidizedCopperDoor",
+    "displayName": "Waxed Oxidized Copper Door",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedOxidizedCopperDoor"
+    }
+  },
+  {
+    "itemType": "WaxedOxidizedCopperGrate",
+    "displayName": "Waxed Oxidized Copper Grate",
+    "material": "/Game/Blocks/Materials/MI_WaxedOxidizedCopperGrate.MI_WaxedOxidizedCopperGrate",
+    "display": {
+      "type": "block",
+      "block": "WaxedOxidizedCopperGrate"
+    }
+  },
+  {
+    "itemType": "WaxedOxidizedCopperLantern",
+    "displayName": "Waxed Oxidized Copper Lantern",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedOxidizedCopperLantern"
+    }
+  },
+  {
+    "itemType": "WaxedOxidizedCopperTrapdoor",
+    "displayName": "Waxed Oxidized Copper Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedOxidizedCopperTrapdoor"
+    }
+  },
+  {
+    "itemType": "WaxedOxidizedCutCopper",
+    "displayName": "Waxed Oxidized Cut Copper",
+    "material": "/Game/Blocks/Materials/MI_WaxedOxidizedCutCopper.MI_WaxedOxidizedCutCopper",
+    "display": {
+      "type": "block",
+      "block": "WaxedOxidizedCutCopper"
+    }
+  },
+  {
+    "itemType": "WaxedOxidizedCutCopperSlab",
+    "displayName": "Waxed Oxidized Cut Copper Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedOxidizedCutCopperSlab"
+    }
+  },
+  {
+    "itemType": "WaxedOxidizedCutCopperStairs",
+    "displayName": "Waxed Oxidized Cut Copper Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedOxidizedCutCopperStairs"
+    }
+  },
+  {
+    "itemType": "WaxedWeatheredChiseledCopper",
+    "displayName": "Waxed Weathered Chiseled Copper",
+    "material": "/Game/Blocks/Materials/MI_WaxedWeatheredChiseledCopper.MI_WaxedWeatheredChiseledCopper",
+    "display": {
+      "type": "block",
+      "block": "WaxedWeatheredChiseledCopper"
+    }
+  },
+  {
+    "itemType": "WaxedWeatheredCopper",
+    "displayName": "Waxed Weathered Copper",
+    "material": "/Game/Blocks/Materials/MI_WaxedWeatheredCopper.MI_WaxedWeatheredCopper",
+    "display": {
+      "type": "block",
+      "block": "WaxedWeatheredCopper"
+    }
+  },
+  {
+    "itemType": "WaxedWeatheredCopperBars",
+    "displayName": "Waxed Weathered Copper Bars",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedWeatheredCopperBars"
+    }
+  },
+  {
+    "itemType": "WaxedWeatheredCopperChain",
+    "displayName": "Waxed Weathered Copper Chain",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedWeatheredCopperChain"
+    }
+  },
+  {
+    "itemType": "WaxedWeatheredCopperChest",
+    "displayName": "Waxed Weathered Copper Chest",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedWeatheredCopperChest"
+    }
+  },
+  {
+    "itemType": "WaxedWeatheredCopperDoor",
+    "displayName": "Waxed Weathered Copper Door",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedWeatheredCopperDoor"
+    }
+  },
+  {
+    "itemType": "WaxedWeatheredCopperGrate",
+    "displayName": "Waxed Weathered Copper Grate",
+    "material": "/Game/Blocks/Materials/MI_WaxedWeatheredCopperGrate.MI_WaxedWeatheredCopperGrate",
+    "display": {
+      "type": "block",
+      "block": "WaxedWeatheredCopperGrate"
+    }
+  },
+  {
+    "itemType": "WaxedWeatheredCopperLantern",
+    "displayName": "Waxed Weathered Copper Lantern",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedWeatheredCopperLantern"
+    }
+  },
+  {
+    "itemType": "WaxedWeatheredCopperTrapdoor",
+    "displayName": "Waxed Weathered Copper Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedWeatheredCopperTrapdoor"
+    }
+  },
+  {
+    "itemType": "WaxedWeatheredCutCopper",
+    "displayName": "Waxed Weathered Cut Copper",
+    "material": "/Game/Blocks/Materials/MI_WaxedWeatheredCutCopper.MI_WaxedWeatheredCutCopper",
+    "display": {
+      "type": "block",
+      "block": "WaxedWeatheredCutCopper"
+    }
+  },
+  {
+    "itemType": "WaxedWeatheredCutCopperSlab",
+    "displayName": "Waxed Weathered Cut Copper Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedWeatheredCutCopperSlab"
+    }
+  },
+  {
+    "itemType": "WaxedWeatheredCutCopperStairs",
+    "displayName": "Waxed Weathered Cut Copper Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "WaxedWeatheredCutCopperStairs"
+    }
+  },
+  {
+    "itemType": "WeatheredChiseledCopper",
+    "displayName": "Weathered Chiseled Copper",
+    "material": "/Game/Blocks/Materials/MI_WeatheredChiseledCopper.MI_WeatheredChiseledCopper",
+    "display": {
+      "type": "block",
+      "block": "WeatheredChiseledCopper"
+    }
+  },
+  {
+    "itemType": "WeatheredCopper",
+    "displayName": "Weathered Copper",
+    "material": "/Game/Blocks/Materials/MI_WeatheredCopper.MI_WeatheredCopper",
+    "display": {
+      "type": "block",
+      "block": "WeatheredCopper"
+    }
+  },
+  {
+    "itemType": "WeatheredCopperBars",
+    "displayName": "Weathered Copper Bars",
+    "display": {
+      "type": "sprite",
+      "texture": "WeatheredCopperBars"
+    }
+  },
+  {
+    "itemType": "WeatheredCopperChain",
+    "displayName": "Weathered Copper Chain",
+    "display": {
+      "type": "sprite",
+      "texture": "WeatheredCopperChain"
+    }
+  },
+  {
+    "itemType": "WeatheredCopperChest",
+    "displayName": "Weathered Copper Chest",
+    "display": {
+      "type": "sprite",
+      "texture": "WeatheredCopperChest"
+    }
+  },
+  {
+    "itemType": "WeatheredCopperDoor",
+    "displayName": "Weathered Copper Door",
+    "display": {
+      "type": "sprite",
+      "texture": "WeatheredCopperDoor"
+    }
+  },
+  {
+    "itemType": "WeatheredCopperGrate",
+    "displayName": "Weathered Copper Grate",
+    "material": "/Game/Blocks/Materials/MI_WeatheredCopperGrate.MI_WeatheredCopperGrate",
+    "display": {
+      "type": "block",
+      "block": "WeatheredCopperGrate"
+    }
+  },
+  {
+    "itemType": "WeatheredCopperLantern",
+    "displayName": "Weathered Copper Lantern",
+    "display": {
+      "type": "sprite",
+      "texture": "WeatheredCopperLantern"
+    }
+  },
+  {
+    "itemType": "WeatheredCopperTrapdoor",
+    "displayName": "Weathered Copper Trapdoor",
+    "display": {
+      "type": "sprite",
+      "texture": "WeatheredCopperTrapdoor"
+    }
+  },
+  {
+    "itemType": "WeatheredCutCopper",
+    "displayName": "Weathered Cut Copper",
+    "material": "/Game/Blocks/Materials/MI_WeatheredCutCopper.MI_WeatheredCutCopper",
+    "display": {
+      "type": "block",
+      "block": "WeatheredCutCopper"
+    }
+  },
+  {
+    "itemType": "WeatheredCutCopperSlab",
+    "displayName": "Weathered Cut Copper Slab",
+    "display": {
+      "type": "sprite",
+      "texture": "WeatheredCutCopperSlab"
+    }
+  },
+  {
+    "itemType": "WeatheredCutCopperStairs",
+    "displayName": "Weathered Cut Copper Stairs",
+    "display": {
+      "type": "sprite",
+      "texture": "WeatheredCutCopperStairs"
+    }
+  },
+  {
     "itemType": "WhiteCarpet",
     "burnTime": 67,
     "displayName": "White Carpet",
@@ -4253,90 +5071,6 @@
     }
   },
   {
-    "itemType": "IronNugget",
-    "displayName": "Iron Nugget",
-    "display": {
-      "type": "sprite",
-      "texture": "IronNugget"
-    }
-  },
-  {
-    "itemType": "Porkchop",
-    "displayName": "Raw Porkchop",
-    "display": {
-      "type": "sprite",
-      "texture": "Porkchop"
-    }
-  },
-  {
-    "itemType": "CookedPorkchop",
-    "displayName": "Cooked Porkchop",
-    "display": {
-      "type": "sprite",
-      "texture": "CookedPorkchop"
-    }
-  },
-  {
-    "itemType": "Mutton",
-    "displayName": "Raw Mutton",
-    "display": {
-      "type": "sprite",
-      "texture": "Mutton"
-    }
-  },
-  {
-    "itemType": "CookedMutton",
-    "displayName": "Cooked Mutton",
-    "display": {
-      "type": "sprite",
-      "texture": "CookedMutton"
-    }
-  },
-  {
-    "itemType": "ClayBall",
-    "displayName": "Clay Ball",
-    "display": {
-      "type": "sprite",
-      "texture": "ClayBall"
-    }
-  },
-  {
-    "itemType": "Brick",
-    "displayName": "Brick",
-    "display": {
-      "type": "sprite",
-      "texture": "Brick"
-    }
-  },
-  {
-    "itemType": "SheepSpawnEgg",
-    "spawnEgg": {
-      "entity": "sheep",
-      "width": 0.9,
-      "height": 1.3,
-      "friendly": true
-    },
-    "displayName": "Sheep Spawn Egg",
-    "display": {
-      "type": "sprite",
-      "texture": "SheepSpawnEgg"
-    }
-  },
-  {
-    "itemType": "ZombieSpawnEgg",
-    "spawnEgg": {
-      "entity": "zombie",
-      "width": 0.6,
-      "height": 1.95,
-      "friendly": false
-    },
-    "displayName": "Zombie Spawn Egg",
-    "display": {
-      "type": "sprite",
-      "texture": "ZombieSpawnEgg"
-    }
-  },
-  {
     "itemType": "Shears",
     "maxStackSize": 1,
     "displayName": "Shears",
@@ -4355,6 +5089,7 @@
   },
   {
     "itemType": "Bone",
+    "showcase": true,
     "displayName": "Bone",
     "display": {
       "type": "sprite",
@@ -4367,6 +5102,14 @@
     "display": {
       "type": "sprite",
       "texture": "MelonSlice"
+    }
+  },
+  {
+    "itemType": "IronNugget",
+    "displayName": "Iron Nugget",
+    "display": {
+      "type": "sprite",
+      "texture": "IronNugget"
     }
   },
   {
@@ -4489,6 +5232,7 @@
   {
     "itemType": "GreenDye",
     "signTextColor": 65280,
+    "showcase": true,
     "displayName": "Green Dye",
     "display": {
       "type": "sprite",
@@ -4507,10 +5251,104 @@
   {
     "itemType": "BlackDye",
     "signTextColor": 0,
+    "showcase": true,
     "displayName": "Black Dye",
     "display": {
       "type": "sprite",
       "texture": "BlackDye"
+    }
+  },
+  {
+    "itemType": "Honeycomb",
+    "showcase": true,
+    "displayName": "Honeycomb",
+    "display": {
+      "type": "sprite",
+      "texture": "Honeycomb"
+    }
+  },
+  {
+    "itemType": "CopperNugget",
+    "displayName": "Copper Nugget",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperNugget"
+    }
+  },
+  {
+    "itemType": "Porkchop",
+    "displayName": "Raw Porkchop",
+    "display": {
+      "type": "sprite",
+      "texture": "Porkchop"
+    }
+  },
+  {
+    "itemType": "CookedPorkchop",
+    "displayName": "Cooked Porkchop",
+    "display": {
+      "type": "sprite",
+      "texture": "CookedPorkchop"
+    }
+  },
+  {
+    "itemType": "Mutton",
+    "displayName": "Raw Mutton",
+    "display": {
+      "type": "sprite",
+      "texture": "Mutton"
+    }
+  },
+  {
+    "itemType": "CookedMutton",
+    "displayName": "Cooked Mutton",
+    "display": {
+      "type": "sprite",
+      "texture": "CookedMutton"
+    }
+  },
+  {
+    "itemType": "ClayBall",
+    "displayName": "Clay Ball",
+    "display": {
+      "type": "sprite",
+      "texture": "ClayBall"
+    }
+  },
+  {
+    "itemType": "Brick",
+    "displayName": "Brick",
+    "display": {
+      "type": "sprite",
+      "texture": "Brick"
+    }
+  },
+  {
+    "itemType": "SheepSpawnEgg",
+    "spawnEgg": {
+      "entity": "sheep",
+      "width": 0.9,
+      "height": 1.3,
+      "friendly": true
+    },
+    "displayName": "Sheep Spawn Egg",
+    "display": {
+      "type": "sprite",
+      "texture": "SheepSpawnEgg"
+    }
+  },
+  {
+    "itemType": "ZombieSpawnEgg",
+    "spawnEgg": {
+      "entity": "zombie",
+      "width": 0.6,
+      "height": 1.95,
+      "friendly": false
+    },
+    "displayName": "Zombie Spawn Egg",
+    "display": {
+      "type": "sprite",
+      "texture": "ZombieSpawnEgg"
     }
   },
   {

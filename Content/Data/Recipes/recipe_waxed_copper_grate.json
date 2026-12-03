@@ -1,0 +1,19 @@
+{
+  "id": "waxed_copper_grate",
+  "type": "shaped",
+  "pattern": [
+    " M ",
+    "M M",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "WaxedCopperBlock"
+    }
+  },
+  "result": {
+    "item": "WaxedCopperGrate",
+    "count": 4
+  },
+  "gridSize": 3
+}

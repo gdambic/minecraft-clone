@@ -41,12 +41,14 @@ namespace
 		TEXT("/Game/Blocks/Particles/MI_ParticleGlint.MI_ParticleGlint"),
 		TEXT("/Game/Blocks/Particles/MI_ParticleSpore.MI_ParticleSpore"),
 		TEXT("/Game/Blocks/Particles/MI_ParticleSpore.MI_ParticleSpore"),
-		TEXT("/Game/Blocks/Particles/MI_ParticleNote.MI_ParticleNote")
+		TEXT("/Game/Blocks/Particles/MI_ParticleNote.MI_ParticleNote"),
+		TEXT("/Game/Blocks/Particles/MI_ParticleGlow.MI_ParticleGlow"),
+		TEXT("/Game/Blocks/Particles/MI_ParticleCopperFlame.MI_ParticleCopperFlame")
 	};
 
 	const TCHAR* GParticleComponentNames[NumBlockParticleKinds] = {
 		TEXT("ISM_ParticleFlame"), TEXT("ISM_ParticleSmoke"), TEXT("ISM_ParticleGlint"), TEXT("ISM_ParticleSporeFall"), TEXT("ISM_ParticleSporeAir"),
-		TEXT("ISM_ParticleNote")
+		TEXT("ISM_ParticleNote"), TEXT("ISM_ParticleGlow"), TEXT("ISM_ParticleCopperFlame")
 	};
 
 	/**
@@ -225,7 +227,7 @@ void AVoxelWorld::SpawnBlockParticle(int32 Kind, const FVector& Position, const 
 	Particle.QuadSize = 0.1f * (ParticleRandom.FRand() * 0.5f + 0.5f) * 2.f;
 	Particle.Position = Position;
 
-	if (Kind == 0)
+	if (Kind == 0 || Kind == CopperFlameParticleKind)
 	{
 		// RisingParticle: brzina na stotinku, pomak mjesta do 0.05 po osi, trajanje 8 / (r * 0.8 + 0.2) + 4 ticka
 		Velocity *= 0.01;
@@ -366,18 +368,18 @@ bool AVoxelWorld::AnimateBlock(const FIntVector& Pos)
 	}
 
 	// TorchBlock.animateTick: sredina celije, 0.7 bloka iznad dna (srediste celije je nasa pozicija, pa +0.2).
-	// WallTorchBlock.animateTick: jos 0.22 gore i 0.27 prema zidu.
+	// WallTorchBlock.animateTick: jos 0.22 gore i 0.27 prema zidu. Plamen je flameParticle baklje (bakrena: copper_fire_flame).
 	FVector Position(Pos.X, Pos.Y, Pos.Z + 0.2);
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (Behavior == EBlockBehavior::WallTorch)
 	{
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
-		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const FIntVector Facing = Def ? Def->GetFacing(GetBlockStateAt(Pos)) : FIntVector::ZeroValue;
 		Position += FVector(-0.27 * Facing.X, -0.27 * Facing.Y, 0.22);
 	}
 
 	SpawnBlockParticle(1, Position);
-	SpawnBlockParticle(0, Position);
+	SpawnBlockParticle(Def && Def->FlameParticle == TEXT("copper_fire_flame") ? CopperFlameParticleKind : 0, Position);
 	return true;
 }
 
@@ -504,7 +506,7 @@ void AVoxelWorld::UpdateBlockParticleVisuals(float PartialTick)
 			// FlameParticle.getQuadSize: smanjuje se na pola; BaseAshSmokeParticle: naraste u prvoj 1/32 trajanja.
 			// SingleQuadParticle crta kvadrat od -size do +size, pa je stranica dvostruka.
 			// SuspendedTownParticle ne mijenja velicinu
-			const float Size = Kind == 0 ? Particle.QuadSize * (1.f - Progress * Progress * 0.5f)
+			const float Size = Kind == 0 || Kind == CopperFlameParticleKind ? Particle.QuadSize * (1.f - Progress * Progress * 0.5f)
 				: (Kind == 1 && Particle.bGrowIn) || Kind == NoteParticleKind ? Particle.QuadSize * FMath::Clamp(Progress * 32.f, 0.f, 1.f)
 				: Particle.QuadSize;
 			const FVector Position = FMath::Lerp(Particle.PreviousPosition, Particle.Position, (double)PartialTick);

@@ -1,0 +1,19 @@
+{
+  "id": "copper_ingot_from_nuggets",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "CopperNugget"
+    }
+  },
+  "result": {
+    "item": "CopperIngot",
+    "count": 1
+  },
+  "gridSize": 3
+}

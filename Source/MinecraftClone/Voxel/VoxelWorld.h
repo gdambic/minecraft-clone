@@ -64,11 +64,23 @@ struct FBlockParticle
  * Vrste cestica blokova: plamen, dim (i oblak prasine ukrasne posude, iste slicice), iskra kostanog brasna,
  * spora koja pada, spora u zraku (cvijet spora) i nota gramofona
  */
-constexpr int32 NumBlockParticleKinds = 6;
+constexpr int32 NumBlockParticleKinds = 8;
 constexpr int32 SmokeParticleKind = 1;
 constexpr int32 SporeFallParticleKind = 3;
 constexpr int32 SporeAirParticleKind = 4;
 constexpr int32 NoteParticleKind = 5;
+/** Vosak i struganje bakra (GlowParticle, slicica glow) */
+constexpr int32 GlowParticleKind = 6;
+/** Plamen bakrene baklje (copper_fire_flame): gibanje kao plamen (vrsta 0), druga slicica */
+constexpr int32 CopperFlameParticleKind = 7;
+
+/** Cestice na stranicama bakrenog bloka (LevelEventHandler 3003, 3004, 3005: WAX_ON, WAX_OFF, SCRAPE) */
+enum class ECopperParticle : uint8
+{
+	WaxOn,
+	WaxOff,
+	Scrape
+};
 
 /** ComposterBlock: puno kompostiste (razina 7) postaje spremno nakon 20 tickova (addItem, onPlace) */
 constexpr int32 ComposterReadyTicks = 20;
@@ -439,6 +451,12 @@ public:
 	/** voxel.lanterntest: fenjer (stojeci i viseci, oslonac, otpadanje), svjetiljka od bundeve, svjetlo, recepti ([LANTERN]) */
 	float RunLanternTest();
 
+	/** voxel.coppertest: bakrene kocke, oksidacija, struganje, vosak i cestice (dio 9a); vraca trajanje u sekundama */
+	float RunCopperTest();
+
+	/** voxel.coppershapetest: bakreni oblici, skrinje i baklja (dio 9b); vraca trajanje u sekundama */
+	float RunCopperShapeTest();
+
 	/** voxel.flatplanttest: latice, lisce na tlu, blijedi tepih, lisaj, povijusa i visece biljke ([FLATPLANT]) */
 	float RunFlatPlantTest();
 
@@ -696,6 +714,9 @@ public:
 	 * PumpkinBlock.useItemOn). Vraca true ako je klik potrosen.
 	 */
 	bool UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector ClickedFace = FIntVector::ZeroValue, FVector LookDirection = FVector::ZeroVector);
+
+	/** HoneycombItem.useOn: bakar dobije vosak; true = sace se potrosi (VoxelWorldCopper.cpp) */
+	bool ApplyHoneycomb(FIntVector Pos);
 
 	/**
 	 * Provjera desnog klika ([USE] u logu, Docs/PLAN_AllBlocks.md): poluga, gumb
@@ -1490,6 +1511,40 @@ private:
 	void RunRandomTicks();
 	int32 RunRandomTicksInChunk(FVoxelChunk& Chunk);
 	void RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uint16 State);
+
+	/** ChangeOverTimeBlock.changeOverTime: bakar u nasumicnom ticku prijede u sljedeci stupanj oksidacije */
+	void TickWeathering(const FIntVector& Pos, const FBlockDefinition& Def);
+
+	/**
+	 * Bakreni blok postane NewType sa svojstvima istog imena (Block.withPropertiesOf). Druga polovica vrata
+	 * (UpdateConnections, DoorBlock.updateShape) i dvostruke bakrene skrinje (SyncChestPartner) postane isti blok, a
+	 * sadrzaj bakrene skrinje ostaje (CopperChestBlock.shouldChangedStateKeepBlockEntity).
+	 */
+	void ChangeCopperBlock(const FIntVector& Pos, const FBlockDefinition& Def, EBlockType NewType);
+
+	/** ChestBlock.chestCanConnectTo: ista skrinja, a bakrena sa svakom bakrenom (oznaka copper_chests) */
+	bool ChestCanConnectTo(EBlockType Type, EBlockType Other) const;
+
+	/**
+	 * CopperChestBlock.getStateForPlacement: polovica postavljena uz bakrenu skrinju postane manje oksidirana od
+	 * dvije (bez voska ako ga ima samo jedna); vraca vrstu, a State prilagodi njoj
+	 */
+	EBlockType ResolveCopperChestPlacement(const FBlockDefinition& Def, const FIntVector& Pos, uint16& InOutState) const;
+
+	/** CopperChestBlock.updateShape: druga polovica dvostruke bakrene skrinje postane isti blok kao ova */
+	void SyncChestPartner(const FIntVector& Pos);
+
+	/** Stupanj oksidacije bakrenog bloka, i s voskom (CopperChestBlock.weatherState); -1 = nije bakar */
+	int32 GetCopperAge(EBlockType Type) const;
+
+	/** AxeItem.evaluateNewBlockState: sjekira ostruze stupanj oksidacije ili skine vosak; true = blok se promijenio */
+	bool UseAxeOnCopper(const FIntVector& Pos, EItemType Item);
+
+	/** ParticleUtils.spawnParticlesOnBlockFaces: 3-5 cestica voska ili struganja na svakoj stranici bloka */
+	void SpawnCopperParticles(const FIntVector& Pos, ECopperParticle Kind);
+
+	/** GlowParticle s brzinom Speed (getRandomSpeedRanges) prije mnozenja providera */
+	void SpawnGlowParticle(ECopperParticle Kind, const FVector& Position, const FVector& Speed);
 	void UpdateRandomTickMask(FVoxelChunk& Chunk) const;
 
 	/** Blok je upravo postavljen (onPlace) ili mu se promijenio susjed (updateShape) */
@@ -1874,7 +1929,7 @@ private:
 	TArray<FBlockParticle> BlockParticles[NumBlockParticleKinds];
 
 	UPROPERTY(Transient)
-	TObjectPtr<UInstancedStaticMeshComponent> ParticleComponents[5];  // NumBlockParticleKinds (UHT trazi broj)
+	TObjectPtr<UInstancedStaticMeshComponent> ParticleComponents[8];  // NumBlockParticleKinds (UHT trazi broj)
 
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMesh> ParticleQuadMesh = nullptr;

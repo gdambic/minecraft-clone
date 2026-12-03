@@ -536,6 +536,11 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 		for (const FBlockDefinition& Def : Definitions)
 		{
 			// Zidni blok ne moze stajati sam u redu: ide na stup iza redova
+			// Na stupu je samo prva zidna baklja (obicna); bakrena stoji u redu kao stojeca
+			if (Def.Behavior == EBlockBehavior::WallTorch && Params.ShowcaseWallBlock != EBlockType::Air)
+			{
+				continue;
+			}
 			if (Def.Behavior == EBlockBehavior::WallTorch)
 			{
 				static const FIntVector Sides[4] = {

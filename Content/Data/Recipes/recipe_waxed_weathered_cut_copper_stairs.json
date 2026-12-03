@@ -1,0 +1,19 @@
+{
+  "id": "waxed_weathered_cut_copper_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "WaxedWeatheredCutCopper"
+    }
+  },
+  "result": {
+    "item": "WaxedWeatheredCutCopperStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

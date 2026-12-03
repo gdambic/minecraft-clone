@@ -411,6 +411,28 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	/** Blok u koji ga skare izrezbare desnim klikom (JSON "shearsCarve", PumpkinBlock.useItemOn); Air = nijedan */
 	EBlockType ShearsCarveBlock = EBlockType::Air;
 
+	/**
+	 * Bakar (JSON "weathering", ChangeOverTimeBlock): stupanj oksidacije 0-3 (WeatheringCopper.WeatherState),
+	 * -1 = blok ne oksidira (i s voskom). Chance = getChanceModifier (neoksidirani 0.75, ostali 1).
+	 */
+	int8 WeatheringAge = -1;
+	float WeatheringChance = 1.f;
+
+	/** Sljedeci stupanj oksidacije (WeatheringCopper.NEXT_BY_BLOCK); Air = posljednji ili ne oksidira */
+	EBlockType WeatheringNext = EBlockType::Air;
+
+	/** Prethodni stupanj (PREVIOUS_BY_BLOCK, obrnuta NEXT_BY_BLOCK): u njega ga sjekira ostruze */
+	EBlockType WeatheringPrevious = EBlockType::Air;
+
+	/** Inacica s voskom (JSON "waxedBlock", HoneycombItem.WAXABLES); Air = sace na njega ne djeluje */
+	EBlockType WaxedBlock = EBlockType::Air;
+
+	/** Inacica bez voska (HoneycombItem.WAX_OFF_BY_BLOCK, obrnuta WAXABLES): u nju sjekira skine vosak */
+	EBlockType UnwaxedBlock = EBlockType::Air;
+
+	/** Cestica plamena baklje (JSON "flameParticle", TorchBlock.flameParticle); None = obicni plamen */
+	FName FlameParticle;
+
 	/** Biljka u tegli (JSON "pottedPlant", FlowerPotBlock.potted); Air = prazna tegla ili blok nije tegla */
 	EBlockType PottedPlant = EBlockType::Air;
 
@@ -557,6 +579,21 @@ struct MINECRAFTCLONE_API FBlockDefinition
 			Multiplier *= Count;
 		}
 		return State;
+	}
+
+	/** Block.withPropertiesOf: zadano stanje ovog bloka sa svim svojstvima koja ima i From u stanju State */
+	uint16 WithPropertiesOf(const FBlockDefinition& From, uint16 State) const
+	{
+		uint16 Result = 0;
+		for (const FBlockStateProperty& Property : StateProperties)
+		{
+			const FString Value = From.GetStatePropertyValue(State, Property.Name);
+			if (!Value.IsEmpty())
+			{
+				Result = WithStatePropertyValue(Result, Property.Name, Value);
+			}
+		}
+		return Result;
 	}
 
 	/** Zakret stanja ugraden u model (znak: getYRotationDegrees), 0 ako ga nema */
@@ -775,6 +812,9 @@ struct MINECRAFTCLONE_API FItemDefinition
 	/** Jaje za stvaranje (JSON "spawnEgg"); nevaljano = predmet nije jaje */
 	UPROPERTY()
 	FSpawnEggDefinition SpawnEgg;
+
+	/** Predmet bez izvora u igri (JSON "showcase"; kost, sace): lezi u izlozbi kod spawna */
+	bool bShowcase = false;
 
 	/** Je li definicija validna */
 	bool IsValid() const { return ItemType != EItemType::None; }

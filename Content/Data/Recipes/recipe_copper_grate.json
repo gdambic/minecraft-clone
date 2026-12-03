@@ -1,0 +1,19 @@
+{
+  "id": "copper_grate",
+  "type": "shaped",
+  "pattern": [
+    " M ",
+    "M M",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "CopperBlock"
+    }
+  },
+  "result": {
+    "item": "CopperGrate",
+    "count": 4
+  },
+  "gridSize": 3
+}

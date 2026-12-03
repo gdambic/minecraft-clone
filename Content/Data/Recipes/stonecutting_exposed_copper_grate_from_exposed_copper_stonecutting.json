@@ -1,0 +1,11 @@
+{
+  "id": "exposed_copper_grate_from_exposed_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "ExposedCopper"
+  },
+  "result": {
+    "item": "ExposedCopperGrate",
+    "count": 4
+  }
+}

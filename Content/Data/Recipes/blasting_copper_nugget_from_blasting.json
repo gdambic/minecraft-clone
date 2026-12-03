@@ -1,0 +1,17 @@
+{
+  "id": "copper_nugget_from_blasting",
+  "type": "blasting",
+  "ingredient": {
+    "items": [
+      "CopperPickaxe",
+      "CopperShovel",
+      "CopperAxe",
+      "CopperSword"
+    ]
+  },
+  "result": {
+    "item": "CopperNugget",
+    "count": 1
+  },
+  "cookingTime": 100
+}

@@ -1,0 +1,11 @@
+{
+  "id": "waxed_exposed_chiseled_copper_from_waxed_exposed_cut_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "WaxedExposedCutCopper"
+  },
+  "result": {
+    "item": "WaxedExposedChiseledCopper",
+    "count": 1
+  }
+}

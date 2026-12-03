@@ -1,0 +1,18 @@
+{
+  "id": "exposed_cut_copper",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "ExposedCopper"
+    }
+  },
+  "result": {
+    "item": "ExposedCutCopper",
+    "count": 4
+  },
+  "gridSize": 2
+}

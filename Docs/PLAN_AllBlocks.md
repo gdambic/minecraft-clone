@@ -1,6 +1,6 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 8 su gotovi (vidi "Što je napravljeno" na kraju). Sljedeći je korak 9.
+Stanje: odluke su donesene, koraci 1 do 8 su gotovi (vidi "Što je napravljeno" na kraju). U radu je korak 9, dijelovi 9a i 9b su gotovi, sljedeći je 9c.
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
 korak rada počinje čitanjem klase bloka i podataka iz jara, kao kod baklji i peći.
@@ -139,7 +139,7 @@ Korak 8: svjetla. Fenjer i svjetiljka od bundeve, na postojećem sustavu svjetla
 Svijeće čekaju kresivo (odluka 4).
 
 Korak 9: ostatak. Bakar s oksidacijom i voštenjem, ametist koji raste u kristale, blok
-sluzi, paučina, zvono, glave mobova, ukrasna posuda.
+sluzi, paučina, zvono, glave mobova. Ukrasna posuda je napravljena u dijelu 7e.
 
 Korak 10: svijet. Pijesak i pješčenjak u pustinji, trava i cvijeće na ravnici, pijesak
 i glina na obali i dnu mora, ametistne geode. Izložba kod spawna dobiva sve nove
@@ -309,6 +309,44 @@ Dio 7f: stvaratelj mobova, u cijelosti (odluka na kraju drugog odjeljka).
 Stvara stvorenja po `BaseSpawner` (kašnjenje, domet, najviše stvorenja u blizini), a vrstu
 mu zadaje jaje za stvaranje. Pravila svjetla za stvaranje pročitati iz jara; ako traže
 svjetlo neba, po odluci 5 vrijedi samo svjetlo blokova.
+
+## 5e. Korak 9 u pojedinostima
+
+Korak 9 ima 125 blokova, od kojih je 98 bakar. Jar je pročitan za ono o čemu ovisi podjela.
+Bakar oksidira u nasumičnom ticku bez provjere svjetla (`ChangeOverTimeBlock.changeOverTime`):
+blok s vjerojatnošću 0.0569 pogleda bakrene blokove iste vrste na Manhattanovoj udaljenosti do 4,
+i ako je neki manje oksidiran, ne mijenja se; inače prijeđe u sljedeći stupanj s vjerojatnošću
+koja raste s udjelom više oksidiranih susjeda, a za neoksidirani blok je još pomnožena s 0.75
+(`WeatheringCopper.getChanceModifier`). Vosak dolazi samo od saća, a saće od pčela (odluka 8),
+pa saće postoji samo u izložbi, kao kost. Isto vrijedi za sluzavu kuglicu, smolu, paučinu, zvono,
+glave mobova i tešku jezgru: nemaju izvor u igri osim izložbe.
+
+Korak ide u šest dijelova, svaki s testom.
+
+Dio 9a: bakreni blokovi i oksidacija. Bakreni blok, rezani i isklesani bakar, rešetka, rezana
+ploča i stepenice u četiri stupnja oksidacije i s voskom (48 blokova) te blok sirovog bakra.
+Oksidacija u nasumičnom ticku, sjekira koja struže stupanj ili vosak (`AxeItem`), saće koje
+voskom zaustavi oksidaciju (`HoneycombItem`), čestice i zvukovi struganja i voska, recepti iz
+jara. Rešetka ne sakriva susjede i propušta svjetlo.
+
+Dio 9b: bakreni oblici. Vrata, poklopci, rešetke prozora, lanci, fenjeri i škrinje u svim
+stupnjevima i s voskom (48 blokova) te bakrena baklja sa zelenim plamenom. Oslanjaju se na
+postojeća ponašanja iz koraka 4, 7 i 8 i na oksidaciju iz dijela 9a.
+
+Dio 9c: ametist i ukrasni blokovi. Ametistni blok, pupajući ametist koji u nasumičnom ticku
+stvara pupoljke na susjednim stranicama, tri veličine pupoljka i grozd koji krampom ispušta
+krhotine, te krhotina s receptima. Uz njih blokovi smole (blok, cigle, ploča, stepenice, zid,
+isklesane cigle, grumen smole koji prianja na stranice kao lišaj), kapljičnjak i teška jezgra.
+
+Dio 9d: sluz i paučina. Blok sluzi odbaci lik koji padne na njega i uspori onoga koji hoda po
+njemu (`SlimeBlock`), a paučina uspori lik koji je u njoj (`WebBlock`); oboje vrijedi i za
+stvorenja.
+
+Dio 9e: zvono. Visi na četiri načina, zvoni i zaljulja se na klik po pravoj strani
+(`BellBlock`, `BellBlockEntity`), a crta se iz entitetskog modela kao škrinja.
+
+Dio 9f: glave mobova. Lubanja kostura, glave zombija, creepera i igrača, stojeće u 16 smjerova
+i zidne, iz entitetskog modela (`SkullBlock`, `SkullModel`).
 
 ## 6. Kako se provjerava
 
@@ -1269,3 +1307,66 @@ vrstama piše `"centerSupport"` po stanju, a baklja, fenjer, viseći znak i cvij
 Provjera: `voxel.lanterntest` (`[LANTERN] test GOTOVO: neuspjelih provjera 0 -> OK`): podaci, obris po stanju,
 recepti, postavljanje na pod, pod strop, na bok bloka i pogledom gore, oslonac na ogradi, lancu i ploči, otpadanje,
 svjetlo (fenjer 15, tri bloka dalje 12, svjetiljka 15) i plijen.
+
+Korak 9, dio 9a, gotov je: bakreni blokovi i oksidacija. Bakreni blok, rezani i isklesani bakar, rešetka, rezana
+ploča i stepenice postoje u četiri stupnja oksidacije i s voskom (48 blokova), uz blok sirovog bakra i saće.
+
+Bakar oksidira u nasumičnom ticku kao `ChangeOverTimeBlock.changeOverTime`: s vjerojatnošću 0.0569 blok pregleda
+bakrene blokove do Manhattanove udaljenosti 4; manje oksidiran susjed zaustavlja promjenu, a inače blok prijeđe u
+sljedeći stupanj s vjerojatnošću ((stariji + 1) / (stariji + isti + 1))² puta 0.75 za neoksidirani, odnosno 1 za
+ostale. Bakar s voskom nije među susjedima koji se broje i ne oksidira. Stanje bloka prijeđe u novi blok po imenima
+svojstava (`withPropertiesOf`), pa gornja ploča ostaje gornja, a stepenice zadrže smjer.
+
+Sjekira prvo guli deblo, zatim struže jedan stupanj oksidacije, a na bloku s voskom skida vosak
+(`AxeItem.evaluateNewBlockState`); guljenje sada svira `item.axe.strip`, kojeg dosad nije bilo. Saće daje vosak
+(`HoneycombItem.useOn`) i troši se samo kad uspije. Tablice sljedećeg stupnja i voska dump čita iz samog
+Minecraftovog koda (`WeatheringCopper.NEXT_BY_BLOCK`, `HoneycombItem.WAXABLES`), a obrnute tablice za struganje i
+skidanje voska slaže registry. Svaka promjena pusti 3 do 5 čestica na svakoj stranici bloka
+(`ParticleUtils.spawnParticlesOnBlockFaces`, 0.55 bloka od središta), kao Minecraftov `GlowParticle` sa sličicom
+`glow`: narančaste za vosak, bijele za skidanje voska, zelenoplave za struganje, s trajanjem 10 do 39 tickova.
+Čestica je sedma vrsta u nizu čestica blokova (`MI_ParticleGlow` iz Import Torch). Rešetka je u Minecraftu u sloju
+CUTOUT, pa je kocka s izrezanim pikselima koja ne sakriva susjede i propušta svjetlo.
+
+Saće daju pčele (odluka 8), pa leži u izložbi kod spawna. Predmet bez izvora u igri sada nosi oznaku `"showcase"` u
+`Items.json` i sam dođe u red izložbe uz ploče i jaja; tako su u izložbu došli i kost, zelena i crna boja, za koje je
+odluka 6 to predviđala, a dosad ih tamo nije bilo.
+
+Usput je popravljena greška iz dijela 7e: niz komponenti čestica imao je pet mjesta za šest vrsta, pa je nota
+gramofona pisala izvan niza. Niz sada ima mjesto za svih sedam vrsta.
+
+Provjera: `voxel.coppertest` (`[COPPER] test GOTOVO: neuspjelih provjera 0 -> OK`), 8 provjera: podaci svih 48
+blokova (stupanj, lanci u oba smjera, vosak, nasumični tick, kopanje), recepti (blok, poluge, rezani bakar, rešetka,
+ploča, stepenice, sirovi bakar, vosak od saća i pet recepata rezača kamena), oksidacija bez susjeda u 40000 tickova
+(0.0423 prema 0.0427 i 0.0569 prema 0.0569), uz susjede (manje oksidiran zaustavlja, udaljenost 5 i vosak se ne
+broje, dva starija i jedan isti 0.0340 prema 0.0320), stanje nakon promjene, sjekira, saće i položaj, brzina i
+trajanje čestica.
+
+Korak 9, dio 9b, gotov je: bakreni oblici. Vrata, poklopci, rešetke prozora, lanci, fenjeri i škrinje postoje u četiri
+stupnja oksidacije i s voskom (48 blokova), uz bakrenu baklju i bakreni grumen, sastojak lanca, fenjera i baklje.
+Generator bakreni blok vodi kao njegov osnovni blok (`WeatheringCopperDoorBlock` kao `DoorBlock`), pa vrata, poklopci,
+rešetke, lanci i fenjeri rade po pravilima iz koraka 4 i 8, a oksidacija, sjekira i saće po dijelu 9a.
+
+Vrata oksidiraju samo donjom polovicom (`WeatheringCopperDoorBlock.randomTick`), a gornja je slijedi. U Minecraftu to
+radi `DoorBlock.updateShape`: polovica prihvaća bilo koja vrata kao drugu polovicu i preuzme njihovo stanje i vrstu.
+Igra je dosad tražila da druga polovica bude ista vrsta, pa bi promjena jedne polovice srušila vrata; sada pravilo
+prati Minecraft, i u pravilu opstanka gornje polovice, koje igra pita na mjestu na kojem Minecraft zove updateShape.
+
+Bakrena škrinja se spaja sa svakom bakrenom škrinjom (oznaka `copper_chests`). Nova polovica postavljena uz bakrenu
+škrinju postane manje oksidirana od dvije, a ako vosak ima samo jedna, obje se gledaju bez voska
+(`CopperChestBlock.getLeastOxidizedChestOfConnectedBlocks`); druga polovica zatim postane isti blok
+(`CopperChestBlock.updateShape`). Oksidira samo lijeva ili jednostruka polovica, i samo dok je škrinja zatvorena
+(`WeatheringCopperChestBlock.randomTick`). Sadržaj pri promjeni vrste ostaje, jer `shouldChangedStateKeepBlockEntity`
+čuva sadržaj kad je nova vrsta također bakrena škrinja. Tekstura je po stupnju oksidacije, s voskom ista
+(`Sheets.chooseMaterial`), a zvuk otvaranja i zatvaranja dump čita iz `ChestBlock.openSound` i `closeSound`: bakrena
+škrinja ima svoj, a istrošena i oksidirana svoj zvuk.
+
+Bakrena baklja je `TorchBlock` sa svjetlom 14 i česticom `copper_fire_flame` (dump čita `TorchBlock.flameParticle`), koja
+se giba kao obični plamen jer obje stvara isti provider; razlikuje se sličica (`MI_ParticleCopperFlame` iz Import Torch,
+osma vrsta čestice). U izložbi stojeća bakrena baklja stoji u redu, a na stupu ostaju zidne obične baklje.
+
+Provjera: `voxel.coppershapetest` (`[COPPERSHAPE] test GOTOVO: neuspjelih provjera 0 -> OK`), 6 provjera: podaci 48
+blokova, baklje i grumena, recepti iz jara, vrata (gornja polovica sama ne oksidira, donja oksidira i gornja je slijedi
+sa smjerom, šarkom i otvorenošću, sjekira na gornjoj i saće na donjoj mijenjaju obje, otvaranje rukom), škrinje
+(oksidirana i s voskom postanu bakrena dvostruka škrinja sa sadržajem, desna i otvorena ne oksidiraju, lijeva oksidira
+s desnom, saće i sjekira na obje), oksidacija lanca, fenjera i rešetke sa stanjem i bakrena baklja (pod, zid, svjetlo,
+zeleni plamen i dim).

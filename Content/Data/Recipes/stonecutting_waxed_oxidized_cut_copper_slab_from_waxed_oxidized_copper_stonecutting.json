@@ -1,0 +1,11 @@
+{
+  "id": "waxed_oxidized_cut_copper_slab_from_waxed_oxidized_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "WaxedOxidizedCopper"
+  },
+  "result": {
+    "item": "WaxedOxidizedCutCopperSlab",
+    "count": 8
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "weathered_cut_copper_stairs_from_weathered_cut_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "WeatheredCutCopper"
+  },
+  "result": {
+    "item": "WeatheredCutCopperStairs",
+    "count": 1
+  }
+}

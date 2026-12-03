@@ -1,0 +1,17 @@
+{
+  "id": "waxed_weathered_copper_grate_from_honeycomb",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "WeatheredCopperGrate"
+    },
+    {
+      "item": "Honeycomb"
+    }
+  ],
+  "result": {
+    "item": "WaxedWeatheredCopperGrate",
+    "count": 1
+  },
+  "gridSize": 2
+}

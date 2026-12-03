@@ -74,7 +74,9 @@ enum class EBlockSoundGroup : uint8
 	DecoratedPotCracked,
 	Shelf,
 	Spawner,
-	Lantern
+	Lantern,
+	Copper,
+	CopperGrate
 };
 
 /** Dogadaj koji se cuje - svaki ima vlastitu listu sampleova u grupi. */

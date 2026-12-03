@@ -783,6 +783,16 @@ void AFirstPersonCharacter::PlaceBlock()
 		return;
 	}
 
+	// Sace (HoneycombItem.useOn): bakar dobije vosak i potrosi se jedno
+	if (Slot.ItemType == EItemType::Honeycomb)
+	{
+		if (VoxelWorld->ApplyHoneycomb(CurrentlyLookedAtBlock->GridPosition))
+		{
+			InventoryComponent->SetSlot(HotbarSlotIndex, Slot.Quantity > 1 ? Slot.ItemType : EItemType::None, Slot.Quantity - 1);
+		}
+		return;
+	}
+
 	// Predmet koji djeluje na blok (sjekira guli deblo), prije postavljanja
 	const FIntVector UseFace(FMath::RoundToInt(CurrentHitNormal.X), FMath::RoundToInt(CurrentHitNormal.Y), FMath::RoundToInt(CurrentHitNormal.Z));
 	// Jaje za stvaranje (SpawnEggItem.useOn): vrsta stvaratelju ili stvorenje na kliknutom bloku; uspjeh trosi jedno

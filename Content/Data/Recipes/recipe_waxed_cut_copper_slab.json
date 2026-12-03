@@ -1,0 +1,17 @@
+{
+  "id": "waxed_cut_copper_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "WaxedCutCopper"
+    }
+  },
+  "result": {
+    "item": "WaxedCutCopperSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

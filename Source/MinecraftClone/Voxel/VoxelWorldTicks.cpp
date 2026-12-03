@@ -504,6 +504,20 @@ void AVoxelWorld::RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uin
 	{
 		TickPottedEyeblossom(Pos, Type);
 	}
+	// WeatheringCopper*.randomTick: bakar oksidira (ChangeOverTimeBlock.changeOverTime). Vrata samo donjom polovicom
+	// (WeatheringCopperDoorBlock), skrinja samo lijevom ili jednostrukom polovicom i dok nije otvorena
+	// (WeatheringCopperChestBlock); druga polovica zatim postane isti blok
+	else if (const FBlockDefinition* Def = UBlockRegistry::Get(this) ? UBlockRegistry::Get(this)->GetBlockDefinition(Type) : nullptr;
+		Def && Def->WeatheringNext != EBlockType::Air)
+	{
+		const bool bDoorUpper = Def->Behavior == EBlockBehavior::Door && Def->GetStatePropertyValue(State, TEXT("half")) != TEXT("lower");
+		const bool bChestSkipped = Def->Behavior == EBlockBehavior::Chest
+			&& (Def->GetStatePropertyValue(State, TEXT("type")) == TEXT("right") || ContainerOpeners.Contains(Pos));
+		if (!bDoorUpper && !bChestSkipped)
+		{
+			TickWeathering(Pos, *Def);
+		}
+	}
 }
 
 // === voxel.ticktest ===

@@ -1,0 +1,11 @@
+{
+  "id": "cut_copper_slab_from_cut_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "CutCopper"
+  },
+  "result": {
+    "item": "CutCopperSlab",
+    "count": 2
+  }
+}

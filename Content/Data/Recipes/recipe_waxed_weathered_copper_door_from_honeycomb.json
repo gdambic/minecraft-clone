@@ -1,0 +1,17 @@
+{
+  "id": "waxed_weathered_copper_door_from_honeycomb",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "WeatheredCopperDoor"
+    },
+    {
+      "item": "Honeycomb"
+    }
+  ],
+  "result": {
+    "item": "WaxedWeatheredCopperDoor",
+    "count": 1
+  },
+  "gridSize": 2
+}

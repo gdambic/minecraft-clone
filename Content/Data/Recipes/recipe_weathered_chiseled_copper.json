@@ -1,0 +1,18 @@
+{
+  "id": "weathered_chiseled_copper",
+  "type": "shaped",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "WeatheredCutCopperSlab"
+    }
+  },
+  "result": {
+    "item": "WeatheredChiseledCopper",
+    "count": 1
+  },
+  "gridSize": 2
+}

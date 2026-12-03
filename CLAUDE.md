@@ -313,6 +313,16 @@ Fenjer i svjetiljku od bundeve (korak 8) provjerava `voxel.lanterntest`: podaci,
 gore), oslonac na sredini stranice po stanju (ograda, lanac po osi, ploča, fenjer), otpadanje, svjetlo i plijen;
 `[LANTERN] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
 
+Bakar (korak 9, dio 9a) provjerava `voxel.coppertest`: podaci 48 bakrenih blokova (stupanj oksidacije, sljedeći i
+prethodni stupanj, vosak), recepti, oksidacija u nasumičnom ticku po `ChangeOverTimeBlock` (bez susjeda 0.0427 i 0.0569
+po ticku, manje oksidiran susjed do udaljenosti 4 zaustavlja), stanje nakon promjene, sjekira (struganje, skidanje voska),
+saće i čestice voska; `[COPPER] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
+
+Bakrene oblike (dio 9b) provjerava `voxel.coppershapetest`: podaci 48 blokova, recepti, vrata (oksidira donja polovica,
+gornja je slijedi), bakrena škrinja (spajanje bakrenih, manje oksidirana pri postavljanju, sadržaj ostaje, oksidira lijeva
+polovica dok je zatvorena), stanje lanca, fenjera i rešetke i bakrena baklja sa zelenim plamenom;
+`[COPPERSHAPE] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
+
 Ljestve i penjanje provjerava `voxel.climbtest` (počinje 4 s nakon starta, kad igrač stoji na
 tlu): postavljanje, penjanje 235.2 UU/s, spuštanje 300 UU/s, Shift 0, otpadanje bez zida;
 `[CLIMB] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
@@ -555,7 +565,7 @@ Detailed docs in Croatian available in `Docs/`:
 - `PLAN_Torches.md` - Baklje po Minecraftu: stanje bloka po ćeliji, svojstva bloka (kolizija, obris, oslonac), postavljanje, razine svjetla blokova, plamen i dim, svjetlo na stvorenjima, dropovima i ruci (implementirano)
 - `PLAN_Furnace.md` - Peć po Minecraftu: blok s osam stanja, sadržaj peći u svijetu, taljenje, gorivo, prozor peći, čestice i zvuk (implementirano, čeka pregled u editoru)
 - `PLAN_Structures.md` - Građevine po nacrtu s Grabcrafta: uvoz nacrta, slaganje sloj po sloj, blokovi koji nisu kocke (ploča, gumb, poluga, znak, redstone baklja) i položaj modela po stanju (implementirano za Green ATV)
-- `PLAN_AllBlocks.md` - Svi preostali Minecraftovi blokovi osim Nethera, Enda i redstonea: donesene odluke, što čeka koji sustav i deset koraka rada (koraci 1-8 gotovi, sljedeći korak 9)
+- `PLAN_AllBlocks.md` - Svi preostali Minecraftovi blokovi osim Nethera, Enda i redstonea: donesene odluke, što čeka koji sustav i deset koraka rada (koraci 1-8 gotovi, korak 9 u radu: 9a i 9b bakar gotovi)
 - `BLOCK_AUDIT.md` - Generirani popis svih Minecraftovih blokova po skupinama (ima ga, koji korak, što čeka); piše ga `python Scripts/minecraft_block_audit.py --write`
 - `PLAN_Chunks.md` - Chunk sustav i beskonačan svijet (streaming oko igrača, async generacija)
 - `PLAN_BlockOutline.md` - Minecraft obrub fokusiranog bloka (screen-space linije u vlastitom scene proxyju)

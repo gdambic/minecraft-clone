@@ -1,0 +1,14 @@
+{
+  "id": "copper_ingot_from_waxed_copper_block",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "WaxedCopperBlock"
+    }
+  ],
+  "result": {
+    "item": "CopperIngot",
+    "count": 9
+  },
+  "gridSize": 2
+}

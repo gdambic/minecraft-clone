@@ -1,0 +1,11 @@
+{
+  "id": "exposed_cut_copper_stairs_from_exposed_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "ExposedCopper"
+  },
+  "result": {
+    "item": "ExposedCutCopperStairs",
+    "count": 4
+  }
+}

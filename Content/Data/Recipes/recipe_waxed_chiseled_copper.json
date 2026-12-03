@@ -1,0 +1,18 @@
+{
+  "id": "waxed_chiseled_copper",
+  "type": "shaped",
+  "pattern": [
+    " M ",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "WaxedCutCopperSlab"
+    }
+  },
+  "result": {
+    "item": "WaxedChiseledCopper",
+    "count": 1
+  },
+  "gridSize": 3
+}

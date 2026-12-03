@@ -1,0 +1,17 @@
+{
+  "id": "waxed_copper_chest_from_honeycomb",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "CopperChest"
+    },
+    {
+      "item": "Honeycomb"
+    }
+  ],
+  "result": {
+    "item": "WaxedCopperChest",
+    "count": 1
+  },
+  "gridSize": 2
+}

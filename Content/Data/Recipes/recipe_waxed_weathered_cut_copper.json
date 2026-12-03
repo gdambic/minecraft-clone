@@ -1,0 +1,18 @@
+{
+  "id": "waxed_weathered_cut_copper",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "WaxedWeatheredCopper"
+    }
+  },
+  "result": {
+    "item": "WaxedWeatheredCutCopper",
+    "count": 4
+  },
+  "gridSize": 2
+}

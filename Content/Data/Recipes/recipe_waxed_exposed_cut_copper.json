@@ -1,0 +1,18 @@
+{
+  "id": "waxed_exposed_cut_copper",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "WaxedExposedCopper"
+    }
+  },
+  "result": {
+    "item": "WaxedExposedCutCopper",
+    "count": 4
+  },
+  "gridSize": 2
+}

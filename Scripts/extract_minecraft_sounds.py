@@ -38,6 +38,7 @@ OUTPUT_DIR = os.path.join(PROJECT_DIR, "Saved", "MinecraftSounds")
 EVENT_PATTERN = re.compile(r"^block\.[a-z_0-9]+\.(hit|break|place|step|open|close|open_long|close_long|click|click_on|click_off)$"
                            r"|^item\.dye\.use$|^item\.shovel\.flatten$"   # boja na znaku, put lopatom
                            r"|^item\.bone_meal\.use$"   # kostano brasno
+                           r"|^item\.axe\.(strip|scrape|wax_off)$|^item\.honeycomb\.wax_on$"   # sjekira i sace (bakar)
                            r"|^block\.pumpkin\.carve$"   # skare na bundevi
                            r"|^block\.pale_hanging_moss\.idle$"   # blijeda viseca mahovina (animateTick)
                            r"|^block\.cave_vines\.pick_berries$"   # branje bobica spiljske vrijeze

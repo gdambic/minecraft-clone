@@ -1,0 +1,11 @@
+{
+  "id": "waxed_exposed_cut_copper_stairs_from_waxed_exposed_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "WaxedExposedCopper"
+  },
+  "result": {
+    "item": "WaxedExposedCutCopperStairs",
+    "count": 4
+  }
+}

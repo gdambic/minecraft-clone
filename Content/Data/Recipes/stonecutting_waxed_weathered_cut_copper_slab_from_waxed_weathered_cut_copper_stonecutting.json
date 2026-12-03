@@ -1,0 +1,11 @@
+{
+  "id": "waxed_weathered_cut_copper_slab_from_waxed_weathered_cut_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "WaxedWeatheredCutCopper"
+  },
+  "result": {
+    "item": "WaxedWeatheredCutCopperSlab",
+    "count": 2
+  }
+}

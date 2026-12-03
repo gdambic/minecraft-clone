@@ -1,0 +1,17 @@
+{
+  "id": "exposed_cut_copper_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "ExposedCutCopper"
+    }
+  },
+  "result": {
+    "item": "ExposedCutCopperSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

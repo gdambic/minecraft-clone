@@ -1,0 +1,11 @@
+{
+  "id": "oxidized_chiseled_copper_from_oxidized_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "OxidizedCopper"
+  },
+  "result": {
+    "item": "OxidizedChiseledCopper",
+    "count": 4
+  }
+}

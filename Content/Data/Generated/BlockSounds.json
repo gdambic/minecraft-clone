@@ -710,6 +710,98 @@
     }
   },
   {
+    "group": "Copper",
+    "hit": [
+      "/Game/Audio/Blocks/Copper/Hit_1",
+      "/Game/Audio/Blocks/Copper/Hit_2",
+      "/Game/Audio/Blocks/Copper/Hit_3",
+      "/Game/Audio/Blocks/Copper/Hit_4",
+      "/Game/Audio/Blocks/Copper/Hit_5",
+      "/Game/Audio/Blocks/Copper/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Copper/Break_1",
+      "/Game/Audio/Blocks/Copper/Break_2",
+      "/Game/Audio/Blocks/Copper/Break_3",
+      "/Game/Audio/Blocks/Copper/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Copper/Place_1",
+      "/Game/Audio/Blocks/Copper/Place_2",
+      "/Game/Audio/Blocks/Copper/Place_3",
+      "/Game/Audio/Blocks/Copper/Place_4"
+    ],
+    "sources": {
+      "hit": [
+        "block/copper/step1.ogg",
+        "block/copper/step2.ogg",
+        "block/copper/step3.ogg",
+        "block/copper/step4.ogg",
+        "block/copper/step5.ogg",
+        "block/copper/step6.ogg"
+      ],
+      "break": [
+        "block/copper/break1.ogg",
+        "block/copper/break2.ogg",
+        "block/copper/break3.ogg",
+        "block/copper/break4.ogg"
+      ],
+      "place": [
+        "block/copper/break1.ogg",
+        "block/copper/break2.ogg",
+        "block/copper/break3.ogg",
+        "block/copper/break4.ogg"
+      ]
+    }
+  },
+  {
+    "group": "CopperGrate",
+    "hit": [
+      "/Game/Audio/Blocks/CopperGrate/Hit_1",
+      "/Game/Audio/Blocks/CopperGrate/Hit_2",
+      "/Game/Audio/Blocks/CopperGrate/Hit_3",
+      "/Game/Audio/Blocks/CopperGrate/Hit_4",
+      "/Game/Audio/Blocks/CopperGrate/Hit_5",
+      "/Game/Audio/Blocks/CopperGrate/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/CopperGrate/Break_1",
+      "/Game/Audio/Blocks/CopperGrate/Break_2",
+      "/Game/Audio/Blocks/CopperGrate/Break_3",
+      "/Game/Audio/Blocks/CopperGrate/Break_4"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/CopperGrate/Place_1",
+      "/Game/Audio/Blocks/CopperGrate/Place_2",
+      "/Game/Audio/Blocks/CopperGrate/Place_3",
+      "/Game/Audio/Blocks/CopperGrate/Place_4",
+      "/Game/Audio/Blocks/CopperGrate/Place_5"
+    ],
+    "sources": {
+      "hit": [
+        "block/copper_grate/step1.ogg",
+        "block/copper_grate/step2.ogg",
+        "block/copper_grate/step3.ogg",
+        "block/copper_grate/step4.ogg",
+        "block/copper_grate/step5.ogg",
+        "block/copper_grate/step6.ogg"
+      ],
+      "break": [
+        "block/copper_grate/break1.ogg",
+        "block/copper_grate/break2.ogg",
+        "block/copper_grate/break3.ogg",
+        "block/copper_grate/break4.ogg"
+      ],
+      "place": [
+        "block/copper_grate/break1.ogg",
+        "block/copper_grate/break1.ogg",
+        "block/copper_grate/break2.ogg",
+        "block/copper_grate/break3.ogg",
+        "block/copper_grate/break4.ogg"
+      ]
+    }
+  },
+  {
     "group": "Crop",
     "hit": [
       "/Game/Audio/Blocks/Crop/Hit_1",

@@ -1,0 +1,19 @@
+{
+  "id": "cut_copper_stairs",
+  "type": "shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "CutCopper"
+    }
+  },
+  "result": {
+    "item": "CutCopperStairs",
+    "count": 4
+  },
+  "gridSize": 3
+}

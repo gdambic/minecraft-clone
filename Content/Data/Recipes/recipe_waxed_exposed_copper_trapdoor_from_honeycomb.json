@@ -1,0 +1,17 @@
+{
+  "id": "waxed_exposed_copper_trapdoor_from_honeycomb",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "ExposedCopperTrapdoor"
+    },
+    {
+      "item": "Honeycomb"
+    }
+  ],
+  "result": {
+    "item": "WaxedExposedCopperTrapdoor",
+    "count": 1
+  },
+  "gridSize": 2
+}

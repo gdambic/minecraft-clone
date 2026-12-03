@@ -1,0 +1,22 @@
+{
+  "id": "copper_chest",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "CopperIngot"
+    },
+    "X": {
+      "item": "Chest"
+    }
+  },
+  "result": {
+    "item": "CopperChest",
+    "count": 1
+  },
+  "gridSize": 3
+}

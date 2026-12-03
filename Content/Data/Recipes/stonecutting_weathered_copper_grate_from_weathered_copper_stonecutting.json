@@ -1,0 +1,11 @@
+{
+  "id": "weathered_copper_grate_from_weathered_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "WeatheredCopper"
+  },
+  "result": {
+    "item": "WeatheredCopperGrate",
+    "count": 4
+  }
+}

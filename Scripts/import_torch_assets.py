@@ -19,7 +19,7 @@ najnovija verzija koja ima jar):
      cvijeta spora (particles/spore_blossom_air.json: drip_fall) kao
      T_Particle_DripFall, a notu gramofona (`textures/particle/note.png`) kao
      T_Particle_Note; izgradi M_BlockParticle te MI_ParticleFlame, MI_ParticleSmoke,
-     MI_ParticleGlint, MI_ParticleSpore i MI_ParticleNote u /Game/Blocks/Particles
+     MI_ParticleGlint, MI_ParticleSpore, MI_ParticleNote, MI_ParticleGlow i MI_ParticleCopperFlame u /Game/Blocks/Particles
 
 Model baklje nije asset: C++ ga gradi iz polja "model" u Blocks.json.
 
@@ -288,6 +288,18 @@ def import_particles(jar):
         with open(note_png, "wb") as handle:
             handle.write(jar.read("assets/minecraft/textures/particle/note.png"))
         sources["T_Particle_Note"] = note_png
+
+        # Vosak i struganje bakra (particles/wax_on.json, wax_off.json, scrape.json: glow); boju daje GlowParticle
+        glow_png = os.path.join(OUTPUT_DIR, "particle_glow.png")
+        with open(glow_png, "wb") as handle:
+            handle.write(jar.read("assets/minecraft/textures/particle/glow.png"))
+        sources["T_Particle_Glow"] = glow_png
+
+        # Plamen bakrene baklje (particles/copper_fire_flame.json); gibanje je isto kao obicnog plamena
+        copper_flame_png = os.path.join(OUTPUT_DIR, "particle_copper_fire_flame.png")
+        with open(copper_flame_png, "wb") as handle:
+            handle.write(jar.read("assets/minecraft/textures/particle/copper_fire_flame.png"))
+        sources["T_Particle_CopperFlame"] = copper_flame_png
     except (KeyError, ValueError) as error:
         _fail("cestice: {0}".format(error))
         return
@@ -327,7 +339,9 @@ def import_particles(jar):
             ("MI_ParticleSmoke", "T_Particle_Smoke", float(len(SMOKE_FRAMES))),
             ("MI_ParticleGlint", "T_Particle_Glint", 1.0),
             ("MI_ParticleSpore", "T_Particle_DripFall", 1.0),
-            ("MI_ParticleNote", "T_Particle_Note", 1.0)):
+            ("MI_ParticleNote", "T_Particle_Note", 1.0),
+            ("MI_ParticleGlow", "T_Particle_Glow", 1.0),
+            ("MI_ParticleCopperFlame", "T_Particle_CopperFlame", 1.0)):
         if texture_name not in textures:
             continue
         instance = _load("{0}/{1}.{1}".format(PARTICLE_DIR, instance_name))

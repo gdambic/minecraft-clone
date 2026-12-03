@@ -1,0 +1,17 @@
+{
+  "id": "waxed_copper_block_from_honeycomb",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "CopperBlock"
+    },
+    {
+      "item": "Honeycomb"
+    }
+  ],
+  "result": {
+    "item": "WaxedCopperBlock",
+    "count": 1
+  },
+  "gridSize": 2
+}

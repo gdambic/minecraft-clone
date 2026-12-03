@@ -1,0 +1,11 @@
+{
+  "id": "cut_copper_from_copper_block_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "CopperBlock"
+  },
+  "result": {
+    "item": "CutCopper",
+    "count": 4
+  }
+}

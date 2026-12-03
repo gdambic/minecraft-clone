@@ -1,0 +1,18 @@
+{
+  "id": "copper_trapdoor",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "CopperIngot"
+    }
+  },
+  "result": {
+    "item": "CopperTrapdoor",
+    "count": 1
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,11 @@
+{
+  "id": "waxed_chiseled_copper_from_waxed_copper_block_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "WaxedCopperBlock"
+  },
+  "result": {
+    "item": "WaxedChiseledCopper",
+    "count": 4
+  }
+}

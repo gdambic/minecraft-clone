@@ -1,0 +1,11 @@
+{
+  "id": "copper_grate_from_copper_block_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "CopperBlock"
+  },
+  "result": {
+    "item": "CopperGrate",
+    "count": 4
+  }
+}

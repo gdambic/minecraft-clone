@@ -1,0 +1,14 @@
+{
+  "id": "raw_copper",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "RawCopperBlock"
+    }
+  ],
+  "result": {
+    "item": "RawCopper",
+    "count": 9
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,17 @@
+{
+  "id": "waxed_cut_copper_from_honeycomb",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "CutCopper"
+    },
+    {
+      "item": "Honeycomb"
+    }
+  ],
+  "result": {
+    "item": "WaxedCutCopper",
+    "count": 1
+  },
+  "gridSize": 2
+}

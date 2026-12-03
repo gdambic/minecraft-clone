@@ -393,7 +393,8 @@ void AVoxelWorld::SpawnShowcaseItems()
 		}
 		RowY += 2;
 	}
-	// Ploce za gramofon (dio 7e) i jaja za stvaranje (dio 7f) nemaju izvor u igri: sve leze u redu Y = 22, jedna do druge
+	// Ploce za gramofon (dio 7e), jaja za stvaranje (dio 7f) i ostali predmeti bez izvora u igri ("showcase": kost, sace)
+	// leze u redu Y = 22, jedna do druge
 	int32 DiscX = 4;
 	if (const UBlockRegistry* Registry = UBlockRegistry::Get(this))
 	{
@@ -403,14 +404,14 @@ void AVoxelWorld::SpawnShowcaseItems()
 			const EItemType Item = (EItemType)ItemEnum->GetValueByIndex(Index);
 			const FItemDefinition* Def = Registry->GetItemDefinition(Item);
 			// Jaja za stvaranje (dio 7f) takoder nemaju izvor: leze u istom redu iza ploca
-			if (Def && (Def->JukeboxSong.IsValid() || Def->SpawnEgg.IsValid()))
+			if (Def && (Def->JukeboxSong.IsValid() || Def->SpawnEgg.IsValid() || Def->bShowcase))
 			{
 				AItemDrop::SpawnItemDrop(this, Item, GridToWorld(DiscX, 22, GetGroundHeightAt(DiscX, 22) + 2));
 				DiscX++;
 			}
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("VoxelWorld: izlozba predmeta - krampe, sjekire, lopate i macevi u redovima Y=14, 16, 18, 20, X=4..14; ploce i jaja Y=22, X=4..%d"), DiscX - 1);
+	UE_LOG(LogTemp, Log, TEXT("VoxelWorld: izlozba predmeta - krampe, sjekire, lopate i macevi u redovima Y=14, 16, 18, 20, X=4..14; ploce, jaja i predmeti bez izvora Y=22, X=4..%d"), DiscX - 1);
 }
 
 FTransform AVoxelWorld::GetBlockInstanceTransform(const FIntVector& Pos, EBlockType Type, uint16 State)
@@ -508,13 +509,17 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 
 	case EBlockBehavior::Door:
 	{
-		// DoorBlock.canSurvive: donja polovica na punoj gornjoj stranici, gornja na donjoj polovici
+		// DoorBlock.canSurvive: donja polovica na punoj gornjoj stranici, gornja na donjoj polovici. Ovo pitanje igra
+		// postavlja i kad se susjed promijeni, gdje Minecraft zove updateShape: tamo gornja polovica prihvaca bilo koja
+		// vrata ispod (instanceof DoorBlock) i zatim postane njihova vrsta (UpdateConnections)
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const FIntVector Below = GridPosition + FIntVector(0, 0, -1);
 		if (Def && Def->GetStatePropertyValue(State, TEXT("half")) == TEXT("upper"))
 		{
-			return GetBlockTypeAt(Below) == Type && Def->GetStatePropertyValue(GetBlockStateAt(Below), TEXT("half")) == TEXT("lower");
+			const EBlockType BelowType = GetBlockTypeAt(Below);
+			const FBlockDefinition* BelowDef = BehaviorByType[(uint16)BelowType] == EBlockBehavior::Door ? Registry->GetBlockDefinition(BelowType) : nullptr;
+			return BelowDef && BelowDef->GetStatePropertyValue(GetBlockStateAt(Below), TEXT("half")) == TEXT("lower");
 		}
 		return IsFaceSturdy(Below, FIntVector(0, 0, 1));
 	}
@@ -986,7 +991,7 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 	const FBlockDefinition* WallDef = WallType != EBlockType::Air ? Registry->GetBlockDefinition(WallType) : nullptr;
 	if (!WallDef)
 	{
-		const EBlockType Type = BlockDef->BlockType;
+		EBlockType Type = BlockDef->BlockType;
 		uint16 State = 0;
 		switch (BlockDef->Behavior)
 		{
@@ -1142,9 +1147,17 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			break;
 
 		case EBlockBehavior::Chest:
-			// ChestBlock.getStateForPlacement (VoxelWorldContainers.cpp)
+			// ChestBlock.getStateForPlacement (VoxelWorldContainers.cpp); uz bakrenu skrinju nova polovica postane
+			// manje oksidirana od dvije, a druga polovica zatim isti blok (CopperChestBlock)
 			State = GetChestPlacementState(*BlockDef, Type, GridPosition, Horizontal, ClickedFace, bSecondaryUse);
-			break;
+			Type = ResolveCopperChestPlacement(*BlockDef, GridPosition, State);
+			if (!CanBlockSurvive(Type, State, GridPosition) || !PlaceBlockAt(GridPosition, Type, State))
+			{
+				return false;
+			}
+			UpdateConnections(GridPosition);
+			SyncChestPartner(GridPosition);
+			return true;
 
 		case EBlockBehavior::Barrel:
 		{

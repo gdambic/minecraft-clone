@@ -217,16 +217,22 @@ bool AVoxelWorld::UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector Clic
 		return true;
 	}
 
-	if (!Def || Def->StrippedBlock == EBlockType::Air || !UToolDataLibrary::IsCorrectTool(Item, EToolClass::Axe))
+	if (!Def || !UToolDataLibrary::IsCorrectTool(Item, EToolClass::Axe))
 	{
 		return false;
 	}
+	// AxeItem.evaluateNewBlockState: guljenje, pa struganje oksidacije i skidanje voska (bakar)
+	if (Def->StrippedBlock == EBlockType::Air)
+	{
+		return UseAxeOnCopper(Pos, Item);
+	}
 
-	// AxeItem.evaluateNewBlockState: oguljeni blok s istim stanjem (os stupa)
+	// Oguljeni blok s istim stanjem (os stupa); svira item.axe.strip
 	const FBlockDefinition* StrippedDef = Registry->GetBlockDefinition(Def->StrippedBlock);
 	const FString Axis = Def->GetStatePropertyValue(GetBlockStateAt(Pos), TEXT("axis"));
 	const uint16 State = StrippedDef && !Axis.IsEmpty() ? StrippedDef->WithStatePropertyValue(0, TEXT("axis"), Axis) : 0;
 	SetBlockType(Pos.X, Pos.Y, Pos.Z, Def->StrippedBlock, State);
+	PlayEventSoundAt(Pos, TEXT("item.axe.strip"));
 	return true;
 }
 

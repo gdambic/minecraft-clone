@@ -1,0 +1,18 @@
+{
+  "id": "oxidized_cut_copper",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "OxidizedCopper"
+    }
+  },
+  "result": {
+    "item": "OxidizedCutCopper",
+    "count": 4
+  },
+  "gridSize": 2
+}

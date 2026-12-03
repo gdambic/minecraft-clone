@@ -1,0 +1,19 @@
+{
+  "id": "weathered_copper_grate",
+  "type": "shaped",
+  "pattern": [
+    " M ",
+    "M M",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "WeatheredCopper"
+    }
+  },
+  "result": {
+    "item": "WeatheredCopperGrate",
+    "count": 4
+  },
+  "gridSize": 3
+}

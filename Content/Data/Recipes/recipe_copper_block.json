@@ -1,0 +1,19 @@
+{
+  "id": "copper_block",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "CopperIngot"
+    }
+  },
+  "result": {
+    "item": "CopperBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}

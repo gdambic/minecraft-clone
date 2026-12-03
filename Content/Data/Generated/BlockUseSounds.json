@@ -71,6 +71,18 @@
     "on": "block.chest.open",
     "off": "block.chest.close"
   },
+  "CopperChest": {
+    "on": "block.copper_chest.open",
+    "off": "block.copper_chest.close"
+  },
+  "CopperDoor": {
+    "on": "block.copper_door.open",
+    "off": "block.copper_door.close"
+  },
+  "CopperTrapdoor": {
+    "on": "block.copper_trapdoor.open",
+    "off": "block.copper_trapdoor.close"
+  },
   "DarkOakButton": {
     "on": "block.wooden_button.click_on",
     "off": "block.wooden_button.click_off"
@@ -86,6 +98,18 @@
   "DarkOakTrapdoor": {
     "on": "block.wooden_trapdoor.open",
     "off": "block.wooden_trapdoor.close"
+  },
+  "ExposedCopperChest": {
+    "on": "block.copper_chest.open",
+    "off": "block.copper_chest.close"
+  },
+  "ExposedCopperDoor": {
+    "on": "block.copper_door.open",
+    "off": "block.copper_door.close"
+  },
+  "ExposedCopperTrapdoor": {
+    "on": "block.copper_trapdoor.open",
+    "off": "block.copper_trapdoor.close"
   },
   "IronDoor": {
     "on": "block.iron_door.open",
@@ -147,6 +171,18 @@
     "on": "block.wooden_trapdoor.open",
     "off": "block.wooden_trapdoor.close"
   },
+  "OxidizedCopperChest": {
+    "on": "block.copper_chest_oxidized.open",
+    "off": "block.copper_chest_oxidized.close"
+  },
+  "OxidizedCopperDoor": {
+    "on": "block.copper_door.open",
+    "off": "block.copper_door.close"
+  },
+  "OxidizedCopperTrapdoor": {
+    "on": "block.copper_trapdoor.open",
+    "off": "block.copper_trapdoor.close"
+  },
   "PaleOakButton": {
     "on": "block.wooden_button.click_on",
     "off": "block.wooden_button.click_off"
@@ -182,5 +218,65 @@
   "StoneButton": {
     "on": "block.stone_button.click_on",
     "off": "block.stone_button.click_off"
+  },
+  "WaxedCopperChest": {
+    "on": "block.copper_chest.open",
+    "off": "block.copper_chest.close"
+  },
+  "WaxedCopperDoor": {
+    "on": "block.copper_door.open",
+    "off": "block.copper_door.close"
+  },
+  "WaxedCopperTrapdoor": {
+    "on": "block.copper_trapdoor.open",
+    "off": "block.copper_trapdoor.close"
+  },
+  "WaxedExposedCopperChest": {
+    "on": "block.copper_chest.open",
+    "off": "block.copper_chest.close"
+  },
+  "WaxedExposedCopperDoor": {
+    "on": "block.copper_door.open",
+    "off": "block.copper_door.close"
+  },
+  "WaxedExposedCopperTrapdoor": {
+    "on": "block.copper_trapdoor.open",
+    "off": "block.copper_trapdoor.close"
+  },
+  "WaxedOxidizedCopperChest": {
+    "on": "block.copper_chest_oxidized.open",
+    "off": "block.copper_chest_oxidized.close"
+  },
+  "WaxedOxidizedCopperDoor": {
+    "on": "block.copper_door.open",
+    "off": "block.copper_door.close"
+  },
+  "WaxedOxidizedCopperTrapdoor": {
+    "on": "block.copper_trapdoor.open",
+    "off": "block.copper_trapdoor.close"
+  },
+  "WaxedWeatheredCopperChest": {
+    "on": "block.copper_chest_weathered.open",
+    "off": "block.copper_chest_weathered.close"
+  },
+  "WaxedWeatheredCopperDoor": {
+    "on": "block.copper_door.open",
+    "off": "block.copper_door.close"
+  },
+  "WaxedWeatheredCopperTrapdoor": {
+    "on": "block.copper_trapdoor.open",
+    "off": "block.copper_trapdoor.close"
+  },
+  "WeatheredCopperChest": {
+    "on": "block.copper_chest_weathered.open",
+    "off": "block.copper_chest_weathered.close"
+  },
+  "WeatheredCopperDoor": {
+    "on": "block.copper_door.open",
+    "off": "block.copper_door.close"
+  },
+  "WeatheredCopperTrapdoor": {
+    "on": "block.copper_trapdoor.open",
+    "off": "block.copper_trapdoor.close"
   }
 }

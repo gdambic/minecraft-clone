@@ -1,0 +1,11 @@
+{
+  "id": "oxidized_cut_copper_slab_from_oxidized_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "OxidizedCopper"
+  },
+  "result": {
+    "item": "OxidizedCutCopperSlab",
+    "count": 8
+  }
+}

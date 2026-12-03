@@ -74,7 +74,33 @@ STEPS = [
                "SpawnerBlock"}),                                                                  # dio 7f
     # Svijece cekaju kresivo (pali ih samo FlintAndSteelItem), a kresivo ceka vatru (odluka 4)
     ("step8", {"LanternBlock", "CarvedPumpkinBlock"}),
+    ("step9", lambda short, block: copper_family(short) in COPPER_9A + COPPER_9B),               # dijelovi 9a i 9b
 ]
+
+# Dio 9a: bakrene kocke, rezana ploca i stepenice u svim stupnjevima oksidacije i s voskom, te blok sirovog bakra
+COPPER_9A = ("copper", "copper_block", "cut_copper", "chiseled_copper", "copper_grate", "cut_copper_slab",
+             "cut_copper_stairs", "raw_copper_block")
+# Dio 9b: bakreni oblici (vrata, poklopci, resetke prozora, lanci, fenjeri, skrinje) i bakrena baklja
+COPPER_9B = ("copper_door", "copper_trapdoor", "copper_bars", "copper_chain", "copper_lantern", "copper_chest",
+             "copper_torch", "copper_wall_torch")
+
+
+def base_class(block):
+    """
+    Minecraftova klasa bloka bez sloja oksidacije (WeatheringCopperDoorBlock -> DoorBlock) i bakrene skrinje
+    (CopperChestBlock -> ChestBlock): bakreni blok se ponasa kao osnovni, oksidaciju nosi polje "weathering".
+    """
+    return next((c for c in block["class"] if not c.startswith("Weathering") and c != "CopperChestBlock"), block["class"][0])
+
+
+def copper_family(short):
+    """Ime bakrenog bloka bez voska i stupnja oksidacije (waxed_exposed_cut_copper -> cut_copper)."""
+    short = short[len("waxed_"):] if short.startswith("waxed_") else short
+    for stage in ("exposed_", "weathered_", "oxidized_"):
+        if short.startswith(stage):
+            return short[len(stage):]
+    return short
+
 
 # Boja lisca po BlockColors (provjereno u bytecodeu): smreka i breza stalna boja (FoliageColor
 # FOLIAGE_EVERGREEN, FOLIAGE_BIRCH), ostalo navedeno boja bioma; tresnja, azaleja i blijedi hrast bez boje
@@ -220,6 +246,9 @@ MODEL_BEHAVIORS = {
     "BigDripleafStemBlock": "BigDripleafStem",
     "SmallDripleafBlock": "DoublePlant",
     "LanternBlock": "Lantern",
+    # Bakrena baklja (dio 9b); obicna baklja je rucno pisana
+    "TorchBlock": "Torch",
+    "WallTorchBlock": "WallTorch",
 }
 
 # BambooStalkBlock.getCollisionShape (provjereno u bytecodeu): Block.column(3, 0, 16) pomaknut za getOffset.
@@ -251,6 +280,18 @@ SIGN_TEXTURE_SIZE = (64, 32)
 # -facing.toYRot, bez mjerila; poklopac i brava se zakrenu oko osi x za -otvorenost * 90 stupnjeva oko
 # pomaka dijela lid (ChestModel.setupAnim). Tekstura po vrsti (Sheets.chooseMaterial) je 64 x 64.
 CHEST_KINDS = (("single", "entity/chest/normal"), ("left", "entity/chest/normal_left"), ("right", "entity/chest/normal_right"))
+
+
+def chest_kinds(short):
+    """
+    Teksture skrinje po vrsti (Sheets.chooseMaterial): bakrena skrinja po stupnju oksidacije (CopperChestBlock.weatherState,
+    s voskom isti), copper, copper_exposed, copper_weathered, copper_oxidized
+    """
+    if "copper_chest" not in short:
+        return CHEST_KINDS
+    stage = next((s for s in ("exposed", "weathered", "oxidized") if s in short), None)
+    base = "entity/chest/copper" + ("_" + stage if stage else "")
+    return (("single", base), ("left", base + "_left"), ("right", base + "_right"))
 CHEST_TEXTURE_SIZE = 64
 
 # Ukrasna posuda (dio 7e) nema model u blockstates JSON-u: crta je DecoratedPotRenderer iz dva sloja (entityModels
@@ -286,14 +327,15 @@ USE_SOUNDS = {
     "FenceGateBlock": ("woodType", "fenceGateOpen", "fenceGateClose"),
     "LeverBlock": (None, "minecraft:block.lever.click", "minecraft:block.lever.click"),
     # ChestBlockEntity.playSound i BarrelBlockEntity.playSound pri prvom otvaranju i zadnjem zatvaranju
-    "ChestBlock": (None, "minecraft:block.chest.open", "minecraft:block.chest.close"),
+    # Zvukove skrinje dump cita iz ChestBlock.openSound i closeSound (bakrena skrinja ima svoje po stupnju)
+    "ChestBlock": ("chestSounds", 0, 1),
     "BarrelBlock": (None, "minecraft:block.barrel.open", "minecraft:block.barrel.close"),
 }
 
 # Oznake blokova koje pravila igre citaju (Content/Data/Generated/BlockTags.json). Uz
 # Minecraftove oznake "connection_exception" je Block.isExceptionForConnection (provjereno
 # u bytecodeu): lisce, barijera, bundeve, lubenica i shulker kutije.
-GAME_TAGS = ("dirt", "logs", "leaves", "wool", "dry_vegetation_may_place_on", "walls", "fences", "wooden_fences", "wall_post_override", "climbable", "all_hanging_signs",
+GAME_TAGS = ("copper_chests", "dirt", "logs", "leaves", "wool", "dry_vegetation_may_place_on", "walls", "fences", "wooden_fences", "wall_post_override", "climbable", "all_hanging_signs",
              "wall_hanging_signs", "snow_layer_cannot_survive_on", "snow_layer_can_survive_on", "moss_replaceable",
              "pale_oak_logs",
              # Dio 6f: kakao na deblu prasume, podloga bambusa i kapljicastih listova, mac (ToolMaterial.applySwordProperties)
@@ -321,10 +363,17 @@ EXTRA_ITEMS = {
               "sheep_spawn_egg", "zombie_spawn_egg"],
     # Fenjer se pravi od grumena zeljeza oko baklje; grumen od poluge
     "step8": ["iron_nugget"],
+    # Sace (HoneycombItem) voskom zaustavi oksidaciju bakra; daju ga pcele (odluka 8), pa lezi samo u izlozbi
+    "step9": ["honeycomb",
+              # Bakreni grumen (dio 9b): sastojak bakrenog lanca, fenjera i baklje; dobiva se iz poluge i taljenjem bakrenih alata
+              "copper_nugget"],
     "step3": ["white_dye", "orange_dye", "magenta_dye", "light_blue_dye", "yellow_dye", "lime_dye", "pink_dye",
               "gray_dye", "light_gray_dye", "cyan_dye", "purple_dye", "blue_dye", "brown_dye", "green_dye",
               "red_dye", "black_dye"],
 }
+
+# Predmeti bez izvora u igri (odluke 6 i 8): leze u izlozbi kod spawna ("showcase" u Items.json)
+SHOWCASE_ITEMS = ("bone", "green_dye", "black_dye", "honeycomb")
 
 # Visoka pec i dimilica (dio 7b), provjereno u bytecodeu: BlastFurnaceBlockEntity i SmokerBlockEntity primaju samo
 # recepte svoje vrste (RecipeType.BLASTING, SMOKING) i gorivo im gori upola krace (getBurnDuration / 2); animateTick
@@ -741,10 +790,11 @@ def chest_models(jar, block, properties):
     Teksture tri vrste slazu se slijeva nadesno u T_Chest.
     """
     identity = _translate(0.0, 0.0, 0.0)
-    size = [CHEST_TEXTURE_SIZE * len(CHEST_KINDS), CHEST_TEXTURE_SIZE]
+    kinds = chest_kinds(block["id"].split(":")[-1]) if "id" in block else CHEST_KINDS
+    size = [CHEST_TEXTURE_SIZE * len(kinds), CHEST_TEXTURE_SIZE]
     models = {}
     pivot = None
-    for slot, (kind, _texture) in enumerate(CHEST_KINDS):
+    for slot, (kind, _texture) in enumerate(kinds):
         root = jar.entity_models["chest_" + kind]
         for suffix, parts in (("", ("bottom", "lid", "lock")), ("_open", ("bottom",)), ("_lid", ("lid", "lock"))):
             quads = []
@@ -774,7 +824,7 @@ def chest_models(jar, block, properties):
             collision[key] = state["collision"]
     result = {"model": models.pop("single"), "models": models, "variants": variants, "collision": collision,
               "chestLidPivot": pivot}
-    return result, {"atlas": [texture for _kind, texture in CHEST_KINDS], "icon": result["model"]}
+    return result, {"atlas": [texture for _kind, texture in kinds], "icon": result["model"]}
 
 
 def pot_models(jar, block, properties):
@@ -900,6 +950,7 @@ def use_sounds(block):
                 return on, off
             if source in block:
                 return block[source][on], block[source][off]
+            return None
     return None
 
 
@@ -1061,15 +1112,24 @@ def block_entry(jar, block_id, block, item_name, sound_group):
     # AxeItem.STRIPPABLES: deblo i drvo -> oguljena inacica (provjereno u jaru: isto pravilo imena)
     if "minecraft:stripped_" + short in jar.registry_blocks and not short.startswith("stripped_"):
         entry["strippedBlock"] = camel("stripped_" + short)
-    if block["class"][0] in BONEMEAL:
-        entry["bonemeal"] = BONEMEAL[block["class"][0]](short)
+    # Bakar (dio 9a): stupanj oksidacije i sljedeci stupanj (ChangeOverTimeBlock, WeatheringCopper.NEXT_BY_BLOCK) i
+    # inacica s voskom (HoneycombItem.WAXABLES); struganje sjekirom ide obrnutim smjerom tih tablica
+    if "weathering" in block:
+        weathering = block["weathering"]
+        entry["weathering"] = {"age": weathering["age"], "chance": weathering["chance"]}
+        if "next" in weathering:
+            entry["weathering"]["next"] = camel(weathering["next"])
+    if "waxed" in block:
+        entry["waxedBlock"] = camel(block["waxed"])
+    if base_class(block) in BONEMEAL:
+        entry["bonemeal"] = BONEMEAL[base_class(block)](short)
     if short in BONEMEAL_FEATURES:
         entry["bonemeal"] = bonemeal_feature(jar, BONEMEAL_FEATURES[short])
     if short in SHEARS_CARVE:
         entry["shearsCarve"] = camel(SHEARS_CARVE[short])
 
     # Blok s modelom (ploca, tepih, gumb, lanac): stanja i modeli iz jara, svojstva po zadanom stanju
-    behavior = MODEL_BEHAVIORS.get(block["class"][0])
+    behavior = MODEL_BEHAVIORS.get(base_class(block))
     if behavior:
         defaults = dict(part.split("=") for part in state["state"].split(",") if part)
         entry.pop("translucent", None)
@@ -1090,6 +1150,9 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry["openByHand"] = block["setType"]["canOpenByHand"]
         if "ticksToStayPressed" in block:
             entry["pressTicks"] = block["ticksToStayPressed"]
+        # TorchBlock.flameParticle: bakrena baklja ima zeleni plamen (copper_fire_flame, isti FlameParticle)
+        if block.get("flameParticle", "minecraft:flame") != "minecraft:flame":
+            entry["flameParticle"] = block["flameParticle"].split(":")[-1]
         properties = {k: sorted(v, key=lambda value: value != defaults.get(k))
                       for k, v in block["properties"].items() if k != "waterlogged"}
         if properties:
@@ -1104,11 +1167,11 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         if behavior == "Multiface":
             entry["lightLevel"] = max(s["light"] for s in block["states"])
         if behavior in ("Vegetation", "MangrovePropagule", "Eyeblossom", "DoublePlant"):
-            also = VEGETATION_ALSO_ON.get(block["class"][0])
+            also = VEGETATION_ALSO_ON.get(base_class(block))
             if also:
                 entry["placeOn"] = [camel(b) for b in also]
-            if block["class"][0] in VEGETATION_TAG:
-                entry["placeOnTag"] = VEGETATION_TAG[block["class"][0]]
+            if base_class(block) in VEGETATION_TAG:
+                entry["placeOnTag"] = VEGETATION_TAG[base_class(block)]
             # Azaleja ima koliziju (grm), ostale biljke ne
             if state["collision"]:
                 entry["collision"] = state_collision(block, properties)
@@ -1142,7 +1205,7 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         if behavior == "Chest":
             entry["blocksLight"] = state["lightBlock"] > 1
             entry["properties"]["lid"] = ["closed", "open"]
-            models, textures = chest_models(jar, block, entry["properties"])
+            models, textures = chest_models(jar, dict(block, id=block_id), entry["properties"])
             entry.update(models)
             entry["atlas"] = textures
             return entry
@@ -1168,12 +1231,12 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry["fullCube"] = True
             entry["containerSize"] = 3
             entry["interaction"] = "Furnace"
-            entry["recipeType"] = FURNACE_RECIPE_TYPES[block["class"][0]]
+            entry["recipeType"] = FURNACE_RECIPE_TYPES[base_class(block)]
         # Tegla (dio 7d): blok biljke koju drzi (FlowerPotBlock.potted); prazna tegla ga nema
         if behavior == "FlowerPot" and block["potted"] != "minecraft:air":
             entry["pottedPlant"] = camel(block["potted"])
         # Rezac kamena (dio 7c): desni klik otvara StonecutterMenu; blok nema sadrzaj, ulaz se pri zatvaranju vraca igracu
-        if block["class"][0] == "StonecutterBlock":
+        if base_class(block) == "StonecutterBlock":
             entry["interaction"] = "Stonecutter"
         if behavior in SIGN_RENDER:
             # Zidni znak se ne postavlja sam: predmet postavlja stojeci (ili stropni) i nosi zidni kao wallBlock
@@ -1193,7 +1256,7 @@ def block_entry(jar, block_id, block, item_name, sound_group):
                 if light:
                     variant["lightLevel"] = light
         # Obris iz dumpa i za rezac kamena: Block.column(16, 0, 9), a pila u modelu seze do vrha bloka
-        if behavior in PLANT_BEHAVIORS or behavior == "FlowerPot" or block["class"][0] == "StonecutterBlock":
+        if behavior in PLANT_BEHAVIORS or behavior in ("FlowerPot", "Torch", "WallTorch") or base_class(block) == "StonecutterBlock":
             plant_shape(entry, block)
         if behavior in STATE_SHAPE_BEHAVIORS:
             entry["stateShapes"] = state_shapes(block, properties)
@@ -1219,7 +1282,7 @@ def block_entry(jar, block_id, block, item_name, sound_group):
     # Stvaratelj (dio 7f): kocka s izrezanim pikselima. Model cube_all_inner_faces ima i unutarnje plohe sa zrcaljenim
     # UV-om, sto je isto sto i dvostrani masked materijal. Ne sakriva susjede (occlude false), svjetlo prolazi kao kroz
     # lisce (lightBlock 1); vrstu stvorenja i kasnjenje nosi sadrzaj bloka (SpawnerBlockEntity, BaseSpawner)
-    if block["class"][0] == "SpawnerBlock":
+    if base_class(block) == "SpawnerBlock":
         entry.pop("translucent", None)
         entry["fullCube"] = False
         entry["blocksLight"] = state["lightBlock"] > 1
@@ -1227,8 +1290,17 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         entry["behavior"] = "Spawner"
         return entry
 
+    # Bakrena resetka (dio 9a): kocka s izrezanim pikselima (ItemBlockRenderTypes: CUTOUT), ne sakriva susjede i
+    # propusta svjetlo (occlude false, lightBlock 0)
+    if "WaterloggedTransparentBlock" in block["class"]:
+        entry.pop("translucent", None)
+        entry["fullCube"] = False
+        entry["blocksLight"] = state["lightBlock"] > 0
+        entry["masked"] = True
+        return entry
+
     # Gramofon (dio 7e): kocka s jednim poljem (JukeboxBlockEntity) i svojstvom has_record, koje ne mijenja izgled
-    if block["class"][0] == "JukeboxBlock":
+    if base_class(block) == "JukeboxBlock":
         entry["behavior"] = "Jukebox"
         entry["containerSize"] = 1
         entry["properties"] = {"has_record": ["false", "true"]}
@@ -1307,6 +1379,8 @@ def item_entry(jar, item_id, fuel, display_block=None):
         egg = item["spawnEgg"]
         entry["spawnEgg"] = {"entity": egg["entity"].split(":")[-1], "width": egg["width"], "height": egg["height"],
                              "friendly": egg["friendly"]}
+    if short in SHOWCASE_ITEMS:
+        entry["showcase"] = True
     entry["displayName"] = jar.lang.get("block.minecraft." + short) or jar.lang.get("item.minecraft." + short, name)
     if display_block:
         entry["material"] = MATERIAL.format(display_block)
@@ -1435,7 +1509,9 @@ def main():
 
     def selected(block_id, block):
         group = audit.classify(block_id, block, hand_blocks)
-        return any(group == step and (classes is None or block["class"][0] in classes) for step, classes in STEPS)
+        return any(group == step and (classes is None or (classes(block_id.split(":")[-1], block) if callable(classes)
+                                                          else base_class(block) in classes))
+                   for step, classes in STEPS)
 
     chosen = sorted(block_id for block_id, block in registry["blocks"].items() if selected(block_id, block))
 
@@ -1444,16 +1520,16 @@ def main():
     for block_id in chosen:
         block = registry["blocks"][block_id]
         cube = None
-        if block["class"][0] not in MODEL_BEHAVIORS:
+        if base_class(block) not in MODEL_BEHAVIORS:
             cube = cube_textures(jar, block_id.split(":")[-1])
             if not cube:
                 skipped.append(block_id.split(":")[-1] + " (nije kocka)")
                 continue
         # DecoratedPotBlock.getSoundType: zvuk ovisi o stanju (cracked), polje bloka je zadani STONE
-        sound = POT_SOUND if block["class"][0] == "DecoratedPotBlock" else block["sound"]
+        sound = POT_SOUND if base_class(block) == "DecoratedPotBlock" else block["sound"]
         group = snake_of_sound(sound)
         sound_types[group] = sound
-        if block["class"][0] == "DecoratedPotBlock":
+        if base_class(block) == "DecoratedPotBlock":
             sound_types[snake_of_sound(POT_CRACKED_SOUND)] = POT_CRACKED_SOUND
         item_id = block["item"]
         entry = block_entry(jar, block_id, block, camel(item_id), group)
@@ -1585,6 +1661,8 @@ def main():
     events = sorted({event for pair in clicks.values() for event in pair.values()}
                     | {"item.dye.use", "item.shovel.flatten",   # DyeItem.tryApplyToSign, ShovelItem.useOn
                        "item.bone_meal.use",   # LevelEventHandler, dogadaj 1505 (BoneMealItem.useOn)
+                       # AxeItem.evaluateNewBlockState (guljenje, struganje oksidacije, skidanje voska), dogadaj 3003 (sace)
+                       "item.axe.strip", "item.axe.scrape", "item.axe.wax_off", "item.honeycomb.wax_on",
                        "block.pumpkin.carve",   # PumpkinBlock.useItemOn (skare)
                        "block.pale_hanging_moss.idle",
                        "block.blastfurnace.fire_crackle", "block.smoker.smoke",   # BlastFurnaceBlock i SmokerBlock.animateTick   # HangingMossBlock.animateTick ispod blijedog hrasta

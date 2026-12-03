@@ -1,0 +1,17 @@
+{
+  "id": "waxed_weathered_cut_copper_slab_from_honeycomb",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "WeatheredCutCopperSlab"
+    },
+    {
+      "item": "Honeycomb"
+    }
+  ],
+  "result": {
+    "item": "WaxedWeatheredCutCopperSlab",
+    "count": 1
+  },
+  "gridSize": 2
+}

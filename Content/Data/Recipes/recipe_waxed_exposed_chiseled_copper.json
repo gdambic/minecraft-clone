@@ -1,0 +1,18 @@
+{
+  "id": "waxed_exposed_chiseled_copper",
+  "type": "shaped",
+  "pattern": [
+    " M ",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "WaxedExposedCutCopperSlab"
+    }
+  },
+  "result": {
+    "item": "WaxedExposedChiseledCopper",
+    "count": 1
+  },
+  "gridSize": 3
+}

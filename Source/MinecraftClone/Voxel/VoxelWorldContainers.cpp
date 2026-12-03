@@ -52,7 +52,7 @@ uint16 AVoxelWorld::GetChestPlacementState(const FBlockDefinition& Def, EBlockTy
 	// ChestBlock.candidatePartnerFacing: jednostruka skrinja iste vrste na At daje svoj smjer
 	const auto CandidatePartnerFacing = [this, &Def, Type](const FIntVector& At)
 	{
-		if (GetBlockTypeAt(At) != Type)
+		if (!ChestCanConnectTo(Type, GetBlockTypeAt(At)))
 		{
 			return FIntVector::ZeroValue;
 		}
@@ -96,13 +96,13 @@ uint16 AVoxelWorld::GetChestConnectedState(const FBlockDefinition& Def, EBlockTy
 	const FString ChestType = Def.GetStatePropertyValue(State, TEXT("type"));
 	if (ChestType != TEXT("single"))
 	{
-		return GetBlockTypeAt(Pos + ChestConnectedDirection(Def, State)) == Type
+		return ChestCanConnectTo(Type, GetBlockTypeAt(Pos + ChestConnectedDirection(Def, State)))
 			? State : Def.WithStatePropertyValue(State, TEXT("type"), TEXT("single"));
 	}
 	const FIntVector Facing = Def.GetFacing(State);
 	for (const FIntVector& Side : { FIntVector(0, -1, 0), FIntVector(1, 0, 0), FIntVector(0, 1, 0), FIntVector(-1, 0, 0) })
 	{
-		if (GetBlockTypeAt(Pos + Side) != Type)
+		if (!ChestCanConnectTo(Type, GetBlockTypeAt(Pos + Side)))
 		{
 			continue;
 		}
@@ -114,6 +114,79 @@ uint16 AVoxelWorld::GetChestConnectedState(const FBlockDefinition& Def, EBlockTy
 		}
 	}
 	return State;
+}
+
+bool AVoxelWorld::ChestCanConnectTo(EBlockType Type, EBlockType Other) const
+{
+	if (Type == Other)
+	{
+		return true;
+	}
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	return Registry && BehaviorByType[(uint16)Other] == EBlockBehavior::Chest && Registry->HasBlockTag(Type, TEXT("copper_chests"))
+		&& Registry->HasBlockTag(Other, TEXT("copper_chests"));
+}
+
+EBlockType AVoxelWorld::ResolveCopperChestPlacement(const FBlockDefinition& Def, const FIntVector& Pos, uint16& InOutState) const
+{
+	// getLeastOxidizedChestOfConnectedBlocks: druga polovica je bakrena skrinja; ako vosak ima samo jedna, obje se
+	// gledaju bez voska (unwaxBlock); pobjeduje manje oksidirana, a nova pri jednakom stupnju zadrzi svoju vrstu
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	if (!Registry || Def.GetStatePropertyValue(InOutState, TEXT("type")) == TEXT("single") || !Registry->HasBlockTag(Def.BlockType, TEXT("copper_chests")))
+	{
+		return Def.BlockType;
+	}
+	const EBlockType PartnerType = GetBlockTypeAt(Pos + ChestConnectedDirection(Def, InOutState));
+	const FBlockDefinition* Partner = Registry->GetBlockDefinition(PartnerType);
+	if (!Partner || !Registry->HasBlockTag(PartnerType, TEXT("copper_chests")))
+	{
+		return Def.BlockType;
+	}
+	EBlockType Mine = Def.BlockType;
+	EBlockType Theirs = PartnerType;
+	const bool bMineWaxed = Def.UnwaxedBlock != EBlockType::Air;
+	if (bMineWaxed != (Partner->UnwaxedBlock != EBlockType::Air))
+	{
+		Mine = bMineWaxed ? Def.UnwaxedBlock : Mine;
+		Theirs = bMineWaxed ? Theirs : Partner->UnwaxedBlock;
+	}
+	const EBlockType Result = GetCopperAge(Mine) <= GetCopperAge(Theirs) ? Mine : Theirs;
+	const FBlockDefinition* ResultDef = Registry->GetBlockDefinition(Result);
+	if (!ResultDef)
+	{
+		return Def.BlockType;
+	}
+	InOutState = ResultDef->WithPropertiesOf(Def, InOutState);
+	return Result;
+}
+
+void AVoxelWorld::SyncChestPartner(const FIntVector& Pos)
+{
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const EBlockType Type = GetBlockTypeAt(Pos);
+	const FBlockDefinition* Def = Registry && BehaviorByType[(uint16)Type] == EBlockBehavior::Chest ? Registry->GetBlockDefinition(Type) : nullptr;
+	if (!Def)
+	{
+		return;
+	}
+	const uint16 State = GetBlockStateAt(Pos);
+	if (Def->GetStatePropertyValue(State, TEXT("type")) == TEXT("single"))
+	{
+		return;
+	}
+	const FIntVector Other = Pos + ChestConnectedDirection(*Def, State);
+	const EBlockType OtherType = GetBlockTypeAt(Other);
+	const FBlockDefinition* OtherDef = OtherType != Type && ChestCanConnectTo(Type, OtherType) ? Registry->GetBlockDefinition(OtherType) : nullptr;
+	if (!OtherDef)
+	{
+		return;
+	}
+	// Sadrzaj ostaje (shouldChangedStateKeepBlockEntity: nova vrsta je u oznaci copper_chests)
+	if (FBlockEntity* Entity = BlockEntities.Find(Other))
+	{
+		Entity->Type = Type;
+	}
+	SetBlockType(Other.X, Other.Y, Other.Z, Type, Def->WithPropertiesOf(*OtherDef, GetBlockStateAt(Other)));
 }
 
 bool AVoxelWorld::GetContainerPositions(const FIntVector& Pos, TArray<FIntVector>& OutPositions) const
@@ -152,7 +225,7 @@ bool AVoxelWorld::GetContainerPositions(const FIntVector& Pos, TArray<FIntVector
 		const FIntVector Other = Pos + ChestConnectedDirection(*Def, State);
 		const uint16 OtherState = GetBlockStateAt(Other);
 		const FString OtherType = Def->GetStatePropertyValue(OtherState, TEXT("type"));
-		if (GetBlockTypeAt(Other) == Type && OtherType != TEXT("single") && OtherType != ChestType
+		if (ChestCanConnectTo(Type, GetBlockTypeAt(Other)) && OtherType != TEXT("single") && OtherType != ChestType
 			&& Def->GetFacing(OtherState) == Def->GetFacing(State))
 		{
 			if (IsBlocked(Other))

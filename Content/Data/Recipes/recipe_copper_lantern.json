@@ -1,0 +1,22 @@
+{
+  "id": "copper_lantern",
+  "type": "shaped",
+  "pattern": [
+    "XXX",
+    "X#X",
+    "XXX"
+  ],
+  "key": {
+    "#": {
+      "item": "CopperTorch"
+    },
+    "X": {
+      "item": "CopperNugget"
+    }
+  },
+  "result": {
+    "item": "CopperLantern",
+    "count": 1
+  },
+  "gridSize": 3
+}

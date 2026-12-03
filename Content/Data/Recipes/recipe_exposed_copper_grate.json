@@ -1,0 +1,19 @@
+{
+  "id": "exposed_copper_grate",
+  "type": "shaped",
+  "pattern": [
+    " M ",
+    "M M",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "ExposedCopper"
+    }
+  },
+  "result": {
+    "item": "ExposedCopperGrate",
+    "count": 4
+  },
+  "gridSize": 3
+}

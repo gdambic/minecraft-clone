@@ -1,0 +1,28 @@
+{
+  "id": "copper_torch",
+  "type": "shaped",
+  "pattern": [
+    "C",
+    "X",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
+    },
+    "C": {
+      "item": "CopperNugget"
+    },
+    "X": {
+      "items": [
+        "Coal",
+        "Charcoal"
+      ]
+    }
+  },
+  "result": {
+    "item": "CopperTorch",
+    "count": 4
+  },
+  "gridSize": 3
+}

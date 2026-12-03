@@ -571,6 +571,230 @@
       "asset": "/Game/Audio/Events/block_composter_ready/S_4"
     }
   ],
+  "block.copper_chest.close": [
+    {
+      "source": "block/copper_chest/copper_chest_close1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_close/S_1"
+    },
+    {
+      "source": "block/copper_chest/copper_chest_close2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_close/S_2"
+    },
+    {
+      "source": "block/copper_chest/copper_chest_close3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_close/S_3"
+    }
+  ],
+  "block.copper_chest.open": [
+    {
+      "source": "block/copper_chest/copper_chest_open1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_open/S_1"
+    },
+    {
+      "source": "block/copper_chest/copper_chest_open2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_open/S_2"
+    },
+    {
+      "source": "block/copper_chest/copper_chest_open3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_open/S_3"
+    }
+  ],
+  "block.copper_chest_oxidized.close": [
+    {
+      "source": "block/copper_chest/copper_chest_oxidized_close1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_oxidized_close/S_1"
+    },
+    {
+      "source": "block/copper_chest/copper_chest_oxidized_close2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_oxidized_close/S_2"
+    },
+    {
+      "source": "block/copper_chest/copper_chest_oxidized_close3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_oxidized_close/S_3"
+    }
+  ],
+  "block.copper_chest_oxidized.open": [
+    {
+      "source": "block/copper_chest/copper_chest_oxidized_open1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_oxidized_open/S_1"
+    },
+    {
+      "source": "block/copper_chest/copper_chest_oxidized_open2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_oxidized_open/S_2"
+    },
+    {
+      "source": "block/copper_chest/copper_chest_oxidized_open3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_oxidized_open/S_3"
+    }
+  ],
+  "block.copper_chest_weathered.close": [
+    {
+      "source": "block/copper_chest/copper_chest_weathered_close1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_weathered_close/S_1"
+    },
+    {
+      "source": "block/copper_chest/copper_chest_weathered_close2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_weathered_close/S_2"
+    },
+    {
+      "source": "block/copper_chest/copper_chest_weathered_close3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_weathered_close/S_3"
+    }
+  ],
+  "block.copper_chest_weathered.open": [
+    {
+      "source": "block/copper_chest/copper_chest_weathered_open1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_weathered_open/S_1"
+    },
+    {
+      "source": "block/copper_chest/copper_chest_weathered_open2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_weathered_open/S_2"
+    },
+    {
+      "source": "block/copper_chest/copper_chest_weathered_open3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_chest_weathered_open/S_3"
+    }
+  ],
+  "block.copper_door.close": [
+    {
+      "source": "block/copper_door/toggle1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_door_close/S_1"
+    },
+    {
+      "source": "block/copper_door/toggle2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_door_close/S_2"
+    },
+    {
+      "source": "block/copper_door/toggle3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_door_close/S_3"
+    }
+  ],
+  "block.copper_door.open": [
+    {
+      "source": "block/copper_door/toggle1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_door_open/S_1"
+    },
+    {
+      "source": "block/copper_door/toggle2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_door_open/S_2"
+    },
+    {
+      "source": "block/copper_door/toggle2.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/block_copper_door_open/S_3"
+    },
+    {
+      "source": "block/copper_door/toggle3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_door_open/S_4"
+    },
+    {
+      "source": "block/copper_door/toggle3.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/block_copper_door_open/S_5"
+    }
+  ],
+  "block.copper_trapdoor.close": [
+    {
+      "source": "block/copper_trapdoor/toggle1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_trapdoor_close/S_1"
+    },
+    {
+      "source": "block/copper_trapdoor/toggle2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_trapdoor_close/S_2"
+    },
+    {
+      "source": "block/copper_trapdoor/toggle3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_trapdoor_close/S_3"
+    },
+    {
+      "source": "block/copper_trapdoor/toggle4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_trapdoor_close/S_4"
+    }
+  ],
+  "block.copper_trapdoor.open": [
+    {
+      "source": "block/copper_trapdoor/toggle1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_trapdoor_open/S_1"
+    },
+    {
+      "source": "block/copper_trapdoor/toggle2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_trapdoor_open/S_2"
+    },
+    {
+      "source": "block/copper_trapdoor/toggle3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_trapdoor_open/S_3"
+    },
+    {
+      "source": "block/copper_trapdoor/toggle4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/block_copper_trapdoor_open/S_4"
+    }
+  ],
   "block.decorated_pot.insert": [
     {
       "source": "block/decorated_pot/insert1.ogg",
@@ -1165,6 +1389,168 @@
       "asset": "/Game/Audio/Events/block_wooden_trapdoor_open/S_5"
     }
   ],
+  "item.axe.scrape": [
+    {
+      "source": "item/axe/scrape1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_axe_scrape/S_1"
+    },
+    {
+      "source": "item/axe/scrape1.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_axe_scrape/S_2"
+    },
+    {
+      "source": "item/axe/scrape1.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_axe_scrape/S_3"
+    },
+    {
+      "source": "item/axe/scrape2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_axe_scrape/S_4"
+    },
+    {
+      "source": "item/axe/scrape2.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_axe_scrape/S_5"
+    },
+    {
+      "source": "item/axe/scrape2.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_axe_scrape/S_6"
+    },
+    {
+      "source": "item/axe/scrape3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_axe_scrape/S_7"
+    },
+    {
+      "source": "item/axe/scrape3.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_axe_scrape/S_8"
+    },
+    {
+      "source": "item/axe/scrape3.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_axe_scrape/S_9"
+    }
+  ],
+  "item.axe.strip": [
+    {
+      "source": "item/axe/strip1.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_axe_strip/S_1"
+    },
+    {
+      "source": "item/axe/strip1.ogg",
+      "volume": 0.9,
+      "pitch": 0.85,
+      "asset": "/Game/Audio/Events/item_axe_strip/S_2"
+    },
+    {
+      "source": "item/axe/strip2.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_axe_strip/S_3"
+    },
+    {
+      "source": "item/axe/strip2.ogg",
+      "volume": 0.9,
+      "pitch": 0.85,
+      "asset": "/Game/Audio/Events/item_axe_strip/S_4"
+    },
+    {
+      "source": "item/axe/strip3.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_axe_strip/S_5"
+    },
+    {
+      "source": "item/axe/strip3.ogg",
+      "volume": 0.9,
+      "pitch": 0.85,
+      "asset": "/Game/Audio/Events/item_axe_strip/S_6"
+    },
+    {
+      "source": "item/axe/strip4.ogg",
+      "volume": 0.9,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_axe_strip/S_7"
+    },
+    {
+      "source": "item/axe/strip4.ogg",
+      "volume": 0.9,
+      "pitch": 0.85,
+      "asset": "/Game/Audio/Events/item_axe_strip/S_8"
+    }
+  ],
+  "item.axe.wax_off": [
+    {
+      "source": "item/axe/wax_off1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_axe_wax_off/S_1"
+    },
+    {
+      "source": "item/axe/wax_off1.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_axe_wax_off/S_2"
+    },
+    {
+      "source": "item/axe/wax_off1.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_axe_wax_off/S_3"
+    },
+    {
+      "source": "item/axe/wax_off2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_axe_wax_off/S_4"
+    },
+    {
+      "source": "item/axe/wax_off2.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_axe_wax_off/S_5"
+    },
+    {
+      "source": "item/axe/wax_off2.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_axe_wax_off/S_6"
+    },
+    {
+      "source": "item/axe/wax_off3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_axe_wax_off/S_7"
+    },
+    {
+      "source": "item/axe/wax_off3.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_axe_wax_off/S_8"
+    },
+    {
+      "source": "item/axe/wax_off3.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_axe_wax_off/S_9"
+    }
+  ],
   "item.bone_meal.use": [
     {
       "source": "item/bonemeal/bonemeal1.ogg",
@@ -1281,6 +1667,62 @@
       "volume": 1.0,
       "pitch": 1.1,
       "asset": "/Game/Audio/Events/item_dye_use/S_4"
+    }
+  ],
+  "item.honeycomb.wax_on": [
+    {
+      "source": "item/honeycomb/wax_on1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_honeycomb_wax_on/S_1"
+    },
+    {
+      "source": "item/honeycomb/wax_on1.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_honeycomb_wax_on/S_2"
+    },
+    {
+      "source": "item/honeycomb/wax_on1.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_honeycomb_wax_on/S_3"
+    },
+    {
+      "source": "item/honeycomb/wax_on2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_honeycomb_wax_on/S_4"
+    },
+    {
+      "source": "item/honeycomb/wax_on2.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_honeycomb_wax_on/S_5"
+    },
+    {
+      "source": "item/honeycomb/wax_on2.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_honeycomb_wax_on/S_6"
+    },
+    {
+      "source": "item/honeycomb/wax_on3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/item_honeycomb_wax_on/S_7"
+    },
+    {
+      "source": "item/honeycomb/wax_on3.ogg",
+      "volume": 1.0,
+      "pitch": 0.9,
+      "asset": "/Game/Audio/Events/item_honeycomb_wax_on/S_8"
+    },
+    {
+      "source": "item/honeycomb/wax_on3.ogg",
+      "volume": 1.0,
+      "pitch": 1.1,
+      "asset": "/Game/Audio/Events/item_honeycomb_wax_on/S_9"
     }
   ],
   "item.shovel.flatten": [

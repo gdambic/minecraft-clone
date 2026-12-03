@@ -1,0 +1,19 @@
+{
+  "id": "raw_copper_block",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "RawCopper"
+    }
+  },
+  "result": {
+    "item": "RawCopperBlock",
+    "count": 1
+  },
+  "gridSize": 3
+}

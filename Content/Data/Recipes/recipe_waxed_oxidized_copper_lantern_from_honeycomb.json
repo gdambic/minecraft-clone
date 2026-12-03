@@ -1,0 +1,17 @@
+{
+  "id": "waxed_oxidized_copper_lantern_from_honeycomb",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "OxidizedCopperLantern"
+    },
+    {
+      "item": "Honeycomb"
+    }
+  ],
+  "result": {
+    "item": "WaxedOxidizedCopperLantern",
+    "count": 1
+  },
+  "gridSize": 2
+}

@@ -1,0 +1,11 @@
+{
+  "id": "waxed_exposed_copper_grate_from_waxed_exposed_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "WaxedExposedCopper"
+  },
+  "result": {
+    "item": "WaxedExposedCopperGrate",
+    "count": 4
+  }
+}

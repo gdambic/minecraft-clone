@@ -1,0 +1,17 @@
+{
+  "id": "weathered_cut_copper_slab",
+  "type": "shaped",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "WeatheredCutCopper"
+    }
+  },
+  "result": {
+    "item": "WeatheredCutCopperSlab",
+    "count": 6
+  },
+  "gridSize": 3
+}

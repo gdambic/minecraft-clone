@@ -1,0 +1,18 @@
+{
+  "id": "waxed_cut_copper",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "WaxedCopperBlock"
+    }
+  },
+  "result": {
+    "item": "WaxedCutCopper",
+    "count": 4
+  },
+  "gridSize": 2
+}

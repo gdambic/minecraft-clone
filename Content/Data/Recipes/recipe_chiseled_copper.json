@@ -1,0 +1,18 @@
+{
+  "id": "chiseled_copper",
+  "type": "shaped",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": {
+      "item": "CutCopperSlab"
+    }
+  },
+  "result": {
+    "item": "ChiseledCopper",
+    "count": 1
+  },
+  "gridSize": 2
+}

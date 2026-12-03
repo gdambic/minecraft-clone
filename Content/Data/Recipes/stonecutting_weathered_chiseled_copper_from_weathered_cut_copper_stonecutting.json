@@ -1,0 +1,11 @@
+{
+  "id": "weathered_chiseled_copper_from_weathered_cut_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "WeatheredCutCopper"
+  },
+  "result": {
+    "item": "WeatheredChiseledCopper",
+    "count": 1
+  }
+}

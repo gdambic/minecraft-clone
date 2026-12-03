@@ -1,0 +1,19 @@
+{
+  "id": "oxidized_copper_grate",
+  "type": "shaped",
+  "pattern": [
+    " M ",
+    "M M",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "OxidizedCopper"
+    }
+  },
+  "result": {
+    "item": "OxidizedCopperGrate",
+    "count": 4
+  },
+  "gridSize": 3
+}

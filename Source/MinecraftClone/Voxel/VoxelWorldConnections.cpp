@@ -473,6 +473,23 @@ void AVoxelWorld::UpdateConnections(const FIntVector& Pos)
 		return;
 	}
 	const uint16 State = GetBlockStateAt(Pos);
+	// DoorBlock.updateShape: druga polovica je bilo koja vrata (instanceof DoorBlock) suprotne polovice; ova polovica
+	// postane njeno stanje s vlastitom polovicom, pa i njena vrsta (bakrena vrata koja oksidiraju ili dobiju vosak)
+	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Door)
+	{
+		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+		const FString Half = Def ? Def->GetStatePropertyValue(State, TEXT("half")) : FString();
+		const FIntVector Other = Pos + FIntVector(0, 0, Half == TEXT("lower") ? 1 : -1);
+		const EBlockType OtherType = GetBlockTypeAt(Other);
+		const FBlockDefinition* OtherDef = Registry && OtherType != Type && BehaviorByType[(uint16)OtherType] == EBlockBehavior::Door
+			? Registry->GetBlockDefinition(OtherType) : nullptr;
+		if (OtherDef && OtherDef->GetStatePropertyValue(GetBlockStateAt(Other), TEXT("half")) != Half)
+		{
+			SetBlockType(Pos.X, Pos.Y, Pos.Z, OtherType, OtherDef->WithStatePropertyValue(GetBlockStateAt(Other), TEXT("half"), Half));
+			return;
+		}
+	}
 	// DoorBlock.updateShape i DoublePlantBlock.updateShape: donja polovica bez gornje postaje zrak (ispadne
 	// kao blok bez alata, kao updateOrDestroy)
 	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Door || BehaviorByType[(uint16)Type] == EBlockBehavior::DoublePlant)

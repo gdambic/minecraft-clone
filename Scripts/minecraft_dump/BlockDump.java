@@ -350,6 +350,20 @@ public class BlockDump
 		Field potted = field("net.minecraft.world.level.block.FlowerPotBlock", "potted");
 		// Kompostiste: vjerojatnost da predmet podigne razinu (ComposterBlock.COMPOSTABLES, puni ga Bootstrap)
 		Map<?, ?> compostables = (Map<?, ?>) field("net.minecraft.world.level.block.ComposterBlock", "COMPOSTABLES").get(null);
+		// Bakar: sljedeci stupanj oksidacije (WeatheringCopper.NEXT_BY_BLOCK), stupanj i faktor vjerojatnosti
+		// (ChangeOverTimeBlock.getAge, getChanceModifier) i inacica s voskom (HoneycombItem.WAXABLES)
+		Map<?, ?> weatheringNext = (Map<?, ?>) ((java.util.function.Supplier<?>) field("net.minecraft.world.level.block.WeatheringCopper", "NEXT_BY_BLOCK").get(null)).get();
+		Map<?, ?> waxables = (Map<?, ?>) ((java.util.function.Supplier<?>) field("net.minecraft.world.item.HoneycombItem", "WAXABLES").get(null)).get();
+		Class<?> changeOverTimeClass = cls("net.minecraft.world.level.block.ChangeOverTimeBlock");
+		// Baklja: cestica plamena (TorchBlock.flameParticle); skrinja: zvuk otvaranja i zatvaranja (ChestBlock.openSound, closeSound)
+		Class<?> torchClass = cls("net.minecraft.world.level.block.TorchBlock");
+		Field flameParticle = field("net.minecraft.world.level.block.TorchBlock", "flameParticle");
+		Object particleRegistry = field("net.minecraft.core.registries.BuiltInRegistries", "PARTICLE_TYPE").get(null);
+		Class<?> chestClass = cls("net.minecraft.world.level.block.ChestBlock");
+		Field chestOpenSound = field("net.minecraft.world.level.block.ChestBlock", "openSound");
+		Field chestCloseSound = field("net.minecraft.world.level.block.ChestBlock", "closeSound");
+		Method changeAge = method("net.minecraft.world.level.block.ChangeOverTimeBlock", "getAge");
+		Method changeChance = method("net.minecraft.world.level.block.ChangeOverTimeBlock", "getChanceModifier");
 
 		// Vrata, poklopac i gumb nose BlockSetType (zvukovi, otvara li ga ruka), vrata ograde WoodType
 		Class<?> setTypeClass = cls("net.minecraft.world.level.block.state.properties.BlockSetType");
@@ -418,6 +432,30 @@ public class BlockDump
 				if (flowerPotClass.isInstance(block))
 				{
 					out.print(",\"potted\":" + quote(getKey.invoke(blockRegistry, potted.get(block))));
+				}
+				if (changeOverTimeClass.isInstance(block))
+				{
+					Enum<?> age = (Enum<?>) changeAge.invoke(block);
+					out.print(",\"weathering\":{\"age\":" + age.ordinal() + ",\"enum\":" + quote(obfToClass.getOrDefault(age.getDeclaringClass().getName(), age.getDeclaringClass().getName()))
+						+ ",\"chance\":" + number((Float) changeChance.invoke(block)));
+					if (weatheringNext.containsKey(block))
+					{
+						out.print(",\"next\":" + quote(getKey.invoke(blockRegistry, weatheringNext.get(block))));
+					}
+					out.print("}");
+				}
+				if (torchClass.isInstance(block))
+				{
+					out.print(",\"flameParticle\":" + quote(getKey.invoke(particleRegistry, flameParticle.get(block))));
+				}
+				if (chestClass.isInstance(block))
+				{
+					out.print(",\"chestSounds\":[" + quote(soundEventLocation.get(chestOpenSound.get(block)).toString()) + ","
+						+ quote(soundEventLocation.get(chestCloseSound.get(block)).toString()) + "]");
+				}
+				if (waxables.containsKey(block))
+				{
+					out.print(",\"waxed\":" + quote(getKey.invoke(blockRegistry, waxables.get(block))));
 				}
 				// Polje tipa BlockSetType ili WoodType u lancu klasa bloka
 				for (Class<?> c = block.getClass(); c != null; c = c.getSuperclass())

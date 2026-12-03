@@ -1,0 +1,22 @@
+{
+  "id": "copper_chain",
+  "type": "shaped",
+  "pattern": [
+    "N",
+    "I",
+    "N"
+  ],
+  "key": {
+    "I": {
+      "item": "CopperIngot"
+    },
+    "N": {
+      "item": "CopperNugget"
+    }
+  },
+  "result": {
+    "item": "CopperChain",
+    "count": 1
+  },
+  "gridSize": 3
+}

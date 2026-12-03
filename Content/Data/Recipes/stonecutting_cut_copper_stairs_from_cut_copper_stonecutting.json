@@ -1,0 +1,11 @@
+{
+  "id": "cut_copper_stairs_from_cut_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "CutCopper"
+  },
+  "result": {
+    "item": "CutCopperStairs",
+    "count": 1
+  }
+}

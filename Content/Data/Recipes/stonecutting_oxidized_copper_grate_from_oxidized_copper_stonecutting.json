@@ -1,0 +1,11 @@
+{
+  "id": "oxidized_copper_grate_from_oxidized_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "OxidizedCopper"
+  },
+  "result": {
+    "item": "OxidizedCopperGrate",
+    "count": 4
+  }
+}

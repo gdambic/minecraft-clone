@@ -1,0 +1,14 @@
+{
+  "id": "copper_ingot",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "CopperBlock"
+    }
+  ],
+  "result": {
+    "item": "CopperIngot",
+    "count": 9
+  },
+  "gridSize": 2
+}

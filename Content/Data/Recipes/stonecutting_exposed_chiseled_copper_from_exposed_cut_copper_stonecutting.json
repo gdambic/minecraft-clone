@@ -1,0 +1,11 @@
+{
+  "id": "exposed_chiseled_copper_from_exposed_cut_copper_stonecutting",
+  "type": "stonecutting",
+  "ingredient": {
+    "item": "ExposedCutCopper"
+  },
+  "result": {
+    "item": "ExposedChiseledCopper",
+    "count": 1
+  }
+}

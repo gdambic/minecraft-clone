@@ -1,0 +1,19 @@
+{
+  "id": "copper_door",
+  "type": "shaped",
+  "pattern": [
+    "##",
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "CopperIngot"
+    }
+  },
+  "result": {
+    "item": "CopperDoor",
+    "count": 3
+  },
+  "gridSize": 3
+}

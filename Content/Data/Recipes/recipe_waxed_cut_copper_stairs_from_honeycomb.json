@@ -1,0 +1,17 @@
+{
+  "id": "waxed_cut_copper_stairs_from_honeycomb",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "CutCopperStairs"
+    },
+    {
+      "item": "Honeycomb"
+    }
+  ],
+  "result": {
+    "item": "WaxedCutCopperStairs",
+    "count": 1
+  },
+  "gridSize": 2
+}
