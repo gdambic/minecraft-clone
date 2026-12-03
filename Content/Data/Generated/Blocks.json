@@ -107415,6 +107415,1376 @@
     "material": "/Game/Blocks/Materials/MI_CrackedStoneBricks.MI_CrackedStoneBricks"
   },
   {
+    "blockType": "CreeperHead",
+    "dropItemType": "CreeperHead",
+    "placeableFromItem": "CreeperHead",
+    "timeToDestroy": 1.5,
+    "soundGroup": "Stone",
+    "displayName": "Creeper Head",
+    "material": "/Game/Blocks/Materials/MI_CreeperHead.MI_CreeperHead",
+    "fullCube": false,
+    "behavior": "Skull",
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "powered": [
+        "false",
+        "true"
+      ],
+      "rotation": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+      ]
+    },
+    "collision": {
+      "powered=true,rotation=0": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=1": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=2": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=3": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=4": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=5": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=6": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=7": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=8": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=9": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=10": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=11": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=12": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=13": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=14": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=15": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=0": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=1": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=2": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=3": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=4": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=5": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=6": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=7": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=8": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=9": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=10": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=11": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=12": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=13": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=14": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=15": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ]
+    },
+    "model": {
+      "textureSize": [
+        64,
+        32
+      ],
+      "quads": [
+        {
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              0
+            ],
+            [
+              12.0,
+              8.0,
+              12.0,
+              8.0,
+              0
+            ],
+            [
+              12.0,
+              8.0,
+              4.0,
+              8.0,
+              8.0
+            ],
+            [
+              4.0,
+              8.0,
+              4.0,
+              16.0,
+              8.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              0.0,
+              4.0,
+              24.0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              4.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              12.0,
+              16.0,
+              0
+            ],
+            [
+              4.0,
+              0.0,
+              12.0,
+              24.0,
+              0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              8.0,
+              4.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              8.0,
+              12.0,
+              0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              12.0,
+              0,
+              16.0
+            ],
+            [
+              12.0,
+              0.0,
+              4.0,
+              8.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              8.0,
+              4.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              8.0,
+              4.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              4.0,
+              8.0,
+              16.0
+            ],
+            [
+              4.0,
+              0.0,
+              4.0,
+              16.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              8.0,
+              12.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              8.0,
+              4.0,
+              16.0,
+              8.0
+            ],
+            [
+              4.0,
+              0.0,
+              4.0,
+              16.0,
+              16.0
+            ],
+            [
+              4.0,
+              0.0,
+              12.0,
+              24.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              8.0,
+              12.0,
+              32.0,
+              8.0
+            ],
+            [
+              4.0,
+              8.0,
+              12.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              0.0,
+              12.0,
+              24.0,
+              16.0
+            ],
+            [
+              12.0,
+              0.0,
+              12.0,
+              32.0,
+              16.0
+            ]
+          ]
+        }
+      ]
+    },
+    "variants": {
+      "powered=true,rotation=0": {
+        "yaw": 0.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=1": {
+        "yaw": 22.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=2": {
+        "yaw": 45.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=3": {
+        "yaw": 67.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=4": {
+        "yaw": 90.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=5": {
+        "yaw": 112.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=6": {
+        "yaw": 135.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=7": {
+        "yaw": 157.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=8": {
+        "yaw": 180.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=9": {
+        "yaw": 202.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=10": {
+        "yaw": 225.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=11": {
+        "yaw": 247.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=12": {
+        "yaw": 270.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=13": {
+        "yaw": 292.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=14": {
+        "yaw": 315.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=15": {
+        "yaw": 337.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=0": {
+        "yaw": 0.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=1": {
+        "yaw": 22.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=2": {
+        "yaw": 45.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=3": {
+        "yaw": 67.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=4": {
+        "yaw": 90.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=5": {
+        "yaw": 112.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=6": {
+        "yaw": 135.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=7": {
+        "yaw": 157.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=8": {
+        "yaw": 180.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=9": {
+        "yaw": 202.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=10": {
+        "yaw": 225.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=11": {
+        "yaw": 247.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=12": {
+        "yaw": 270.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=13": {
+        "yaw": 292.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=14": {
+        "yaw": 315.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=15": {
+        "yaw": 337.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "blockType": "CreeperWallHead",
+    "dropItemType": "CreeperHead",
+    "placeableFromItem": "None",
+    "timeToDestroy": 1.5,
+    "soundGroup": "Stone",
+    "displayName": "Creeper Wall Head",
+    "material": "/Game/Blocks/Materials/MI_CreeperWallHead.MI_CreeperWallHead",
+    "behavior": "WallSkull",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "powered": [
+        "false",
+        "true"
+      ]
+    },
+    "collision": {
+      "facing=north,powered=true": [
+        [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      ],
+      "facing=north,powered=false": [
+        [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      ],
+      "facing=south,powered=true": [
+        [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      ],
+      "facing=south,powered=false": [
+        [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      ],
+      "facing=west,powered=true": [
+        [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      ],
+      "facing=west,powered=false": [
+        [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      ],
+      "facing=east,powered=true": [
+        [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      ],
+      "facing=east,powered=false": [
+        [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      ]
+    },
+    "model": {
+      "textureSize": [
+        64,
+        32
+      ],
+      "quads": [
+        {
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              12.0,
+              16.0,
+              16.0,
+              0
+            ],
+            [
+              12.0,
+              12.0,
+              16.0,
+              8.0,
+              0
+            ],
+            [
+              12.0,
+              12.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            [
+              4.0,
+              12.0,
+              8.0,
+              16.0,
+              8.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              4.0,
+              8.0,
+              24.0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              8.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              16.0,
+              16.0,
+              0
+            ],
+            [
+              4.0,
+              4.0,
+              16.0,
+              24.0,
+              0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              12.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              12.0,
+              16.0,
+              0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              16.0,
+              0,
+              16.0
+            ],
+            [
+              12.0,
+              4.0,
+              8.0,
+              8.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              12.0,
+              8.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              12.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              8.0,
+              8.0,
+              16.0
+            ],
+            [
+              4.0,
+              4.0,
+              8.0,
+              16.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              12.0,
+              16.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              12.0,
+              8.0,
+              16.0,
+              8.0
+            ],
+            [
+              4.0,
+              4.0,
+              8.0,
+              16.0,
+              16.0
+            ],
+            [
+              4.0,
+              4.0,
+              16.0,
+              24.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              12.0,
+              16.0,
+              32.0,
+              8.0
+            ],
+            [
+              4.0,
+              12.0,
+              16.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              4.0,
+              16.0,
+              24.0,
+              16.0
+            ],
+            [
+              12.0,
+              4.0,
+              16.0,
+              32.0,
+              16.0
+            ]
+          ]
+        }
+      ]
+    },
+    "variants": {
+      "facing=north,powered=true": {
+        "yaw": 0,
+        "shape": [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      },
+      "facing=north,powered=false": {
+        "yaw": 0,
+        "shape": [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      },
+      "facing=south,powered=true": {
+        "yaw": 180,
+        "shape": [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      },
+      "facing=south,powered=false": {
+        "yaw": 180,
+        "shape": [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      },
+      "facing=west,powered=true": {
+        "yaw": 270,
+        "shape": [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      },
+      "facing=west,powered=false": {
+        "yaw": 270,
+        "shape": [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      },
+      "facing=east,powered=true": {
+        "yaw": 90,
+        "shape": [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      },
+      "facing=east,powered=false": {
+        "yaw": 90,
+        "shape": [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      }
+    }
+  },
+  {
     "blockType": "CutCopper",
     "dropItemType": "CutCopper",
     "placeableFromItem": "CutCopper",
@@ -258041,6 +259411,1820 @@
     ]
   },
   {
+    "blockType": "PlayerHead",
+    "dropItemType": "PlayerHead",
+    "placeableFromItem": "PlayerHead",
+    "timeToDestroy": 1.5,
+    "soundGroup": "Stone",
+    "displayName": "Player Head",
+    "material": "/Game/Blocks/Materials/MI_PlayerHead.MI_PlayerHead",
+    "fullCube": false,
+    "behavior": "Skull",
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "powered": [
+        "false",
+        "true"
+      ],
+      "rotation": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+      ]
+    },
+    "collision": {
+      "powered=true,rotation=0": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=1": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=2": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=3": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=4": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=5": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=6": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=7": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=8": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=9": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=10": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=11": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=12": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=13": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=14": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=15": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=0": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=1": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=2": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=3": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=4": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=5": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=6": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=7": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=8": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=9": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=10": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=11": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=12": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=13": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=14": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=15": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ]
+    },
+    "model": {
+      "textureSize": [
+        64,
+        64
+      ],
+      "quads": [
+        {
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              0
+            ],
+            [
+              12.0,
+              8.0,
+              12.0,
+              8.0,
+              0
+            ],
+            [
+              12.0,
+              8.0,
+              4.0,
+              8.0,
+              8.0
+            ],
+            [
+              4.0,
+              8.0,
+              4.0,
+              16.0,
+              8.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              0.0,
+              4.0,
+              24.0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              4.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              12.0,
+              16.0,
+              0
+            ],
+            [
+              4.0,
+              0.0,
+              12.0,
+              24.0,
+              0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              8.0,
+              4.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              8.0,
+              12.0,
+              0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              12.0,
+              0,
+              16.0
+            ],
+            [
+              12.0,
+              0.0,
+              4.0,
+              8.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              8.0,
+              4.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              8.0,
+              4.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              4.0,
+              8.0,
+              16.0
+            ],
+            [
+              4.0,
+              0.0,
+              4.0,
+              16.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              8.0,
+              12.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              8.0,
+              4.0,
+              16.0,
+              8.0
+            ],
+            [
+              4.0,
+              0.0,
+              4.0,
+              16.0,
+              16.0
+            ],
+            [
+              4.0,
+              0.0,
+              12.0,
+              24.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              8.0,
+              12.0,
+              32.0,
+              8.0
+            ],
+            [
+              4.0,
+              8.0,
+              12.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              0.0,
+              12.0,
+              24.0,
+              16.0
+            ],
+            [
+              12.0,
+              0.0,
+              12.0,
+              32.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              8.25,
+              12.25,
+              48.0,
+              0
+            ],
+            [
+              12.25,
+              8.25,
+              12.25,
+              40.0,
+              0
+            ],
+            [
+              12.25,
+              8.25,
+              3.75,
+              40.0,
+              8.0
+            ],
+            [
+              3.75,
+              8.25,
+              3.75,
+              48.0,
+              8.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              -0.25,
+              3.75,
+              56.0,
+              8.0
+            ],
+            [
+              12.25,
+              -0.25,
+              3.75,
+              48.0,
+              8.0
+            ],
+            [
+              12.25,
+              -0.25,
+              12.25,
+              48.0,
+              0
+            ],
+            [
+              3.75,
+              -0.25,
+              12.25,
+              56.0,
+              0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              12.25,
+              8.25,
+              3.75,
+              40.0,
+              8.0
+            ],
+            [
+              12.25,
+              8.25,
+              12.25,
+              32.0,
+              8.0
+            ],
+            [
+              12.25,
+              -0.25,
+              12.25,
+              32.0,
+              16.0
+            ],
+            [
+              12.25,
+              -0.25,
+              3.75,
+              40.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              8.25,
+              3.75,
+              48.0,
+              8.0
+            ],
+            [
+              12.25,
+              8.25,
+              3.75,
+              40.0,
+              8.0
+            ],
+            [
+              12.25,
+              -0.25,
+              3.75,
+              40.0,
+              16.0
+            ],
+            [
+              3.75,
+              -0.25,
+              3.75,
+              48.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              8.25,
+              12.25,
+              56.0,
+              8.0
+            ],
+            [
+              3.75,
+              8.25,
+              3.75,
+              48.0,
+              8.0
+            ],
+            [
+              3.75,
+              -0.25,
+              3.75,
+              48.0,
+              16.0
+            ],
+            [
+              3.75,
+              -0.25,
+              12.25,
+              56.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "vertices": [
+            [
+              12.25,
+              8.25,
+              12.25,
+              64,
+              8.0
+            ],
+            [
+              3.75,
+              8.25,
+              12.25,
+              56.0,
+              8.0
+            ],
+            [
+              3.75,
+              -0.25,
+              12.25,
+              56.0,
+              16.0
+            ],
+            [
+              12.25,
+              -0.25,
+              12.25,
+              64,
+              16.0
+            ]
+          ]
+        }
+      ]
+    },
+    "variants": {
+      "powered=true,rotation=0": {
+        "yaw": 0.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=1": {
+        "yaw": 22.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=2": {
+        "yaw": 45.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=3": {
+        "yaw": 67.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=4": {
+        "yaw": 90.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=5": {
+        "yaw": 112.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=6": {
+        "yaw": 135.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=7": {
+        "yaw": 157.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=8": {
+        "yaw": 180.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=9": {
+        "yaw": 202.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=10": {
+        "yaw": 225.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=11": {
+        "yaw": 247.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=12": {
+        "yaw": 270.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=13": {
+        "yaw": 292.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=14": {
+        "yaw": 315.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=15": {
+        "yaw": 337.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=0": {
+        "yaw": 0.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=1": {
+        "yaw": 22.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=2": {
+        "yaw": 45.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=3": {
+        "yaw": 67.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=4": {
+        "yaw": 90.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=5": {
+        "yaw": 112.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=6": {
+        "yaw": 135.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=7": {
+        "yaw": 157.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=8": {
+        "yaw": 180.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=9": {
+        "yaw": 202.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=10": {
+        "yaw": 225.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=11": {
+        "yaw": 247.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=12": {
+        "yaw": 270.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=13": {
+        "yaw": 292.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=14": {
+        "yaw": 315.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=15": {
+        "yaw": 337.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "blockType": "PlayerWallHead",
+    "dropItemType": "PlayerHead",
+    "placeableFromItem": "None",
+    "timeToDestroy": 1.5,
+    "soundGroup": "Stone",
+    "displayName": "Player Wall Head",
+    "material": "/Game/Blocks/Materials/MI_PlayerWallHead.MI_PlayerWallHead",
+    "behavior": "WallSkull",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "powered": [
+        "false",
+        "true"
+      ]
+    },
+    "collision": {
+      "facing=north,powered=true": [
+        [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      ],
+      "facing=north,powered=false": [
+        [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      ],
+      "facing=south,powered=true": [
+        [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      ],
+      "facing=south,powered=false": [
+        [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      ],
+      "facing=west,powered=true": [
+        [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      ],
+      "facing=west,powered=false": [
+        [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      ],
+      "facing=east,powered=true": [
+        [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      ],
+      "facing=east,powered=false": [
+        [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      ]
+    },
+    "model": {
+      "textureSize": [
+        64,
+        64
+      ],
+      "quads": [
+        {
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              12.0,
+              16.0,
+              16.0,
+              0
+            ],
+            [
+              12.0,
+              12.0,
+              16.0,
+              8.0,
+              0
+            ],
+            [
+              12.0,
+              12.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            [
+              4.0,
+              12.0,
+              8.0,
+              16.0,
+              8.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              4.0,
+              8.0,
+              24.0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              8.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              16.0,
+              16.0,
+              0
+            ],
+            [
+              4.0,
+              4.0,
+              16.0,
+              24.0,
+              0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              12.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              12.0,
+              16.0,
+              0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              16.0,
+              0,
+              16.0
+            ],
+            [
+              12.0,
+              4.0,
+              8.0,
+              8.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              12.0,
+              8.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              12.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              8.0,
+              8.0,
+              16.0
+            ],
+            [
+              4.0,
+              4.0,
+              8.0,
+              16.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              12.0,
+              16.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              12.0,
+              8.0,
+              16.0,
+              8.0
+            ],
+            [
+              4.0,
+              4.0,
+              8.0,
+              16.0,
+              16.0
+            ],
+            [
+              4.0,
+              4.0,
+              16.0,
+              24.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              12.0,
+              16.0,
+              32.0,
+              8.0
+            ],
+            [
+              4.0,
+              12.0,
+              16.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              4.0,
+              16.0,
+              24.0,
+              16.0
+            ],
+            [
+              12.0,
+              4.0,
+              16.0,
+              32.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              12.25,
+              16.25,
+              48.0,
+              0
+            ],
+            [
+              12.25,
+              12.25,
+              16.25,
+              40.0,
+              0
+            ],
+            [
+              12.25,
+              12.25,
+              7.75,
+              40.0,
+              8.0
+            ],
+            [
+              3.75,
+              12.25,
+              7.75,
+              48.0,
+              8.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              3.75,
+              7.75,
+              56.0,
+              8.0
+            ],
+            [
+              12.25,
+              3.75,
+              7.75,
+              48.0,
+              8.0
+            ],
+            [
+              12.25,
+              3.75,
+              16.25,
+              48.0,
+              0
+            ],
+            [
+              3.75,
+              3.75,
+              16.25,
+              56.0,
+              0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              12.25,
+              12.25,
+              7.75,
+              40.0,
+              8.0
+            ],
+            [
+              12.25,
+              12.25,
+              16.25,
+              32.0,
+              8.0
+            ],
+            [
+              12.25,
+              3.75,
+              16.25,
+              32.0,
+              16.0
+            ],
+            [
+              12.25,
+              3.75,
+              7.75,
+              40.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              12.25,
+              7.75,
+              48.0,
+              8.0
+            ],
+            [
+              12.25,
+              12.25,
+              7.75,
+              40.0,
+              8.0
+            ],
+            [
+              12.25,
+              3.75,
+              7.75,
+              40.0,
+              16.0
+            ],
+            [
+              3.75,
+              3.75,
+              7.75,
+              48.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              12.25,
+              16.25,
+              56.0,
+              8.0
+            ],
+            [
+              3.75,
+              12.25,
+              7.75,
+              48.0,
+              8.0
+            ],
+            [
+              3.75,
+              3.75,
+              7.75,
+              48.0,
+              16.0
+            ],
+            [
+              3.75,
+              3.75,
+              16.25,
+              56.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "vertices": [
+            [
+              12.25,
+              12.25,
+              16.25,
+              64,
+              8.0
+            ],
+            [
+              3.75,
+              12.25,
+              16.25,
+              56.0,
+              8.0
+            ],
+            [
+              3.75,
+              3.75,
+              16.25,
+              56.0,
+              16.0
+            ],
+            [
+              12.25,
+              3.75,
+              16.25,
+              64,
+              16.0
+            ]
+          ]
+        }
+      ]
+    },
+    "variants": {
+      "facing=north,powered=true": {
+        "yaw": 0,
+        "shape": [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      },
+      "facing=north,powered=false": {
+        "yaw": 0,
+        "shape": [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      },
+      "facing=south,powered=true": {
+        "yaw": 180,
+        "shape": [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      },
+      "facing=south,powered=false": {
+        "yaw": 180,
+        "shape": [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      },
+      "facing=west,powered=true": {
+        "yaw": 270,
+        "shape": [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      },
+      "facing=west,powered=false": {
+        "yaw": 270,
+        "shape": [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      },
+      "facing=east,powered=true": {
+        "yaw": 90,
+        "shape": [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      },
+      "facing=east,powered=false": {
+        "yaw": 90,
+        "shape": [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      }
+    }
+  },
+  {
     "blockType": "Podzol",
     "dropItemType": "Podzol",
     "placeableFromItem": "Podzol",
@@ -311509,6 +314693,1376 @@
       13,
       14
     ]
+  },
+  {
+    "blockType": "SkeletonSkull",
+    "dropItemType": "SkeletonSkull",
+    "placeableFromItem": "SkeletonSkull",
+    "timeToDestroy": 1.5,
+    "soundGroup": "Stone",
+    "displayName": "Skeleton Skull",
+    "material": "/Game/Blocks/Materials/MI_SkeletonSkull.MI_SkeletonSkull",
+    "fullCube": false,
+    "behavior": "Skull",
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "powered": [
+        "false",
+        "true"
+      ],
+      "rotation": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+      ]
+    },
+    "collision": {
+      "powered=true,rotation=0": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=1": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=2": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=3": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=4": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=5": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=6": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=7": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=8": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=9": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=10": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=11": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=12": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=13": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=14": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=15": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=0": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=1": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=2": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=3": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=4": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=5": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=6": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=7": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=8": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=9": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=10": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=11": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=12": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=13": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=14": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=15": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ]
+    },
+    "model": {
+      "textureSize": [
+        64,
+        32
+      ],
+      "quads": [
+        {
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              0
+            ],
+            [
+              12.0,
+              8.0,
+              12.0,
+              8.0,
+              0
+            ],
+            [
+              12.0,
+              8.0,
+              4.0,
+              8.0,
+              8.0
+            ],
+            [
+              4.0,
+              8.0,
+              4.0,
+              16.0,
+              8.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              0.0,
+              4.0,
+              24.0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              4.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              12.0,
+              16.0,
+              0
+            ],
+            [
+              4.0,
+              0.0,
+              12.0,
+              24.0,
+              0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              8.0,
+              4.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              8.0,
+              12.0,
+              0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              12.0,
+              0,
+              16.0
+            ],
+            [
+              12.0,
+              0.0,
+              4.0,
+              8.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              8.0,
+              4.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              8.0,
+              4.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              4.0,
+              8.0,
+              16.0
+            ],
+            [
+              4.0,
+              0.0,
+              4.0,
+              16.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              8.0,
+              12.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              8.0,
+              4.0,
+              16.0,
+              8.0
+            ],
+            [
+              4.0,
+              0.0,
+              4.0,
+              16.0,
+              16.0
+            ],
+            [
+              4.0,
+              0.0,
+              12.0,
+              24.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              8.0,
+              12.0,
+              32.0,
+              8.0
+            ],
+            [
+              4.0,
+              8.0,
+              12.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              0.0,
+              12.0,
+              24.0,
+              16.0
+            ],
+            [
+              12.0,
+              0.0,
+              12.0,
+              32.0,
+              16.0
+            ]
+          ]
+        }
+      ]
+    },
+    "variants": {
+      "powered=true,rotation=0": {
+        "yaw": 0.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=1": {
+        "yaw": 22.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=2": {
+        "yaw": 45.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=3": {
+        "yaw": 67.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=4": {
+        "yaw": 90.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=5": {
+        "yaw": 112.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=6": {
+        "yaw": 135.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=7": {
+        "yaw": 157.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=8": {
+        "yaw": 180.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=9": {
+        "yaw": 202.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=10": {
+        "yaw": 225.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=11": {
+        "yaw": 247.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=12": {
+        "yaw": 270.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=13": {
+        "yaw": 292.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=14": {
+        "yaw": 315.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=15": {
+        "yaw": 337.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=0": {
+        "yaw": 0.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=1": {
+        "yaw": 22.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=2": {
+        "yaw": 45.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=3": {
+        "yaw": 67.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=4": {
+        "yaw": 90.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=5": {
+        "yaw": 112.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=6": {
+        "yaw": 135.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=7": {
+        "yaw": 157.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=8": {
+        "yaw": 180.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=9": {
+        "yaw": 202.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=10": {
+        "yaw": 225.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=11": {
+        "yaw": 247.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=12": {
+        "yaw": 270.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=13": {
+        "yaw": 292.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=14": {
+        "yaw": 315.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=15": {
+        "yaw": 337.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "blockType": "SkeletonWallSkull",
+    "dropItemType": "SkeletonSkull",
+    "placeableFromItem": "None",
+    "timeToDestroy": 1.5,
+    "soundGroup": "Stone",
+    "displayName": "Skeleton Wall Skull",
+    "material": "/Game/Blocks/Materials/MI_SkeletonWallSkull.MI_SkeletonWallSkull",
+    "behavior": "WallSkull",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "powered": [
+        "false",
+        "true"
+      ]
+    },
+    "collision": {
+      "facing=north,powered=true": [
+        [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      ],
+      "facing=north,powered=false": [
+        [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      ],
+      "facing=south,powered=true": [
+        [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      ],
+      "facing=south,powered=false": [
+        [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      ],
+      "facing=west,powered=true": [
+        [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      ],
+      "facing=west,powered=false": [
+        [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      ],
+      "facing=east,powered=true": [
+        [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      ],
+      "facing=east,powered=false": [
+        [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      ]
+    },
+    "model": {
+      "textureSize": [
+        64,
+        32
+      ],
+      "quads": [
+        {
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              12.0,
+              16.0,
+              16.0,
+              0
+            ],
+            [
+              12.0,
+              12.0,
+              16.0,
+              8.0,
+              0
+            ],
+            [
+              12.0,
+              12.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            [
+              4.0,
+              12.0,
+              8.0,
+              16.0,
+              8.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              4.0,
+              8.0,
+              24.0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              8.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              16.0,
+              16.0,
+              0
+            ],
+            [
+              4.0,
+              4.0,
+              16.0,
+              24.0,
+              0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              12.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              12.0,
+              16.0,
+              0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              16.0,
+              0,
+              16.0
+            ],
+            [
+              12.0,
+              4.0,
+              8.0,
+              8.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              12.0,
+              8.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              12.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              8.0,
+              8.0,
+              16.0
+            ],
+            [
+              4.0,
+              4.0,
+              8.0,
+              16.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              12.0,
+              16.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              12.0,
+              8.0,
+              16.0,
+              8.0
+            ],
+            [
+              4.0,
+              4.0,
+              8.0,
+              16.0,
+              16.0
+            ],
+            [
+              4.0,
+              4.0,
+              16.0,
+              24.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              12.0,
+              16.0,
+              32.0,
+              8.0
+            ],
+            [
+              4.0,
+              12.0,
+              16.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              4.0,
+              16.0,
+              24.0,
+              16.0
+            ],
+            [
+              12.0,
+              4.0,
+              16.0,
+              32.0,
+              16.0
+            ]
+          ]
+        }
+      ]
+    },
+    "variants": {
+      "facing=north,powered=true": {
+        "yaw": 0,
+        "shape": [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      },
+      "facing=north,powered=false": {
+        "yaw": 0,
+        "shape": [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      },
+      "facing=south,powered=true": {
+        "yaw": 180,
+        "shape": [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      },
+      "facing=south,powered=false": {
+        "yaw": 180,
+        "shape": [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      },
+      "facing=west,powered=true": {
+        "yaw": 270,
+        "shape": [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      },
+      "facing=west,powered=false": {
+        "yaw": 270,
+        "shape": [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      },
+      "facing=east,powered=true": {
+        "yaw": 90,
+        "shape": [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      },
+      "facing=east,powered=false": {
+        "yaw": 90,
+        "shape": [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      }
+    }
   },
   {
     "blockType": "SlimeBlock",
@@ -404566,5 +409120,1819 @@
     "soundGroup": "Wool",
     "displayName": "Yellow Wool",
     "material": "/Game/Blocks/Materials/MI_YellowWool.MI_YellowWool"
+  },
+  {
+    "blockType": "ZombieHead",
+    "dropItemType": "ZombieHead",
+    "placeableFromItem": "ZombieHead",
+    "timeToDestroy": 1.5,
+    "soundGroup": "Stone",
+    "displayName": "Zombie Head",
+    "material": "/Game/Blocks/Materials/MI_ZombieHead.MI_ZombieHead",
+    "fullCube": false,
+    "behavior": "Skull",
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "powered": [
+        "false",
+        "true"
+      ],
+      "rotation": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+      ]
+    },
+    "collision": {
+      "powered=true,rotation=0": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=1": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=2": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=3": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=4": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=5": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=6": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=7": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=8": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=9": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=10": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=11": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=12": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=13": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=14": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=true,rotation=15": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=0": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=1": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=2": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=3": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=4": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=5": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=6": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=7": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=8": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=9": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=10": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=11": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=12": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=13": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=14": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ],
+      "powered=false,rotation=15": [
+        [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      ]
+    },
+    "model": {
+      "textureSize": [
+        64,
+        64
+      ],
+      "quads": [
+        {
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              8.0,
+              12.0,
+              16.0,
+              0
+            ],
+            [
+              12.0,
+              8.0,
+              12.0,
+              8.0,
+              0
+            ],
+            [
+              12.0,
+              8.0,
+              4.0,
+              8.0,
+              8.0
+            ],
+            [
+              4.0,
+              8.0,
+              4.0,
+              16.0,
+              8.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              0.0,
+              4.0,
+              24.0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              4.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              12.0,
+              16.0,
+              0
+            ],
+            [
+              4.0,
+              0.0,
+              12.0,
+              24.0,
+              0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              8.0,
+              4.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              8.0,
+              12.0,
+              0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              12.0,
+              0,
+              16.0
+            ],
+            [
+              12.0,
+              0.0,
+              4.0,
+              8.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              8.0,
+              4.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              8.0,
+              4.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              0.0,
+              4.0,
+              8.0,
+              16.0
+            ],
+            [
+              4.0,
+              0.0,
+              4.0,
+              16.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              8.0,
+              12.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              8.0,
+              4.0,
+              16.0,
+              8.0
+            ],
+            [
+              4.0,
+              0.0,
+              4.0,
+              16.0,
+              16.0
+            ],
+            [
+              4.0,
+              0.0,
+              12.0,
+              24.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              8.0,
+              12.0,
+              32.0,
+              8.0
+            ],
+            [
+              4.0,
+              8.0,
+              12.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              0.0,
+              12.0,
+              24.0,
+              16.0
+            ],
+            [
+              12.0,
+              0.0,
+              12.0,
+              32.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              8.25,
+              12.25,
+              48.0,
+              0
+            ],
+            [
+              12.25,
+              8.25,
+              12.25,
+              40.0,
+              0
+            ],
+            [
+              12.25,
+              8.25,
+              3.75,
+              40.0,
+              8.0
+            ],
+            [
+              3.75,
+              8.25,
+              3.75,
+              48.0,
+              8.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              -0.25,
+              3.75,
+              56.0,
+              8.0
+            ],
+            [
+              12.25,
+              -0.25,
+              3.75,
+              48.0,
+              8.0
+            ],
+            [
+              12.25,
+              -0.25,
+              12.25,
+              48.0,
+              0
+            ],
+            [
+              3.75,
+              -0.25,
+              12.25,
+              56.0,
+              0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              12.25,
+              8.25,
+              3.75,
+              40.0,
+              8.0
+            ],
+            [
+              12.25,
+              8.25,
+              12.25,
+              32.0,
+              8.0
+            ],
+            [
+              12.25,
+              -0.25,
+              12.25,
+              32.0,
+              16.0
+            ],
+            [
+              12.25,
+              -0.25,
+              3.75,
+              40.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              8.25,
+              3.75,
+              48.0,
+              8.0
+            ],
+            [
+              12.25,
+              8.25,
+              3.75,
+              40.0,
+              8.0
+            ],
+            [
+              12.25,
+              -0.25,
+              3.75,
+              40.0,
+              16.0
+            ],
+            [
+              3.75,
+              -0.25,
+              3.75,
+              48.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              8.25,
+              12.25,
+              56.0,
+              8.0
+            ],
+            [
+              3.75,
+              8.25,
+              3.75,
+              48.0,
+              8.0
+            ],
+            [
+              3.75,
+              -0.25,
+              3.75,
+              48.0,
+              16.0
+            ],
+            [
+              3.75,
+              -0.25,
+              12.25,
+              56.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "vertices": [
+            [
+              12.25,
+              8.25,
+              12.25,
+              64,
+              8.0
+            ],
+            [
+              3.75,
+              8.25,
+              12.25,
+              56.0,
+              8.0
+            ],
+            [
+              3.75,
+              -0.25,
+              12.25,
+              56.0,
+              16.0
+            ],
+            [
+              12.25,
+              -0.25,
+              12.25,
+              64,
+              16.0
+            ]
+          ]
+        }
+      ]
+    },
+    "variants": {
+      "powered=true,rotation=0": {
+        "yaw": 0.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=1": {
+        "yaw": 22.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=2": {
+        "yaw": 45.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=3": {
+        "yaw": 67.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=4": {
+        "yaw": 90.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=5": {
+        "yaw": 112.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=6": {
+        "yaw": 135.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=7": {
+        "yaw": 157.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=8": {
+        "yaw": 180.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=9": {
+        "yaw": 202.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=10": {
+        "yaw": 225.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=11": {
+        "yaw": 247.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=12": {
+        "yaw": 270.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=13": {
+        "yaw": 292.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=14": {
+        "yaw": 315.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=true,rotation=15": {
+        "yaw": 337.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=0": {
+        "yaw": 0.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=1": {
+        "yaw": 22.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=2": {
+        "yaw": 45.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=3": {
+        "yaw": 67.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=4": {
+        "yaw": 90.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=5": {
+        "yaw": 112.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=6": {
+        "yaw": 135.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=7": {
+        "yaw": 157.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=8": {
+        "yaw": 180.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=9": {
+        "yaw": 202.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=10": {
+        "yaw": 225.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=11": {
+        "yaw": 247.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=12": {
+        "yaw": 270.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=13": {
+        "yaw": 292.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=14": {
+        "yaw": 315.0,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      },
+      "powered=false,rotation=15": {
+        "yaw": 337.5,
+        "shape": [
+          4,
+          0,
+          4,
+          12,
+          8,
+          12
+        ]
+      }
+    }
+  },
+  {
+    "blockType": "ZombieWallHead",
+    "dropItemType": "ZombieHead",
+    "placeableFromItem": "None",
+    "timeToDestroy": 1.5,
+    "soundGroup": "Stone",
+    "displayName": "Zombie Wall Head",
+    "material": "/Game/Blocks/Materials/MI_ZombieWallHead.MI_ZombieWallHead",
+    "behavior": "WallSkull",
+    "fullCube": false,
+    "blocksLight": false,
+    "sturdy": false,
+    "properties": {
+      "facing": [
+        "north",
+        "south",
+        "west",
+        "east"
+      ],
+      "powered": [
+        "false",
+        "true"
+      ]
+    },
+    "collision": {
+      "facing=north,powered=true": [
+        [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      ],
+      "facing=north,powered=false": [
+        [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      ],
+      "facing=south,powered=true": [
+        [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      ],
+      "facing=south,powered=false": [
+        [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      ],
+      "facing=west,powered=true": [
+        [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      ],
+      "facing=west,powered=false": [
+        [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      ],
+      "facing=east,powered=true": [
+        [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      ],
+      "facing=east,powered=false": [
+        [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      ]
+    },
+    "model": {
+      "textureSize": [
+        64,
+        64
+      ],
+      "quads": [
+        {
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              12.0,
+              16.0,
+              16.0,
+              0
+            ],
+            [
+              12.0,
+              12.0,
+              16.0,
+              8.0,
+              0
+            ],
+            [
+              12.0,
+              12.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            [
+              4.0,
+              12.0,
+              8.0,
+              16.0,
+              8.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              4.0,
+              8.0,
+              24.0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              8.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              16.0,
+              16.0,
+              0
+            ],
+            [
+              4.0,
+              4.0,
+              16.0,
+              24.0,
+              0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              12.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              12.0,
+              16.0,
+              0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              16.0,
+              0,
+              16.0
+            ],
+            [
+              12.0,
+              4.0,
+              8.0,
+              8.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              12.0,
+              8.0,
+              16.0,
+              8.0
+            ],
+            [
+              12.0,
+              12.0,
+              8.0,
+              8.0,
+              8.0
+            ],
+            [
+              12.0,
+              4.0,
+              8.0,
+              8.0,
+              16.0
+            ],
+            [
+              4.0,
+              4.0,
+              8.0,
+              16.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              4.0,
+              12.0,
+              16.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              12.0,
+              8.0,
+              16.0,
+              8.0
+            ],
+            [
+              4.0,
+              4.0,
+              8.0,
+              16.0,
+              16.0
+            ],
+            [
+              4.0,
+              4.0,
+              16.0,
+              24.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "vertices": [
+            [
+              12.0,
+              12.0,
+              16.0,
+              32.0,
+              8.0
+            ],
+            [
+              4.0,
+              12.0,
+              16.0,
+              24.0,
+              8.0
+            ],
+            [
+              4.0,
+              4.0,
+              16.0,
+              24.0,
+              16.0
+            ],
+            [
+              12.0,
+              4.0,
+              16.0,
+              32.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              12.25,
+              16.25,
+              48.0,
+              0
+            ],
+            [
+              12.25,
+              12.25,
+              16.25,
+              40.0,
+              0
+            ],
+            [
+              12.25,
+              12.25,
+              7.75,
+              40.0,
+              8.0
+            ],
+            [
+              3.75,
+              12.25,
+              7.75,
+              48.0,
+              8.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              3.75,
+              7.75,
+              56.0,
+              8.0
+            ],
+            [
+              12.25,
+              3.75,
+              7.75,
+              48.0,
+              8.0
+            ],
+            [
+              12.25,
+              3.75,
+              16.25,
+              48.0,
+              0
+            ],
+            [
+              3.75,
+              3.75,
+              16.25,
+              56.0,
+              0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              12.25,
+              12.25,
+              7.75,
+              40.0,
+              8.0
+            ],
+            [
+              12.25,
+              12.25,
+              16.25,
+              32.0,
+              8.0
+            ],
+            [
+              12.25,
+              3.75,
+              16.25,
+              32.0,
+              16.0
+            ],
+            [
+              12.25,
+              3.75,
+              7.75,
+              40.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              12.25,
+              7.75,
+              48.0,
+              8.0
+            ],
+            [
+              12.25,
+              12.25,
+              7.75,
+              40.0,
+              8.0
+            ],
+            [
+              12.25,
+              3.75,
+              7.75,
+              40.0,
+              16.0
+            ],
+            [
+              3.75,
+              3.75,
+              7.75,
+              48.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "vertices": [
+            [
+              3.75,
+              12.25,
+              16.25,
+              56.0,
+              8.0
+            ],
+            [
+              3.75,
+              12.25,
+              7.75,
+              48.0,
+              8.0
+            ],
+            [
+              3.75,
+              3.75,
+              7.75,
+              48.0,
+              16.0
+            ],
+            [
+              3.75,
+              3.75,
+              16.25,
+              56.0,
+              16.0
+            ]
+          ]
+        },
+        {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "vertices": [
+            [
+              12.25,
+              12.25,
+              16.25,
+              64,
+              8.0
+            ],
+            [
+              3.75,
+              12.25,
+              16.25,
+              56.0,
+              8.0
+            ],
+            [
+              3.75,
+              3.75,
+              16.25,
+              56.0,
+              16.0
+            ],
+            [
+              12.25,
+              3.75,
+              16.25,
+              64,
+              16.0
+            ]
+          ]
+        }
+      ]
+    },
+    "variants": {
+      "facing=north,powered=true": {
+        "yaw": 0,
+        "shape": [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      },
+      "facing=north,powered=false": {
+        "yaw": 0,
+        "shape": [
+          4,
+          4,
+          8,
+          12,
+          12,
+          16
+        ]
+      },
+      "facing=south,powered=true": {
+        "yaw": 180,
+        "shape": [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      },
+      "facing=south,powered=false": {
+        "yaw": 180,
+        "shape": [
+          4,
+          4,
+          0,
+          12,
+          12,
+          8
+        ]
+      },
+      "facing=west,powered=true": {
+        "yaw": 270,
+        "shape": [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      },
+      "facing=west,powered=false": {
+        "yaw": 270,
+        "shape": [
+          8,
+          4,
+          4,
+          16,
+          12,
+          12
+        ]
+      },
+      "facing=east,powered=true": {
+        "yaw": 90,
+        "shape": [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      },
+      "facing=east,powered=false": {
+        "yaw": 90,
+        "shape": [
+          0,
+          4,
+          4,
+          8,
+          12,
+          12
+        ]
+      }
+    }
   }
 ]

@@ -631,6 +631,11 @@ public class BlockDump
 			// Zvono (BellModel): tijelo s rubom, koje se ljulja oko pomaka dijela bell_body
 			out.print(",\n\"bell_body\":" + modelPart(bakeRoot.invoke(method("net.minecraft.client.model.object.bell.BellModel", "createBodyLayer").invoke(null))));
 
+			// Glave mobova (SkullModel, LayerDefinitions): kostur i creeper samo glava (64 x 32), zombi i igrac i sesir (64 x 64)
+			String skullModel = "net.minecraft.client.model.object.skull.SkullModel";
+			out.print(",\n\"skull_mob\":" + modelPart(bakeRoot.invoke(method(skullModel, "createMobHeadLayer").invoke(null))));
+			out.print(",\n\"skull_humanoid\":" + modelPart(bakeRoot.invoke(method(skullModel, "createHumanoidHeadLayer").invoke(null))));
+
 			// Zvukovi bloka po SoundType: dogadaji (block.glass.break...) te glasnoca i visina
 			out.println("\n},\"soundTypes\":{");
 			String soundTypeClass = "net.minecraft.world.level.block.SoundType";

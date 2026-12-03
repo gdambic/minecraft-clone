@@ -1447,6 +1447,19 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			}
 			continue;
 		}
+		if (WallDef->Behavior == EBlockBehavior::WallSkull)
+		{
+			// WallSkullBlock.getStateForPlacement: prvi vodoravni smjer s popisa u kojem susjed nije
+			// zamjenjiv (canBeReplaced, zrak jest); glava gleda od njega i ne treba mu cvrstu stranicu
+			const FIntVector Neighbor = GridPosition + Direction;
+			if (GetBlockTypeAt(Neighbor) == EBlockType::Air || IsReplaceableFor(Neighbor, Item))
+			{
+				continue;
+			}
+			bWallStateFound = true;
+			WallState = WallDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Direction * -1));
+			break;
+		}
 		// WallTorchBlock i WallSignBlock.getStateForPlacement: prvi vodoravni smjer s popisa
 		// u kojem blok iza moze nositi baklju ili znak; gleda od njega
 		const uint16 Candidate = WallDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Direction * -1));
@@ -1469,6 +1482,12 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 	else if (BlockDef->Behavior == EBlockBehavior::CeilingHangingSign)
 	{
 		State = GetCeilingHangingSignState(*BlockDef, GridPosition, YRot, bSecondaryUse);
+	}
+	else if (BlockDef->Behavior == EBlockBehavior::Skull)
+	{
+		// SkullBlock.getStateForPlacement: RotationSegment.convertToSegment(yRot), bez +180 kao kod znaka;
+		// lice modela gleda na sjever pri rotation 0, dakle prema igracu
+		State = BlockDef->WithStatePropertyValue(0, TEXT("rotation"), FString::FromInt(SignRotationSegment(YRot)));
 	}
 
 	// StandingAndWallBlockItem.getPlacementState: prolazi istim popisom, preskace smjer suprotan

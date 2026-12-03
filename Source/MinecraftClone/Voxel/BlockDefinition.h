@@ -94,7 +94,9 @@ enum class EBlockBehavior : uint8
 	AmethystCluster,    // AmethystClusterBlock (pupoljak i grozd ametista): facing = kliknuta stranica, na cvrstoj stranici bloka iza sebe
 	Slime,              // SlimeBlock: odbije lika koji padne na njega (bez Shifta) i uspori onoga koji hoda po njemu (UVoxelCharacterMovement)
 	Cobweb,             // WebBlock: lik u njemu se krece pomakom pomnozenim s (0.25, 0.05, 0.25), brzina mu se svaki tick ponisti
-	Bell                // BellBlock: pod, strop, jedan ili dva zida; desni klik po pravoj strani zazvoni i zaljulja tijelo (shaking, nije Minecraftovo)
+	Bell,               // BellBlock: pod, strop, jedan ili dva zida; desni klik po pravoj strani zazvoni i zaljulja tijelo (shaking, nije Minecraftovo)
+	Skull,              // SkullBlock (glava moba): rotation (16 smjerova) prema igracu; bez uvjeta opstanka
+	WallSkull           // WallSkullBlock: facing od prvog vodoravnog susjeda koji nije zamjenjiv; ne otpada kad ga nestane
 };
 
 /**

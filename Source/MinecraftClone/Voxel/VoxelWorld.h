@@ -460,6 +460,9 @@ public:
 	/** voxel.belltest: zvono (postavljanje, oslonac, zidovi, zvonjava po strani, ljuljanje; dio 9e, [BELL]) */
 	float RunBellTest();
 
+	/** voxel.skulltest: glave mobova (podaci, model, obris, postavljanje na pod i zid, opstanak, plijen; dio 9f, [SKULL]) */
+	float RunSkullTest();
+
 	// === ZVONO (VoxelWorldBell.cpp, Docs/PLAN_AllBlocks.md, dio 9e) ===
 
 	/**

@@ -720,5 +720,13 @@ enum class EBlockType : uint16
 	SmallAmethystBud,
 	Cobweb,
 	SlimeBlock,
-	Bell
+	Bell,
+	CreeperHead,
+	CreeperWallHead,
+	PlayerHead,
+	PlayerWallHead,
+	SkeletonSkull,
+	SkeletonWallSkull,
+	ZombieHead,
+	ZombieWallHead
 };

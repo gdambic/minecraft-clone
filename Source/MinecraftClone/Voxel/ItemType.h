@@ -753,5 +753,9 @@ enum class EItemType : uint16
 	SlimeBlock,
 	String,
 	SlimeBall,
-	Bell
+	Bell,
+	CreeperHead,
+	PlayerHead,
+	SkeletonSkull,
+	ZombieHead
 };

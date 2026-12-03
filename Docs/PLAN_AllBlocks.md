@@ -1,6 +1,6 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 8 su gotovi (vidi "Što je napravljeno" na kraju). U radu je korak 9, dijelovi 9a do 9e su gotovi, sljedeći je 9f.
+Stanje: odluke su donesene, koraci 1 do 9 su gotovi (vidi "Što je napravljeno" na kraju). Sljedeći je korak 10.
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
 korak rada počinje čitanjem klase bloka i podataka iz jara, kao kod baklji i peći.
@@ -1457,3 +1457,23 @@ svakog zakreta okvira okrene natrag. Generator usput svojstva kojih Minecraft ne
 Provjera: `voxel.belltest` (`[BELL] test GOTOVO: neuspjelih provjera 0 -> OK`), 8 provjera: podaci, obris po stanju,
 postavljanje (pod, strop, zid, dva zida, bok ploče, bez oslonca), zidovi (jedan i dva, otpadanje s plijenom), zvonjava po
 strani, ljuljanje (smjer i kut ruba tijela, novi udarac, kraj nakon 50 tickova), lom dok se ljulja i plijen.
+
+Korak 9, dio 9f, gotov je, a s njim i cijeli korak 9: glave mobova. Lubanja kostura, glava zombija, creepera i igrača postoje
+kao predmeti, a svaka kao stojeći i zidni blok. Predmet je `StandingAndWallBlockItem` kao baklja i znak: klik na pod daje
+stojeću glavu okrenutu licem prema igraču u jednom od 16 smjerova (`SkullBlock.getStateForPlacement`, `rotation` je segment
+kuta pogleda, bez +180 kao kod znaka), a klik na bok bloka ili donju stranicu stropa daje zidnu glavu kad je u vodoravnom smjeru
+pogleda susjed koji nije zamjenjiv (`WallSkullBlock.getStateForPlacement`: zrak i trava nisu zid, ali ne traži ni čvrstu
+stranicu). Klik na pod uz zid daje stojeću glavu, jer je prvi smjer uvijek suprotan kliknutoj stranici. Glava nema uvjet
+opstanka i ne otpada kad nestane pod ili zid. Svojstvo `powered` ostaje false, jer ga postavlja samo signal redstonea. Glave
+nemaju izvor u igri osim izložbe (stojeća glava ondje gleda prema igraču, zidna se ne izlaže), a ispuste same sebe. Nošenje
+na glavi čeka oklop, a lice za maskiranje od stvorenja čeka creepera i kostura.
+
+Model crta `SkullBlockRenderer` iz `SkullModel` (dump ga ispisuje kao `skull_mob` i `skull_humanoid`): kostur i creeper samo
+glavu s teksturom 64 x 32, zombi i igrač i šešir 0.25 piksela veći s teksturom 64 x 64; igrač ima zadanu kožu (`slim/steve`).
+Generator model slaže pomakom, mjerilom (-1, -1, 1) i zakretom glave kao renderer, pa je zakret svakog stanja isti `yaw` kao
+kod znaka. Ikona predmeta slijedi `SkullSpecialRenderer` (glava okrenuta za 180) i `template_skull` (pomak 3 piksela, mjerilo
+1 umjesto 0.625 bloka), pa je lice slijeva kao u Minecraftovom inventaru. Kostur withera i piglin su Netherovi, zmaj Endov.
+
+Provjera: `voxel.skulltest` (`[SKULL] test GOTOVO: neuspjelih provjera 0 -> OK`), 6 provjera: podaci, model (veličina, šešir,
+smjer lica po stanju), obris, postavljanje (pod u dva smjera, bok, pod uz zid, strop sa zidom i s travom), opstanak bez poda i
+zida, plijen.

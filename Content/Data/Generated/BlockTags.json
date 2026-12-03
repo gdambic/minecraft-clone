@@ -1035,6 +1035,7 @@
     "CrackedDeepslateTiles",
     "CrackedStoneBricks",
     "CraftingTable",
+    "CreeperHead",
     "CutCopper",
     "CutCopperSlab",
     "CutCopperStairs",
@@ -1254,6 +1255,7 @@
     "PinkStainedGlassPane",
     "PinkTerracotta",
     "PinkWool",
+    "PlayerHead",
     "Podzol",
     "PolishedAndesite",
     "PolishedAndesiteSlab",
@@ -1338,6 +1340,7 @@
     "SandstoneSlab",
     "SandstoneStairs",
     "SandstoneWall",
+    "SkeletonSkull",
     "SlimeBlock",
     "SmallAmethystBud",
     "Smoker",
@@ -1466,7 +1469,8 @@
     "YellowStainedGlass",
     "YellowStainedGlassPane",
     "YellowTerracotta",
-    "YellowWool"
+    "YellowWool",
+    "ZombieHead"
   ],
   "redstone_conductor": [
     "AcaciaLog",

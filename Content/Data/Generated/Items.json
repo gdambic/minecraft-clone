@@ -1255,6 +1255,15 @@
     }
   },
   {
+    "itemType": "CreeperHead",
+    "wallBlock": "CreeperWallHead",
+    "displayName": "Creeper Head",
+    "display": {
+      "type": "sprite",
+      "texture": "CreeperHead"
+    }
+  },
+  {
     "itemType": "CutCopper",
     "displayName": "Cut Copper",
     "material": "/Game/Blocks/Materials/MI_CutCopper.MI_CutCopper",
@@ -3427,6 +3436,15 @@
     }
   },
   {
+    "itemType": "PlayerHead",
+    "wallBlock": "PlayerWallHead",
+    "displayName": "Player Head",
+    "display": {
+      "type": "sprite",
+      "texture": "PlayerHead"
+    }
+  },
+  {
     "itemType": "Podzol",
     "displayName": "Podzol",
     "material": "/Game/Blocks/Materials/MI_Podzol.MI_Podzol",
@@ -3946,6 +3964,15 @@
     "display": {
       "type": "sprite",
       "texture": "ShortGrass"
+    }
+  },
+  {
+    "itemType": "SkeletonSkull",
+    "wallBlock": "SkeletonWallSkull",
+    "displayName": "Skeleton Skull",
+    "display": {
+      "type": "sprite",
+      "texture": "SkeletonSkull"
     }
   },
   {
@@ -5221,96 +5248,12 @@
     }
   },
   {
-    "itemType": "Honeycomb",
-    "showcase": true,
-    "displayName": "Honeycomb",
+    "itemType": "ZombieHead",
+    "wallBlock": "ZombieWallHead",
+    "displayName": "Zombie Head",
     "display": {
       "type": "sprite",
-      "texture": "Honeycomb"
-    }
-  },
-  {
-    "itemType": "CopperNugget",
-    "displayName": "Copper Nugget",
-    "display": {
-      "type": "sprite",
-      "texture": "CopperNugget"
-    }
-  },
-  {
-    "itemType": "AmethystShard",
-    "displayName": "Amethyst Shard",
-    "display": {
-      "type": "sprite",
-      "texture": "AmethystShard"
-    }
-  },
-  {
-    "itemType": "ResinBrick",
-    "displayName": "Resin Brick",
-    "display": {
-      "type": "sprite",
-      "texture": "ResinBrick"
-    }
-  },
-  {
-    "itemType": "String",
-    "displayName": "String",
-    "display": {
-      "type": "sprite",
-      "texture": "String"
-    }
-  },
-  {
-    "itemType": "SlimeBall",
-    "showcase": true,
-    "displayName": "Slimeball",
-    "display": {
-      "type": "sprite",
-      "texture": "SlimeBall"
-    }
-  },
-  {
-    "itemType": "Shears",
-    "maxStackSize": 1,
-    "displayName": "Shears",
-    "display": {
-      "type": "sprite",
-      "texture": "Shears"
-    }
-  },
-  {
-    "itemType": "BoneMeal",
-    "displayName": "Bone Meal",
-    "display": {
-      "type": "sprite",
-      "texture": "BoneMeal"
-    }
-  },
-  {
-    "itemType": "Bone",
-    "showcase": true,
-    "displayName": "Bone",
-    "display": {
-      "type": "sprite",
-      "texture": "Bone"
-    }
-  },
-  {
-    "itemType": "MelonSlice",
-    "displayName": "Melon Slice",
-    "display": {
-      "type": "sprite",
-      "texture": "MelonSlice"
-    }
-  },
-  {
-    "itemType": "Snowball",
-    "maxStackSize": 16,
-    "displayName": "Snowball",
-    "display": {
-      "type": "sprite",
-      "texture": "Snowball"
+      "texture": "ZombieHead"
     }
   },
   {
@@ -5460,6 +5403,98 @@
     }
   },
   {
+    "itemType": "Shears",
+    "maxStackSize": 1,
+    "displayName": "Shears",
+    "display": {
+      "type": "sprite",
+      "texture": "Shears"
+    }
+  },
+  {
+    "itemType": "BoneMeal",
+    "displayName": "Bone Meal",
+    "display": {
+      "type": "sprite",
+      "texture": "BoneMeal"
+    }
+  },
+  {
+    "itemType": "Bone",
+    "showcase": true,
+    "displayName": "Bone",
+    "display": {
+      "type": "sprite",
+      "texture": "Bone"
+    }
+  },
+  {
+    "itemType": "MelonSlice",
+    "displayName": "Melon Slice",
+    "display": {
+      "type": "sprite",
+      "texture": "MelonSlice"
+    }
+  },
+  {
+    "itemType": "Honeycomb",
+    "showcase": true,
+    "displayName": "Honeycomb",
+    "display": {
+      "type": "sprite",
+      "texture": "Honeycomb"
+    }
+  },
+  {
+    "itemType": "CopperNugget",
+    "displayName": "Copper Nugget",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperNugget"
+    }
+  },
+  {
+    "itemType": "AmethystShard",
+    "displayName": "Amethyst Shard",
+    "display": {
+      "type": "sprite",
+      "texture": "AmethystShard"
+    }
+  },
+  {
+    "itemType": "ResinBrick",
+    "displayName": "Resin Brick",
+    "display": {
+      "type": "sprite",
+      "texture": "ResinBrick"
+    }
+  },
+  {
+    "itemType": "String",
+    "displayName": "String",
+    "display": {
+      "type": "sprite",
+      "texture": "String"
+    }
+  },
+  {
+    "itemType": "SlimeBall",
+    "showcase": true,
+    "displayName": "Slimeball",
+    "display": {
+      "type": "sprite",
+      "texture": "SlimeBall"
+    }
+  },
+  {
+    "itemType": "IronNugget",
+    "displayName": "Iron Nugget",
+    "display": {
+      "type": "sprite",
+      "texture": "IronNugget"
+    }
+  },
+  {
     "itemType": "Porkchop",
     "displayName": "Raw Porkchop",
     "display": {
@@ -5536,11 +5571,12 @@
     }
   },
   {
-    "itemType": "IronNugget",
-    "displayName": "Iron Nugget",
+    "itemType": "Snowball",
+    "maxStackSize": 16,
+    "displayName": "Snowball",
     "display": {
       "type": "sprite",
-      "texture": "IronNugget"
+      "texture": "Snowball"
     }
   },
   {

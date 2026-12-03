@@ -554,8 +554,9 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 				continue;
 			}
 			// Ostali zidni blokovi (redstone baklja, znakovi) u redu ne bi imali oslonac
+			// Zidna glava ne bi pala, ali u redu bi lebdjela bez zida
 			if (Def.Behavior == EBlockBehavior::RedstoneWallTorch || Def.Behavior == EBlockBehavior::WallSign
-				|| Def.Behavior == EBlockBehavior::WallHangingSign)
+				|| Def.Behavior == EBlockBehavior::WallHangingSign || Def.Behavior == EBlockBehavior::WallSkull)
 			{
 				continue;
 			}
@@ -568,6 +569,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 				|| Def.Behavior == EBlockBehavior::Shelf
 				? Def.WithStatePropertyValue(0, TEXT("facing"), TEXT("south"))
 				: Def.Behavior == EBlockBehavior::DecoratedPot ? Def.WithStatePropertyValue(0, TEXT("facing"), TEXT("north"))
+				: Def.Behavior == EBlockBehavior::Skull ? Def.WithStatePropertyValue(0, TEXT("rotation"), TEXT("8"))
 				: Def.Behavior == EBlockBehavior::Leaves ? Def.WithStatePropertyValue(0, TEXT("persistent"), TEXT("true"))
 				: 0);
 		}

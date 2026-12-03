@@ -74,7 +74,7 @@ STEPS = [
                "SpawnerBlock"}),                                                                  # dio 7f
     # Svijece cekaju kresivo (pali ih samo FlintAndSteelItem), a kresivo ceka vatru (odluka 4)
     ("step8", {"LanternBlock", "CarvedPumpkinBlock"}),
-    ("step9", lambda short, block: copper_family(short) in COPPER_9A + COPPER_9B or short in PART_9C + PART_9D + PART_9E),   # dijelovi 9a-9e
+    ("step9", lambda short, block: copper_family(short) in COPPER_9A + COPPER_9B or short in PART_9C + PART_9D + PART_9E + PART_9F),   # dijelovi 9a-9f
 ]
 
 # Dio 9a: bakrene kocke, rezana ploca i stepenice u svim stupnjevima oksidacije i s voskom, te blok sirovog bakra
@@ -95,6 +95,10 @@ PART_9D = ("slime_block", "cobweb")
 
 # Dio 9e: zvono (BellBlock, BellBlockEntity)
 PART_9E = ("bell",)
+
+# Dio 9f: glave mobova (SkullBlock, WallSkullBlock, PlayerHeadBlock). Kostur withera i piglin su Netherovi, zmaj Endov
+PART_9F = ("skeleton_skull", "skeleton_wall_skull", "zombie_head", "zombie_wall_head", "creeper_head", "creeper_wall_head",
+           "player_head", "player_wall_head")
 
 
 def base_class(block):
@@ -198,6 +202,10 @@ MODEL_TINTS = {"vine": "foliage", "leaf_litter": "dryFoliage"}
 # Ponasanje bloka s modelom po Minecraftovoj klasi
 MODEL_BEHAVIORS = {
     "SlabBlock": "Slab",
+    "SkullBlock": "Skull",
+    "PlayerHeadBlock": "Skull",
+    "WallSkullBlock": "WallSkull",
+    "PlayerWallHeadBlock": "WallSkull",
     "BellBlock": "Bell",
     "ComposterBlock": "Composter",
     "ShelfBlock": "Shelf",
@@ -283,7 +291,7 @@ BAMBOO_COLLISION = [[6.5, 0, 6.5, 9.5, 16, 9.5]]
 # (ograda i zid su visoki 1.5 bloka, otvorena vrata ograde nemaju koliziju)
 STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder", "WallHangingSign", "SnowLayer",
                    "MossyCarpet", "BigDripleaf", "Cocoa", "Composter", "FlowerPot", "Shelf", "DecoratedPot", "Lantern",
-                   "AmethystCluster", "Bell"}
+                   "AmethystCluster", "Bell", "Skull", "WallSkull"}
 
 # Znakovi nemaju model u blockstates JSON-u: crta ih SignRenderer/HangingSignRenderer iz entitetskog
 # modela (entityModels u dumpu). Renderer modelu doda pomak, zakret oko y za -getYRotationDegrees,
@@ -330,6 +338,15 @@ POT_SOUND, POT_CRACKED_SOUND = "DECORATED_POT", "DECORATED_POT_CRACKED"
 
 # Zvono (dio 9e): tijelo crta BellRenderer iz BellModel (entityModels bell_body) teksturom entity/bell/bell_body (32 x 32)
 BELL_TEXTURE, BELL_TEXTURE_SIZE = "entity/bell/bell_body", 32
+
+# Glave mobova (dio 9f) nemaju model u blockstates JSON-u: crta ih SkullBlockRenderer iz SkullModel, provjereno u bytecodeu.
+# Po vrsti (prva rijec id-a): model iz LayerDefinitions (skull_mob = createMobHeadLayer 64 x 32, skull_humanoid =
+# createHumanoidHeadLayer sa sesirom, 64 x 64) i tekstura iz SKIN_BY_TYPE (igrac: DefaultPlayerSkin.getDefaultTexture,
+# DEFAULT_SKINS[6] = slim/steve)
+SKULL_KINDS = {"skeleton": ("skull_mob", "entity/skeleton/skeleton", (64, 32)),
+               "creeper": ("skull_mob", "entity/creeper/creeper", (64, 32)),
+               "zombie": ("skull_humanoid", "entity/zombie/zombie", (64, 64)),
+               "player": ("skull_humanoid", "entity/player/slim/steve", (64, 64))}
 
 # Tekst na znaku (dio 4f2), provjereno u bytecodeu. Visina retka i najveca sirina retka su iz bloka
 # entiteta (SignBlockEntity 10 i 90, HangingSignBlockEntity 9 i 60), pomak teksta iz renderera
@@ -951,6 +968,45 @@ def bell_models(jar, block, properties):
     return result, {"atlas": atlas + [BELL_TEXTURE], "icon": None}
 
 
+def skull_models(jar, block, short, behavior, properties):
+    """
+    Model i stanja glave mobova (dio 9f), po SkullBlockRenderer.submitSkull: stojeca glava pomak (0.5, 0, 0.5), zidna
+    (0.5 - stepX * 0.25, 0.25, 0.5 - stepZ * 0.25) od facing, pa mjerilo (-1, -1, 1) i zakret glave oko y za
+    rotationDegrees (SkullModel.setupAnim). Mjerilo (-1, -1, 1) je zakret za 180 oko z, pa je zakret glave u svijetu
+    -rotationDegrees: isto sto i yaw znaka. rotationDegrees je rotation * 22.5 za stojecu i facing.getOpposite().toYRot
+    za zidnu (extractRenderState), pa je model zidne glave sagraden za facing=north (yaw 0) i ostali smjerovi ga zakrecu.
+    """
+    layer, texture, size = SKULL_KINDS[short.split("_")[0]]
+    offset = (0.5, 0.0, 0.5) if behavior == "Skull" else (0.5, 0.25, 0.75)
+    matrix = _matmul(_translate(*offset), [[-1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]])
+    quads = []
+    sign_quads(jar.entity_models[layer], matrix, quads, size)
+    model = {"textureSize": list(size), "quads": quads}
+
+    opposite_y_rot = {"north": 0, "east": 90, "south": 180, "west": 270}   # facing.getOpposite().toYRot
+    variants = {}
+    for state in block["states"]:
+        values = dict(part.split("=") for part in state["state"].split(",") if part)
+        key = ",".join("%s=%s" % (k, values[k]) for k in properties if k in values)
+        yaw = int(values["rotation"]) * 22.5 if "rotation" in values else opposite_y_rot[values["facing"]]
+        boxes = state["shape"]
+        shape = [min(b[i] for b in boxes) for i in range(3)] + [max(b[i] for b in boxes) for i in range(3, 6)]
+        variants[key] = {"yaw": yaw, "shape": shape}
+    if behavior != "Skull":
+        return {"model": model, "variants": variants}, {"atlas": [texture], "icon": None}
+    # Ikona: SkullSpecialRenderer crta glavu s yRot 180 (lice na jug), a template_skull u gui ima zakret [30, 45, 0] kao
+    # skrinja (lice lijevo), pomak 3 piksela gore i mjerilo 1 umjesto 0.625 bloka. Ikona kocke je blok u mjerilu 0.625,
+    # pa se glava oko sredista bloka poveca za 1 / 0.625 i digne za 3 / 0.625 piksela
+    grow = 1.0 / 0.625
+    icon_quads = []
+    for quad in _rotate_quads_y(quads, 180):
+        vertices = [[round(8 + (x - 8) * grow, 4), round(8 + (y - 8) * grow + 3 * grow, 4), round(8 + (z - 8) * grow, 4), u, v]
+                    for x, y, z, u, v in quad["vertices"]]
+        icon_quads.append({"normal": quad["normal"], "vertices": vertices})
+    icon = {"textureSize": list(size), "quads": icon_quads}
+    return {"model": model, "variants": variants}, {"atlas": [texture], "icon": icon}
+
+
 def build_font(jar):
     """
     Font.json: slova Minecraftovih bitmap fontova, po BitmapProvider.Definition.load (provjereno u
@@ -1357,6 +1413,15 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         # Rezac kamena (dio 7c): desni klik otvara StonecutterMenu; blok nema sadrzaj, ulaz se pri zatvaranju vraca igracu
         if base_class(block) == "StonecutterBlock":
             entry["interaction"] = "Stonecutter"
+        # Glave mobova (dio 9f): zidna se ne postavlja sama, predmet je nosi kao wallBlock (StandingAndWallBlockItem).
+        # Svjetlo prolazi kao kroz zrak (lightBlock 0), a glava ne otpada kad nestane blok uz nju (nema canSurvive)
+        if behavior in ("Skull", "WallSkull"):
+            if behavior == "WallSkull":
+                entry["placeableFromItem"] = "None"
+            models, textures = skull_models(jar, block, short, behavior, properties)
+            entry.update(models)
+            entry["atlas"] = textures
+            return entry
         if behavior in SIGN_RENDER:
             # Zidni znak se ne postavlja sam: predmet postavlja stojeci (ili stropni) i nosi zidni kao wallBlock
             if behavior in ("WallSign", "WallHangingSign"):
