@@ -1,0 +1,19 @@
+{
+  "id": "iron_ingot_from_nuggets",
+  "type": "shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "IronNugget"
+    }
+  },
+  "result": {
+    "item": "IronIngot",
+    "count": 1
+  },
+  "gridSize": 3
+}

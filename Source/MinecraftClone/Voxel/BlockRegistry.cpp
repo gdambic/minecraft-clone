@@ -556,6 +556,32 @@ namespace
 			}
 		}
 
+		// "centerSupport": { "kljuc stanja": "du" } - sredina donje i gornje stranice kao oslonac po stanju
+		const TSharedPtr<FJsonObject>* CenterJson = nullptr;
+		if (Entry->TryGetObjectField(TEXT("centerSupport"), CenterJson))
+		{
+			Def.StateCenterSupport.Init(0, Def.GetNumStates());
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : (*CenterJson)->Values)
+			{
+				uint16 State = 0;
+				TArray<FString> Parts;
+				Pair.Key.ParseIntoArray(Parts, TEXT(","));
+				for (const FString& Part : Parts)
+				{
+					FString Name, Value;
+					if (Part.Split(TEXT("="), &Name, &Value))
+					{
+						State = Def.WithStatePropertyValue(State, Name, Value);
+					}
+				}
+				const FString Bits = Pair.Value->AsString();
+				if (Def.StateCenterSupport.IsValidIndex(State) && Bits.Len() == 2)
+				{
+					Def.StateCenterSupport[State] = (Bits[0] == TEXT('1') ? 1 : 0) | (Bits[1] == TEXT('1') ? 2 : 0);
+				}
+			}
+		}
+
 		// "stateShapes": { "kljuc stanja": [x1, y1, z1, x2, y2, z2] } - obris svakog stanja (latice, lisaj)
 		const TSharedPtr<FJsonObject>* StateShapesJson = nullptr;
 		if (Entry->TryGetObjectField(TEXT("stateShapes"), StateShapesJson))

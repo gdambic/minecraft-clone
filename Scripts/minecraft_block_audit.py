@@ -76,7 +76,9 @@ RULES = [
                    r".*prismarine.*|.*coral.*|.*concrete_powder|wheat|carrots|potatoes|beetroots|dried_kelp_block|"
                    r"(attached_)?(melon|pumpkin)_stem|torchflower_crop|pitcher_crop)$", None),
     ("wait_health", r"^(cactus|cactus_flower|sweet_berry_bush|fire|campfire|tnt|.*anvil|pointed_dripstone|"
-                    r"hay_block|.*_bed|powder_snow|cake|.*candle_cake|potted_cactus)$", None),
+                    r"hay_block|.*_bed|powder_snow|cake|.*candle_cake|potted_cactus|"
+                    # Svijece pali samo kresivo, a ono ceka vatru
+                    r"(.*_)?candle)$", None),
     ("wait_light", r"^(brown_mushroom|red_mushroom|potted_brown_mushroom|potted_red_mushroom)$", None),
     ("wait_system", r"^(grindstone|enchanting_table|brewing_stand|smithing_table|loom|cartography_table|lectern|"
                     r"chiseled_bookshelf|.*banner|suspicious_sand|suspicious_gravel)$", None),

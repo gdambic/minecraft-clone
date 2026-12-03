@@ -601,5 +601,7 @@ enum class EBlockType : uint16
 	OakShelf,
 	PaleOakShelf,
 	SpruceShelf,
-	Spawner
+	Spawner,
+	JackOLantern,
+	Lantern
 };

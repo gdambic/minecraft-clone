@@ -1,6 +1,6 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 7 su gotovi (vidi "Što je napravljeno" na kraju). Sljedeći je korak 8.
+Stanje: odluke su donesene, koraci 1 do 8 su gotovi (vidi "Što je napravljeno" na kraju). Sljedeći je korak 9.
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
 korak rada počinje čitanjem klase bloka i podataka iz jara, kao kod baklji i peći.
@@ -37,7 +37,8 @@ koji se ne otvara.
 
 Odluka 4, zdravlje igrača. Zdravlje ne ulazi u ovaj plan. Blokovi kojima je šteta
 igraču dio funkcije čekaju: kaktus, grm bobica, vatra, logorska vatra, TNT, nakovanj,
-stalaktit, bala sijena i krevet. S vatrom i TNT-om čeka i kresivo.
+stalaktit, bala sijena i krevet. S vatrom i TNT-om čeka i kresivo, a s kresivom i svijeće, jer ih pali samo
+kresivo (`FlintAndSteelItem.useOn`); bez paljenja nemaju funkciju svjetla.
 
 Odluka 5, svjetlo neba. Ne uvodi se. Širenje trave, rast sadnica i gljive čekaju.
 Sadnica se može posaditi kao blok, ali ne izraste, pa nova drva postoje samo kao
@@ -73,7 +74,7 @@ morska trava, koralji, prizmarin, morska svjetiljka, oranica i usjevi, šećerna
 beton u prahu, led, potapanje blokova.
 
 Zdravlje igrača: kaktus, grm bobica, vatra, logorska vatra, TNT, nakovanj, stalaktit,
-bala sijena, krevet, jedenje hrane.
+bala sijena, krevet, jedenje hrane, kresivo i svijeće.
 
 Svjetlo neba: širenje trave, rast sadnica u stabla, gljive.
 
@@ -134,8 +135,8 @@ Korak 7: spremnici i radni blokovi. Škrinja i dvostruka škrinja, bačva, visok
 dimilica s hranom, rezač kamena, kompostište, tegla za biljku, gramofon i stvaratelj
 mobova.
 
-Korak 8: svjetla. Fenjer, svijeće i izrezbarena bundeva sa svijećom, na postojećem
-sustavu svjetla blokova.
+Korak 8: svjetla. Fenjer i svjetiljka od bundeve, na postojećem sustavu svjetla blokova.
+Svijeće čekaju kresivo (odluka 4).
 
 Korak 9: ostatak. Bakar s oksidacijom i voštenjem, ametist koji raste u kristale, blok
 sluzi, paučina, zvono, glave mobova, ukrasna posuda.
@@ -1248,3 +1249,23 @@ jaja, sadržaj pri postavljanju, prazan stvaratelj, jaje na stvaratelju, razdiob
 prosjek 499.7), stvaranje zombija u mraku do granice od šest, igrač izvan dometa, vrtnja i čestice, prikaz zombija i
 ovce, baklja koja priječi zombija, ovca samo na travi uz svjetlo veće od 8, jaje na travu, na ploču i na bočnu
 stranicu zida te lom bez plijena.
+
+Korak 8 gotov je: fenjer i svjetiljka od bundeve. Svijeće su po odluci 4 prebačene među blokove koji čekaju
+zdravlje, jer ih pali samo kresivo.
+
+Fenjer prati `LanternBlock`. Stoji na sredini gornje stranice bloka ispod ili visi sa sredine donje stranice bloka
+iznad (`canSurvive` preko `Block.canSupportCenter`), a pri postavljanju uzima prvi okomiti smjer s popisa
+`getNearestLookingDirections` u kojem opstaje: gore znači viseći. Kliknuta stranica bira samo poredak, pa klik na bok
+bloka uz pogled malo dolje proba prvo stojeći, a ako ispod nema oslonca, viseći. Bez oslonca otpada i ispusti sebe.
+Svijetli 15 u oba stanja, svjetlo prolazi kroz njega, a obris i kolizija po stanju su dvije kutije iz dumpa.
+Recept je osam grumena željeza oko baklje; s grumenom je došao i recept lanca te taljenje željeznih alata u grumen.
+Svjetiljka od bundeve je izrezbarena bundeva sa svjetlom 15 i receptom iz jara.
+
+Usput je popravljen oslonac na sredini stranice. Igra ga je uzimala po vrsti bloka, iz zadanog stanja, a u dumpu se
+kod 126 vrsta igre mijenja sa stanjem: viseći fenjer ne drži ništa ispod sebe, a stojeći drži; vodoravni lanac ne
+drži; donja ploča drži samo odozdo, gornja samo odozgo; stepenice i poklopci po polovici. Generator sada takvim
+vrstama piše `"centerSupport"` po stanju, a baklja, fenjer, viseći znak i cvijet spora pitaju `CanSupportCenter`.
+
+Provjera: `voxel.lanterntest` (`[LANTERN] test GOTOVO: neuspjelih provjera 0 -> OK`): podaci, obris po stanju,
+recepti, postavljanje na pod, pod strop, na bok bloka i pogledom gore, oslonac na ogradi, lancu i ploči, otpadanje,
+svjetlo (fenjer 15, tri bloka dalje 12, svjetiljka 15) i plijen.

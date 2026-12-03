@@ -1315,6 +1315,59 @@
     }
   },
   {
+    "group": "Lantern",
+    "hit": [
+      "/Game/Audio/Blocks/Lantern/Hit_1",
+      "/Game/Audio/Blocks/Lantern/Hit_2",
+      "/Game/Audio/Blocks/Lantern/Hit_3",
+      "/Game/Audio/Blocks/Lantern/Hit_4",
+      "/Game/Audio/Blocks/Lantern/Hit_5",
+      "/Game/Audio/Blocks/Lantern/Hit_6"
+    ],
+    "break": [
+      "/Game/Audio/Blocks/Lantern/Break_1",
+      "/Game/Audio/Blocks/Lantern/Break_2",
+      "/Game/Audio/Blocks/Lantern/Break_3",
+      "/Game/Audio/Blocks/Lantern/Break_4",
+      "/Game/Audio/Blocks/Lantern/Break_5",
+      "/Game/Audio/Blocks/Lantern/Break_6"
+    ],
+    "place": [
+      "/Game/Audio/Blocks/Lantern/Place_1",
+      "/Game/Audio/Blocks/Lantern/Place_2",
+      "/Game/Audio/Blocks/Lantern/Place_3",
+      "/Game/Audio/Blocks/Lantern/Place_4",
+      "/Game/Audio/Blocks/Lantern/Place_5",
+      "/Game/Audio/Blocks/Lantern/Place_6"
+    ],
+    "sources": {
+      "hit": [
+        "block/lantern/place1.ogg",
+        "block/lantern/place2.ogg",
+        "block/lantern/place3.ogg",
+        "block/lantern/place4.ogg",
+        "block/lantern/place5.ogg",
+        "block/lantern/place6.ogg"
+      ],
+      "break": [
+        "block/lantern/break1.ogg",
+        "block/lantern/break2.ogg",
+        "block/lantern/break3.ogg",
+        "block/lantern/break4.ogg",
+        "block/lantern/break5.ogg",
+        "block/lantern/break6.ogg"
+      ],
+      "place": [
+        "block/lantern/place1.ogg",
+        "block/lantern/place2.ogg",
+        "block/lantern/place3.ogg",
+        "block/lantern/place4.ogg",
+        "block/lantern/place5.ogg",
+        "block/lantern/place6.ogg"
+      ]
+    }
+  },
+  {
     "group": "LeafLitter",
     "hit": [
       "/Game/Audio/Blocks/LeafLitter/Hit_1",

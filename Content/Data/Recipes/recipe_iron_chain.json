@@ -1,0 +1,22 @@
+{
+  "id": "iron_chain",
+  "type": "shaped",
+  "pattern": [
+    "N",
+    "I",
+    "N"
+  ],
+  "key": {
+    "I": {
+      "item": "IronIngot"
+    },
+    "N": {
+      "item": "IronNugget"
+    }
+  },
+  "result": {
+    "item": "IronChain",
+    "count": 1
+  },
+  "gridSize": 3
+}

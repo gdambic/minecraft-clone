@@ -436,6 +436,9 @@ public:
 	/** voxel.plantblocktest: bundeva i skare, lubenica, gljive, mahovina s brasnom, korijenje mangrove ([PLANTBLOCK]) */
 	float RunPlantBlockTest();
 
+	/** voxel.lanterntest: fenjer (stojeci i viseci, oslonac, otpadanje), svjetiljka od bundeve, svjetlo, recepti ([LANTERN]) */
+	float RunLanternTest();
+
 	/** voxel.flatplanttest: latice, lisce na tlu, blijedi tepih, lisaj, povijusa i visece biljke ([FLATPLANT]) */
 	float RunFlatPlantTest();
 
@@ -571,6 +574,12 @@ public:
 
 	/** Je li stranica Face bloka na poziciji cvrst oslonac (Minecraft isFaceSturdy); zrak i lisce nisu. */
 	bool IsFaceSturdy(FIntVector GridPosition, FIntVector Face) const;
+
+	/**
+	 * Block.canSupportCenter: drzi li sredina gornje (bTop) ili donje stranice bloka na poziciji baklju, fenjer ili
+	 * viseci znak. Po stanju kad ga blok ima (StateCenterSupport), inace puna stranica ili SupportType.CENTER vrste.
+	 */
+	bool CanSupportCenter(const FIntVector& GridPosition, bool bTop) const;
 
 	/** Block.isFaceFull(getCollisionShape, UP): pokriva li kolizija bloka cijelu gornju stranicu celije */
 	bool IsCollisionTopFaceFull(const FIntVector& GridPosition) const;

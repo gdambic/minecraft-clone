@@ -89,7 +89,8 @@ enum class EBlockBehavior : uint8
 	Shelf,              // ShelfBlock: tri polja; desni klik zamijeni hrpu iz ruke s poljem pod nisanom (bez struje)
 	Jukebox,            // JukeboxBlock: ploca iz ruke ide unutra i svira (has_record), klik bez ploce je izbaci
 	DecoratedPot,       // DecoratedPotBlock: jedna hrpa ulazi komad po komad i posuda se zaljulja; alat je razbije (cracked)
-	Spawner             // SpawnerBlock: stvara stvorenja po BaseSpawner; vrstu mu zadaje jaje za stvaranje
+	Spawner,            // SpawnerBlock: stvara stvorenja po BaseSpawner; vrstu mu zadaje jaje za stvaranje
+	Lantern             // LanternBlock: stoji na sredini gornje stranice bloka ispod ili visi (hanging) sa sredine donje stranice bloka iznad
 };
 
 /**
@@ -385,6 +386,13 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	 * SupportType.CENTER): zid, ograda, staklena ploca. Puna stranica (sturdy) to ukljucuje.
 	 */
 	bool bSupportsCenter = false;
+
+	/**
+	 * Block.canSupportCenter po stanju (JSON "centerSupport": kljuc stanja -> "du"), kad se mijenja sa stanjem:
+	 * bit 0 = sredina donje stranice, bit 1 = gornje. Stojeci fenjer drzi odozdo, viseci nista; lanac samo po osi y.
+	 * Prazno = po vrsti (puna stranica, bSupportsCenter gore, oznaka center_support_down dolje).
+	 */
+	TArray<uint8> StateCenterSupport;
 
 	/**
 	 * Minecraftova kolizija po stanju (JSON "collision": kljuc stanja -> kutije u pikselima),

@@ -1,0 +1,14 @@
+{
+  "id": "iron_nugget",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "IronIngot"
+    }
+  ],
+  "result": {
+    "item": "IronNugget",
+    "count": 9
+  },
+  "gridSize": 2
+}

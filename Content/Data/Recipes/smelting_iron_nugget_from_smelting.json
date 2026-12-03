@@ -1,0 +1,17 @@
+{
+  "id": "iron_nugget_from_smelting",
+  "type": "smelting",
+  "ingredient": {
+    "items": [
+      "IronPickaxe",
+      "IronShovel",
+      "IronAxe",
+      "IronSword"
+    ]
+  },
+  "result": {
+    "item": "IronNugget",
+    "count": 1
+  },
+  "cookingTime": 200
+}

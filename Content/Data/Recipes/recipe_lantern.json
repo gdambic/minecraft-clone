@@ -1,0 +1,22 @@
+{
+  "id": "lantern",
+  "type": "shaped",
+  "pattern": [
+    "XXX",
+    "X#X",
+    "XXX"
+  ],
+  "key": {
+    "#": {
+      "item": "Torch"
+    },
+    "X": {
+      "item": "IronNugget"
+    }
+  },
+  "result": {
+    "item": "Lantern",
+    "count": 1
+  },
+  "gridSize": 3
+}

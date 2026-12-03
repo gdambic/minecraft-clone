@@ -1765,6 +1765,15 @@
     }
   },
   {
+    "itemType": "JackOLantern",
+    "displayName": "Jack o'Lantern",
+    "material": "/Game/Blocks/Materials/MI_JackOLantern.MI_JackOLantern",
+    "display": {
+      "type": "block",
+      "block": "JackOLantern"
+    }
+  },
+  {
     "itemType": "Jukebox",
     "burnTime": 300,
     "displayName": "Jukebox",
@@ -1923,6 +1932,14 @@
     "display": {
       "type": "sprite",
       "texture": "Ladder"
+    }
+  },
+  {
+    "itemType": "Lantern",
+    "displayName": "Lantern",
+    "display": {
+      "type": "sprite",
+      "texture": "Lantern"
     }
   },
   {
@@ -4236,12 +4253,11 @@
     }
   },
   {
-    "itemType": "Snowball",
-    "maxStackSize": 16,
-    "displayName": "Snowball",
+    "itemType": "IronNugget",
+    "displayName": "Iron Nugget",
     "display": {
       "type": "sprite",
-      "texture": "Snowball"
+      "texture": "IronNugget"
     }
   },
   {
@@ -4318,6 +4334,39 @@
     "display": {
       "type": "sprite",
       "texture": "ZombieSpawnEgg"
+    }
+  },
+  {
+    "itemType": "Shears",
+    "maxStackSize": 1,
+    "displayName": "Shears",
+    "display": {
+      "type": "sprite",
+      "texture": "Shears"
+    }
+  },
+  {
+    "itemType": "BoneMeal",
+    "displayName": "Bone Meal",
+    "display": {
+      "type": "sprite",
+      "texture": "BoneMeal"
+    }
+  },
+  {
+    "itemType": "Bone",
+    "displayName": "Bone",
+    "display": {
+      "type": "sprite",
+      "texture": "Bone"
+    }
+  },
+  {
+    "itemType": "MelonSlice",
+    "displayName": "Melon Slice",
+    "display": {
+      "type": "sprite",
+      "texture": "MelonSlice"
     }
   },
   {
@@ -4465,36 +4514,12 @@
     }
   },
   {
-    "itemType": "Shears",
-    "maxStackSize": 1,
-    "displayName": "Shears",
+    "itemType": "Snowball",
+    "maxStackSize": 16,
+    "displayName": "Snowball",
     "display": {
       "type": "sprite",
-      "texture": "Shears"
-    }
-  },
-  {
-    "itemType": "BoneMeal",
-    "displayName": "Bone Meal",
-    "display": {
-      "type": "sprite",
-      "texture": "BoneMeal"
-    }
-  },
-  {
-    "itemType": "Bone",
-    "displayName": "Bone",
-    "display": {
-      "type": "sprite",
-      "texture": "Bone"
-    }
-  },
-  {
-    "itemType": "MelonSlice",
-    "displayName": "Melon Slice",
-    "display": {
-      "type": "sprite",
-      "texture": "MelonSlice"
+      "texture": "Snowball"
     }
   },
   {

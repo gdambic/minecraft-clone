@@ -72,6 +72,8 @@ STEPS = [
                "ComposterBlock", "FlowerPotBlock",                                                 # dio 7d
                "ShelfBlock", "JukeboxBlock", "DecoratedPotBlock",                                 # dio 7e
                "SpawnerBlock"}),                                                                  # dio 7f
+    # Svijece cekaju kresivo (pali ih samo FlintAndSteelItem), a kresivo ceka vatru (odluka 4)
+    ("step8", {"LanternBlock", "CarvedPumpkinBlock"}),
 ]
 
 # Boja lisca po BlockColors (provjereno u bytecodeu): smreka i breza stalna boja (FoliageColor
@@ -140,7 +142,9 @@ PLANT_BEHAVIORS = ("Vegetation", "MangrovePropagule", "Eyeblossom", "DoublePlant
 # stranice lisaja, povijuse i blijedog mahovinastog tepiha
 STATE_SHAPE_BEHAVIORS = ("FlowerBed", "LeafLitter", "Multiface", "Vine", "MossyCarpet",
                          # Bambus je multipart (nema varijanti): obris s velikim liscem je 10 piksela, inace 6
-                         "Bamboo")
+                         "Bamboo",
+                         # Fenjer: stojeci i viseci obris (LanternBlock.SHAPE_STANDING, SHAPE_HANGING)
+                         "Lantern")
 
 # BlockColors (provjereno u bytecodeu): boja trave bioma na plohama s tintindex; ostale biljke bez boje.
 # Latice i divlje cvijece (dio 6e) boju trave daju samo plohama s tintindex 1 (stabljike), a model
@@ -215,6 +219,7 @@ MODEL_BEHAVIORS = {
     "BigDripleafBlock": "BigDripleaf",
     "BigDripleafStemBlock": "BigDripleafStem",
     "SmallDripleafBlock": "DoublePlant",
+    "LanternBlock": "Lantern",
 }
 
 # BambooStalkBlock.getCollisionShape (provjereno u bytecodeu): Block.column(3, 0, 16) pomaknut za getOffset.
@@ -224,7 +229,7 @@ BAMBOO_COLLISION = [[6.5, 0, 6.5, 9.5, 16, 9.5]]
 # Ponasanja kojima Minecraftova kolizija nije kutija oko modela: kolizija po stanju iz dumpa
 # (ograda i zid su visoki 1.5 bloka, otvorena vrata ograde nemaju koliziju)
 STATE_COLLISION = {"Fence", "Wall", "Pane", "Stairs", "Door", "Trapdoor", "FenceGate", "Ladder", "WallHangingSign", "SnowLayer",
-                   "MossyCarpet", "BigDripleaf", "Cocoa", "Composter", "FlowerPot", "Shelf", "DecoratedPot"}
+                   "MossyCarpet", "BigDripleaf", "Cocoa", "Composter", "FlowerPot", "Shelf", "DecoratedPot", "Lantern"}
 
 # Znakovi nemaju model u blockstates JSON-u: crta ih SignRenderer/HangingSignRenderer iz entitetskog
 # modela (entityModels u dumpu). Renderer modelu doda pomak, zakret oko y za -getYRotationDegrees,
@@ -314,6 +319,8 @@ EXTRA_ITEMS = {
               "clay_ball", "brick",
               # Jaja za stvaranje (dio 7f): samo stvorenja koja igra ima s modelom (svinja jos nema BP_Pig)
               "sheep_spawn_egg", "zombie_spawn_egg"],
+    # Fenjer se pravi od grumena zeljeza oko baklje; grumen od poluge
+    "step8": ["iron_nugget"],
     "step3": ["white_dye", "orange_dye", "magenta_dye", "light_blue_dye", "yellow_dye", "lime_dye", "pink_dye",
               "gray_dye", "light_gray_dye", "cyan_dye", "purple_dye", "blue_dye", "brown_dye", "green_dye",
               "red_dye", "black_dye"],
@@ -864,6 +871,23 @@ def state_collision(block, properties):
         key = ",".join("%s=%s" % (k, values[k]) for k in properties if k in values)
         result[key] = state["collision"]
     return result
+
+
+def center_support(block, properties):
+    """Block.canSupportCenter donje i gornje stranice po kljucu stanja igre ("du", npr. "10" = samo donja), kad se
+    mijenja sa stanjem (fenjer, lanac po osi, stepenice, poklopci); inace None. Svojstva koja igra nema uzimaju se iz
+    zadanog stanja; waterlogged=true se preskace."""
+    default = next((s for s in block["states"] if s.get("default")), block["states"][0])
+    default_values = dict(part.split("=") for part in default["state"].split(",") if part)
+    result = {}
+    for state in block["states"]:
+        values = dict(part.split("=") for part in state["state"].split(",") if part)
+        if values.get("waterlogged") == "true" or any(values[k] != default_values[k] for k in values
+                                                       if k not in properties and k != "waterlogged"):
+            continue
+        key = ",".join("%s=%s" % (k, values[k]) for k in properties if k in values)
+        result[key] = state.get("center", "00")[:2]
+    return result if len(set(result.values())) > 1 else None
 
 
 def use_sounds(block):
@@ -1433,6 +1457,9 @@ def main():
             sound_types[snake_of_sound(POT_CRACKED_SOUND)] = POT_CRACKED_SOUND
         item_id = block["item"]
         entry = block_entry(jar, block_id, block, camel(item_id), group)
+        center = center_support(block, list(entry.get("properties", {})))
+        if center:
+            entry["centerSupport"] = center
         if cube and "front" in cube:
             entry["frontFace"] = True
         # Model: teksture slozene u jednu (T_<Blok>), u istom popisu kao kocke. Predmet koji se zove drukcije od

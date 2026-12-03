@@ -458,6 +458,27 @@ bool AVoxelWorld::IsFaceSturdy(FIntVector GridPosition, FIntVector Face) const
 	return Def && Def->bHasCollision && Def->bSturdy;
 }
 
+bool AVoxelWorld::CanSupportCenter(const FIntVector& GridPosition, bool bTop) const
+{
+	const EBlockType Type = GetBlockTypeAt(GridPosition);
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FBlockDefinition* Def = Type != EBlockType::Air && Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+	if (!Def)
+	{
+		return false;
+	}
+	const uint16 State = GetBlockStateAt(GridPosition);
+	if (Def->StateCenterSupport.IsValidIndex(State))
+	{
+		return (Def->StateCenterSupport[State] & (bTop ? 2 : 1)) != 0;
+	}
+	if (IsFaceSturdy(GridPosition, FIntVector(0, 0, bTop ? 1 : -1)))
+	{
+		return true;
+	}
+	return bTop ? Def->bHasCollision && Def->bSupportsCenter : Registry->HasBlockTag(Type, TEXT("center_support_down"));
+}
+
 bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector GridPosition) const
 {
 	switch (BehaviorByType[(uint16)Type])
@@ -467,10 +488,7 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	{
 		// BaseTorchBlock.canSurvive: canSupportCenter gornje stranice bloka ispod
 		// (puna stranica ili SupportType.CENTER, npr. zid i ograda)
-		const FIntVector Below = GridPosition + FIntVector(0, 0, -1);
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
-		const FBlockDefinition* BelowDef = Registry ? Registry->GetBlockDefinition(GetBlockTypeAt(Below)) : nullptr;
-		return IsFaceSturdy(Below, FIntVector(0, 0, 1)) || (BelowDef && BelowDef->bHasCollision && BelowDef->bSupportsCenter);
+		return CanSupportCenter(GridPosition + FIntVector(0, 0, -1), /*bTop=*/true);
 	}
 
 	case EBlockBehavior::FaceAttached:
@@ -588,9 +606,7 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	{
 		// CeilingHangingSignBlock.canSurvive: isFaceSturdy(above, DOWN, SupportType.CENTER) -
 		// puna donja stranica ili njezina sredina (ograda, lanac, drugi viseci znak)
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
-		const FIntVector Above = GridPosition + FIntVector(0, 0, 1);
-		return IsFaceSturdy(Above, FIntVector(0, 0, -1)) || (Registry && Registry->HasBlockTag(GetBlockTypeAt(Above), TEXT("center_support_down")));
+		return CanSupportCenter(GridPosition + FIntVector(0, 0, 1), /*bTop=*/false);
 	}
 
 	case EBlockBehavior::LeafLitter:
@@ -605,9 +621,17 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	{
 		// SporeBlossomBlock.canSurvive: Block.canSupportCenter(above, DOWN) - puna donja stranica ili njezina sredina
 		// (ograda, lanac); vode nema
+		return CanSupportCenter(GridPosition + FIntVector(0, 0, 1), /*bTop=*/false);
+	}
+
+	case EBlockBehavior::Lantern:
+	{
+		// LanternBlock.canSurvive: Block.canSupportCenter bloka u smjeru oslonca - viseci (hanging) donje stranice
+		// bloka iznad, stojeci gornje stranice bloka ispod (puna stranica ili njezina sredina, npr. ograda i lanac)
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
-		const FIntVector Above = GridPosition + FIntVector(0, 0, 1);
-		return IsFaceSturdy(Above, FIntVector(0, 0, -1)) || (Registry && Registry->HasBlockTag(GetBlockTypeAt(Above), TEXT("center_support_down")));
+		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+		const bool bHanging = Def && Def->GetStatePropertyValue(State, TEXT("hanging")) == TEXT("true");
+		return CanSupportCenter(GridPosition + FIntVector(0, 0, bHanging ? 1 : -1), /*bTop=*/!bHanging);
 	}
 
 	case EBlockBehavior::HangingMoss:
@@ -1263,6 +1287,19 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			}
 			return true;
 		}
+
+		case EBlockBehavior::Lantern:
+			// LanternBlock.getStateForPlacement: prvi okomiti smjer s popisa u kojem fenjer opstaje;
+			// gore = viseci. Kliknuta stranica bira samo poredak (BlockPlaceContext.getNearestLookingDirections)
+			for (const FIntVector& Direction : Directions)
+			{
+				const uint16 Candidate = BlockDef->WithStatePropertyValue(0, TEXT("hanging"), Direction.Z > 0 ? TEXT("true") : TEXT("false"));
+				if (Direction.Z != 0 && CanBlockSurvive(Type, Candidate, GridPosition))
+				{
+					return PlaceBlockAt(GridPosition, Type, Candidate);
+				}
+			}
+			return false;
 
 		case EBlockBehavior::WallSign:
 			// WallSignBlock.getStateForPlacement: prvi vodoravni smjer s popisa u

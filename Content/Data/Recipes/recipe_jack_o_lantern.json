@@ -1,0 +1,21 @@
+{
+  "id": "jack_o_lantern",
+  "type": "shaped",
+  "pattern": [
+    "A",
+    "B"
+  ],
+  "key": {
+    "A": {
+      "item": "CarvedPumpkin"
+    },
+    "B": {
+      "item": "Torch"
+    }
+  },
+  "result": {
+    "item": "JackOLantern",
+    "count": 1
+  },
+  "gridSize": 2
+}
