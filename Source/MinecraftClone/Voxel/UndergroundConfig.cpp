@@ -1,4 +1,5 @@
 #include "UndergroundConfig.h"
+#include "VoxelChunk.h"
 #include "Dom/JsonObject.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -232,6 +233,82 @@ FUndergroundConfig FUndergroundConfig::Load()
 		}
 	}
 	UE_LOG(LogTemp, Log, TEXT("[CAVE] konfiguracija: %d diskova na dnu pod vodom"), Config.Disks.Num());
+
+	const TArray<TSharedPtr<FJsonValue>>* Geodes = nullptr;
+	if (Root->TryGetArrayField(TEXT("geodes"), Geodes))
+	{
+		const auto ReadDouble = [](const TSharedPtr<FJsonObject>& Object, const TCHAR* Field, double& Value)
+		{
+			if (Object.IsValid())
+			{
+				Object->TryGetNumberField(Field, Value);
+			}
+		};
+		const auto ReadBlocks = [](const TSharedPtr<FJsonObject>& Object, const TCHAR* Field, TArray<EBlockType>& Out)
+		{
+			const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+			if (Object->TryGetArrayField(Field, List))
+			{
+				for (const TSharedPtr<FJsonValue>& Name : *List)
+				{
+					Out.Add(ParseBlock(Name->AsString(), Field));
+				}
+			}
+		};
+		for (const TSharedPtr<FJsonValue>& GeodeValue : *Geodes)
+		{
+			const TSharedPtr<FJsonObject>* GeodeObject = nullptr;
+			if (!GeodeValue.IsValid() || !GeodeValue->TryGetObject(GeodeObject))
+			{
+				continue;
+			}
+			const TSharedPtr<FJsonObject>& Object = *GeodeObject;
+			FGeodeFeature Geode;
+			Object->TryGetStringField(TEXT("name"), Geode.Name);
+			ReadInt(Object, TEXT("oneInChunks"), Geode.OneInChunks);
+			ReadInt(Object, TEXT("minZ"), Geode.MinZ);
+			ReadInt(Object, TEXT("maxZ"), Geode.MaxZ);
+			ReadBlock(Object, TEXT("filling"), Geode.Filling);
+			ReadBlock(Object, TEXT("inner"), Geode.Inner);
+			ReadBlock(Object, TEXT("alternateInner"), Geode.AlternateInner);
+			ReadBlock(Object, TEXT("middle"), Geode.Middle);
+			ReadBlock(Object, TEXT("outer"), Geode.Outer);
+			ReadBlocks(Object, TEXT("innerPlacements"), Geode.InnerPlacements);
+			ReadBlocks(Object, TEXT("cannotReplace"), Geode.CannotReplace);
+			ReadBlocks(Object, TEXT("invalidBlocks"), Geode.InvalidBlocks);
+			const TSharedPtr<FJsonObject> GeodeLayers = Child(Object, TEXT("layers"));
+			ReadDouble(GeodeLayers, TEXT("filling"), Geode.FillingLayer);
+			ReadDouble(GeodeLayers, TEXT("inner"), Geode.InnerLayer);
+			ReadDouble(GeodeLayers, TEXT("middle"), Geode.MiddleLayer);
+			ReadDouble(GeodeLayers, TEXT("outer"), Geode.OuterLayer);
+			const TSharedPtr<FJsonObject> Crack = Child(Object, TEXT("crack"));
+			ReadDouble(Crack, TEXT("chance"), Geode.CrackChance);
+			ReadDouble(Crack, TEXT("baseSize"), Geode.CrackBaseSize);
+			ReadInt(Crack, TEXT("pointOffset"), Geode.CrackPointOffset);
+			ReadDouble(Object, TEXT("usePotentialPlacementsChance"), Geode.UsePotentialPlacementsChance);
+			ReadDouble(Object, TEXT("useAlternateLayer0Chance"), Geode.UseAlternateLayer0Chance);
+			ReadBool(Object, TEXT("placementsRequireLayer0Alternate"), Geode.bPlacementsRequireLayer0Alternate);
+			ReadInt(Object, TEXT("outerWallDistanceMin"), Geode.OuterWallDistanceMin);
+			ReadInt(Object, TEXT("outerWallDistanceMax"), Geode.OuterWallDistanceMax);
+			ReadInt(Object, TEXT("distributionPointsMin"), Geode.DistributionPointsMin);
+			ReadInt(Object, TEXT("distributionPointsMax"), Geode.DistributionPointsMax);
+			ReadInt(Object, TEXT("pointOffsetMin"), Geode.PointOffsetMin);
+			ReadInt(Object, TEXT("pointOffsetMax"), Geode.PointOffsetMax);
+			ReadInt(Object, TEXT("minGenOffset"), Geode.MinGenOffset);
+			ReadInt(Object, TEXT("maxGenOffset"), Geode.MaxGenOffset);
+			ReadDouble(Object, TEXT("noiseMultiplier"), Geode.NoiseMultiplier);
+			ReadInt(Object, TEXT("invalidBlocksThreshold"), Geode.InvalidBlocksThreshold);
+			// Kocka geode mora stati u 3x3 chunka oko izvora
+			if (Geode.MinGenOffset < -VoxelGrid::ChunkSize || Geode.MaxGenOffset > VoxelGrid::ChunkSize)
+			{
+				UE_LOG(LogTemp, Error, TEXT("[CAVE] Underground.json: geoda %s seze dalje od chunka (%d..%d)"),
+					*Geode.Name, Geode.MinGenOffset, Geode.MaxGenOffset);
+				continue;
+			}
+			Config.Geodes.Add(MoveTemp(Geode));
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("[CAVE] konfiguracija: %d geoda"), Config.Geodes.Num());
 
 	UE_LOG(LogTemp, Log, TEXT("[CAVE] konfiguracija: %d nakupina, Bedrock=%s (%d slojeva), duboki kamen=%s (pun do Z %d, nestaje na Z %d)"),
 		Config.Features.Num(), *StaticEnum<EBlockType>()->GetNameStringByValue((int64)Layers.BedrockBlock), Layers.BedrockLayers,

@@ -75,6 +75,7 @@ STEPS = [
     # Svijece cekaju kresivo (pali ih samo FlintAndSteelItem), a kresivo ceka vatru (odluka 4)
     ("step8", {"LanternBlock", "CarvedPumpkinBlock"}),
     ("step9", lambda short, block: copper_family(short) in COPPER_9A + COPPER_9B or short in PART_9C + PART_9D + PART_9E + PART_9F),   # dijelovi 9a-9f
+    ("step10", None),   # dio 10d: glatki bazalt, vanjski sloj ametistne geode
 ]
 
 # Dio 9a: bakrene kocke, rezana ploca i stepenice u svim stupnjevima oksidacije i s voskom, te blok sirovog bakra

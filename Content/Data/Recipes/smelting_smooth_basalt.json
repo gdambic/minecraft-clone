@@ -1,0 +1,12 @@
+{
+  "id": "smooth_basalt",
+  "type": "smelting",
+  "ingredient": {
+    "item": "Basalt"
+  },
+  "result": {
+    "item": "SmoothBasalt",
+    "count": 1
+  },
+  "cookingTime": 200
+}

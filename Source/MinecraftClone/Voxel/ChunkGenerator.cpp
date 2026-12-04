@@ -334,6 +334,7 @@ TArray<EBlockType> FChunkGenerator::GenerateChunkData(const FChunkGenParams& Par
 	if (Params.Underground)
 	{
 		FUndergroundGenerator::ApplyLayers(Params, Coord, Blocks);
+		FUndergroundGenerator::ApplyGeodes(Params, Coord, Blocks, OutStates);
 		FUndergroundGenerator::ApplyFeatures(Params, Coord, Blocks, MaxHeight);
 		FUndergroundGenerator::ApplyDisks(Params, Coord, Blocks);
 	}

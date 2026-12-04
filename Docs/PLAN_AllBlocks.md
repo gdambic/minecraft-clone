@@ -1,7 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 9 su gotovi (vidi "Što je napravljeno" na kraju). Korak 10 je razrađen u odjeljku 5f;
-dijelovi 10a, 10b i 10c su gotovi, sljedeći je 10d (ametistne geode).
+Stanje: odluke su donesene, koraci 1 do 10 su gotovi (vidi "Što je napravljeno" na kraju; korak 10 razrađen je u odjeljku 5f).
+Otvoren je svjetlucavi lišaj u špiljama (`multiface_growth`, dio koraka `vegetal_decoration`).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
 korak rada počinje čitanjem klase bloka i podataka iz jara, kao kod baklji i peći.
@@ -1620,3 +1620,23 @@ biljka u ćeliji koja je bila zrak, na tlu koje biljka podnosi, izvan mora, s ci
 nisku i visoku travu, grm i cvijeće, pustinja mrtvi grm i suhu travu. U ravnici oko spawna izmjereno je po chunku 47 ćelija
 niske trave, 8.3 ćelije visoke trave, 1.65 grma i oko 1.7 cvijeta; generacija 49 chunkova s biljkama traje kao i bez njih
 unutar šuma (45 i 39 ms).
+
+Dio 10d gotov je: ametistne geode, čime je korak 10 zatvoren. Glatki bazalt je nova kocka (`build_block_data.py`, korak
+`step10`; audit ga više ne vodi kao Netherov blok), s teksturom, tablicom plijena i receptom taljenja iz bazalta koji igra
+već ima. `Scripts/build_underground_config.py` upisuje geodu u `Underground.json` kao `"geodes"`: rijetkost 1/24, visina
+Z −121..−33, slojevi, pukotina, pupoljci i oznake `features_cannot_replace` i `geode_invalid_blocks` (samo blokovi koje igra
+ima). Generator je port `GeodeFeature.place` (`FUndergroundGenerator::PlaceGeode`), a poziva se nakon slojeva kamena, prije
+nakupina ruda. Tri ili četiri točke s pomakom 4-6 po svakoj osi, zbroj `1/√(d² + pomak) + noise` po točkama uspoređen s
+pragovima slojeva, pukotina od tri točke na jednoj od četiri strane, noise `NormalNoise` iz sjemena svijeta s prvom oktavom
+−4, i pupoljci okrenuti prema prvom praznom susjedu redom `Direction.values()` doslovni su. Točka u zraku (špilja, more ili
+iznad tla) broji se kao nedopuštena, pa više od jedne odbacuje geodu.
+
+Jedno odstupanje je nužno zbog generacije po chunku: geoda prelazi rub chunka, pa svaki chunk koji dodiruje računa cijelu
+geodu. Minecraft slučajne brojeve ćelija (zamjenski sloj s pupajućim ametistom, hoće li ćelija dobiti pupoljak, vrsta
+pupoljka) vuče redom obilaska, a kod nas su vezani uz položaj ćelije, da odluka bude ista u svakom chunku. Raspodjela je ista.
+
+Provjera dijela 10d u `voxel.worldtest`: podaci (glatki bazalt, stanje pupoljka za svaki smjer), ishodišta na 64 x 64 chunka
+(1 na 25.4 chunka uz očekivanih 24, Z u rasponu, 93 % ih postane geoda) i tri geode najbliže spawnu, generirane s geodama i
+bez njih: svaka razlika mora biti u kocki neke geode, svaki pupoljak na svom mjestu i okrenut od pupajućeg ametista iza sebe,
+a pupajući ametist je 8 do 11 % unutarnjeg sloja (Minecraft 8.3 %). Chunkovi s geodom generiraju se oko dvostruko dulje
+(3 x 3 chunka 13-15 ms prema 7 ms).

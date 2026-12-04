@@ -4,6 +4,7 @@
 #include "Math/RandomStream.h"
 #include "UObject/ObjectMacros.h"
 #include "BlockType.h"
+#include "CaveGenerator.h"
 
 struct FChunkGenParams;
 
@@ -95,6 +96,57 @@ struct FDiskFeature
 	TArray<EBlockType> Targets;
 };
 
+/**
+ * Ametistna geoda iz Underground.json ("geodes"): Minecraftov GeodeFeature s placementom rarity_filter,
+ * in_square i height_range. Vrijednosti upisuje Scripts/build_underground_config.py iz jara.
+ */
+struct FGeodeFeature
+{
+	FString Name;
+	int32 OneInChunks = 1;
+	int32 MinZ = 0;
+	int32 MaxZ = 0;
+
+	/** Slojevi od unutra prema van: ispuna, unutarnji (i zamjenski), srednji, vanjski */
+	EBlockType Filling = EBlockType::Air;
+	EBlockType Inner = EBlockType::Air;
+	EBlockType AlternateInner = EBlockType::Air;
+	EBlockType Middle = EBlockType::Air;
+	EBlockType Outer = EBlockType::Air;
+
+	/** Pupoljci uz zamjenski unutarnji sloj i njihovo stanje za svaki smjer (indeks = vrsta * 6 + smjer, Direction.values()) */
+	TArray<EBlockType> InnerPlacements;
+	TArray<uint16> PlacementStates;
+
+	/** features_cannot_replace i geode_invalid_blocks (samo blokovi koje igra ima) */
+	TArray<EBlockType> CannotReplace;
+	TArray<EBlockType> InvalidBlocks;
+
+	double FillingLayer = 1.7;
+	double InnerLayer = 2.2;
+	double MiddleLayer = 3.2;
+	double OuterLayer = 4.2;
+
+	double CrackChance = 1.0;
+	double CrackBaseSize = 2.0;
+	int32 CrackPointOffset = 2;
+
+	double UsePotentialPlacementsChance = 0.35;
+	double UseAlternateLayer0Chance = 0.0;
+	bool bPlacementsRequireLayer0Alternate = true;
+
+	int32 OuterWallDistanceMin = 4;
+	int32 OuterWallDistanceMax = 7;
+	int32 DistributionPointsMin = 3;
+	int32 DistributionPointsMax = 4;
+	int32 PointOffsetMin = 1;
+	int32 PointOffsetMax = 2;
+	int32 MinGenOffset = -16;
+	int32 MaxGenOffset = 16;
+	double NoiseMultiplier = 0.05;
+	int32 InvalidBlocksThreshold = 1;
+};
+
 /** Jedan postavljen disk: ishodiste (celija vode tik iznad dna) i polumjer. */
 struct FDiskPlacement
 {
@@ -103,12 +155,24 @@ struct FDiskPlacement
 	int32 Radius = 0;
 };
 
+/** Ishodiste geode u chunku i sjeme njenih slucajnih brojeva */
+struct FGeodePlacement
+{
+	int32 Feature = 0;
+	FIntVector Origin = FIntVector::ZeroValue;
+	uint32 Seed = 0;
+};
+
 /** Nepromjenjivi podaci podzemlja koje dijele worker threadovi (FChunkGenParams::Underground). */
 struct FUndergroundGenData
 {
 	FStoneLayers Layers;
 	TArray<FOreFeature> Features;
 	TArray<FDiskFeature> Disks;
+	TArray<FGeodeFeature> Geodes;
+
+	/** Noise oblika geode: NormalNoise iz seeda svijeta, prva oktava -4, amplituda 1 (GeodeFeature.place) */
+	FVoxelNormalNoise GeodeNoise;
 };
 
 /**
@@ -133,6 +197,25 @@ public:
 	 * underground_ores. Disk seze najvise 6 blokova od ishodista, pa je 3x3 susjedstvo dovoljno.
 	 */
 	static void ApplyDisks(const FChunkGenParams& Params, const FIntPoint& Coord, TArray<EBlockType>& Blocks);
+
+	/**
+	 * Ametistne geode (FUndergroundGenData::Geodes), nakon slojeva a prije nakupina, kao Minecraftov korak
+	 * local_modifications ispred underground_ores. Geoda seze 16 blokova od ishodista, pa je 3x3 susjedstvo dovoljno.
+	 */
+	static void ApplyGeodes(const FChunkGenParams& Params, const FIntPoint& Coord, TArray<EBlockType>& Blocks,
+		TArray<uint16>* OutStates);
+
+	/**
+	 * Jedna geoda s ishodistem Origin - port GeodeFeature.place; pise samo u chunk Coord. Cijela geoda se racuna
+	 * u svakom chunku koji dodiruje, pa je ista bez obzira koji se chunk generirao prvi. Slucajni brojevi celija
+	 * (zamjenski sloj, pupoljak) vezani su uz polozaj celije. false = geoda odbacena (previse tocaka u zraku).
+	 * OutBuds (ako je zadan) dobiva polozaje svih pupoljaka geode.
+	 */
+	/** Geode kojima je ishodiste u chunku Source (rarity_filter, in_square, height_range), redom kojim se postavljaju */
+	static void GetGeodePlacements(const FChunkGenParams& Params, const FIntPoint& Source, TArray<FGeodePlacement>& Out);
+
+	static bool PlaceGeode(const FChunkGenParams& Params, const FGeodeFeature& Geode, const FIntVector& Origin, uint32 Seed,
+		const FIntPoint& Coord, TArray<EBlockType>& Blocks, TArray<uint16>* OutStates, TArray<FIntVector>* OutBuds = nullptr);
 
 	/** Diskovi kojima je ishodiste u chunku Source, redom kojim se postavljaju (disk po disk, pa pokusaj po pokusaj). */
 	static void GetDiskPlacements(const FChunkGenParams& Params, const FIntPoint& Source, TArray<FDiskPlacement>& Out);

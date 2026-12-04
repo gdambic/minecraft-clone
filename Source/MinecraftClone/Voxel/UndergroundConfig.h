@@ -22,5 +22,8 @@ struct MINECRAFTCLONE_API FUndergroundConfig
 	/** "disks" - diskovi pijeska, gline i sljunka na dnu pod vodom, redom kojim se postavljaju */
 	TArray<FDiskFeature> Disks;
 
+	/** "geodes" - ametistne geode, redom kojim se postavljaju */
+	TArray<FGeodeFeature> Geodes;
+
 	static FUndergroundConfig Load();
 };

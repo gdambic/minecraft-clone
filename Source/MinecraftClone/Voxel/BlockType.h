@@ -728,5 +728,6 @@ enum class EBlockType : uint16
 	SkeletonSkull,
 	SkeletonWallSkull,
 	ZombieHead,
-	ZombieWallHead
+	ZombieWallHead,
+	SmoothBasalt
 };

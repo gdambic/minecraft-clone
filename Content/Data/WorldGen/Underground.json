@@ -786,5 +786,59 @@
         "Grass"
       ]
     }
+  ],
+  "geodes": [
+    {
+      "name": "amethyst_geode",
+      "oneInChunks": 24,
+      "minZ": -121,
+      "maxZ": -33,
+      "filling": "Air",
+      "inner": "AmethystBlock",
+      "alternateInner": "BuddingAmethyst",
+      "middle": "Calcite",
+      "outer": "SmoothBasalt",
+      "innerPlacements": [
+        "SmallAmethystBud",
+        "MediumAmethystBud",
+        "LargeAmethystBud",
+        "AmethystCluster"
+      ],
+      "cannotReplace": [
+        "Bedrock",
+        "Spawner",
+        "Chest",
+        "ReinforcedDeepslate"
+      ],
+      "invalidBlocks": [
+        "Bedrock",
+        "PackedIce",
+        "BlueIce"
+      ],
+      "layers": {
+        "filling": 1.7,
+        "inner": 2.2,
+        "middle": 3.2,
+        "outer": 4.2
+      },
+      "crack": {
+        "chance": 0.95,
+        "baseSize": 2.0,
+        "pointOffset": 2
+      },
+      "usePotentialPlacementsChance": 0.35,
+      "useAlternateLayer0Chance": 0.083,
+      "placementsRequireLayer0Alternate": true,
+      "outerWallDistanceMin": 4,
+      "outerWallDistanceMax": 6,
+      "distributionPointsMin": 3,
+      "distributionPointsMax": 4,
+      "pointOffsetMin": 1,
+      "pointOffsetMax": 2,
+      "minGenOffset": -16,
+      "maxGenOffset": 16,
+      "noiseMultiplier": 0.05,
+      "invalidBlocksThreshold": 1
+    }
   ]
 }

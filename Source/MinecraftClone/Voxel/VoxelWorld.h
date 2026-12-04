@@ -481,6 +481,9 @@ public:
 	/** voxel.worldtest, dio 10c: biljke na povrsini ravnice, pustinje i obale */
 	void RunVegetationChecks(TFunctionRef<void(bool, const FString&)> Check);
 
+	/** voxel.worldtest, dio 10d: ametistne geode */
+	void RunGeodeChecks(TFunctionRef<void(bool, const FString&)> Check);
+
 	// === ZVONO (VoxelWorldBell.cpp, Docs/PLAN_AllBlocks.md, dio 9e) ===
 
 	/**

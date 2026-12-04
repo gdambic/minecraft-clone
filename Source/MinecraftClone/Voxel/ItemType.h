@@ -757,5 +757,6 @@ enum class EItemType : uint16
 	CreeperHead,
 	PlayerHead,
 	SkeletonSkull,
-	ZombieHead
+	ZombieHead,
+	SmoothBasalt
 };

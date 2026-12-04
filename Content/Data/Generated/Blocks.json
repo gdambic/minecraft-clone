@@ -317137,6 +317137,17 @@
     }
   },
   {
+    "blockType": "SmoothBasalt",
+    "dropItemType": "SmoothBasalt",
+    "placeableFromItem": "SmoothBasalt",
+    "timeToDestroy": 1.875,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "Basalt",
+    "displayName": "Smooth Basalt",
+    "material": "/Game/Blocks/Materials/MI_SmoothBasalt.MI_SmoothBasalt"
+  },
+  {
     "blockType": "SmoothRedSandstone",
     "dropItemType": "SmoothRedSandstone",
     "placeableFromItem": "SmoothRedSandstone",

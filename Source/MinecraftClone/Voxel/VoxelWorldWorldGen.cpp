@@ -17,7 +17,7 @@ using namespace VoxelGrid;
  */
 static FAutoConsoleCommandWithWorldAndArgs GVoxelWorldTestCmd(
 	TEXT("voxel.worldtest"),
-	TEXT("Provjeri korak 10: pijesak i pjescenjak pustinje i obale, strop nad spiljom, dno obale, diskovi pod vodom, biljke."),
+	TEXT("Provjeri korak 10: pijesak i pjescenjak pustinje i obale, strop nad spiljom, dno obale, diskovi pod vodom, biljke, geode."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 		{
 			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
@@ -383,6 +383,7 @@ float AVoxelWorld::RunWorldGenTest()
 	}
 
 	RunVegetationChecks(Check);
+	RunGeodeChecks(Check);
 
 	UE_LOG(LogTemp, Log, TEXT("[WORLD] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.f;
@@ -640,5 +641,196 @@ void AVoxelWorld::RunVegetationChecks(TFunctionRef<void(bool, const FString&)> C
 			bRequired &= bAny;
 		}
 		Check(bRequired, FString::Printf(TEXT("biljke, %s: svaka ocekivana skupina biljaka postoji (%d skupina)"), Area.Label, Area.Required.Num()));
+	}
+}
+
+void AVoxelWorld::RunGeodeChecks(TFunctionRef<void(bool, const FString&)> Check)
+{
+	// --- Dio 10d: ametistne geode (FUndergroundGenerator::PlaceGeode, "geodes" u Underground.json) ---
+	UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FChunkGenParams& Params = CachedGenParams;
+	if (!Params.Underground || Params.Underground->Geodes.IsEmpty())
+	{
+		Check(false, TEXT("geode: Underground.json nema \"geodes\""));
+		return;
+	}
+	const FGeodeFeature& Geode = Params.Underground->Geodes[0];
+	static const FIntVector Directions[6] = { FIntVector(0, 0, -1), FIntVector(0, 0, 1), FIntVector(0, -1, 0),
+		FIntVector(0, 1, 0), FIntVector(-1, 0, 0), FIntVector(1, 0, 0) };
+
+	// Podaci: glatki bazalt je kocka s receptom i tablicom plijena, pupoljci imaju stanje za svaki smjer
+	const FBlockDefinition* Basalt = Registry->GetBlockDefinition(EBlockType::SmoothBasalt);
+	bool bFacings = Geode.PlacementStates.Num() == Geode.InnerPlacements.Num() * 6;
+	for (int32 Index = 0; bFacings && Index < Geode.PlacementStates.Num(); Index++)
+	{
+		const FBlockDefinition* Bud = Registry->GetBlockDefinition(Geode.InnerPlacements[Index / 6]);
+		bFacings = Bud && Bud->GetFacing(Geode.PlacementStates[Index]) == Directions[Index % 6];
+	}
+	Check(Basalt && Registry->GetLootTable(EBlockType::SmoothBasalt) && Geode.Outer == EBlockType::SmoothBasalt
+		&& Geode.AlternateInner == EBlockType::BuddingAmethyst && bFacings, FString::Printf(
+		TEXT("geode: glatki bazalt (%s, plijen %s), slojevi %d/%d/%d/%d, %d pupoljaka sa stanjem za 6 smjerova %s"),
+		Basalt ? TEXT("ima ga") : TEXT("NEMA"), Registry->GetLootTable(EBlockType::SmoothBasalt) ? TEXT("da") : TEXT("ne"),
+		(int32)Geode.Filling, (int32)Geode.Inner, (int32)Geode.Middle, (int32)Geode.Outer, Geode.InnerPlacements.Num(),
+		bFacings ? TEXT("da") : TEXT("NE")));
+
+	// Ishodista na 64x64 chunka: rijetkost 1/24, visina Z -121..-33; odbacene (vise od jedne tocke u zraku) se broje
+	TArray<FGeodePlacement> All;
+	for (int32 CY = -32; CY < 32; CY++)
+	{
+		for (int32 CX = -32; CX < 32; CX++)
+		{
+			FUndergroundGenerator::GetGeodePlacements(Params, FIntPoint(CX, CY), All);
+		}
+	}
+	int32 Accepted = 0;
+	int32 MinZ = MAX_int32;
+	int32 MaxZ = MIN_int32;
+	TArray<FGeodePlacement> Kept;
+	TArray<EBlockType> Scratch;
+	Scratch.SetNumZeroed(BlocksPerChunk);
+	for (const FGeodePlacement& Placement : All)
+	{
+		MinZ = FMath::Min(MinZ, Placement.Origin.Z);
+		MaxZ = FMath::Max(MaxZ, Placement.Origin.Z);
+		if (FUndergroundGenerator::PlaceGeode(Params, Geode, Placement.Origin, Placement.Seed,
+			GridToChunk(Placement.Origin), Scratch, nullptr))
+		{
+			Accepted++;
+			Kept.Add(Placement);
+		}
+	}
+	const float PerChunk = (float)All.Num() / (64 * 64);
+	Check(PerChunk > 0.8f / Geode.OneInChunks && PerChunk < 1.2f / Geode.OneInChunks && MinZ >= Geode.MinZ && MaxZ <= Geode.MaxZ
+		&& Accepted > 0, FString::Printf(TEXT("geode na 64x64 chunka: %d ishodista (1 na %.1f chunka, ocekivano %d), Z %d..%d, postavljeno %d (%.0f %%)"),
+		All.Num(), PerChunk > 0.f ? 1.f / PerChunk : 0.f, Geode.OneInChunks, MinZ, MaxZ, Accepted, 100.f * Accepted / FMath::Max(All.Num(), 1)));
+
+	// Tri geode najblize spawnu: 3x3 chunka oko ishodista s geodama i bez njih
+	Kept.Sort([](const FGeodePlacement& A, const FGeodePlacement& B)
+	{
+		return FMath::Square(A.Origin.X) + FMath::Square(A.Origin.Y) < FMath::Square(B.Origin.X) + FMath::Square(B.Origin.Y);
+	});
+	FChunkGenParams NoGeodes = Params;
+	TSharedPtr<FUndergroundGenData, ESPMode::ThreadSafe> Data = MakeShared<FUndergroundGenData, ESPMode::ThreadSafe>(*Params.Underground);
+	Data->Geodes.Reset();
+	NoGeodes.Underground = Data;
+	for (int32 Pick = 0; Pick < FMath::Min(3, Kept.Num()); Pick++)
+	{
+		const FGeodePlacement& Target = Kept[Pick];
+		const FIntPoint Center = GridToChunk(Target.Origin);
+		TArray<FIntPoint> Coords;
+		for (int32 DY = -1; DY <= 1; DY++)
+		{
+			for (int32 DX = -1; DX <= 1; DX++)
+			{
+				Coords.Add(Center + FIntPoint(DX, DY));
+			}
+		}
+		TArray<TArray<EBlockType>> With;
+		TArray<TArray<uint16>> States;
+		TArray<TArray<EBlockType>> Without;
+		With.SetNum(Coords.Num());
+		States.SetNum(Coords.Num());
+		Without.SetNum(Coords.Num());
+		double WithMs = 0.0;
+		double WithoutMs = 0.0;
+		for (int32 Pass = 0; Pass < 2; Pass++)
+		{
+			const double Start = FPlatformTime::Seconds();
+			ParallelFor(Coords.Num(), [&](int32 Index)
+				{
+					TArray<uint8> Unused;
+					if (Pass == 0)
+					{
+						With[Index] = FChunkGenerator::GenerateChunkData(Params, Coords[Index], Unused, &States[Index]);
+					}
+					else
+					{
+						Without[Index] = FChunkGenerator::GenerateChunkData(NoGeodes, Coords[Index], Unused);
+					}
+				});
+			(Pass == 0 ? WithMs : WithoutMs) = (FPlatformTime::Seconds() - Start) * 1000.0;
+		}
+
+		// Sve geode koje dosezu ovo podrucje (izvori 5x5 chunkova) i svi njihovi pupoljci
+		TArray<FGeodePlacement> Near;
+		for (int32 DY = -2; DY <= 2; DY++)
+		{
+			for (int32 DX = -2; DX <= 2; DX++)
+			{
+				FUndergroundGenerator::GetGeodePlacements(Params, Center + FIntPoint(DX, DY), Near);
+			}
+		}
+		TSet<FIntVector> Buds;
+		for (const FGeodePlacement& Placement : Near)
+		{
+			TArray<FIntVector> Own;
+			FUndergroundGenerator::PlaceGeode(Params, Geode, Placement.Origin, Placement.Seed, GridToChunk(Placement.Origin), Scratch,
+				nullptr, &Own);
+			Buds.Append(Own);
+		}
+
+		TMap<EBlockType, int32> Counts;
+		int32 OutsideBox = 0;
+		int32 BudsFound = 0;
+		int32 BudWrong = 0;
+		int32 BudMissing = 0;
+		for (int32 Index = 0; Index < Coords.Num(); Index++)
+		{
+			const FIntVector Origin = ChunkOrigin(Coords[Index]);
+			const auto At = [&](const FIntVector& Pos) -> EBlockType
+			{
+				const FIntPoint Chunk = GridToChunk(Pos);
+				const int32 Other = Coords.IndexOfByKey(Chunk);
+				return Other == INDEX_NONE || !IsValidZ(Pos.Z) ? EBlockType::Air : With[Other][LocalIndex(GridToLocal(Pos))];
+			};
+			for (int32 LocalY = 0; LocalY < ChunkSize; LocalY++)
+			{
+				for (int32 LocalX = 0; LocalX < ChunkSize; LocalX++)
+				{
+					for (int32 Z = WorldMinZ; Z <= WorldMaxZ; Z++)
+					{
+						const int32 Cell = LocalIndex(FIntVector(LocalX, LocalY, Z));
+						const FIntVector Pos(Origin.X + LocalX, Origin.Y + LocalY, Z);
+						const EBlockType Type = With[Index][Cell];
+						const bool bBud = Buds.Contains(Pos);
+						if (bBud)
+						{
+							// Pupoljak gleda od pupajuceg ametista iza sebe
+							const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
+							const uint16 State = States[Index].Num() == BlocksPerChunk ? States[Index][Cell] : 0;
+							const bool bKind = Geode.InnerPlacements.Contains(Type) && Def;
+							BudsFound += bKind ? 1 : 0;
+							BudMissing += bKind ? 0 : 1;
+							BudWrong += bKind && At(Pos - Def->GetFacing(State)) != EBlockType::BuddingAmethyst ? 1 : 0;
+						}
+						else if (Geode.InnerPlacements.Contains(Type))
+						{
+							BudWrong++;
+						}
+						if (Type == Without[Index][Cell])
+						{
+							continue;
+						}
+						Counts.FindOrAdd(Type)++;
+						bool bInside = false;
+						for (const FGeodePlacement& Placement : Near)
+						{
+							const FIntVector L = Pos - Placement.Origin;
+							bInside |= FMath::Min3(L.X, L.Y, L.Z) >= Geode.MinGenOffset && FMath::Max3(L.X, L.Y, L.Z) <= Geode.MaxGenOffset;
+						}
+						OutsideBox += bInside ? 0 : 1;
+					}
+				}
+			}
+		}
+		const auto Count = [&Counts](EBlockType Type) { return Counts.FindRef(Type); };
+		Check(OutsideBox == 0 && BudMissing == 0 && BudWrong == 0 && BudsFound > 0 && Count(EBlockType::SmoothBasalt) > 0
+			&& Count(EBlockType::Calcite) > 0 && Count(EBlockType::AmethystBlock) > 0 && Count(EBlockType::BuddingAmethyst) > 0,
+			FString::Printf(TEXT("geoda %d u (%d,%d,%d), %d geoda u 5x5 izvora: glatki bazalt %d, kalcit %d, ametist %d, pupajuci %d (%.1f %% unutarnjeg), "
+				"zrak %d, pupoljaka %d (krivih %d, nedostaje %d), promjena izvan kocke geode %d; 3x3 chunka %.0f ms (bez geoda %.0f ms)"),
+				Pick + 1, Target.Origin.X, Target.Origin.Y, Target.Origin.Z, Near.Num(), Count(EBlockType::SmoothBasalt),
+				Count(EBlockType::Calcite), Count(EBlockType::AmethystBlock), Count(EBlockType::BuddingAmethyst),
+				100.f * Count(EBlockType::BuddingAmethyst) / FMath::Max(Count(EBlockType::AmethystBlock) + Count(EBlockType::BuddingAmethyst), 1),
+				Count(EBlockType::Air), BudsFound, BudWrong, BudMissing, OutsideBox, WithMs, WithoutMs));
 	}
 }

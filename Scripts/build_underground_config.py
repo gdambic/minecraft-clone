@@ -5,8 +5,9 @@ build_underground_config.py
 Iz klijentskog jara lokalne Minecraft Java instalacije procita nakupine kamena
 i rude (data/minecraft/worldgen/placed_feature + configured_feature) i upise ih
 u Content/Data/WorldGen/Underground.json kao "features", zajedno sa slojevima
-("layers": Bedrock na dnu, Deepslate u dubini) i diskovima pijeska, gline i
-sljunka na dnu pod vodom ("disks", DiskFeature). Dio "caves" ostaje netaknut.
+("layers": Bedrock na dnu, Deepslate u dubini), diskovima pijeska, gline i
+sljunka na dnu pod vodom ("disks", DiskFeature) i ametistnim geodama ("geodes",
+GeodeFeature, korak local_modifications). Dio "caves" ostaje netaknut.
 
 Obican Python, bez editora:
 
@@ -19,7 +20,7 @@ stony_peaks i ogranicen je na nas biom StonyPeaks.
 Visine se preracunavaju iz Minecraftovog Y u nas Z: razina mora je kod njih 63,
 kod nas 0, pa je Z = Y - 63. Dno Minecraftovog svijeta (Y = -64) je Z = -127.
 
-Skripta pregazi "layers", "features" i "disks" - rucne izmjene u tim dijelovima se gube.
+Skripta pregazi "layers", "features", "disks" i "geodes" - rucne izmjene u tim dijelovima se gube.
 Nova ruda koja nije iz Minecrafta dodaje se u EXTRA_FEATURES dolje ili rucno u
 JSON (i tada se ova skripta vise ne pokrece).
 """
@@ -184,6 +185,91 @@ def convert_disk(jar, name):
     return disk
 
 
+def game_block_names():
+    """Imena iz EBlockType: oznaka iz jara navodi i blokove koje igra nema (portal Enda, trezor)."""
+    path = os.path.join(PROJECT_DIR, "Source", "MinecraftClone", "Voxel", "BlockType.h")
+    text = open(path, encoding="utf-8").read()
+    body = text[text.index("enum class EBlockType"):]
+    body = body[body.index("{") + 1:body.index("};")]
+    body = re.sub(r"//[^\n]*", "", body)
+    return {re.split(r"[\s=(]", entry.strip())[0] for entry in body.split(",") if entry.strip()}
+
+
+def tag_blocks(jar, tag, known):
+    values = json.loads(jar.read(TAGS + tag.lstrip("#").split(":")[-1] + ".json"))["values"]
+    result = []
+    for value in values:
+        if value.startswith("#"):
+            result += tag_blocks(jar, value, known)
+        elif block_name(value) in known:
+            result.append(block_name(value))
+    return result
+
+
+def uniform(name, value):
+    if isinstance(value, int):
+        return value, value
+    if value["type"] != "minecraft:uniform":
+        raise ValueError("{0}: nepodrzana raspodjela {1}".format(name, value))
+    return value["min_inclusive"], value["max_inclusive"]
+
+
+def simple_state(name, provider):
+    if provider["type"] != "minecraft:simple_state_provider":
+        raise ValueError("{0}: nepodrzan izvor bloka {1}".format(name, provider))
+    return block_name(provider["state"]["Name"])
+
+
+def convert_geode(jar, name, known):
+    """amethyst_geode iz koraka local_modifications: rarity_filter, in_square, height_range, biome."""
+    placed = json.loads(jar.read(WORLDGEN + "placed_feature/" + name + ".json"))
+    configured = json.loads(jar.read(WORLDGEN + "configured_feature/" + placed["feature"].split(":")[-1] + ".json"))
+    if configured["type"] != "minecraft:geode":
+        raise ValueError("{0}: nije geoda".format(name))
+
+    geode = {"name": name, "oneInChunks": 1}
+    for modifier in placed["placement"]:
+        kind = modifier["type"].split(":")[-1]
+        if kind == "rarity_filter":
+            geode["oneInChunks"] = modifier["chance"]
+        elif kind == "height_range":
+            height = modifier["height"]
+            if height["type"] != "minecraft:uniform":
+                raise ValueError("{0}: nepodrzana raspodjela visine {1}".format(name, height))
+            geode["minZ"] = anchor_to_z(height["min_inclusive"])
+            geode["maxZ"] = anchor_to_z(height["max_inclusive"])
+        elif kind not in ("in_square", "biome"):
+            raise ValueError("{0}: nepodrzan placement {1}".format(name, kind))
+
+    config = configured["config"]
+    blocks = config["blocks"]
+    geode["filling"] = simple_state(name, blocks["filling_provider"])
+    geode["inner"] = simple_state(name, blocks["inner_layer_provider"])
+    geode["alternateInner"] = simple_state(name, blocks["alternate_inner_layer_provider"])
+    geode["middle"] = simple_state(name, blocks["middle_layer_provider"])
+    geode["outer"] = simple_state(name, blocks["outer_layer_provider"])
+    geode["innerPlacements"] = [block_name(state["Name"]) for state in blocks["inner_placements"]]
+    geode["cannotReplace"] = tag_blocks(jar, blocks["cannot_replace"], known)
+    geode["invalidBlocks"] = tag_blocks(jar, blocks["invalid_blocks"], known)
+    layers = config["layers"]
+    geode["layers"] = {"filling": layers["filling"], "inner": layers["inner_layer"], "middle": layers["middle_layer"],
+                       "outer": layers["outer_layer"]}
+    crack = config["crack"]
+    geode["crack"] = {"chance": crack["generate_crack_chance"], "baseSize": crack["base_crack_size"],
+                      "pointOffset": crack["crack_point_offset"]}
+    geode["usePotentialPlacementsChance"] = config["use_potential_placements_chance"]
+    geode["useAlternateLayer0Chance"] = config["use_alternate_layer0_chance"]
+    geode["placementsRequireLayer0Alternate"] = config["placements_require_layer0_alternate"]
+    geode["outerWallDistanceMin"], geode["outerWallDistanceMax"] = uniform(name, config["outer_wall_distance"])
+    geode["distributionPointsMin"], geode["distributionPointsMax"] = uniform(name, config["distribution_points"])
+    geode["pointOffsetMin"], geode["pointOffsetMax"] = uniform(name, config["point_offset"])
+    geode["minGenOffset"] = config["min_gen_offset"]
+    geode["maxGenOffset"] = config["max_gen_offset"]
+    geode["noiseMultiplier"] = config["noise_multiplier"]
+    geode["invalidBlocksThreshold"] = config["invalid_blocks_threshold"]
+    return geode
+
+
 def main():
     jar_path = find_client_jar()
     if jar_path is None:
@@ -192,13 +278,19 @@ def main():
 
     features = []
     disks = []
+    geodes = []
     seen = set()
+    known = game_block_names()
     with zipfile.ZipFile(jar_path) as jar:
         for biome_file, our_biome in BIOME_SOURCES:
             biome = json.loads(jar.read(WORLDGEN + "biome/" + biome_file + ".json"))
             for step in biome["features"]:
                 for entry in step:
                     name = entry.split(":")[-1]
+                    if name.endswith("_geode") and name not in seen:
+                        seen.add(name)
+                        geodes.append(convert_geode(jar, name, known))
+                        continue
                     if name.startswith("disk_") and name not in seen:
                         seen.add(name)
                         disks.append(convert_disk(jar, name))
@@ -228,11 +320,13 @@ def main():
     }
     config["features"] = features
     config["disks"] = disks
+    config["geodes"] = geodes
 
     with open(CONFIG_PATH, "w", encoding="utf-8", newline="\n") as handle:
         json.dump(config, handle, indent=2)
         handle.write("\n")
-    print("{0}: {1} nakupina i {2} diska iz {3}".format(CONFIG_PATH, len(features), len(disks), jar_path))
+    print("{0}: {1} nakupina, {2} diska i {3} geoda iz {4}".format(CONFIG_PATH, len(features), len(disks), len(geodes),
+                                                                  jar_path))
     return 0
 
 

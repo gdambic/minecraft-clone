@@ -41,6 +41,7 @@ GROUPS = [
     ("step7", "Korak 7: spremnici i radni blokovi"),
     ("step8", "Korak 8: svjetla"),
     ("step9", "Korak 9: ostatak"),
+    ("step10", "Korak 10: svijet"),
     ("wait_water", "Ceka vodu i lavu"),
     ("wait_health", "Ceka zdravlje igraca"),
     ("wait_light", "Ceka svjetlo neba"),
@@ -59,9 +60,11 @@ RULES = [
     ("out_technical", r"^(air|cave_air|void_air|barrier|light|structure_void|structure_block|jigsaw|moving_piston|"
                       r"bubble_column|frosted_ice|test_block|test_instance_block|.*command_block)$", None),
     ("out_end", r"end_|purpur|chorus|shulker|dragon|ender_chest", None),
+    # Glatki bazalt je Netherov, ali u Overworldu nastaje kao vanjski sloj ametistne geode (dio 10d)
+    ("step10", r"^smooth_basalt$", None),
     ("out_nether", r"nether|crimson|warped|soul_|blackstone|glowstone|quartz|shroomlight|weeping|twisting|"
                    r"ancient_debris|respawn_anchor|lodestone|crying_obsidian|wither|piglin|beacon|"
-                   r"^(basalt|polished_basalt|smooth_basalt|magma_block)$", None),
+                   r"^(basalt|polished_basalt|magma_block)$", None),
     ("out_redstone", None, r"^(RedStoneWireBlock|RepeaterBlock|ComparatorBlock|PistonBaseBlock|PistonHeadBlock|"
                            r"ObserverBlock|DispenserBlock|DropperBlock|HopperBlock|RedstoneLampBlock|PoweredBlock|"
                            r"TargetBlock|DaylightDetectorBlock|PressurePlateBlock|WeightedPressurePlateBlock|"

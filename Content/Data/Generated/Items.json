@@ -4008,6 +4008,15 @@
     }
   },
   {
+    "itemType": "SmoothBasalt",
+    "displayName": "Smooth Basalt",
+    "material": "/Game/Blocks/Materials/MI_SmoothBasalt.MI_SmoothBasalt",
+    "display": {
+      "type": "block",
+      "block": "SmoothBasalt"
+    }
+  },
+  {
     "itemType": "SmoothRedSandstone",
     "displayName": "Smooth Red Sandstone",
     "material": "/Game/Blocks/Materials/MI_SmoothRedSandstone.MI_SmoothRedSandstone",

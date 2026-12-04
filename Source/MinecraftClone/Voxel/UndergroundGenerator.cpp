@@ -430,3 +430,296 @@ void FUndergroundGenerator::PlaceBlob(const FChunkGenParams& Params, const FOreF
 		}
 	}
 }
+
+namespace
+{
+	/** Salt streama geoda; svaka geoda dodaje svoj redni broj */
+	constexpr uint32 GeodeStreamSalt = 0x6E0DE5A1;
+
+	/** Direction.values(): DOWN, UP, NORTH, SOUTH, WEST, EAST u nasim osima (Minecraftov z je nas Y) */
+	const FIntVector GeodeDirections[6] = { FIntVector(0, 0, -1), FIntVector(0, 0, 1), FIntVector(0, -1, 0),
+		FIntVector(0, 1, 0), FIntVector(-1, 0, 0), FIntVector(1, 0, 0) };
+
+	/** Vrsta celije geode u lokalnoj resetci */
+	enum class EGeodeCell : uint8
+	{
+		None,          // izvan ljuske: ostaje sto je bilo
+		Crack,         // pukotina: zrak
+		Filling,
+		Inner,
+		AlternateInner,
+		Middle,
+		Outer,
+	};
+
+	/** Slucajni broj 0..1 vezan uz celiju i geodu - isti u svakom chunku, neovisno o redoslijedu obilaska */
+	float CellRandom(uint32 Seed, const FIntVector& Pos, uint32 Salt)
+	{
+		const uint32 Hash = HashCombine(HashCombine(HashCombine(HashCombine(Seed, GetTypeHash(Pos.X)), GetTypeHash(Pos.Y)),
+			GetTypeHash(Pos.Z)), Salt);
+		return (float)(FRandomStream((int32)Hash).GetUnsignedInt() & 0xFFFFFF) / (float)0x1000000;
+	}
+
+	/** Je li celija zrak ili voda u generiranom svijetu bez geoda: iznad terena (more) ili izdubljena spiljom */
+	bool IsOpenCell(const FChunkGenParams& Params, const FIntVector& Pos)
+	{
+		return Pos.Z > FChunkGenerator::GetTerrainHeight(Params, Pos.X, Pos.Y) || FChunkGenerator::IsCaveCell(Params, Pos.X, Pos.Y, Pos.Z);
+	}
+}
+
+void FUndergroundGenerator::ApplyGeodes(const FChunkGenParams& Params, const FIntPoint& Coord, TArray<EBlockType>& Blocks,
+	TArray<uint16>* OutStates)
+{
+	using namespace VoxelGrid;
+
+	if (!Params.Underground || Params.Underground->Geodes.IsEmpty())
+	{
+		return;
+	}
+	// Izvori fiksnim redom (Y pa X): geoda seze najvise MaxGenOffset (16) od ishodista, pa 3x3 chunka
+	TArray<FGeodePlacement> Placements;
+	for (int32 SourceDY = -1; SourceDY <= 1; SourceDY++)
+	{
+		for (int32 SourceDX = -1; SourceDX <= 1; SourceDX++)
+		{
+			GetGeodePlacements(Params, Coord + FIntPoint(SourceDX, SourceDY), Placements);
+		}
+	}
+	const FIntVector ChunkMin = ChunkOrigin(Coord);
+	for (const FGeodePlacement& Placement : Placements)
+	{
+		const FGeodeFeature& Geode = Params.Underground->Geodes[Placement.Feature];
+		const FIntVector& Origin = Placement.Origin;
+		if (Origin.X + Geode.MaxGenOffset >= ChunkMin.X && Origin.X + Geode.MinGenOffset < ChunkMin.X + ChunkSize
+			&& Origin.Y + Geode.MaxGenOffset >= ChunkMin.Y && Origin.Y + Geode.MinGenOffset < ChunkMin.Y + ChunkSize)
+		{
+			PlaceGeode(Params, Geode, Origin, Placement.Seed, Coord, Blocks, OutStates);
+		}
+	}
+}
+
+void FUndergroundGenerator::GetGeodePlacements(const FChunkGenParams& Params, const FIntPoint& Source, TArray<FGeodePlacement>& Out)
+{
+	using namespace VoxelGrid;
+
+	if (!Params.Underground)
+	{
+		return;
+	}
+	const FIntVector SourceMin = ChunkOrigin(Source);
+	for (int32 GeodeIndex = 0; GeodeIndex < Params.Underground->Geodes.Num(); GeodeIndex++)
+	{
+		const FGeodeFeature& Geode = Params.Underground->Geodes[GeodeIndex];
+		FRandomStream Stream(ChunkSeed(Params.WorldSeed, Source, GeodeStreamSalt + GeodeIndex));
+
+		// RarityFilter, InSquarePlacement, HeightRangePlacement (uniform)
+		if (Stream.FRand() >= 1.f / FMath::Max(Geode.OneInChunks, 1))
+		{
+			continue;
+		}
+		FGeodePlacement& Placement = Out.AddDefaulted_GetRef();
+		Placement.Feature = GeodeIndex;
+		Placement.Origin = FIntVector(SourceMin.X + Stream.RandRange(0, ChunkSize - 1), SourceMin.Y + Stream.RandRange(0, ChunkSize - 1),
+			Stream.RandRange(Geode.MinZ, Geode.MaxZ));
+		Placement.Seed = Stream.GetUnsignedInt();
+	}
+}
+
+bool FUndergroundGenerator::PlaceGeode(const FChunkGenParams& Params, const FGeodeFeature& Geode, const FIntVector& Origin,
+	uint32 Seed, const FIntPoint& Coord, TArray<EBlockType>& Blocks, TArray<uint16>* OutStates, TArray<FIntVector>* OutBuds)
+{
+	using namespace VoxelGrid;
+
+	// GeodeFeature.place. Minecraftove osi (x, y gore, z) su ovdje (X, Z gore, Y).
+	FRandomStream Random((int32)Seed);
+	const int32 Points = Random.RandRange(Geode.DistributionPointsMin, Geode.DistributionPointsMax);
+	const double WallRatio = (double)Points / FMath::Max(Geode.OuterWallDistanceMax, 1);
+	const double FillingThreshold = 1.0 / FMath::Sqrt(Geode.FillingLayer);
+	const double InnerThreshold = 1.0 / FMath::Sqrt(Geode.InnerLayer + WallRatio);
+	const double MiddleThreshold = 1.0 / FMath::Sqrt(Geode.MiddleLayer + WallRatio);
+	const double OuterThreshold = 1.0 / FMath::Sqrt(Geode.OuterLayer + WallRatio);
+	const double CrackThreshold = 1.0 / FMath::Sqrt(Geode.CrackBaseSize + Random.FRand() / 2.0 + (Points > 3 ? WallRatio : 0.0));
+	const bool bCrack = Random.FRand() < Geode.CrackChance;
+
+	// Tocke oblika: pomak OuterWallDistance po svakoj osi od ishodista; vise od praga tocaka u zraku
+	// ili u nedopustenom bloku odbacuje geodu (zrak i more daje svijet bez geoda, Bedrock je dublje od tocaka)
+	TArray<TPair<FIntVector, int32>, TInlineAllocator<4>> Distribution;
+	int32 Invalid = 0;
+	for (int32 Point = 0; Point < Points; Point++)
+	{
+		const int32 OffsetX = Random.RandRange(Geode.OuterWallDistanceMin, Geode.OuterWallDistanceMax);
+		const int32 OffsetUp = Random.RandRange(Geode.OuterWallDistanceMin, Geode.OuterWallDistanceMax);
+		const int32 OffsetY = Random.RandRange(Geode.OuterWallDistanceMin, Geode.OuterWallDistanceMax);
+		const FIntVector Pos = Origin + FIntVector(OffsetX, OffsetY, OffsetUp);
+		if (IsOpenCell(Params, Pos) && ++Invalid > Geode.InvalidBlocksThreshold)
+		{
+			return false;
+		}
+		Distribution.Add({ Pos, Random.RandRange(Geode.PointOffsetMin, Geode.PointOffsetMax) });
+	}
+
+	// Pukotina: tri tocke na jednoj od cetiri strane, na visinama 7, 5 i 1 iznad ishodista
+	TArray<FIntVector, TInlineAllocator<3>> CrackPoints;
+	if (bCrack)
+	{
+		const int32 Side = Random.RandRange(0, 3);
+		const int32 Size = Points * 2 + 1;
+		const int32 DX = Side == 0 || Side == 2 ? Size : 0;
+		const int32 DY = Side == 1 || Side == 2 ? Size : 0;
+		for (int32 Up : { 7, 5, 1 })
+		{
+			CrackPoints.Add(Origin + FIntVector(DX, DY, Up));
+		}
+	}
+
+	// Lokalna resetka kocke MinGenOffset..MaxGenOffset; obilazak kao BlockPos.betweenClosed (x, pa gore, pa z)
+	const int32 Span = Geode.MaxGenOffset - Geode.MinGenOffset + 1;
+	const auto GridIndex = [Span, &Geode, &Origin](const FIntVector& Pos)
+	{
+		const FIntVector L = Pos - Origin - FIntVector(Geode.MinGenOffset);
+		return (L.Y * Span + L.Z) * Span + L.X;
+	};
+	const auto InBox = [&Geode, &Origin](const FIntVector& Pos)
+	{
+		const FIntVector L = Pos - Origin;
+		return L.X >= Geode.MinGenOffset && L.X <= Geode.MaxGenOffset && L.Y >= Geode.MinGenOffset && L.Y <= Geode.MaxGenOffset
+			&& L.Z >= Geode.MinGenOffset && L.Z <= Geode.MaxGenOffset;
+	};
+	TArray<EGeodeCell> Cells;
+	Cells.SetNumZeroed(Span * Span * Span);
+	TArray<FIntVector> Potential;
+	const auto DistSqr = [](const FIntVector& D) { return (double)D.X * D.X + (double)D.Y * D.Y + (double)D.Z * D.Z; };
+	const int32 McYOffset = 63 - Params.SeaLevel;
+	for (int32 LY = Geode.MinGenOffset; LY <= Geode.MaxGenOffset; LY++)
+	{
+		for (int32 LZ = Geode.MinGenOffset; LZ <= Geode.MaxGenOffset; LZ++)
+		{
+			for (int32 LX = Geode.MinGenOffset; LX <= Geode.MaxGenOffset; LX++)
+			{
+				const FIntVector Pos = Origin + FIntVector(LX, LY, LZ);
+				const double Noise = Params.Underground->GeodeNoise.Sample(Pos.X, Pos.Z + McYOffset, Pos.Y) * Geode.NoiseMultiplier;
+				double Shape = 0.0;
+				for (const TPair<FIntVector, int32>& Point : Distribution)
+				{
+					Shape += 1.0 / FMath::Sqrt(DistSqr(Pos - Point.Key) + Point.Value) + Noise;
+				}
+				if (Shape < OuterThreshold)
+				{
+					continue;
+				}
+				double CrackShape = 0.0;
+				for (const FIntVector& Point : CrackPoints)
+				{
+					CrackShape += 1.0 / FMath::Sqrt(DistSqr(Pos - Point) + Geode.CrackPointOffset) + Noise;
+				}
+
+				EGeodeCell& Cell = Cells[GridIndex(Pos)];
+				if (bCrack && CrackShape >= CrackThreshold && Shape < FillingThreshold)
+				{
+					Cell = EGeodeCell::Crack;
+				}
+				else if (Shape >= FillingThreshold)
+				{
+					Cell = EGeodeCell::Filling;
+				}
+				else if (Shape >= InnerThreshold)
+				{
+					const bool bAlternate = CellRandom(Seed, Pos, 1) < Geode.UseAlternateLayer0Chance;
+					Cell = bAlternate ? EGeodeCell::AlternateInner : EGeodeCell::Inner;
+					if ((!Geode.bPlacementsRequireLayer0Alternate || bAlternate) && CellRandom(Seed, Pos, 2) < Geode.UsePotentialPlacementsChance)
+					{
+						Potential.Add(Pos);
+					}
+				}
+				else if (Shape >= MiddleThreshold)
+				{
+					Cell = EGeodeCell::Middle;
+				}
+				else
+				{
+					Cell = EGeodeCell::Outer;
+				}
+			}
+		}
+	}
+
+	// Pupoljci: nasumicni oblik, pa prvi smjer redom Direction.values() u kojem je susjed zrak
+	// (BuddingAmethystBlock.canClusterGrowAtState); pupoljak gleda u taj smjer
+	TMap<FIntVector, uint16> Buds;
+	for (const FIntVector& Pos : Potential)
+	{
+		const int32 Kind = FMath::Min((int32)(CellRandom(Seed, Pos, 3) * Geode.InnerPlacements.Num()), Geode.InnerPlacements.Num() - 1);
+		for (int32 Direction = 0; Direction < 6 && Kind >= 0; Direction++)
+		{
+			const FIntVector Next = Pos + GeodeDirections[Direction];
+			if (Buds.Contains(Next))
+			{
+				continue;
+			}
+			const EGeodeCell NextCell = InBox(Next) ? Cells[GridIndex(Next)] : EGeodeCell::None;
+			const bool bOpen = NextCell == EGeodeCell::Crack || (NextCell == EGeodeCell::Filling && Geode.Filling == EBlockType::Air)
+				|| (NextCell == EGeodeCell::None && IsOpenCell(Params, Next));
+			if (bOpen)
+			{
+				Buds.Add(Next, (uint16)(Kind * 6 + Direction));
+				break;
+			}
+		}
+	}
+	if (OutBuds)
+	{
+		Buds.GetKeys(*OutBuds);
+	}
+
+	// Upis samo celija ovog chunka; safeSetBlock ne dira blokove s oznakom features_cannot_replace
+	const FIntVector ChunkMin = ChunkOrigin(Coord);
+	const auto SafeSet = [&](const FIntVector& Pos, EBlockType Type, uint16 State)
+	{
+		const FIntVector Local = Pos - ChunkMin;
+		if (Local.X < 0 || Local.X >= ChunkSize || Local.Y < 0 || Local.Y >= ChunkSize || !IsValidZ(Pos.Z))
+		{
+			return;
+		}
+		const int32 Index = LocalIndex(FIntVector(Local.X, Local.Y, Pos.Z));
+		if (Geode.CannotReplace.Contains(Blocks[Index]))
+		{
+			return;
+		}
+		Blocks[Index] = Type;
+		if (OutStates && (State != 0 || OutStates->Num() == BlocksPerChunk))
+		{
+			if (OutStates->Num() != BlocksPerChunk)
+			{
+				OutStates->SetNumZeroed(BlocksPerChunk);
+			}
+			(*OutStates)[Index] = State;
+		}
+	};
+	const EBlockType CellTypes[] = { EBlockType::Air, EBlockType::Air, Geode.Filling, Geode.Inner, Geode.AlternateInner,
+		Geode.Middle, Geode.Outer };
+	const int32 MinX = FMath::Max(ChunkMin.X, Origin.X + Geode.MinGenOffset);
+	const int32 MaxX = FMath::Min(ChunkMin.X + ChunkSize - 1, Origin.X + Geode.MaxGenOffset);
+	const int32 MinY = FMath::Max(ChunkMin.Y, Origin.Y + Geode.MinGenOffset);
+	const int32 MaxY = FMath::Min(ChunkMin.Y + ChunkSize - 1, Origin.Y + Geode.MaxGenOffset);
+	for (int32 Y = MinY; Y <= MaxY; Y++)
+	{
+		for (int32 X = MinX; X <= MaxX; X++)
+		{
+			for (int32 Z = Origin.Z + Geode.MinGenOffset; Z <= Origin.Z + Geode.MaxGenOffset; Z++)
+			{
+				const EGeodeCell Cell = Cells[GridIndex(FIntVector(X, Y, Z))];
+				if (Cell != EGeodeCell::None)
+				{
+					SafeSet(FIntVector(X, Y, Z), CellTypes[(int32)Cell], 0);
+				}
+			}
+		}
+	}
+	for (const TPair<FIntVector, uint16>& Bud : Buds)
+	{
+		const int32 Kind = Bud.Value / 6;
+		const uint16 State = Geode.PlacementStates.IsValidIndex(Bud.Value) ? Geode.PlacementStates[Bud.Value] : 0;
+		SafeSet(Bud.Key, Geode.InnerPlacements[Kind], State);
+	}
+	return true;
+}

@@ -522,6 +522,9 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 	UndergroundData->Layers = Underground.Layers;
 	UndergroundData->Features = Underground.Features;
 	UndergroundData->Disks = Underground.Disks;
+	UndergroundData->Geodes = Underground.Geodes;
+	const double GeodeAmplitude = 1.0;
+	UndergroundData->GeodeNoise.Init(WorldSeed, -4, MakeArrayView(&GeodeAmplitude, 1));
 	UBlockRegistry* BiomeRegistry = UBlockRegistry::Get(this);
 	for (FOreFeature& Feature : UndergroundData->Features)
 	{
@@ -543,6 +546,19 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 					*Feature.Name, *BiomeName.ToString());
 			}
 			Feature.Biomes.Add(Found);
+		}
+	}
+	// Stanje pupoljka geode za svaki smjer (facing), redom Direction.values()
+	static const TCHAR* GeodeFacings[6] = { TEXT("down"), TEXT("up"), TEXT("north"), TEXT("south"), TEXT("west"), TEXT("east") };
+	for (FGeodeFeature& Geode : UndergroundData->Geodes)
+	{
+		for (EBlockType Bud : Geode.InnerPlacements)
+		{
+			const FBlockDefinition* Def = BiomeRegistry ? BiomeRegistry->GetBlockDefinition(Bud) : nullptr;
+			for (const TCHAR* Facing : GeodeFacings)
+			{
+				Geode.PlacementStates.Add(Def ? Def->WithStatePropertyValue(0, TEXT("facing"), Facing) : 0);
+			}
 		}
 	}
 	Params.Underground = UndergroundData;
