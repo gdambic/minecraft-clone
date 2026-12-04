@@ -385,7 +385,9 @@ GAME_TAGS = ("copper_chests", "dirt", "logs", "leaves", "wool", "dry_vegetation_
              "pale_oak_logs",
              # Dio 6f: kakao na deblu prasume, podloga bambusa i kapljicastih listova, mac (ToolMaterial.applySwordProperties)
              "jungle_logs", "bamboo_plantable_on", "big_dripleaf_placeable", "small_dripleaf_placeable",
-             "sword_instantly_mines", "sword_efficient")
+             "sword_instantly_mines", "sword_efficient",
+             # Dio 10c: stablo u generaciji zauzme mjesto biljke (TreeFeature.validTreePos)
+             "replaceable_by_trees")
 
 # Oznake predmeta koje tablice plijena traze u match_tool ("items": "#minecraft:..."): grozd ametista krampom daje 4 krhotine
 GAME_ITEM_TAGS = ("cluster_max_harvestables",)

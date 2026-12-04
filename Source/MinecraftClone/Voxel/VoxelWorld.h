@@ -478,6 +478,9 @@ public:
 	/** voxel.worldtest: blokovi u svijetu (korak 10: pijesak i pjescenjak pustinje i obale, [WORLD]) */
 	float RunWorldGenTest();
 
+	/** voxel.worldtest, dio 10c: biljke na povrsini ravnice, pustinje i obale */
+	void RunVegetationChecks(TFunctionRef<void(bool, const FString&)> Check);
+
 	// === ZVONO (VoxelWorldBell.cpp, Docs/PLAN_AllBlocks.md, dio 9e) ===
 
 	/**

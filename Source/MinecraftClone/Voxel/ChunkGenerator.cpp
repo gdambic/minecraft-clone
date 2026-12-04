@@ -424,9 +424,34 @@ TArray<EBlockType> FChunkGenerator::GenerateChunkData(const FChunkGenParams& Par
 		}
 	}
 
-	// --- 3. Stabla: kandidati ovog chunka + svih 8 susjeda, upis samo blokova unutar ovog chunka ---
+	// --- 3. Biljke i stabla redom Minecraftovog koraka vegetal_decoration: biljke ispred
+	// stabala (visoka trava, grm), stabla, pa ostale biljke (FVegetationGenerator) ---
+	// Stabla: kandidati ovog chunka + svih 8 susjeda, upis samo blokova unutar ovog chunka.
 	// Redoslijed obilaska je fiksan (Y pa X) pa se preklapanja stabala rjesavaju
-	// identicno u svakom chunku koji racuna iste kandidate.
+	// identicno u svakom chunku koji racuna iste kandidate. Karta visina biljaka nakon
+	// stabala broji krosnje 5x5 chunkova (izvor nakupine je do chunk dalje od ovog).
+	TArray<int32> OwnHeights;
+	TArray<FTreeCandidate> NearbyTrees;
+	if (Params.Vegetation)
+	{
+		OwnHeights.SetNumUninitialized(ColumnsPerChunk);
+		for (int32 LocalY = 0; LocalY < ChunkSize; LocalY++)
+		{
+			for (int32 LocalX = 0; LocalX < ChunkSize; LocalX++)
+			{
+				OwnHeights[ColumnIndex(LocalX, LocalY)] = HeightAt(LocalX, LocalY);
+			}
+		}
+		for (int32 DY = -2; DY <= 2; DY++)
+		{
+			for (int32 DX = -2; DX <= 2; DX++)
+			{
+				GetTreeCandidates(Params, Coord + FIntPoint(DX, DY), NearbyTrees);
+			}
+		}
+		FVegetationGenerator::Apply(Params, Coord, Blocks, OutStates, true, OwnHeights, NearbyTrees);
+	}
+
 	TArray<FTreeCandidate> Candidates;
 	for (int32 DY = -1; DY <= 1; DY++)
 	{
@@ -438,6 +463,11 @@ TArray<EBlockType> FChunkGenerator::GenerateChunkData(const FChunkGenParams& Par
 	for (const FTreeCandidate& Tree : Candidates)
 	{
 		WriteTree(Params, Blocks, OutStates, Coord, Tree);
+	}
+
+	if (Params.Vegetation)
+	{
+		FVegetationGenerator::Apply(Params, Coord, Blocks, OutStates, false, OwnHeights, NearbyTrees);
 	}
 
 	return Blocks;
@@ -513,6 +543,53 @@ bool FChunkGenerator::WriteBlockIfAir(TArray<EBlockType>& Blocks, const FIntPoin
 	return false;
 }
 
+bool FChunkGenerator::WriteTreeBlock(const FChunkGenParams& Params, TArray<EBlockType>& Blocks, TArray<uint16>* OutStates,
+	const FIntPoint& Coord, const FIntVector& GridPos, EBlockType Type)
+{
+	using namespace VoxelGrid;
+
+	if (GridToChunk(GridPos) != Coord || !IsValidZ(GridPos.Z))
+	{
+		return false;
+	}
+	const FIntVector Local = GridToLocal(GridPos);
+	EBlockType& Cell = Blocks[LocalIndex(Local)];
+	if (Cell == EBlockType::Air)
+	{
+		Cell = Type;
+		return true;
+	}
+	if (!Params.Vegetation || !Params.Vegetation->ReplaceableByTrees.Contains(Cell))
+	{
+		return false;
+	}
+
+	// Dvostruka biljka: druga polovica je iznad donje, odnosno ispod gornje (isti stupac, isti chunk)
+	const bool bHasStates = OutStates && OutStates->Num() == BlocksPerChunk;
+	if (const uint16* UpperState = Params.Vegetation->UpperStates.Find(Cell))
+	{
+		const bool bUpper = bHasStates && (*OutStates)[LocalIndex(Local)] == *UpperState;
+		for (int32 Step : { -1, 1 })
+		{
+			const FIntVector Partner = Local + FIntVector(0, 0, Step);
+			if ((Step < 0) == bUpper && IsValidZ(Partner.Z) && Blocks[LocalIndex(Partner)] == Cell)
+			{
+				Blocks[LocalIndex(Partner)] = EBlockType::Air;
+				if (bHasStates)
+				{
+					(*OutStates)[LocalIndex(Partner)] = 0;
+				}
+			}
+		}
+	}
+	Cell = Type;
+	if (bHasStates)
+	{
+		(*OutStates)[LocalIndex(Local)] = 0;
+	}
+	return true;
+}
+
 void FChunkGenerator::WriteTree(const FChunkGenParams& Params, TArray<EBlockType>& Blocks, TArray<uint16>* OutStates,
 	const FIntPoint& Coord, const FTreeCandidate& Tree)
 {
@@ -529,7 +606,7 @@ void FChunkGenerator::WriteTree(const FChunkGenParams& Params, TArray<EBlockType
 	// kandidatima fiksan redoslijed daje isti rezultat u svim chunkovima.
 	for (int32 Z = 0; Z < Tree.TrunkHeight; Z++)
 	{
-		WriteBlockIfAir(Blocks, Coord, Tree.Base + FIntVector(0, 0, Z), TrunkType);
+		WriteTreeBlock(Params, Blocks, OutStates, Coord, Tree.Base + FIntVector(0, 0, Z), TrunkType);
 	}
 
 	// Krosnja u lokalnoj kutiji stabla: X i Y od -2 do 2, Z od 0 do TrunkHeight + 1
@@ -591,7 +668,7 @@ void FChunkGenerator::WriteTree(const FChunkGenParams& Params, TArray<EBlockType
 			{
 				const int32 LeafDistance = Distance[BoxIndex(X, Y, Z)];
 				const FIntVector Pos = Tree.Base + FIntVector(X, Y, Z);
-				if (LeafDistance < 0 || !WriteBlockIfAir(Blocks, Coord, Pos, LeafType))
+				if (LeafDistance < 0 || !WriteTreeBlock(Params, Blocks, OutStates, Coord, Pos, LeafType))
 				{
 					continue;
 				}

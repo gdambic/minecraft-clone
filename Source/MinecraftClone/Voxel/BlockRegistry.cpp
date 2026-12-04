@@ -1365,6 +1365,18 @@ bool UBlockRegistry::HasBlockTag(EBlockType BlockType, FName Tag) const
 	return Members && Members->Contains(BlockType);
 }
 
+bool UBlockRegistry::IsPlantOnGround(EBlockBehavior Behavior)
+{
+	return Behavior == EBlockBehavior::Vegetation || Behavior == EBlockBehavior::MangrovePropagule
+		|| Behavior == EBlockBehavior::Eyeblossom || Behavior == EBlockBehavior::DoublePlant || Behavior == EBlockBehavior::FlowerBed;
+}
+
+bool UBlockRegistry::PlantMayPlaceOn(const FBlockDefinition& Def, EBlockType Below) const
+{
+	const TCHAR* GroundTag = Def.PlaceOnTag.IsEmpty() ? TEXT("dirt") : *Def.PlaceOnTag;
+	return HasBlockTag(Below, GroundTag) || Def.PlaceOn.Contains(Below);
+}
+
 const FLootTable* UBlockRegistry::GetLootTable(EBlockType BlockType) const
 {
 	const TSharedPtr<FLootTable>* Table = LootTables.Find(BlockType);

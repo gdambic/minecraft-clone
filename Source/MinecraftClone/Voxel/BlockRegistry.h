@@ -156,6 +156,15 @@ public:
 	/** Ima li blok Minecraftovu oznaku (Content/Data/Generated/BlockTags.json: walls, fences, wall_post_override...) */
 	bool HasBlockTag(EBlockType BlockType, FName Tag) const;
 
+	/** Biljka koja stoji na bloku ispod (VegetationBlock i podklase): sadnice, cvijece, trava, dvostruke biljke */
+	static bool IsPlantOnGround(EBlockBehavior Behavior);
+
+	/**
+	 * VegetationBlock.mayPlaceOn: moze li biljka Def stajati na bloku Below - oznaka dirt (ili placeOnTag)
+	 * ili popis placeOn. Isto pravilo koriste AVoxelWorld::CanBlockSurvive i generacija biljaka.
+	 */
+	bool PlantMayPlaceOn(const FBlockDefinition& Def, EBlockType Below) const;
+
 	/**
 	 * Zvuk desnog klika bloka (Generated/BlockUseSounds.json: vrata, poklopac, vrata ograde,
 	 * gumb, poluga): slucajni sample Minecraftovog dogadaja s glasnocom i visinom iz sounds.json

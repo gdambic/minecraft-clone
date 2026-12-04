@@ -17,7 +17,7 @@ using namespace VoxelGrid;
  */
 static FAutoConsoleCommandWithWorldAndArgs GVoxelWorldTestCmd(
 	TEXT("voxel.worldtest"),
-	TEXT("Provjeri korak 10: pijesak i pjescenjak pustinje i obale, strop nad spiljom, dno obale, diskovi pod vodom."),
+	TEXT("Provjeri korak 10: pijesak i pjescenjak pustinje i obale, strop nad spiljom, dno obale, diskovi pod vodom, biljke."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 		{
 			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
@@ -133,17 +133,23 @@ float AVoxelWorld::RunWorldGenTest()
 		// u krugu diska cije ishodiste je voda iznad dna, a svaka celija mete u krugu mora se promijeniti ---
 		if (Params.Underground && !Params.Underground->Disks.IsEmpty())
 		{
+			// Bez biljaka u oba niza: disk na rubu kopna mijenja podlogu, pa i biljku na njoj
 			const TArray<FDiskFeature>& Disks = Params.Underground->Disks;
-			FChunkGenParams NoDisks = Params;
+			FChunkGenParams NoPlants = Params;
+			NoPlants.Vegetation = nullptr;
+			FChunkGenParams NoDisks = NoPlants;
 			TSharedPtr<FUndergroundGenData, ESPMode::ThreadSafe> Data = MakeShared<FUndergroundGenData, ESPMode::ThreadSafe>(*Params.Underground);
 			Data->Disks.Reset();
 			NoDisks.Underground = Data;
 			TArray<TArray<EBlockType>> Plain;
+			TArray<TArray<EBlockType>> WithDisks;
 			Plain.SetNum(Coords.Num());
+			WithDisks.SetNum(Coords.Num());
 			ParallelFor(Coords.Num(), [&](int32 Index)
 				{
 					TArray<uint8> Unused;
 					Plain[Index] = FChunkGenerator::GenerateChunkData(NoDisks, Coords[Index], Unused);
+					WithDisks[Index] = FChunkGenerator::GenerateChunkData(NoPlants, Coords[Index], Unused);
 				});
 
 			TArray<int32> PerDisk;
@@ -190,7 +196,7 @@ float AVoxelWorld::RunWorldGenTest()
 						{
 							const int32 Cell = LocalIndex(FIntVector(LocalX, LocalY, Z));
 							const EBlockType Before = Plain[Index][Cell];
-							const EBlockType After = ChunkBlocks[Index][Cell];
+							const EBlockType After = WithDisks[Index][Cell];
 							int32 Covering = INDEX_NONE;   // prvi disk ciji krug sadrzi celiju i kojem je stari blok meta
 							bool bCoversResult = false;
 							for (const FDiskPlacement& Placement : Placements)
@@ -376,6 +382,263 @@ float AVoxelWorld::RunWorldGenTest()
 		Check(bAll, FString::Printf(TEXT("diskovi: svaka vrsta postavljena i nesto zamijenila:%s"), *Totals));
 	}
 
+	RunVegetationChecks(Check);
+
 	UE_LOG(LogTemp, Log, TEXT("[WORLD] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.f;
+}
+
+void AVoxelWorld::RunVegetationChecks(TFunctionRef<void(bool, const FString&)> Check)
+{
+	// --- Dio 10c: biljke na povrsini (FVegetationGenerator, Vegetation.json) ---
+	UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FChunkGenParams& Params = CachedGenParams;
+	if (!Params.Vegetation || Params.Vegetation->Features.IsEmpty())
+	{
+		Check(false, TEXT("biljke: Vegetation.json nije ucitan"));
+		return;
+	}
+	const FVegetationGenData& Vegetation = *Params.Vegetation;
+
+	// Vrste koje znacajke postavljaju
+	TSet<EBlockType> PlantTypes;
+	for (const FVegetationFeature& Feature : Vegetation.Features)
+	{
+		for (const TArray<FVegetationBlock>* List : { &Feature.Blocks, &Feature.LowBlocks, &Feature.HighBlocks })
+		{
+			for (const FVegetationBlock& Block : *List)
+			{
+				PlantTypes.Add(Block.Type);
+			}
+		}
+	}
+
+	// BIOME_INFO_NOISE (Minecraftov SimplexNoise): vrijednosti u -1..1 i udio ispod praga -0.8 na kutovima chunkova
+	{
+		int32 Below = 0;
+		int32 Samples = 0;
+		double Min = 1.0;
+		double Max = -1.0;
+		for (int32 CY = -256; CY < 256; CY++)
+		{
+			for (int32 CX = -256; CX < 256; CX++)
+			{
+				const double Value = Vegetation.CountNoise.Sample(CX * ChunkSize / 200.0, CY * ChunkSize / 200.0);
+				Min = FMath::Min(Min, Value);
+				Max = FMath::Max(Max, Value);
+				Below += Value < -0.8 ? 1 : 0;
+				Samples++;
+			}
+		}
+		Check(Min >= -1.0 && Max <= 1.0 && Min < -0.8 && Max > 0.8, FString::Printf(
+			TEXT("BIOME_INFO_NOISE na %d kutova chunkova: %.3f..%.3f, ispod -0.8 %.1f %%"),
+			Samples, Min, Max, 100.0 * Below / Samples));
+	}
+
+	struct FPlantArea
+	{
+		const TCHAR* Label;
+		const TCHAR* Biome;
+		TArray<TArray<EBlockType>> Required;   // iz svake skupine mora postojati barem jedna vrsta
+	};
+	const FPlantArea Areas[] = {
+		{ TEXT("ravnica"), TEXT("Plains"), { { EBlockType::ShortGrass }, { EBlockType::TallGrass }, { EBlockType::Bush },
+			{ EBlockType::Dandelion, EBlockType::Poppy, EBlockType::AzureBluet, EBlockType::OxeyeDaisy, EBlockType::Cornflower,
+				EBlockType::OrangeTulip, EBlockType::RedTulip, EBlockType::PinkTulip, EBlockType::WhiteTulip } } },
+		{ TEXT("pustinja"), TEXT("Desert"), { { EBlockType::DeadBush }, { EBlockType::ShortDryGrass, EBlockType::TallDryGrass } } },
+		{ TEXT("obala"), TEXT("Beach"), {} },
+	};
+	constexpr int32 Radius = 3;
+	for (const FPlantArea& Area : Areas)
+	{
+		int32 Biome = INDEX_NONE;
+		for (int32 Index = 0; Index < Registry->GetBiomeCount(); Index++)
+		{
+			Biome = Registry->GetBiome(Index).Name == FName(Area.Biome) ? Index : Biome;
+		}
+		FIntPoint Column;
+		if (Biome == INDEX_NONE || !FindNearestBiomeColumn(Biome, Column))
+		{
+			Check(false, FString::Printf(TEXT("biljke, %s: nema stupca bioma"), Area.Label));
+			continue;
+		}
+		FIntPoint Center = GridToChunk(FIntVector(Column.X, Column.Y, 0));
+
+		// Ravnica i pustinja: najblizi chunk kojem je sredina svih 5x5 chunkova oko njega u biomu,
+		// da podrucje bude unutrasnjost bioma, a ne rub (obala je uzak pojas, za nju vrijedi najblizi stupac)
+		if (Area.Required.Num() > 0)
+		{
+			const auto IsInterior = [&Params, Biome](const FIntPoint& Chunk)
+			{
+				for (int32 DY = -2; DY <= 2; DY++)
+				{
+					for (int32 DX = -2; DX <= 2; DX++)
+					{
+						const FIntVector Middle = ChunkOrigin(Chunk + FIntPoint(DX, DY)) + FIntVector(ChunkSize / 2, ChunkSize / 2, 0);
+						if (FChunkGenerator::GetBiomeIndex(Params, Middle.X, Middle.Y) != Biome)
+						{
+							return false;
+						}
+					}
+				}
+				return true;
+			};
+			bool bFound = false;
+			for (int32 Ring = 0; Ring <= 96 && !bFound; Ring++)
+			{
+				for (int32 DY = -Ring; DY <= Ring && !bFound; DY++)
+				{
+					for (int32 DX = -Ring; DX <= Ring && !bFound; DX++)
+					{
+						if (FMath::Max(FMath::Abs(DX), FMath::Abs(DY)) == Ring && IsInterior(Center + FIntPoint(DX, DY)))
+						{
+							Center += FIntPoint(DX, DY);
+							bFound = true;
+						}
+					}
+				}
+			}
+			if (!bFound)
+			{
+				Check(false, FString::Printf(TEXT("biljke, %s: nema 5x5 chunkova bioma unutar 96 chunkova"), Area.Label));
+				continue;
+			}
+			Column = FIntPoint(ChunkOrigin(Center).X, ChunkOrigin(Center).Y);
+		}
+		TArray<FIntPoint> Coords;
+		for (int32 DY = -Radius; DY <= Radius; DY++)
+		{
+			for (int32 DX = -Radius; DX <= Radius; DX++)
+			{
+				Coords.Add(Center + FIntPoint(DX, DY));
+			}
+		}
+
+		// Isto podrucje s biljkama i bez njih: biljke se dodaju samo u zrak, a stablo smije zauzeti mjesto biljke
+		FChunkGenParams NoPlants = Params;
+		NoPlants.Vegetation = nullptr;
+		TArray<TArray<EBlockType>> PlantBlocks;
+		TArray<TArray<uint16>> States;
+		TArray<TArray<EBlockType>> Bare;
+		PlantBlocks.SetNum(Coords.Num());
+		States.SetNum(Coords.Num());
+		Bare.SetNum(Coords.Num());
+		double PlantMs = 0.0;
+		double BareMs = 0.0;
+		for (int32 Pass = 0; Pass < 2; Pass++)
+		{
+			const double Start = FPlatformTime::Seconds();
+			ParallelFor(Coords.Num(), [&](int32 Index)
+				{
+					TArray<uint8> Unused;
+					if (Pass == 0)
+					{
+						PlantBlocks[Index] = FChunkGenerator::GenerateChunkData(Params, Coords[Index], Unused, &States[Index]);
+					}
+					else
+					{
+						Bare[Index] = FChunkGenerator::GenerateChunkData(NoPlants, Coords[Index], Unused);
+					}
+				});
+			(Pass == 0 ? PlantMs : BareMs) = (FPlatformTime::Seconds() - Start) * 1000.0;
+		}
+
+		TMap<EBlockType, int32> Counts;
+		int32 BadGround = 0;
+		int32 InSea = 0;
+		int32 BrokenDouble = 0;
+		int32 NotAddedToAir = 0;
+		int32 OtherChanges = 0;
+		FString FirstBad;
+		for (int32 Index = 0; Index < Coords.Num(); Index++)
+		{
+			const TArray<EBlockType>& Chunk = PlantBlocks[Index];
+			const FIntVector Origin = ChunkOrigin(Coords[Index]);
+			const auto StateAt = [&States, Index](int32 Cell) { return States[Index].Num() == BlocksPerChunk ? States[Index][Cell] : (uint16)0; };
+			for (int32 LocalY = 0; LocalY < ChunkSize; LocalY++)
+			{
+				for (int32 LocalX = 0; LocalX < ChunkSize; LocalX++)
+				{
+					for (int32 Z = WorldMinZ + 1; Z < WorldMaxZ; Z++)
+					{
+						const int32 Cell = LocalIndex(FIntVector(LocalX, LocalY, Z));
+						const EBlockType Type = Chunk[Cell];
+						const EBlockType Before = Bare[Index][Cell];
+						if (Type == Before)
+						{
+							continue;
+						}
+						if (!PlantTypes.Contains(Type))
+						{
+							// Bez biljaka ovdje je bilo nesto drugo: dopusteno samo kad je stablo dobilo celiju koju
+							// je bez biljaka izgubilo (redoslijed biljaka i stabala), inace je razlika greska
+							OtherChanges++;
+							continue;
+						}
+						NotAddedToAir += Before == EBlockType::Air ? 0 : 1;
+						Counts.FindOrAdd(Type)++;
+
+						const int32 X = Origin.X + LocalX;
+						const int32 Y = Origin.Y + LocalY;
+						InSea += FChunkGenerator::IsSeaWater(Params, X, Y, Z) ? 1 : 0;
+						const EBlockType Below = Chunk[LocalIndex(FIntVector(LocalX, LocalY, Z - 1))];
+						const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
+						const uint16* UpperState = Vegetation.UpperStates.Find(Type);
+						if (UpperState && StateAt(Cell) == *UpperState)
+						{
+							BrokenDouble += Below == Type && StateAt(LocalIndex(FIntVector(LocalX, LocalY, Z - 1))) != *UpperState ? 0 : 1;
+							continue;
+						}
+						if (UpperState)
+						{
+							const int32 Above = LocalIndex(FIntVector(LocalX, LocalY, Z + 1));
+							BrokenDouble += Chunk[Above] == Type && StateAt(Above) == *UpperState ? 0 : 1;
+						}
+						bool bGroundOk = true;
+						if (Def && UBlockRegistry::IsPlantOnGround(Def->Behavior))
+						{
+							bGroundOk = Registry->PlantMayPlaceOn(*Def, Below);
+						}
+						else if (Type == EBlockType::Pumpkin)
+						{
+							bGroundOk = Below == EBlockType::Grass;
+						}
+						if (!bGroundOk && BadGround++ == 0)
+						{
+							FirstBad = FString::Printf(TEXT(" (prva %s na %s u (%d,%d,%d))"),
+								*StaticEnum<EBlockType>()->GetNameStringByValue((int64)Type),
+								*StaticEnum<EBlockType>()->GetNameStringByValue((int64)Below), X, Y, Z);
+						}
+					}
+				}
+			}
+		}
+
+		FString Summary;
+		int32 Total = 0;
+		Counts.KeySort([](EBlockType A, EBlockType B) { return (uint16)A < (uint16)B; });
+		for (const TPair<EBlockType, int32>& Pair : Counts)
+		{
+			Summary += FString::Printf(TEXT(" %s %.2f"), *StaticEnum<EBlockType>()->GetNameStringByValue((int64)Pair.Key),
+				(float)Pair.Value / Coords.Num());
+			Total += Pair.Value;
+		}
+		UE_LOG(LogTemp, Log, TEXT("[WORLD] biljke, %s oko (%d,%d): %d celija biljaka u %d chunkova, po chunku:%s; generacija %.0f ms (bez biljaka %.0f ms)"),
+			Area.Label, Column.X, Column.Y, Total, Coords.Num(), Summary.IsEmpty() ? TEXT(" nista") : *Summary, PlantMs, BareMs);
+		Check(BadGround == 0 && InSea == 0 && BrokenDouble == 0 && NotAddedToAir == 0 && OtherChanges == 0, FString::Printf(
+			TEXT("biljke, %s: na krivom tlu %d%s, u moru %d, nepotpunih dvostrukih %d, nije u zraku %d, druga razlika %d"),
+			Area.Label, BadGround, *FirstBad, InSea, BrokenDouble, NotAddedToAir, OtherChanges));
+
+		bool bRequired = true;
+		for (const TArray<EBlockType>& Group : Area.Required)
+		{
+			bool bAny = false;
+			for (EBlockType Type : Group)
+			{
+				bAny |= Counts.FindRef(Type) > 0;
+			}
+			bRequired &= bAny;
+		}
+		Check(bRequired, FString::Printf(TEXT("biljke, %s: svaka ocekivana skupina biljaka postoji (%d skupina)"), Area.Label, Area.Required.Num()));
+	}
 }

@@ -563,8 +563,7 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		{
 			return BelowType == Type && Def->GetStatePropertyValue(GetBlockStateAt(Below), TEXT("half")) == TEXT("lower");
 		}
-		const TCHAR* GroundTag = Def->PlaceOnTag.IsEmpty() ? TEXT("dirt") : *Def->PlaceOnTag;
-		return Registry->HasBlockTag(BelowType, GroundTag) || Def->PlaceOn.Contains(BelowType);
+		return Registry->PlantMayPlaceOn(*Def, BelowType);
 	}
 
 	case EBlockBehavior::WallSign:

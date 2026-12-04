@@ -1,0 +1,235 @@
+{
+  "features": [
+    {
+      "name": "patch_tall_grass_2",
+      "noiseCount": {
+        "level": -0.8,
+        "below": 0,
+        "above": 7
+      },
+      "oneInChunks": 32,
+      "heightmap": "MOTION_BLOCKING",
+      "tries": 96,
+      "xzSpread": 7,
+      "ySpread": 3,
+      "provider": {
+        "type": "simple",
+        "state": {
+          "block": "TallGrass",
+          "properties": {
+            "half": "lower"
+          }
+        }
+      },
+      "beforeTrees": true,
+      "biomes": [
+        "Plains"
+      ]
+    },
+    {
+      "name": "patch_bush",
+      "oneInChunks": 4,
+      "heightmap": "MOTION_BLOCKING",
+      "tries": 24,
+      "xzSpread": 5,
+      "ySpread": 3,
+      "provider": {
+        "type": "simple",
+        "state": {
+          "block": "Bush"
+        }
+      },
+      "beforeTrees": true,
+      "biomes": [
+        "Plains"
+      ]
+    },
+    {
+      "name": "flower_plains",
+      "noiseCount": {
+        "level": -0.8,
+        "below": 15,
+        "above": 4
+      },
+      "oneInChunks": 32,
+      "heightmap": "MOTION_BLOCKING",
+      "tries": 64,
+      "xzSpread": 6,
+      "ySpread": 2,
+      "provider": {
+        "type": "noise",
+        "seed": 2345,
+        "scale": 0.005,
+        "firstOctave": 0,
+        "amplitudes": [
+          1.0
+        ],
+        "threshold": -0.8,
+        "highChance": 0.33333334,
+        "default": {
+          "block": "Dandelion"
+        },
+        "low": [
+          {
+            "block": "OrangeTulip"
+          },
+          {
+            "block": "RedTulip"
+          },
+          {
+            "block": "PinkTulip"
+          },
+          {
+            "block": "WhiteTulip"
+          }
+        ],
+        "high": [
+          {
+            "block": "Poppy"
+          },
+          {
+            "block": "AzureBluet"
+          },
+          {
+            "block": "OxeyeDaisy"
+          },
+          {
+            "block": "Cornflower"
+          }
+        ]
+      },
+      "biomes": [
+        "Plains"
+      ]
+    },
+    {
+      "name": "patch_grass_plain",
+      "noiseCount": {
+        "level": -0.8,
+        "below": 5,
+        "above": 10
+      },
+      "heightmap": "WORLD_SURFACE_WG",
+      "tries": 32,
+      "xzSpread": 7,
+      "ySpread": 3,
+      "provider": {
+        "type": "simple",
+        "state": {
+          "block": "ShortGrass"
+        }
+      },
+      "biomes": [
+        "Plains"
+      ]
+    },
+    {
+      "name": "flower_default",
+      "oneInChunks": 32,
+      "heightmap": "MOTION_BLOCKING",
+      "tries": 64,
+      "xzSpread": 7,
+      "ySpread": 3,
+      "provider": {
+        "type": "weighted",
+        "entries": [
+          {
+            "block": "Poppy",
+            "weight": 2
+          },
+          {
+            "block": "Dandelion",
+            "weight": 1
+          }
+        ]
+      },
+      "biomes": [
+        "Desert",
+        "Beach",
+        "Ocean"
+      ]
+    },
+    {
+      "name": "patch_grass_badlands",
+      "heightmap": "WORLD_SURFACE_WG",
+      "tries": 32,
+      "xzSpread": 7,
+      "ySpread": 3,
+      "provider": {
+        "type": "simple",
+        "state": {
+          "block": "ShortGrass"
+        }
+      },
+      "biomes": [
+        "Desert",
+        "Beach",
+        "Ocean"
+      ]
+    },
+    {
+      "name": "patch_dry_grass_desert",
+      "oneInChunks": 3,
+      "heightmap": "MOTION_BLOCKING",
+      "tries": 64,
+      "xzSpread": 7,
+      "ySpread": 3,
+      "provider": {
+        "type": "weighted",
+        "entries": [
+          {
+            "block": "ShortDryGrass",
+            "weight": 1
+          },
+          {
+            "block": "TallDryGrass",
+            "weight": 1
+          }
+        ]
+      },
+      "biomes": [
+        "Desert"
+      ]
+    },
+    {
+      "name": "patch_dead_bush_2",
+      "count": 2,
+      "heightmap": "WORLD_SURFACE_WG",
+      "tries": 4,
+      "xzSpread": 7,
+      "ySpread": 3,
+      "provider": {
+        "type": "simple",
+        "state": {
+          "block": "DeadBush"
+        }
+      },
+      "biomes": [
+        "Desert"
+      ]
+    },
+    {
+      "name": "patch_pumpkin",
+      "oneInChunks": 300,
+      "heightmap": "MOTION_BLOCKING",
+      "tries": 96,
+      "xzSpread": 7,
+      "ySpread": 3,
+      "provider": {
+        "type": "simple",
+        "state": {
+          "block": "Pumpkin"
+        }
+      },
+      "below": [
+        "Grass"
+      ],
+      "biomes": [
+        "Plains",
+        "Desert",
+        "Beach",
+        "Ocean"
+      ]
+    }
+  ]
+}

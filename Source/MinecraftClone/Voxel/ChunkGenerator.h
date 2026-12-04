@@ -6,6 +6,7 @@
 #include "VoxelChunk.h"
 #include "CaveGenerator.h"
 #include "UndergroundGenerator.h"
+#include "VegetationGenerator.h"
 
 /** Polja jednog bioma koja generacija cita - kopija iz FBiomeDefinition (worker ne cita registry). */
 struct FBiomeGenData
@@ -103,6 +104,9 @@ struct FChunkGenParams
 	/** Slojevi kamena i nakupine (Docs/PLAN_Underground.md); prazno = samo Stone. Nepromjenjivo, dijele ga workeri. */
 	TSharedPtr<const FUndergroundGenData, ESPMode::ThreadSafe> Underground;
 
+	/** Biljke na povrsini (Content/Data/WorldGen/Vegetation.json); prazno = bez biljaka. Nepromjenjivo, dijele ga workeri. */
+	TSharedPtr<const FVegetationGenData, ESPMode::ThreadSafe> Vegetation;
+
 	/** Showcase za chunk (0,0): po jedan blok svake registrirane definicije, u redovima po 16. Prazno = bez showcasea. */
 	TArray<EBlockType> ShowcaseBlocks;
 
@@ -135,7 +139,7 @@ struct FTreeCandidate
 
 /**
  * Cista generacija podataka jednog chunka: teren + spilje + slojevi kamena i
- * nakupine + showcase + stabla.
+ * nakupine + showcase + biljke i stabla.
  * Thread-safe (nista od UObjecta, nista od globalnog RNG-a) - isti ulazi
  * uvijek daju isti izlaz, neovisno o redoslijedu generiranja chunkova.
  *
@@ -232,6 +236,13 @@ private:
 	/** Upisi blok u Blocks array chunka Coord ako pozicija pada u taj chunk i celija je Air; true = upisan. */
 	static bool WriteBlockIfAir(TArray<EBlockType>& Blocks, const FIntPoint& Coord,
 		const FIntVector& GridPos, EBlockType Type);
+
+	/**
+	 * Upisi blok stabla ako je celija zrak ili biljka s oznakom replaceable_by_trees
+	 * (TreeFeature.validTreePos); zamijenjenoj dvostrukoj biljci nestaje i druga polovica.
+	 */
+	static bool WriteTreeBlock(const FChunkGenParams& Params, TArray<EBlockType>& Blocks, TArray<uint16>* OutStates,
+		const FIntPoint& Coord, const FIntVector& GridPos, EBlockType Type);
 
 	/**
 	 * Upisi blokove jednog stabla (deblo + krosnja) - samo dio koji pada u chunk Coord. Lisce dobiva

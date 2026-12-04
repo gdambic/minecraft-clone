@@ -547,6 +547,9 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 	}
 	Params.Underground = UndergroundData;
 
+	// Biljke na povrsini: Content/Data/WorldGen/Vegetation.json (Scripts/build_vegetation_config.py)
+	Params.Vegetation = FVegetationGenerator::Build(BiomeRegistry);
+
 	// Showcase red za chunk (0,0) - po jedan blok svake definicije,
 	// sortirano po enum vrijednosti (TMap redoslijed nije garantiran)
 	if (UBlockRegistry* Registry = UBlockRegistry::Get(this))

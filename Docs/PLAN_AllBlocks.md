@@ -1,6 +1,7 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 9 su gotovi (vidi "Što je napravljeno" na kraju). Sljedeći je korak 10, razrađen u odjeljku 5f.
+Stanje: odluke su donesene, koraci 1 do 9 su gotovi (vidi "Što je napravljeno" na kraju). Korak 10 je razrađen u odjeljku 5f;
+dijelovi 10a, 10b i 10c su gotovi, sljedeći je 10d (ametistne geode).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
 korak rada počinje čitanjem klase bloka i podataka iz jara, kao kod baklji i peći.
@@ -397,7 +398,8 @@ bundevu; na pijesku od toga opstanu samo suha trava i mrtvi grm, jer Minecraft z
 provjeri može li biljka stajati na tom mjestu (`SimpleBlockFeature` zove `canSurvive`). Nakupina
 bira pokušaje oko ishodišta kao `RandomPatchFeature`: pomak je razlika dva slučajna broja do raspona
 po svakoj osi, a ishodište je na visini iz Minecraftove karte visina koju značajka navodi
-(`MOTION_BLOCKING` broji i lišće, `WORLD_SURFACE_WG` ne). Dvostruke biljke se postavljaju s obje
+(`MOTION_BLOCKING` broji blokove koji priječe kretanje i tekućine, `WORLD_SURFACE_WG` svaki blok koji
+nije zrak; obje broje lišće i vodu, razlikuju se samo po biljkama). Dvostruke biljke se postavljaju s obje
 polovice. Gljive, šećerna trska, kaktus, morska trava i alge čekaju (odluke 2, 4 i 5), a grm s
 krijesnicama uz vodu čeka vodu kao blok, jer njegov uvjet traži blok vode u susjedstvu.
 
@@ -1592,3 +1594,29 @@ Na plitkom oceanu kraj spawna mjereno je 1.16 diska pijeska, 0.36 gline i 0.44 �
 Provjera dijela 10b u `voxel.worldtest`: područje se generira i bez diskova, pa svaka razlika mora biti u krugu diska kojem je
 stari blok meta, svaka ćelija mete u krugu mora se promijeniti, a ishodište mora biti voda tik iznad dna; svaka vrsta diska
 mora nešto zamijeniti. Soak (rehash FAIL=0), cavetest i groundtest prolaze s diskovima.
+
+Dio 10c gotov je: biljke na površini. `Scripts/build_vegetation_config.py` iz jara čita korak `vegetal_decoration` ravnice,
+pustinje, obale, oceana i kamenih vrhova i upisuje `Content/Data/WorldGen/Vegetation.json`. Redoslijed je Minecraftov:
+topološki poredak popisa svih bioma, sa svim stablima kao jednim čvorom, pa visoka trava i grm idu prije stabala, a cvijeće,
+niska trava, suha trava, mrtvi grm i bundeva poslije njih. Gljive, šećerna trska, kaktus, grm s krijesnicama, morska trava i
+alge su preskočeni s razlogom u skripti, a i svjetlucavi lišaj, jer je on `multiface_growth` po stijenama špilja, a ne
+nakupina na površini; on ostaje otvoren. Generator (`FVegetationGenerator`) je port `placed_feature` lanca i
+`RandomPatchFeature`: `noise_threshold_count` čita `BIOME_INFO_NOISE` (Minecraftov `SimplexNoise` s jednom oktavom i fiksnim
+sjemenom 2345, prenesen po bytecodeu) na kutu chunka podijeljenom s 200, zatim rijetkost, nasumičan stupac u chunku, karta
+visina i biom ishodišta, pa pokušaji s pomakom razlike dva broja. Svaki pokušaj traži zrak (morska voda nije zrak), blok ispod
+iz uvjeta značajke i `canSurvive` biljke, isto pravilo koje igra koristi (`UBlockRegistry::PlantMayPlaceOn`); dvostruka biljka
+traži zrak i iznad sebe i dobiva obje polovice. Cvijeće ravnice bira `noise_threshold_provider` preko našeg `NormalNoise`
+s parametrima iz jara. Stablo zauzme mjesto biljke s oznakom `replaceable_by_trees` (bez lišća, da se stabla međusobno ne
+mijenjaju), a dvostrukoj biljci nestane i druga polovica.
+
+Dva odstupanja su nužna zbog generacije po chunku. Karta visina ishodišta je funkcija stupca (tlo kroz ulaze u špilje, more
+do razine mora i, za značajke nakon stabala, krošnje stabala 5x5 chunkova), pa ne broji biljke koje su prije postavile druge
+nakupine; zato su obje karte visina iste. I pokušaji nakupine imaju vlastiti slučajni niz, da chunk koji tuđu nakupinu
+preskače jer do njega ne seže ne pomakne niz sljedećoj.
+
+Provjera dijela 10c u `voxel.worldtest`: raspon `BIOME_INFO_NOISE` (−0.998..0.998, ispod −0.8 na 2.2 % kutova chunkova), a
+za ravnicu, unutrašnjost pustinje i obalu (7 x 7 chunkova) usporedba s istim područjem bez biljaka: svaka razlika mora biti
+biljka u ćeliji koja je bila zrak, na tlu koje biljka podnosi, izvan mora, s cijelom dvostrukom biljkom. Ravnica mora imati
+nisku i visoku travu, grm i cvijeće, pustinja mrtvi grm i suhu travu. U ravnici oko spawna izmjereno je po chunku 47 ćelija
+niske trave, 8.3 ćelije visoke trave, 1.65 grma i oko 1.7 cvijeta; generacija 49 chunkova s biljkama traje kao i bez njih
+unutar šuma (45 i 39 ms).
