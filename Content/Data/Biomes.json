@@ -18,11 +18,15 @@
     "grassTint": "#99C299",
     "foliageTint": "#99C299",
     "dryFoliageTint": "#A38046",
-    "treeDensity": 0.1,
-    "treeTypes": ["Oak"],
-    "surfaceBlock": "Grass",
-    "subsurfaceBlock": "Dirt",
+    "treeDensity": 0.0,
+    "treeTypes": [],
+    "surfaceBlock": "Sand",
+    "subsurfaceBlock": "Sand",
     "subsurfaceDepth": 3,
+    "deepBlock": "Sandstone",
+    "deepDepthRange": 30,
+    "ceilingBlock": "Sandstone",
+    "shallowWaterBlock": "Sand",
     "heightAmplitudeScale": 0.5
   },
   {
@@ -53,5 +57,23 @@
     "subsurfaceDepth": 1,
     "heightAmplitudeScale": 1.0,
     "placement": "ocean"
+  },
+  {
+    "name": "Beach",
+    "displayName": "Obala",
+    "grassTint": "#6FAD6A",
+    "foliageTint": "#6FAD6A",
+    "dryFoliageTint": "#A37546",
+    "treeDensity": 0.0,
+    "treeTypes": [],
+    "surfaceBlock": "Sand",
+    "subsurfaceBlock": "Sand",
+    "subsurfaceDepth": 3,
+    "deepBlock": "Sandstone",
+    "deepDepthRange": 6,
+    "ceilingBlock": "Sandstone",
+    "shallowWaterBlock": "Sand",
+    "heightAmplitudeScale": 1.0,
+    "placement": "coast"
   }
 ]

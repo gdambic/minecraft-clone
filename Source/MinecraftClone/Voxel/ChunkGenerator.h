@@ -15,6 +15,10 @@ struct FBiomeGenData
 	int32 SubsurfaceDepth = 3;
 	EBlockType Stripe = EBlockType::Air;
 	float TreeDensity = 1.f;
+	EBlockType Deep = EBlockType::Air;
+	int32 DeepDepthRange = 0;
+	EBlockType Ceiling = EBlockType::Air;
+	EBlockType ShallowWater = EBlockType::Dirt;
 };
 
 /**
@@ -65,6 +69,7 @@ struct FChunkGenParams
 	TArray<uint8> NoiseBiomes = { 0 };
 	int32 PeakBiome = -1;
 	int32 OceanBiome = -1;   // biom s placement "ocean", -1 = nema ga
+	int32 CoastBiome = -1;   // biom s placement "coast", -1 = nema ga
 	float PeakBiomeLift = 30.f;
 
 	// Nazubljena granica vrhova: noise pomice PeakBiomeLift za ±PeakBorderJitter po stupcu
@@ -80,6 +85,13 @@ struct FChunkGenParams
 	float StripeNoiseScale = 0.02f;
 	int32 StripeOctaves = 2;
 	float StripeHalfWidth = 0.025f;
+
+	// Noise surface_secondary: debljina treceg sloja (FBiomeGenData::Deep)
+	float SurfaceSecondaryOffsetX = 0.f;
+	float SurfaceSecondaryOffsetY = 0.f;
+	float SurfaceSecondaryNoiseScale = 1.f / 64.f;
+	int32 SurfaceSecondaryOctaves = 3;
+	float SurfaceSecondaryGain = 1.f;
 
 	// Stabla - deterministicki po chunku (plan 3.5)
 	int32 TreeAttemptsPerChunk = 1;
@@ -192,16 +204,25 @@ public:
 	static const FBiomeGenData& GetBiomeGenData(const FChunkGenParams& Params, int32 BiomeIndex);
 
 	/**
-	 * Povrsinski sloj stupca ciji je vrh pod morem (Height < SeaLevel): plitko
-	 * dno je Dirt, duboko Gravel na Stoneu (Minecraft surface pravilo), neovisno o biomu.
+	 * Povrsinski sloj stupca s vrhom na visini Height. Vrh pod morem (Height < SeaLevel):
+	 * plitko dno je ShallowWater bioma (Dirt, a pijesak u pustinji i na obali), s trecim
+	 * slojem i stropom bioma; duboko je Gravel na Stoneu (Minecraft surface pravilo).
 	 */
-	static const FBiomeGenData& GetUnderwaterGenData(const FChunkGenParams& Params, int32 Height);
+	static FBiomeGenData GetColumnSurface(const FChunkGenParams& Params, int32 BiomeIndex, int32 Height);
+
+	/** Debljina treceg sloja stupca: (int) map(surface_secondary, -1, 1, 0, DeepDepthRange), 0 bez treceg sloja. */
+	static int32 GetDeepLayers(const FChunkGenParams& Params, const FBiomeGenData& Surface, int32 X, int32 Y);
 
 	/** Lezi li stupac na pruzi - noise pruga unutar ±StripeHalfWidth oko nule. */
 	static bool IsStripeColumn(const FChunkGenParams& Params, int32 X, int32 Y);
 
-	/** Blok na visini Z stupca s povrsinom Height - JEDINO pravilo slaganja stupca. */
-	static EBlockType GetColumnBlock(const FBiomeGenData& Surface, bool bStripeColumn, int32 Z, int32 Height);
+	/**
+	 * Blok na visini Z stupca s povrsinom Height - JEDINO pravilo slaganja stupca.
+	 * DeepLayers = debljina treceg sloja ispod povrsinskog (GetDeepLayers). Strop
+	 * (FBiomeGenData::Ceiling) se primjenjuje nakon spilja, kad se zna sto je ispod.
+	 */
+	static EBlockType GetColumnBlock(const FBiomeGenData& Surface, bool bStripeColumn, int32 Z, int32 Height,
+		int32 DeepLayers = 0);
 
 	/** Deterministicki kandidati stabala jednog chunka (bez upisivanja blokova). */
 	static void GetTreeCandidates(const FChunkGenParams& Params, const FIntPoint& Coord,

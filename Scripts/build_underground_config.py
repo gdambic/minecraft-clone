@@ -5,7 +5,8 @@ build_underground_config.py
 Iz klijentskog jara lokalne Minecraft Java instalacije procita nakupine kamena
 i rude (data/minecraft/worldgen/placed_feature + configured_feature) i upise ih
 u Content/Data/WorldGen/Underground.json kao "features", zajedno sa slojevima
-("layers": Bedrock na dnu, Deepslate u dubini). Dio "caves" ostaje netaknut.
+("layers": Bedrock na dnu, Deepslate u dubini) i diskovima pijeska, gline i
+sljunka na dnu pod vodom ("disks", DiskFeature). Dio "caves" ostaje netaknut.
 
 Obican Python, bez editora:
 
@@ -18,7 +19,7 @@ stony_peaks i ogranicen je na nas biom StonyPeaks.
 Visine se preracunavaju iz Minecraftovog Y u nas Z: razina mora je kod njih 63,
 kod nas 0, pa je Z = Y - 63. Dno Minecraftovog svijeta (Y = -64) je Z = -127.
 
-Skripta pregazi "layers" i "features" - rucne izmjene u tim dijelovima se gube.
+Skripta pregazi "layers", "features" i "disks" - rucne izmjene u tim dijelovima se gube.
 Nova ruda koja nije iz Minecrafta dodaje se u EXTRA_FEATURES dolje ili rucno u
 JSON (i tada se ova skripta vise ne pokrece).
 """
@@ -64,9 +65,14 @@ def find_client_jar():
     return None
 
 
+# Minecraftova imena koja se u EBlockType zovu drugacije
+NAME_OVERRIDES = {"grass_block": "Grass"}
+
+
 def block_name(minecraft_id):
     """minecraft:deepslate_coal_ore -> DeepslateCoalOre (ime u EBlockType)"""
-    return "".join(part.capitalize() for part in minecraft_id.split(":")[-1].split("_"))
+    name = minecraft_id.split(":")[-1]
+    return NAME_OVERRIDES.get(name) or "".join(part.capitalize() for part in name.split("_"))
 
 
 def anchor_to_z(anchor):
@@ -128,6 +134,56 @@ def convert_feature(jar, name, biome):
     return feature
 
 
+def convert_disk(jar, name):
+    """disk_* iz koraka underground_ores: count, in_square, OCEAN_FLOOR_WG, voda, biom."""
+    placed = json.loads(jar.read(WORLDGEN + "placed_feature/" + name + ".json"))
+    configured = json.loads(jar.read(WORLDGEN + "configured_feature/" + placed["feature"].split(":")[-1] + ".json"))
+    if configured["type"] != "minecraft:disk":
+        raise ValueError("{0}: nije disk".format(name))
+
+    disk = {"name": name, "attempts": 1}
+    for modifier in placed["placement"]:
+        kind = modifier["type"].split(":")[-1]
+        if kind == "count":
+            disk["attempts"] = modifier["count"]
+        elif kind == "heightmap":
+            if modifier["heightmap"] != "OCEAN_FLOOR_WG":
+                raise ValueError("{0}: nepodrzana karta visina {1}".format(name, modifier["heightmap"]))
+        elif kind == "block_predicate_filter":
+            predicate = modifier["predicate"]
+            if predicate["type"] != "minecraft:matching_fluids" or predicate["fluids"] != "minecraft:water":
+                raise ValueError("{0}: nepodrzan filtar {1}".format(name, predicate))
+        elif kind not in ("in_square", "biome"):
+            raise ValueError("{0}: nepodrzan placement {1}".format(name, kind))
+
+    config = configured["config"]
+    radius = config["radius"]
+    if isinstance(radius, int):
+        disk["radiusMin"] = disk["radiusMax"] = radius
+    elif radius["type"] == "minecraft:uniform":
+        disk["radiusMin"] = radius["min_inclusive"]
+        disk["radiusMax"] = radius["max_inclusive"]
+    else:
+        raise ValueError("{0}: nepodrzan polumjer {1}".format(name, radius))
+    disk["halfHeight"] = config["half_height"]
+
+    provider = config["state_provider"]
+    disk["block"] = block_name(provider["fallback"]["state"]["Name"])
+    for rule in provider["rules"]:
+        condition = rule["if_true"]
+        if (condition["type"] != "minecraft:matching_blocks" or condition.get("offset") != [0, -1, 0]
+                or condition["blocks"] not in ("minecraft:air", ["minecraft:air"])):
+            raise ValueError("{0}: nepodrzano pravilo {1}".format(name, condition))
+        disk["belowAir"] = block_name(rule["then"]["state"]["Name"])
+
+    target = config["target"]
+    if target["type"] != "minecraft:matching_blocks":
+        raise ValueError("{0}: nepodrzan cilj {1}".format(name, target))
+    blocks = target["blocks"] if isinstance(target["blocks"], list) else [target["blocks"]]
+    disk["replace"] = [block_name(value) for value in blocks]
+    return disk
+
+
 def main():
     jar_path = find_client_jar()
     if jar_path is None:
@@ -135,6 +191,7 @@ def main():
         return 1
 
     features = []
+    disks = []
     seen = set()
     with zipfile.ZipFile(jar_path) as jar:
         for biome_file, our_biome in BIOME_SOURCES:
@@ -142,6 +199,10 @@ def main():
             for step in biome["features"]:
                 for entry in step:
                     name = entry.split(":")[-1]
+                    if name.startswith("disk_") and name not in seen:
+                        seen.add(name)
+                        disks.append(convert_disk(jar, name))
+                        continue
                     if not name.startswith("ore_") or name in seen or name in SKIPPED_FEATURES:
                         continue
                     seen.add(name)
@@ -166,11 +227,12 @@ def main():
         },
     }
     config["features"] = features
+    config["disks"] = disks
 
     with open(CONFIG_PATH, "w", encoding="utf-8", newline="\n") as handle:
         json.dump(config, handle, indent=2)
         handle.write("\n")
-    print("{0}: {1} nakupina iz {2}".format(CONFIG_PATH, len(features), jar_path))
+    print("{0}: {1} nakupina i {2} diska iz {3}".format(CONFIG_PATH, len(features), len(disks), jar_path))
     return 0
 
 

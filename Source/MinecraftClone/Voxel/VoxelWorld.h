@@ -315,6 +315,18 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World|Surface")
 	float StripeHalfWidth;
 
+	/** "Zoom" noisea surface_secondary (debljina pjescenjka ispod pijeska, "deepBlock" u Biomes.json); Minecraft 2^-6. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World|Surface")
+	float SurfaceSecondaryNoiseScale;
+
+	/** Broj oktava noisea surface_secondary. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World|Surface")
+	int32 SurfaceSecondaryOctaves;
+
+	/** Pojacanje noisea surface_secondary - nas Perlin ima uzi raspon od Minecraftovog NormalNoisea (voxel.worldtest mjeri percentile). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World|Surface")
+	float SurfaceSecondaryGain;
+
 	// === TREES ===
 
 	/** Broj pokusaja sadnje stabla po chunku (deterministicki iz chunk seeda). */
@@ -462,6 +474,9 @@ public:
 
 	/** voxel.skulltest: glave mobova (podaci, model, obris, postavljanje na pod i zid, opstanak, plijen; dio 9f, [SKULL]) */
 	float RunSkullTest();
+
+	/** voxel.worldtest: blokovi u svijetu (korak 10: pijesak i pjescenjak pustinje i obale, [WORLD]) */
+	float RunWorldGenTest();
 
 	// === ZVONO (VoxelWorldBell.cpp, Docs/PLAN_AllBlocks.md, dio 9e) ===
 
@@ -1282,6 +1297,10 @@ private:
 	/** Pomak uzorkovanja noisea kontinentalnosti - iz WorldSeed, nakon granice vrhova. */
 	float ContinentOffsetX = 0.f;
 	float ContinentOffsetY = 0.f;
+
+	/** Pomak uzorkovanja noisea surface_secondary - iz WorldSeed, nakon kontinentalnosti. */
+	float SurfaceSecondaryOffsetX = 0.f;
+	float SurfaceSecondaryOffsetY = 0.f;
 
 	/** Stupac kopna na koji se stavlja igrac kad PlayerStart padne u ocean; vrijedi uz bSpawnMovedToLand. */
 	FIntPoint SpawnLandColumn = FIntPoint::ZeroValue;

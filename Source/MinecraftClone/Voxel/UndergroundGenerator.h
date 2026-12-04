@@ -67,11 +67,48 @@ struct FStoneLayers
 	int32 DeepNoneAtAndAbove = -55;
 };
 
+/**
+ * Disk pijeska, gline ili sljunka na dnu pod vodom iz Underground.json ("disks"): Minecraftov
+ * DiskFeature s placementom count, in_square, heightmap OCEAN_FLOOR_WG i filtrom vode.
+ * Vrijednosti upisuje Scripts/build_underground_config.py iz jara.
+ */
+struct FDiskFeature
+{
+	FString Name;
+
+	/** Pokusaja po chunku (placement "count") */
+	int32 Attempts = 1;
+
+	/** Polumjer: nasumicno izmedu Min i Max, ukljucivo (UniformInt) */
+	int32 RadiusMin = 2;
+	int32 RadiusMax = 2;
+
+	/** Disk seze HalfHeight iznad ishodista i HalfHeight ispod bloka ispod njega */
+	int32 HalfHeight = 1;
+
+	EBlockType Block = EBlockType::Air;
+
+	/** Blok umjesto Block kad je ispod celije zrak ("belowAir"; pijesak -> pjescenjak); Air = bez pravila */
+	EBlockType BelowAirBlock = EBlockType::Air;
+
+	/** Sto disk smije zamijeniti ("replace") */
+	TArray<EBlockType> Targets;
+};
+
+/** Jedan postavljen disk: ishodiste (celija vode tik iznad dna) i polumjer. */
+struct FDiskPlacement
+{
+	int32 Feature = 0;
+	FIntVector Origin = FIntVector::ZeroValue;
+	int32 Radius = 0;
+};
+
 /** Nepromjenjivi podaci podzemlja koje dijele worker threadovi (FChunkGenParams::Underground). */
 struct FUndergroundGenData
 {
 	FStoneLayers Layers;
 	TArray<FOreFeature> Features;
+	TArray<FDiskFeature> Disks;
 };
 
 /**
@@ -90,6 +127,15 @@ public:
 
 	/** Sve nakupine redom iz FUndergroundGenData::Features; MaxHeight = najvisa povrsina chunka (rano odbacivanje). */
 	static void ApplyFeatures(const FChunkGenParams& Params, const FIntPoint& Coord, TArray<EBlockType>& Blocks, int32 MaxHeight);
+
+	/**
+	 * Diskovi na dnu pod vodom (FUndergroundGenData::Disks), nakon nakupina kao u Minecraftovom koraku
+	 * underground_ores. Disk seze najvise 6 blokova od ishodista, pa je 3x3 susjedstvo dovoljno.
+	 */
+	static void ApplyDisks(const FChunkGenParams& Params, const FIntPoint& Coord, TArray<EBlockType>& Blocks);
+
+	/** Diskovi kojima je ishodiste u chunku Source, redom kojim se postavljaju (disk po disk, pa pokusaj po pokusaj). */
+	static void GetDiskPlacements(const FChunkGenParams& Params, const FIntPoint& Source, TArray<FDiskPlacement>& Out);
 
 private:
 	/** Jedna nakupina s ishodistem Origin - port Minecraftovog OreFeature.place/doPlace; pise samo u chunk Coord. */

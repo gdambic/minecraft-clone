@@ -40,13 +40,16 @@ inline bool GetFixedTint(EBiomeTintType TintType, FLinearColor& OutTint)
  * podigne barem za AVoxelWorld::PeakBiomeLift (Docs/PLAN_StonyPeaks.md).
  * Ocean = ne sudjeluje u biome noiseu; pripada stupcima cija je kontinentalnost
  * ispod AVoxelWorld::OceanContinentalness (Docs/PLAN_Oceans.md).
+ * Coast = Minecraftov beach: pripada stupcima cija je kontinentalnost izmedu
+ * OceanContinentalness i CoastContinentalness (pojas obale, Docs/PLAN_AllBlocks.md 5f).
  */
 UENUM(BlueprintType)
 enum class EBiomePlacement : uint8
 {
 	Noise,
 	Peaks,
-	Ocean
+	Ocean,
+	Coast
 };
 
 /**
@@ -106,6 +109,29 @@ struct MINECRAFTCLONE_API FBiomeDefinition
 	 */
 	UPROPERTY(EditAnywhere, Category = "Biome")
 	EBlockType StripeBlock = EBlockType::Air;
+
+	/**
+	 * Treci sloj ispod povrsinskog (JSON "deepBlock", pjescenjak pustinje i obale): debljine
+	 * 0..DeepDepthRange po noiseu surface_secondary, kao Minecraftovo stone_depth pravilo sa
+	 * secondary_depth_range. Air = biom nema treci sloj.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Biome")
+	EBlockType DeepBlock = EBlockType::Air;
+
+	/** Najveca debljina treceg sloja (JSON "deepDepthRange"; pustinja 30, obala 6) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Biome")
+	int32 DeepDepthRange = 0;
+
+	/**
+	 * Blok umjesto povrsinskog ili podpovrsinskog kad je ispod njega zrak (JSON "ceilingBlock",
+	 * Minecraftov stone_depth "ceiling": pijesak ne visi nad spiljom). Air = bez pravila.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Biome")
+	EBlockType CeilingBlock = EBlockType::Air;
+
+	/** Povrsinski sloj stupca pod plitkim morem (JSON "shallowWaterBlock"; Minecraft: dirt, pustinja i obala sand) */
+	UPROPERTY(EditAnywhere, Category = "Biome")
+	EBlockType ShallowWaterBlock = EBlockType::Dirt;
 
 	/** REZERVIRANO: mnozitelj amplitude visine terena - generacija ga jos ne cita */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Biome")

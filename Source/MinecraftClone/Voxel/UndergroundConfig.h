@@ -19,5 +19,8 @@ struct MINECRAFTCLONE_API FUndergroundConfig
 	/** "features" - nakupine kamena i rude, redom kojim se postavljaju */
 	TArray<FOreFeature> Features;
 
+	/** "disks" - diskovi pijeska, gline i sljunka na dnu pod vodom, redom kojim se postavljaju */
+	TArray<FDiskFeature> Disks;
+
 	static FUndergroundConfig Load();
 };

@@ -199,6 +199,40 @@ FUndergroundConfig FUndergroundConfig::Load()
 			}
 		}
 	}
+	const TArray<TSharedPtr<FJsonValue>>* Disks = nullptr;
+	if (Root->TryGetArrayField(TEXT("disks"), Disks))
+	{
+		for (const TSharedPtr<FJsonValue>& DiskValue : *Disks)
+		{
+			const TSharedPtr<FJsonObject>* DiskObject = nullptr;
+			if (!DiskValue.IsValid() || !DiskValue->TryGetObject(DiskObject))
+			{
+				continue;
+			}
+			FDiskFeature Disk;
+			(*DiskObject)->TryGetStringField(TEXT("name"), Disk.Name);
+			ReadInt(*DiskObject, TEXT("attempts"), Disk.Attempts);
+			ReadInt(*DiskObject, TEXT("radiusMin"), Disk.RadiusMin);
+			ReadInt(*DiskObject, TEXT("radiusMax"), Disk.RadiusMax);
+			ReadInt(*DiskObject, TEXT("halfHeight"), Disk.HalfHeight);
+			ReadBlock(*DiskObject, TEXT("block"), Disk.Block);
+			ReadBlock(*DiskObject, TEXT("belowAir"), Disk.BelowAirBlock);
+			const TArray<TSharedPtr<FJsonValue>>* Replace = nullptr;
+			if ((*DiskObject)->TryGetArrayField(TEXT("replace"), Replace))
+			{
+				for (const TSharedPtr<FJsonValue>& Name : *Replace)
+				{
+					Disk.Targets.Add(ParseBlock(Name->AsString(), TEXT("disks.replace")));
+				}
+			}
+			if (Disk.Block != EBlockType::Air && !Disk.Targets.IsEmpty())
+			{
+				Config.Disks.Add(MoveTemp(Disk));
+			}
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("[CAVE] konfiguracija: %d diskova na dnu pod vodom"), Config.Disks.Num());
+
 	UE_LOG(LogTemp, Log, TEXT("[CAVE] konfiguracija: %d nakupina, Bedrock=%s (%d slojeva), duboki kamen=%s (pun do Z %d, nestaje na Z %d)"),
 		Config.Features.Num(), *StaticEnum<EBlockType>()->GetNameStringByValue((int64)Layers.BedrockBlock), Layers.BedrockLayers,
 		*StaticEnum<EBlockType>()->GetNameStringByValue((int64)Layers.DeepBlock), Layers.DeepFullAtAndBelow, Layers.DeepNoneAtAndAbove);

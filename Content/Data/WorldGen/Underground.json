@@ -747,5 +747,44 @@
         "StonyPeaks"
       ]
     }
+  ],
+  "disks": [
+    {
+      "name": "disk_sand",
+      "attempts": 3,
+      "radiusMin": 2,
+      "radiusMax": 6,
+      "halfHeight": 2,
+      "block": "Sand",
+      "belowAir": "Sandstone",
+      "replace": [
+        "Dirt",
+        "Grass"
+      ]
+    },
+    {
+      "name": "disk_clay",
+      "attempts": 1,
+      "radiusMin": 2,
+      "radiusMax": 3,
+      "halfHeight": 1,
+      "block": "Clay",
+      "replace": [
+        "Dirt",
+        "Clay"
+      ]
+    },
+    {
+      "name": "disk_gravel",
+      "attempts": 1,
+      "radiusMin": 2,
+      "radiusMax": 5,
+      "halfHeight": 2,
+      "block": "Gravel",
+      "replace": [
+        "Dirt",
+        "Grass"
+      ]
+    }
   ]
 }

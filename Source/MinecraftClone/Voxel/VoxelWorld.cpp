@@ -214,6 +214,9 @@ AVoxelWorld::AVoxelWorld()
 	StripeNoiseScale = 0.02f;
 	StripeOctaves = 2;
 	StripeHalfWidth = 0.025f;
+	SurfaceSecondaryNoiseScale = 1.f / 64.f;
+	SurfaceSecondaryOctaves = 3;
+	SurfaceSecondaryGain = 2.7f;
 	// ~0.25 stabla po chunku = gustoca starog svijeta (10 stabala na 100x100)
 	TreeAttemptsPerChunk = 1;
 	TreeChancePerChunk = 0.25f;
@@ -441,9 +444,14 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 	Params.StripeNoiseScale = StripeNoiseScale;
 	Params.StripeOctaves = StripeOctaves;
 	Params.StripeHalfWidth = StripeHalfWidth;
+	Params.SurfaceSecondaryOffsetX = SurfaceSecondaryOffsetX;
+	Params.SurfaceSecondaryOffsetY = SurfaceSecondaryOffsetY;
+	Params.SurfaceSecondaryNoiseScale = SurfaceSecondaryNoiseScale;
+	Params.SurfaceSecondaryOctaves = SurfaceSecondaryOctaves;
+	Params.SurfaceSecondaryGain = SurfaceSecondaryGain;
 
 	// Biomi po nacinu postavljanja: "noise" dijele biome noise jednakim
-	// pragovima (redom iz JSON-a), "peaks" dobiva vrhove planina, "ocean" more
+	// pragovima (redom iz JSON-a), "peaks" dobiva vrhove planina, "ocean" more, "coast" obalu
 	if (UBlockRegistry* Registry = UBlockRegistry::Get(this))
 	{
 		Params.NoiseBiomes.Reset();
@@ -457,6 +465,10 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 			GenData.SubsurfaceDepth = Biome.SubsurfaceDepth;
 			GenData.Stripe = Biome.StripeBlock;
 			GenData.TreeDensity = Biome.TreeDensity;
+			GenData.Deep = Biome.DeepBlock;
+			GenData.DeepDepthRange = Biome.DeepDepthRange;
+			GenData.Ceiling = Biome.CeilingBlock;
+			GenData.ShallowWater = Biome.ShallowWaterBlock;
 
 			const EBiomePlacement Placement = Biome.Placement;
 			if (Placement == EBiomePlacement::Peaks)
@@ -479,6 +491,16 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 				}
 				Params.OceanBiome = Index;
 			}
+			else if (Placement == EBiomePlacement::Coast)
+			{
+				if (Params.CoastBiome >= 0)
+				{
+					UE_LOG(LogTemp, Warning, TEXT("VoxelWorld: vise bioma s placement 'coast' - koristim prvi (%s)"),
+						*Registry->GetBiome(Params.CoastBiome).Name.ToString());
+					continue;
+				}
+				Params.CoastBiome = Index;
+			}
 			else
 			{
 				Params.NoiseBiomes.Add((uint8)Index);
@@ -499,6 +521,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 	TSharedPtr<FUndergroundGenData, ESPMode::ThreadSafe> UndergroundData = MakeShared<FUndergroundGenData, ESPMode::ThreadSafe>();
 	UndergroundData->Layers = Underground.Layers;
 	UndergroundData->Features = Underground.Features;
+	UndergroundData->Disks = Underground.Disks;
 	UBlockRegistry* BiomeRegistry = UBlockRegistry::Get(this);
 	for (FOreFeature& Feature : UndergroundData->Features)
 	{
@@ -647,6 +670,8 @@ void AVoxelWorld::GenerateWorld()
 	PeakBorderOffsetY = NoiseSeedStream.FRandRange(-100000.f, 100000.f);
 	ContinentOffsetX = NoiseSeedStream.FRandRange(-100000.f, 100000.f);
 	ContinentOffsetY = NoiseSeedStream.FRandRange(-100000.f, 100000.f);
+	SurfaceSecondaryOffsetX = NoiseSeedStream.FRandRange(-100000.f, 100000.f);
+	SurfaceSecondaryOffsetY = NoiseSeedStream.FRandRange(-100000.f, 100000.f);
 
 	// Snapshot parametara NAKON postavljanja offseta - streaming ga koristi do kraja igre
 	CachedGenParams = MakeChunkGenParams();
@@ -3466,7 +3491,7 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 			if (FChunkGenerator::IsSeaWater(CachedGenParams, X, Y, SeaLevel))
 			{
 				UnderwaterSamples++;
-				LandBiomeUnderwater += Biome != CachedGenParams.OceanBiome ? 1 : 0;
+				LandBiomeUnderwater += Biome != CachedGenParams.OceanBiome && Biome != CachedGenParams.CoastBiome ? 1 : 0;
 				DeepestFloor = FMath::Min(DeepestFloor, Height);
 			}
 			if (Biome == CachedGenParams.PeakBiome)
@@ -3555,6 +3580,13 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 	else
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[BIOME] nema oceana unutar +-1024 od (0,0)"));
+	}
+
+	FIntPoint Coast;
+	if (FindNearestBiomeColumn(CachedGenParams.CoastBiome, Coast))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[BIOME] najbliza obala od (0,0): (%d,%d) Z=%d, udaljenost %.0f blokova -> voxel.tp %d %d"),
+			Coast.X, Coast.Y, GetTerrainHeightAt(Coast.X, Coast.Y), FVector2D(Coast).Size(), Coast.X, Coast.Y);
 	}
 
 	FIntPoint Peak;

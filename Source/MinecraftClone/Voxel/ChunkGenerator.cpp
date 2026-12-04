@@ -54,11 +54,39 @@ bool FChunkGenerator::IsSeaWater(const FChunkGenParams& Params, int32 X, int32 Y
 	return Z <= Params.SeaLevel && Z > GetTerrainHeight(Params, X, Y);
 }
 
-const FBiomeGenData& FChunkGenerator::GetUnderwaterGenData(const FChunkGenParams& Params, int32 Height)
+FBiomeGenData FChunkGenerator::GetColumnSurface(const FChunkGenParams& Params, int32 BiomeIndex, int32 Height)
 {
-	static const FBiomeGenData Shallow = { EBlockType::Dirt, EBlockType::Dirt, 3, EBlockType::Air, 0.f };
-	static const FBiomeGenData Deep = { EBlockType::Gravel, EBlockType::Stone, 1, EBlockType::Air, 0.f };
-	return Params.SeaLevel - Height <= Params.ShallowWaterDepth ? Shallow : Deep;
+	const FBiomeGenData& Biome = GetBiomeGenData(Params, BiomeIndex);
+	if (Height >= Params.SeaLevel)
+	{
+		return Biome;
+	}
+	if (Params.SeaLevel - Height > Params.ShallowWaterDepth)
+	{
+		static const FBiomeGenData Deep = { EBlockType::Gravel, EBlockType::Stone, 1, EBlockType::Air, 0.f };
+		return Deep;
+	}
+
+	// Minecraftova grana water(-6): dno je materijal bioma ispod plitke vode, s trecim slojem i stropom
+	FBiomeGenData Shallow = { Biome.ShallowWater, Biome.ShallowWater, 3, EBlockType::Air, 0.f };
+	Shallow.Deep = Biome.Deep;
+	Shallow.DeepDepthRange = Biome.DeepDepthRange;
+	Shallow.Ceiling = Biome.Ceiling;
+	Shallow.ShallowWater = Biome.ShallowWater;
+	return Shallow;
+}
+
+int32 FChunkGenerator::GetDeepLayers(const FChunkGenParams& Params, const FBiomeGenData& Surface, int32 X, int32 Y)
+{
+	if (Surface.Deep == EBlockType::Air || Surface.DeepDepthRange <= 0)
+	{
+		return 0;
+	}
+	// SurfaceRules.StoneDepthCheck: (int) Mth.map(surfaceSecondary, -1, 1, 0, secondaryDepthRange)
+	const float Secondary = FTerrainGenerator::FractalNoise2D(X, Y, Params.SurfaceSecondaryOffsetX,
+		Params.SurfaceSecondaryOffsetY, Params.SurfaceSecondaryNoiseScale, Params.SurfaceSecondaryOctaves)
+		* Params.SurfaceSecondaryGain;
+	return FMath::Clamp((int32)((Secondary + 1.f) * 0.5f * Surface.DeepDepthRange), 0, Surface.DeepDepthRange);
 }
 
 const FBiomeGenData& FChunkGenerator::GetBiomeGenData(const FChunkGenParams& Params, int32 BiomeIndex)
@@ -74,12 +102,14 @@ bool FChunkGenerator::IsStripeColumn(const FChunkGenParams& Params, int32 X, int
 	return FMath::Abs(Noise) < Params.StripeHalfWidth;
 }
 
-EBlockType FChunkGenerator::GetColumnBlock(const FBiomeGenData& Surface, bool bStripeColumn, int32 Z, int32 Height)
+EBlockType FChunkGenerator::GetColumnBlock(const FBiomeGenData& Surface, bool bStripeColumn, int32 Z, int32 Height,
+	int32 DeepLayers)
 {
-	// Povrsinski sloj = najgornji blok + (SubsurfaceDepth - 1) ispod njega
-	if (Z <= Height - FMath::Max(Surface.SubsurfaceDepth, 1))
+	// Povrsinski sloj = najgornji blok + (SubsurfaceDepth - 1) ispod njega, pa treci sloj
+	const int32 SurfaceBottom = Height - FMath::Max(Surface.SubsurfaceDepth, 1);
+	if (Z <= SurfaceBottom)
 	{
-		return EBlockType::Stone;
+		return Z > SurfaceBottom - DeepLayers && Surface.Deep != EBlockType::Air ? Surface.Deep : EBlockType::Stone;
 	}
 	if (bStripeColumn && Surface.Stripe != EBlockType::Air)
 	{
@@ -153,10 +183,18 @@ int32 FChunkGenerator::GetGroundHeight(const FChunkGenParams& Params, int32 X, i
 
 int32 FChunkGenerator::GetBiomeIndex(const FChunkGenParams& Params, int32 X, int32 Y)
 {
-	// Ocean bira ista kontinentalnost koja spusta teren - biom i dubina se ne razilaze
-	if (Params.OceanBiome >= 0 && GetContinentalness(Params, X, Y) < Params.OceanContinentalness)
+	// Ocean i obalu bira ista kontinentalnost koja spusta teren - biom i dubina se ne razilaze
+	if (Params.OceanBiome >= 0 || Params.CoastBiome >= 0)
 	{
-		return Params.OceanBiome;
+		const float Continentalness = GetContinentalness(Params, X, Y);
+		if (Params.OceanBiome >= 0 && Continentalness < Params.OceanContinentalness)
+		{
+			return Params.OceanBiome;
+		}
+		if (Params.CoastBiome >= 0 && Continentalness < Params.CoastContinentalness)
+		{
+			return Params.CoastBiome;
+		}
 	}
 
 	// Biom vrhova ovisi o istom podizanju koje radi visinu - granica bioma je
@@ -237,13 +275,12 @@ TArray<EBlockType> FChunkGenerator::GenerateChunkData(const FChunkGenParams& Par
 			const int32 Y = Origin.Y + LocalY;
 			const int32 Height = FMath::Min(HeightAt(LocalX, LocalY), WorldMaxZ);
 			MaxHeight = FMath::Max(MaxHeight, Height);
-			const FBiomeGenData& Surface = Height < Params.SeaLevel
-				? GetUnderwaterGenData(Params, Height)
-				: GetBiomeGenData(Params, OutBiomes[ColumnIndex(LocalX, LocalY)]);
+			const FBiomeGenData Surface = GetColumnSurface(Params, OutBiomes[ColumnIndex(LocalX, LocalY)], Height);
 			const bool bStripe = Surface.Stripe != EBlockType::Air && IsStripeColumn(Params, X, Y);
+			const int32 DeepLayers = GetDeepLayers(Params, Surface, X, Y);
 			for (int32 Z = WorldMinZ; Z <= Height; Z++)
 			{
-				Blocks[LocalIndex(FIntVector(LocalX, LocalY, Z))] = GetColumnBlock(Surface, bStripe, Z, Height);
+				Blocks[LocalIndex(FIntVector(LocalX, LocalY, Z))] = GetColumnBlock(Surface, bStripe, Z, Height, DeepLayers);
 			}
 		}
 	}
@@ -275,6 +312,20 @@ TArray<EBlockType> FChunkGenerator::GenerateChunkData(const FChunkGenParams& Par
 						Blocks[LocalIndex(FIntVector(LocalX, LocalY, Z))] = EBlockType::Air;
 					}
 				}
+
+				// Strop (stone_depth "ceiling"): povrsinski blok iznad izdubljene celije postaje
+				// Ceiling - pijesak ne visi nad spiljom
+				const FBiomeGenData Surface = GetColumnSurface(Params, OutBiomes[ColumnIndex(LocalX, LocalY)], RawHeight);
+				const int32 Top = FMath::Min(RawHeight, WorldMaxZ);
+				for (int32 Z = Top; Surface.Ceiling != EBlockType::Air && Z > RawHeight - Surface.SubsurfaceDepth && Z > WorldMinZ; Z--)
+				{
+					EBlockType& Cell = Blocks[LocalIndex(FIntVector(LocalX, LocalY, Z))];
+					if ((Cell == Surface.Surface || Cell == Surface.Subsurface)
+						&& Blocks[LocalIndex(FIntVector(LocalX, LocalY, Z - 1))] == EBlockType::Air)
+					{
+						Cell = Surface.Ceiling;
+					}
+				}
 			}
 		}
 	}
@@ -284,6 +335,7 @@ TArray<EBlockType> FChunkGenerator::GenerateChunkData(const FChunkGenParams& Par
 	{
 		FUndergroundGenerator::ApplyLayers(Params, Coord, Blocks);
 		FUndergroundGenerator::ApplyFeatures(Params, Coord, Blocks, MaxHeight);
+		FUndergroundGenerator::ApplyDisks(Params, Coord, Blocks);
 	}
 
 	// --- 2. Showcase: po jedan blok svake definicije, 16 u redu, redovi na svakom

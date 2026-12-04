@@ -1,6 +1,6 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 9 su gotovi (vidi "Što je napravljeno" na kraju). Sljedeći je korak 10.
+Stanje: odluke su donesene, koraci 1 do 9 su gotovi (vidi "Što je napravljeno" na kraju). Sljedeći je korak 10, razrađen u odjeljku 5f.
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
 korak rada počinje čitanjem klase bloka i podataka iz jara, kao kod baklji i peći.
@@ -347,6 +347,91 @@ Dio 9e: zvono. Visi na četiri načina, zvoni i zaljulja se na klik po pravoj st
 
 Dio 9f: glave mobova. Lubanja kostura, glave zombija, creepera i igrača, stojeće u 16 smjerova
 i zidne, iz entitetskog modela (`SkullBlock`, `SkullModel`).
+
+## 5f. Korak 10 u pojedinostima
+
+Korak 10 ne dodaje blokove nego ih stavlja u svijet. Sve vrijednosti ovdje pročitane su iz jara:
+pravila površine iz `worldgen/noise_settings/overworld.json`, popisi značajki po biomu iz
+`worldgen/biome/*.json`, značajke iz `configured_feature` i `placed_feature`, a ponašanje iz
+klasa `GeodeFeature`, `DiskFeature`, `RandomPatchFeature` i `SimpleBlockFeature`. Visine se
+preračunavaju kao kod ruda: Z = Y − 63.
+
+Minecraftov noise kod nas ne postoji u istom obliku, pa se pragovi noisea preuzimaju kao početna
+točka i ugađaju prema izmjerenom udjelu, kao kod oceana. Broj pokušaja, raspon, šanse i redoslijed
+preuzimaju se doslovno. Svaka značajka koja prelazi rub chunka radi kao stabla i rude: chunk računa
+izvore u sebi i u osam susjeda fiksnim redom, a upisuje samo svoje ćelije. Chunk je cijeli stupac,
+pa je blok ispod biljke uvijek u istom chunku i odluka o osloncu je ista u svakom chunku.
+
+Korak ide u četiri dijela, svaki s testom.
+
+Korisnik je 2026-12-04 potvrdio obje odluke ovog koraka: obala postaje peti biom (dio 10a), a
+glatki bazalt nova kocka (dio 10d).
+
+Dio 10a: površina pustinje i obale. U Minecraftu pustinja ima pijesak do dubine površinskog sloja,
+a ispod njega pješčenjak do dodatnih 0 do 30 blokova po drugom noiseu površine; obala isto, s
+dodatnih 0 do 6. Gdje je ispod površinskog bloka zrak (strop špilje), umjesto pijeska stoji
+pješčenjak, da pijesak ne visi nad šupljinom. Naš `FBiomeGenData` zato dobiva treći sloj ispod
+površinskog, s debljinom iz noisea, i pravilo stropa. Pustinja dobiva pijesak i pješčenjak umjesto
+trave i zemlje, a njezina stabla nestaju, jer Minecraftova pustinja nema stabala.
+
+Obala u Minecraftu nije pravilo površine nego biom (`beach`), koji se bira istim pojasom
+kontinentalnosti koji kod nas već postoji (od −0.19 do −0.11, `PLAN_Oceans.md`). Prijedlog je da
+obala postane peti unos u `Biomes.json` s pravilom `"placement": "coast"`, bez stabala. To je
+odstupanje od odluke 9 ("novi biomi se ne rade"), potvrđeno 2026-12-04; bez njega pijesak na obali
+ne može nastati po Minecraftovom pravilu.
+
+Dio 10b: dno mora. Plitko dno je već zemlja, a duboko šljunak na kamenu, što odgovara
+Minecraftovim pravilima površine. Na to dolaze tri značajke `disk`, koje Minecraft stavlja u svaki
+biom gdje je na dnu voda: pijesak (3 po chunku, polumjer 2-6, pola visine 2, zamjenjuje zemlju i
+travu, a nad zrakom stavlja pješčenjak), glina (1 po chunku, polumjer 2-3, pola visine 1, zamjenjuje
+zemlju i glinu) i šljunak (1 po chunku, polumjer 2-5, pola visine 2, zamjenjuje zemlju i travu).
+Uvjet je da je iznad dna voda, što kod nas daje `IsSeaWater`. Duboko dno je šljunak, pa diskovi
+pijeska i gline nastaju samo na plitkom dnu, kao u Minecraftu.
+
+Dio 10c: biljke na površini. Iz popisa značajki ravnice uzima se ono što igra ima: visoka trava
+(`patch_tall_grass_2`), grm (`patch_bush`), cvijeće ravnice (`flower_plains`: maslačak, a po noiseu
+mak, plavi bluet, ivančica i različak ili četiri tulipana), niska trava (`patch_grass_plain`, 5 ili 10
+nakupina po chunku po noiseu, 32 pokušaja) i bundeva (jednom u 300 chunkova, samo na travi). Pustinja
+dobiva cvijeće (`flower_default`), nisku travu, suhu travu (`patch_dry_grass_desert`), mrtvi grm i
+bundevu; na pijesku od toga opstanu samo suha trava i mrtvi grm, jer Minecraft za svaki pokušaj
+provjeri može li biljka stajati na tom mjestu (`SimpleBlockFeature` zove `canSurvive`). Nakupina
+bira pokušaje oko ishodišta kao `RandomPatchFeature`: pomak je razlika dva slučajna broja do raspona
+po svakoj osi, a ishodište je na visini iz Minecraftove karte visina koju značajka navodi
+(`MOTION_BLOCKING` broji i lišće, `WORLD_SURFACE_WG` ne). Dvostruke biljke se postavljaju s obje
+polovice. Gljive, šećerna trska, kaktus, morska trava i alge čekaju (odluke 2, 4 i 5), a grm s
+krijesnicama uz vodu čeka vodu kao blok, jer njegov uvjet traži blok vode u susjedstvu.
+
+Dio 10d: ametistne geode. `amethyst_geode` je u svakom biomu: jednom u 24 chunka, na nasumičnom
+mjestu u chunku, na visini od Z −121 do Z −33. Oblik je Minecraftov: 3 do 4 točke razmaknute 4 do 6
+blokova od ishodišta, svaka sa svojim pomakom 1 do 2, a za svaki blok u kocki ±16 zbroj
+1/√(udaljenost² + pomak) po točkama, uz mali noise, uspoređuje se s pragovima slojeva: unutra zrak
+(1.7), pa ametistni blok (2.2), kalcit (3.2) i vanjski glatki bazalt (4.2). U unutarnjem sloju je
+s vjerojatnošću 0.083 pupajući ametist umjesto ametistnog bloka, a uz pupajući s vjerojatnošću 0.35
+nastaje pupoljak ili grozd okrenut od stijenke. S vjerojatnošću 0.95 geoda dobiva pukotinu, koja je
+skup još nekoliko točaka koje izbuše otvor. Geoda se odbacuje ako je više od jedne točke u zraku ili
+u bloku s oznakom `geode_invalid_blocks`; špilju i more kod nas daju `IsCaveCell` i `IsSeaWater`.
+Ne dira blokove s oznakom `features_cannot_replace` (Bedrock, stvaratelj, škrinja). Geoda se
+generira nakon slojeva kamena, a prije nakupina ruda, kao u Minecraftu (korak `LOCAL_MODIFICATIONS`
+prije `UNDERGROUND_ORES`).
+
+Vanjski sloj geode je glatki bazalt, kojeg igra nema jer ga popis iz koraka 1 vodi kao Nether blok.
+U Overworldu nastaje samo u geodi, pa se dodaje kao obična kocka kroz `build_block_data.py`, s
+receptom i teksturom iz jara. Pupajući ametist time dobiva izvor u igri, pa izlazi s popisa blokova
+koji postoje samo u izložbi.
+
+Izložba kod spawna već sadrži svaki blok iz registra, a predmete bez izvora u igri (`"showcase"`).
+U ovom koraku dobiva provjeru: test za svaki predmet traži izvor (recept, taljenje, tablicu plijena,
+generaciju svijeta) ili mjesto u izložbi, i javlja svaki koji nema ni jedno.
+
+Provjera je `voxel.worldtest`, koji generira područje chunkova oko pustinje, obale, plitkog mora i
+ravnice (nalazi ih kao `voxel.swimtest` najbliže more) i ispiše `[WORLD]` linije: udio pijeska i
+pješčenjaka po dubini u pustinji i na obali, nijedan pijesak nad zrakom, broj diskova po vrsti i da
+leže samo pod vodom, broj biljaka svake vrste po chunku prema očekivanom iz jara, nijedna biljka bez
+oslonca, broj geoda prema 1/24, udio pupajućeg ametista u unutarnjem sloju, da je svaki pupoljak uz
+pupajući ametist, da upit za jednu točku daje isto što i generacija chunka, i predmete bez izvora.
+Postojeći CRC visina i bioma u `[BIOME]` mijenja se jednom, a soak test i dalje mora dati isti CRC
+pri regeneraciji. Vrijeme izgradnje chunka mjeri `[PERF]` i ne smije porasti više od izmjerenog
+udjela novih značajki.
 
 ## 6. Kako se provjerava
 
@@ -1477,3 +1562,33 @@ kod znaka. Ikona predmeta slijedi `SkullSpecialRenderer` (glava okrenuta za 180)
 Provjera: `voxel.skulltest` (`[SKULL] test GOTOVO: neuspjelih provjera 0 -> OK`), 6 provjera: podaci, model (veličina, šešir,
 smjer lica po stanju), obris, postavljanje (pod u dva smjera, bok, pod uz zid, strop sa zidom i s travom), opstanak bez poda i
 zida, plijen.
+
+Korak 10, dio 10a, gotov je: površina pustinje i obale. Obala je peti biom (`Beach` u `Biomes.json`, `"placement":
+"coast"`), koji dobivaju stupci s kontinentalnošću između −0.19 i −0.11, istim pojasom koji spušta teren prema moru; na
+uzorku 2048 x 2048 to je 8.3 % stupaca. Boje su ravnice, jer Minecraftova obala ima istu temperaturu i vlagu. Pustinja i
+obala imaju tri sloja pijeska na vrhu, a ispod njih pješčenjak debljine `(int) map(surface_secondary, −1, 1, 0, raspon)`,
+kao Minecraftov `StoneDepthCheck` sa `secondary_depth_range` (pustinja 30, obala 6; polja `deepBlock` i `deepDepthRange`).
+Naš noise je fraktalni Perlin, a ne `NormalNoise`, i pokriva samo oko ±0.37, pa ga `SurfaceSecondaryGain` (2.7) rasteže
+tako da percentili 1 i 99 debljine u pustinji budu 0 i 30. Pijesak iznad izdubljene ćelije postaje pješčenjak
+(`ceilingBlock`, Minecraftov `stone_depth` ceiling), pa pijesak nigdje ne visi nad špiljom. Pod plitkim morem dno je
+materijal bioma (`shallowWaterBlock`: zemlja, a u pustinji i na obali pijesak, s pješčenjakom ispod), kao Minecraftova grana
+`water(-6)`; duboko dno ostaje šljunak. Pustinja i obala nemaju stabala. CRC terena u `[BIOME]` promijenio se jednom
+(sada `2E13452F` za zadani seed), CRC bioma stupaca oko (0,0) nije.
+
+Provjera: `voxel.worldtest` (`[WORLD] test GOTOVO: neuspjelih provjera 0 -> OK`), za sada 12 provjera dijela 10a: biomi,
+raspodjela debljine pješčenjka na širokom uzorku, a za najbližu pustinju i obalu (7 x 7 chunkova) slojevi svakog
+neizdubljenog stupca, najdeblji pješčenjak, pijesak nad zrakom, debla i dno pod plitkim i dubokim morem.
+
+Dio 10b gotov je: diskovi pijeska, gline i šljunka na dnu pod vodom. `Scripts/build_underground_config.py` ih iz jara
+upisuje u `Underground.json` kao `"disks"` (redom iz koraka underground_ores ravnice, odmah iza ruda), a generator ih
+postavlja nakon nakupina ruda (`FUndergroundGenerator::ApplyDisks`). Pokušaji po chunku, polumjer, pola visine, meta i
+pravilo pješčenjaka nad zrakom su doslovni iz `configured_feature` i `placed_feature`; postavljanje stupca je port
+`DiskFeature.place`. Ishodište je ćelija iznad dna (`OCEAN_FLOOR_WG`), a disk nastaje samo ako je u njoj more. Biomski filtar
+propušta sve, jer je svaki disk u svakom Minecraftovom biomu koji imamo. Disk prelazi rub chunka kao ruda: chunk računa
+diskove sebe i osam susjeda fiksnim redom. Meta su zemlja i trava (glina: zemlja i glina), pa diskovi nastaju na plitkom
+zemljanom dnu oceana i rubu kopna uz njega, a ne na pješčanom dnu obale ni na šljunku dubokog mora, kao u Minecraftu.
+Na plitkom oceanu kraj spawna mjereno je 1.16 diska pijeska, 0.36 gline i 0.44 šljunka po chunku.
+
+Provjera dijela 10b u `voxel.worldtest`: područje se generira i bez diskova, pa svaka razlika mora biti u krugu diska kojem je
+stari blok meta, svaka ćelija mete u krugu mora se promijeniti, a ishodište mora biti voda tik iznad dna; svaka vrsta diska
+mora nešto zamijeniti. Soak (rehash FAIL=0), cavetest i groundtest prolaze s diskovima.

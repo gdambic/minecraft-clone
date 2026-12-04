@@ -7,6 +7,7 @@ namespace
 {
 	/** Saltovi neovisnih potrosaca slucajnosti (stabla imaju svoj u ChunkGenerator.cpp). */
 	constexpr uint32 OreStreamSalt = 0x0BE5EED5;
+	constexpr uint32 DiskStreamSalt = 0x0D15C5ED;
 	constexpr uint32 BedrockSalt = 0xBED20C00;
 	constexpr uint32 DeepslateSalt = 0xDEE95A7E;
 
@@ -161,6 +162,101 @@ void FUndergroundGenerator::ApplyFeatures(const FChunkGenParams& Params, const F
 						continue;
 					}
 					PlaceBlob(Params, Feature, FeatureSeed, Origin, Random, Coord, Blocks, MaxHeight);
+				}
+			}
+		}
+	}
+}
+
+void FUndergroundGenerator::GetDiskPlacements(const FChunkGenParams& Params, const FIntPoint& Source, TArray<FDiskPlacement>& Out)
+{
+	using namespace VoxelGrid;
+
+	if (!Params.Underground)
+	{
+		return;
+	}
+	const FIntVector SourceOrigin = ChunkOrigin(Source);
+	const TArray<FDiskFeature>& Disks = Params.Underground->Disks;
+	for (int32 DiskIndex = 0; DiskIndex < Disks.Num(); DiskIndex++)
+	{
+		const FDiskFeature& Disk = Disks[DiskIndex];
+		const uint32 DiskSeed = HashCombine((uint32)ChunkSeed(Params.WorldSeed, Source, DiskStreamSalt), GetTypeHash(DiskIndex));
+		for (int32 Attempt = 0; Attempt < Disk.Attempts; Attempt++)
+		{
+			// Svaki pokusaj ima vlastiti stream: odbaceni pokusaj ne pomice niz sljedecem
+			FRandomStream Random((int32)HashCombine(DiskSeed, GetTypeHash(Attempt + 1)));
+			const int32 X = SourceOrigin.X + Random.RandRange(0, ChunkSize - 1);
+			const int32 Y = SourceOrigin.Y + Random.RandRange(0, ChunkSize - 1);
+			const int32 Radius = Random.RandRange(Disk.RadiusMin, FMath::Max(Disk.RadiusMin, Disk.RadiusMax));
+
+			// heightmap OCEAN_FLOOR_WG: celija iznad najviseg cvrstog bloka; filtar: u njoj je voda.
+			// Biomski filtar propusta sve, jer je svaki disk u svakom nasem biomu. Stupac s povrsinom
+			// na razini mora ili iznad nema vode (jeftina provjera prije trazenja dna kroz spilje).
+			if (FChunkGenerator::GetTerrainHeight(Params, X, Y) >= Params.SeaLevel)
+			{
+				continue;
+			}
+			const int32 Z = FChunkGenerator::GetGroundHeight(Params, X, Y) + 1;
+			if (!FChunkGenerator::IsSeaWater(Params, X, Y, Z))
+			{
+				continue;
+			}
+			FDiskPlacement& Placement = Out.AddDefaulted_GetRef();
+			Placement.Feature = DiskIndex;
+			Placement.Origin = FIntVector(X, Y, Z);
+			Placement.Radius = Radius;
+		}
+	}
+}
+
+void FUndergroundGenerator::ApplyDisks(const FChunkGenParams& Params, const FIntPoint& Coord, TArray<EBlockType>& Blocks)
+{
+	using namespace VoxelGrid;
+
+	if (!Params.Underground || Params.Underground->Disks.IsEmpty())
+	{
+		return;
+	}
+
+	// Izvori fiksnim redom (Y pa X): isti redoslijed u svakom chunku koji racuna iste diskove
+	TArray<FDiskPlacement> Placements;
+	for (int32 DY = -1; DY <= 1; DY++)
+	{
+		for (int32 DX = -1; DX <= 1; DX++)
+		{
+			GetDiskPlacements(Params, Coord + FIntPoint(DX, DY), Placements);
+		}
+	}
+
+	const FIntVector ChunkMin = ChunkOrigin(Coord);
+	for (const FDiskPlacement& Placement : Placements)
+	{
+		// DiskFeature.place: stupci u krugu polumjera, svaki od Origin.Z + HalfHeight do iznad
+		// Origin.Z - HalfHeight - 1; celija koja odgovara metu postaje blok diska
+		const FDiskFeature& Disk = Params.Underground->Disks[Placement.Feature];
+		const int32 Top = Placement.Origin.Z + Disk.HalfHeight;
+		const int32 Bottom = Placement.Origin.Z - Disk.HalfHeight - 1;
+		const int32 Radius = Placement.Radius;
+		for (int32 DY = -Radius; DY <= Radius; DY++)
+		{
+			for (int32 DX = -Radius; DX <= Radius; DX++)
+			{
+				const int32 LocalX = Placement.Origin.X + DX - ChunkMin.X;
+				const int32 LocalY = Placement.Origin.Y + DY - ChunkMin.Y;
+				if (DX * DX + DY * DY > Radius * Radius || LocalX < 0 || LocalX >= ChunkSize || LocalY < 0 || LocalY >= ChunkSize)
+				{
+					continue;
+				}
+				for (int32 Z = FMath::Min(Top, WorldMaxZ); Z > Bottom && Z > WorldMinZ; Z--)
+				{
+					EBlockType& Cell = Blocks[LocalIndex(FIntVector(LocalX, LocalY, Z))];
+					if (!Disk.Targets.Contains(Cell))
+					{
+						continue;
+					}
+					const bool bAirBelow = Blocks[LocalIndex(FIntVector(LocalX, LocalY, Z - 1))] == EBlockType::Air;
+					Cell = bAirBelow && Disk.BelowAirBlock != EBlockType::Air ? Disk.BelowAirBlock : Disk.Block;
 				}
 			}
 		}
