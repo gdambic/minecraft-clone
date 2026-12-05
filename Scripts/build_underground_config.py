@@ -49,7 +49,20 @@ SKIPPED_FEATURES = {"ore_infested"}
 BIOME_SOURCES = [("plains", None), ("stony_peaks", "StonyPeaks")]
 
 # Rucno dodane nakupine (isti oblik kao unosi u "features")
-EXTRA_FEATURES = []
+# Kositar (Docs/PLAN_Bow.md) nije Minecraftov: raspored bakrene rude (ore_copper), ali 10 pokusaja umjesto 16
+EXTRA_FEATURES = [
+    {
+        "name": "ore_tin",
+        "attempts": 10,
+        "height": {"type": "triangle", "min": -79, "max": 49},
+        "size": 10,
+        "discardOnAirExposure": 0.0,
+        "targets": [
+            {"replace": ["Stone", "Granite", "Diorite", "Andesite"], "block": "TinOre"},
+            {"replace": ["Deepslate", "Tuff"], "block": "DeepslateTinOre"},
+        ],
+    },
+]
 
 
 def _version_key(name):

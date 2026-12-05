@@ -142,6 +142,24 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Arm|Item")
 	void ClearHeldItem();
 
+	/**
+	 * Luk koji se napinje (Docs/PLAN_Bow.md): Pose = slika napinjanja 0-2 (-1 = luk se ne koristi),
+	 * UseTicks = tickovi napinjanja s udjelom frejma (ItemInHandRenderer: getUseDuration - remaining + partialTick).
+	 */
+	void SetUsePose(int32 Pose, float UseTicks);
+
+	/**
+	 * Pomak luka pri napinjanju (ItemInHandRenderer, slucaj BOW): pomak u Minecraftovim jedinicama prikaza
+	 * (x desno, y gore, z prema igracu) i zakreti oko tih osi u stupnjevima. Nas prikaz ruke nije Minecraftov,
+	 * pa su vrijednosti EditAnywhere za stimanje u editoru; zadane su Minecraftove.
+	 */
+	UPROPERTY(EditAnywhere, Category = "Arm|Bow")
+	FVector BowUseTranslation = FVector(-0.2785682f, 0.18344387f, 0.15731531f);
+
+	/** Zakreti oko osi x, y i z (redom kojim ih Minecraft primjenjuje) */
+	UPROPERTY(EditAnywhere, Category = "Arm|Bow")
+	FVector BowUseRotation = FVector(-13.935f, 35.3f, -9.785f);
+
 	// === MATERIALS ===
 
 	/** Material for the arm (skin color) */
@@ -190,6 +208,14 @@ private:
 	// Item ciji je mesh trenutno izgraden u HeldSpriteMesh sekciji -
 	// CreateMeshSection nije jeftin, a SetHeldItem se zove svaki tick
 	EItemType BuiltSpriteMeshItem = EItemType::None;
+	int32 BuiltSpriteMeshPose = -1;
+
+	// Luk koji se napinje (SetUsePose)
+	int32 UsePose = -1;
+	float UseTicks = 0.f;
+
+	// Minecraftov pomak luka pri napinjanju oko ramena ruke, u osima kamere
+	void ApplyBowUseTransform();
 
 	// Material the arm cube shows when no block material applies (weapons, fallback)
 	UPROPERTY()

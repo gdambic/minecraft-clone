@@ -438,6 +438,29 @@ FURNACE_RECIPE_TYPES = {"BlastFurnaceBlock": "blasting", "SmokerBlock": "smoking
 # Recepti koji se ne prevode: beton nastaje samo iz praha (odluka 2)
 SKIP_RECIPE = re.compile(r"concrete")
 
+# Recepti igre koji nisu iz Minecrafta (Docs/PLAN_Bow.md), vec u formatu igre: kositar se tali kao sirovi bakar,
+# bronca je slitina tri bakrene i jedne kositrene poluge, a luk je Minecraftov uzorak luka s polugama umjesto stapova
+def _bow_recipe(bow, ingot):
+    return {"id": bow, "type": "shaped", "pattern": [" #X", "# X", " #X"],
+            "key": {"#": {"item": ingot}, "X": {"item": "String"}}, "result": {"item": bow, "count": 1}, "gridSize": 3}
+
+
+GAME_RECIPES = {
+    "smelting_tin_ingot_from_smelting_raw_tin": {"id": "tin_ingot_from_smelting_raw_tin", "type": "smelting",
+                                                 "ingredient": {"item": "RawTin"}, "result": {"item": "TinIngot", "count": 1},
+                                                 "cookingTime": 200},
+    "blasting_tin_ingot_from_blasting_raw_tin": {"id": "tin_ingot_from_blasting_raw_tin", "type": "blasting",
+                                                 "ingredient": {"item": "RawTin"}, "result": {"item": "TinIngot", "count": 1},
+                                                 "cookingTime": 100},
+    "recipe_bronze_ingot": {"id": "bronze_ingot", "type": "shapeless",
+                            "ingredients": [{"item": "CopperIngot"}, {"item": "CopperIngot"}, {"item": "CopperIngot"},
+                                            {"item": "TinIngot"}],
+                            "result": {"item": "BronzeIngot", "count": 4}, "gridSize": 2},
+    "recipe_tin_bow": _bow_recipe("TinBow", "TinIngot"),
+    "recipe_bronze_bow": _bow_recipe("BronzeBow", "BronzeIngot"),
+    "recipe_golden_bow": _bow_recipe("GoldenBow", "GoldIngot"),
+}
+
 TOOL_TAGS = (("pickaxe", "pickaxe"), ("axe", "axe"), ("shovel", "shovel"))
 TIER_TAGS = (("needs_diamond_tool", "Diamond"), ("needs_iron_tool", "Iron"), ("needs_stone_tool", "Stone"))
 
@@ -1786,6 +1809,7 @@ def main():
         if translated:
             prefix = translated["type"] + "_" if translated["type"] in ("smelting", "blasting", "smoking", "stonecutting") else "recipe_"
             recipes[prefix + recipe_id] = translated
+    recipes.update(GAME_RECIPES)
 
     # Zvucne grupe koje igra jos nema
     groups = []
@@ -1866,6 +1890,8 @@ def main():
                        "block.shelf.take_item", "block.shelf.single_swap", "block.shelf.place_item",
                        "block.decorated_pot.insert", "block.decorated_pot.insert_fail",
                        "block.bell.use",   # BellBlock.attemptToRing
+                       # BowItem.releaseUsing (hitac) i AbstractArrow.onHitBlock (zabijanje); Docs/PLAN_Bow.md
+                       "entity.arrow.shoot", "entity.arrow.hit",
                        # StonecutterScreen.mouseClicked (odabir recepta), StonecutterMenu rezultat (uzimanje)
                        "ui.stonecutter.select_recipe", "ui.stonecutter.take_result",
                        # EyeblossomBlock.Type: randomTick svira dugi zvuk, odgodeni tick (val prema susjedima) kratki

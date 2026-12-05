@@ -1,7 +1,8 @@
 # Svi Minecraftovi blokovi
 
-Stanje: odluke su donesene, koraci 1 do 10 su gotovi (vidi "Što je napravljeno" na kraju; korak 10 razrađen je u odjeljku 5f).
-Otvoren je svjetlucavi lišaj u špiljama (`multiface_growth`, dio koraka `vegetal_decoration`).
+Stanje: plan je zatvoren 2026-12-04. Koraci 1 do 10 su gotovi (vidi "Što je napravljeno" na kraju; korak 10 razrađen je u
+odjeljku 5f). Sve što nije napravljeno ne radi se: svjetlucavi lišaj u špiljama (`multiface_growth`) i blokovi koji su na popisu
+čekali drugi sustav (voda i lava, zdravlje igrača, svjetlo neba, ostali sustavi, stvorenja i vozila).
 
 Tvrdnje o tome kako se pojedini blok ponaša u Minecraftu ovdje su po sjećanju. Svaki
 korak rada počinje čitanjem klase bloka i podataka iz jara, kao kod baklji i peći.

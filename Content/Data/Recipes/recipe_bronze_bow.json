@@ -1,0 +1,22 @@
+{
+  "id": "BronzeBow",
+  "type": "shaped",
+  "pattern": [
+    " #X",
+    "# X",
+    " #X"
+  ],
+  "key": {
+    "#": {
+      "item": "BronzeIngot"
+    },
+    "X": {
+      "item": "String"
+    }
+  },
+  "result": {
+    "item": "BronzeBow",
+    "count": 1
+  },
+  "gridSize": 3
+}

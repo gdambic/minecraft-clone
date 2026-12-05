@@ -10,6 +10,7 @@
 #include "BlockEntity.h"
 #include "LootTable.h"
 #include "Math/RandomStream.h"
+#include "VoxelPerfRecorder.h"
 #include "VoxelWorld.generated.h"
 
 class ABlock;
@@ -186,6 +187,20 @@ public:
 	TSoftObjectPtr<UMaterialInterface> UnderwaterMaterial;
 
 	virtual void Tick(float DeltaSeconds) override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+	/** Snimka performansi (voxel.perf.record): u memoriji dok igra traje, na disk na kraju igre */
+	FPerfRecorder PerfRecorder;
+
+	/** Upisi igraca i stanje svijeta u uzorak framea i predaj ga snimci */
+	void RecordPerfFrame(float DeltaSeconds);
+	float PerfSlowSampleTimer = 1.f;
+
+	/**
+	 * voxel.perfprobe: postavi radijus vizuala podzemlja, igraca u zraku na (X,Y,Z) s pogledom (Yaw, Pitch),
+	 * pa nakon smirivanja izmjeri render thread, GPU i instance ([PERFPROBE] u logu) i ugasi igru.
+	 */
+	void RunPerfProbe(const FIntVector& Target, float Yaw, float Pitch, int32 DeepRadius, float SettleSeconds, float MeasureSeconds);
 
 	/** Chunkovi s podacima - prsten sire od vizuala da je exposure na rubu vizualnog ringa uvijek tocan. */
 	int32 GetDataRadius() const { return VisualRadius + 1; }
@@ -475,6 +490,10 @@ public:
 	/** voxel.skulltest: glave mobova (podaci, model, obris, postavljanje na pod i zid, opstanak, plijen; dio 9f, [SKULL]) */
 	float RunSkullTest();
 
+	/** voxel.bowtest: luk i strijele, kositar i bronca (Docs/PLAN_Bow.md, [BOW]) */
+	float RunBowTest();
+	void StartBowTest();
+
 	/** voxel.worldtest: blokovi u svijetu (korak 10: pijesak i pjescenjak pustinje i obale, [WORLD]) */
 	float RunWorldGenTest();
 
@@ -591,6 +610,9 @@ public:
 	 * Volume i Pitch su iz poziva Level.playSound (zvono 2.0 i 1.0) i mnoze vrijednosti iz sounds.json
 	 */
 	void PlayEventSoundAt(const FIntVector& Pos, FName Event, float Volume = 1.f, float Pitch = 1.f);
+
+	/** Isto, na tocki u svijetu (strijela; Docs/PLAN_Bow.md) */
+	void PlayEventSoundAtLocation(const FVector& Location, FName Event, float Volume = 1.f, float Pitch = 1.f);
 
 	/** Broj zvukova iz PlayEventSoundAt i dogadaj zadnjeg (za testove) */
 	int32 EventSoundsPlayed = 0;
@@ -1041,6 +1063,9 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+	// Strijela (Docs/PLAN_Bow.md) pogada kutije kolizije blokova i stvorenja kao padajuci blok i stvaratelj
+	friend class AArrowProjectile;
+
 	// === CHUNKS (izvor istine) ===
 
 	/**

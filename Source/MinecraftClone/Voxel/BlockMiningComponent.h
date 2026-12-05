@@ -42,6 +42,9 @@ public:
 	 */
 	bool TickMining(float DeltaTime, EItemType HeldItem);
 
+	/** Kopa li lik upravo blok (snimka performansi) */
+	bool IsMining() const { return bMining; }
+
 	/** Trajanje kopanja bloka itemom u sekundama, zaokruzeno na tick (negativno = ne moze se kopati) */
 	float GetBreakTime(FIntVector GridPos, EItemType HeldItem, bool* bOutCanHarvest = nullptr) const;
 

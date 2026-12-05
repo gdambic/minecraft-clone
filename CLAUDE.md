@@ -355,6 +355,12 @@ nabroji ishodišta na 64×64 chunka i za tri najbliže spawnu provjeri da je sva
 okrenut od pupajućeg ametista; `[WORLD] geoda N u (x,y,z): ...` daje broj blokova svakog sloja.
 `[WORLD] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
 
+Luk i strijele provjerava `voxel.bowtest`: podaci i recepti (lukovi od kositra, bronce i zlata, strijela, bronca,
+taljenje sirovog kositra), jačina iz tickova napinjanja, štetu iz brzine, napinjanje (kretanje x0.2, vidno polje 0.85),
+hitac svakog luka (brzina 3, 3.5 i 4 bloka po ticku), let (gravitacija 0.05, otpor 0.99, u moru 0.6), zabijanje u blok
+i pad kad blok nestane, nestanak nakon 1200 tickova, pogodak i odbijanje od zombija, pokupljanje i pravi hitac u teren;
+`[BOW] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
+
 Ljestve i penjanje provjerava `voxel.climbtest` (počinje 4 s nakon starta, kad igrač stoji na
 tlu): postavljanje, penjanje 235.2 UU/s, spuštanje 300 UU/s, Shift 0, otpadanje bez zida;
 `[CLIMB] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
@@ -382,6 +388,8 @@ proces se nakon testova sam ugasi da se log flusha.
 | `FVegetationGenerator` | Biljke na površini po `Vegetation.json` - port `RandomPatchFeature` i `placed_feature` lanca, `SimplexNoise` za broj nakupina (`VegetationGenerator.h`) |
 | `UBlockLightReceiverComponent` | Svjetlo baklje na stvorenjima, dropovima i igraču: svjetlinu ćelije vlasnika upisuje u parametre `LightFallbackPos/Neg` njegovih materijala |
 | `AFallingBlock` | Blok koji pada (šljunak): privremeni objekt umjesto bloka, korake mu daje tick blokova u `AVoxelWorld` |
+| `UBowComponent` | Luk na liku (Minecraftov BowItem): desna tipka napinje, puštanje ispali strijelu jačine iz tickova napinjanja; usporava kretanje i sužava vidno polje (Docs/PLAN_Bow.md) |
+| `AArrowProjectile` | Strijela u letu (AbstractArrow): 20 tickova u sekundi u jedinicama mreže, pogađa kutije kolizije blokova i stvorenja, zabije se, nestane nakon 1200 tickova, igrač je pokupi |
 | `FBlockEntity` | Sadržaj bloka (Minecraft BlockEntity): polja spremnika (broj iz `containerSize` u `Blocks.json`) i brojači peći (`FFurnaceData`); čuva ga `AVoxelWorld` po položaju bloka, peć računa `StepFurnace` (`VoxelWorldFurnace.cpp`) |
 | `FLootTable` | Minecraftova tablica plijena bloka iz `Content/Data/LootTables` (bazeni, unosi, uvjeti, funkcije); `AVoxelWorld::GetBlockDrops` je zove pri lomu (`LootTable.h`) |
 | `UFurnaceScreenWidget` | Prozor peći; bez WBP-a, stablo widgeta slaže u C++-u |
@@ -412,6 +420,8 @@ proces se nakon testova sam ugasi da se log flusha.
 //   Furnace, Charcoal (deblo istaljeno u peci; gori i sluzi kao ugljen)
 //   sjekire, lopate i macevi: <Wooden|Stone|Copper|Iron|Golden|Diamond><Axe|Shovel|Sword>
 //   (brzina kopanja u ToolData.cpp, steta i brzina napada u WeaponData.cpp)
+//   luk i strijele (Docs/PLAN_Bow.md): RawTin, TinIngot, BronzeIngot, TinBow, BronzeBow, GoldenBow, Arrow, Feather
+//   (EBlockType: TinOre, DeepslateTinOre; kositar i bronca nisu Minecraftovi)
 //   gradevine po nacrtu: GreenWool, BlackWool, GrayWool, SmoothStoneSlab, StoneButton, Lever, OakSign, RedstoneTorch
 // Nove vrijednosti se dodaju NA KRAJ enuma.
 // Oba enuma su uint16 (Minecraft ima vise od tisucu blokova) i zato NISU BlueprintType:
@@ -452,6 +462,7 @@ iz jara, čita `FVegetationGenerator::Build`. `layers`, `features`, `disks` i `g
 - Teksturu baklje, materijale sa svjetlom blokova i čestice plamena i dima (`Content/Blocks/Particles`) uvozi Tools > MinecraftClone > Import Torch (`Scripts/import_torch_assets.py`); `MPC_BlockLight` nosi jačinu svjetla za sve materijale blokova. Ista naredba uvozi i notu gramofona (`MI_ParticleNote`). Ista naredba pokreće `Scripts/build_entity_light.py`, koji svjetlo dodaje materijalima stvorenja (`M_Zombie`, `M_Sheep`) i gradi `M_EntityColor` za ruku i buzdovan; novi materijal stvorenja treba dopisati u `ENTITY_MATERIALS` te skripte
 - Teksture blokova i predmeta podzemlja uvozi Tools > MinecraftClone > Import Underground Blocks (`Scripts/import_underground_assets.py`, izvlači ih iz jara i gradi materijale i ikone)
 - Zvukove desnog klika (vrata, poklopci, vrata ograde, gumbi, poluga) uvozi Import Block Sounds iz `Content/Data/Generated/SoundEvents.json` u `/Game/Audio/Events/<dogadaj>`; koji blok svira koji događaj piše `Generated/BlockUseSounds.json`. Pjesme ploča (`music_disc_*`, ~214 MB) nisu u repou (`.gitignore`): na novom checkoutu ih uvesti istom naredbom, inače gramofon svira bez zvuka i log javi `zvuk ne postoji`
+- Lukovi, strijela, pero, kositar i bronca (Docs/PLAN_Bow.md) imaju slike u `Resources/Textures/Custom/` (obični PNG-ovi koje korisnik zamjenjuje svojima); nedostajuće privremene napravi `python Scripts/make_custom_textures.py` iz jara (nikad ne pregazi postojeću), a Tools > MinecraftClone > Import Custom Textures (`Scripts/import_custom_textures.py`) ih uveze (luk ima i `T_Item_<Luk>_Pulling0..2`, strijela `T_Projectile_<ime>`) i izgradi materijale rude. Luk u `Items.json` ima `bowPower` (brzina hica punim lukom), strijela `arrowDamage` (osnovna šteta) i `projectileTexture`. Recepti koji nisu iz jara (lukovi, bronca, taljenje kositra) su u `GAME_RECIPES` u `build_block_data.py`, a kositrena ruda u `EXTRA_FEATURES` u `build_underground_config.py`
 - Teksture peći, sličice njezinog prozora (`Content/UI/Furnace`), sličice prozora rezača kamena (`Content/UI/Stonecutter`) i zvuk vatre uvozi Tools > MinecraftClone > Import Furnace (`Scripts/import_furnace_assets.py`)
 - `Content/Data/Structures/` - nacrti građevina (paleta blokova sa stanjima + slojevi odozdo prema gore). Piše ih `python Scripts/grabcraft_import.py <adresa na grabcraft.com>`, koji skine JSON nacrta i prevede imena blokova tablicom `RULES`; nepoznato ime je greška i nacrt se ne zapisuje. Teksture blokova za građevine uvozi Tools > MinecraftClone > Import Structure Blocks (`Scripts/import_structure_blocks.py`); novi blok = enum, `Blocks.json`, redak u toj skripti i redak u `RULES` (Docs/PLAN_Structures.md)
 - `Content/Data/Generated/` - `Blocks.json`, `Items.json` i `BlockSounds.json` za blokove koje ruka ne piše: `python Scripts/build_block_data.py` (gotovi koraci su u popisu `STEPS` u skripti) ih napiše iz Minecraftovog registra i jara (uz to dopiše vrste na kraj `EBlockType`, `EItemType` i `EBlockSoundGroup`, prepiše cijelu mapu `Content/Data/Recipes` i upiše teksture u `Intermediate/MinecraftData/block_textures.json`). Igra ih čita iza ručno pisanih datoteka. Teksture, materijale i ikone uvozi Tools > MinecraftClone > Import Block Textures (`Scripts/import_block_textures.py`), zvukove Import Block Sounds. Redoslijed: `minecraft_data.py`, `build_block_data.py`, `build_loot_tables.py`, build, uvoz u editoru
@@ -603,14 +614,16 @@ Detailed docs in Croatian available in `Docs/`:
 - `PLAN_Torches.md` - Baklje po Minecraftu: stanje bloka po ćeliji, svojstva bloka (kolizija, obris, oslonac), postavljanje, razine svjetla blokova, plamen i dim, svjetlo na stvorenjima, dropovima i ruci (implementirano)
 - `PLAN_Furnace.md` - Peć po Minecraftu: blok s osam stanja, sadržaj peći u svijetu, taljenje, gorivo, prozor peći, čestice i zvuk (implementirano, čeka pregled u editoru)
 - `PLAN_Structures.md` - Građevine po nacrtu s Grabcrafta: uvoz nacrta, slaganje sloj po sloj, blokovi koji nisu kocke (ploča, gumb, poluga, znak, redstone baklja) i položaj modela po stanju (implementirano za Green ATV)
-- `PLAN_AllBlocks.md` - Svi preostali Minecraftovi blokovi osim Nethera, Enda i redstonea: donesene odluke, što čeka koji sustav i deset koraka rada (koraci 1-10 gotovi)
+- `PLAN_AllBlocks.md` - Svi preostali Minecraftovi blokovi osim Nethera, Enda i redstonea: donesene odluke, što čeka koji sustav i deset koraka rada (koraci 1-10 gotovi, plan zatvoren; ostalo se ne radi)
 - `BLOCK_AUDIT.md` - Generirani popis svih Minecraftovih blokova po skupinama (ima ga, koji korak, što čeka); piše ga `python Scripts/minecraft_block_audit.py --write`
+- `PLAN_PerfRecorder.md` - Snimka performansi tijekom igre (uzorak po frameu u memoriji, CSV u `Saved/PerfSessions` na kraju igre, `voxel.perf.save`) i analiza `python Scripts/analyze_perf_session.py`
 - `PLAN_Chunks.md` - Chunk sustav i beskonačan svijet (streaming oko igrača, async generacija)
 - `PLAN_BlockOutline.md` - Minecraft obrub fokusiranog bloka (screen-space linije u vlastitom scene proxyju)
 - `PLAN_BlockSounds.md` - Zvukovi kopanja i lomljenja blokova (sound grupe po materijalu, plan)
 - `PLAN_BlockDamage.md` - Pukotine pri kopanju (destroy_stage 0-9 iz Minecraft jara, kopanje odvojeno od prikaza, implementirano)
 - `PLAN_ItemNameHighlight.md` - Ime odabranog itema iznad hotbara (2 s + fade, `UHotbarWidget`, `[ITEMNAME]` u logu, implementirano)
 - `PLAN_Mace.md` - Mace: doslovni Terraria thrown flail (vrtnja, bacanje, drop) s drškom u ruci, kugla i lanac u svijetu (implementirano)
+- `PLAN_Bow.md` - Luk i strijele po Minecraftu (napinjanje, jačina hica, let i zabijanje strijele), kositreni, brončani i zlatni luk (razlikuju se brzinom hica), kositar i bronca, zamjenjive teksture u `Resources/Textures/Custom/` (plan)
 - `PLAN_Flying.md` - Letenje kao u Minecraft creativeu (dvostruki skok, vanilla brzine leta, slijetanje, Ctrl sprint), bez creative moda (implementirano)
 - `PLAN_FirstPersonHand.md` - First-person hand/viewmodel system
 - `PLAN_HoldingDisplay.md` - Prikaz odabranog itema u ruci (sprite, implementirano)

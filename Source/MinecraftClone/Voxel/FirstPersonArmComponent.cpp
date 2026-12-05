@@ -467,11 +467,30 @@ void UFirstPersonArmComponent::SetHeldItem(EItemType ItemType)
 		ArmMesh->SetVisibility(false);
 		ArmMesh->SetRelativeScale3D(ArmScale);
 		HeldItemMesh->SetVisibility(false);
-		if (BuiltSpriteMeshItem != ItemType)
+		// Luk koji se napinje crta sliku napinjanja (bow_pulling_0..2), inace sliku predmeta
+		const int32 Pose = Registry->GetItemDefinition(ItemType) && Registry->GetItemDefinition(ItemType)->BowPower > 0.f ? UsePose : -1;
+		if (BuiltSpriteMeshItem != ItemType || BuiltSpriteMeshPose != Pose)
 		{
-			BuildHeldSpriteMesh(ItemType, SpriteTexture);
+			UTexture2D* PoseTexture = Pose >= 0 ? Registry->GetItemPoseTexture(ItemType, Pose) : nullptr;
+			BuildHeldSpriteMesh(ItemType, PoseTexture ? PoseTexture : SpriteTexture);
+			if (PoseTexture)
+			{
+				// BuildHeldSpriteMesh je slozio mesh slike predmeta; slika napinjanja ima svoj obris
+				const FItemExtrudedMeshData* PoseMesh = Registry->GetItemPoseExtrudedMesh(ItemType, Pose);
+				const FItemExtrudedMeshData FlatQuad = PoseMesh ? FItemExtrudedMeshData() : FItemMeshExtruder::BuildFlatQuad();
+				const FItemExtrudedMeshData& Data = PoseMesh ? *PoseMesh : FlatQuad;
+				HeldSpriteMesh->ClearAllMeshSections();
+				HeldSpriteMesh->CreateMeshSection(0, Data.Vertices, Data.Triangles, Data.Normals, Data.UVs,
+					TArray<FColor>(), TArray<FProcMeshTangent>(), false);
+				HeldSpriteMesh->SetMaterial(0, HeldSpriteMID);
+			}
+			BuiltSpriteMeshPose = Pose;
 		}
 		ApplyHeldSpriteTransform();
+		if (Pose >= 0)
+		{
+			ApplyBowUseTransform();
+		}
 		HeldSpriteMesh->SetVisibility(true);
 		return;
 	}
@@ -496,6 +515,54 @@ void UFirstPersonArmComponent::SetHeldItem(EItemType ItemType)
 void UFirstPersonArmComponent::ClearHeldItem()
 {
 	SetHeldItem(EItemType::None);
+}
+
+void UFirstPersonArmComponent::SetUsePose(int32 Pose, float InUseTicks)
+{
+	UsePose = Pose;
+	UseTicks = InUseTicks;
+}
+
+void UFirstPersonArmComponent::ApplyBowUseTransform()
+{
+	if (!OwnerCamera || !HeldSpriteMesh || !ArmMesh)
+	{
+		return;
+	}
+	// ItemInHandRenderer.renderArmWithItem, slucaj BOW (desna ruka, k = 1), nakon applyItemArmTransform:
+	// translate(-0.2785682, 0.18344387, 0.15731531), xRot -13.935, yRot 35.3, zRot -9.785; zatim
+	// f = BowItem.getPowerForTime(m), za f > 0.1 drhtanje translate(0, sin((m - 0.1) * 1.3) * (f - 0.1) * 0.004, 0),
+	// pa translate(0, 0, f * 0.04), scale(1, 1, 1 + f * 0.2) i rotacija -45 oko y. Sve to dolazi izmedu
+	// polozaja ruke i prikaza predmeta, pa se ovdje primjenjuje oko ramena ruke (ArmMesh), u osima kamere.
+	// Minecraftove osi: x desno, y gore, z prema igracu. Jedinica: predmet od 16 piksela je u Minecraftu
+	// 0.68 jedinica (firstperson_righthand scale), kod nas HeldSpriteScale * 100 UU.
+	const float Unit = HeldSpriteScale.X * FItemMeshExtruder::PlateSize / 0.68f;
+	const FTransform Camera = OwnerCamera->GetComponentTransform();
+	const FVector Forward = Camera.GetUnitAxis(EAxis::X);
+	const FVector Right = Camera.GetUnitAxis(EAxis::Y);
+	const FVector Up = Camera.GetUnitAxis(EAxis::Z);
+	auto McToWorld = [&](const FVector& V) { return (Right * V.X + Up * V.Y - Forward * V.Z) * Unit; };
+	// Rotacija oko Minecraftove osi x (desno), y (gore), z (prema igracu) u Unrealovom lijevom sustavu
+	auto RotX = [&](float Deg) { return FQuat(Right, FMath::DegreesToRadians(-Deg)); };
+	auto RotY = [&](float Deg) { return FQuat(Up, FMath::DegreesToRadians(-Deg)); };
+	auto RotZ = [&](float Deg) { return FQuat(Forward, FMath::DegreesToRadians(Deg)); };
+
+	float Power = UseTicks / 20.f;
+	Power = FMath::Min((Power * Power + Power * 2.f) / 3.f, 1.f);
+	FVector Pull(0.f, 0.f, Power * 0.04f);
+	if (Power > 0.1f)
+	{
+		Pull.Y += FMath::Sin((UseTicks - 0.1f) * 1.3f) * (Power - 0.1f) * 0.004f;
+	}
+	const FQuat BowRotation = RotX(BowUseRotation.X) * RotY(BowUseRotation.Y) * RotZ(BowUseRotation.Z);
+	const FQuat Total = BowRotation * RotY(-45.f);
+
+	const FVector Pivot = ArmMesh->GetComponentLocation();
+	const FTransform Item = HeldSpriteMesh->GetComponentTransform();
+	FVector Location = Pivot + McToWorld(BowUseTranslation) + BowRotation.RotateVector(McToWorld(Pull))
+		+ Total.RotateVector(Item.GetLocation() - Pivot);
+	// scale(1, 1, 1 + f * 0.2) se ne primjenjuje: istezanje tankog predmeta po osi pogleda se ne vidi
+	HeldSpriteMesh->SetWorldTransform(FTransform(Total * Item.GetRotation(), Location, Item.GetScale3D()));
 }
 
 void UFirstPersonArmComponent::UpdateSwordAppearance(EItemType SwordType)

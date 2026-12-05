@@ -49,6 +49,7 @@ EVENT_PATTERN = re.compile(r"^block\.[a-z_0-9]+\.(hit|break|place|step|open|clos
                            r"|^block\.shelf\.(take_item|single_swap|place_item)$"   # polica
                            r"|^block\.decorated_pot\.(insert|insert_fail|shatter)$"   # ukrasna posuda
                            r"|^block\.bell\.use$"   # zvono
+                           r"|^entity\.arrow\.(shoot|hit)$"   # luk i strijela (Docs/PLAN_Bow.md)
                            r"|^music_disc\.[a-z_0-9]+$")   # pjesme ploca za gramofon
 
 SOUND_PREFIX = "minecraft/sounds/"

@@ -1,0 +1,25 @@
+{
+  "id": "arrow",
+  "type": "shaped",
+  "pattern": [
+    "X",
+    "#",
+    "Y"
+  ],
+  "key": {
+    "#": {
+      "item": "Stick"
+    },
+    "X": {
+      "item": "Flint"
+    },
+    "Y": {
+      "item": "Feather"
+    }
+  },
+  "result": {
+    "item": "Arrow",
+    "count": 4
+  },
+  "gridSize": 3
+}

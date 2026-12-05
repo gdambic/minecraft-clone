@@ -758,5 +758,16 @@ enum class EItemType : uint16
 	PlayerHead,
 	SkeletonSkull,
 	ZombieHead,
-	SmoothBasalt
+	SmoothBasalt,
+
+	// Luk i strijele (Docs/PLAN_Bow.md). Kositar i bronca nisu Minecraftovi; lukovi su od tri
+	// materijala i razlikuju se brzinom hica ("bowPower" u Items.json)
+	RawTin,
+	TinIngot,
+	BronzeIngot,
+	TinBow,
+	BronzeBow,
+	GoldenBow,
+	Arrow,
+	Feather
 };

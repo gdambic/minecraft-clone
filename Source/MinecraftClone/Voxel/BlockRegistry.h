@@ -106,6 +106,19 @@ public:
 	 */
 	const FItemExtrudedMeshData* GetItemExtrudedMesh(EItemType ItemType);
 
+	/**
+	 * Slika predmeta u stanju koristenja (Docs/PLAN_Bow.md): luk ima tri slike napinjanja,
+	 * /Game/Items/Textures/T_Item_<Display.Texture>_Pulling<Pose> (Minecraftov bow_pulling_0..2).
+	 * nullptr ako slike nema (log jednom).
+	 */
+	UTexture2D* GetItemPoseTexture(EItemType ItemType, int32 Pose);
+
+	/** Ekstrudirani mesh slike predmeta u stanju koristenja; nullptr = flat quad (cache kao GetItemExtrudedMesh) */
+	const FItemExtrudedMeshData* GetItemPoseExtrudedMesh(EItemType ItemType, int32 Pose);
+
+	/** Slika strijele u letu ("projectileTexture"): /Game/Items/Textures/T_Projectile_<ime>; nullptr ako je nema */
+	UTexture2D* GetProjectileTexture(EItemType ItemType);
+
 	// === Block sound API ===
 
 	/**
@@ -307,6 +320,13 @@ private:
 
 	/** Cache ekstrudiranih mesheva - nullptr pamti i neuspjeh/ne-sprite item */
 	TMap<EItemType, TSharedPtr<FItemExtrudedMeshData>> ItemExtrudedMeshCache;
+
+	/** Slike i meshevi stanja koristenja po (predmet, stanje), i slike strijela u letu; nullptr se pamti */
+	UPROPERTY()
+	TMap<FIntPoint, TObjectPtr<UTexture2D>> ItemPoseTextureCache;
+	TMap<FIntPoint, TSharedPtr<FItemExtrudedMeshData>> ItemPoseMeshCache;
+	UPROPERTY()
+	TMap<EItemType, TObjectPtr<UTexture2D>> ProjectileTextureCache;
 
 	/** Sampleovi po sound grupi (BlockSounds.json) */
 	UPROPERTY()

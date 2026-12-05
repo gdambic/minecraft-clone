@@ -1,0 +1,23 @@
+{
+  "id": "bronze_ingot",
+  "type": "shapeless",
+  "ingredients": [
+    {
+      "item": "CopperIngot"
+    },
+    {
+      "item": "CopperIngot"
+    },
+    {
+      "item": "CopperIngot"
+    },
+    {
+      "item": "TinIngot"
+    }
+  ],
+  "result": {
+    "item": "BronzeIngot",
+    "count": 4
+  },
+  "gridSize": 2
+}

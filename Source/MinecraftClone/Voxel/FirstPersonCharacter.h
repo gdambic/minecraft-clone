@@ -22,6 +22,7 @@ class UFirstPersonArmComponent;
 class UBlockOutlineComponent;
 class UBlockMiningComponent;
 class UMaceComponent;
+class UBowComponent;
 class UVoxelCharacterMovement;
 struct FInputActionValue;
 
@@ -93,6 +94,10 @@ class MINECRAFTCLONE_API AFirstPersonCharacter : public ACharacter
 	/** Mace: kugla na lancu koja se vrti, baca i vraca (Terraria flail) */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	UMaceComponent* MaceComponent;
+
+	/** Luk: napinjanje desnom tipkom i hitac strijele (Docs/PLAN_Bow.md) */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	UBowComponent* BowComponent;
 
 protected:
 	/** Jump Input Action */
@@ -236,6 +241,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Movement")
 	bool IsCreativeFlying() const { return bIsFlying; }
 
+	/** Komponenta kopanja (snimka performansi cita kopa li lik) */
+	UBlockMiningComponent* GetMiningComponent() const { return MiningComponent; }
+
+	/** Luk (Docs/PLAN_Bow.md) */
+	UBowComponent* GetBowComponent() const { return BowComponent; }
+
+	/** Testovi (voxel.bowtest): desna tipka kao da je igrac pritisne ili pusti */
+	void SetUseInputForTest(bool bPressed) { bPressed ? OnInteractPressed() : OnInteractReleased(); }
+
 	/** Ukljuci/iskljuci let; ukljucivanje trazi voxel.fly.allow 1 i da igrac ne pliva */
 	void SetCreativeFlying(bool bFly);
 
@@ -354,6 +368,12 @@ protected:
 
 	/** Place block on looked-at face */
 	void PlaceBlock();
+
+	/** Desna tipka: s lukom u ruci napinjanje (nakon interakcije s blokom), inace PlaceBlock */
+	void OnInteractPressed();
+
+	/** Pustena desna tipka: luk ispali strijelu */
+	void OnInteractReleased();
 
 	/** Pokusaj interakciju s fokusiranim blokom (desni klik). Vraca true ako je interakcija potrosila input. */
 	bool TryInteractWithFocusedBlock();

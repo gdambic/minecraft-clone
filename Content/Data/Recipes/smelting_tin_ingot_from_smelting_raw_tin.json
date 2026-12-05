@@ -1,0 +1,12 @@
+{
+  "id": "tin_ingot_from_smelting_raw_tin",
+  "type": "smelting",
+  "ingredient": {
+    "item": "RawTin"
+  },
+  "result": {
+    "item": "TinIngot",
+    "count": 1
+  },
+  "cookingTime": 200
+}

@@ -1029,5 +1029,29 @@
       { "when": { "south": "true" }, "apply": { "model": "side", "yaw": 180 } },
       { "when": { "west": "true" }, "apply": { "model": "side", "yaw": 270 } }
     ]
+  },
+  {
+    "blockType": "TinOre",
+    "dropItemType": "RawTin",
+    "placeableFromItem": "None",
+    "timeToDestroy": 4.5,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "Stone",
+    "displayName": "Tin Ore",
+    "material": "/Game/Blocks/Materials/MI_TinOre.MI_TinOre",
+    "requiredToolTier": "Stone"
+  },
+  {
+    "blockType": "DeepslateTinOre",
+    "dropItemType": "RawTin",
+    "placeableFromItem": "None",
+    "timeToDestroy": 6.75,
+    "toolClass": "pickaxe",
+    "requiresTool": true,
+    "soundGroup": "Stone",
+    "displayName": "Deepslate Tin Ore",
+    "material": "/Game/Blocks/Materials/MI_DeepslateTinOre.MI_DeepslateTinOre",
+    "requiredToolTier": "Stone"
   }
 ]

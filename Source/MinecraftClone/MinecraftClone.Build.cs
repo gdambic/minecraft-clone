@@ -34,6 +34,9 @@ public class MinecraftClone : ModuleRules
 		// ApplicationCore: zalijepi tekst iz meduspremnika u prozor znaka (SignEditScreenWidget)
 		PrivateDependencyModuleNames.AddRange(new string[] { "ApplicationCore" });
 
+		// RenderCore/RHI: vremena threadova, GPU-a i broj draw callova za snimku performansi (VoxelPerfRecorder)
+		PrivateDependencyModuleNames.AddRange(new string[] { "RenderCore", "RHI" });
+
 		PublicIncludePaths.AddRange(new string[] {
 			"MinecraftClone",
 			"MinecraftClone/Voxel",

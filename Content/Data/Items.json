@@ -572,5 +572,58 @@
     "burnTime": 300,
     "displayName": "Oak Fence",
     "display": { "type": "sprite", "texture": "OakFence" }
+  },
+  {
+    "itemType": "RawTin",
+    "displayName": "Raw Tin",
+    "display": { "type": "sprite", "texture": "RawTin" }
+  },
+  {
+    "itemType": "TinIngot",
+    "displayName": "Tin Ingot",
+    "display": { "type": "sprite", "texture": "TinIngot" }
+  },
+  {
+    "itemType": "BronzeIngot",
+    "displayName": "Bronze Ingot",
+    "display": { "type": "sprite", "texture": "BronzeIngot" }
+  },
+  {
+    "itemType": "TinBow",
+    "displayName": "Tin Bow",
+    "maxStackSize": 1,
+    "bowPower": 3.0,
+    "showcase": true,
+    "display": { "type": "sprite", "texture": "TinBow" }
+  },
+  {
+    "itemType": "BronzeBow",
+    "displayName": "Bronze Bow",
+    "maxStackSize": 1,
+    "bowPower": 3.5,
+    "showcase": true,
+    "display": { "type": "sprite", "texture": "BronzeBow" }
+  },
+  {
+    "itemType": "GoldenBow",
+    "displayName": "Golden Bow",
+    "maxStackSize": 1,
+    "bowPower": 4.0,
+    "showcase": true,
+    "display": { "type": "sprite", "texture": "GoldenBow" }
+  },
+  {
+    "itemType": "Arrow",
+    "displayName": "Arrow",
+    "arrowDamage": 2.0,
+    "projectileTexture": "Arrow",
+    "showcase": true,
+    "display": { "type": "sprite", "texture": "Arrow" }
+  },
+  {
+    "itemType": "Feather",
+    "displayName": "Feather",
+    "showcase": true,
+    "display": { "type": "sprite", "texture": "Feather" }
   }
 ]

@@ -1,0 +1,22 @@
+{
+  "id": "GoldenBow",
+  "type": "shaped",
+  "pattern": [
+    " #X",
+    "# X",
+    " #X"
+  ],
+  "key": {
+    "#": {
+      "item": "GoldIngot"
+    },
+    "X": {
+      "item": "String"
+    }
+  },
+  "result": {
+    "item": "GoldenBow",
+    "count": 1
+  },
+  "gridSize": 3
+}

@@ -746,6 +746,35 @@
       "biomes": [
         "StonyPeaks"
       ]
+    },
+    {
+      "name": "ore_tin",
+      "attempts": 10,
+      "height": {
+        "type": "triangle",
+        "min": -79,
+        "max": 49
+      },
+      "size": 10,
+      "discardOnAirExposure": 0.0,
+      "targets": [
+        {
+          "replace": [
+            "Stone",
+            "Granite",
+            "Diorite",
+            "Andesite"
+          ],
+          "block": "TinOre"
+        },
+        {
+          "replace": [
+            "Deepslate",
+            "Tuff"
+          ],
+          "block": "DeepslateTinOre"
+        }
+      ]
     }
   ],
   "disks": [

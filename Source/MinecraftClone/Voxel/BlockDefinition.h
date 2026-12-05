@@ -843,6 +843,21 @@ struct MINECRAFTCLONE_API FItemDefinition
 	/** Predmet bez izvora u igri (JSON "showcase"; kost, sace): lezi u izlozbi kod spawna */
 	bool bShowcase = false;
 
+	/**
+	 * Luk (JSON "bowPower", Docs/PLAN_Bow.md): brzina hica punim lukom u blokovima po ticku.
+	 * Minecraftov BowItem ima 3; nasi lukovi se razlikuju samo po ovom broju. 0 = nije luk.
+	 */
+	UPROPERTY()
+	float BowPower = 0.f;
+
+	/** Strijela (JSON "arrowDamage"): osnovna steta, AbstractArrow.baseDamage (obicna 2). 0 = nije strijela */
+	UPROPERTY()
+	float ArrowDamage = 0.f;
+
+	/** Slika strijele u letu (JSON "projectileTexture"): /Game/Items/Textures/T_Projectile_<ime>, 32x32 */
+	UPROPERTY()
+	FString ProjectileTexture;
+
 	/** Je li definicija validna */
 	bool IsValid() const { return ItemType != EItemType::None; }
 };

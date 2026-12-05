@@ -1,0 +1,22 @@
+{
+  "id": "TinBow",
+  "type": "shaped",
+  "pattern": [
+    " #X",
+    "# X",
+    " #X"
+  ],
+  "key": {
+    "#": {
+      "item": "TinIngot"
+    },
+    "X": {
+      "item": "String"
+    }
+  },
+  "result": {
+    "item": "TinBow",
+    "count": 1
+  },
+  "gridSize": 3
+}

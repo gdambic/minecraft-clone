@@ -229,26 +229,60 @@ AVoxelWorld::AVoxelWorld()
 void AVoxelWorld::BeginPlay()
 {
 	Super::BeginPlay();
+	if (FPerfRecorder::IsEnabled())
+	{
+		PerfRecorder.Start();
+	}
 	GenerateWorld();
 	SetupUnderwater();
 }
 
+void AVoxelWorld::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (PerfRecorder.IsRecording())
+	{
+		PerfRecorder.AddEvent(TEXT("kraj"), TEXT(""));
+		PerfRecorder.Save();
+		PerfRecorder.Stop();
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
 void AVoxelWorld::Tick(float DeltaSeconds)
 {
+	const double TickStart = FPlatformTime::Seconds();
+	FPerfFrameSample& Perf = PerfRecorder.Current();
 	Super::Tick(DeltaSeconds);
-	ApplyPendingChunkVisuals();
-	TickFurnaces(DeltaSeconds);
-	TickBlocks(DeltaSeconds);
+	{
+		FScopedPerfMs Timer(Perf.VisualsMs);
+		ApplyPendingChunkVisuals();
+	}
+	{
+		FScopedPerfMs Timer(Perf.BlockTicksMs);
+		TickFurnaces(DeltaSeconds);
+		TickBlocks(DeltaSeconds);
+	}
 	SyncSignTexts();
 	SyncShelfItems();
 	SyncSpawnerDisplays();
 	SyncJukeboxAudio();
-	FlushLightDirty();
-	UpdateLightIntensity();
-	TickBlockParticles(DeltaSeconds);
-	UpdateWaterVolume();
-	UpdateUnderwater();
+	{
+		FScopedPerfMs Timer(Perf.LightMs);
+		FlushLightDirty();
+		UpdateLightIntensity();
+	}
+	{
+		FScopedPerfMs Timer(Perf.ParticlesMs);
+		TickBlockParticles(DeltaSeconds);
+	}
+	{
+		FScopedPerfMs Timer(Perf.WaterMs);
+		UpdateWaterVolume();
+		UpdateUnderwater();
+	}
 	LogCreaturesInSea(DeltaSeconds);
+	Perf.WorldTickMs += (float)((FPlatformTime::Seconds() - TickStart) * 1000.0);
+	RecordPerfFrame(DeltaSeconds);
 }
 
 void AVoxelWorld::LogCreaturesInSea(float DeltaSeconds)
@@ -1141,6 +1175,7 @@ void AVoxelWorld::UnloadChunk(const FIntPoint& Coord)
 
 void AVoxelWorld::UpdateStreaming()
 {
+	FScopedPerfMs PerfTimer(PerfRecorder.Current().StreamingMs);
 	APawn* Player = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
 	if (!Player)
 	{
@@ -1292,6 +1327,12 @@ void AVoxelWorld::ApplyPendingChunkVisuals()
 			MaxChunkApplyInstances = ChunkInstances;
 		}
 		AppliedVisualsSinceLog++;
+		if (PerfRecorder.IsRecording())
+		{
+			PerfRecorder.Current().ChunksApplied++;
+			PerfRecorder.AddEvent(TEXT("vizual"), FString::Printf(TEXT("chunk (%d,%d) %.2f ms %d instanci"),
+				Chunk->Coord.X, Chunk->Coord.Y, ApplyMs, ChunkInstances));
+		}
 		if (FPlatformTime::Seconds() >= BudgetEnd)
 		{
 			break;
@@ -1420,6 +1461,7 @@ void AVoxelWorld::UpdateDeepVisuals(const FIntVector& PlayerGrid, double BudgetE
 					BuildDeepSection(*Chunk, Section);
 					const double Ms = (FPlatformTime::Seconds() - Start) * 1000.0;
 					DeepSectionBuildCount++;
+					PerfRecorder.Current().DeepSectionsBuilt++;
 					DeepSectionBuildMsTotal += Ms;
 					DeepSectionBuildMsMax = FMath::Max(DeepSectionBuildMsMax, Ms);
 				}
@@ -3139,6 +3181,8 @@ void AVoxelWorld::EnsureNeighborVisuals(const FIntVector& GridPosition)
 
 void AVoxelWorld::NotifyBlockDestroyed(FIntVector GridPosition, EBlockType DestroyedType)
 {
+	PerfRecorder.AddEvent(TEXT("lom"), FString::Printf(TEXT("%s (%d,%d,%d)"),
+		*StaticEnum<EBlockType>()->GetNameStringByValue((int64)DestroyedType), GridPosition.X, GridPosition.Y, GridPosition.Z));
 	// Jedina tocka kroz koju prolazi svako unistenje (kopanje, DestroyBlockAt,
 	// leaf decay), a chunk unload ne ide kroz nju - zato zvuk loma stoji ovdje.
 	UBlockSoundLibrary::PlayBlockSound(this, DestroyedType, EBlockSoundEvent::Break,
@@ -3338,6 +3382,8 @@ bool AVoxelWorld::SetBlockStateAt(FIntVector GridPosition, uint16 NewState)
 
 bool AVoxelWorld::PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint16 State)
 {
+	PerfRecorder.AddEvent(TEXT("postavljanje"), FString::Printf(TEXT("%s (%d,%d,%d)"),
+		*StaticEnum<EBlockType>()->GetNameStringByValue((int64)Type), GridPosition.X, GridPosition.Y, GridPosition.Z));
 	if (!IsValidZ(GridPosition.Z))
 	{
 		return false;

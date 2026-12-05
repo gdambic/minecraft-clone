@@ -1427,6 +1427,40 @@
       "asset": "/Game/Audio/Events/block_wooden_trapdoor_open/S_5"
     }
   ],
+  "entity.arrow.hit": [
+    {
+      "source": "random/bowhit1.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/entity_arrow_hit/S_1"
+    },
+    {
+      "source": "random/bowhit2.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/entity_arrow_hit/S_2"
+    },
+    {
+      "source": "random/bowhit3.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/entity_arrow_hit/S_3"
+    },
+    {
+      "source": "random/bowhit4.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/entity_arrow_hit/S_4"
+    }
+  ],
+  "entity.arrow.shoot": [
+    {
+      "source": "random/bow.ogg",
+      "volume": 1.0,
+      "pitch": 1.0,
+      "asset": "/Game/Audio/Events/entity_arrow_shoot/S_1"
+    }
+  ],
   "item.axe.scrape": [
     {
       "source": "item/axe/scrape1.ogg",

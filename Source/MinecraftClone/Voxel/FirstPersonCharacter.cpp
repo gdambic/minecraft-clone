@@ -30,6 +30,7 @@
 #include "FirstPersonArmComponent.h"
 #include "ItemDrop.h"
 #include "MaceComponent.h"
+#include "BowComponent.h"
 #include "VoxelCharacterMovement.h"
 
 /** voxel.fly.allow - smije li igrac letjeti (kasnije ga postavlja creative/survival) */
@@ -117,6 +118,8 @@ AFirstPersonCharacter::AFirstPersonCharacter(const FObjectInitializer& ObjectIni
 
 	MaceComponent = CreateDefaultSubobject<UMaceComponent>(TEXT("Mace"));
 
+	BowComponent = CreateDefaultSubobject<UBowComponent>(TEXT("Bow"));
+
 	// Svjetlo baklje na ruci, predmetu u ruci i buzdovanu: svjetlina celije u kojoj su igracu oci
 	CreateDefaultSubobject<UBlockLightReceiverComponent>(TEXT("BlockLightReceiver"));
 }
@@ -142,7 +145,8 @@ void AFirstPersonCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInp
 		EnhancedInputComponent->BindAction(AttackAction, ETriggerEvent::Completed, this, &AFirstPersonCharacter::StopAttack);
 
 		// Interact/Place Block
-		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AFirstPersonCharacter::PlaceBlock);
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AFirstPersonCharacter::OnInteractPressed);
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Completed, this, &AFirstPersonCharacter::OnInteractReleased);
 
 		// Scroll Inventory
 		if (ScrollAction)
@@ -205,14 +209,17 @@ void AFirstPersonCharacter::DoMove(float Right, float Forward)
 {
 	if (GetController())
 	{
-		AddMovementInput(GetActorRightVector(), Right);
-		AddMovementInput(GetActorForwardVector(), Forward);
+		// LocalPlayer.modifyInput: dok se luk napinje, unos kretanja je petina (UseEffects luka, speedMultiplier 0.2)
+		const float UseMultiplier = BowComponent ? BowComponent->GetMoveInputMultiplier() : 1.f;
+		AddMovementInput(GetActorRightVector(), Right * UseMultiplier);
+		AddMovementInput(GetActorForwardVector(), Forward * UseMultiplier);
 	}
 }
 
 void AFirstPersonCharacter::StartSprint()
 {
-	if (bIsSprinting)
+	// UseEffects luka: canSprint = false dok se napinje
+	if (bIsSprinting || (BowComponent && BowComponent->IsUsing()))
 	{
 		return;
 	}
@@ -338,7 +345,8 @@ void AFirstPersonCharacter::UpdateFlyFieldOfView(float DeltaTime)
 	}
 	// AbstractClientPlayer.getFieldOfViewModifier: x1.1 u letu; GameRenderer
 	// mu se primice za pola razlike po ticku
-	const float Target = bIsFlying ? 1.1f : 1.0f;
+	// Luk koji se napinje suzava vidno polje (isti getFieldOfViewModifier)
+	const float Target = (bIsFlying ? 1.1f : 1.0f) * (BowComponent ? BowComponent->GetFieldOfViewModifier() : 1.f);
 	FieldOfViewModifier = Target + (FieldOfViewModifier - Target) * FMath::Pow(0.5f, DeltaTime * 20.0f);
 	FirstPersonCameraComponent->SetFieldOfView(BaseFieldOfView * FieldOfViewModifier);
 }
@@ -358,6 +366,10 @@ void AFirstPersonCharacter::BeginPlay()
 	if (MaceComponent)
 	{
 		MaceComponent->SetVoxelWorld(VoxelWorld);
+	}
+	if (BowComponent)
+	{
+		BowComponent->SetVoxelWorld(VoxelWorld);
 	}
 
 	// Prati promjene sadržaja slotova - ruka se mora osvježiti i kad se
@@ -519,6 +531,40 @@ void AFirstPersonCharacter::Tick(float DeltaTime)
 	if (MaceComponent)
 	{
 		MaceComponent->TickMace(DeltaTime, GetSelectedItemType());
+	}
+
+	if (BowComponent)
+	{
+		BowComponent->TickBow(DeltaTime, GetSelectedItemType());
+		// Sprint koji je trajao prije napinjanja prestaje (LocalPlayer.aiStep: canSprint je false)
+		if (BowComponent->IsUsing() && bIsSprinting)
+		{
+			StopSprint();
+		}
+	}
+}
+
+void AFirstPersonCharacter::OnInteractPressed()
+{
+	const EItemType Held = GetSelectedItemType();
+	if (BowComponent && UBowComponent::IsBow(this, Held))
+	{
+		// Kao u Minecraftu blok ima prednost (useItemOn: vrata, skrinja, pec), pa tek onda luk (BowItem.use)
+		if (VoxelWorld && IsValid(CurrentlyLookedAtBlock) && TryInteractWithFocusedBlock())
+		{
+			return;
+		}
+		BowComponent->StartUsing(Held);
+		return;
+	}
+	PlaceBlock();
+}
+
+void AFirstPersonCharacter::OnInteractReleased()
+{
+	if (BowComponent && BowComponent->IsUsing())
+	{
+		BowComponent->ReleaseUsing();
 	}
 }
 
@@ -951,6 +997,11 @@ void AFirstPersonCharacter::ToggleInventory()
 
 void AFirstPersonCharacter::OpenScreen(EOpenScreen Screen)
 {
+	// Prozor uzima desnu tipku: luk se opusti bez hica
+	if (BowComponent && Screen != EOpenScreen::None)
+	{
+		BowComponent->StopUsing();
+	}
 	if (Screen == EOpenScreen::None)
 	{
 		CloseCurrentScreen();

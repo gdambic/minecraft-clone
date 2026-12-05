@@ -1589,6 +1589,71 @@ const FItemExtrudedMeshData* UBlockRegistry::GetItemExtrudedMesh(EItemType ItemT
 	return MeshData.Get();
 }
 
+UTexture2D* UBlockRegistry::GetItemPoseTexture(EItemType ItemType, int32 Pose)
+{
+	const FIntPoint Key((int32)ItemType, Pose);
+	if (const TObjectPtr<UTexture2D>* Cached = ItemPoseTextureCache.Find(Key))
+	{
+		return *Cached;
+	}
+	UTexture2D* Texture = nullptr;
+	const FItemDefinition* Def = GetItemDefinition(ItemType);
+	if (Def && Def->Display.Type == TEXT("sprite") && !Def->Display.Texture.IsEmpty())
+	{
+		const FString Name = FString::Printf(TEXT("T_Item_%s_Pulling%d"), *Def->Display.Texture, Pose);
+		const FString Path = FString::Printf(TEXT("/Game/Items/Textures/%s.%s"), *Name, *Name);
+		Texture = Cast<UTexture2D>(FSoftObjectPath(Path).TryLoad());
+		if (!Texture)
+		{
+			UE_LOG(LogTemp, Error, TEXT("BlockRegistry: slika napinjanja ne postoji na %s - Tools > MinecraftClone > Import Custom Textures"), *Path);
+		}
+	}
+	ItemPoseTextureCache.Add(Key, Texture);
+	return Texture;
+}
+
+const FItemExtrudedMeshData* UBlockRegistry::GetItemPoseExtrudedMesh(EItemType ItemType, int32 Pose)
+{
+	const FIntPoint Key((int32)ItemType, Pose);
+	if (const TSharedPtr<FItemExtrudedMeshData>* Cached = ItemPoseMeshCache.Find(Key))
+	{
+		return Cached->Get();
+	}
+	TSharedPtr<FItemExtrudedMeshData> MeshData;
+	if (UTexture2D* Texture = GetItemPoseTexture(ItemType, Pose))
+	{
+		FItemExtrudedMeshData Built = FItemMeshExtruder::Extrude(Texture);
+		if (Built.IsValid())
+		{
+			MeshData = MakeShared<FItemExtrudedMeshData>(MoveTemp(Built));
+		}
+	}
+	ItemPoseMeshCache.Add(Key, MeshData);
+	return MeshData.Get();
+}
+
+UTexture2D* UBlockRegistry::GetProjectileTexture(EItemType ItemType)
+{
+	if (const TObjectPtr<UTexture2D>* Cached = ProjectileTextureCache.Find(ItemType))
+	{
+		return *Cached;
+	}
+	UTexture2D* Texture = nullptr;
+	const FItemDefinition* Def = GetItemDefinition(ItemType);
+	if (Def && !Def->ProjectileTexture.IsEmpty())
+	{
+		const FString Path = FString::Printf(TEXT("/Game/Items/Textures/T_Projectile_%s.T_Projectile_%s"),
+			*Def->ProjectileTexture, *Def->ProjectileTexture);
+		Texture = Cast<UTexture2D>(FSoftObjectPath(Path).TryLoad());
+		if (!Texture)
+		{
+			UE_LOG(LogTemp, Error, TEXT("BlockRegistry: slika strijele u letu ne postoji na %s - Tools > MinecraftClone > Import Custom Textures"), *Path);
+		}
+	}
+	ProjectileTextureCache.Add(ItemType, Texture);
+	return Texture;
+}
+
 UMaterialInterface* UBlockRegistry::GetBlockMaterialForItem(EItemType ItemType)
 {
 	if (const TObjectPtr<UMaterialInterface>* Cached = ItemBlockMaterialCache.Find(ItemType))

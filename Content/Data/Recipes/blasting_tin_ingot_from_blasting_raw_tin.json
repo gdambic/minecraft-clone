@@ -1,0 +1,12 @@
+{
+  "id": "tin_ingot_from_blasting_raw_tin",
+  "type": "blasting",
+  "ingredient": {
+    "item": "RawTin"
+  },
+  "result": {
+    "item": "TinIngot",
+    "count": 1
+  },
+  "cookingTime": 100
+}

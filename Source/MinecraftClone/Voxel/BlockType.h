@@ -729,5 +729,9 @@ enum class EBlockType : uint16
 	SkeletonWallSkull,
 	ZombieHead,
 	ZombieWallHead,
-	SmoothBasalt
+	SmoothBasalt,
+
+	// Kositar (Docs/PLAN_Bow.md): nije Minecraftov, ruda po uzoru na bakar
+	TinOre,
+	DeepslateTinOre
 };

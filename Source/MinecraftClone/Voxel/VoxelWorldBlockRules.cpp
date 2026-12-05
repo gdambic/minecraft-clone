@@ -406,7 +406,12 @@ void AVoxelWorld::SpawnShowcaseItems()
 			// Jaja za stvaranje (dio 7f) takoder nemaju izvor: leze u istom redu iza ploca
 			if (Def && (Def->JukeboxSong.IsValid() || Def->SpawnEgg.IsValid() || Def->bShowcase))
 			{
-				AItemDrop::SpawnItemDrop(this, Item, GridToWorld(DiscX, 22, GetGroundHeightAt(DiscX, 22) + 2));
+				// Strijela (Docs/PLAN_Bow.md) lezi kao 16 komada, da se iz izlozbe moze odmah gadati
+				const int32 Count = Def->ArrowDamage > 0.f ? 16 : 1;
+				for (int32 Copy = 0; Copy < Count; Copy++)
+				{
+					AItemDrop::SpawnItemDrop(this, Item, GridToWorld(DiscX, 22, GetGroundHeightAt(DiscX, 22) + 2));
+				}
 				DiscX++;
 			}
 		}
