@@ -4,10 +4,8 @@
 #include "Components/ActorComponent.h"
 #include "ItemType.h"
 #include "BlockType.h"
-#include "ItemData.h"
 #include "InventoryComponent.generated.h"
 
-class UDataTable;
 class AVoxelWorld;
 struct FCraftingRecipe;
 struct FStonecutterRecipe;
@@ -248,10 +246,6 @@ public:
 	/** Maksimalna velicina stacka za item (iz Items.json preko BlockRegistry-ja; fallback 64) */
 	UFUNCTION(Category = "Inventory")
 	int32 GetMaxStackSize(EItemType ItemType) const;
-
-	/** Dohvati podatke o itemu iz Data Table */
-	UFUNCTION(Category = "Inventory")
-	static FItemData GetItemData(EItemType ItemType, UDataTable* ItemDataTable);
 
 	/** Event kada se pojedinačni slot promijeni */
 	UPROPERTY(BlueprintAssignable, Category = "Inventory")

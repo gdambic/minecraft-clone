@@ -7,6 +7,8 @@
 #include "Rendering/DrawElements.h"
 #include "Styling/AppStyle.h"
 #include "VoxelWorld.h"
+#include "VoxelConstants.h"
+#include "MinecraftClone.h"
 
 namespace
 {
@@ -31,7 +33,7 @@ namespace
 		UTexture2D* Texture = LoadObject<UTexture2D>(nullptr, *Path);
 		if (!Texture)
 		{
-			UE_LOG(LogTemp, Error, TEXT("SignEditScreen: nema teksture %s - pokreni Tools > MinecraftClone > Import Block Textures"), *Path);
+			UE_LOG(LogVoxelUI, Error, TEXT("SignEditScreen: nema teksture %s - pokreni Tools > MinecraftClone > Import Block Textures"), *Path);
 		}
 		return Texture;
 	}
@@ -117,9 +119,9 @@ void USignEditScreenWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
 
 	// Screen.tick 20 puta u sekundi
 	TickAccumulator += InDeltaTime;
-	while (TickAccumulator >= 0.05f)
+	while (TickAccumulator >= VoxelConstants::TickSeconds)
 	{
-		TickAccumulator -= 0.05f;
+		TickAccumulator -= VoxelConstants::TickSeconds;
 		Frame++;
 	}
 

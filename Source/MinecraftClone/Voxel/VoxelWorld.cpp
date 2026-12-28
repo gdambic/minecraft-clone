@@ -36,6 +36,7 @@
 #include "Math/RandomStream.h"
 #include "Materials/MaterialParameterCollection.h"
 #include "Tasks/Task.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -50,7 +51,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelTeleportCmd(
 	{
 		if (Args.Num() < 2 || !World)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("voxel.tp: ocekujem 2 argumenta (grid X Y)"));
+			UE_LOG(LogVoxelWorld, Warning, TEXT("voxel.tp: ocekujem 2 argumenta (grid X Y)"));
 			return;
 		}
 		APawn* Player = UGameplayStatics::GetPlayerPawn(World, 0);
@@ -70,7 +71,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelTeleportCmd(
 		Player->SetActorLocation(
 			VoxelWorld->GridToWorld(GX, GY, GZ) + FVector(50.f, 50.f, 0.f),
 			false, nullptr, ETeleportType::TeleportPhysics);
-		UE_LOG(LogTemp, Log, TEXT("voxel.tp: igrac na grid (%d,%d,%d)"), GX, GY, GZ);
+		UE_LOG(LogVoxelWorld, Log, TEXT("voxel.tp: igrac na grid (%d,%d,%d)"), GX, GY, GZ);
 	}));
 
 /**
@@ -160,7 +161,6 @@ AVoxelWorld::AVoxelWorld()
 	PrimaryActorTick.TickGroup = TG_PostUpdateWork;
 
 	// Default vrijednosti - mogu se override-ati u BP_VoxelWorld
-	BlockSize = 100.0f;
 	VisualRadius = 6;
 	ChunkApplyBudgetMs = 3.0f;
 	StreamingIntervalSeconds = 0.25f;
@@ -310,7 +310,7 @@ void AVoxelWorld::LogCreaturesInSea(float DeltaSeconds)
 			Names += FString::Printf(TEXT(" %s(%d,%d,%d)"), *It->GetName(), Grid.X, Grid.Y, Grid.Z);
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("[WATER] stvorenja u moru: %d od %d%s"), InSea, Total, *Names);
+	UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] stvorenja u moru: %d od %d%s"), InSea, Total, *Names);
 }
 
 void AVoxelWorld::UpdateWaterVolume()
@@ -354,7 +354,7 @@ void AVoxelWorld::UpdateWaterVolume()
 	}
 	if (bChanged)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[WATER] kutija vode %s: stupac (%d,%d), igrac Z=%.1f, povrsina Z=%.1f"),
+		UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] kutija vode %s: stupac (%d,%d), igrac Z=%.1f, povrsina Z=%.1f"),
 			bSea ? TEXT("UKLJUCENA") : TEXT("iskljucena"), X, Y, PlayerPos.Z, SurfaceZ);
 	}
 
@@ -364,7 +364,7 @@ void AVoxelWorld::UpdateWaterVolume()
 	{
 		bPlayerSwimming = bSwimming;
 		// vZ ~520 pri izlasku = skok na obalu (OutofWaterZ)
-		UE_LOG(LogTemp, Log, TEXT("[WATER] igrac %s: sredina %.1f od povrsine, vZ=%.0f"),
+		UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] igrac %s: sredina %.1f od povrsine, vZ=%.0f"),
 			bSwimming ? TEXT("PLIVA") : TEXT("vise ne pliva"), PlayerPos.Z - SurfaceZ,
 			PlayerCharacter ? PlayerCharacter->GetCharacterMovement()->Velocity.Z : 0.f);
 	}
@@ -414,14 +414,14 @@ bool AVoxelWorld::SetBlockData(const FIntVector& GridPos, EBlockType Type, bool 
 {
 	if (!IsValidZ(GridPos.Z))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("SetBlockData: Z=%d izvan svijeta (%d..%d)"), GridPos.Z, WorldMinZ, WorldMaxZ);
+		UE_LOG(LogVoxelWorld, Warning, TEXT("SetBlockData: Z=%d izvan svijeta (%d..%d)"), GridPos.Z, WorldMinZ, WorldMaxZ);
 		return false;
 	}
 
 	FVoxelChunk* Chunk = FindChunk(GridToChunk(GridPos));
 	if (!Chunk || Chunk->State != EChunkState::Applied)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("SetBlockData: chunk za (%d,%d,%d) nije ucitan/primijenjen - mutacija odbijena"),
+		UE_LOG(LogVoxelWorld, Warning, TEXT("SetBlockData: chunk za (%d,%d,%d) nije ucitan/primijenjen - mutacija odbijena"),
 			GridPos.X, GridPos.Y, GridPos.Z);
 		return false;
 	}
@@ -509,7 +509,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 			{
 				if (Params.PeakBiome >= 0)
 				{
-					UE_LOG(LogTemp, Warning, TEXT("VoxelWorld: vise bioma s placement 'peaks' - koristim prvi (%s)"),
+					UE_LOG(LogVoxelWorld, Warning, TEXT("VoxelWorld: vise bioma s placement 'peaks' - koristim prvi (%s)"),
 						*Registry->GetBiome(Params.PeakBiome).Name.ToString());
 					continue;
 				}
@@ -519,7 +519,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 			{
 				if (Params.OceanBiome >= 0)
 				{
-					UE_LOG(LogTemp, Warning, TEXT("VoxelWorld: vise bioma s placement 'ocean' - koristim prvi (%s)"),
+					UE_LOG(LogVoxelWorld, Warning, TEXT("VoxelWorld: vise bioma s placement 'ocean' - koristim prvi (%s)"),
 						*Registry->GetBiome(Params.OceanBiome).Name.ToString());
 					continue;
 				}
@@ -529,7 +529,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 			{
 				if (Params.CoastBiome >= 0)
 				{
-					UE_LOG(LogTemp, Warning, TEXT("VoxelWorld: vise bioma s placement 'coast' - koristim prvi (%s)"),
+					UE_LOG(LogVoxelWorld, Warning, TEXT("VoxelWorld: vise bioma s placement 'coast' - koristim prvi (%s)"),
 						*Registry->GetBiome(Params.CoastBiome).Name.ToString());
 					continue;
 				}
@@ -576,7 +576,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 			}
 			if (Found == INDEX_NONE)
 			{
-				UE_LOG(LogTemp, Error, TEXT("[CAVE] Underground.json: nakupina '%s' trazi nepoznat biom '%s'"),
+				UE_LOG(LogVoxelWorld, Error, TEXT("[CAVE] Underground.json: nakupina '%s' trazi nepoznat biom '%s'"),
 					*Feature.Name, *BiomeName.ToString());
 			}
 			Feature.Biomes.Add(Found);
@@ -669,7 +669,7 @@ void AVoxelWorld::GenerateWorld()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
-		UE_LOG(LogTemp, Error, TEXT("VoxelWorld: BlockRegistry not found!"));
+		UE_LOG(LogVoxelWorld, Error, TEXT("VoxelWorld: BlockRegistry not found!"));
 		return;
 	}
 
@@ -683,18 +683,18 @@ void AVoxelWorld::GenerateWorld()
 	}
 	if (SeaLevel + CurveMax + HeightAmplitude + MountainMaxLift + 8 > WorldMaxZ + 1)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("VoxelWorld: SeaLevel=%d + kopno %.0f + amplituda %d + planine %.0f ostavlja premalo zraka do stropa %d (stabla trebaju ~8)"),
+		UE_LOG(LogVoxelWorld, Warning, TEXT("VoxelWorld: SeaLevel=%d + kopno %.0f + amplituda %d + planine %.0f ostavlja premalo zraka do stropa %d (stabla trebaju ~8)"),
 			SeaLevel, CurveMax, HeightAmplitude, MountainMaxLift, WorldMaxZ + 1);
 	}
 	if (SeaLevel + CurveMin - HeightAmplitude < WorldMinZ)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("VoxelWorld: SeaLevel=%d + dno oceana %.0f - amplituda %d pada ispod dna svijeta %d"),
+		UE_LOG(LogVoxelWorld, Warning, TEXT("VoxelWorld: SeaLevel=%d + dno oceana %.0f - amplituda %d pada ispod dna svijeta %d"),
 			SeaLevel, CurveMin, HeightAmplitude, WorldMinZ);
 	}
 
 	// === [PERF] Početak mjerenja - vidi Docs/PLAN_UbrzanjePokretanja.md, sekcija 2 ===
-	UE_LOG(LogTemp, Warning, TEXT("[PERF] ================================================"));
-	UE_LOG(LogTemp, Warning, TEXT("[PERF] GenerateWorld  seed=%d, SeaLevel=%d, amplituda +/-%d, WorldHeight=%d, VisualRadius=%d (data %d, unload %d)"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] ================================================"));
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] GenerateWorld  seed=%d, SeaLevel=%d, amplituda +/-%d, WorldHeight=%d, VisualRadius=%d (data %d, unload %d)"),
 		WorldSeed, SeaLevel, HeightAmplitude, WorldHeight, VisualRadius, GetDataRadius(), GetUnloadRadius());
 
 	const double T0 = FPlatformTime::Seconds();
@@ -746,7 +746,7 @@ void AVoxelWorld::GenerateWorld()
 		FIntPoint Land;
 		if (FindNearestLandColumn(FIntPoint(SpawnGrid.X, SpawnGrid.Y), Land))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[BIOME] spawn (%d,%d) je u oceanu (Z=%d) -> najblize kopno (%d,%d) Z=%d"),
+			UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] spawn (%d,%d) je u oceanu (Z=%d) -> najblize kopno (%d,%d) Z=%d"),
 				SpawnGrid.X, SpawnGrid.Y, GetTerrainHeightAt(SpawnGrid.X, SpawnGrid.Y),
 				Land.X, Land.Y, GetTerrainHeightAt(Land.X, Land.Y));
 			SpawnGrid = FIntVector(Land.X, Land.Y, SpawnGrid.Z);
@@ -755,7 +755,7 @@ void AVoxelWorld::GenerateWorld()
 		}
 		else
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[BIOME] spawn (%d,%d) je u oceanu, a kopna nema unutar +-1024 - ostajem"),
+			UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] spawn (%d,%d) je u oceanu, a kopna nema unutar +-1024 - ostajem"),
 				SpawnGrid.X, SpawnGrid.Y);
 		}
 	}
@@ -773,7 +773,7 @@ void AVoxelWorld::GenerateWorld()
 					if (FMath::Max(FMath::Abs(DX), FMath::Abs(DY)) == Radius
 						&& IsOpenGroundColumn(SpawnGrid.X + DX, SpawnGrid.Y + DY))
 					{
-						UE_LOG(LogTemp, Warning, TEXT("[CAVE] spawn (%d,%d) je nad ulazom u spilju -> najblize cijelo tlo (%d,%d)"),
+						UE_LOG(LogVoxelWorld, Warning, TEXT("[CAVE] spawn (%d,%d) je nad ulazom u spilju -> najblize cijelo tlo (%d,%d)"),
 							SpawnGrid.X, SpawnGrid.Y, SpawnGrid.X + DX, SpawnGrid.Y + DY);
 						SpawnGrid = FIntVector(SpawnGrid.X + DX, SpawnGrid.Y + DY, SpawnGrid.Z);
 						SpawnLandColumn = FIntPoint(SpawnGrid.X, SpawnGrid.Y);
@@ -795,7 +795,7 @@ void AVoxelWorld::GenerateWorld()
 	}
 
 	const double T2 = FPlatformTime::Seconds();
-	UE_LOG(LogTemp, Warning, TEXT("[PERF] 2/4 Podaci     %8.1f ms   %d chunkova (bootstrap oko chunka (%d,%d))"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] 2/4 Podaci     %8.1f ms   %d chunkova (bootstrap oko chunka (%d,%d))"),
 		(T2 - T1) * 1000.0, Chunks.Num(), SpawnCenterChunk.X, SpawnCenterChunk.Y);
 
 	// --- Faza 3: vizuali bootstrap podrucja ---
@@ -816,7 +816,7 @@ void AVoxelWorld::GenerateWorld()
 	{
 		TotalInstances += CountChunkInstances(*Pair.Value, true, true);
 	}
-	UE_LOG(LogTemp, Warning, TEXT("[PERF] 3/4 Vizuali    %8.1f ms   %6d instanci"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] 3/4 Vizuali    %8.1f ms   %6d instanci"),
 		(T3 - T2) * 1000.0, TotalInstances);
 	LogWaterDiagnostics();
 
@@ -829,17 +829,17 @@ void AVoxelWorld::GenerateWorld()
 	SpawnShowcaseItems();
 
 	const double T4 = FPlatformTime::Seconds();
-	UE_LOG(LogTemp, Warning, TEXT("[PERF] 4/4 Mobovi     %8.1f ms"), (T4 - T3) * 1000.0);
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] 4/4 Mobovi     %8.1f ms"), (T4 - T3) * 1000.0);
 
 	// --- Sazetak ---
 	const double AssetMs = (T1 - T0) * 1000.0;
 	const double TotalMs = (T4 - T0) * 1000.0;
-	UE_LOG(LogTemp, Warning, TEXT("[PERF] ------------------------------------------------"));
-	UE_LOG(LogTemp, Warning, TEXT("[PERF] UKUPNO        %8.1f ms   (%d chunkova, %d instanci; ostatak puni streaming)"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] ------------------------------------------------"));
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] UKUPNO        %8.1f ms   (%d chunkova, %d instanci; ostatak puni streaming)"),
 		TotalMs, Chunks.Num(), TotalInstances);
-	UE_LOG(LogTemp, Warning, TEXT("[PERF]   fiksni (assets)      %8.1f ms  (%.0f%%)"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF]   fiksni (assets)      %8.1f ms  (%.0f%%)"),
 		AssetMs, TotalMs > 0.0 ? AssetMs / TotalMs * 100.0 : 0.0);
-	UE_LOG(LogTemp, Warning, TEXT("[PERF] ================================================"));
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] ================================================"));
 
 	// Streaming petlja - puni svijet oko igraca do punih radijusa i dalje ga odrzava
 	GetWorld()->GetTimerManager().SetTimer(
@@ -860,7 +860,7 @@ void AVoxelWorld::GenerateWorld()
 		const FIntVector Base = ChunkOrigin(SpawnCenterChunk);
 		SoakDigPos = FIntVector(Base.X + 3, Base.Y + 3, GetGroundHeightAt(Base.X + 3, Base.Y + 3));
 		DestroyBlockAt(SoakDigPos);
-		UE_LOG(LogTemp, Warning, TEXT("[SOAK] pokrecem soak test (hop svakih 12 s); iskopan blok na (%d,%d,%d)"),
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[SOAK] pokrecem soak test (hop svakih 12 s); iskopan blok na (%d,%d,%d)"),
 			SoakDigPos.X, SoakDigPos.Y, SoakDigPos.Z);
 		GetWorld()->GetTimerManager().SetTimer(
 			SoakTimerHandle, this, &AVoxelWorld::SoakTestHop, 12.0f, true);
@@ -886,7 +886,7 @@ void AVoxelWorld::SoakVerifyChunkData(const FVoxelChunk& Chunk)
 		else
 		{
 			SoakRehashFail++;
-			UE_LOG(LogTemp, Error, TEXT("[SOAK] DETERMINIZAM FAIL: chunk (%d,%d) regeneriran s drugim sadrzajem (crc %08x != %08x)"),
+			UE_LOG(LogVoxelWorld, Error, TEXT("[SOAK] DETERMINIZAM FAIL: chunk (%d,%d) regeneriran s drugim sadrzajem (crc %08x != %08x)"),
 				Chunk.Coord.X, Chunk.Coord.Y, Crc, *Known);
 		}
 	}
@@ -913,18 +913,18 @@ void AVoxelWorld::SoakTestHop()
 	{
 		// Iskopani blok je preizivio unload spawn chunka i regeneraciju?
 		const bool bRetainedOk = GetBlockTypeAt(SoakDigPos) == EBlockType::Air;
-		UE_LOG(LogTemp, Warning, TEXT("[SOAK] RETAINED %s: iskopani blok (%d,%d,%d) je %s"),
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[SOAK] RETAINED %s: iskopani blok (%d,%d,%d) je %s"),
 			bRetainedOk ? TEXT("OK") : TEXT("FAIL"),
 			SoakDigPos.X, SoakDigPos.Y, SoakDigPos.Z, bRetainedOk ? TEXT("Air") : TEXT("regeneriran!"));
-		UE_LOG(LogTemp, Warning, TEXT("[PERF] najsporiji vizual chunka u streamingu: %.2f ms, chunk (%d,%d), %d instanci (budzet %.1f ms)"),
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] najsporiji vizual chunka u streamingu: %.2f ms, chunk (%d,%d), %d instanci (budzet %.1f ms)"),
 			MaxChunkApplyMs, MaxChunkApplyCoord.X, MaxChunkApplyCoord.Y, MaxChunkApplyInstances, ChunkApplyBudgetMs);
-		UE_LOG(LogTemp, Warning, TEXT("[PERF] vizuali u streamingu: %d chunkova, prosjek %.2f ms i %d instanci po chunku, sporijih od %.0f ms: %d"),
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] vizuali u streamingu: %d chunkova, prosjek %.2f ms i %d instanci po chunku, sporijih od %.0f ms: %d"),
 			ChunkApplyCount, ChunkApplyCount > 0 ? ChunkApplyMsTotal / ChunkApplyCount : 0.0,
 			ChunkApplyCount > 0 ? (int32)(ChunkApplyInstancesTotal / ChunkApplyCount) : 0, SlowChunkApplyMs, ChunkApplySlowCount);
-		UE_LOG(LogTemp, Warning, TEXT("[PERF] vizuali podzemlja: izgradeno %d odsjecaka (prosjek %.2f ms, najsporiji %.2f ms), uklonjeno %d"),
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] vizuali podzemlja: izgradeno %d odsjecaka (prosjek %.2f ms, najsporiji %.2f ms), uklonjeno %d"),
 			DeepSectionBuildCount, DeepSectionBuildCount > 0 ? DeepSectionBuildMsTotal / DeepSectionBuildCount : 0.0,
 			DeepSectionBuildMsMax, DeepSectionRemoveCount);
-		UE_LOG(LogTemp, Warning, TEXT("[SOAK] GOTOVO: rehash OK=%d, FAIL=%d, hashirano %d chunkova, ucitano %d, zadrzano %d"),
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[SOAK] GOTOVO: rehash OK=%d, FAIL=%d, hashirano %d chunkova, ucitano %d, zadrzano %d"),
 			SoakRehashOk, SoakRehashFail, SoakChunkHashes.Num(), Chunks.Num(), RetainedModifiedChunks.Num());
 		GetWorld()->GetTimerManager().ClearTimer(SoakTimerHandle);
 		return;
@@ -957,7 +957,7 @@ void AVoxelWorld::SoakTestHop()
 
 	Player->SetActorLocation(GridToWorld(GX, GY, GZ) + FVector(50.f, 50.f, 0.f),
 		false, nullptr, ETeleportType::TeleportPhysics);
-	UE_LOG(LogTemp, Warning, TEXT("[SOAK] hop %d -> grid (%d,%d,%d), ucitano %d chunkova"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[SOAK] hop %d -> grid (%d,%d,%d), ucitano %d chunkova"),
 		SoakHop, GX, GY, GZ, Chunks.Num());
 
 	// Teren se async generira ispod igraca koji vec pada - za 1 s ga vrati na povrsinu
@@ -1082,7 +1082,7 @@ void AVoxelWorld::DrainCompletedChunkData()
 		Chunk->State = EChunkState::DataReady;
 		SoakVerifyChunkData(*Chunk);
 		InitChunkLight(*Chunk);
-		UE_LOG(LogTemp, Verbose, TEXT("[PERF] Chunk (%d,%d) gen=%.2fms (worker)"),
+		UE_LOG(LogVoxelWorld, Verbose, TEXT("[PERF] Chunk (%d,%d) gen=%.2fms (worker)"),
 			Done.Coord.X, Done.Coord.Y, Done.GenMs);
 	}
 }
@@ -1198,7 +1198,7 @@ void AVoxelWorld::UpdateStreaming()
 		{
 			Player->SetActorLocation(GridToWorld(Grid.X, Grid.Y, SurfaceZ + 2) + FVector(50.f, 50.f, 0.f),
 				false, nullptr, ETeleportType::TeleportPhysics);
-			UE_LOG(LogTemp, Warning, TEXT("[BIOME] spawn (%d,%d) je ispod povrsine Z=%d - igrac podignut na povrsinu"),
+			UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] spawn (%d,%d) je ispod povrsine Z=%d - igrac podignut na povrsinu"),
 				Grid.X, Grid.Y, SurfaceZ);
 		}
 	}
@@ -1265,7 +1265,7 @@ void AVoxelWorld::UpdateStreaming()
 
 	if (Unloaded > 0 || Applied > 0)
 	{
-		UE_LOG(LogTemp, Log, TEXT("VoxelWorld streaming: igrac u chunku (%d,%d), +%d vizuala, -%d unload, %d ucitano (%d zadrzano)"),
+		UE_LOG(LogVoxelWorld, Log, TEXT("VoxelWorld streaming: igrac u chunku (%d,%d), +%d vizuala, -%d unload, %d ucitano (%d zadrzano)"),
 			PlayerChunk.X, PlayerChunk.Y, Applied, Unloaded, Chunks.Num(), RetainedModifiedChunks.Num());
 	}
 
@@ -1562,7 +1562,7 @@ void AVoxelWorld::DespawnFarCreatures(const FIntPoint& PlayerChunk)
 
 	if (Despawned > 0)
 	{
-		UE_LOG(LogTemp, Log, TEXT("VoxelWorld streaming: despawnano %d mobova izvan radijusa"), Despawned);
+		UE_LOG(LogVoxelWorld, Log, TEXT("VoxelWorld streaming: despawnano %d mobova izvan radijusa"), Despawned);
 	}
 }
 
@@ -1583,12 +1583,12 @@ void AVoxelWorld::UpdateNavBoundsVolume(const FIntPoint& PlayerChunk)
 		}
 		if (!NavBoundsVolume.IsValid())
 		{
-			UE_LOG(LogTemp, Warning, TEXT("VoxelWorld: NavMeshBoundsVolume nije naden - navmesh nece pratiti igraca"));
+			UE_LOG(LogVoxelWorld, Warning, TEXT("VoxelWorld: NavMeshBoundsVolume nije naden - navmesh nece pratiti igraca"));
 		}
 		else
 		{
 			const FBox Bounds = NavBoundsVolume->GetComponentsBoundingBox(true);
-			UE_LOG(LogTemp, Warning, TEXT("[BIOME] NavMesh volumen pokriva Z %.0f..%.0f (grid %d..%d)"),
+			UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] NavMesh volumen pokriva Z %.0f..%.0f (grid %d..%d)"),
 				Bounds.Min.Z, Bounds.Max.Z, WorldToGrid(Bounds.Min).Z, WorldToGrid(Bounds.Max).Z);
 		}
 	}
@@ -1615,7 +1615,7 @@ void AVoxelWorld::ApplyChunkVisuals(FVoxelChunk& Chunk)
 {
 	if (Chunk.State == EChunkState::Generating)
 	{
-		UE_LOG(LogTemp, Error, TEXT("ApplyChunkVisuals: chunk (%d,%d) jos nema podatke"), Chunk.Coord.X, Chunk.Coord.Y);
+		UE_LOG(LogVoxelWorld, Error, TEXT("ApplyChunkVisuals: chunk (%d,%d) jos nema podatke"), Chunk.Coord.X, Chunk.Coord.Y);
 		return;
 	}
 	if (Chunk.bVisualsBuilt)
@@ -1923,7 +1923,7 @@ float AVoxelWorld::RunSwimTest()
 	UCharacterMovementComponent* Move = Player ? Player->GetCharacterMovement() : nullptr;
 	if (!Move)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[WATER] swim: nema igraca"));
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[WATER] swim: nema igraca"));
 		return 0.f;
 	}
 
@@ -1933,7 +1933,7 @@ float AVoxelWorld::RunSwimTest()
 	FIntPoint Target;
 	if (!FindNearestSeaColumn(FIntPoint(PlayerGrid.X, PlayerGrid.Y), MinDepth, Target))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[WATER] swim: nema mora dubljeg od %d blokova u krugu 512"), MinDepth);
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[WATER] swim: nema mora dubljeg od %d blokova u krugu 512"), MinDepth);
 		return 0.f;
 	}
 
@@ -1942,7 +1942,7 @@ float AVoxelWorld::RunSwimTest()
 	Player->SetActorLocation(GridToWorld(Target.X, Target.Y, SeaLevel + 3), false, nullptr, ETeleportType::TeleportPhysics);
 	Move->Velocity = FVector::ZeroVector;
 	Move->SetMovementMode(MOVE_Flying);
-	UE_LOG(LogTemp, Log, TEXT("[WATER] swim: stupac (%d,%d), dno Z=%d, povrsina Z=%.1f, gravitacija %.0f, MaxSwimSpeed %.0f, Buoyancy %.2f"),
+	UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] swim: stupac (%d,%d), dno Z=%d, povrsina Z=%.1f, gravitacija %.0f, MaxSwimSpeed %.0f, Buoyancy %.2f"),
 		Target.X, Target.Y, GetTerrainHeightAt(Target.X, Target.Y), SurfaceZ, Move->GetGravityZ(), Move->MaxSwimSpeed, Move->Buoyancy);
 
 	// Plutanje dropa (faza 5): Dirt 3 bloka dalje (izvan pickup zone) pada u
@@ -1951,7 +1951,7 @@ float AVoxelWorld::RunSwimTest()
 	float DropSurfaceZ = 0.f;
 	const bool bDropOverSea = GetSeaSurfaceAt(DropStart, DropSurfaceZ);
 	TWeakObjectPtr<AItemDrop> WeakDrop = AItemDrop::SpawnItemDrop(this, EItemType::Dirt, DropStart);
-	UE_LOG(LogTemp, Log, TEXT("[WATER] drop test: Dirt na %s, more ispod: %s"),
+	UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] drop test: Dirt na %s, more ispod: %s"),
 		*DropStart.ToCompactString(), bDropOverSea ? TEXT("da") : TEXT("NE"));
 
 	// Faze: 0..4 s lebdi, 4 s pusti (pada u vodu i tone), 10 s drzi skok do
@@ -1995,7 +1995,7 @@ float AVoxelWorld::RunSwimTest()
 		{
 			if (const AItemDrop* D = WeakDrop.Get())
 			{
-				UE_LOG(LogTemp, Log, TEXT("[WATER] drop t=%4.2f sredina-povrsina=%7.1f"), T, D->GetActorLocation().Z - SurfaceZ);
+				UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] drop t=%4.2f sredina-povrsina=%7.1f"), T, D->GetActorLocation().Z - SurfaceZ);
 			}
 		});
 	}
@@ -2010,7 +2010,7 @@ float AVoxelWorld::RunSwimTest()
 			}
 			const UCharacterMovementComponent* M = P->GetCharacterMovement();
 			const TCHAR* Phase = T < SwimUpAt ? TEXT("tone") : (T < SwimUpEnd ? TEXT("skok") : TEXT("pusten"));
-			UE_LOG(LogTemp, Log, TEXT("[WATER] swim t=%5.2f %-6s mod=%-9s sredina-povrsina=%7.1f vZ=%7.1f vXY=%5.1f"),
+			UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] swim t=%5.2f %-6s mod=%-9s sredina-povrsina=%7.1f vZ=%7.1f vXY=%5.1f"),
 				T - ReleaseAt, Phase, *StaticEnum<EMovementMode>()->GetNameStringByValue(M->MovementMode).RightChop(5),
 				P->GetActorLocation().Z - SurfaceZ, M->Velocity.Z, M->Velocity.Size2D());
 		});
@@ -2023,7 +2023,7 @@ float AVoxelWorld::RunFlyTest()
 	AFirstPersonCharacter* Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
 	if (!Player)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[FLY] test: nema igraca"));
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[FLY] test: nema igraca"));
 		return 0.f;
 	}
 
@@ -2117,7 +2117,7 @@ float AVoxelWorld::RunFlyTest()
 			R->StreamSamples++;
 			R->StreamMissing += bUnderBuilt ? 0 : 1;
 			R->MaxUnbuilt = FMath::Max(R->MaxUnbuilt, Unbuilt);
-			UE_LOG(LogTemp, Log, TEXT("[FLY] stream t=%2d s chunk (%d,%d) ispod: %s, nedovrseno u radijusu %d: %d od %d, vXY=%.0f Z=%.0f"),
+			UE_LOG(LogVoxelWorld, Log, TEXT("[FLY] stream t=%2d s chunk (%d,%d) ispod: %s, nedovrseno u radijusu %d: %d od %d, vXY=%.0f Z=%.0f"),
 				S, Center.X, Center.Y, bUnderBuilt ? TEXT("gotov") : TEXT("NEMA"), VisualRadius, Unbuilt,
 				FMath::Square(2 * VisualRadius + 1), P->GetVelocity().Size2D(), P->GetActorLocation().Z);
 		});
@@ -2135,7 +2135,7 @@ float AVoxelWorld::RunFlyTest()
 			P->SetActorLocation(GridToWorld(Land.X, Land.Y, GetTerrainHeightAt(Land.X, Land.Y) + 20) + FVector(50.f, 50.f, 0.f),
 				false, nullptr, ETeleportType::TeleportPhysics);
 			P->GetCharacterMovement()->Velocity = FVector::ZeroVector;
-			UE_LOG(LogTemp, Log, TEXT("[FLY] iznad kopna (%d,%d), teren Z=%d"), Land.X, Land.Y, GetTerrainHeightAt(Land.X, Land.Y));
+			UE_LOG(LogVoxelWorld, Log, TEXT("[FLY] iznad kopna (%d,%d), teren Z=%d"), Land.X, Land.Y, GetTerrainHeightAt(Land.X, Land.Y));
 		}
 	});
 	Schedule(37.5f, Input([](AFirstPersonCharacter& P) { P.SetDescendInputForTest(true); }));
@@ -2147,7 +2147,7 @@ float AVoxelWorld::RunFlyTest()
 			if (P && R->LandedAt < 0.f && !P->IsCreativeFlying() && P->GetCharacterMovement()->IsMovingOnGround())
 			{
 				R->LandedAt = T - 37.5f;
-				UE_LOG(LogTemp, Log, TEXT("[FLY] sletio nakon %.2f s Shifta, Z=%.0f"), R->LandedAt, P->GetActorLocation().Z);
+				UE_LOG(LogVoxelWorld, Log, TEXT("[FLY] sletio nakon %.2f s Shifta, Z=%.0f"), R->LandedAt, P->GetActorLocation().Z);
 			}
 		});
 	}
@@ -2170,7 +2170,7 @@ float AVoxelWorld::RunFlyTest()
 			P->SetActorLocation(GridToWorld(Sea.X, Sea.Y, SeaLevel + 3) + FVector(50.f, 50.f, 0.f),
 				false, nullptr, ETeleportType::TeleportPhysics);
 			P->GetCharacterMovement()->Velocity = FVector::ZeroVector;
-			UE_LOG(LogTemp, Log, TEXT("[FLY] iznad mora (%d,%d), let=%s"), Sea.X, Sea.Y, P->IsCreativeFlying() ? TEXT("da") : TEXT("NE"));
+			UE_LOG(LogVoxelWorld, Log, TEXT("[FLY] iznad mora (%d,%d), let=%s"), Sea.X, Sea.Y, P->IsCreativeFlying() ? TEXT("da") : TEXT("NE"));
 		}
 	});
 	Schedule(60.3f, Input([](AFirstPersonCharacter& P) { P.SetDescendInputForTest(true); }));
@@ -2197,7 +2197,7 @@ float AVoxelWorld::RunFlyTest()
 				return;
 			}
 			const UCharacterMovementComponent* M = P->GetCharacterMovement();
-			UE_LOG(LogTemp, Log, TEXT("[FLY] t=%5.2f mod=%-9s let=%-2s vXY=%6.0f vZ=%6.0f Z=%6.0f"),
+			UE_LOG(LogVoxelWorld, Log, TEXT("[FLY] t=%5.2f mod=%-9s let=%-2s vXY=%6.0f vZ=%6.0f Z=%6.0f"),
 				T, *StaticEnum<EMovementMode>()->GetNameStringByValue(M->MovementMode).RightChop(5),
 				P->IsCreativeFlying() ? TEXT("da") : TEXT("ne"), M->Velocity.Size2D(), M->Velocity.Z, P->GetActorLocation().Z);
 		});
@@ -2211,7 +2211,7 @@ float AVoxelWorld::RunFlyTest()
 			&& R->GlideRatio > 0.32f && R->GlideRatio < 0.42f
 			&& R->StreamMissing == 0 && R->LandedAt >= 0.f && R->bWaterSwimming;
 		const FString Landed = R->LandedAt >= 0.f ? FString::Printf(TEXT("%.2f s"), R->LandedAt) : FString(TEXT("NE"));
-		UE_LOG(LogTemp, Log, TEXT("[FLY] test GOTOVO: dvostruki skok=%s, dizanje=%.0f (750), lebdenje vZ=%.0f, let=%.0f (1089), sprint=%.0f (2178), klizanje 0.53 s=%.2f (0.37), chunk ispod bez vizuala %d od %d (najvise nedovrsenih %d), slijetanje=%s, more=%s -> %s"),
+		UE_LOG(LogVoxelWorld, Log, TEXT("[FLY] test GOTOVO: dvostruki skok=%s, dizanje=%.0f (750), lebdenje vZ=%.0f, let=%.0f (1089), sprint=%.0f (2178), klizanje 0.53 s=%.2f (0.37), chunk ispod bez vizuala %d od %d (najvise nedovrsenih %d), slijetanje=%s, more=%s -> %s"),
 			R->bToggledOn ? TEXT("da") : TEXT("NE"), R->UpSpeed, R->HoverVZ, R->FlySpeed, R->SprintSpeed, R->GlideRatio,
 			R->StreamMissing, R->StreamSamples, R->MaxUnbuilt, *Landed,
 			R->bWaterSwimming ? TEXT("pliva, let ugasen") : TEXT("NE"), bOk ? TEXT("OK") : TEXT("FAIL"));
@@ -2225,7 +2225,7 @@ float AVoxelWorld::RunMobWaterTest()
 	TSubclassOf<AMobBase> MobClass = MobSpawns.Num() > 0 ? MobSpawns[0].MobClass : nullptr;
 	if (!Player || !MobClass)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[WATER] mob test: nema igraca ili klase moba"));
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[WATER] mob test: nema igraca ili klase moba"));
 		return 0.f;
 	}
 
@@ -2263,7 +2263,7 @@ float AVoxelWorld::RunMobWaterTest()
 	}
 	if (BestDistSq == TNumericLimits<int64>::Max())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[WATER] mob test: nema obale s plitkim morem u krugu 256"));
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[WATER] mob test: nema obale s plitkim morem u krugu 256"));
 		return 0.f;
 	}
 
@@ -2272,7 +2272,7 @@ float AVoxelWorld::RunMobWaterTest()
 	Player->SetActorLocation(GridToWorld(PlayerCol.X, PlayerCol.Y, GetGroundHeightAt(PlayerCol.X, PlayerCol.Y) + 2),
 		false, nullptr, ETeleportType::TeleportPhysics);
 	const FIntPoint SeaCol = Shore + SeaDir * 2;
-	UE_LOG(LogTemp, Log, TEXT("[WATER] mob test: obala (%d,%d), more prema (%d,%d), igrac (%d,%d), ovca u moru (%d,%d) dno Z=%d"),
+	UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] mob test: obala (%d,%d), more prema (%d,%d), igrac (%d,%d), ovca u moru (%d,%d) dno Z=%d"),
 		Shore.X, Shore.Y, SeaDir.X, SeaDir.Y, PlayerCol.X, PlayerCol.Y, SeaCol.X, SeaCol.Y, GetTerrainHeightAt(SeaCol.X, SeaCol.Y));
 
 	struct FMobWaterTestState
@@ -2316,7 +2316,7 @@ float AVoxelWorld::RunMobWaterTest()
 		}
 		const FVector SeaPos = World->GridToWorld(SeaCol.X, SeaCol.Y, World->GetTerrainHeightAt(SeaCol.X, SeaCol.Y) + 1) + FVector(0.f, 0.f, 50.f);
 		State->SeaMob = World->GetWorld()->SpawnActor<AMobBase>(MobClass, SeaPos, FRotator::ZeroRotator, Params);
-		UE_LOG(LogTemp, Log, TEXT("[WATER] mob test: %d ovaca na kopnu, ovca u moru: %s"),
+		UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] mob test: %d ovaca na kopnu, ovca u moru: %s"),
 			State->LandMobs.Num(), State->SeaMob.IsValid() ? TEXT("da") : TEXT("NE"));
 	});
 
@@ -2341,7 +2341,7 @@ float AVoxelWorld::RunMobWaterTest()
 					const bool bInWater = FeetZ < SurfaceZ;
 					InSea += bInWater ? 1 : 0;
 					const FVector L = Mob->GetActorLocation();
-					UE_LOG(LogTemp, Warning, TEXT("[WATER] mob t=%.0f %s nad stupcem mora (%.0f,%.0f), stopala %.1f od plohe -> %s"),
+					UE_LOG(LogVoxelWorld, Warning, TEXT("[WATER] mob t=%.0f %s nad stupcem mora (%.0f,%.0f), stopala %.1f od plohe -> %s"),
 						T, *Mob->GetName(), L.X, L.Y, FeetZ - SurfaceZ, bInWater ? TEXT("U VODI") : TEXT("na rubu kopna"));
 				}
 			}
@@ -2352,12 +2352,12 @@ float AVoxelWorld::RunMobWaterTest()
 				&& !World->GetSeaSurfaceAt(State->SeaMob->GetActorLocation(), SurfaceZ))
 			{
 				State->SeaMobExitTime = T;
-				UE_LOG(LogTemp, Log, TEXT("[WATER] mob t=%.0f ovca iz mora izasla na kopno"), T);
+				UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] mob t=%.0f ovca iz mora izasla na kopno"), T);
 			}
 
 			if (T >= TestTime)
 			{
-				UE_LOG(LogTemp, Log, TEXT("[WATER] mob test GOTOVO: kopnenih ovaca nad morem najvise %d (mora 0), ovca iz mora %s -> %s"),
+				UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] mob test GOTOVO: kopnenih ovaca nad morem najvise %d (mora 0), ovca iz mora %s -> %s"),
 					State->MaxLandInSea,
 					State->SeaMobExitTime >= 0.f ? *FString::Printf(TEXT("izasla nakon %.0f s"), State->SeaMobExitTime) : TEXT("NIJE izasla"),
 					State->MaxLandInSea == 0 && State->SeaMobExitTime >= 0.f ? TEXT("OK") : TEXT("FAIL"));
@@ -2384,7 +2384,7 @@ void AVoxelWorld::SetupUnderwater()
 	UMaterialInterface* Material = UnderwaterMaterial.LoadSynchronous();
 	if (!Material)
 	{
-		UE_LOG(LogTemp, Error, TEXT("VoxelWorld: materijal ispod vode %s ne postoji - pokreni Tools > MinecraftClone > Build Water Material"),
+		UE_LOG(LogVoxelWorld, Error, TEXT("VoxelWorld: materijal ispod vode %s ne postoji - pokreni Tools > MinecraftClone > Build Water Material"),
 			*UnderwaterMaterial.ToString());
 		return;
 	}
@@ -2435,7 +2435,7 @@ void AVoxelWorld::UpdateUnderwater()
 	{
 		bUnderwaterActive = bActive;
 		UnderwaterPostProcess->bEnabled = bActive;
-		UE_LOG(LogTemp, Log, TEXT("[WATER] pogled ispod vode %s: stupac (%d,%d), kamera Z=%.1f, ploha Z=%.1f, vrh vala +%.1f"),
+		UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] pogled ispod vode %s: stupac (%d,%d), kamera Z=%.1f, ploha Z=%.1f, vrh vala +%.1f"),
 			bActive ? TEXT("UKLJUCEN") : TEXT("iskljucen"), X, Y, CameraPos.Z, SurfaceZ, MaxCrest);
 	}
 	if (!bActive)
@@ -2509,10 +2509,10 @@ void AVoxelWorld::LogWaterDiagnostics() const
 	}
 
 	const int32 MeshColumns = MeshQuads / (Sub * Sub);
-	UE_LOG(LogTemp, Warning, TEXT("[WATER] %d chunkova s vizualima: ploha u %d chunkova, %d stupaca (%d kvadrata, %d tocaka) | iz podataka %d stupaca -> %s"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[WATER] %d chunkova s vizualima: ploha u %d chunkova, %d stupaca (%d kvadrata, %d tocaka) | iz podataka %d stupaca -> %s"),
 		CheckedChunks, MeshChunks, MeshColumns, MeshQuads, MeshVertices,
 		DataColumns, MeshColumns == DataColumns ? TEXT("OK") : TEXT("RAZLIKA"));
-	UE_LOG(LogTemp, Warning, TEXT("[WATER] povrsina na Z=%.1f UU, materijal %s | izgradeno %d ploha, prosjek %.3f ms"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[WATER] povrsina na Z=%.1f UU, materijal %s | izgradeno %d ploha, prosjek %.3f ms"),
 		GetActorLocation().Z + (SeaLevel - 0.5f + WaterSurfaceHeight) * BlockSize,
 		WaterMaterialLoaded ? *WaterMaterialLoaded->GetName() : TEXT("NEMA (default)"),
 		WaterBuildCount, WaterBuildCount > 0 ? WaterBuildMsTotal / WaterBuildCount : 0.0);
@@ -2543,7 +2543,7 @@ void AVoxelWorld::EnsureNavMeshStepHeight() const
 		// Rekonstrukcija generatora tjera ga da ponovno procita novu vrijednost.
 		RecastNavMesh->ConditionalConstructGenerator();
 
-		UE_LOG(LogTemp, Log, TEXT("VoxelWorld: NavMesh AgentMaxStepHeight -> %.1f (BlockSize=%.1f), generator rekonstruiran"), RequiredStepHeight, BlockSize);
+		UE_LOG(LogVoxelWorld, Log, TEXT("VoxelWorld: NavMesh AgentMaxStepHeight -> %.1f (BlockSize=%.1f), generator rekonstruiran"), RequiredStepHeight, BlockSize);
 	}
 }
 
@@ -2668,7 +2668,7 @@ ABlock* AVoxelWorld::PromoteToActor(FIntVector Pos)
 	const FBlockDefinition* BlockDefinition = Registry->GetBlockDefinition(Type);
 	if (!BlockDefinition)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("BlockRegistry: No definition for block type %d"), (int32)Type);
+		UE_LOG(LogVoxelWorld, Warning, TEXT("BlockRegistry: No definition for block type %d"), (int32)Type);
 		return nullptr;
 	}
 
@@ -2772,7 +2772,7 @@ FChunkInstanceSet* AVoxelWorld::EnsureChunkInstanceSet(FVoxelChunk& Chunk, FBloc
 	UStaticMesh* Mesh = Assets && Def ? GetModelMesh(Type, Key.Model) : nullptr;
 	if (!Mesh)
 	{
-		UE_LOG(LogTemp, Error, TEXT("EnsureChunkInstanceSet: tip %d (model %d) nema mesh/definiciju - bez vizuala"), (int32)Type, (int32)Key.Model);
+		UE_LOG(LogVoxelWorld, Error, TEXT("EnsureChunkInstanceSet: tip %d (model %d) nema mesh/definiciju - bez vizuala"), (int32)Type, (int32)Key.Model);
 		Sets.Add(Key);   // marker da ne pokusavamo ponovno
 		return nullptr;
 	}
@@ -2858,7 +2858,7 @@ void AVoxelWorld::AddBlockInstance(FIntVector Pos, EBlockType Type)
 	// AddInstance appenda na kraj pa indeks mora pratiti nas paralelni niz
 	if (Index != Set->InstanceToGrid.Num())
 	{
-		UE_LOG(LogTemp, Error, TEXT("AddBlockInstance: index desync (%d != %d) za tip %d"),
+		UE_LOG(LogVoxelWorld, Error, TEXT("AddBlockInstance: index desync (%d != %d) za tip %d"),
 			Index, Set->InstanceToGrid.Num(), (int32)Type);
 	}
 
@@ -3398,7 +3398,7 @@ bool AVoxelWorld::PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint16 
 	FVoxelChunk* Chunk = FindChunk(GridToChunk(GridPosition));
 	if (!Chunk || Chunk->State != EChunkState::Applied)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("PlaceBlockAt: chunk za (%d,%d,%d) nije ucitan - blok odbijen"),
+		UE_LOG(LogVoxelWorld, Warning, TEXT("PlaceBlockAt: chunk za (%d,%d,%d) nije ucitan - blok odbijen"),
 			GridPosition.X, GridPosition.Y, GridPosition.Z);
 		return false;
 	}
@@ -3410,7 +3410,7 @@ bool AVoxelWorld::PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint16 
 	const FBlockAssets* Assets = BlockAssetCache.Find(Type);
 	if (!Assets || !Assets->Mesh)
 	{
-		UE_LOG(LogTemp, Error, TEXT("PlaceBlockAt: No mesh for block type %d at (%d,%d,%d)"),
+		UE_LOG(LogVoxelWorld, Error, TEXT("PlaceBlockAt: No mesh for block type %d at (%d,%d,%d)"),
 			(int32)Type, GridPosition.X, GridPosition.Y, GridPosition.Z);
 		return false;
 	}
@@ -3519,9 +3519,9 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 		const FString Name = Registry ? Registry->GetBiome(Index).Name.ToString() : FString::FromInt(Index);
 		Counts += FString::Printf(TEXT(" %s=%d"), *Name, ColumnsPerBiome[Index]);
 	}
-	UE_LOG(LogTemp, Warning, TEXT("[BIOME] %dx%d stupaca oko (0,0):%s | visina %d..%d"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] %dx%d stupaca oko (0,0):%s | visina %d..%d"),
 		HalfSize * 2, HalfSize * 2, *Counts, MinHeight, MaxHeight);
-	UE_LOG(LogTemp, Warning, TEXT("[BIOME] CRC stupci=%08X teren(%dx%d chunkova)=%08X | biom iz ucitanih chunkova za %d stupaca, chunk!=formula: %d"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] CRC stupci=%08X teren(%dx%d chunkova)=%08X | biom iz ucitanih chunkova za %d stupaca, chunk!=formula: %d"),
 		ColumnCrc, TerrainChunkRadius * 2, TerrainChunkRadius * 2, TerrainCrc, ColumnsFromChunks, BiomeMismatches);
 
 	// Siroko podrucje (planine su rijetke na 256x256): udio bioma, najvisa
@@ -3579,7 +3579,7 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 		const FString Name = Registry ? Registry->GetBiome(Index).Name.ToString() : FString::FromInt(Index);
 		WideShares += FString::Printf(TEXT(" %s=%.1f%%"), *Name, WidePerBiome[Index] * 100.f / WideSamples);
 	}
-	UE_LOG(LogTemp, Warning, TEXT("[BIOME] %dx%d (uzorak svakih %d):%s | planina dize %.1f%% | najvise Z=%d na (%d,%d)"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] %dx%d (uzorak svakih %d):%s | planina dize %.1f%% | najvise Z=%d na (%d,%d)"),
 		WideHalf * 2, WideHalf * 2, WideStep, *WideShares, LiftedSamples * 100.f / WideSamples,
 		Highest.Z, Highest.X, Highest.Y);
 
@@ -3590,10 +3590,10 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 	{
 		return ContinentSamples[FMath::Clamp(FMath::FloorToInt32(P * ContinentSamples.Num()), 0, ContinentSamples.Num() - 1)];
 	};
-	UE_LOG(LogTemp, Warning, TEXT("[BIOME] more (SeaLevel=%d): pod vodom %.1f%% stupaca, od toga lokve u kopnenim biomima %.1f%% | najdublje dno Z=%d"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] more (SeaLevel=%d): pod vodom %.1f%% stupaca, od toga lokve u kopnenim biomima %.1f%% | najdublje dno Z=%d"),
 		SeaLevel, UnderwaterSamples * 100.f / WideSamples, LandBiomeUnderwater * 100.f / WideSamples,
 		UnderwaterSamples > 0 ? DeepestFloor : SeaLevel);
-	UE_LOG(LogTemp, Warning, TEXT("[BIOME] kontinentalnost: min %.3f p10 %.3f p25 %.3f p50 %.3f p75 %.3f p90 %.3f max %.3f (ocean < %.2f, obala < %.2f)"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] kontinentalnost: min %.3f p10 %.3f p25 %.3f p50 %.3f p75 %.3f p90 %.3f max %.3f (ocean < %.2f, obala < %.2f)"),
 		ContinentSamples[0], Percentile(0.1f), Percentile(0.25f), Percentile(0.5f), Percentile(0.75f), Percentile(0.9f),
 		ContinentSamples.Last(), OceanContinentalness, CoastContinentalness);
 
@@ -3608,7 +3608,7 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 		PeakTops += FString::Printf(TEXT(" %s=%.1f%%"),
 			*StaticEnum<EBlockType>()->GetNameStringByValue((int64)Pair.Key), Pair.Value * 100.f / PeakTopTotal);
 	}
-	UE_LOG(LogTemp, Warning, TEXT("[BIOME] povrsina vrhova (%d uzoraka):%s"), PeakTopTotal, *PeakTops);
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] povrsina vrhova (%d uzoraka):%s"), PeakTopTotal, *PeakTops);
 
 	TArray<int32> TreesPerBiome;
 	TreesPerBiome.SetNumZeroed(WidePerBiome.Num());
@@ -3634,35 +3634,35 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 		const FString Name = Registry ? Registry->GetBiome(Index).Name.ToString() : FString::FromInt(Index);
 		TreeCounts += FString::Printf(TEXT(" %s=%d"), *Name, TreesPerBiome[Index]);
 	}
-	UE_LOG(LogTemp, Warning, TEXT("[BIOME] stabla u %dx%d:%s"), WideHalf * 2, WideHalf * 2, *TreeCounts);
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] stabla u %dx%d:%s"), WideHalf * 2, WideHalf * 2, *TreeCounts);
 
 	FIntPoint Ocean;
 	if (FindNearestBiomeColumn(CachedGenParams.OceanBiome, Ocean))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[BIOME] najblizi ocean od (0,0): (%d,%d) dno Z=%d, udaljenost %.0f blokova -> voxel.tp %d %d"),
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] najblizi ocean od (0,0): (%d,%d) dno Z=%d, udaljenost %.0f blokova -> voxel.tp %d %d"),
 			Ocean.X, Ocean.Y, GetTerrainHeightAt(Ocean.X, Ocean.Y), FVector2D(Ocean).Size(), Ocean.X, Ocean.Y);
 	}
 	else
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[BIOME] nema oceana unutar +-1024 od (0,0)"));
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] nema oceana unutar +-1024 od (0,0)"));
 	}
 
 	FIntPoint Coast;
 	if (FindNearestBiomeColumn(CachedGenParams.CoastBiome, Coast))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[BIOME] najbliza obala od (0,0): (%d,%d) Z=%d, udaljenost %.0f blokova -> voxel.tp %d %d"),
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] najbliza obala od (0,0): (%d,%d) Z=%d, udaljenost %.0f blokova -> voxel.tp %d %d"),
 			Coast.X, Coast.Y, GetTerrainHeightAt(Coast.X, Coast.Y), FVector2D(Coast).Size(), Coast.X, Coast.Y);
 	}
 
 	FIntPoint Peak;
 	if (FindNearestBiomeColumn(CachedGenParams.PeakBiome, Peak))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[BIOME] najblizi vrh od (0,0): (%d,%d) Z=%d, udaljenost %.0f blokova -> voxel.tp %d %d"),
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] najblizi vrh od (0,0): (%d,%d) Z=%d, udaljenost %.0f blokova -> voxel.tp %d %d"),
 			Peak.X, Peak.Y, GetTerrainHeightAt(Peak.X, Peak.Y), FVector2D(Peak).Size(), Peak.X, Peak.Y);
 	}
 	else
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[BIOME] nema bioma vrhova unutar +-1024 od (0,0)"));
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] nema bioma vrhova unutar +-1024 od (0,0)"));
 	}
 }
 
@@ -3734,7 +3734,7 @@ void AVoxelWorld::BuildBlockAssetCache()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[PERF] 1/4 Assets     -- registry nedostupan --"));
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] 1/4 Assets     -- registry nedostupan --"));
 		return;
 	}
 
@@ -3807,7 +3807,7 @@ void AVoxelWorld::BuildBlockAssetCache()
 			else
 			{
 				Failed++;
-				UE_LOG(LogTemp, Warning, TEXT("[PERF]     NEUSPJEH: %s"), *Paths[i]->ToString());
+				UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF]     NEUSPJEH: %s"), *Paths[i]->ToString());
 			}
 		}
 	}
@@ -3817,20 +3817,20 @@ void AVoxelWorld::BuildBlockAssetCache()
 		TEXT("/Game/Blocks/Materials/MPC_BlockLight.MPC_BlockLight"));
 	if (!BlockLightCollection)
 	{
-		UE_LOG(LogTemp, Error, TEXT("VoxelWorld: nema MPC_BlockLight - pokreni Tools > MinecraftClone > Build Block Materials"));
+		UE_LOG(LogVoxelWorld, Error, TEXT("VoxelWorld: nema MPC_BlockLight - pokreni Tools > MinecraftClone > Build Block Materials"));
 	}
 
 	WaterMaterialLoaded = WaterMaterial.LoadSynchronous();
 	if (!WaterMaterialLoaded)
 	{
-		UE_LOG(LogTemp, Error, TEXT("VoxelWorld: materijal vode %s ne postoji - pokreni Tools > MinecraftClone > Build Water Material"),
+		UE_LOG(LogVoxelWorld, Error, TEXT("VoxelWorld: materijal vode %s ne postoji - pokreni Tools > MinecraftClone > Build Water Material"),
 			*WaterMaterial.ToString());
 	}
 
 	bAssetCacheReady = true;
 
 	const double ElapsedMs = (FPlatformTime::Seconds() - Start) * 1000.0;
-	UE_LOG(LogTemp, Warning, TEXT("[PERF] 1/4 Assets     %8.1f ms   %6d ucitano, %d neuspjelo (%d definicija)"),
+	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] 1/4 Assets     %8.1f ms   %6d ucitano, %d neuspjelo (%d definicija)"),
 		ElapsedMs, Resolved, Failed, AllBlocks.Num());
 }
 
@@ -3942,7 +3942,7 @@ void AVoxelWorld::SpawnEnemies()
 	}
 	if (!IsOpenGroundColumn(RandX, RandY))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("VoxelWorld: nema kopna za zombija oko spawna - preskacem"));
+		UE_LOG(LogVoxelWorld, Warning, TEXT("VoxelWorld: nema kopna za zombija oko spawna - preskacem"));
 		return;
 	}
 	int32 SpawnZ = GetGroundHeightAt(RandX, RandY) + 1;
@@ -3957,7 +3957,7 @@ void AVoxelWorld::SpawnEnemies()
 
 	if (Zombie)
 	{
-		UE_LOG(LogTemp, Log, TEXT("VoxelWorld: Spawned zombie at (%d, %d, %d)"), RandX, RandY, SpawnZ);
+		UE_LOG(LogVoxelWorld, Log, TEXT("VoxelWorld: Spawned zombie at (%d, %d, %d)"), RandX, RandY, SpawnZ);
 	}
 }
 
@@ -3967,7 +3967,7 @@ void AVoxelWorld::SpawnMobs()
 {
 	if (MobSpawns.Num() == 0)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("VoxelWorld: MobSpawns list is empty, skipping mob spawn"));
+		UE_LOG(LogVoxelWorld, Warning, TEXT("VoxelWorld: MobSpawns list is empty, skipping mob spawn"));
 		return;
 	}
 
@@ -3975,7 +3975,7 @@ void AVoxelWorld::SpawnMobs()
 	{
 		if (!Entry.MobClass)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("VoxelWorld: MobSpawns entry has no class set, skipping"));
+			UE_LOG(LogVoxelWorld, Warning, TEXT("VoxelWorld: MobSpawns entry has no class set, skipping"));
 			continue;
 		}
 
@@ -4018,7 +4018,7 @@ void AVoxelWorld::SpawnMobs()
 			}
 		}
 
-		UE_LOG(LogTemp, Log, TEXT("VoxelWorld: Spawned %d/%d %s"),
+		UE_LOG(LogVoxelWorld, Log, TEXT("VoxelWorld: Spawned %d/%d %s"),
 			SpawnedCount, Entry.Count, *Entry.MobClass->GetName());
 	}
 }

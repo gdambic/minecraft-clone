@@ -27,7 +27,7 @@ public:
 	AFallingBlock();
 
 	/** Postavi blok koji pada iz celije Pos. */
-	void Init(const FIntVector& Pos, EBlockType Type, uint16 State, UStaticMesh* Mesh, UMaterialInterface* Material, const FVector& WorldLocation, float BlockSize);
+	void Init(const FIntVector& Pos, EBlockType Type, uint16 State, UStaticMesh* Mesh, UMaterialInterface* Material, const FVector& WorldLocation);
 
 	/**
 	 * Jedan tick pada, redom kao FallingBlockEntity.tick: gravitacija, pomak,
@@ -64,7 +64,6 @@ private:
 	/** Tickova od pocetka pada */
 	int32 Time = 0;
 
-	/** Polozaj sredista celije (GridX, GridY, 0) u svijetu i velicina bloka, za prikaz */
+	/** Polozaj sredista celije (GridX, GridY, 0) u svijetu, za prikaz */
 	FVector ColumnOrigin = FVector::ZeroVector;
-	float BlockSizeUU = 100.f;
 };

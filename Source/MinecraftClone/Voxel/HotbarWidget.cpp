@@ -10,6 +10,7 @@
 #include "VoxelWorld.h"
 #include "BlockRegistry.h"
 #include "Engine/DataTable.h"
+#include "MinecraftClone.h"
 
 void UHotbarWidget::NativeConstruct()
 {
@@ -83,13 +84,13 @@ void UHotbarWidget::CreateHotbarSlots()
 {
 	if (!SlotContainer)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UHotbarWidget::CreateHotbarSlots - SlotContainer is not bound!"));
+		UE_LOG(LogVoxelUI, Warning, TEXT("UHotbarWidget::CreateHotbarSlots - SlotContainer is not bound!"));
 		return;
 	}
 
 	if (!InventorySlotWidgetClass)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UHotbarWidget::CreateHotbarSlots - InventorySlotWidgetClass is not set!"));
+		UE_LOG(LogVoxelUI, Warning, TEXT("UHotbarWidget::CreateHotbarSlots - InventorySlotWidgetClass is not set!"));
 		return;
 	}
 
@@ -331,7 +332,7 @@ void UHotbarWidget::UpdateItemNameHighlight(bool bAllowShow)
 			SelectedItemName->SetText(Name);
 		}
 		ItemNameTimeLeft = ItemNameDisplayTime;
-		UE_LOG(LogTemp, Log, TEXT("[ITEMNAME] prikaz \"%s\" na %.2f s"), *Name.ToString(), ItemNameDisplayTime);
+		UE_LOG(LogVoxelUI, Log, TEXT("[ITEMNAME] prikaz \"%s\" na %.2f s"), *Name.ToString(), ItemNameDisplayTime);
 	}
 
 	LastHighlightedItem = CurrentItem;

@@ -17,6 +17,7 @@
 #include "Pig.h"
 #include "Sheep.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -50,14 +51,14 @@ float AVoxelWorld::RunBlastFurnaceTest()
 	UInventoryComponent* Inventory = Player ? Player->GetInventoryComponent() : nullptr;
 	if (!Player || !Registry || !Recipes || !Inventory)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[BLAST] test: nema igraca, registryja ili recepata"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[BLAST] test: nema igraca, registryja ili recepata"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[BLAST] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[BLAST] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const UEnum* ItemEnum = StaticEnum<EItemType>();
@@ -211,7 +212,7 @@ float AVoxelWorld::RunBlastFurnaceTest()
 		{
 			DestroyBlockAt(Block, false);
 		}
-		UE_LOG(LogTemp, Log, TEXT("[BLAST] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[BLAST] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
 		return 1.0f;
 	}
 	const auto Step = [&](const FIntVector& Pos, FBlockEntity& Data, int32 Ticks)
@@ -506,6 +507,6 @@ float AVoxelWorld::RunBlastFurnaceTest()
 		DestroyBlockAt(Block, /*bDropItems=*/false);
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[BLAST] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[BLAST] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.0f;
 }

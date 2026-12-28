@@ -14,6 +14,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "LootTable.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -223,14 +224,14 @@ float AVoxelWorld::RunCompostTest()
 	const FBlockDefinition* Pot = Registry ? Registry->GetBlockDefinition(EBlockType::FlowerPot) : nullptr;
 	if (!Player || !Registry || !Recipes || !Inventory || !Composter || !Pot)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[COMPOST] test: nema igraca, registryja, recepata, inventara ili definicija"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[COMPOST] test: nema igraca, registryja, recepata, inventara ili definicija"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[COMPOST] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[COMPOST] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto ItemName = [](EItemType Item) { return StaticEnum<EItemType>()->GetNameStringByValue((int64)Item); };
@@ -550,6 +551,6 @@ float AVoxelWorld::RunCompostTest()
 		}
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[COMPOST] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[COMPOST] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.f;
 }

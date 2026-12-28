@@ -11,6 +11,7 @@
 #include "ItemDrop.h"
 #include "Kismet/GameplayStatics.h"
 #include "ProfilingDebugging/MiscTrace.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -103,7 +104,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelPerfProbeCmd(
 		{
 			if (Args.Num() < 6)
 			{
-				UE_LOG(LogTemp, Warning, TEXT("[PERFPROBE] ocekujem X Y Z yaw pitch radijus [smirivanje] [mjerenje]"));
+				UE_LOG(LogVoxelWorld, Warning, TEXT("[PERFPROBE] ocekujem X Y Z yaw pitch radijus [smirivanje] [mjerenje]"));
 				return;
 			}
 			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
@@ -118,7 +119,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelPerfProbeCmd(
 void AVoxelWorld::RunPerfProbe(const FIntVector& Target, float Yaw, float Pitch, int32 DeepRadius, float SettleSeconds, float MeasureSeconds)
 {
 	UndergroundVisualRadius = DeepRadius;
-	UE_LOG(LogTemp, Log, TEXT("[PERFPROBE] radijus podzemlja %d, cilj (%d,%d,%d) yaw %.0f pitch %.0f"),
+	UE_LOG(LogVoxelWorld, Log, TEXT("[PERFPROBE] radijus podzemlja %d, cilj (%d,%d,%d) yaw %.0f pitch %.0f"),
 		DeepRadius, Target.X, Target.Y, Target.Z, Yaw, Pitch);
 
 	// Prvo pricekati da se svijet oko spawna slozi, pa tek onda teleport (svjezi chunkovi grade se s novim radijusom)
@@ -161,7 +162,7 @@ void AVoxelWorld::RunPerfProbe(const FIntVector& Target, float Yaw, float Pitch,
 			Player->SetCreativeFlying(true);
 			Player->SetActorLocation(GridToWorld(Spot.X, Spot.Y, Spot.Z) + FVector(50.f, 50.f, 100.f), false, nullptr, ETeleportType::TeleportPhysics);
 			Controller->SetControlRotation(FRotator(Pitch, Yaw, 0.f));
-			UE_LOG(LogTemp, Log, TEXT("[PERFPROBE] igrac na (%d,%d,%d)%s"), Spot.X, Spot.Y, Spot.Z, bFound ? TEXT("") : TEXT(" (zrak nije nadjen)"));
+			UE_LOG(LogVoxelWorld, Log, TEXT("[PERFPROBE] igrac na (%d,%d,%d)%s"), Spot.X, Spot.Y, Spot.Z, bFound ? TEXT("") : TEXT(" (zrak nije nadjen)"));
 
 			const float MeasureStart = PerfRecorder.Now() + SettleSeconds;
 
@@ -197,7 +198,7 @@ void AVoxelWorld::RunPerfProbe(const FIntVector& Target, float Yaw, float Pitch,
 						DeepBuilt += F.DeepSectionsBuilt;
 					}
 					const double N = FMath::Max(Count, 1);
-					UE_LOG(LogTemp, Log, TEXT("[PERFPROBE] rezultat radijus %d na (%d,%d,%d): %d frameova, %.1f FPS, frame %.2f ms, game %.2f, render %.2f, gpu %.2f, svijet %.2f ms, draw %.0f, instanci %d, odsjecaka izgradeno %d"),
+					UE_LOG(LogVoxelWorld, Log, TEXT("[PERFPROBE] rezultat radijus %d na (%d,%d,%d): %d frameova, %.1f FPS, frame %.2f ms, game %.2f, render %.2f, gpu %.2f, svijet %.2f ms, draw %.0f, instanci %d, odsjecaka izgradeno %d"),
 						UndergroundVisualRadius, Spot.X, Spot.Y, Spot.Z, Count, 1000.0 / (Delta / N), Delta / N, Game / N, Render / N, Gpu / N,
 						World / N, Draw / N, Instances, DeepBuilt);
 					TRACE_END_REGION(TEXT("PerfProbe"));

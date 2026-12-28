@@ -4,6 +4,7 @@
 #include "BehaviorTree/BehaviorTreeComponent.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "VoxelNavigation.h"
+#include "MinecraftClone.h"
 
 // Static key names
 const FName AMobAIController::ThreatActorKey = FName("ThreatActor");
@@ -36,7 +37,7 @@ void AMobAIController::OnPossess(APawn* InPawn)
 	AMobBase* Mob = Cast<AMobBase>(InPawn);
 	if (!Mob)
 	{
-		UE_LOG(LogTemp, Error, TEXT("MobAIController: Possessed pawn is not an AMobBase!"));
+		UE_LOG(LogVoxelCreatures, Error, TEXT("MobAIController: Possessed pawn is not an AMobBase!"));
 		return;
 	}
 
@@ -44,7 +45,7 @@ void AMobAIController::OnPossess(APawn* InPawn)
 	UBehaviorTree* BehaviorTree = Mob->GetBehaviorTree();
 	if (!BehaviorTree)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("MobAIController: No BehaviorTree set on %s"), *Mob->GetName());
+		UE_LOG(LogVoxelCreatures, Warning, TEXT("MobAIController: No BehaviorTree set on %s"), *Mob->GetName());
 		return;
 	}
 
@@ -52,12 +53,12 @@ void AMobAIController::OnPossess(APawn* InPawn)
 	if (BehaviorTree->BlackboardAsset)
 	{
 		BlackboardComponent->InitializeBlackboard(*BehaviorTree->BlackboardAsset);
-		UE_LOG(LogTemp, Log, TEXT("MobAIController: Blackboard initialized for %s"), *Mob->GetName());
+		UE_LOG(LogVoxelCreatures, Log, TEXT("MobAIController: Blackboard initialized for %s"), *Mob->GetName());
 	}
 
 	// Start behavior tree
 	BehaviorTreeComponent->StartTree(*BehaviorTree);
-	UE_LOG(LogTemp, Log, TEXT("MobAIController: Started BehaviorTree for %s"), *Mob->GetName());
+	UE_LOG(LogVoxelCreatures, Log, TEXT("MobAIController: Started BehaviorTree for %s"), *Mob->GetName());
 }
 
 void AMobAIController::OnUnPossess()

@@ -4,13 +4,13 @@
 #include "GameFramework/Character.h"
 #include "VoxelWorld.h"
 #include "BlockRegistry.h"
+#include "VoxelConstants.h"
 
 namespace
 {
 	// Vanilla po ticku (20/s): vodoravna brzina x0.91 (LivingEntity.travelInAir),
 	// okomita x0.6 (Player.travel u letu). Kao potencija s 20*dt brzina prati
 	// istu krivulju neovisno o broju frameova.
-	constexpr float TicksPerSecond = 20.0f;
 	constexpr float HorizontalDragPerTick = 0.91f;
 	constexpr float VerticalDragPerTick = 0.6f;
 
@@ -25,7 +25,7 @@ namespace
 	// U zraku lik ubrzava s flyingSpeed 0.02 umjesto brzine hoda 0.1 (igrac; sprint mijenja oboje jednako)
 	constexpr float AirAccelerationRatio = 0.2f;
 	// Pad u paucini: brzina iz mirovanja (0 - 0.08) * 0.98 puta 0.05 = 0.00392 bloka/tick = 7.84 UU/s
-	constexpr float WebFallSpeed = (float)(Gravity * VerticalDrag) * WebVertical * TicksPerSecond * 100.f;
+	constexpr float WebFallSpeed = (float)(Gravity * VerticalDrag) * WebVertical * VoxelConstants::TicksPerSecond * VoxelConstants::BlockSize;
 }
 
 float UVoxelCharacterMovement::SlimeStepFactor()
@@ -203,7 +203,7 @@ void UVoxelCharacterMovement::CalcVelocity(float DeltaTime, float Friction, bool
 			float Retention = 0.f;
 			const float Ratio = MinecraftGroundSpeedRatio(BlockFriction, bSlimeStep, &Retention);
 			const FVector Target = GetMoveInput() * GetMaxSpeed() * Ratio;
-			const float Keep = FMath::Pow(Retention, DeltaTime * TicksPerSecond);
+			const float Keep = FMath::Pow(Retention, DeltaTime * VoxelConstants::TicksPerSecond);
 			Velocity.X = Target.X + (Velocity.X - Target.X) * Keep;
 			Velocity.Y = Target.Y + (Velocity.Y - Target.Y) * Keep;
 			return;
@@ -225,7 +225,7 @@ void UVoxelCharacterMovement::CalcVelocity(float DeltaTime, float Friction, bool
 	const float VerticalInput = (bFlyUp ? 1.f : 0.f) - (bFlyDown ? 1.f : 0.f);
 	const float TargetZ = VerticalInput * CreativeFlyVerticalSpeed;
 
-	const float Ticks = DeltaTime * TicksPerSecond;
+	const float Ticks = DeltaTime * VoxelConstants::TicksPerSecond;
 	const float HorizontalKeep = FMath::Pow(HorizontalDragPerTick, Ticks);
 	const float VerticalKeep = FMath::Pow(VerticalDragPerTick, Ticks);
 
@@ -377,13 +377,13 @@ void UVoxelCharacterMovement::ProcessLanded(const FHitResult& Hit, float Remaini
 		return;
 	}
 	const float GravityAbs = FMath::Abs(GetGravityZ());
-	const float FallBlocks = (float)(Impact.Z * Impact.Z) / (2.f * GravityAbs) / 100.f;
+	const float FallBlocks = (float)(Impact.Z * Impact.Z) / (2.f * GravityAbs) / VoxelConstants::BlockSize;
 	const float Rise = MinecraftSlimeBounceHeight(FallBlocks);
 	if (Rise <= 0.f)
 	{
 		return;
 	}
-	CharacterOwner->LaunchCharacter(FVector(Impact.X, Impact.Y, FMath::Sqrt(2.f * GravityAbs * Rise * 100.f)), true, true);
+	CharacterOwner->LaunchCharacter(FVector(Impact.X, Impact.Y, FMath::Sqrt(2.f * GravityAbs * Rise * VoxelConstants::BlockSize)), true, true);
 }
 
 FVector UVoxelCharacterMovement::NewFallVelocity(const FVector& InitialVelocity, const FVector& InGravity, float DeltaTime) const

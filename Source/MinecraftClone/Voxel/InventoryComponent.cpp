@@ -1,5 +1,4 @@
 #include "InventoryComponent.h"
-#include "Engine/DataTable.h"
 #include "Engine/Engine.h"
 #include "BlockRegistry.h"
 #include "CraftingRecipe.h"
@@ -8,6 +7,7 @@
 #include "Algo/Reverse.h"
 #include "Kismet/GameplayStatics.h"
 #include "VoxelWorld.h"
+#include "MinecraftClone.h"
 
 UInventoryComponent::UInventoryComponent()
 {
@@ -298,7 +298,7 @@ void UInventoryComponent::UpdateCraftingOutput()
 	UCraftingRecipeRegistry* RecipeRegistry = UCraftingRecipeRegistry::Get(GetOwner());
 	if (!RecipeRegistry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UpdateCraftingOutput: No recipe registry available"));
+		UE_LOG(LogVoxelInventory, Warning, TEXT("UpdateCraftingOutput: No recipe registry available"));
 		CurrentRecipe = nullptr;
 		if (!OutputSlot->IsEmpty())
 		{
@@ -320,7 +320,7 @@ void UInventoryComponent::UpdateCraftingOutput()
 		OutputSlot->ItemType = CurrentRecipe->Result.ItemType;
 		OutputSlot->Quantity = CurrentRecipe->Result.Count;
 		BroadcastSlotChanged(CraftingOutputIndex);
-		UE_LOG(LogTemp, Log, TEXT("UpdateCraftingOutput: Matched recipe '%s', output: %d x %d"),
+		UE_LOG(LogVoxelInventory, Log, TEXT("UpdateCraftingOutput: Matched recipe '%s', output: %d x %d"),
 			*CurrentRecipe->RecipeId, (int32)OutputSlot->ItemType, OutputSlot->Quantity);
 	}
 	else
@@ -330,7 +330,7 @@ void UInventoryComponent::UpdateCraftingOutput()
 		{
 			OutputSlot->Clear();
 			BroadcastSlotChanged(CraftingOutputIndex);
-			UE_LOG(LogTemp, Log, TEXT("UpdateCraftingOutput: No matching recipe, cleared output"));
+			UE_LOG(LogVoxelInventory, Log, TEXT("UpdateCraftingOutput: No matching recipe, cleared output"));
 		}
 	}
 }
@@ -550,7 +550,7 @@ void UInventoryComponent::SetActiveCraftingGridSize(int32 NewSize)
 	ActiveCraftingGridSize = NewSize;
 	UpdateCraftingOutput();
 
-	UE_LOG(LogTemp, Log, TEXT("SetActiveCraftingGridSize: %d"), NewSize);
+	UE_LOG(LogVoxelInventory, Log, TEXT("SetActiveCraftingGridSize: %d"), NewSize);
 }
 
 void UInventoryComponent::ReturnCraftingInputToInventory()
@@ -723,27 +723,6 @@ int32 UInventoryComponent::GetMaxStackSize(EItemType ItemType) const
 	return 64;
 }
 
-FItemData UInventoryComponent::GetItemData(EItemType ItemType, UDataTable* ItemDataTable)
-{
-	if (!ItemDataTable)
-	{
-		return FItemData();
-	}
-
-	// Pretvori enum u string za Row Name
-	FString RowName = UEnum::GetValueAsString(ItemType);
-	// Ukloni "EItemType::" prefix ako postoji
-	RowName.RemoveFromStart(TEXT("EItemType::"));
-
-	FItemData* FoundRow = ItemDataTable->FindRow<FItemData>(FName(*RowName), TEXT("GetItemData"));
-	if (FoundRow)
-	{
-		return *FoundRow;
-	}
-
-	return FItemData();
-}
-
 // ==================== Held Item API ====================
 
 bool UInventoryComponent::TakeCraftingOutput()
@@ -752,7 +731,7 @@ bool UInventoryComponent::TakeCraftingOutput()
 
 	if (OutputSlot->IsEmpty())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("TakeCraftingOutput FAILED: Output slot is empty"));
+		UE_LOG(LogVoxelInventory, Warning, TEXT("TakeCraftingOutput FAILED: Output slot is empty"));
 		return false;
 	}
 
@@ -782,13 +761,13 @@ bool UInventoryComponent::TakeCraftingOutput()
 	// Ažuriraj output za sljedeći item
 	UpdateCraftingOutput();
 
-	UE_LOG(LogTemp, Log, TEXT("TakeCraftingOutput SUCCESS: %d u ruci"), HeldItem.Quantity);
+	UE_LOG(LogVoxelInventory, Log, TEXT("TakeCraftingOutput SUCCESS: %d u ruci"), HeldItem.Quantity);
 	return true;
 }
 
 bool UInventoryComponent::PickUpItem(int32 SlotIndex)
 {
-	UE_LOG(LogTemp, Warning, TEXT("PickUpItem called with SlotIndex: %d"), SlotIndex);
+	UE_LOG(LogVoxelInventory, Warning, TEXT("PickUpItem called with SlotIndex: %d"), SlotIndex);
 
 	// Output slot: craftaj u ruku (radi i kad ruka vec drzi isti item)
 	if (IsCraftingOutputSlot(SlotIndex))
@@ -803,18 +782,18 @@ bool UInventoryComponent::PickUpItem(int32 SlotIndex)
 	// Ako već držimo item, ne možemo uzeti drugi
 	if (!HeldItem.IsEmpty())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("PickUpItem FAILED: Already holding item"));
+		UE_LOG(LogVoxelInventory, Warning, TEXT("PickUpItem FAILED: Already holding item"));
 		return false;
 	}
 
 	// Provjeri valjanost indexa
 	if (!IsValidSlotIndex(SlotIndex))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("PickUpItem FAILED: Invalid slot index %d"), SlotIndex);
+		UE_LOG(LogVoxelInventory, Warning, TEXT("PickUpItem FAILED: Invalid slot index %d"), SlotIndex);
 		return false;
 	}
 
-	UE_LOG(LogTemp, Warning, TEXT("PickUpItem: IsCraftingSlot=%d"), IsCraftingSlotIndex(SlotIndex) ? 1 : 0);
+	UE_LOG(LogVoxelInventory, Warning, TEXT("PickUpItem: IsCraftingSlot=%d"), IsCraftingSlotIndex(SlotIndex) ? 1 : 0);
 
 	// Dohvati referencu na odgovarajući slot
 	FInventorySlot* TargetSlot = FindSlotPtr(SlotIndex);
@@ -822,7 +801,7 @@ bool UInventoryComponent::PickUpItem(int32 SlotIndex)
 	// Ako je slot prazan, nema što uzeti
 	if (TargetSlot->IsEmpty())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("PickUpItem FAILED: Slot %d is empty"), SlotIndex);
+		UE_LOG(LogVoxelInventory, Warning, TEXT("PickUpItem FAILED: Slot %d is empty"), SlotIndex);
 		return false;
 	}
 
@@ -840,29 +819,29 @@ bool UInventoryComponent::PickUpItem(int32 SlotIndex)
 		UpdateCraftingOutput();
 	}
 
-	UE_LOG(LogTemp, Warning, TEXT("PickUpItem SUCCESS: Picked up %d items from slot %d"), HeldItem.Quantity, SlotIndex);
+	UE_LOG(LogVoxelInventory, Warning, TEXT("PickUpItem SUCCESS: Picked up %d items from slot %d"), HeldItem.Quantity, SlotIndex);
 	return true;
 }
 
 bool UInventoryComponent::PlaceItem(int32 SlotIndex)
 {
-	UE_LOG(LogTemp, Warning, TEXT("PlaceItem called with SlotIndex: %d"), SlotIndex);
+	UE_LOG(LogVoxelInventory, Warning, TEXT("PlaceItem called with SlotIndex: %d"), SlotIndex);
 
 	// Ako ne držimo ništa, nema što spustiti
 	if (HeldItem.IsEmpty())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("PlaceItem FAILED: Not holding any item"));
+		UE_LOG(LogVoxelInventory, Warning, TEXT("PlaceItem FAILED: Not holding any item"));
 		return false;
 	}
 
 	// Provjeri valjanost indexa
 	if (!IsValidSlotIndex(SlotIndex))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("PlaceItem FAILED: Invalid slot index %d, IsCrafting=%d"), SlotIndex, IsCraftingSlotIndex(SlotIndex) ? 1 : 0);
+		UE_LOG(LogVoxelInventory, Warning, TEXT("PlaceItem FAILED: Invalid slot index %d, IsCrafting=%d"), SlotIndex, IsCraftingSlotIndex(SlotIndex) ? 1 : 0);
 		return false;
 	}
 
-	UE_LOG(LogTemp, Warning, TEXT("PlaceItem: Valid slot, IsCraftingSlot=%d"), IsCraftingSlotIndex(SlotIndex) ? 1 : 0);
+	UE_LOG(LogVoxelInventory, Warning, TEXT("PlaceItem: Valid slot, IsCraftingSlot=%d"), IsCraftingSlotIndex(SlotIndex) ? 1 : 0);
 
 	// Output slot ne prima iteme - klik punom rukom craftaj i nadopunjuje ruku
 	if (IsCraftingOutputSlot(SlotIndex))
@@ -873,7 +852,7 @@ bool UInventoryComponent::PlaceItem(int32 SlotIndex)
 	// Ne dozvoli stavljanje u neaktivni crafting slot (npr. 3x3 slotovi dok je aktivan 2x2)
 	if (IsCraftingSlotIndex(SlotIndex) && !IsCraftingInputSlot(SlotIndex))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("PlaceItem FAILED: Crafting slot %d nije aktivan (grid %dx%d)"),
+		UE_LOG(LogVoxelInventory, Warning, TEXT("PlaceItem FAILED: Crafting slot %d nije aktivan (grid %dx%d)"),
 			SlotIndex, ActiveCraftingGridSize, ActiveCraftingGridSize);
 		return false;
 	}
@@ -901,7 +880,7 @@ bool UInventoryComponent::PlaceItem(int32 SlotIndex)
 		const int32 Space = GetMaxStackSize(HeldItem.ItemType) - TargetSlot->Quantity;
 		if (Space <= 0)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("PlaceItem FAILED: Slot %d is already full"), SlotIndex);
+			UE_LOG(LogVoxelInventory, Warning, TEXT("PlaceItem FAILED: Slot %d is already full"), SlotIndex);
 			return false;
 		}
 
@@ -916,7 +895,7 @@ bool UInventoryComponent::PlaceItem(int32 SlotIndex)
 			HeldItemSlotIndex = -1;
 		}
 
-		UE_LOG(LogTemp, Warning, TEXT("PlaceItem SUCCESS: Merged %d items into slot %d, %d left in hand"),
+		UE_LOG(LogVoxelInventory, Warning, TEXT("PlaceItem SUCCESS: Merged %d items into slot %d, %d left in hand"),
 			Move, SlotIndex, HeldItem.Quantity);
 
 		if (IsCraftingInputSlot(SlotIndex))
@@ -930,7 +909,7 @@ bool UInventoryComponent::PlaceItem(int32 SlotIndex)
 	// Zauzeti slot DRUGOG tipa: ne možemo spustiti (za sada - swap dolazi kasnije)
 	if (!TargetSlot->IsEmpty())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("PlaceItem FAILED: Slot %d is not empty"), SlotIndex);
+		UE_LOG(LogVoxelInventory, Warning, TEXT("PlaceItem FAILED: Slot %d is not empty"), SlotIndex);
 		return false;
 	}
 
@@ -938,7 +917,7 @@ bool UInventoryComponent::PlaceItem(int32 SlotIndex)
 	*TargetSlot = HeldItem;
 	BroadcastSlotChanged(SlotIndex);
 
-	UE_LOG(LogTemp, Warning, TEXT("PlaceItem SUCCESS: Placed item in slot %d"), SlotIndex);
+	UE_LOG(LogVoxelInventory, Warning, TEXT("PlaceItem SUCCESS: Placed item in slot %d"), SlotIndex);
 
 	// Isprazni ruku
 	HeldItem.Clear();

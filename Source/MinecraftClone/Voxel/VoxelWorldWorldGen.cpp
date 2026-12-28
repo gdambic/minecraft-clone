@@ -9,6 +9,7 @@
 #include "UndergroundGenerator.h"
 #include "EngineUtils.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -38,14 +39,14 @@ float AVoxelWorld::RunWorldGenTest()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[WORLD] test: nema registryja"));
+		UE_LOG(LogVoxelGen, Warning, TEXT("[WORLD] test: nema registryja"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[WORLD] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelGen, Log, TEXT("[WORLD] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto FindBiome = [Registry](const TCHAR* Name)
@@ -352,7 +353,7 @@ float AVoxelWorld::RunWorldGenTest()
 		}
 
 		const int32 Columns = FMath::Max(LandColumns + ShallowColumns, 1);
-		UE_LOG(LogTemp, Log, TEXT("[WORLD] %s oko (%d,%d): %dx%d chunkova za %.0f ms, stupaca na kopnu %d, pod plitkim morem %d, pod dubokim %d"),
+		UE_LOG(LogVoxelGen, Log, TEXT("[WORLD] %s oko (%d,%d): %dx%d chunkova za %.0f ms, stupaca na kopnu %d, pod plitkim morem %d, pod dubokim %d"),
 			Area.Label, Column.X, Column.Y, Radius * 2 + 1, Radius * 2 + 1, GenMs, LandColumns, ShallowColumns, DeepColumns);
 		Check(CheckedColumns > 0 && WrongLayers == 0, FString::Printf(
 			TEXT("%s slojevi: %d neizdubljenih stupaca, pijesak %d sloja pa pjescenjak prosjek %.1f (%d..%d, ocekivano 0..%d); krivih %d%s"),
@@ -385,7 +386,7 @@ float AVoxelWorld::RunWorldGenTest()
 	RunVegetationChecks(Check);
 	RunGeodeChecks(Check);
 
-	UE_LOG(LogTemp, Log, TEXT("[WORLD] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelGen, Log, TEXT("[WORLD] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.f;
 }
 
@@ -624,7 +625,7 @@ void AVoxelWorld::RunVegetationChecks(TFunctionRef<void(bool, const FString&)> C
 				(float)Pair.Value / Coords.Num());
 			Total += Pair.Value;
 		}
-		UE_LOG(LogTemp, Log, TEXT("[WORLD] biljke, %s oko (%d,%d): %d celija biljaka u %d chunkova, po chunku:%s; generacija %.0f ms (bez biljaka %.0f ms)"),
+		UE_LOG(LogVoxelGen, Log, TEXT("[WORLD] biljke, %s oko (%d,%d): %d celija biljaka u %d chunkova, po chunku:%s; generacija %.0f ms (bez biljaka %.0f ms)"),
 			Area.Label, Column.X, Column.Y, Total, Coords.Num(), Summary.IsEmpty() ? TEXT(" nista") : *Summary, PlantMs, BareMs);
 		Check(BadGround == 0 && InSea == 0 && BrokenDouble == 0 && NotAddedToAir == 0 && OtherChanges == 0, FString::Printf(
 			TEXT("biljke, %s: na krivom tlu %d%s, u moru %d, nepotpunih dvostrukih %d, nije u zraku %d, druga razlika %d"),

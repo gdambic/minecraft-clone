@@ -4,6 +4,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Character.h"
 #include "../MobBase.h"
+#include "MinecraftClone.h"
 
 UBTService_DetectThreat::UBTService_DetectThreat()
 {
@@ -27,7 +28,7 @@ void UBTService_DetectThreat::TickNode(UBehaviorTreeComponent& OwnerComp, uint8*
 	AMobBase* Mob = Cast<AMobBase>(AIController->GetPawn());
 	if (!Mob)
 	{
-		UE_LOG(LogTemp, Error, TEXT("BTService_DetectThreat: Pawn is not AMobBase!"));
+		UE_LOG(LogVoxelCreatures, Error, TEXT("BTService_DetectThreat: Pawn is not AMobBase!"));
 		return;
 	}
 
@@ -37,7 +38,7 @@ void UBTService_DetectThreat::TickNode(UBehaviorTreeComponent& OwnerComp, uint8*
 	{
 		// Mob was attacked - set threat in blackboard
 		Blackboard->SetValueAsObject(ThreatActorKey.SelectedKeyName, DamageThreat);
-		UE_LOG(LogTemp, Log, TEXT("BTService_DetectThreat: Threat from damage: %s"), *DamageThreat->GetName());
+		UE_LOG(LogVoxelCreatures, Log, TEXT("BTService_DetectThreat: Threat from damage: %s"), *DamageThreat->GetName());
 	}
 
 	// Get player for proximity check
@@ -54,7 +55,7 @@ void UBTService_DetectThreat::TickNode(UBehaviorTreeComponent& OwnerComp, uint8*
 		{
 			Blackboard->ClearValue(ThreatActorKey.SelectedKeyName);
 			Mob->ClearCurrentThreat();
-			UE_LOG(LogTemp, Log, TEXT("BTService_DetectThreat: Escaped threat! Distance: %.0f > FleeDistance: %.0f"),
+			UE_LOG(LogVoxelCreatures, Log, TEXT("BTService_DetectThreat: Escaped threat! Distance: %.0f > FleeDistance: %.0f"),
 				Distance, Mob->GetFleeDistance());
 		}
 	}
@@ -65,7 +66,7 @@ void UBTService_DetectThreat::TickNode(UBehaviorTreeComponent& OwnerComp, uint8*
 		{
 			Blackboard->SetValueAsObject(ThreatActorKey.SelectedKeyName, Player);
 			Mob->SetCurrentThreat(Player);
-			UE_LOG(LogTemp, Log, TEXT("BTService_DetectThreat: Player too close! Distance: %.0f <= ThreatDetectionRange: %.0f"),
+			UE_LOG(LogVoxelCreatures, Log, TEXT("BTService_DetectThreat: Player too close! Distance: %.0f <= ThreatDetectionRange: %.0f"),
 				Distance, Mob->GetThreatDetectionRange());
 		}
 	}

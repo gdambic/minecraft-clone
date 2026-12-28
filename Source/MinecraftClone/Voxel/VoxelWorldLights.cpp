@@ -13,6 +13,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "LootTable.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -44,14 +45,14 @@ float AVoxelWorld::RunLanternTest()
 	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
 	if (!Player || !Registry || !Recipes)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[LANTERN] test: nema igraca, registryja ili recepata"));
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[LANTERN] test: nema igraca, registryja ili recepata"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[LANTERN] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelWorld, Log, TEXT("[LANTERN] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const UEnum* BlockEnum = StaticEnum<EBlockType>();
@@ -93,7 +94,7 @@ float AVoxelWorld::RunLanternTest()
 	if (!Lantern || !Jack)
 	{
 		Check(false, TEXT("podaci: Lantern ili JackOLantern ne postoji"));
-		UE_LOG(LogTemp, Log, TEXT("[LANTERN] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
+		UE_LOG(LogVoxelWorld, Log, TEXT("[LANTERN] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
 		return 0.f;
 	}
 	const uint16 Standing = Lantern->WithStatePropertyValue(0, TEXT("hanging"), TEXT("false"));
@@ -358,6 +359,6 @@ float AVoxelWorld::RunLanternTest()
 			FString::Printf(TEXT("plijen: fenjer rukom %s, krampom %s (Lantern x1), svjetiljka %s (JackOLantern x1)"), *Hand, *Pick, *JackDrop));
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[LANTERN] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelWorld, Log, TEXT("[LANTERN] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.f;
 }

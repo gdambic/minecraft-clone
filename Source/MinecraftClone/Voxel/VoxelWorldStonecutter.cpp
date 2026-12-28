@@ -14,6 +14,7 @@
 #include "LootTable.h"
 #include "StonecutterScreenWidget.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -47,14 +48,14 @@ float AVoxelWorld::RunStonecutterTest()
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(EBlockType::Stonecutter) : nullptr;
 	if (!Player || !Registry || !Recipes || !Inventory || !Def)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[STONECUTTER] test: nema igraca, registryja, recepata, inventara ili definicije rezaca"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[STONECUTTER] test: nema igraca, registryja, recepata, inventara ili definicije rezaca"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[STONECUTTER] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[STONECUTTER] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto Name = [](EItemType Item)
@@ -325,6 +326,6 @@ float AVoxelWorld::RunStonecutterTest()
 	}
 	SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
 
-	UE_LOG(LogTemp, Log, TEXT("[STONECUTTER] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[STONECUTTER] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.f;
 }

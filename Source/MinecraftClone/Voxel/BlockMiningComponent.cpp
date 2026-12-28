@@ -9,12 +9,10 @@
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "VoxelConstants.h"
 
 namespace
 {
-	/** Minecraft tick: trajanje kopanja je uvijek cijeli broj tickova */
-	constexpr float SecondsPerTick = 1.0f / 20.0f;
-
 	/**
 	 * Koliko dulje traje kopanje bloka koji zahtijeva alat kad igrac nema
 	 * pravi alat. Minecraft bazno vrijeme je hardness × 1.5 s pravim alatom
@@ -159,8 +157,8 @@ float UBlockMiningComponent::GetBreakTime(FIntVector GridPos, EItemType HeldItem
 
 	// Zaokruzi na gore na cijeli tick (vanilla). Epsilon da 1.5 s * 20 ne
 	// postane 31 ticka zbog float greske.
-	const float Ticks = FMath::CeilToFloat(Seconds / SecondsPerTick - 1e-3f);
-	return FMath::Max(Ticks, 1.0f) * SecondsPerTick;
+	const float Ticks = FMath::CeilToFloat(Seconds / VoxelConstants::TickSeconds - 1e-3f);
+	return FMath::Max(Ticks, 1.0f) * VoxelConstants::TickSeconds;
 }
 
 bool UBlockMiningComponent::TickMining(float DeltaTime, EItemType HeldItem)
@@ -188,7 +186,7 @@ bool UBlockMiningComponent::TickMining(float DeltaTime, EItemType HeldItem)
 	ElapsedTime += DeltaTime;
 
 	// Blok od jednog ticka puca odmah, na prvi frame (vanilla instant mining)
-	Progress = BreakTime <= SecondsPerTick ? 1.0f : Progress + DeltaTime / BreakTime;
+	Progress = BreakTime <= VoxelConstants::TickSeconds ? 1.0f : Progress + DeltaTime / BreakTime;
 
 	if (Progress >= 1.0f)
 	{
@@ -293,7 +291,7 @@ namespace
 
 		// Prvi cvrsti blok ispod igraca (blok je centriran na GridToWorld).
 		// Ne GetTerrainHeightAt: prethodni test je vrh stupca vec iskopao.
-		const FVector Rel = (Player->GetActorLocation() - VoxelWorld->GetActorLocation()) / VoxelWorld->BlockSize;
+		const FVector Rel = (Player->GetActorLocation() - VoxelWorld->GetActorLocation()) / VoxelConstants::BlockSize;
 		FIntVector Pos(FMath::RoundToInt(Rel.X), FMath::RoundToInt(Rel.Y), FMath::RoundToInt(Rel.Z));
 		EBlockType Type = EBlockType::Air;
 		for (int32 Step = 0; Step < 8 && Type == EBlockType::Air; ++Step)

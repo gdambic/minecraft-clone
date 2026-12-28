@@ -12,6 +12,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Sound/SoundBase.h"
+#include "VoxelConstants.h"
 
 int32 AArrowProjectile::PickedUpCount = 0;
 int32 AArrowProjectile::LastDamageDealt = -1;
@@ -93,7 +94,7 @@ AArrowProjectile* AArrowProjectile::Launch(AVoxelWorld* World, AActor* Shooter, 
 	{
 		return nullptr;
 	}
-	const FVector Location = World->GetActorLocation() + Position * World->BlockSize;
+	const FVector Location = World->GetActorLocation() + Position * VoxelConstants::BlockSize;
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AArrowProjectile* Arrow = World->GetWorld()->SpawnActor<AArrowProjectile>(AArrowProjectile::StaticClass(), Location, FRotator::ZeroRotator, Params);
@@ -131,7 +132,7 @@ void AArrowProjectile::BuildMesh()
 	// cross_1 i cross_2 su ploce 16 x 4 piksela (x od -12 do 4, vrh na +x) zakrenute oko x za 45 i 135 stupnjeva,
 	// UV (0, 0) - (16, 5) jer je visina skalirana 0.8; back je ploca 5 x 5 na x = -11, zakrenuta 45 i skalirana 0.8,
 	// UV (0, 5) - (5, 10) s jedne strane i (5, 5) - (10, 10) s druge
-	const float Pixel = 0.9f / 16.f * (VoxelWorld.IsValid() ? VoxelWorld->BlockSize : 100.f);
+	const float Pixel = 0.9f / VoxelConstants::PixelsPerBlock * VoxelConstants::BlockSize;
 	TArray<FVector> Vertices;
 	TArray<int32> Triangles;
 	TArray<FVector> Normals;
@@ -185,19 +186,18 @@ void AArrowProjectile::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	TickAccumulator += DeltaTime;
-	constexpr float TickSeconds = 0.05f;
 	// Najvise 10 tickova po frejmu, da zastoj igre ne zavrti petlju
 	int32 Steps = 0;
-	while (TickAccumulator >= TickSeconds && Steps < 10 && !IsActorBeingDestroyed())
+	while (TickAccumulator >= VoxelConstants::TickSeconds && Steps < 10 && !IsActorBeingDestroyed())
 	{
-		TickAccumulator -= TickSeconds;
+		TickAccumulator -= VoxelConstants::TickSeconds;
 		SimulateTick();
 		Steps++;
 	}
-	TickAccumulator = FMath::Min(TickAccumulator, TickSeconds);
+	TickAccumulator = FMath::Min(TickAccumulator, VoxelConstants::TickSeconds);
 	if (!IsActorBeingDestroyed())
 	{
-		UpdateVisual(TickAccumulator / TickSeconds);
+		UpdateVisual(TickAccumulator / VoxelConstants::TickSeconds);
 	}
 }
 
@@ -213,7 +213,7 @@ bool AArrowProjectile::IsInWater(const FVector& At) const
 	{
 		return false;
 	}
-	const FVector World = VoxelWorld->GetActorLocation() + At * VoxelWorld->BlockSize;
+	const FVector World = VoxelWorld->GetActorLocation() + At * VoxelConstants::BlockSize;
 	float SurfaceZ = 0.f;
 	return VoxelWorld->GetSeaSurfaceAt(World, SurfaceZ) && World.Z < SurfaceZ;
 }
@@ -398,7 +398,7 @@ void AArrowProjectile::OnHitCreature(ACreatureBase* Creature, const FVector& Hit
 	}
 	LastHitDamage = Damage;
 	bLastHitHurt = Creature->CanBeHurt();
-	const FVector Location = World->GetActorLocation() + HitLocation * World->BlockSize;
+	const FVector Location = World->GetActorLocation() + HitLocation * VoxelConstants::BlockSize;
 	if (bLastHitHurt)
 	{
 		const bool bKilled = Creature->TakeDamage((float)Damage);
@@ -422,7 +422,7 @@ void AArrowProjectile::OnHitCreature(ACreatureBase* Creature, const FVector& Hit
 	if (Velocity.SizeSquared() < 1.0e-7)
 	{
 		// Gotovo stoji: ispadne kao predmet (spawnAtLocation s pomakom 0.1 gore)
-		AItemDrop::SpawnItemDrop(this, ArrowItem, Location + FVector(0.f, 0.f, 0.1f * World->BlockSize));
+		AItemDrop::SpawnItemDrop(this, ArrowItem, Location + FVector(0.f, 0.f, 0.1f * VoxelConstants::BlockSize));
 		Destroy();
 	}
 }
@@ -435,7 +435,7 @@ void AArrowProjectile::OnHitBlock(const FVector& HitLocation, const FIntVector& 
 	LastState = World->GetBlockStateAt(Cell);
 	Position = HitLocation - FVector(FMath::Sign(Velocity.X), FMath::Sign(Velocity.Y), FMath::Sign(Velocity.Z)) * 0.05;
 	Velocity = FVector::ZeroVector;
-	World->PlayEventSoundAtLocation(World->GetActorLocation() + Position * World->BlockSize, TEXT("entity.arrow.hit"), 1.f, HitSoundPitch());
+	World->PlayEventSoundAtLocation(World->GetActorLocation() + Position * VoxelConstants::BlockSize, TEXT("entity.arrow.hit"), 1.f, HitSoundPitch());
 	bInGround = true;
 	ShakeTime = ShakeTicks;
 	bCrit = false;
@@ -490,7 +490,7 @@ void AArrowProjectile::UpdateVisual(float Alpha)
 		return;
 	}
 	const FVector Grid = FMath::Lerp(PrevPosition, Position, (double)Alpha);
-	SetActorLocation(VoxelWorld->GetActorLocation() + Grid * VoxelWorld->BlockSize);
+	SetActorLocation(VoxelWorld->GetActorLocation() + Grid * VoxelConstants::BlockSize);
 	const float VisualYaw = FMath::Lerp(PrevYaw, Yaw, Alpha);
 	const float VisualPitch = FMath::Lerp(PrevPitch, Pitch, Alpha);
 	// ArrowModel.setupAnim: tresenje zakrece strijelu oko njene osi za -sin(shake * 3) * shake stupnjeva

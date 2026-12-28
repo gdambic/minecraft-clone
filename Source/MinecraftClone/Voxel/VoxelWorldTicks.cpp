@@ -12,14 +12,13 @@
 #include "ItemDrop.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "VoxelConstants.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
 namespace
 {
-	/** Minecraft: 20 tickova u sekundi */
-	constexpr float GBlockTickSeconds = 0.05f;
-
 	/** Najvise tickova nadoknade u jednom frameu, da zastoj ne izazove lavinu */
 	constexpr int32 GMaxBlockTicksPerFrame = 10;
 
@@ -51,14 +50,14 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelTickTestCmd(
 
 void AVoxelWorld::TickBlocks(float DeltaSeconds)
 {
-	BlockTickAccumulator = FMath::Min(BlockTickAccumulator + DeltaSeconds, GMaxBlockTicksPerFrame * GBlockTickSeconds);
-	while (BlockTickAccumulator >= GBlockTickSeconds)
+	BlockTickAccumulator = FMath::Min(BlockTickAccumulator + DeltaSeconds, GMaxBlockTicksPerFrame * VoxelConstants::TickSeconds);
+	while (BlockTickAccumulator >= VoxelConstants::TickSeconds)
 	{
-		BlockTickAccumulator -= GBlockTickSeconds;
+		BlockTickAccumulator -= VoxelConstants::TickSeconds;
 		StepBlockTick();
 	}
 
-	const float Partial = BlockTickAccumulator / GBlockTickSeconds;
+	const float Partial = BlockTickAccumulator / VoxelConstants::TickSeconds;
 	LastTickPartial = Partial;
 	UpdateChestLidVisuals(Partial);
 	UpdateBellVisuals(Partial);
@@ -308,7 +307,7 @@ void AVoxelWorld::StartFalling(const FIntVector& Pos)
 	{
 		return;
 	}
-	Falling->Init(Pos, Type, State, GetModelMesh(Type, GetVisualKey(Type, State).Model), Assets ? Assets->Material : nullptr, Location, BlockSize);
+	Falling->Init(Pos, Type, State, GetModelMesh(Type, GetVisualKey(Type, State).Model), Assets ? Assets->Material : nullptr, Location);
 	FallingBlocks.Add(Falling);
 
 	// FallingBlockEntity.fall: blok nestaje iz svijeta, a susjedi saznaju za promjenu
@@ -535,14 +534,14 @@ float AVoxelWorld::RunTickTest()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Player || !Registry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[TICK] test: nema igraca ili registryja"));
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[TICK] test: nema igraca ili registryja"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[TICK] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelWorld, Log, TEXT("[TICK] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto CountDrops = [this](EItemType Item)
@@ -802,6 +801,6 @@ float AVoxelWorld::RunTickTest()
 			FString::Printf(TEXT("nasumicni tick bez vrsta koje reagiraju: %d (0); brzina %d (3, Minecraftov randomTickSpeed)"), Idle, RandomTickSpeed));
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[TICK] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelWorld, Log, TEXT("[TICK] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.0f;
 }

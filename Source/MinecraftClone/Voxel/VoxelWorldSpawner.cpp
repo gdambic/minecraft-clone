@@ -17,14 +17,13 @@
 #include "GameFramework/Character.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "VoxelConstants.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
 namespace
 {
-	/** Tick sadrzaja blokova (TickFurnaces): 20 u sekundi */
-	constexpr float GSpawnerTickSeconds = 0.05f;
-
 	/** Dimenzija Overworld (dimension_type/overworld.json): monster_spawn_block_light_limit i monster_spawn_light_level 0-7 */
 	constexpr int32 GMonsterBlockLightLimit = 0;
 	constexpr int32 GMonsterLightTestMax = 7;
@@ -145,7 +144,7 @@ bool AVoxelWorld::UseSpawnEgg(const FIntVector& Clicked, EItemType Item, const F
 		}
 		Entity->Spawner.Entity = Egg.Entity;
 		bOutConsume = true;
-		UE_LOG(LogTemp, Log, TEXT("[SPAWNER] stvaratelj (%d, %d, %d) stvara %s"), Clicked.X, Clicked.Y, Clicked.Z, *Egg.Entity.ToString());
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[SPAWNER] stvaratelj (%d, %d, %d) stvara %s"), Clicked.X, Clicked.Y, Clicked.Z, *Egg.Entity.ToString());
 		return true;
 	}
 
@@ -517,7 +516,7 @@ void AVoxelWorld::SyncSpawnerDisplays()
 		Actor->SetCreature(Spawner.Entity, GetCreatureClass(Spawner.Entity), Egg->Width, Egg->Height, BlockSize);
 	};
 	// SpawnerRenderState.spin = lerp(partial, oSpin, spin) * 10
-	const double Partial = FMath::Clamp(FurnaceTickAccumulator / GSpawnerTickSeconds, 0.f, 1.f);
+	const double Partial = FMath::Clamp(FurnaceTickAccumulator / VoxelConstants::TickSeconds, 0.f, 1.f);
 	const auto Spin = [Partial](const FSpawnerData& Spawner) { return (float)(FMath::Lerp(Spawner.OSpin, Spawner.Spin, Partial) * 10.0); };
 
 	for (auto It = SpawnerDisplays.CreateIterator(); It; ++It)
@@ -591,15 +590,15 @@ float AVoxelWorld::RunSpawnerTest()
 	const TSubclassOf<ACreatureBase> ZombieCreature = GetCreatureClass(TEXT("zombie"));
 	if (!Player || !Registry || !SpawnerDef || !SheepEgg || !ZombieEgg || !SheepClass || !ZombieCreature)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[SPAWNER] test: nema igraca, registryja, definicija ili klasa ovce i zombija"));
-		UE_LOG(LogTemp, Log, TEXT("[SPAWNER] test GOTOVO: neuspjelih provjera 1 -> FAIL"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[SPAWNER] test: nema igraca, registryja, definicija ili klasa ovce i zombija"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[SPAWNER] test GOTOVO: neuspjelih provjera 1 -> FAIL"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[SPAWNER] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[SPAWNER] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto Creatures = [this](TSubclassOf<ACreatureBase> Class)
@@ -683,7 +682,7 @@ float AVoxelWorld::RunSpawnerTest()
 			FVector::Dist(FeetOf(Player), FVector(S))));
 	if (!Entity)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[SPAWNER] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[SPAWNER] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
 		return 0.f;
 	}
 
@@ -824,7 +823,7 @@ float AVoxelWorld::RunSpawnerTest()
 		Entity = GetBlockEntity(S, false);
 		SyncSpawnerDisplays();
 		const ASpawnerDisplayActor* Display = SpawnerDisplays.FindRef(S);
-		const float Partial = FMath::Clamp(FurnaceTickAccumulator / GSpawnerTickSeconds, 0.f, 1.f);
+		const float Partial = FMath::Clamp(FurnaceTickAccumulator / VoxelConstants::TickSeconds, 0.f, 1.f);
 		const float ExpectedDegrees = (float)(FMath::Lerp(Entity->Spawner.OSpin, Entity->Spawner.Spin, (double)Partial) * 10.0);
 		Check(FMath::IsNearlyEqual(Entity->Spawner.Spin, Expected, 1e-3) && Entity->Spawner.ClientSpawnDelay == 290
 			&& Particles(SmokeParticleKind) - Smoke == 10 && Particles(0) - Flame == 10,
@@ -960,6 +959,6 @@ float AVoxelWorld::RunSpawnerTest()
 				SpawnerDisplays.Contains(S) ? TEXT("ostao") : TEXT("nestao")));
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[SPAWNER] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[SPAWNER] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.f;
 }

@@ -6,6 +6,7 @@
 #include "BlockRegistry.h"
 #include "Engine/Texture2D.h"
 #include "Styling/SlateColor.h"
+#include "MinecraftClone.h"
 
 void UInventorySlotWidget::NativeConstruct()
 {
@@ -111,7 +112,7 @@ FItemDefinition UInventorySlotWidget::GetItemData(EItemType ItemType) const
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UInventorySlotWidget::GetItemData - BlockRegistry not available!"));
+		UE_LOG(LogVoxelUI, Warning, TEXT("UInventorySlotWidget::GetItemData - BlockRegistry not available!"));
 		return FItemDefinition();
 	}
 

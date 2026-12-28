@@ -8,6 +8,7 @@
 #include "RHI.h"
 #include "RHIStats.h"
 #include "UObject/UObjectGlobals.h"
+#include "MinecraftClone.h"
 
 static TAutoConsoleVariable<int32> CVarPerfRecord(
 	TEXT("voxel.perf.record"),
@@ -127,6 +128,6 @@ FString FPerfRecorder::Save() const
 		EventText += FString::Printf(TEXT("%.3f,%s,\"%s\"\n"), Event.Time, *Event.Kind, *Event.Detail.Replace(TEXT("\""), TEXT("'")));
 	}
 	FFileHelper::SaveStringToFile(EventText, *(Base + TEXT("_events.csv")));
-	UE_LOG(LogTemp, Log, TEXT("[PERFREC] snimka spremljena: %s_frames.csv (%d frameova, %d dogadaja)"), *Base, Frames.Num(), Events.Num());
+	UE_LOG(LogVoxelWorld, Log, TEXT("[PERFREC] snimka spremljena: %s_frames.csv (%d frameova, %d dogadaja)"), *Base, Frames.Num(), Events.Num());
 	return Base + TEXT("_frames.csv");
 }

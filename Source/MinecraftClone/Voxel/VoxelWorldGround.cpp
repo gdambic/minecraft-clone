@@ -13,6 +13,7 @@
 #include "ItemDrop.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -44,14 +45,14 @@ float AVoxelWorld::RunGroundTest()
 	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
 	if (!Player || !Registry || !Recipes)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[GROUND] test: nema igraca, registryja ili recepata"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[GROUND] test: nema igraca, registryja ili recepata"));
 		return 0.f;
 	}
 
 	TSharedRef<int32> Failures = MakeShared<int32>(0);
 	const auto Check = [Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[GROUND] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[GROUND] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		*Failures += bOk ? 0 : 1;
 	};
 	const UEnum* ItemEnum = StaticEnum<EItemType>();
@@ -280,7 +281,7 @@ float AVoxelWorld::RunGroundTest()
 			World->DestroyBlockAt(Pos, false);
 		}
 		World->DestroyBlockAt(Path, false);
-		UE_LOG(LogTemp, Log, TEXT("[GROUND] test GOTOVO: neuspjelih provjera %d -> %s"), *Failures, *Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[GROUND] test GOTOVO: neuspjelih provjera %d -> %s"), *Failures, *Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	}), 0.5f, false);
 	return 1.0f;
 }

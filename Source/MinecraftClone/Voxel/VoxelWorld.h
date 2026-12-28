@@ -11,6 +11,7 @@
 #include "LootTable.h"
 #include "Math/RandomStream.h"
 #include "VoxelPerfRecorder.h"
+#include "VoxelConstants.h"
 #include "VoxelWorld.generated.h"
 
 class ABlock;
@@ -131,9 +132,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World")
 	int32 SeaLevel;
 
-	// Veličina jednog bloka u UE units
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World")
-	float BlockSize;
+	/** Velicina jednog bloka u UE jedinicama (VoxelConstants) */
+	static constexpr float BlockSize = VoxelConstants::BlockSize;
 
 	// === STREAMING (plan 3.2/3.3) ===
 
@@ -548,9 +548,9 @@ public:
 	bool IsReplaceableFor(const FIntVector& Pos, EItemType Item, bool bSecondaryUse = false) const;
 
 	/**
-	 * Doba dana u tickovima (Minecraftov dayTime, 24000 po danu, 0 = jutro). Igra nema sunce po Minecraftu
-	 * (odluka 5), pa sat sluzi samo pravilima koja ga citaju: oko-cvijet je otvoren od 12600 do 23401
-	 * (timeline/day.json, gameplay/eyeblossom_open). voxel.time [ticks] ga cita i postavlja.
+	 * Doba dana u tickovima (Minecraftov dayTime, 24000 po danu, 0 = jutro). Citaju ga pravila (oko-cvijet je
+	 * otvoren od 12600 do 23401, timeline/day.json, gameplay/eyeblossom_open) i ADayNightCycle (sunce i mjesec).
+	 * voxel.time [ticks] ga cita i postavlja.
 	 */
 	int64 DayTime = 0;
 

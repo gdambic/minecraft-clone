@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
+#include "VoxelConstants.h"
 #include "CombatLibrary.generated.h"
 
 class ACharacter;
@@ -20,14 +21,8 @@ class MINECRAFTCLONE_API UCombatLibrary : public UBlueprintFunctionLibrary
 	GENERATED_BODY()
 
 public:
-	/** Jedan blok u Unreal jedinicama */
-	static constexpr float BlockSizeUU = 100.0f;
-
-	/** Trajanje jednog Minecraft ticka */
-	static constexpr float SecondsPerTick = 0.05f;
-
 	/** 1 blok/tick izrazen u uu/s (100 uu / 0.05 s = 2000) */
-	static constexpr float BlocksPerTickToUU = BlockSizeUU / SecondsPerTick;
+	static constexpr float BlocksPerTickToUU = VoxelConstants::BlockSize / VoxelConstants::TickSeconds;
 
 	/** Osnovni knockback svakog pogotka (blokova/tick) */
 	static constexpr float BaseKnockbackStrength = 0.4f;
@@ -48,7 +43,7 @@ public:
 	static constexpr float SprintAttackSelfSlowdown = 0.6f;
 
 	/** Minecraft gravitacija (0.08 bloka/tick^2) u uu/s^2 */
-	static constexpr float MinecraftGravityUU = 0.08f * BlockSizeUU / (SecondsPerTick * SecondsPerTick);
+	static constexpr float MinecraftGravityUU = 0.08f * VoxelConstants::BlockSize / (VoxelConstants::TickSeconds * VoxelConstants::TickSeconds);
 
 	/**
 	 * Primijeni knockback po vanilla formuli:

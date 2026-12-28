@@ -2,6 +2,7 @@
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "../EnemyBase.h"
+#include "MinecraftClone.h"
 
 UBTTask_EnemyAttack::UBTTask_EnemyAttack()
 {
@@ -38,7 +39,7 @@ EBTNodeResult::Type UBTTask_EnemyAttack::ExecuteTask(UBehaviorTreeComponent& Own
 	// Perform the attack
 	Enemy->PerformAttack();
 
-	UE_LOG(LogTemp, Log, TEXT("BTTask_EnemyAttack: Attack performed! Distance: %.0f"), Distance);
+	UE_LOG(LogVoxelCreatures, Log, TEXT("BTTask_EnemyAttack: Attack performed! Distance: %.0f"), Distance);
 
 	return EBTNodeResult::Succeeded;
 }

@@ -12,6 +12,7 @@
 #include "TimerManager.h"
 #include "BlockLightReceiverComponent.h"
 #include "VoxelCharacterMovement.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -60,7 +61,7 @@ void AVoxelWorld::StartClimbTest()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Player || !Registry || !Cast<UVoxelCharacterMovement>(Player->GetCharacterMovement()))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[CLIMB] test: nema igraca"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[CLIMB] test: nema igraca"));
 		return;
 	}
 
@@ -76,7 +77,7 @@ void AVoxelWorld::StartClimbTest()
 	TSharedRef<FResult> R = MakeShared<FResult>();
 	const auto Check = [R](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[CLIMB] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[CLIMB] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		R->Failures += bOk ? 0 : 1;
 	};
 
@@ -178,7 +179,7 @@ void AVoxelWorld::StartClimbTest()
 			SetBlockType(LadderBase.X, LadderBase.Y, LadderBase.Z + Z, EBlockType::Air);
 			SetBlockType(LadderBase.X + 1, LadderBase.Y, LadderBase.Z + Z, EBlockType::Air);
 		}
-		UE_LOG(LogTemp, Log, TEXT("[CLIMB] test GOTOVO: neuspjelih provjera %d -> %s"), R->Failures, R->Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[CLIMB] test GOTOVO: neuspjelih provjera %d -> %s"), R->Failures, R->Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	});
 }
 
@@ -202,7 +203,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelLightWatchCmd(
 					UBlockLightReceiverComponent* Receiver = Player ? Player->FindComponentByClass<UBlockLightReceiverComponent>() : nullptr;
 					if (!Voxel || !Receiver)
 					{
-						UE_LOG(LogTemp, Warning, TEXT("[LIGHTWATCH] nema igraca ili komponente svjetla"));
+						UE_LOG(LogVoxelBlocks, Warning, TEXT("[LIGHTWATCH] nema igraca ili komponente svjetla"));
 						return;
 					}
 					// Baklja na tlu dva bloka ispred igraca
@@ -210,7 +211,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelLightWatchCmd(
 					const FIntVector Feet = Voxel->WorldToGridPublic(Player->GetActorLocation() - FVector(0, 0, Player->GetDefaultHalfHeight() - 5.f));
 					const FIntVector TorchPos = Feet + FIntVector(2, 0, 0);
 					Voxel->PlaceBlockAt(TorchPos, EBlockType::Torch);
-					UE_LOG(LogTemp, Log, TEXT("[LIGHTWATCH] baklja na %s: %s; kamera na %s"), *TorchPos.ToString(),
+					UE_LOG(LogVoxelBlocks, Log, TEXT("[LIGHTWATCH] baklja na %s: %s; kamera na %s"), *TorchPos.ToString(),
 						Voxel->GetBlockTypeAt(TorchPos) == EBlockType::Torch ? TEXT("postavljena") : TEXT("NIJE"), *Eye.ToCompactString());
 
 					TSharedRef<FString> Last = MakeShared<FString>();
@@ -230,12 +231,12 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelLightWatchCmd(
 							if (*Last != Now)
 							{
 								(*Changes)++;
-								UE_LOG(LogTemp, Log, TEXT("[LIGHTWATCH] t=%.2f %s"), i * 0.05f, *Now);
+								UE_LOG(LogVoxelBlocks, Log, TEXT("[LIGHTWATCH] t=%.2f %s"), i * 0.05f, *Now);
 								*Last = Now;
 							}
 							if (i == 60)
 							{
-								UE_LOG(LogTemp, Log, TEXT("[LIGHTWATCH] GOTOVO: promjena u 3 s %d"), *Changes);
+								UE_LOG(LogVoxelBlocks, Log, TEXT("[LIGHTWATCH] GOTOVO: promjena u 3 s %d"), *Changes);
 							}
 						}), i * 0.05f, false);
 					}

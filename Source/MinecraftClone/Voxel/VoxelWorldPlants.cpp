@@ -15,6 +15,7 @@
 #include "ItemDrop.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -99,7 +100,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelTimeCmd(
 				{
 					It->DayTime = FCString::Atoi64(*Args[0]);
 				}
-				UE_LOG(LogTemp, Log, TEXT("[PLANT] doba dana %lld (u danu %lld)"), It->DayTime, It->DayTime % 24000);
+				UE_LOG(LogVoxelBlocks, Log, TEXT("[PLANT] doba dana %lld (u danu %lld)"), It->DayTime, It->DayTime % 24000);
 				break;
 			}
 		}));
@@ -238,14 +239,14 @@ float AVoxelWorld::RunLeafTest()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Player || !Registry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[LEAF] test: nema igraca ili registryja"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[LEAF] test: nema igraca ili registryja"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[LEAF] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[LEAF] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const UEnum* BlockEnum = StaticEnum<EBlockType>();
@@ -511,7 +512,7 @@ float AVoxelWorld::RunLeafTest()
 	}
 	RandomTickSpeed = SavedRandomTickSpeed;
 
-	UE_LOG(LogTemp, Warning, TEXT("[LEAF] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Warning, TEXT("[LEAF] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.5f;
 }
 
@@ -525,14 +526,14 @@ float AVoxelWorld::RunPlantTest()
 	const UBlockMiningComponent* Mining = Player ? Player->FindComponentByClass<UBlockMiningComponent>() : nullptr;
 	if (!Player || !Registry || !Recipes || !Mining)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[PLANT] test: nema igraca, registryja, recepata ili kopanja"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[PLANT] test: nema igraca, registryja, recepata ili kopanja"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[PLANT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[PLANT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const UEnum* BlockEnum = StaticEnum<EBlockType>();
@@ -870,6 +871,6 @@ float AVoxelWorld::RunPlantTest()
 	DayTime = SavedDayTime;
 	RandomTickSpeed = SavedRandomTickSpeed;
 
-	UE_LOG(LogTemp, Warning, TEXT("[PLANT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Warning, TEXT("[PLANT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.5f;
 }

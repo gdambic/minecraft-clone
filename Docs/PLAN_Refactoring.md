@@ -1,0 +1,455 @@
+# Plan: refaktoriranje prema UE i OOP obrascima
+
+Status: plan, čeka razgovor. Nije implementirano.
+
+## Cilj
+
+Kod ima 61 000 redaka u 206 datoteka. Igra radi i svaka funkcionalnost ima headless test, ali je dodavanje novog
+bloka, predmeta ili stvorenja sve skuplje: novo ponašanje traži izmjene u više datoteka, a gotovo sve završi u jednoj
+klasi. Cilj je raspodijeliti kod po odgovornostima tako da novi blok, predmet, prozor ili stvorenje bude nova klasa uz
+jednu registraciju, bez promjene postojećih. Ponašanje igre se ne mijenja ni u jednom koraku, osim dva popravka
+navedena u koraku 1.
+
+Svaki broj u ovom planu dobiven je pretragom koda ili asseta. Imena Minecraftovih klasa i metoda provjerena su u
+mappingsima za 1.21.11, a redoslijed faza ticka u bytecodeu `ServerLevel.tick` (javap).
+
+## Što je danas dobro i ostaje
+
+Generacija svijeta (`FChunkGenerator`, `FCaveGenerator`, `FUndergroundGenerator`, `FVegetationGenerator`) su čiste
+funkcije seeda i koordinata. Worker dobiva kopiju parametara i dijeljeni red za rezultat, ne dira actore ni UObjecte,
+a zastarjeli rezultat prepoznaje po broju zahtjeva. Podaci za generator biljaka grade se iz registra na game threadu,
+prije slanja na worker. To je ispravan model i ne mijenja se.
+
+Blokovi i predmeti su opisani podacima (`Blocks.json`, `Items.json`), a `UBlockRegistry` i `UCraftingRecipeRegistry`
+su `GameInstanceSubsystem`i, što je UE način za globalni servis. Teren se crta kao ISM instance po chunku, što je
+obrazac Flyweight. Svijet drži tablice svojstava po vrsti bloka kao nizove (puna kocka, svjetlo, ponašanje), što je za
+petlje svjetla i vizuala ispravan, podatkovno orijentiran raspored. Komponente chunka (ISM, ploha mora) drži živima
+`OwnedComponents` svijeta, što je u kodu i zapisano. Timeri s lambdama hvataju slabe pokazivače (`WeakThis`,
+`WeakWorld`), osim jednog slučaja navedenog niže.
+
+Tablica plijena (`FLootTable`) parsira se jednom pri učitavanju u stablo uvjeta i funkcija, a pri lomu se samo
+izvršava. To je obrazac Interpreter sa zatvorenim skupom vrsta, istim kao u Minecraftu.
+
+Hijerarhija stvorenja (`ACreatureBase`, `AEnemyBase`, `AMobBase`) i AI preko Behavior Treeja odgovaraju UE-u. Oružja
+žive u komponentama (`UBowComponent`, `UMaceComponent`), widgeti prozora imaju zajedničku osnovu
+`UInventoryScreenWidget`, a promjene polja inventara stižu u UI kroz delegat `OnSlotChanged`.
+
+## Što je izmjereno
+
+### Svijet
+
+`AVoxelWorld` je klasa s previše odgovornosti. Zaglavlje ima 2124 retka i 151 javnu metodu, a klasa je raspoređena u
+40 datoteka `VoxelWorld*.cpp`. U njoj su streaming chunkova, vizuali, svjetlo, tickovi, sadržaj blokova, čestice,
+snimač performansi, pravila 65 ponašanja blokova i testovi. Javni API miješa opće operacije (`GetBlockTypeAt`,
+`SetBlockType`) s operacijama pojedinih blokova (`RingBellAt`, `ApplyBoneMeal`, `ApplyHoneycomb`, `UseSpawnEgg`,
+`UseBlockWithStack`). Zaglavlje uključuje 55 datoteka, pa svaka izmjena u njemu znači ponovno prevođenje četvrtine
+projekta.
+
+`SetBlockType` u 54 retka redom zove šest sustava (sadržaj bloka, podaci, svjetlo, vizuali, tickovi, susjedi) i
+promociju fokusiranog bloka u actor. Redoslijed je bitan i danas je ispravan, ali je skriven u jednoj funkciji.
+
+Struktura chunka (`FVoxelChunk`) drži i podatke (vrsta, stanje, svjetlo, biom) i prikaz (ISM komponente po vrsti,
+odsječke podzemlja, plohu mora, kutije za navmesh). Minecraft to razdvaja na `LevelChunk` i klijentski prikaz odsječka.
+
+Svijet se traži na tri načina: `TActorIterator<AVoxelWorld>` na 54 mjesta (49 u konzolnim komandama u datotekama
+svijeta, pet u klasama izvan njega: `BlockMiningComponent`, `BlockLightReceiverComponent`, `HotbarWidget`,
+`VoxelCharacterMovement`, `VoxelNavigation`), `GetActorOfClass` u liku i dropu, i predani pokazivač u strijeli i luku.
+Uz to postoji šest gotovo istih pomoćnih funkcija `FindVoxelWorld...`. `UBlockRegistry::Get` s provjerom na `nullptr`
+poziva se 214 puta. Statičke pomoćne funkcije u `UInventoryComponent` (`CanItemBePlaced` i dvije pretvorbe vrsta) do
+registra dolaze preko `GEngine->GameViewport`, na šest mjesta.
+
+### Vrijeme igre
+
+Igra nema jedan sat. Sedam brojača svaki za sebe iz `DeltaSeconds` broji tickove od 1/20 s: peći (s njim i
+stvaratelj, preko istog `FurnaceTickAccumulator`), tickovi blokova, čestice, strijela, luk, zombi i prozor znaka.
+Konstanta od 1/20 s napisana je zasebno u 11 datoteka. Vrijeme igre (`BlockTickCount`, Minecraftov `getGameTime`)
+broji samo jedan od brojača.
+
+Doba dana postoji dvaput i nije povezano. `AVoxelWorld::DayTime` broji tickove i po njemu se otvara oko-cvijet i
+ravna komanda `voxel.time`. `ADayNightCycle::CurrentTime` broji sekunde puta `TimeScale` i po njemu se okreće nebo.
+`voxel.time 13000` zato oko-cvijetu kaže da je noć, a nebo ostaje kakvo jest.
+
+Minecraft ima jedan tick poslužitelja s fiksnim redoslijedom. Prema bytecodeu `ServerLevel.tick` u 1.21.11 redom
+idu: vrijeme (`tickTime`), odgođeni tickovi blokova, tickovi tekućina, chunkovi (nasumični tickovi i stvaranje
+stvorenja), događaji blokova, stvorenja i na kraju sadržaj blokova. Čestice i prozori tikaju u zasebnom ticku
+klijenta. Ovdje redoslijed ovisi o redoslijedu tickanja actora u UE-u.
+
+Buzdovan ima svoj brojač od 1/60 s. To je Terrarijin sat i ispravno je da ostane zaseban.
+
+### Blokovi
+
+Ponašanje bloka bira se `switch`em po `EBlockBehavior` na 11 mjesta (`CanBlockSurvive`, odgođeni i nasumični tick,
+desni klik, spajanje, građevine, biljke) i usporedbom `Behavior == EBlockBehavior::...` na desetcima drugih, među
+njima i u `AnimateBlock` (Minecraftov `animateTick`, koji bira čestice i zvuk po bloku). Novo ponašanje traži izmjenu
+svakog od tih mjesta.
+
+`FBlockDefinition` ima oko 60 polja, a velik dio pripada samo jednom ponašanju: zakretište poklopca škrinje,
+zakretište zvona, parametri teksta znaka, sljedeći i prethodni stupanj oksidacije, inačica s voskom i bez, biljka u
+tegli, alati koji razbijaju posudu, trajanje pritiska gumba, pravilo koštanog brašna, podloge biljke. U Minecraftu su
+to parametri konstruktora podklase (`ButtonBlock` dobiva trajanje pritiska, `WeatheringCopperFullBlock` stupanj
+oksidacije), a zajednička svojstva su u `BlockBehaviour.Properties`.
+
+Stanje bloka se čita i piše kao tekst. `GetStatePropertyValue` i `WithStatePropertyValue` zovu se na 376 mjesta;
+svaki poziv linearno traži svojstvo po imenu, vrati ili primi `FString` i uspoređuje tekst, i to i u tickovima.
+Pogrešno napisano ime svojstva ne javi grešku, nego vrati prazan tekst. Uvjeti tablica plijena isto čuvaju svojstva
+kao parove tekstova.
+
+Tablice po vrsti bloka koje svijet drži (`FBlockTypeTables`: puna kocka, svjetlo, emisija po stanju, zakret po
+stanju, model po stanju, ponašanje, nasumični tick) izvedene su iz registra, ali pripadaju `AVoxelWorld`, pa ih
+ostali dijelovi ne mogu čitati. Minecraft takve vrijednosti predračuna po stanju bloka (`BlockStateBase` i njegov
+`Cache`).
+
+### Sadržaj bloka
+
+`FBlockEntity` je jedna struktura sa svim poljima svih vrsta: polja spremnika, brojači peći, tekst znaka, gramofon,
+ljuljanje posude i stvaratelj. Svaki sadržaj nosi sve to, iako koristi jedan dio. Minecraft ima podklasu po vrsti
+(`FurnaceBlockEntity`, `SignBlockEntity`, `SpawnerBlockEntity`). Zato `AVoxelWorld::Tick` svaki frame zove pet
+zasebnih funkcija (`TickFurnaces`, `SyncSignTexts`, `SyncShelfItems`, `SyncSpawnerDisplays`, `SyncJukeboxAudio`) koje
+za sebe prolaze sadržaje ili svoje actore i provjeravaju vrstu i broj revizije. `BlockEntity.h` uključuje cijeli
+`InventoryComponent.h` samo zbog strukture `FInventorySlot`.
+
+### Registar i podaci predmeta
+
+`UBlockRegistry` (1735 redaka) drži devet vrsta podataka: blokove, predmete, materijale i ekstrudirane meshove
+predmeta, zvukove blokova i zvukove desnog klika, biome, oznake, tablice plijena, šanse kompostiranja i biljke u
+tegli. Podaci igre i asseti za prikaz su u istoj klasi. Funkcije `GetAllBlockDefinitions` i `GetItemDefinitionCopy`
+vraćaju kopije; `GetMaxStackSize` u inventaru kopira cijelu definiciju predmeta pri svakom pozivu.
+
+`FItemDefinition` uz opća polja ima polja pojedinih predmeta (gorivo, boja teksta znaka, pjesma ploče, jaje za
+stvaranje, jačina luka, šteta strijele, tekstura projektila), a podaci alata i oružja su tablice u C++-u
+(`ToolData.cpp`, `WeaponData.cpp`). Minecraft od 1.20.5 opisuje predmet komponentama podataka; u 1.21.11 postoje
+`DataComponents.TOOL`, `WEAPON`, `ATTRIBUTE_MODIFIERS`, `JUKEBOX_PLAYABLE` i `MAX_STACK_SIZE`.
+
+### Desni klik i predmeti
+
+`AFirstPersonCharacter::PlaceBlock` ima 163 retka i ručno pisan lanac od jedanaest koraka: prozor bloka, znak, polica
+i gramofon, kompostište i tegla, zvono, poluga i gumb, koštano brašno, saće, jaje za stvaranje, predmet na blok i tek
+onda postavljanje. Provjera "Shift s predmetom preskače blok" ponavlja se četiri puta. Minecraftov
+`ServerPlayerGameMode.useItemOn` za isto ima tri poziva: `useItemOn` bloka, `useWithoutItem` bloka i `useOn`
+predmeta. Provjere `EItemType::BoneMeal` i `EItemType::Shears` raspršene su po desetak datoteka svijeta, a lik zna za
+svako oružje posebno (`UBowComponent::IsBow`, `UMaceComponent::IsMace`).
+
+### Stvorenja i šteta
+
+Vrsta stvorenja se iz imena dobiva tvrdo upisanim uvjetima (`GetCreatureClass`: "zombie" vraća `ZombieClass`,
+"sheep" i "pig" traže podklasu u `MobSpawns`). Minecraft ima registar `EntityType` s tvornicom, dimenzijama i
+tablicom plijena.
+
+`ACreatureBase::TakeDamage(float)` skriva istoimenu virtualnu funkciju `AActor::TakeDamage` (C++ skrivanje imena), a
+šteta ne nosi izvor. Lik igrača nema zdravlje, pa je napad zombija na igrača u kodu zakomentiran. Minecraft štetu
+opisuje s `DamageSource` (vrsta, napadač, projektil).
+
+### Inventar, prozori i lik
+
+`UInventoryComponent` (1684 retka) uz 36 polja igrača vodi i izradu, peć, škrinju i rezač kamena: polja svakog
+prozora, pravila polja, Shift+klik i uzimanje rezultata, i za to drži referencu na `AVoxelWorld`. Pravila povlačenja
+mišem (razdioba po poljima) i dvoklika žive u widgetu `UInventoryScreenWidget`, a u Minecraftu su u
+`AbstractContainerMenu.doClick`. Widget je tako i prikaz i logika.
+
+`AFirstPersonCharacter` (1501 redak) uz kretanje vodi ciljanje bloka, postavljanje, napad, let, penjanje, stvaranje i
+otvaranje svih prozora i način unosa za UI. Prozor se bira `switch`em po `EBlockInteraction` u liku, pa lik mora znati
+za svaku vrstu prozora; u Minecraftu blok vrati `MenuProvider`, a ekran za vrstu menua nađe `MenuScreens.register`.
+Po UE konvenciji UI pripada kontroleru ili HUD-u, a `AFirstPersonPlayerController` danas ima 69 redaka i postavlja
+samo mapiranje unosa.
+
+Let i penjanje dijele način kretanja `MOVE_Flying` i razlikuju se zastavicama (`bCreativeFlying`, `bClimbing`), a
+prijelaze između njih odlučuje lik. UE za to ima vlastite načine kretanja (`MOVE_Custom`).
+
+Fokusirani blok je actor (`ABlock`), koji `PromoteToActor` stvori umjesto ISM instance. Prema
+`PLAN_InstancedStaticMesh.md` actor je nosio obrub, napredak kopanja i drop. Obrub danas crta `UBlockOutlineComponent`
+po položaju, kopanje vodi `UBlockMiningComponent`, pukotinu `UBlockCrackComponent`, a lik od actora čita samo položaj
+i vrstu bloka. `ABlock` ima 78 redaka; opis u CLAUDE.md ("destruction system, drop spawning") je zastario.
+
+### Asseti i konfiguracija
+
+Putanje asseta napisane su kao tekst (`TEXT("/Game/...")`) 41 put u 14 datoteka, a sinkrono učitavanje
+(`LoadObject`, `TryLoad`, `LoadSynchronous`) postoji na 37 mjesta, među njima i pri svakom pokupljanju dropa i
+strijele. UE za to ima `UDeveloperSettings` sa soft referencama, koje se vide u Project Settings.
+
+Veličina bloka definirana je na četiri mjesta: `AVoxelWorld::BlockSize` (svojstvo koje se može mijenjati u editoru),
+`ABlock::BlockSize`, `UCombatLibrary::BlockSizeUU` i `AFallingBlock::BlockSizeUU`, a doslovno `100` za blok piše se još
+u dropu, buzdovanu, pokretu lika i zombiju. Kad bi netko u editoru promijenio `BlockSize`, ta mjesta bi ostala na 100.
+
+Od 495 poziva `UE_LOG` njih 434 ide u `LogTemp`. Svih 200 datoteka je u jednoj mapi `Voxel/`.
+
+### Testovi i pomoćni kod
+
+Igra ima 53 test komande. Njih 46 je u datotekama svijeta kao metode `AVoxelWorld` (49 test metoda u zaglavlju), a
+ostale su u `Zombie.cpp`, `MaceComponent.cpp`, `ItemDrop.cpp`, `BlockMiningComponent.cpp`, `CombatLibrary.cpp` i
+`BlockSoundLibrary.cpp`. Testovi zauzimaju oko pola datoteka u kojima su: u `VoxelWorldBell.cpp` test počinje u retku
+323 od 647, u `VoxelWorldFurnace.cpp` u 365 od 815, u `VoxelWorldCopper.cpp` u 251 od 827. Pomoćni kod je prepisan:
+lokalna lambda za provjeru (`Check` ili `Expect`) postoji 49 puta, a gašenje procesa nakon testa 53 puta. Lik ima
+pet metoda `Set...InputForTest`.
+
+### Mrtvi i dijagnostički kod
+
+Pretraga koda i asseta ne nalazi korisnike za: klase iz UE predloška (`AMinecraftCloneCharacter`,
+`AMinecraftCloneGameMode`, `AMinecraftClonePlayerController`) zajedno s Blueprintima predloška koji ih nasljeđuju
+preko redirecta `TP_ThirdPerson*` u `DefaultEngine.ini` (`BP_ThirdPersonCharacter`, `BP_ThirdPersonGameMode`,
+`BP_ThirdPersonPlayerController` u `Content/ThirdPerson/Blueprints/`; ni mapa ni konfiguracija ne upućuju na
+`BP_ThirdPersonGameMode`, a on je jedini korisnik ostala dva),
+`UBlockInventoryWidget` i `UBlockInventoryItemWidget` s `WBP_BlockInventory` i `WBP_BlockInventoryItem`,
+`AEnemySpawnPoint` s `BP_EnemySpawnPoint` (nije postavljen ni u jednoj mapi), `WBP_FullInventory_BACKUP` te
+`FItemData`, `UInventoryComponent::GetItemData` i `DT_ItemData` iz vremena prije JSON registra.
+
+`AEnemyAIController::OnPossess` svakom zombiju pokrene timer od 2 s s dijagnostikom (`DEBUG:` linije u logu) i
+izravnim `MoveToActor` prema igraču, mimo Behavior Treeja. Lambda hvata sirovi `this`; timer vezan uz lambdu ne briše
+se kad se kontroler uništi, pa ako zombi umre u te dvije sekunde i GC prođe prije isteka, poziv ide na oslobođenu
+memoriju. To je jedino takvo mjesto u kodu.
+
+## Obrasci koje uvodimo
+
+**Ponašanje bloka: Strategy po Minecraftovoj klasi `Block`.** Svaka vrsta bloka dobiva instancu klase ponašanja,
+kao što u Minecraftovom registru svaki blok ima svoj objekt `Block`. Osnova ima virtualne metode koje Minecraft ima
+na `Block` i `BlockBehaviour`: može li blok opstati, stanje pri postavljanju, promjena oblika kad se promijeni susjed,
+`useItemOn` i `useWithoutItem`, odgođeni i nasumični tick, `animateTick` (čestice i zvuk), lom i stvaranje sadržaja
+bloka. Za svaku metodu osnova ima podrazumijevano ponašanje. Podklasa po ponašanju prati jednu klasu iz jara
+(`BellBlock.useWithoutItem` postaje metoda ponašanja zvona), a polja koja pripadaju samo jednom ponašanju prelaze iz
+`FBlockDefinition` u tu podklasu, kao parametri konstruktora u Minecraftu. Instanca ponašanja nema promjenjivo
+stanje: sve što se mijenja živi u ćeliji ili u sadržaju bloka, pa je sigurno čitati je i s worker threada.
+
+**Stanje bloka: tipizirana svojstva i predmemorija po stanju.** Ručka svojstva po Minecraftovom `Property<T>` (ime se
+pri učitavanju pretvori u indeks), a vrijednosti koje se čitaju u vrućim petljama (puna kocka, svjetlo, emisija,
+zakret, model) predračunaju se po stanju, kao `BlockStateBase.Cache`. Tablice iz `FBlockTypeTables` sele iz svijeta
+uz registar i ostaju nizovi, pa raspored podataka ostaje podatkovno orijentiran.
+
+**Sadržaj bloka: polimorfna hijerarhija po Minecraftovom `BlockEntity`.** Osnova drži položaj i vrstu, a podklase
+(spremnik, peć, znak, gramofon, posuda, stvaratelj) svoja polja. Podklasa koja tika ima svoj tick (Minecraftov
+`BlockEntityTicker`), a podklasa s prikazom javlja promjenu, pa prikaz ne provjerava reviziju svaki frame. Sadržaj
+stvara ponašanje bloka (`EntityBlock.newBlockEntity`), što je obrazac Factory Method.
+
+**Jedan sat igre: Game Loop s fiksnim korakom.** `UTickableWorldSubsystem` broji tickove od 1/20 s i u svakom ticku
+pokreće faze redom kao `ServerLevel.tick`: vrijeme igre i doba dana, odgođeni tickovi blokova, nasumični tickovi,
+stvorenja i projektili, sadržaj blokova. Iza toga ide faza klijenta (čestice, prozori). Klase s vlastitim brojačem
+prijavljuju se u svoju fazu (obrazac Update Method). Doba dana je jedno i nebo ga čita. Interpolacija prikaza između
+tickova (danas u zombiju i stvaratelju) čita udio ticka iz sata. Buzdovan zadržava svoj Terrarijin sat od 60 Hz.
+
+**Ponašanje predmeta: Strategy po Minecraftovoj klasi `Item`, podaci kao komponente.** Metode `UseOn` (klik
+predmetom na blok) i `Use` (klik u zrak). Koštano brašno, saće, škare, sjekira, jaje za stvaranje, luk i buzdovan
+postaju podklase; luk i buzdovan pritom zovu svoje komponente na liku. Podaci predmeta postaju komponente po
+Minecraftovim `DataComponents` (alat, oružje, pjesma ploče, jaje, luk, strijela), pa `FItemDefinition` drži samo
+opća polja i komponente koje predmet ima. Alati i oružja dobivaju komponente iz jara kroz `minecraft_data.py`, a
+`ToolData.cpp` i `WeaponData.cpp` nestaju. Desni klik lika postaje Minecraftov `useItemOn`: `useItemOn` bloka, pa
+`useWithoutItem` bloka, pa `useOn` predmeta, s provjerom Shifta na jednom mjestu.
+
+**Prozori: Template Method po Minecraftovom `AbstractContainerMenu`, s registrom ekrana.** Podklase `InventoryMenu`,
+`CraftingMenu`, `FurnaceMenu`, `ChestMenu` i `StonecutterMenu`. Osnova vodi cijeli klik (`doClick`: držanje mišem,
+razdioba povlačenjem, dvoklik skupljanja), a podklasa daje polja, pravila polja i `QuickMoveStack` (Shift+klik).
+Ponašanje bloka na desni klik vrati opis prozora (Minecraftov `MenuProvider`), kontroler ga otvori, a widget za vrstu
+menua nađe u registru, kao `MenuScreens.register`. Widget samo prikazuje menu i šalje mu klikove (model i prikaz
+odvojeni). `UInventoryComponent` zadržava samo 36 polja igrača i ne zna za svijet.
+
+**Pristup svijetu: sučelje po Minecraftovom `LevelReader` i `LevelAccessor`, kroz subsystem.** Sučelje za čitanje
+(vrsta, stanje, svjetlo) i za pisanje (postavljanje bloka, zakazivanje ticka, sadržaj bloka). Ponašanja blokova i
+predmeta ovise o sučelju, ne o `AVoxelWorld` i njegovoj 151 javnoj metodi. Do svijeta se dolazi kroz
+`UWorldSubsystem`, UE način za servis vezan uz mapu.
+
+**Promjena bloka: Mediator, ne Observer.** `SetBlockType` ostaje jedan koordinator s fiksnim redoslijedom.
+Slušatelji multicast delegata nemaju zajamčen redoslijed, a svjetlo mora biti izračunato prije vizuala i sadržaj
+bloka obrisan prije podataka. I Minecraftov `Level.setBlock` zove korake izravno. Koordinator samo postaje kratak jer
+svaki korak pripada svom sustavu.
+
+**Registri po vrsti podatka.** `UBlockRegistry` ostaje subsystem koji učitava podatke i drži zasebne kataloge
+blokova, predmeta, zvukova, bioma, oznaka i tablica plijena (Facade prema ostatku igre), s pristupom po const
+referenci umjesto kopija. Materijali i ekstrudirani meshovi prelaze u zasebnu predmemoriju za prikaz, a fiksne
+putanje asseta u jedan `UDeveloperSettings` sa soft referencama. Uz to dolazi registar vrsta stvorenja po
+Minecraftovom `EntityType`: ime, klasa (Blueprint), širina i visina, tablica plijena i je li pasivno.
+`GetCreatureClass` postaje pretraga u registru (Factory).
+
+**Šteta: `DamageSource` po Minecraftu.** Struktura s vrstom štete, napadačem i projektilom, i metoda `Hurt`
+(Minecraftovo ime) umjesto `TakeDamage(float)`, pa se više ne skriva funkcija enginea. Zdravlje dobiva i igrač, kroz
+istu metodu.
+
+**Testovi: Template Method.** Zajednička osnova broji provjere, ispisuje `[OZNAKA] ... -> OK` i završnu liniju
+`test GOTOVO: neuspjelih provjera N`, registrira konzolnu komandu i gasi headless proces. Test daje samo korake.
+Izlaz u logu ostaje znak po znak isti, pa `Scripts/run_headless_tests.sh` i markeri iz CLAUDE.md vrijede i dalje.
+
+## Koraci
+
+Nakon svakog koraka i svakog dijela koraka pokreću se testovi koji pokrivaju izmijenjene datoteke
+(`bash Scripts/run_headless_tests.sh <prefiks> $(python Scripts/affected_tests.py)`) i moraju dati iste rezultate kao
+prije izmjene. Izmjena zajedničkog zaglavlja ili podataka igre time sama pokreće cijeli skup. Cijeli skup, s usporedbom
+`[PERF]` linija soak testa, pokreće se jednom prije commita. Veliki koraci rade se u dijelovima, kao koraci 9a-9f plana
+svih blokova.
+
+**Korak 1: mrtvi kod, dva popravka i sitnice.** Brišemo klase i assete iz odjeljka o mrtvom kodu; prije brisanja
+asseta svaki provjeravamo u Reference Vieweru u editoru. Dijagnostiku iz `AEnemyAIController::OnPossess` selimo u
+test zombija, sa slabim pokazivačem i bez izravnog `MoveToActor`, i ispravljamo CLAUDE.md gdje opisuje `DEBUG:`
+linije. Doba dana spajamo: nebo čita `DayTime` iz svijeta, pa `voxel.time` mijenja i nebo. Zadana duljina ciklusa
+neba (90 + 600 + 90 + 420 s) jednaka je Minecraftovom danu od 24 000 tickova, ali ciklus neba počinje zorom, a
+`DayTime` 0 je Minecraftovo jutro, pa se faze neba preslikavaju na Minecraftove granice dana i noći. Vrijednosti u
+`BP_DayNightCycle` prije toga provjeravamo u editoru. Veličina bloka postaje
+jedna konstanta (uz piksele po bloku i trajanje ticka) u zaglavlju konstanti, a svojstvo `BlockSize` u editoru
+nestaje. `LogTemp` zamjenjuju kategorije po sustavu; markeri su u tekstu poruke, a skripte ne traže `LogTemp`, što je
+provjereno. Ispravljamo opis `ABlock` u CLAUDE.md.
+
+**Korak 2: testovi izvan igre.** Zajednička osnova testova, a testovi se sele u mapu `Tests/` i prevode se samo
+izvan Shippinga. Konzolne komande ostaju istog imena. Test koristi javni API; gdje mu treba unutrašnjost, dobiva usko
+`friend` pravo, ne javnu metodu. Pet metoda `Set...InputForTest` na liku zamjenjuje jedna ulazna točka za simulirani
+unos. Ovaj korak ide rano jer su testovi mreža sigurnosti za sve ostale: dok su metode `AVoxelWorld`, svaka podjela
+te klase ruši i njih.
+
+**Korak 3: mape po domeni.** Datoteke iz `Voxel/` sele se u mape `World/`, `Generation/`, `Blocks/`, `Items/`,
+`Inventory/`, `UI/`, `Entities/`, `Combat/` i `Tests/`. Selidba ne mijenja kod, osim include putanja. Ide prije
+velikih koraka da nove klase odmah dobiju mjesto.
+
+**Korak 4: tipizirana stanja i predmemorija po stanju.** Ručke svojstava; česta svojstva (`facing`, `half`, `axis`,
+`powered`, `open`, `lit`, `type`) dobivaju konstantne ručke s vrijednostima kao enum. Nepoznato ime svojstva je greška
+pri učitavanju. Prepisuje se svih 376 poziva i uvjeti tablica plijena. Tablice `FBlockTypeTables` sele iz svijeta uz
+registar.
+
+**Korak 5: sučelje svijeta i subsystem.** Sučelja za čitanje i pisanje svijeta i `UVoxelWorldSubsystem`.
+`AVoxelWorld` ih implementira. Pretrage u pet klasa izvan svijeta, `GetActorOfClass` u liku i dropu, šest funkcija
+`FindVoxelWorld...` i pristup registru preko `GEngine->GameViewport` prelaze na subsystem; konzolne komande ga dobivaju
+kroz osnovu testova. Registar se dohvaća jednom i čuva.
+
+**Korak 6: jedan sat igre.** Subsystem sata s fazama po `ServerLevel.tick` i fazom klijenta. Sedam brojača prelazi na
+njega jedan po jedan, a vrijeme igre i doba dana su njegovi. Testovi koji broje tickove (pad šljunka 17 tickova, peć
+200 tickova po predmetu, gumb 20 tickova, ljuljanje zvona 50 tickova) provjeravaju da se ništa nije pomaknulo. Ide
+prije ponašanja blokova da se njihovi tickovi odmah prijave u svoju fazu.
+
+**Korak 7: ponašanja blokova.** Osnova ponašanja i registar koji svakoj vrsti bloka pri učitavanju napravi instancu
+po `behavior` iz `Blocks.json`, s njezinim parametrima. Svaki `switch` po `EBlockBehavior` i `AnimateBlock` postaju
+virtualni pozivi, a operacije pojedinih blokova (`RingBellAt`, `UseBlockWithStack` i slične) izlaze iz javnog API-ja
+svijeta. Ponašanja se sele skupinu po skupinu: oslonac (baklje, gumbi, poluge, ljestve, tepih), spajanje (ograde,
+zidovi, ploče, stepenice), vrata i poklopci, biljke, spremnici, padajući blokovi, bakar, ostalo. Datoteke
+`VoxelWorld<Funkcija>.cpp` postaju datoteke ponašanja u mapi `Blocks/`. Enum `EBlockBehavior` ostaje samo kao ključ za
+odabir klase iz JSON-a.
+
+**Korak 8: sadržaj bloka.** Polimorfna hijerarhija sadržaja, koju stvara ponašanje bloka. `FInventorySlot` seli u svoje
+zaglavlje (Minecraftov `ItemStack`). Pet funkcija `Tick...` i `Sync...` iz `AVoxelWorld::Tick` prelazi u tick i prikaz
+podklasa.
+
+**Korak 9: ponašanja i komponente predmeta.** Osnova i podklase predmeta, komponente podataka i desni klik lika po
+`useItemOn`, čime `PlaceBlock` od 163 retka postaje tri poziva. `minecraft_data.py` izvozi komponente alata i oružja iz
+jara, a predmeti koji nisu Minecraftovi (kositar, bronca, lukovi) dobivaju svoje u `GAME_` dijelu skripte.
+
+**Korak 10: menui i prozori.** Izrada, peć, škrinja i rezač kamena izlaze iz `UInventoryComponent` u podklase menua,
+a logika klika iz widgeta u osnovu menua. Stvaranje i otvaranje prozora prelazi iz lika u kontroler, s registrom
+ekrana po vrsti menua. Indeksi polja od 46 nadalje ostaju isti, pa se testovi koji ih koriste ne mijenjaju.
+
+**Korak 11: registri, stvorenja i šteta.** `UBlockRegistry` se dijeli na kataloge i predmemoriju za prikaz, putanje
+asseta prelaze u `UDeveloperSettings`. Uvodi se registar vrsta stvorenja iz podataka, a `GetCreatureClass` i podaci
+jajeta čitaju iz njega. `TakeDamage(float)` postaje `Hurt` s `DamageSource`.
+
+**Korak 12: ostatak `AVoxelWorld`.** Nakon koraka 7 i 8 u klasi ostaje jezgra. Dijeli se na zasebne klase u
+vlasništvu svijeta: pohrana chunkova i izmjena, streaming, vizuali (ISM, odsječci podzemlja, ploha mora), svjetlo
+blokova, čestice i snimač performansi. Prikaz chunka seli iz `FVoxelChunk` u sustav vizuala, pa chunk drži samo
+podatke. `AVoxelWorld` ostaje fasada s općim javnim API-jem, a `SetBlockType` postaje kratak koordinator. Zaglavlje
+fasade uključuje samo ono što API treba, pa izmjena u jednom sustavu više ne prevodi 55 datoteka.
+
+**Korak 13: lik.** Ciljanje bloka, obris, postavljanje i desni klik prelaze u komponentu interakcije. Let i penjanje
+postaju vlastiti načini kretanja (`MOVE_Custom`) u `UVoxelCharacterMovement`, uključujući odluku o prijelazu. Za
+fokusirani blok najprije provjeravamo treba li promocija u actor još ičemu (navigacija, kolizija, testovi
+`modeltest` i `torchtest` koji je zovu); ako ne treba, fokus postaje podatak (položaj, vrsta, stranica), a `ABlock` i
+promocija nestaju. Na liku ostaju kamera, unos i povezivanje komponenti.
+
+## Radni popis za korak 1
+
+Ovaj odjeljak je dovoljan da se korak 1 započne bez ostatka razgovora u kojem je plan nastao. Editor mora biti
+zatvoren dok se builda i dok se pokreću headless testovi.
+
+Prije ičega pokrećemo puni skup (`bash Scripts/run_headless_tests.sh prije`) i čuvamo završne linije kao referencu;
+na kraju koraka isti skup (`bash Scripts/run_headless_tests.sh korak1`) mora dati iste završne linije, osim namjerno
+promijenjenih `DEBUG:` linija.
+
+Klase predloška: brišu se `Source/MinecraftClone/MinecraftCloneCharacter.h/.cpp` (s njom i `LogTemplateCharacter`),
+`MinecraftCloneGameMode.h/.cpp` i `MinecraftClonePlayerController.h/.cpp`, tri retka `ActiveClassRedirects` u
+`[/Script/Engine.Engine]` u `Config/DefaultEngine.ini` i tri Blueprinta iz `Content/ThirdPerson/Blueprints/`. Retci
+`ActiveGameNameRedirects` ostaju, jer preko njih rade ostali asseti iz predloška.
+
+Stari inventar i spawn point: brišu se `Voxel/BlockInventoryWidget.h/.cpp`, `Voxel/BlockInventoryItemWidget.h/.cpp`,
+`Voxel/EnemySpawnPoint.h/.cpp` i `Voxel/ItemData.h`, a iz `UInventoryComponent` funkcija `GetItemData` i include
+`ItemData.h`. Asseti `Content/Blueprints/UI/WBP_BlockInventory`, `WBP_BlockInventoryItem`, `WBP_FullInventory_BACKUP`,
+`Content/Blueprints/Enemies/BP_EnemySpawnPoint` i `Content/Blueprints/DT_ItemData` brišu se u editoru, svaki tek nakon
+provjere u Reference Vieweru. Brisanje asseta radi korisnik u editoru, nakon što kod bez tih klasa prođe build.
+
+Dijagnostika zombija: timer iz `AEnemyAIController::OnPossess` (od komentara "DEBUG: Test direct MoveTo" do kraja
+funkcije) izlazi iz kontrolera. Ispis položaja, načina kretanja i navmesha prelazi u `voxel.zombietest` sa slabim
+pokazivačem, bez `MoveToActor`. U CLAUDE.md se opis markera `DEBUG:` u odjeljku Headless Test Run zamjenjuje opisom
+gdje se ti podaci sada ispisuju.
+
+Doba dana: `ADayNightCycle` prestaje brojati svoje sekunde i čita `AVoxelWorld::DayTime`, s preslikavanjem faza
+opisanim u koraku 1. Prije toga se u editoru provjere vrijednosti u `BP_DayNightCycle`.
+
+Konstante: novo zaglavlje s veličinom bloka (100), pikselima po bloku (16) i trajanjem ticka (1/20 s). Na njega
+prelaze `AVoxelWorld::BlockSize` (prestaje biti svojstvo u editoru), `ABlock::BlockSize`, `UCombatLibrary::BlockSizeUU`,
+`AFallingBlock::BlockSizeUU`, doslovno `100` za blok u `ItemDrop.cpp`, `MaceComponent.cpp`,
+`VoxelCharacterMovement.cpp`, `Zombie.cpp` i `ArrowProjectile.cpp` te konstante ticka u 11 datoteka. `MaceComponent`
+zadržava svoj sat od 1/60 s.
+
+Logovi: kategorije po sustavu umjesto `LogTemp` (434 poziva). Tekst poruka se ne mijenja, pa markeri u testovima i
+CLAUDE.md vrijede dalje.
+
+CLAUDE.md: redak `ABlock` u tablici klasa opisuje ono što klasa danas radi (prikaz fokusiranog bloka).
+
+## Nastavak rada
+
+Koraci se rade redom, jedan po jedan, i svaki počinje čitanjem ovog plana. Za vrijeme koraka pokreću se samo testovi
+koje izabere `Scripts/affected_tests.py`, a puni skup jednom prije commita. Commit se radi samo kad korisnik to traži.
+
+## Što namjerno ne mijenjamo
+
+Buzdovan je stroj stanja sa `switch`em po `EMaceState` i vlastitim satom od 60 Hz. To je doslovni prijenos
+Terrarijinog projektila, čiji je kod napisan isto, pa obrazac State ne bi pomogao, a udaljio bi kod od izvora.
+
+Tablica plijena ostaje interpreter sa zatvorenim popisom uvjeta i funkcija. Popis je Minecraftov i mijenja se samo
+kad Minecraft doda novu vrstu, a parsira se samo pri učitavanju.
+
+AI ostaje na Behavior Treeju. Prijelaz na Minecraftov `GoalSelector` promijenio bi ponašanje stvorenja, a to nije
+refaktoriranje.
+
+Promjena bloka ne ide kroz delegate (vidi Mediator gore). Delegati ostaju za UI, gdje redoslijed nije bitan.
+
+Chunk ostaje niz od 65 536 ćelija bez palete po odsječku. Paleta štedi memoriju, a memorija ovdje nije argument.
+
+Testovi ne prelaze na UE Automation framework. Headless skup, markeri i skripta već rade, a prijenos testova koji
+traju sekundama na latentne naredbe frameworka ne donosi novu mogućnost. Zajednička osnova iz koraka 2 kasniji prijelaz
+svodi na izmjenu jedne klase.
+
+Model threadinga generacije ostaje kakav je.
+
+## Hoće li nakon toga sve biti po SOLID principima
+
+Ne sasvim, i to je namjerno. Ovako stoji svako načelo nakon svih koraka.
+
+Jedna odgovornost po klasi (SRP) bit će ispunjena za svijet, sat igre, registre, lik, kontroler, inventar, menue,
+sadržaj blokova i ponašanja. `AVoxelWorld` i `UBlockRegistry` ostaju fasade, ali bez vlastite logike.
+
+Otvorenost za proširenje (OCP) bit će ispunjena za ponašanja blokova i predmeta, sadržaj blokova, prozore i stvorenja:
+novo je nova klasa i jedna registracija. Novi blok i dalje traži novu vrijednost u `EBlockType` i `EItemType`, ali te
+enume piše `build_block_data.py`, pa je to podatak, a ne ručna izmjena koda.
+
+Zamjenjivost podklasa (LSP) dobivamo time što svaka podklasa ponašanja, sadržaja i menua poštuje ugovor osnove, kao u
+Minecraftu. Uklanja se i jedini današnji prekršaj ove vrste: `TakeDamage(float)` koji skriva funkciju enginea.
+
+Odvajanje sučelja (ISP) bit će ispunjeno djelomično. Ponašanja vide usko sučelje svijeta umjesto 151 javne metode,
+inventar više ne nosi menue, a widget ne nosi logiku. Osnova ponašanja bloka ipak imat će desetak virtualnih metoda,
+od kojih većina podklasa nadjača dvije ili tri. Strogi ISP rascjepkao bi je na mala sučelja, ali bi se kod time
+udaljio od Minecraftove klase `Block` i otežao doslovno prepisivanje iz jara. Ovdje ima prednost pravilo doslovne
+replikacije.
+
+Ovisnost o apstrakcijama (DIP) bit će ispunjena za ponašanja blokova i predmeta, koja ovise o sučelju svijeta, i za
+menue, koji ne znaju za widgete. UE dijelovi (subsystemi, komponente, `UObject` reference) i dalje ovise o konkretnim
+klasama. To je način rada enginea i ne isplati se skrivati ga iza dodatnih sučelja.
+
+Ukratko, kod će biti SOLID tamo gdje se dodaju nove stvari (blokovi, predmeti, prozori, stvorenja), a pragmatičan tamo
+gdje bi čisti SOLID išao protiv UE-a ili protiv Minecraftove strukture koju prepisujemo.
+
+## Rizici
+
+Jedan sat igre mijenja redoslijed unutar ticka (danas ga određuje UE, poslije faze po `ServerLevel.tick`). Testovi s
+brojem tickova to hvataju; razlika od jednog ticka znači da fazu treba poredati kao u Minecraftu, ne da test treba
+olabaviti.
+
+Virtualni poziv po bloku u nasumičnom ticku sporiji je od `switch`a za nekoliko nanosekundi. Uz 3 ćelije po odsječku
+po ticku to nije mjerljivo, ali se provjerava `[PERF]` linijama nakon koraka 7.
+
+Komponente predmeta iz jara traže izmjenu `BlockDump.java` i `build_block_data.py`. Vremena kopanja svih alata
+provjeravaju `pickaxetest` i `tooltest`, pa razlika u izvezenim brzinama odmah pada.
+
+Brisanje asseta ne smije se osloniti samo na grep, jer Blueprint može upućivati na asset na način koji tekstualna
+pretraga ne vidi. Zato korak 1 svaki asset prije brisanja provjerava u Reference Vieweru.
+
+Koraci 7, 8 i 12 diraju većinu datoteka svijeta. Zato idu nakon koraka 2, kad testovi više ne ovise o unutrašnjosti
+klase, i u dijelovima.

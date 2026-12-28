@@ -1,0 +1,148 @@
+"""Koji headless testovi pokrivaju izmijenjene datoteke.
+
+    python Scripts/affected_tests.py [git-ref]
+    python Scripts/affected_tests.py --files <putanja>...   (provjera pravila bez gita)
+
+Ispise imena testova (soak, torchtest, ...) odvojena razmakom, "all" za cijeli skup ili "none"
+kad izmjene ne diraju igru, za run_headless_tests.sh:
+
+    bash Scripts/run_headless_tests.sh dio1 $(python Scripts/affected_tests.py)
+
+Izmijenjene datoteke su razlika radnog stabla prema git-refu (zadano HEAD) i nove datoteke koje git jos ne prati.
+Pravila, redom:
+  1. datoteka koja definira test (TEXT("voxel.<ime>test") u kodu) pokrece taj test;
+  2. ručna tablica SHARED za sustave koje koristi vise testova;
+  3. zajednicka zaglavlja, podaci igre, konfiguracija i svaka izvorna datoteka koju pravila ne pokrivaju
+     pokrecu cijeli skup ("all");
+  4. dokumentacija i skripte koje igra ne cita ne pokrecu nista.
+Cijeli skup se ionako pokrece jednom prije commita.
+"""
+import fnmatch
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+SOURCE = 'Source/MinecraftClone'
+
+# Datoteke koje uključuje gotovo sve ili kojima prolaze svi sustavi
+ALL = [
+    f'{SOURCE}/MinecraftClone.*', f'{SOURCE}/MinecraftClone.Build.cs',
+    f'{SOURCE}/Voxel/VoxelWorld.h', f'{SOURCE}/Voxel/VoxelWorld.cpp', f'{SOURCE}/Voxel/VoxelWorldTicks.cpp',
+    f'{SOURCE}/Voxel/VoxelConstants.h', f'{SOURCE}/Voxel/VoxelChunk.*', f'{SOURCE}/Voxel/BlockDefinition.*',
+    f'{SOURCE}/Voxel/BlockRegistry.*', f'{SOURCE}/Voxel/BlockType.h', f'{SOURCE}/Voxel/ItemType.h',
+    f'{SOURCE}/Voxel/Block.*', f'{SOURCE}/Voxel/ChunkGenerator.*',
+    'Content/Data/*', 'Config/*', '*.uproject', 'Content/*.umap', 'Content/ThirdPerson/*',
+]
+
+# Sto igra ne cita
+NONE = ['Docs/*', '*.md', 'Scripts/*', 'Resources/*', '.gitignore', 'Intermediate/*', 'Saved/*']
+
+CREATURES = ['zombietest', 'kbtest', 'mobwatertest', 'spawnertest', 'blasttest', 'macetest', 'bowtest', 'entitylighttest']
+PLAYER = ['flytest', 'climbtest', 'slimetest', 'swimtest', 'scaffoldtest', 'stairtest', 'doortest', 'macetest',
+          'bowtest', 'cracktest', 'pickuptest']
+SCREENS = ['furnacetest', 'chesttest', 'stonecuttertest', 'blasttest', 'composttest', 'shelftest', 'pickaxetest',
+           'tooltest', 'cubetest', 'bowtest']
+GENERATION = ['soak', 'cavetest', 'deeptest', 'worldtest', 'leaftest', 'planttest']
+MODELS = ['modeltest', 'shapetest', 'connecttest', 'stairtest', 'doortest', 'signtest', 'buildtest', 'skulltest',
+          'belltest', 'chesttest']
+
+# Sustavi koje koristi vise testova (uz test u samoj datoteci)
+SHARED = [
+    (['Zombie.*', 'EnemyBase.*', 'EnemyAIController.*', 'AI/*', 'CreatureBase.*', 'MobBase.*', 'Sheep.*',
+      'MobAIController.*', 'VoxelNavigation.*', 'HeadLookComponent.*', 'Pig.*', 'ZombieAnimInstance.*'], CREATURES),
+    (['FirstPersonCharacter.*', 'VoxelCharacterMovement.*', 'FirstPersonArmComponent.*', 'FirstPersonCameraManager.*',
+      'FirstPersonGameMode.*', 'FirstPersonPlayerController.*'], PLAYER),
+    (['VoxelWaterVolume.*'], ['swimtest', 'mobwatertest', 'flytest']),
+    (['ItemMeshExtruder.*'], ['pickuptest', 'pickaxetest', 'tooltest', 'bowtest']),
+    (['ShelfItemsActor.*'], ['shelftest']),
+    (['SignEditState.*', 'SignTextActor.*'], ['signtexttest', 'signtest']),
+    (['SpawnerDisplayActor.*'], ['spawnertest']),
+    (['BowComponent.*', 'ArrowProjectile.*'], ['bowtest']),
+    (['CombatLibrary.*'], ['kbtest', 'macetest', 'bowtest', 'zombietest']),
+    (['ItemDrop.*'], ['pickuptest', 'swimtest', 'loottest', 'furnacetest']),
+    (['InventoryComponent.*', '*Widget.*', '*Panel.*', 'CraftingRecipe*', 'StonecutterRecipe*'], SCREENS),
+    (['BlockMiningComponent.*', 'ToolData.*', 'WeaponData.*'], ['cracktest', 'pickaxetest', 'tooltest', 'loottest']),
+    (['LootTable.*', 'VoxelWorldLoot.cpp'], ['loottest', 'blasttest', 'leaftest', 'planttest']),
+    (['CaveGenerator.*', 'UndergroundGenerator.*', 'UndergroundConfig.*', 'VegetationGenerator.*', 'TreeGenerator.*',
+      'Biome*', 'SimplexNoise*', 'TerrainGenerator.*', 'VoxelWorldUnderground.cpp', 'VoxelWorldWorldGen.cpp'], GENERATION),
+    (['BlockModel.*', 'VoxelWorldModels.cpp', 'BlockPartActor.*'], MODELS),
+    (['VoxelWorldParticles.cpp'], ['particletest', 'furnacetest', 'blasttest', 'spawnertest', 'bonemealtest']),
+    (['VoxelWorldLight.cpp', 'VoxelWorldLights.cpp', 'BlockLightReceiverComponent.*'],
+     ['torchtest', 'entitylighttest', 'lanterntest', 'furnacetest', 'deeptest']),
+    (['VoxelWorldFurnace.cpp', 'BlockEntity.*', 'FurnaceData.h'], ['furnacetest', 'blasttest', 'spawnertest', 'chesttest', 'loottest']),
+    (['VoxelWorldBlockRules.cpp'], ['torchtest', 'pickaxetest', 'tooltest', 'cubetest', 'loottest', 'ticktest']),
+    (['VoxelWorldPlants.cpp'], ['leaftest', 'planttest', 'bonemealtest', 'composttest', 'flatplanttest']),
+    (['VoxelWorldConnections.cpp'], ['connecttest', 'stairtest', 'doortest']),
+    (['VoxelWorldUse.cpp'], ['usetest', 'doortest', 'belltest', 'shelftest']),
+    (['FallingBlock.*'], ['ticktest', 'groundtest']),
+    (['DayNightCycle.*'], ['planttest', 'composttest']),
+    (['BlockSoundLibrary.*', 'BlockOutlineComponent.*', 'BlockCrackComponent.*'], ['cracktest', 'doortest']),
+    (['VoxelPerfRecorder.*', 'VoxelWorldPerfRecorder.cpp'], ['soak']),
+    (['MinecraftFont.*', 'VoxelWorldSignText.cpp'], ['signtexttest', 'signtest']),
+]
+
+
+def git(*args):
+    return subprocess.run(['git', *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split('\n')
+
+
+def changed_files(ref):
+    files = git('diff', '--name-only', ref) + git('ls-files', '--others', '--exclude-standard')
+    return sorted({f.strip() for f in files if f.strip()})
+
+
+def tests_by_file():
+    """Datoteka -> testovi koje definira (TEXT("voxel.<ime>test"))."""
+    result = {}
+    pattern = re.compile(r'TEXT\("voxel\.([a-z]+test)"\)')
+    for folder, _, names in os.walk(os.path.join(ROOT, SOURCE)):
+        for name in names:
+            path = os.path.join(folder, name)
+            with open(path, encoding='utf-8', errors='replace') as f:
+                found = pattern.findall(f.read())
+            if found:
+                result[os.path.relpath(path, ROOT).replace(os.sep, '/')] = found
+    return result
+
+
+def matches(path, patterns):
+    return any(fnmatch.fnmatch(path, p) for p in patterns)
+
+
+def main():
+    if len(sys.argv) > 1 and sys.argv[1] == '--files':
+        paths = sys.argv[2:]
+    else:
+        paths = changed_files(sys.argv[1] if len(sys.argv) > 1 else 'HEAD')
+    own = tests_by_file()
+    selected = set()
+    for path in paths:
+        if matches(path, NONE):
+            continue
+        if matches(path, ALL):
+            print('all')
+            return
+        rel = path[len(SOURCE) + len('/Voxel/'):] if path.startswith(f'{SOURCE}/Voxel/') else None
+        hit = False
+        # Zaglavlje dijeli testove svoje .cpp datoteke
+        source = re.sub(r'\.h$', '.cpp', path)
+        if source in own:
+            selected.update(own[source])
+            hit = True
+        if rel is not None:
+            for patterns, tests in SHARED:
+                if matches(rel, patterns):
+                    selected.update(tests)
+                    hit = True
+        if not hit and path.startswith(('Source/', 'Content/')):
+            # Izvorna datoteka ili asset bez pravila: sigurnije je pokrenuti sve
+            print('all')
+            return
+    # "none" umjesto praznog retka: run_headless_tests.sh bez popisa pokrene cijeli skup
+    print(' '.join(sorted(selected)) or 'none')
+
+
+if __name__ == '__main__':
+    main()

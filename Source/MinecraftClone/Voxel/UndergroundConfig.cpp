@@ -6,6 +6,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "UObject/Class.h"
+#include "MinecraftClone.h"
 
 namespace
 {
@@ -46,7 +47,7 @@ namespace
 		const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Name);
 		if (Value == INDEX_NONE)
 		{
-			UE_LOG(LogTemp, Error, TEXT("[CAVE] Underground.json: nepoznat blok '%s' (%s)"), *Name, Context);
+			UE_LOG(LogVoxelGen, Error, TEXT("[CAVE] Underground.json: nepoznat blok '%s' (%s)"), *Name, Context);
 			return EBlockType::Air;
 		}
 		return (EBlockType)Value;
@@ -80,7 +81,7 @@ namespace
 		// Nakupina veca od 80 blokova seze dalje od jednog chunka, a generacija gleda samo 3x3 susjedstvo
 		if (Feature.Size > 80)
 		{
-			UE_LOG(LogTemp, Error, TEXT("[CAVE] Underground.json: nakupina '%s' ima size %d, najvise je 80 - smanjujem"),
+			UE_LOG(LogVoxelGen, Error, TEXT("[CAVE] Underground.json: nakupina '%s' ima size %d, najvise je 80 - smanjujem"),
 				*Feature.Name, Feature.Size);
 			Feature.Size = 80;
 		}
@@ -133,7 +134,7 @@ namespace
 
 		if (Feature.Targets.IsEmpty())
 		{
-			UE_LOG(LogTemp, Error, TEXT("[CAVE] Underground.json: nakupina '%s' nema valjan 'targets' - preskacem"), *Feature.Name);
+			UE_LOG(LogVoxelGen, Error, TEXT("[CAVE] Underground.json: nakupina '%s' nema valjan 'targets' - preskacem"), *Feature.Name);
 			return false;
 		}
 		return true;
@@ -149,12 +150,12 @@ FUndergroundConfig FUndergroundConfig::Load()
 	TSharedPtr<FJsonObject> Root;
 	if (!FFileHelper::LoadFileToString(JsonString, *FullPath))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[CAVE] nema datoteke %s - koristim Minecraftove defaulte"), *FullPath);
+		UE_LOG(LogVoxelGen, Warning, TEXT("[CAVE] nema datoteke %s - koristim Minecraftove defaulte"), *FullPath);
 		return Config;
 	}
 	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Root) || !Root.IsValid())
 	{
-		UE_LOG(LogTemp, Error, TEXT("[CAVE] %s nije valjan JSON - koristim Minecraftove defaulte"), *FullPath);
+		UE_LOG(LogVoxelGen, Error, TEXT("[CAVE] %s nije valjan JSON - koristim Minecraftove defaulte"), *FullPath);
 		return Config;
 	}
 
@@ -232,7 +233,7 @@ FUndergroundConfig FUndergroundConfig::Load()
 			}
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("[CAVE] konfiguracija: %d diskova na dnu pod vodom"), Config.Disks.Num());
+	UE_LOG(LogVoxelGen, Log, TEXT("[CAVE] konfiguracija: %d diskova na dnu pod vodom"), Config.Disks.Num());
 
 	const TArray<TSharedPtr<FJsonValue>>* Geodes = nullptr;
 	if (Root->TryGetArrayField(TEXT("geodes"), Geodes))
@@ -301,20 +302,20 @@ FUndergroundConfig FUndergroundConfig::Load()
 			// Kocka geode mora stati u 3x3 chunka oko izvora
 			if (Geode.MinGenOffset < -VoxelGrid::ChunkSize || Geode.MaxGenOffset > VoxelGrid::ChunkSize)
 			{
-				UE_LOG(LogTemp, Error, TEXT("[CAVE] Underground.json: geoda %s seze dalje od chunka (%d..%d)"),
+				UE_LOG(LogVoxelGen, Error, TEXT("[CAVE] Underground.json: geoda %s seze dalje od chunka (%d..%d)"),
 					*Geode.Name, Geode.MinGenOffset, Geode.MaxGenOffset);
 				continue;
 			}
 			Config.Geodes.Add(MoveTemp(Geode));
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("[CAVE] konfiguracija: %d geoda"), Config.Geodes.Num());
+	UE_LOG(LogVoxelGen, Log, TEXT("[CAVE] konfiguracija: %d geoda"), Config.Geodes.Num());
 
-	UE_LOG(LogTemp, Log, TEXT("[CAVE] konfiguracija: %d nakupina, Bedrock=%s (%d slojeva), duboki kamen=%s (pun do Z %d, nestaje na Z %d)"),
+	UE_LOG(LogVoxelGen, Log, TEXT("[CAVE] konfiguracija: %d nakupina, Bedrock=%s (%d slojeva), duboki kamen=%s (pun do Z %d, nestaje na Z %d)"),
 		Config.Features.Num(), *StaticEnum<EBlockType>()->GetNameStringByValue((int64)Layers.BedrockBlock), Layers.BedrockLayers,
 		*StaticEnum<EBlockType>()->GetNameStringByValue((int64)Layers.DeepBlock), Layers.DeepFullAtAndBelow, Layers.DeepNoneAtAndAbove);
 
-	UE_LOG(LogTemp, Log, TEXT("[CAVE] konfiguracija: spilje=%d dvorane=%d (offset %.2f, stupovi=%d) tuneli=%d prolazi=%d ulazi=%d (offset %.2f) velicina x%.2f, factor %.2f, kora mora %d, radijus %d"),
+	UE_LOG(LogVoxelGen, Log, TEXT("[CAVE] konfiguracija: spilje=%d dvorane=%d (offset %.2f, stupovi=%d) tuneli=%d prolazi=%d ulazi=%d (offset %.2f) velicina x%.2f, factor %.2f, kora mora %d, radijus %d"),
 		Caves.bEnabled, Caves.bChambers, Caves.ChamberOffset, Caves.bPillars, Caves.bTunnels, Caves.bNoodles,
 		Caves.bEntrances, Caves.EntranceOffset, Caves.SizeScale, Caves.SurfaceFactor, Caves.SeaCrustDepth, Caves.SeaGuardRadius);
 	return Config;

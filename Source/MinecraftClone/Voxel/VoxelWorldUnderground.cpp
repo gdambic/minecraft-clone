@@ -14,6 +14,7 @@
 #include "Misc/Paths.h"
 #include "TimerManager.h"
 #include <atomic>
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -153,7 +154,7 @@ float AVoxelWorld::RunDeepVisualTest()
 	AFirstPersonCharacter* Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
 	if (!Player)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[DEEP] test: nema igraca"));
+		UE_LOG(LogVoxelGen, Warning, TEXT("[DEEP] test: nema igraca"));
 		return 0.f;
 	}
 	const FIntVector Start = WorldToGrid(Player->GetActorLocation());
@@ -197,7 +198,7 @@ float AVoxelWorld::RunDeepVisualTest()
 	}
 	if (BestDistSq == TNumericLimits<int64>::Max())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[DEEP] test: nema spilje u ucitanim chunkovima oko igraca"));
+		UE_LOG(LogVoxelGen, Warning, TEXT("[DEEP] test: nema spilje u ucitanim chunkovima oko igraca"));
 		return 0.f;
 	}
 
@@ -214,7 +215,7 @@ float AVoxelWorld::RunDeepVisualTest()
 	int32 BuiltBefore = 0;
 	int32 InstancesBefore = 0;
 	CountSections(BuiltBefore, InstancesBefore);
-	UE_LOG(LogTemp, Log, TEXT("[DEEP] test: igrac na povrsini (%d,%d,%d): %d odsjecaka podzemlja, %d instanci; spilja na (%d,%d,%d); UndergroundVisualRadius %d"),
+	UE_LOG(LogVoxelGen, Log, TEXT("[DEEP] test: igrac na povrsini (%d,%d,%d): %d odsjecaka podzemlja, %d instanci; spilja na (%d,%d,%d); UndergroundVisualRadius %d"),
 		Start.X, Start.Y, Start.Z, BuiltBefore, InstancesBefore, Cave.X, Cave.Y, Cave.Z, UndergroundVisualRadius);
 
 	TWeakObjectPtr<AVoxelWorld> WeakThis(this);
@@ -283,7 +284,7 @@ float AVoxelWorld::RunDeepVisualTest()
 		int32 Instances = 0;
 		CountSections(Built, Instances);
 		*bCaveOk = Missing == 0 && FarBuilt == 0 && Exposed > 0;
-		UE_LOG(LogTemp, Log, TEXT("[DEEP] u spilji: igrac na Z=%d (spilja Z=%d), %d odsjecaka podzemlja, %d instanci; izlozenih blokova u krugu %d: %d, bez vizuala %d (ocekivano 0); predalekih odsjecaka %d (ocekivano 0)"),
+		UE_LOG(LogVoxelGen, Log, TEXT("[DEEP] u spilji: igrac na Z=%d (spilja Z=%d), %d odsjecaka podzemlja, %d instanci; izlozenih blokova u krugu %d: %d, bez vizuala %d (ocekivano 0); predalekih odsjecaka %d (ocekivano 0)"),
 			PlayerGrid.Z, Cave.Z, Built, Instances, Reach, Exposed, Missing, FarBuilt);
 
 		// Natrag nad povrsinu, vodoravno dovoljno daleko da odsjecak spilje izade
@@ -309,10 +310,10 @@ float AVoxelWorld::RunDeepVisualTest()
 		int32 Built = 0;
 		int32 Instances = 0;
 		CountSections(Built, Instances);
-		UE_LOG(LogTemp, Log, TEXT("[DEEP] opet na povrsini: igrac na Z=%d, %d odsjecaka podzemlja, %d instanci; odsjecak spilje %s"),
+		UE_LOG(LogVoxelGen, Log, TEXT("[DEEP] opet na povrsini: igrac na Z=%d, %d odsjecaka podzemlja, %d instanci; odsjecak spilje %s"),
 			PlayerZ, Built, Instances, bCaveSectionBuilt ? TEXT("JOS IZGRADEN") : TEXT("uklonjen"));
 		P->SetCreativeFlying(false);
-		UE_LOG(LogTemp, Log, TEXT("[DEEP] test GOTOVO: vizuali u spilji %s, uklanjanje %s -> %s"),
+		UE_LOG(LogVoxelGen, Log, TEXT("[DEEP] test GOTOVO: vizuali u spilji %s, uklanjanje %s -> %s"),
 			*bCaveOk ? TEXT("potpuni") : TEXT("NEPOTPUNI"), bCaveSectionBuilt ? TEXT("NIJE radilo") : TEXT("radi"),
 			*bCaveOk && !bCaveSectionBuilt ? TEXT("OK") : TEXT("FAIL"));
 	}), 7.0f, false);
@@ -324,7 +325,7 @@ FString AVoxelWorld::SaveSlice(TCHAR Axis, int32 Level)
 {
 	if (Axis != TEXT('x') && Axis != TEXT('y') && Axis != TEXT('z'))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[CAVE] voxel.slice: os mora biti x, y ili z"));
+		UE_LOG(LogVoxelGen, Warning, TEXT("[CAVE] voxel.slice: os mora biti x, y ili z"));
 		return FString();
 	}
 
@@ -418,10 +419,10 @@ FString AVoxelWorld::SaveSlice(TCHAR Axis, int32 Level)
 	const FString FullPath = Directory / FileName;
 	if (!FFileHelper::SaveArrayToFile(Png, *FullPath))
 	{
-		UE_LOG(LogTemp, Error, TEXT("[CAVE] presjek NIJE spremljen: %s"), *FullPath);
+		UE_LOG(LogVoxelGen, Error, TEXT("[CAVE] presjek NIJE spremljen: %s"), *FullPath);
 		return FString();
 	}
-	UE_LOG(LogTemp, Log, TEXT("[CAVE] presjek spremljen: %s (%dx%d, igrac na (%d,%d,%d) ljubicasto)"),
+	UE_LOG(LogVoxelGen, Log, TEXT("[CAVE] presjek spremljen: %s (%dx%d, igrac na (%d,%d,%d) ljubicasto)"),
 		*FullPath, Width, Height, Center.X, Center.Y, Center.Z);
 	return FullPath;
 }
@@ -438,7 +439,7 @@ void AVoxelWorld::RunCaveTest()
 	const FIntVector RegionOrigin = ChunkOrigin(MinChunk);
 	constexpr int32 RegionColumns = Side * ChunkSize;
 
-	UE_LOG(LogTemp, Log, TEXT("[CAVE] test: %dx%d chunkova oko chunka (%d,%d), seed %d"),
+	UE_LOG(LogVoxelGen, Log, TEXT("[CAVE] test: %dx%d chunkova oko chunka (%d,%d), seed %d"),
 		Side, Side, CenterChunk.X, CenterChunk.Y, WorldSeed);
 
 	// --- Trajanje generacije: sredisnjih 3x3 chunka jedan po jedan, s podzemljem i bez ---
@@ -463,7 +464,7 @@ void AVoxelWorld::RunCaveTest()
 			WithoutMs += (T2 - T1) * 1000.0;
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("[CAVE] generacija chunka: %.2f ms s podzemljem (najsporiji %.2f), %.2f ms bez"),
+	UE_LOG(LogVoxelGen, Log, TEXT("[CAVE] generacija chunka: %.2f ms s podzemljem (najsporiji %.2f), %.2f ms bez"),
 		WithMs / 9.0, WithMaxMs, WithoutMs / 9.0);
 
 	// --- Podaci cijelog podrucja (cista generacija, bez igracevih izmjena) ---
@@ -583,13 +584,13 @@ void AVoxelWorld::RunCaveTest()
 	{
 		if (TypeCounts[Type] > 0)
 		{
-			UE_LOG(LogTemp, Log, TEXT("[CAVE] blok %-22s %9lld ukupno, %8.1f po chunku"),
+			UE_LOG(LogVoxelGen, Log, TEXT("[CAVE] blok %-22s %9lld ukupno, %8.1f po chunku"),
 				*BlockEnum->GetNameStringByValue(Type), TypeCounts[Type], (double)TypeCounts[Type] / (Side * Side));
 		}
 	}
 	if (Params.Underground)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[CAVE] slojevi: najdonji sloj koji nije %s: %d stupaca (ocekivano 0); %s na ili ispod Z %d: %d (ocekivano 0)"),
+		UE_LOG(LogVoxelGen, Log, TEXT("[CAVE] slojevi: najdonji sloj koji nije %s: %d stupaca (ocekivano 0); %s na ili ispod Z %d: %d (ocekivano 0)"),
 			*BlockEnum->GetNameStringByValue((int64)StoneLayers.BedrockBlock), BedrockFloorErrors,
 			*BlockEnum->GetNameStringByValue((int64)StoneLayers.DeepReplaces), StoneLayers.DeepFullAtAndBelow, DeepLayerErrors);
 	}
@@ -602,12 +603,12 @@ void AVoxelWorld::RunCaveTest()
 		TotalCarved += BandCarved[Band];
 		if (BandCells[Band] > 0)
 		{
-			UE_LOG(LogTemp, Log, TEXT("[CAVE] Z %4d..%4d: supljine %5.2f %% (%lld od %lld celija terena)"),
+			UE_LOG(LogVoxelGen, Log, TEXT("[CAVE] Z %4d..%4d: supljine %5.2f %% (%lld od %lld celija terena)"),
 				WorldMinZ + Band * BandSize, WorldMinZ + (Band + 1) * BandSize - 1,
 				100.0 * BandCarved[Band] / BandCells[Band], BandCarved[Band], BandCells[Band]);
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("[CAVE] ukupno supljina %.2f %%; otvori na povrsini: %d od %d stupaca kopna (%.2f %%)"),
+	UE_LOG(LogVoxelGen, Log, TEXT("[CAVE] ukupno supljina %.2f %%; otvori na povrsini: %d od %d stupaca kopna (%.2f %%)"),
 		TotalCells > 0 ? 100.0 * TotalCarved / TotalCells : 0.0, Openings, LandColumns,
 		LandColumns > 0 ? 100.0 * Openings / LandColumns : 0.0);
 
@@ -644,12 +645,12 @@ void AVoxelWorld::RunCaveTest()
 			GroundMismatches++;
 		}
 	});
-	UE_LOG(LogTemp, Log, TEXT("[CAVE] tocka = chunk: %d celija provjereno, %d razlika; visina tla: %d razlika od %d stupaca"),
+	UE_LOG(LogVoxelGen, Log, TEXT("[CAVE] tocka = chunk: %d celija provjereno, %d razlika; visina tla: %d razlika od %d stupaca"),
 		PointsChecked.load(), PointMismatches.load(), GroundMismatches.load(), ColumnsPerChunk);
 
 	const bool bCavesOn = Params.Caves && Params.Caves->Config.bEnabled;
 	const bool bOk = SeaContacts == 0 && FloatingLogs == 0 && PointMismatches == 0 && GroundMismatches == 0
 		&& BedrockFloorErrors == 0 && DeepLayerErrors == 0 && (!bCavesOn || TotalCarved > 0);
-	UE_LOG(LogTemp, Log, TEXT("[CAVE] test GOTOVO: dodir mora i spilje %d (ocekivano 0), stabla nad rupom %d (ocekivano 0), supljih celija %lld -> %s"),
+	UE_LOG(LogVoxelGen, Log, TEXT("[CAVE] test GOTOVO: dodir mora i spilje %d (ocekivano 0), stabla nad rupom %d (ocekivano 0), supljih celija %lld -> %s"),
 		SeaContacts, FloatingLogs, TotalCarved, bOk ? TEXT("OK") : TEXT("FAIL"));
 }

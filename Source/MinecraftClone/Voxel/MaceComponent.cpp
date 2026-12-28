@@ -3,6 +3,7 @@
 #include "FirstPersonArmComponent.h"
 #include "CreatureBase.h"
 #include "MobBase.h"
+#include "EnemyBase.h"
 #include "VoxelWorld.h"
 #include "WeaponData.h"
 #include "CombatLibrary.h"
@@ -18,13 +19,14 @@
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 #include "MinecraftClone.h"
+#include "VoxelConstants.h"
 
 // Terraria vrijednosti su iz tModLoader ExampleAdvancedFlailProjectile (preslika
 // vanilla AI_015_Flails; Docs/PLAN_Mace.md). Pretvorba: 1 tile = 16 px = 1 blok
 // = 100 UU, tick = 1/60 s. Brzine su u UU/tick, akceleracije u UU/tick^2.
 namespace
 {
-	constexpr float PxToUU = 100.0f / 16.0f;
+	constexpr float PxToUU = VoxelConstants::BlockSize / VoxelConstants::PixelsPerBlock;
 	constexpr float TickSeconds = 1.0f / 60.0f;
 
 	constexpr int32 LaunchTimeLimit = 15;
@@ -591,7 +593,7 @@ bool UMaceComponent::OverlapsSolid(const FVector& Center) const
 
 	// Blok je centriran na GridToWorld: stupac X pokriva [100X - 50, 100X + 50)
 	const float R = CVarMaceRadius.GetValueOnGameThread();
-	const float Size = VoxelWorld->BlockSize;
+	const float Size = VoxelConstants::BlockSize;
 	const FVector Rel = (Center - VoxelWorld->GetActorLocation()) / Size;
 	const float RelR = R / Size;
 	const FIntVector Min(
@@ -708,7 +710,7 @@ void UMaceComponent::MoveWithTileCollision()
 		FVector Probe = BallPos;
 		Probe[ImpactAxis] += FMath::Sign(OldVelocity[ImpactAxis])
 			* (CVarMaceRadius.GetValueOnGameThread() + 1.0f);
-		const FVector Rel = (Probe - VoxelWorld->GetActorLocation()) / VoxelWorld->BlockSize;
+		const FVector Rel = (Probe - VoxelWorld->GetActorLocation()) / VoxelConstants::BlockSize;
 		const FIntVector Grid(FMath::RoundToInt(Rel.X), FMath::RoundToInt(Rel.Y), FMath::RoundToInt(Rel.Z));
 		const EBlockType HitType = VoxelWorld->GetBlockTypeAt(Grid);
 		if (HitType != EBlockType::Air)
@@ -936,16 +938,20 @@ void UMaceComponent::StartSelfTest()
 		return;
 	}
 
-	// Stvorenje najblize igracu stavi 5 blokova ispred njega, na tlo
+	// Stvorenje najblize igracu stavi 5 blokova ispred njega, na tlo. Prednost ima neprijatelj: on prilazi
+	// igracu i ulazi u vrtnju, sto daje pogodak; pasivno stvorenje samo kad neprijatelja nema.
 	ACreatureBase* Target = nullptr;
+	bool bTargetIsEnemy = false;
 	float BestDistSq = TNumericLimits<float>::Max();
 	for (TActorIterator<ACreatureBase> It(GetWorld()); It; ++It)
 	{
+		const bool bEnemy = It->IsA<AEnemyBase>();
 		const float DistSq = FVector::DistSquared(It->GetActorLocation(), OwnerCharacter->GetActorLocation());
-		if (DistSq < BestDistSq)
+		if ((bEnemy && !bTargetIsEnemy) || (bEnemy == bTargetIsEnemy && DistSq < BestDistSq))
 		{
 			BestDistSq = DistSq;
 			Target = *It;
+			bTargetIsEnemy = bEnemy;
 		}
 	}
 
@@ -956,7 +962,7 @@ void UMaceComponent::StartSelfTest()
 	if (Target)
 	{
 		const FVector Spot = OwnerCharacter->GetActorLocation() + Forward * 500.0f;
-		const FVector Rel = (Spot - VoxelWorld->GetActorLocation()) / VoxelWorld->BlockSize;
+		const FVector Rel = (Spot - VoxelWorld->GetActorLocation()) / VoxelConstants::BlockSize;
 		FIntVector Grid(FMath::RoundToInt(Rel.X), FMath::RoundToInt(Rel.Y), FMath::RoundToInt(Rel.Z) + 6);
 		for (int32 Step = 0; Step < 20 && VoxelWorld->GetBlockTypeAt(Grid - FIntVector(0, 0, 1)) == EBlockType::Air; ++Step)
 		{
@@ -964,7 +970,7 @@ void UMaceComponent::StartSelfTest()
 		}
 		const float HalfHeight = Target->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 		const FVector Ground = VoxelWorld->GridToWorld(Grid.X, Grid.Y, Grid.Z)
-			- FVector(0.0f, 0.0f, VoxelWorld->BlockSize * 0.5f);
+			- FVector(0.0f, 0.0f, VoxelConstants::BlockSize * 0.5f);
 		Target->SetActorLocation(Ground + FVector(0.0f, 0.0f, HalfHeight + 2.0f), false, nullptr,
 			ETeleportType::TeleportPhysics);
 

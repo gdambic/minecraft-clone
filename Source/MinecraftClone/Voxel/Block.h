@@ -15,9 +15,6 @@ class MINECRAFTCLONE_API ABlock : public AActor
 	GENERATED_BODY()
 
 public:
-	/** Veličina bloka u UE jedinicama */
-	static constexpr float BlockSize = 100.0f;
-
 	ABlock();
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Block")

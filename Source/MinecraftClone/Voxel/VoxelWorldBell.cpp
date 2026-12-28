@@ -17,6 +17,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "LootTable.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -327,14 +328,14 @@ float AVoxelWorld::RunBellTest()
 	const FBlockDefinition* Bell = Registry ? Registry->GetBlockDefinition(EBlockType::Bell) : nullptr;
 	if (!Player || !Bell)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[BELL] test: nema igraca ili zvona u registryju"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[BELL] test: nema igraca ili zvona u registryju"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[BELL] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[BELL] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto Describe = [this, Bell](const FIntVector& Pos)
@@ -642,6 +643,6 @@ float AVoxelWorld::RunBellTest()
 		Check(Hand == TEXT("Bell x1") && Pick == TEXT("Bell x1"), FString::Printf(TEXT("plijen: rukom %s, krampom %s (Bell x1)"), *Hand, *Pick));
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[BELL] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[BELL] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.f;
 }

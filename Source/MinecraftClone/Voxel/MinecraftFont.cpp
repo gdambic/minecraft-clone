@@ -4,6 +4,7 @@
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "MinecraftClone.h"
 
 const FMinecraftFont& FMinecraftFont::Get()
 {
@@ -22,7 +23,7 @@ void FMinecraftFont::Load()
 	TSharedPtr<FJsonObject> Root;
 	if (!FFileHelper::LoadFileToString(Json, *Path) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Root) || !Root.IsValid())
 	{
-		UE_LOG(LogTemp, Error, TEXT("MinecraftFont: ne mogu procitati %s - pokreni python Scripts/build_block_data.py"), *Path);
+		UE_LOG(LogVoxelData, Error, TEXT("MinecraftFont: ne mogu procitati %s - pokreni python Scripts/build_block_data.py"), *Path);
 		return;
 	}
 
@@ -68,7 +69,7 @@ void FMinecraftFont::Load()
 			Glyphs.Add((TCHAR)V[0]->AsNumber(), Glyph);
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("MinecraftFont: %d slova, %d razmaka, atlas %.0f x %.0f"), Glyphs.Num(), Spaces.Num(), AtlasSize.X, AtlasSize.Y);
+	UE_LOG(LogVoxelData, Log, TEXT("MinecraftFont: %d slova, %d razmaka, atlas %.0f x %.0f"), Glyphs.Num(), Spaces.Num(), AtlasSize.X, AtlasSize.Y);
 }
 
 float FMinecraftFont::GetAdvance(TCHAR Char) const

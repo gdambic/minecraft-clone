@@ -8,6 +8,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "UObject/Class.h"
+#include "MinecraftClone.h"
 
 namespace
 {
@@ -37,7 +38,7 @@ namespace
 		const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Name);
 		if (Value == INDEX_NONE)
 		{
-			UE_LOG(LogTemp, Error, TEXT("[WORLD] Vegetation.json: nepoznat blok '%s'"), *Name);
+			UE_LOG(LogVoxelGen, Error, TEXT("[WORLD] Vegetation.json: nepoznat blok '%s'"), *Name);
 			return false;
 		}
 		Out = (EBlockType)Value;
@@ -171,13 +172,13 @@ namespace
 			}
 			if (Feature.LowBlocks.IsEmpty() || Feature.HighBlocks.IsEmpty())
 			{
-				UE_LOG(LogTemp, Error, TEXT("[WORLD] Vegetation.json: %s nema low ili high blokove"), *Feature.Name);
+				UE_LOG(LogVoxelGen, Error, TEXT("[WORLD] Vegetation.json: %s nema low ili high blokove"), *Feature.Name);
 				return false;
 			}
 		}
 		else
 		{
-			UE_LOG(LogTemp, Error, TEXT("[WORLD] Vegetation.json: %s ima nepoznat izvor bloka '%s'"), *Feature.Name, *Type);
+			UE_LOG(LogVoxelGen, Error, TEXT("[WORLD] Vegetation.json: %s ima nepoznat izvor bloka '%s'"), *Feature.Name, *Type);
 			return false;
 		}
 		return !Feature.Blocks.IsEmpty();
@@ -302,13 +303,13 @@ TSharedPtr<const FVegetationGenData, ESPMode::ThreadSafe> FVegetationGenerator::
 	FString Text;
 	if (!Registry || !FFileHelper::LoadFileToString(Text, *FullPath))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[WORLD] nema %s - svijet bez biljaka"), *FullPath);
+		UE_LOG(LogVoxelGen, Warning, TEXT("[WORLD] nema %s - svijet bez biljaka"), *FullPath);
 		return nullptr;
 	}
 	TSharedPtr<FJsonObject> Root;
 	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root.IsValid())
 	{
-		UE_LOG(LogTemp, Error, TEXT("[WORLD] Vegetation.json nije ispravan JSON"));
+		UE_LOG(LogVoxelGen, Error, TEXT("[WORLD] Vegetation.json nije ispravan JSON"));
 		return nullptr;
 	}
 
@@ -337,7 +338,7 @@ TSharedPtr<const FVegetationGenData, ESPMode::ThreadSafe> FVegetationGenerator::
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(Block.Type);
 		if (!Def)
 		{
-			UE_LOG(LogTemp, Error, TEXT("[WORLD] Vegetation.json: blok %s nema definiciju"),
+			UE_LOG(LogVoxelGen, Error, TEXT("[WORLD] Vegetation.json: blok %s nema definiciju"),
 				*StaticEnum<EBlockType>()->GetNameStringByValue((int64)Block.Type));
 			return;
 		}
@@ -370,7 +371,7 @@ TSharedPtr<const FVegetationGenData, ESPMode::ThreadSafe> FVegetationGenerator::
 			FVegetationFeature Feature;
 			if (!ReadFeature(Value->AsObject(), Feature))
 			{
-				UE_LOG(LogTemp, Error, TEXT("[WORLD] Vegetation.json: neispravna znacajka %s"), *Feature.Name);
+				UE_LOG(LogVoxelGen, Error, TEXT("[WORLD] Vegetation.json: neispravna znacajka %s"), *Feature.Name);
 				continue;
 			}
 			for (TArray<FVegetationBlock>* List : { &Feature.Blocks, &Feature.LowBlocks, &Feature.HighBlocks })
@@ -398,7 +399,7 @@ TSharedPtr<const FVegetationGenData, ESPMode::ThreadSafe> FVegetationGenerator::
 			Data->Features.Add(MoveTemp(Feature));
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("[WORLD] Vegetation.json: %d znacajki biljaka"), Data->Features.Num());
+	UE_LOG(LogVoxelGen, Log, TEXT("[WORLD] Vegetation.json: %d znacajki biljaka"), Data->Features.Num());
 	return Data;
 }
 

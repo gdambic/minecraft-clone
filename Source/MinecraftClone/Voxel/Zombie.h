@@ -84,9 +84,6 @@ public:
 	/** voxel.zombietest: jedna [ZOMBIE] linija sa stanjem i kutovima kostiju */
 	void LogTestState(const TCHAR* Label) const;
 
-	/** Minecraft tick (20 Hz) */
-	static constexpr float TickSeconds = 1.0f / 20.0f;
-
 	/** Trajanje A_Zombie_Walk: jedan period hoda (build_zombie_blender.py) */
 	static constexpr float WalkLoopSeconds = 0.5f;
 

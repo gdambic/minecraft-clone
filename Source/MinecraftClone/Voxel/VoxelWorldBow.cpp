@@ -15,6 +15,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "LootTable.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 /**
  * voxel.bowtest - provjeri luk, strijelu, kositar i broncu ([BOW] u logu). Headless run se nakon testa sam ugasi.
@@ -55,8 +56,8 @@ void AVoxelWorld::StartBowTest()
 	const TSubclassOf<ACreatureBase> ZombieCreature = GetCreatureClass(TEXT("zombie"));
 	if (!Player || !Registry || !Recipes || !Bow || !Inventory || !ZombieCreature)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[BOW] test: nema igraca, registryja, recepata, luka, inventara ili zombija"));
-		UE_LOG(LogTemp, Log, TEXT("[BOW] test GOTOVO: neuspjelih provjera 1 -> FAIL"));
+		UE_LOG(LogVoxelPlayer, Warning, TEXT("[BOW] test: nema igraca, registryja, recepata, luka, inventara ili zombija"));
+		UE_LOG(LogVoxelPlayer, Log, TEXT("[BOW] test GOTOVO: neuspjelih provjera 1 -> FAIL"));
 		return;
 	}
 
@@ -67,7 +68,7 @@ void AVoxelWorld::StartBowTest()
 	TSharedRef<FResult> R = MakeShared<FResult>();
 	const auto Check = [R](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[BOW] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelPlayer, Log, TEXT("[BOW] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		R->Failures += bOk ? 0 : 1;
 	};
 	const auto Name = [](EItemType Item) { return StaticEnum<EItemType>()->GetNameStringByValue((int64)Item); };
@@ -451,6 +452,6 @@ void AVoxelWorld::StartBowTest()
 			const bool bStuck = Live.IsValid() && Live->bInGround;
 			Check(bStuck, FString::Printf(TEXT("hitac iz ruke prema tlu: nakon 2 s zabijena u teren %s (%d tickova)"),
 				bStuck ? TEXT("da") : TEXT("ne"), Live.IsValid() ? Live->TicksAlive : -1));
-			UE_LOG(LogTemp, Log, TEXT("[BOW] test GOTOVO: neuspjelih provjera %d -> %s"), R->Failures, R->Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+			UE_LOG(LogVoxelPlayer, Log, TEXT("[BOW] test GOTOVO: neuspjelih provjera %d -> %s"), R->Failures, R->Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 		}), 2.0f, false);
 }

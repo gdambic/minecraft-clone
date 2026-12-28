@@ -6,6 +6,7 @@
 #include "NavigationSystem.h"
 #include "NavigationPath.h"
 #include "../EnemyBase.h"
+#include "MinecraftClone.h"
 
 UBTService_FindPlayer::UBTService_FindPlayer()
 {
@@ -29,7 +30,7 @@ void UBTService_FindPlayer::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* N
 	AEnemyBase* Enemy = Cast<AEnemyBase>(AIController->GetPawn());
 	if (!Enemy)
 	{
-		UE_LOG(LogTemp, Error, TEXT("BTService_FindPlayer: Pawn is not AEnemyBase! Pawn class: %s"),
+		UE_LOG(LogVoxelCreatures, Error, TEXT("BTService_FindPlayer: Pawn is not AEnemyBase! Pawn class: %s"),
 			AIController->GetPawn() ? *AIController->GetPawn()->GetClass()->GetName() : TEXT("NULL"));
 		return;
 	}
@@ -50,7 +51,7 @@ void UBTService_FindPlayer::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* N
 		if (Distance > Enemy->LoseTargetRange)
 		{
 			Blackboard->ClearValue(TargetActorKey.SelectedKeyName);
-			UE_LOG(LogTemp, Log, TEXT("BTService_FindPlayer: Player escaped! Distance: %.0f > LoseTargetRange: %.0f"),
+			UE_LOG(LogVoxelCreatures, Log, TEXT("BTService_FindPlayer: Player escaped! Distance: %.0f > LoseTargetRange: %.0f"),
 				Distance, Enemy->LoseTargetRange);
 		}
 	}
@@ -60,7 +61,7 @@ void UBTService_FindPlayer::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* N
 		if (Distance <= Enemy->DetectionRange)
 		{
 			Blackboard->SetValueAsObject(TargetActorKey.SelectedKeyName, Player);
-			UE_LOG(LogTemp, Log, TEXT("BTService_FindPlayer: Player detected! Distance: %.0f <= DetectionRange: %.0f"),
+			UE_LOG(LogVoxelCreatures, Log, TEXT("BTService_FindPlayer: Player detected! Distance: %.0f <= DetectionRange: %.0f"),
 				Distance, Enemy->DetectionRange);
 		}
 	}

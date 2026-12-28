@@ -2,19 +2,23 @@
 #include "Engine/DirectionalLight.h"
 #include "Components/LightComponent.h"
 #include "Math/UnrealMathUtility.h"
+#include "EngineUtils.h"
+#include "VoxelWorld.h"
+
+namespace
+{
+	// timeline/day.json, minecraft:gameplay/sky_light_level: puno svjetlo od 133 do 11867, pad do 13670,
+	// noc do 22330, porast do 133 sljedeceg dana
+	constexpr int64 DayTicks = 24000;
+	constexpr int64 DayStart = 133;
+	constexpr int64 DuskStart = 11867;
+	constexpr int64 NightStart = 13670;
+	constexpr int64 DawnStart = 22330;
+}
 
 ADayNightCycle::ADayNightCycle()
 {
 	PrimaryActorTick.bCanEverTick = true;
-
-	// Default trajanja (ukupno 20 minuta)
-	DawnDuration = 90.0f;    // 1.5 min
-	DayDuration = 600.0f;    // 10 min
-	DuskDuration = 90.0f;    // 1.5 min
-	NightDuration = 420.0f;  // 7 min
-
-	TimeScale = 1.0f;
-	CurrentTime = 0.0f;  // Počni od jutra
 
 	SunLight = nullptr;
 	MoonLight = nullptr;
@@ -23,22 +27,14 @@ ADayNightCycle::ADayNightCycle()
 	SunIntensity = 5.0f;
 	MoonIntensity = 0.3f;
 	MoonColor = FLinearColor(0.7f, 0.8f, 1.0f);  // Blijedo plava
-
-	// Inicijalne vrijednosti u sekundama (preračunaju se u BeginPlay)
-	DawnEnd = 90.0f;
-	DayEnd = 690.0f;
-	DuskEnd = 780.0f;
 }
 
 void ADayNightCycle::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// Izračunaj granice faza u sekundama
-	DawnEnd = DawnDuration;
-	DayEnd = DawnEnd + DayDuration;
-	DuskEnd = DayEnd + DuskDuration;
-	// NightEnd = GetFullCycleDuration() (implicitno)
+	TActorIterator<AVoxelWorld> It(GetWorld());
+	VoxelWorld = It ? *It : nullptr;
 
 	// Postavi početne vrijednosti
 	UpdateSunRotation();
@@ -49,15 +45,6 @@ void ADayNightCycle::BeginPlay()
 void ADayNightCycle::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
-	// Napreduj vrijeme (u sekundama, s TimeScale)
-	CurrentTime += DeltaTime * TimeScale;
-
-	float TotalDuration = GetFullCycleDuration();
-	if (CurrentTime >= TotalDuration)
-	{
-		CurrentTime -= TotalDuration;
-	}
 
 	UpdateSunRotation();
 	UpdateMoonRotation();
@@ -194,18 +181,27 @@ void ADayNightCycle::UpdateLightIntensities()
 	}
 }
 
+int64 ADayNightCycle::GetTimeOfDay() const
+{
+	if (!VoxelWorld.IsValid())
+	{
+		return 0;
+	}
+	return ((VoxelWorld->DayTime % DayTicks) + DayTicks) % DayTicks;
+}
+
 EDayPhase ADayNightCycle::GetCurrentPhase() const
 {
-	// Granice su u sekundama, CurrentTime je u sekundama
-	if (CurrentTime < DawnEnd)
+	const int64 Time = GetTimeOfDay();
+	if (Time >= DawnStart || Time < DayStart)
 	{
 		return EDayPhase::Dawn;
 	}
-	if (CurrentTime < DayEnd)
+	if (Time < DuskStart)
 	{
 		return EDayPhase::Day;
 	}
-	if (CurrentTime < DuskEnd)
+	if (Time < NightStart)
 	{
 		return EDayPhase::Dusk;
 	}
@@ -215,28 +211,22 @@ EDayPhase ADayNightCycle::GetCurrentPhase() const
 float ADayNightCycle::GetPhaseProgress() const
 {
 	// Vraća napredak unutar trenutne faze (0.0 - 1.0)
-	EDayPhase Phase = GetCurrentPhase();
-
-	switch (Phase)
+	const int64 Time = GetTimeOfDay();
+	switch (GetCurrentPhase())
 	{
 	case EDayPhase::Dawn:
-		return (DawnDuration > 0.0f) ? CurrentTime / DawnDuration : 0.0f;
+		return (float)(((Time - DawnStart) % DayTicks + DayTicks) % DayTicks) / (float)(DayStart + DayTicks - DawnStart);
 
 	case EDayPhase::Day:
-		return (DayDuration > 0.0f) ? (CurrentTime - DawnEnd) / DayDuration : 0.0f;
+		return (float)(Time - DayStart) / (float)(DuskStart - DayStart);
 
 	case EDayPhase::Dusk:
-		return (DuskDuration > 0.0f) ? (CurrentTime - DayEnd) / DuskDuration : 0.0f;
+		return (float)(Time - DuskStart) / (float)(NightStart - DuskStart);
 
 	case EDayPhase::Night:
-		return (NightDuration > 0.0f) ? (CurrentTime - DuskEnd) / NightDuration : 0.0f;
+		return (float)(Time - NightStart) / (float)(DawnStart - NightStart);
 
 	default:
 		return 0.0f;
 	}
-}
-
-float ADayNightCycle::GetFullCycleDuration() const
-{
-	return DawnDuration + DayDuration + DuskDuration + NightDuration;
 }

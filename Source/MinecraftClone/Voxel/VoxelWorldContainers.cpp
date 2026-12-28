@@ -19,6 +19,7 @@
 #include "ItemDrop.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 using BlockFacing::ClockWise;
@@ -508,14 +509,14 @@ float AVoxelWorld::RunChestTest()
 	UInventoryComponent* Inventory = Player ? Player->FindComponentByClass<UInventoryComponent>() : nullptr;
 	if (!Player || !Registry || !Recipes || !Inventory)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[CHEST] test: nema igraca, registryja, recepata ili inventara"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[CHEST] test: nema igraca, registryja, recepata ili inventara"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[CHEST] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[CHEST] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto Property = [this, Registry](const FIntVector& Pos, const TCHAR* Name)
@@ -540,7 +541,7 @@ float AVoxelWorld::RunChestTest()
 	const FBlockDefinition* BarrelDef = Registry->GetBlockDefinition(EBlockType::Barrel);
 	if (!ChestDef || !BarrelDef)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[CHEST] test: nema definicije skrinje ili bacve"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[CHEST] test: nema definicije skrinje ili bacve"));
 		return 0.f;
 	}
 
@@ -803,6 +804,6 @@ float AVoxelWorld::RunChestTest()
 		Clear();
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[CHEST] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[CHEST] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.f;
 }

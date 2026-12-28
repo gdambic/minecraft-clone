@@ -4,6 +4,7 @@
 #include "InventoryComponent.h"
 #include "ItemDrop.h"
 #include "VoxelWorld.h"
+#include "VoxelConstants.h"
 
 AFallingBlock::AFallingBlock()
 {
@@ -18,7 +19,7 @@ AFallingBlock::AFallingBlock()
 }
 
 void AFallingBlock::Init(const FIntVector& Pos, EBlockType Type, uint16 State, UStaticMesh* Mesh, UMaterialInterface* Material,
-	const FVector& WorldLocation, float BlockSize)
+	const FVector& WorldLocation)
 {
 	BlockType = Type;
 	BlockState = State;
@@ -26,8 +27,7 @@ void AFallingBlock::Init(const FIntVector& Pos, EBlockType Type, uint16 State, U
 	GridY = Pos.Y;
 	CenterZ = Pos.Z;
 	PreviousCenterZ = Pos.Z;
-	BlockSizeUU = BlockSize;
-	ColumnOrigin = WorldLocation - FVector(0., 0., Pos.Z * BlockSize);
+	ColumnOrigin = WorldLocation - FVector(0., 0., Pos.Z * VoxelConstants::BlockSize);
 
 	MeshComponent->SetStaticMesh(Mesh);
 	if (Material)
@@ -103,5 +103,5 @@ bool AFallingBlock::StepTick(AVoxelWorld& World)
 void AFallingBlock::UpdateVisual(float Partial)
 {
 	const double Z = FMath::Lerp(PreviousCenterZ, CenterZ, (double)FMath::Clamp(Partial, 0.f, 1.f));
-	SetActorLocation(ColumnOrigin + FVector(0., 0., Z * BlockSizeUU));
+	SetActorLocation(ColumnOrigin + FVector(0., 0., Z * VoxelConstants::BlockSize));
 }

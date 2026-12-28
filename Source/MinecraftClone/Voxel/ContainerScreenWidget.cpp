@@ -11,6 +11,7 @@
 #include "InventoryComponent.h"
 #include "InventorySlotWidget.h"
 #include "PlayerInventoryPanel.h"
+#include "MinecraftClone.h"
 
 namespace
 {
@@ -42,7 +43,7 @@ void UContainerScreenWidget::BuildLayout()
 	UClass* PanelClass = LoadClass<UPlayerInventoryPanel>(nullptr, GContainerPanelClassPath);
 	if (!SlotClass || !PanelClass)
 	{
-		UE_LOG(LogTemp, Error, TEXT("ContainerScreen: nema %s ili %s"), GContainerSlotClassPath, GContainerPanelClassPath);
+		UE_LOG(LogVoxelUI, Error, TEXT("ContainerScreen: nema %s ili %s"), GContainerSlotClassPath, GContainerPanelClassPath);
 		return;
 	}
 	// Slot koji prati mis je isti kao na ekranu radnog stola (postavke su u njegovom WBP-u)

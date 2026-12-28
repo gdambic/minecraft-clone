@@ -16,6 +16,7 @@
 #include "LootTable.h"
 #include "TimerManager.h"
 #include "VoxelCharacterMovement.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -60,8 +61,8 @@ void AVoxelWorld::StartSlimeTest()
 	const TSubclassOf<ACreatureBase> ZombieCreature = GetCreatureClass(TEXT("zombie"));
 	if (!Player || !Registry || !Recipes || !Mining || !PlayerMove || !Slime || !Web || !ZombieCreature)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[SLIME] test: nema igraca, registryja, recepata, kopanja, definicija ili zombija"));
-		UE_LOG(LogTemp, Log, TEXT("[SLIME] test GOTOVO: neuspjelih provjera 1 -> FAIL"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[SLIME] test: nema igraca, registryja, recepata, kopanja, definicija ili zombija"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[SLIME] test GOTOVO: neuspjelih provjera 1 -> FAIL"));
 		return;
 	}
 
@@ -72,7 +73,7 @@ void AVoxelWorld::StartSlimeTest()
 	TSharedRef<FResult> R = MakeShared<FResult>();
 	const auto Check = [R](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[SLIME] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[SLIME] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		R->Failures += bOk ? 0 : 1;
 	};
 	// Stvorenja koja svijet stvori na startu ne smiju gurati igraca ni stati na poligon
@@ -195,7 +196,7 @@ void AVoxelWorld::StartSlimeTest()
 	const float SlimeRatio = UVoxelCharacterMovement::MinecraftGroundSpeedRatio(0.8f, true);
 	float IceRetention = 0.f;
 	const float IceRatio = UVoxelCharacterMovement::MinecraftGroundSpeedRatio(0.98f, false, &IceRetention);
-	UE_LOG(LogTemp, Log, TEXT("[SLIME] formule: odskok s 1/2/5/8 blokova %.3f/%.3f/%.3f/%.3f, hod po sluzi x%.4f (stepOn %.4f), po ledu x%.4f (zadrzava %.4f po ticku)"),
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[SLIME] formule: odskok s 1/2/5/8 blokova %.3f/%.3f/%.3f/%.3f, hod po sluzi x%.4f (stepOn %.4f), po ledu x%.4f (zadrzava %.4f po ticku)"),
 		UVoxelCharacterMovement::MinecraftSlimeBounceHeight(1.f), UVoxelCharacterMovement::MinecraftSlimeBounceHeight(2.f),
 		UVoxelCharacterMovement::MinecraftSlimeBounceHeight(5.f), UVoxelCharacterMovement::MinecraftSlimeBounceHeight(8.f),
 		SlimeRatio, UVoxelCharacterMovement::SlimeStepFactor(), IceRatio, IceRetention);
@@ -447,6 +448,6 @@ void AVoxelWorld::StartSlimeTest()
 			WeakPlayer->SetActorLocation(PlayerStart, false, nullptr, ETeleportType::TeleportPhysics);
 			WeakPlayer->GetCharacterMovement()->Velocity = FVector::ZeroVector;
 		}
-		UE_LOG(LogTemp, Log, TEXT("[SLIME] test GOTOVO: neuspjelih provjera %d -> %s"), R->Failures, R->Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[SLIME] test GOTOVO: neuspjelih provjera %d -> %s"), R->Failures, R->Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	});
 }

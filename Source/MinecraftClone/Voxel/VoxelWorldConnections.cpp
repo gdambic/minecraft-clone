@@ -15,6 +15,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 using BlockFacing::ClockWise;
@@ -544,14 +545,14 @@ float AVoxelWorld::RunConnectTest()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Player || !Registry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[CONNECT] test: nema igraca ili registryja"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[CONNECT] test: nema igraca ili registryja"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[CONNECT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[CONNECT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto At = [this, Registry](const FIntVector& Pos)
@@ -670,7 +671,7 @@ float AVoxelWorld::RunConnectTest()
 			FString::Printf(TEXT("odspajanje: uz ogradu %s, nakon uklanjanja %s"), *Joined, *Apart));
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[CONNECT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[CONNECT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.0f;
 }
 
@@ -702,14 +703,14 @@ float AVoxelWorld::RunStairTest()
 	const FBlockDefinition* StairDef = Registry ? Registry->GetBlockDefinition(EBlockType::OakStairs) : nullptr;
 	if (!Player || !StairDef)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[STAIRS] test: nema igraca ili hrastovih stepenica"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[STAIRS] test: nema igraca ili hrastovih stepenica"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[STAIRS] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[STAIRS] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto Property = [this, Registry](const FIntVector& Pos, const TCHAR* Name)
@@ -810,6 +811,6 @@ float AVoxelWorld::RunStairTest()
 		SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[STAIRS] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[STAIRS] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.0f;
 }

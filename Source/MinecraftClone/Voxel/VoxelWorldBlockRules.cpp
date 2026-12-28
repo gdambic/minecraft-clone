@@ -18,6 +18,8 @@
 #include "TimerManager.h"
 #include "ToolData.h"
 #include "WeaponData.h"
+#include "VoxelConstants.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -74,14 +76,14 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelPickaxeTestCmd(
 			UBlockRegistry* Registry = VoxelWorld ? UBlockRegistry::Get(VoxelWorld) : nullptr;
 			if (!Recipes || !Registry)
 			{
-				UE_LOG(LogTemp, Warning, TEXT("[PICKAXE] test: nema svijeta ili registryja"));
+				UE_LOG(LogVoxelBlocks, Warning, TEXT("[PICKAXE] test: nema svijeta ili registryja"));
 				return;
 			}
 
 			int32 Failures = 0;
 			const auto Check = [&Failures](bool bOk, const FString& What)
 			{
-				UE_LOG(LogTemp, Log, TEXT("[PICKAXE] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+				UE_LOG(LogVoxelBlocks, Log, TEXT("[PICKAXE] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 				Failures += bOk ? 0 : 1;
 			};
 			const UEnum* ItemEnum = StaticEnum<EItemType>();
@@ -135,7 +137,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelPickaxeTestCmd(
 
 				// Minecraft: sekunde = cvrstoca * 1.5 / brzina, zaokruzeno navise na tick od 0.05 s
 				const float Speed = UToolDataLibrary::GetMiningSpeed(Case.Pickaxe, EToolClass::Pickaxe);
-				const float Seconds = Stone ? FMath::CeilToFloat(Stone->TimeToDestroy / Speed / 0.05f - 1e-3f) * 0.05f : -1.f;
+				const float Seconds = Stone ? FMath::CeilToFloat(Stone->TimeToDestroy / Speed / VoxelConstants::TickSeconds - 1e-3f) * VoxelConstants::TickSeconds : -1.f;
 				Check(bCoal == Case.bCoal && bIron == Case.bIron && bDiamond == Case.bDiamond && FMath::IsNearlyEqual(Seconds, Case.StoneSeconds, 0.001f),
 					FString::Printf(TEXT("%s: ugljen %s, zeljezo %s, dijamant %s; kamen za %.2f s (ocekivano %.2f)"), *NameOf(Case.Pickaxe),
 						bCoal ? TEXT("da") : TEXT("ne"), bIron ? TEXT("da") : TEXT("ne"), bDiamond ? TEXT("da") : TEXT("ne"),
@@ -174,11 +176,11 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelPickaxeTestCmd(
 					// Drvena postoji i kao pocetni drop pokraj igraca
 					const bool bOk = Count >= 1 && LowestZ > -1000.f;
 					Missing += bOk ? 0 : 1;
-					UE_LOG(LogTemp, Log, TEXT("[PICKAXE] izlozba: %s - dropova %d, najnizi na Z=%.0f -> %s"),
+					UE_LOG(LogVoxelBlocks, Log, TEXT("[PICKAXE] izlozba: %s - dropova %d, najnizi na Z=%.0f -> %s"),
 						*NameOf(Pickaxe), Count, LowestZ, bOk ? TEXT("OK") : TEXT("FAIL"));
 				}
 				const int32 Total = FailuresSoFar + Missing;
-				UE_LOG(LogTemp, Log, TEXT("[PICKAXE] test GOTOVO: neuspjelih provjera %d -> %s"), Total, Total == 0 ? TEXT("OK") : TEXT("FAIL"));
+				UE_LOG(LogVoxelBlocks, Log, TEXT("[PICKAXE] test GOTOVO: neuspjelih provjera %d -> %s"), Total, Total == 0 ? TEXT("OK") : TEXT("FAIL"));
 				if (!GIsEditor)
 				{
 					FPlatformMisc::RequestExit(false);
@@ -201,14 +203,14 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelToolTestCmd(
 			UBlockRegistry* Registry = VoxelWorld ? UBlockRegistry::Get(VoxelWorld) : nullptr;
 			if (!Recipes || !Registry)
 			{
-				UE_LOG(LogTemp, Warning, TEXT("[TOOL] test: nema svijeta ili registryja"));
+				UE_LOG(LogVoxelBlocks, Warning, TEXT("[TOOL] test: nema svijeta ili registryja"));
 				return;
 			}
 
 			int32 Failures = 0;
 			const auto Check = [&Failures](bool bOk, const FString& What)
 			{
-				UE_LOG(LogTemp, Log, TEXT("[TOOL] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+				UE_LOG(LogVoxelBlocks, Log, TEXT("[TOOL] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 				Failures += bOk ? 0 : 1;
 			};
 			const UEnum* ItemEnum = StaticEnum<EItemType>();
@@ -238,7 +240,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelToolTestCmd(
 			const auto Seconds = [](const FBlockDefinition* Def, EItemType Tool)
 			{
 				const float Speed = Def ? UToolDataLibrary::GetMiningSpeed(Tool, Def->ToolClass) : 1.f;
-				return Def ? FMath::CeilToFloat(Def->TimeToDestroy / Speed / 0.05f - 1e-3f) * 0.05f : -1.f;
+				return Def ? FMath::CeilToFloat(Def->TimeToDestroy / Speed / VoxelConstants::TickSeconds - 1e-3f) * VoxelConstants::TickSeconds : -1.f;
 			};
 			const auto ResultOf = [&](const TArray<EItemType>& Grid)
 			{
@@ -349,9 +351,9 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelToolTestCmd(
 						Detail += TEXT(" ") + NameOf(Tool);
 					}
 				}
-				UE_LOG(LogTemp, Log, TEXT("[TOOL] izlozba: alata %d, bez dropa na tlu %d (0)%s -> %s"), Expected.Num(), Missing, *Detail, Missing == 0 ? TEXT("OK") : TEXT("FAIL"));
+				UE_LOG(LogVoxelBlocks, Log, TEXT("[TOOL] izlozba: alata %d, bez dropa na tlu %d (0)%s -> %s"), Expected.Num(), Missing, *Detail, Missing == 0 ? TEXT("OK") : TEXT("FAIL"));
 				const int32 Total = FailuresSoFar + Missing;
-				UE_LOG(LogTemp, Log, TEXT("[TOOL] test GOTOVO: neuspjelih provjera %d -> %s"), Total, Total == 0 ? TEXT("OK") : TEXT("FAIL"));
+				UE_LOG(LogVoxelBlocks, Log, TEXT("[TOOL] test GOTOVO: neuspjelih provjera %d -> %s"), Total, Total == 0 ? TEXT("OK") : TEXT("FAIL"));
 				if (!GIsEditor)
 				{
 					FPlatformMisc::RequestExit(false);
@@ -416,7 +418,7 @@ void AVoxelWorld::SpawnShowcaseItems()
 			}
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("VoxelWorld: izlozba predmeta - krampe, sjekire, lopate i macevi u redovima Y=14, 16, 18, 20, X=4..14; ploce, jaja i predmeti bez izvora Y=22, X=4..%d"), DiscX - 1);
+	UE_LOG(LogVoxelBlocks, Log, TEXT("VoxelWorld: izlozba predmeta - krampe, sjekire, lopate i macevi u redovima Y=14, 16, 18, 20, X=4..14; ploce, jaja i predmeti bez izvora Y=22, X=4..%d"), DiscX - 1);
 }
 
 FTransform AVoxelWorld::GetBlockInstanceTransform(const FIntVector& Pos, EBlockType Type, uint16 State)
@@ -1610,14 +1612,14 @@ float AVoxelWorld::RunTorchTest()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Player || !Registry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[TORCH] test: nema igraca ili registryja"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[TORCH] test: nema igraca ili registryja"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[TORCH] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[TORCH] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto CountTorchDrops = [this]()
@@ -1933,6 +1935,6 @@ float AVoxelWorld::RunTorchTest()
 		DestroyBlockAt(Pos, /*bDropItems=*/false);
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[TORCH] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[TORCH] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.0f;
 }

@@ -17,6 +17,7 @@
 #include "InventoryComponent.h"
 #include "InventorySlotWidget.h"
 #include "PlayerInventoryPanel.h"
+#include "MinecraftClone.h"
 
 namespace
 {
@@ -60,7 +61,7 @@ namespace
 		UTexture2D* Texture = LoadObject<UTexture2D>(nullptr, *Path);
 		if (!Texture)
 		{
-			UE_LOG(LogTemp, Error, TEXT("StonecutterScreen: nema teksture %s - pokreni Tools > MinecraftClone > Import Furnace"), *Path);
+			UE_LOG(LogVoxelUI, Error, TEXT("StonecutterScreen: nema teksture %s - pokreni Tools > MinecraftClone > Import Furnace"), *Path);
 		}
 		return Texture;
 	}
@@ -82,7 +83,7 @@ void UStonecutterScreenWidget::BuildLayout()
 	UClass* PanelClass = LoadClass<UPlayerInventoryPanel>(nullptr, GCutterPanelClassPath);
 	if (!SlotClass || !PanelClass)
 	{
-		UE_LOG(LogTemp, Error, TEXT("StonecutterScreen: nema %s ili %s"), GCutterSlotClassPath, GCutterPanelClassPath);
+		UE_LOG(LogVoxelUI, Error, TEXT("StonecutterScreen: nema %s ili %s"), GCutterSlotClassPath, GCutterPanelClassPath);
 		return;
 	}
 	// Slot koji prati mis je isti kao na ekranu radnog stola (postavke su u njegovom WBP-u)

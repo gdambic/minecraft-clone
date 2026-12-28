@@ -8,12 +8,13 @@
 #include "Dom/JsonObject.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "MinecraftClone.h"
 
 void UCraftingRecipeRegistry::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	LoadAllRecipes();
-	UE_LOG(LogTemp, Log, TEXT("CraftingRecipeRegistry: Initialized with %d recipes, %d smelting recipes and %d stonecutter recipes"),
+	UE_LOG(LogVoxelData, Log, TEXT("CraftingRecipeRegistry: Initialized with %d recipes, %d smelting recipes and %d stonecutter recipes"),
 		Recipes.Num(), SmeltingRecipes.Num(), StonecutterRecipes.Num());
 }
 
@@ -45,11 +46,11 @@ void UCraftingRecipeRegistry::LoadAllRecipes()
 				if (ParseSmeltingRecipe(Peek, Smelting))
 				{
 					SmeltingRecipes.Add(Smelting);
-					UE_LOG(LogTemp, Log, TEXT("CraftingRecipeRegistry: Loaded smelting recipe '%s' from %s"), *Smelting.RecipeId, *FileName);
+					UE_LOG(LogVoxelData, Log, TEXT("CraftingRecipeRegistry: Loaded smelting recipe '%s' from %s"), *Smelting.RecipeId, *FileName);
 				}
 				else
 				{
-					UE_LOG(LogTemp, Warning, TEXT("CraftingRecipeRegistry: Invalid smelting recipe in %s"), *FileName);
+					UE_LOG(LogVoxelData, Warning, TEXT("CraftingRecipeRegistry: Invalid smelting recipe in %s"), *FileName);
 				}
 				continue;
 			}
@@ -63,7 +64,7 @@ void UCraftingRecipeRegistry::LoadAllRecipes()
 				}
 				else
 				{
-					UE_LOG(LogTemp, Warning, TEXT("CraftingRecipeRegistry: Invalid stonecutting recipe in %s"), *FileName);
+					UE_LOG(LogVoxelData, Warning, TEXT("CraftingRecipeRegistry: Invalid stonecutting recipe in %s"), *FileName);
 				}
 				continue;
 			}
@@ -74,22 +75,22 @@ void UCraftingRecipeRegistry::LoadAllRecipes()
 				if (Recipe.IsValid())
 				{
 					Recipes.Add(Recipe);
-					UE_LOG(LogTemp, Log, TEXT("CraftingRecipeRegistry: Loaded recipe '%s' from %s"),
+					UE_LOG(LogVoxelData, Log, TEXT("CraftingRecipeRegistry: Loaded recipe '%s' from %s"),
 						*Recipe.RecipeId, *FileName);
 				}
 				else
 				{
-					UE_LOG(LogTemp, Warning, TEXT("CraftingRecipeRegistry: Invalid recipe in %s"), *FileName);
+					UE_LOG(LogVoxelData, Warning, TEXT("CraftingRecipeRegistry: Invalid recipe in %s"), *FileName);
 				}
 			}
 			else
 			{
-				UE_LOG(LogTemp, Warning, TEXT("CraftingRecipeRegistry: Failed to parse %s"), *FileName);
+				UE_LOG(LogVoxelData, Warning, TEXT("CraftingRecipeRegistry: Failed to parse %s"), *FileName);
 			}
 		}
 		else
 		{
-			UE_LOG(LogTemp, Warning, TEXT("CraftingRecipeRegistry: Failed to load %s"), *FullPath);
+			UE_LOG(LogVoxelData, Warning, TEXT("CraftingRecipeRegistry: Failed to load %s"), *FullPath);
 		}
 	}
 
@@ -483,7 +484,7 @@ EItemType UCraftingRecipeRegistry::StringToItemType(const FString& ItemName) con
 	const int64 Value = Enum->GetValueByNameString(ItemName);
 	if (Value == INDEX_NONE)
 	{
-		UE_LOG(LogTemp, Error, TEXT("StringToItemType: nepoznat item '%s' u receptu"), *ItemName);
+		UE_LOG(LogVoxelData, Error, TEXT("StringToItemType: nepoznat item '%s' u receptu"), *ItemName);
 		return EItemType::None;
 	}
 	return static_cast<EItemType>(Value);

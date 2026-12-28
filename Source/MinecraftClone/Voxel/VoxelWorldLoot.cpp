@@ -10,6 +10,7 @@
 #include "ItemDrop.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -41,14 +42,14 @@ float AVoxelWorld::RunLootTest()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Player || !Registry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[LOOT] test: nema igraca ili registryja"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[LOOT] test: nema igraca ili registryja"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[LOOT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[LOOT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const UEnum* ItemEnum = StaticEnum<EItemType>();
@@ -309,6 +310,6 @@ float AVoxelWorld::RunLootTest()
 				Dropped.FindRef(EItemType::RawIron), Dropped.FindRef(EItemType::Furnace), BlockEntities.Contains(Pos) ? TEXT("OSTAO") : TEXT("obrisan")));
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[LOOT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[LOOT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.0f;
 }

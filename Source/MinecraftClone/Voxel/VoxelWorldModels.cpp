@@ -12,6 +12,7 @@
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -43,14 +44,14 @@ float AVoxelWorld::RunModelTest()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Player || !Registry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[MODEL] test: nema igraca ili registryja"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[MODEL] test: nema igraca ili registryja"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[MODEL] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[MODEL] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto BoxText = [](const FBox& Box)
@@ -222,6 +223,6 @@ float AVoxelWorld::RunModelTest()
 		FString::Printf(TEXT("nakon loma: instanca ograde %s, instanca ploce %s"),
 			HasBlockInstance(FencePos) ? TEXT("OSTALA") : TEXT("uklonjena"), HasBlockInstance(SlabPos) ? TEXT("OSTALA") : TEXT("uklonjena")));
 
-	UE_LOG(LogTemp, Log, TEXT("[MODEL] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[MODEL] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.0f;
 }

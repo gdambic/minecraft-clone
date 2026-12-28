@@ -18,6 +18,7 @@
 #include "LootTable.h"
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 using BlockFacing::ClockWise;
@@ -689,14 +690,14 @@ float AVoxelWorld::RunFlatPlantTest()
 	const UBlockMiningComponent* Mining = Player ? Player->FindComponentByClass<UBlockMiningComponent>() : nullptr;
 	if (!Player || !Registry || !Recipes || !Mining)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[FLATPLANT] test: nema igraca, registryja, recepata ili kopanja"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[FLATPLANT] test: nema igraca, registryja, recepata ili kopanja"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[FLATPLANT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[FLATPLANT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto Def = [Registry](EBlockType Type) { return Registry->GetBlockDefinition(Type); };
@@ -1254,6 +1255,6 @@ float AVoxelWorld::RunFlatPlantTest()
 	}
 
 	NewDrops();
-	UE_LOG(LogTemp, Warning, TEXT("[FLATPLANT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Warning, TEXT("[FLATPLANT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.5f;
 }

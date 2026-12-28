@@ -14,6 +14,7 @@
 #include "JsonObjectConverter.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "MinecraftClone.h"
 
 namespace
 {
@@ -309,7 +310,7 @@ namespace
 			}
 			if (Def.GetNumStates() > 65535)
 			{
-				UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s' ima vise od 65535 stanja - svojstva odbacena"), *BlockName);
+				UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: blok '%s' ima vise od 65535 stanja - svojstva odbacena"), *BlockName);
 				Def.StateProperties.Reset();
 			}
 		}
@@ -327,7 +328,7 @@ namespace
 			}
 			else
 			{
-				UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s' - %s"), *BlockName, *Error);
+				UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: blok '%s' - %s"), *BlockName, *Error);
 			}
 		};
 		const TSharedPtr<FJsonObject>* ModelJson = nullptr;
@@ -413,7 +414,7 @@ namespace
 				}
 				if (!bKeyOk)
 				{
-					UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s' ima nepoznatu varijantu '%s'"), *BlockName, *Pair.Key);
+					UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: blok '%s' ima nepoznatu varijantu '%s'"), *BlockName, *Pair.Key);
 					continue;
 				}
 
@@ -455,7 +456,7 @@ namespace
 						}
 						else
 						{
-							UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s', varijanta '%s' - nepoznat model '%s'"), *BlockName, *Pair.Key, *ModelName);
+							UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: blok '%s', varijanta '%s' - nepoznat model '%s'"), *BlockName, *Pair.Key, *ModelName);
 						}
 					}
 
@@ -654,7 +655,7 @@ namespace
 			}
 			else
 			{
-				UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s' - 'shape' treba 6 brojeva"), *BlockName);
+				UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: blok '%s' - 'shape' treba 6 brojeva"), *BlockName);
 			}
 		}
 
@@ -682,7 +683,7 @@ namespace
 				if (!Value.IsValid() || !Value->TryGetObject(PartJson) || !(*PartJson)->TryGetObjectField(TEXT("apply"), Apply)
 					|| !(*Apply)->TryGetStringField(TEXT("model"), ModelName) || !ModelNames.Contains(ModelName))
 				{
-					UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s' - dio 'multipart' nema 'apply' s poznatim modelom"), *BlockName);
+					UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: blok '%s' - dio 'multipart' nema 'apply' s poznatim modelom"), *BlockName);
 					continue;
 				}
 				FPart Part;
@@ -773,14 +774,14 @@ namespace
 		FString JsonString;
 		if (!FFileHelper::LoadFileToString(JsonString, *FullPath))
 		{
-			UE_LOG(LogTemp, Error, TEXT("BlockRegistry: ne mogu ucitati %s - svi tipovi ce dobiti fallback definicije"), *FullPath);
+			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: ne mogu ucitati %s - svi tipovi ce dobiti fallback definicije"), *FullPath);
 			return false;
 		}
 
 		TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JsonString);
 		if (!FJsonSerializer::Deserialize(Reader, OutEntries))
 		{
-			UE_LOG(LogTemp, Error, TEXT("BlockRegistry: neispravan JSON u %s - svi tipovi ce dobiti fallback definicije"), *FullPath);
+			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: neispravan JSON u %s - svi tipovi ce dobiti fallback definicije"), *FullPath);
 			return false;
 		}
 
@@ -842,7 +843,7 @@ void UBlockRegistry::Initialize(FSubsystemCollectionBase& Collection)
 		}
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("BlockRegistry: Initialized with %d blocks, %d items, %d biomes, %d sound grupa and %d tablica plijena"),
+	UE_LOG(LogVoxelData, Log, TEXT("BlockRegistry: Initialized with %d blocks, %d items, %d biomes, %d sound grupa and %d tablica plijena"),
 		BlockDefinitions.Num(), ItemDefinitions.Num(), BiomeDefinitions.Num(), BlockSoundSets.Num(), LootTables.Num());
 }
 
@@ -896,19 +897,19 @@ void UBlockRegistry::LoadBlocksFromJson()
 		if (!Entries[Index].IsValid() || !Entries[Index]->TryGetObject(EntryObject) ||
 			!FJsonObjectConverter::JsonObjectToUStruct(EntryObject->ToSharedRef(), &Def))
 		{
-			UE_LOG(LogTemp, Error, TEXT("BlockRegistry: Blocks.json unos #%d se ne moze parsirati - preskacem"), Index);
+			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: Blocks.json unos #%d se ne moze parsirati - preskacem"), Index);
 			continue;
 		}
 
 		if (Def.BlockType == EBlockType::Air)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("BlockRegistry: Blocks.json unos #%d nema 'blockType' (ili je Air) - preskacem"), Index);
+			UE_LOG(LogVoxelData, Warning, TEXT("BlockRegistry: Blocks.json unos #%d nema 'blockType' (ili je Air) - preskacem"), Index);
 			continue;
 		}
 
 		if (BlockDefinitions.Contains(Def.BlockType))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("BlockRegistry: Blocks.json unos #%d duplicira blok '%s' - gazim prethodni"),
+			UE_LOG(LogVoxelData, Warning, TEXT("BlockRegistry: Blocks.json unos #%d duplicira blok '%s' - gazim prethodni"),
 				Index, *StaticEnum<EBlockType>()->GetNameStringByValue((int64)Def.BlockType));
 		}
 
@@ -942,19 +943,19 @@ void UBlockRegistry::LoadItemsFromJson()
 		if (!Entries[Index].IsValid() || !Entries[Index]->TryGetObject(EntryObject) ||
 			!FJsonObjectConverter::JsonObjectToUStruct(EntryObject->ToSharedRef(), &Def))
 		{
-			UE_LOG(LogTemp, Error, TEXT("BlockRegistry: Items.json unos #%d se ne moze parsirati - preskacem"), Index);
+			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: Items.json unos #%d se ne moze parsirati - preskacem"), Index);
 			continue;
 		}
 
 		if (Def.ItemType == EItemType::None)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("BlockRegistry: Items.json unos #%d nema 'itemType' (ili je None) - preskacem"), Index);
+			UE_LOG(LogVoxelData, Warning, TEXT("BlockRegistry: Items.json unos #%d nema 'itemType' (ili je None) - preskacem"), Index);
 			continue;
 		}
 
 		if (ItemDefinitions.Contains(Def.ItemType))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("BlockRegistry: Items.json unos #%d duplicira item '%s' - gazim prethodni"),
+			UE_LOG(LogVoxelData, Warning, TEXT("BlockRegistry: Items.json unos #%d duplicira item '%s' - gazim prethodni"),
 				Index, *StaticEnum<EItemType>()->GetNameStringByValue((int64)Def.ItemType));
 		}
 
@@ -979,7 +980,7 @@ void UBlockRegistry::LoadBlockSoundsFromJson()
 	TArray<TSharedPtr<FJsonValue>> Entries;
 	if (!LoadJsonArrayFromContentData(TEXT("BlockSounds.json"), Entries))
 	{
-		UE_LOG(LogTemp, Error, TEXT("BlockRegistry: bez BlockSounds.json blokovi nemaju zvuk"));
+		UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: bez BlockSounds.json blokovi nemaju zvuk"));
 		return;
 	}
 	AppendGeneratedEntries(TEXT("BlockSounds.json"), Entries);
@@ -991,7 +992,7 @@ void UBlockRegistry::LoadBlockSoundsFromJson()
 		const TSharedPtr<FJsonObject>* EntryObject = nullptr;
 		if (!Entries[Index].IsValid() || !Entries[Index]->TryGetObject(EntryObject))
 		{
-			UE_LOG(LogTemp, Error, TEXT("BlockRegistry: BlockSounds.json unos #%d se ne moze parsirati - preskacem"), Index);
+			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: BlockSounds.json unos #%d se ne moze parsirati - preskacem"), Index);
 			continue;
 		}
 
@@ -1002,7 +1003,7 @@ void UBlockRegistry::LoadBlockSoundsFromJson()
 
 		if (GroupValue == INDEX_NONE || (EBlockSoundGroup)GroupValue == EBlockSoundGroup::None)
 		{
-			UE_LOG(LogTemp, Error, TEXT("BlockRegistry: BlockSounds.json unos #%d ima nepoznatu grupu '%s' - preskacem"),
+			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: BlockSounds.json unos #%d ima nepoznatu grupu '%s' - preskacem"),
 				Index, *GroupName);
 			continue;
 		}
@@ -1036,7 +1037,7 @@ USoundBase* UBlockRegistry::GetRandomBlockSound(EBlockType BlockType, EBlockSoun
 	if ((!Def || (Def->SoundGroup != Group && Group != GroupOverride)) && !ReportedSoundFallbacks.Contains(BlockType))
 	{
 		ReportedSoundFallbacks.Add(BlockType);
-		UE_LOG(LogTemp, Error, TEXT("BlockRegistry: blok '%s' nema sound grupu - koristim Stone"),
+		UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: blok '%s' nema sound grupu - koristim Stone"),
 			*StaticEnum<EBlockType>()->GetNameStringByValue((int64)BlockType));
 	}
 
@@ -1062,7 +1063,7 @@ USoundBase* UBlockRegistry::GetRandomBlockSound(EBlockType BlockType, EBlockSoun
 	USoundBase* Sound = Cast<USoundBase>(Path.TryLoad());
 	if (!Sound)
 	{
-		UE_LOG(LogTemp, Error, TEXT("BlockRegistry: zvuk ne postoji na %s"), *Path.ToString());
+		UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: zvuk ne postoji na %s"), *Path.ToString());
 	}
 
 	BlockSoundCache.Add(CacheKey, Sound);
@@ -1079,7 +1080,7 @@ USoundAttenuation* UBlockRegistry::GetBlockSoundAttenuation()
 
 		if (!BlockSoundAttenuation)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("BlockRegistry: nema %s - zvukovi blokova bit ce bez prostornog pada"),
+			UE_LOG(LogVoxelData, Warning, TEXT("BlockRegistry: nema %s - zvukovi blokova bit ce bez prostornog pada"),
 				GBlockSoundAttenuationPath);
 		}
 	}
@@ -1100,13 +1101,13 @@ void UBlockRegistry::LoadBiomesFromJson()
 			if (!Entries[Index].IsValid() || !Entries[Index]->TryGetObject(EntryObject) ||
 				!FJsonObjectConverter::JsonObjectToUStruct(EntryObject->ToSharedRef(), &Def))
 			{
-				UE_LOG(LogTemp, Error, TEXT("BlockRegistry: Biomes.json unos #%d se ne moze parsirati - preskacem"), Index);
+				UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: Biomes.json unos #%d se ne moze parsirati - preskacem"), Index);
 				continue;
 			}
 
 			if (!Def.IsValid())
 			{
-				UE_LOG(LogTemp, Warning, TEXT("BlockRegistry: Biomes.json unos #%d nema 'name' - preskacem"), Index);
+				UE_LOG(LogVoxelData, Warning, TEXT("BlockRegistry: Biomes.json unos #%d nema 'name' - preskacem"), Index);
 				continue;
 			}
 
@@ -1117,7 +1118,7 @@ void UBlockRegistry::LoadBiomesFromJson()
 	// Lista nikad nije prazna: bijeli fallback biom = danasnji izgled bez tinta
 	if (BiomeDefinitions.IsEmpty())
 	{
-		UE_LOG(LogTemp, Error, TEXT("BlockRegistry: nijedan biom nije ucitan - koristim fallback (bijeli tint, bez bioma)"));
+		UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: nijedan biom nije ucitan - koristim fallback (bijeli tint, bez bioma)"));
 		FBiomeDefinition Fallback;
 		Fallback.Name = TEXT("Fallback");
 		Fallback.DisplayName = FText::FromString(TEXT("Fallback"));
@@ -1140,13 +1141,13 @@ void UBlockRegistry::LoadLootTablesFromJson()
 		TSharedPtr<FJsonObject> Json;
 		if (Block == EBlockType::Air)
 		{
-			UE_LOG(LogTemp, Error, TEXT("[LOOT] %s: igra nema blok %s - preskacem"), *File, *BlockId);
+			UE_LOG(LogVoxelData, Error, TEXT("[LOOT] %s: igra nema blok %s - preskacem"), *File, *BlockId);
 			continue;
 		}
 		if (!FFileHelper::LoadFileToString(JsonString, *(Folder / File))
 			|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) || !Json.IsValid())
 		{
-			UE_LOG(LogTemp, Error, TEXT("[LOOT] %s: neispravan JSON - preskacem"), *File);
+			UE_LOG(LogVoxelData, Error, TEXT("[LOOT] %s: neispravan JSON - preskacem"), *File);
 			continue;
 		}
 
@@ -1155,7 +1156,7 @@ void UBlockRegistry::LoadLootTablesFromJson()
 		LootTables.Add(Block, FLootTable::Parse(*Json, Problems, &ItemTags));
 		if (Problems.Num() > 0)
 		{
-			UE_LOG(LogTemp, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *BlockId, *FString::Join(Problems, TEXT(", ")));
+			UE_LOG(LogVoxelData, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *BlockId, *FString::Join(Problems, TEXT(", ")));
 		}
 	}
 
@@ -1170,7 +1171,7 @@ void UBlockRegistry::LoadLootTablesFromJson()
 		if (!FFileHelper::LoadFileToString(JsonString, *(HarvestFolder / File))
 			|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) || !Json.IsValid())
 		{
-			UE_LOG(LogTemp, Error, TEXT("[LOOT] Harvest/%s: neispravan JSON - preskacem"), *File);
+			UE_LOG(LogVoxelData, Error, TEXT("[LOOT] Harvest/%s: neispravan JSON - preskacem"), *File);
 			continue;
 		}
 		TArray<FString> Problems;
@@ -1191,14 +1192,14 @@ void UBlockRegistry::LoadLootTablesFromJson()
 		if (!FFileHelper::LoadFileToString(JsonString, *Path)
 			|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) || !Json.IsValid())
 		{
-			UE_LOG(LogTemp, Error, TEXT("[LOOT] %s: neispravan JSON - preskacem"), *TableId);
+			UE_LOG(LogVoxelData, Error, TEXT("[LOOT] %s: neispravan JSON - preskacem"), *TableId);
 			continue;
 		}
 		TArray<FString> Problems;
 		EntityLootTables.Add(TableId, FLootTable::Parse(*Json, Problems, &ItemTags));
 		if (Problems.Num() > 0)
 		{
-			UE_LOG(LogTemp, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *TableId, *FString::Join(Problems, TEXT(", ")));
+			UE_LOG(LogVoxelData, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *TableId, *FString::Join(Problems, TEXT(", ")));
 		}
 	}
 }
@@ -1211,7 +1212,7 @@ void UBlockRegistry::LoadCompostablesFromJson()
 	if (!FFileHelper::LoadFileToString(JsonString, *Path)
 		|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) || !Json.IsValid())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("BlockRegistry: nema %s - nista se ne kompostira"), *Path);
+		UE_LOG(LogVoxelData, Warning, TEXT("BlockRegistry: nema %s - nista se ne kompostira"), *Path);
 		return;
 	}
 	for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Json->Values)
@@ -1251,7 +1252,7 @@ void UBlockRegistry::LoadBlockTagsFromJson()
 	if (!FFileHelper::LoadFileToString(JsonString, *Path)
 		|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) || !Json.IsValid())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("BlockRegistry: nema %s - blokovi nemaju oznake"), *Path);
+		UE_LOG(LogVoxelData, Warning, TEXT("BlockRegistry: nema %s - blokovi nemaju oznake"), *Path);
 		return;
 	}
 	for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Json->Values)
@@ -1277,7 +1278,7 @@ void UBlockRegistry::LoadItemTagsFromJson()
 	if (!FFileHelper::LoadFileToString(JsonString, *Path)
 		|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) || !Json.IsValid())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("BlockRegistry: nema %s - predmeti nemaju oznake"), *Path);
+		UE_LOG(LogVoxelData, Warning, TEXT("BlockRegistry: nema %s - predmeti nemaju oznake"), *Path);
 		return;
 	}
 	for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Json->Values)
@@ -1353,7 +1354,7 @@ USoundBase* UBlockRegistry::GetEventSound(FName Event, float& OutVolume, float& 
 	USoundBase* Sound = Cast<USoundBase>(Sample.Asset.TryLoad());
 	if (!Sound)
 	{
-		UE_LOG(LogTemp, Error, TEXT("BlockRegistry: zvuk ne postoji na %s"), *Sample.Asset.ToString());
+		UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: zvuk ne postoji na %s"), *Sample.Asset.ToString());
 	}
 	BlockSoundCache.Add(CacheKey, Sound);
 	return Sound;
@@ -1403,7 +1404,7 @@ void UBlockRegistry::RegisterFallbackBlocks()
 		}
 
 		const FString TypeName = Enum->GetNameStringByIndex(Index);
-		UE_LOG(LogTemp, Error, TEXT("BlockRegistry: nema JSON definicije za blok '%s' - koristim fallback (siva kocka)"), *TypeName);
+		UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: nema JSON definicije za blok '%s' - koristim fallback (siva kocka)"), *TypeName);
 
 		// Bez materijala - ISM/mesh ostaje na default sivom engine materijalu.
 		// Bez dropa i placementa: fallback blok postoji u svijetu, ali nije item.
@@ -1428,7 +1429,7 @@ void UBlockRegistry::RegisterFallbackItems()
 		}
 
 		const FString TypeName = Enum->GetNameStringByIndex(Index);
-		UE_LOG(LogTemp, Error, TEXT("BlockRegistry: nema JSON definicije za item '%s' - koristim fallback (siva kocka)"), *TypeName);
+		UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: nema JSON definicije za item '%s' - koristim fallback (siva kocka)"), *TypeName);
 
 		FItemDefinition Def;
 		Def.ItemType = Type;
@@ -1538,7 +1539,7 @@ UTexture2D* UBlockRegistry::GetItemIconTexture(EItemType ItemType)
 		Texture = Cast<UTexture2D>(FSoftObjectPath(Path).TryLoad());
 		if (!Texture)
 		{
-			UE_LOG(LogTemp, Error, TEXT("BlockRegistry: ikona itema ne postoji na %s"), *Path);
+			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: ikona itema ne postoji na %s"), *Path);
 		}
 	}
 
@@ -1555,7 +1556,7 @@ UMaterialInterface* UBlockRegistry::GetItemSpriteMaterial()
 			TEXT("/Game/Items/Generated/Materials/M_ItemSprite.M_ItemSprite")).TryLoad());
 		if (!ItemSpriteMaterial)
 		{
-			UE_LOG(LogTemp, Error, TEXT("BlockRegistry: M_ItemSprite ne postoji - pokreni Tools > MinecraftClone > Build Block Materials"));
+			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: M_ItemSprite ne postoji - pokreni Tools > MinecraftClone > Build Block Materials"));
 		}
 	}
 
@@ -1605,7 +1606,7 @@ UTexture2D* UBlockRegistry::GetItemPoseTexture(EItemType ItemType, int32 Pose)
 		Texture = Cast<UTexture2D>(FSoftObjectPath(Path).TryLoad());
 		if (!Texture)
 		{
-			UE_LOG(LogTemp, Error, TEXT("BlockRegistry: slika napinjanja ne postoji na %s - Tools > MinecraftClone > Import Custom Textures"), *Path);
+			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: slika napinjanja ne postoji na %s - Tools > MinecraftClone > Import Custom Textures"), *Path);
 		}
 	}
 	ItemPoseTextureCache.Add(Key, Texture);
@@ -1647,7 +1648,7 @@ UTexture2D* UBlockRegistry::GetProjectileTexture(EItemType ItemType)
 		Texture = Cast<UTexture2D>(FSoftObjectPath(Path).TryLoad());
 		if (!Texture)
 		{
-			UE_LOG(LogTemp, Error, TEXT("BlockRegistry: slika strijele u letu ne postoji na %s - Tools > MinecraftClone > Import Custom Textures"), *Path);
+			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: slika strijele u letu ne postoji na %s - Tools > MinecraftClone > Import Custom Textures"), *Path);
 		}
 	}
 	ProjectileTextureCache.Add(ItemType, Texture);

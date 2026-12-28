@@ -8,6 +8,7 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Framework/Application/SlateApplication.h"
+#include "MinecraftClone.h"
 
 void UInventoryScreenWidget::NativeConstruct()
 {
@@ -63,7 +64,7 @@ void UInventoryScreenWidget::InitializeScreen()
 
 	// Dijagnostika: paneli su BindWidgetOptional pa krivo ime instance u WBP-u
 	// tiho zavrsi kao nullptr - ovaj log to cini vidljivim
-	UE_LOG(LogTemp, Log, TEXT("InventoryScreen '%s': CraftingPanel=%s, InventoryPanel=%s"),
+	UE_LOG(LogVoxelUI, Log, TEXT("InventoryScreen '%s': CraftingPanel=%s, InventoryPanel=%s"),
 		*GetName(),
 		CraftingPanel ? TEXT("OK") : TEXT("nema (ekran bez mreze za izradu, ili ime instance nije 'CraftingPanel')"),
 		InventoryPanel ? TEXT("OK") : TEXT("NIJE PRONADEN (ime instance mora biti 'InventoryPanel')"));

@@ -4,6 +4,7 @@
 #include "NavigationSystem.h"
 #include "../MobBase.h"
 #include "../VoxelNavigation.h"
+#include "MinecraftClone.h"
 
 UBTTask_FindFleeLocation::UBTTask_FindFleeLocation()
 {
@@ -25,7 +26,7 @@ EBTNodeResult::Type UBTTask_FindFleeLocation::ExecuteTask(UBehaviorTreeComponent
 	AActor* ThreatActor = Cast<AActor>(Blackboard->GetValueAsObject(ThreatActorKey.SelectedKeyName));
 	if (!ThreatActor)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("BTTask_FindFleeLocation: No threat actor set"));
+		UE_LOG(LogVoxelCreatures, Warning, TEXT("BTTask_FindFleeLocation: No threat actor set"));
 		return EBTNodeResult::Failed;
 	}
 
@@ -71,11 +72,11 @@ EBTNodeResult::Type UBTTask_FindFleeLocation::ExecuteTask(UBehaviorTreeComponent
 	if (bFound)
 	{
 		Blackboard->SetValueAsVector(FleeLocationKey.SelectedKeyName, NavLocation.Location);
-		UE_LOG(LogTemp, Log, TEXT("BTTask_FindFleeLocation: Found flee location at (%.0f, %.0f, %.0f)"),
+		UE_LOG(LogVoxelCreatures, Log, TEXT("BTTask_FindFleeLocation: Found flee location at (%.0f, %.0f, %.0f)"),
 			NavLocation.Location.X, NavLocation.Location.Y, NavLocation.Location.Z);
 		return EBTNodeResult::Succeeded;
 	}
 
-	UE_LOG(LogTemp, Warning, TEXT("BTTask_FindFleeLocation: Could not find valid flee location"));
+	UE_LOG(LogVoxelCreatures, Warning, TEXT("BTTask_FindFleeLocation: Could not find valid flee location"));
 	return EBTNodeResult::Failed;
 }

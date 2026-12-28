@@ -15,6 +15,7 @@
 #include "SignEditState.h"
 #include "SignTextActor.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -208,7 +209,7 @@ void AVoxelWorld::SyncSignTexts()
 			Material = LoadObject<UMaterialInterface>(nullptr, GSignTextMaterialPath);
 			if (!Material.IsValid())
 			{
-				UE_LOG(LogTemp, Error, TEXT("SignText: nema %s - pokreni Tools > MinecraftClone > Import Block Textures"), GSignTextMaterialPath);
+				UE_LOG(LogVoxelBlocks, Error, TEXT("SignText: nema %s - pokreni Tools > MinecraftClone > Import Block Textures"), GSignTextMaterialPath);
 			}
 		}
 		UStaticMesh* Mesh = Model.Quads.Num() > 0
@@ -284,14 +285,14 @@ float AVoxelWorld::RunSignTextTest()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Player || !Registry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[SIGNTEXT] test: nema igraca ili registryja"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[SIGNTEXT] test: nema igraca ili registryja"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[SIGNTEXT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[SIGNTEXT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const FMinecraftFont& Font = FMinecraftFont::Get();
@@ -457,6 +458,6 @@ float AVoxelWorld::RunSignTextTest()
 	}
 	SyncSignTexts();
 
-	UE_LOG(LogTemp, Log, TEXT("[SIGNTEXT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[SIGNTEXT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.0f;
 }

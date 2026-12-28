@@ -5,12 +5,13 @@
 #include "Components/UniformGridSlot.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
+#include "MinecraftClone.h"
 
 void UPlayerInventoryPanel::CreateSlots()
 {
 	if (!MainInventoryGrid || !HotbarRow || !SlotWidgetClass)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("PlayerInventoryPanel: nedostaje BindWidget ili SlotWidgetClass"));
+		UE_LOG(LogVoxelUI, Warning, TEXT("PlayerInventoryPanel: nedostaje BindWidget ili SlotWidgetClass"));
 		return;
 	}
 

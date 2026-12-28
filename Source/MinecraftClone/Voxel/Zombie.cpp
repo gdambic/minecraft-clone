@@ -11,6 +11,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "MinecraftClone.h"
+#include "NavigationSystem.h"
+#include "VoxelConstants.h"
 
 namespace
 {
@@ -25,13 +27,13 @@ namespace
 	constexpr float WalkFrequency = 0.6662f;
 
 	// LivingEntity.hurtDuration = 10 tickova crvenog tinta
-	constexpr float HurtTintSeconds = 10 * AZombie::TickSeconds;
+	constexpr float HurtTintSeconds = 10 * VoxelConstants::TickSeconds;
 
 	// SwingAnimation default: WHACK, 6 tickova
-	constexpr float AttackSeconds = 6 * AZombie::TickSeconds;
+	constexpr float AttackSeconds = 6 * VoxelConstants::TickSeconds;
 
 	// LivingEntity.tickDeath: entitet nestaje na deathTime = 20
-	constexpr float DeathSeconds = 20 * AZombie::TickSeconds;
+	constexpr float DeathSeconds = 20 * VoxelConstants::TickSeconds;
 
 	// Hitbox 0.6 x 1.95 bloka
 	constexpr float CapsuleRadius = 30.0f;
@@ -103,9 +105,9 @@ void AZombie::Tick(float DeltaTime)
 	// Minecraft hod se racuna po ticku (20 Hz); frame izmedu tickova
 	// interpoliraju GetWalkAmount/GetWalkCycleTime kao Minecraftov renderer
 	TickAccumulator += DeltaTime;
-	while (TickAccumulator >= TickSeconds)
+	while (TickAccumulator >= VoxelConstants::TickSeconds)
 	{
-		TickAccumulator -= TickSeconds;
+		TickAccumulator -= VoxelConstants::TickSeconds;
 		StepWalkAnimation();
 	}
 
@@ -130,7 +132,7 @@ void AZombie::Tick(float DeltaTime)
 void AZombie::StepWalkAnimation()
 {
 	const FVector Location = GetActorLocation();
-	const float MovedBlocks = FVector::Dist2D(Location, LastTickLocation) / 100.0f;
+	const float MovedBlocks = FVector::Dist2D(Location, LastTickLocation) / VoxelConstants::BlockSize;
 	LastTickLocation = Location;
 
 	const float Target = FMath::Min(MovedBlocks * WalkTargetScale, 1.0f);
@@ -142,14 +144,14 @@ void AZombie::StepWalkAnimation()
 float AZombie::GetWalkAmount() const
 {
 	// WalkAnimationState.speed(partialTick)
-	const float Partial = TickAccumulator / TickSeconds;
+	const float Partial = TickAccumulator / VoxelConstants::TickSeconds;
 	return FMath::Lerp(WalkSpeedOld, WalkSpeed01, Partial);
 }
 
 float AZombie::GetWalkCycleTime() const
 {
 	// WalkAnimationState.position(partialTick) = position - speed * (1 - partialTick)
-	const float Partial = TickAccumulator / TickSeconds;
+	const float Partial = TickAccumulator / VoxelConstants::TickSeconds;
 	const float Pos = WalkPos - WalkSpeed01 * (1.0f - Partial);
 	const float Cycles = Pos * WalkFrequency / (2.0f * PI);
 	return (Cycles - FMath::FloorToFloat(Cycles)) * WalkLoopSeconds;
@@ -280,7 +282,7 @@ void AZombie::LogTestState(const TCHAR* Label) const
 	};
 
 	const APawn* Player = UGameplayStatics::GetPlayerPawn(this, 0);
-	const float DistanceBlocks = Player ? FVector::Dist2D(GetActorLocation(), Player->GetActorLocation()) / 100.0f : -1.0f;
+	const float DistanceBlocks = Player ? FVector::Dist2D(GetActorLocation(), Player->GetActorLocation()) / VoxelConstants::BlockSize : -1.0f;
 
 	UE_LOG(LogMinecraftClone, Log,
 		TEXT("[ZOMBIE] %s %s: dist=%.1f v=%.0f walk=%.2f cikl=%.3f aggr=%d napad=%d tint=%.0f | noga=%.1f ruka=%.1f trup=%.1f glava=%.1f root=%.1f"),
@@ -348,6 +350,28 @@ namespace
 				Zombie->AttackAnimation ? *Zombie->AttackAnimation->GetName() : TEXT("None"),
 				Zombie->DeathAnimation ? *Zombie->DeathAnimation->GetName() : TEXT("None"),
 				Mesh->GetMaterial(0) ? *Mesh->GetMaterial(0)->GetName() : TEXT("None"));
+
+			// Navigacija na startu: gdje su zombi i igrac, kako se zombi krece i jesu li na navmeshu
+			const ACharacter* Player = UGameplayStatics::GetPlayerCharacter(World, 0);
+			const UCharacterMovementComponent* Move = Zombie->GetCharacterMovement();
+			UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World);
+			auto OnNavMesh = [NavSys](const AActor* Actor) -> FString
+			{
+				FNavLocation NavLoc;
+				if (!Actor || !NavSys)
+				{
+					return TEXT("nema");
+				}
+				return NavSys->ProjectPointToNavigation(Actor->GetActorLocation(), NavLoc)
+					? FString::Printf(TEXT("DA (Z=%.0f)"), NavLoc.Location.Z) : TEXT("NE");
+			};
+			UE_LOG(LogMinecraftClone, Log, TEXT("[ZOMBIE] test: nav zombi=%s igrac=%s kretanje=%s na tlu=%s walk=%.0f | zombi na navmeshu %s, igrac na navmeshu %s"),
+				*Zombie->GetActorLocation().ToString(),
+				Player ? *Player->GetActorLocation().ToString() : TEXT("None"),
+				Move ? *UEnum::GetValueAsString(Move->MovementMode.GetValue()) : TEXT("None"),
+				Move && Move->IsMovingOnGround() ? TEXT("DA") : TEXT("NE"),
+				Move ? Move->MaxWalkSpeed : 0.0f,
+				*OnNavMesh(Zombie.Get()), *OnNavMesh(Player));
 
 			ZombieTestSampleLoop(Zombie, TEXT("lov"), ZombieTestChaseSeconds, ZombieTestSample);
 

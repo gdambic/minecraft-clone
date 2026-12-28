@@ -15,6 +15,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -292,7 +293,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelBuildCmd(
 			{
 				TArray<FString> Files;
 				IFileManager::Get().FindFiles(Files, *(StructureDirectory() / TEXT("*.json")), true, false);
-				UE_LOG(LogTemp, Log, TEXT("[BUILD] nacrti u %s: %s"), *StructureDirectory(),
+				UE_LOG(LogVoxelBlocks, Log, TEXT("[BUILD] nacrti u %s: %s"), *StructureDirectory(),
 					Files.Num() > 0 ? *FString::Join(Files, TEXT(", ")).Replace(TEXT(".json"), TEXT("")) : TEXT("nema nijednog"));
 				return;
 			}
@@ -380,17 +381,17 @@ bool AVoxelWorld::BuildStructure(const FString& Name, bool bInstant)
 	FString Error;
 	if (!Registry || !LoadStructure(Registry, Name, Job->Structure, Error))
 	{
-		UE_LOG(LogTemp, Error, TEXT("[BUILD] %s: %s"), *Name, Registry ? *Error : TEXT("nema registryja"));
+		UE_LOG(LogVoxelBlocks, Error, TEXT("[BUILD] %s: %s"), *Name, Registry ? *Error : TEXT("nema registryja"));
 		return false;
 	}
 	if (!FindStructureOrigin(Job->Structure.Size, Job->Origin))
 	{
-		UE_LOG(LogTemp, Error, TEXT("[BUILD] %s: nema igraca ili gradevina ne stane ispod vrha svijeta"), *Name);
+		UE_LOG(LogVoxelBlocks, Error, TEXT("[BUILD] %s: nema igraca ili gradevina ne stane ispod vrha svijeta"), *Name);
 		return false;
 	}
 
 	const FVoxelStructure& Structure = Job->Structure;
-	UE_LOG(LogTemp, Log, TEXT("[BUILD] %s (%s): %d x %d x %d, slojeva %d, blokova %d, ugao na (%d,%d,%d)"),
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[BUILD] %s (%s): %d x %d x %d, slojeva %d, blokova %d, ugao na (%d,%d,%d)"),
 		*Name, *Structure.DisplayName, Structure.Size.X, Structure.Size.Y, Structure.Size.Z,
 		Structure.Layers.Num(), Structure.NumBlocks(), Job->Origin.X, Job->Origin.Y, Job->Origin.Z);
 
@@ -407,7 +408,7 @@ bool AVoxelWorld::BuildStructure(const FString& Name, bool bInstant)
 		const int32 Placed = PlaceStructureLayer(World, StepRegistry, Job->Origin, Layer, Job->Waiting);
 		Job->Placed += Placed;
 		Job->NextLayer++;
-		UE_LOG(LogTemp, Log, TEXT("[BUILD] %s sloj %d od %d: blokova u sloju %d, postavljeno %d, ceka oslonac %d"),
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[BUILD] %s sloj %d od %d: blokova u sloju %d, postavljeno %d, ceka oslonac %d"),
 			*Job->Name, Job->NextLayer, Job->Structure.Layers.Num(), Layer.Num(), Placed, Job->Waiting.Num());
 		if (Job->NextLayer < Job->Structure.Layers.Num())
 		{
@@ -417,10 +418,10 @@ bool AVoxelWorld::BuildStructure(const FString& Name, bool bInstant)
 		for (const FStructureBlock& Block : Job->Waiting)
 		{
 			const FIntVector Pos = Job->Origin + Block.Offset;
-			UE_LOG(LogTemp, Warning, TEXT("[BUILD] %s: %s nije postavljen na (%d,%d,%d) - mjesto je zauzeto ili blok nema oslonac"),
+			UE_LOG(LogVoxelBlocks, Warning, TEXT("[BUILD] %s: %s nije postavljen na (%d,%d,%d) - mjesto je zauzeto ili blok nema oslonac"),
 				*Job->Name, *DescribeBlock(StepRegistry, Block.Type, Block.State), Pos.X, Pos.Y, Pos.Z);
 		}
-		UE_LOG(LogTemp, Log, TEXT("[BUILD] %s GOTOVO: postavljeno %d od %d blokova"),
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[BUILD] %s GOTOVO: postavljeno %d od %d blokova"),
 			*Job->Name, Job->Placed, Job->Structure.NumBlocks());
 		return true;
 	};
@@ -458,15 +459,15 @@ float AVoxelWorld::RunBuildTest(const FString& Name)
 	FString Error;
 	if (!Registry || !LoadStructure(Registry, Name, Structure, Error))
 	{
-		UE_LOG(LogTemp, Error, TEXT("[BUILD] test %s: %s"), *Name, Registry ? *Error : TEXT("nema registryja"));
-		UE_LOG(LogTemp, Log, TEXT("[BUILD] test GOTOVO: nacrt nije ucitan -> FAIL"));
+		UE_LOG(LogVoxelBlocks, Error, TEXT("[BUILD] test %s: %s"), *Name, Registry ? *Error : TEXT("nema registryja"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[BUILD] test GOTOVO: nacrt nije ucitan -> FAIL"));
 		return 0.f;
 	}
 
 	TSharedRef<int32> Failures = MakeShared<int32>(0);
 	const auto Check = [Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[BUILD] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[BUILD] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		*Failures += bOk ? 0 : 1;
 	};
 
@@ -562,17 +563,17 @@ float AVoxelWorld::RunBuildTest(const FString& Name)
 	if (!FindStructureOrigin(Structure.Size, Origin))
 	{
 		Check(false, TEXT("mjesto: nema igraca ili gradevina ne stane ispod vrha svijeta"));
-		UE_LOG(LogTemp, Log, TEXT("[BUILD] test GOTOVO: neuspjelih provjera %d -> FAIL"), *Failures);
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[BUILD] test GOTOVO: neuspjelih provjera %d -> FAIL"), *Failures);
 		return 0.f;
 	}
-	UE_LOG(LogTemp, Log, TEXT("[BUILD] test %s (%s): %d x %d x %d, ugao na (%d,%d,%d)"), *Name, *Structure.DisplayName,
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[BUILD] test %s (%s): %d x %d x %d, ugao na (%d,%d,%d)"), *Name, *Structure.DisplayName,
 		Structure.Size.X, Structure.Size.Y, Structure.Size.Z, Origin.X, Origin.Y, Origin.Z);
 
 	TArray<FStructureBlock> Waiting;
 	for (int32 Z = 0; Z < Structure.Layers.Num(); Z++)
 	{
 		const int32 Placed = PlaceStructureLayer(this, Registry, Origin, Structure.Layers[Z], Waiting);
-		UE_LOG(LogTemp, Log, TEXT("[BUILD] sloj %d od %d: blokova u sloju %d, postavljeno %d, ceka oslonac %d"),
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[BUILD] sloj %d od %d: blokova u sloju %d, postavljeno %d, ceka oslonac %d"),
 			Z + 1, Structure.Layers.Num(), Structure.Layers[Z].Num(), Placed, Waiting.Num());
 	}
 	Check(Waiting.Num() == 0, FString::Printf(TEXT("gradnja: blokova %d, nepostavljenih %d (0)"), Structure.NumBlocks(), Waiting.Num()));
@@ -610,7 +611,7 @@ float AVoxelWorld::RunBuildTest(const FString& Name)
 		if (WeakThis.IsValid())
 		{
 			Verify(TEXT("nakon 2 s"));
-			UE_LOG(LogTemp, Log, TEXT("[BUILD] test GOTOVO: neuspjelih provjera %d -> %s"), *Failures, *Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+			UE_LOG(LogVoxelBlocks, Log, TEXT("[BUILD] test GOTOVO: neuspjelih provjera %d -> %s"), *Failures, *Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 		}
 	}), Duration, false);
 	return Duration;

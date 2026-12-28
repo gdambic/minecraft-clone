@@ -11,6 +11,7 @@
 #include "CombatLibrary.h"
 #include "MinecraftClone.h"
 #include "VoxelCharacterMovement.h"
+#include "VoxelConstants.h"
 
 // Kretanje igraca vrijedi i za stvorenja: blokovi koji mijenjaju kretanje (sluz, paucina, led) djeluju na svakog lika
 ACreatureBase::ACreatureBase()
@@ -93,7 +94,7 @@ void ACreatureBase::Tick(float DeltaTime)
 	if (bLanded || Now >= KnockbackEndTime)
 	{
 		const float DistanceBlocks = FVector::Dist2D(GetActorLocation(), KnockbackStartLocation)
-			/ UCombatLibrary::BlockSizeUU;
+			/ VoxelConstants::BlockSize;
 		UE_LOG(LogMinecraftClone, Log, TEXT("[KB] %s doskok: %.2f bloka u %.2f s (%s)"),
 			*GetName(), DistanceBlocks, Now - KnockbackStartTime,
 			bLanded ? TEXT("tlo") : TEXT("timeout"));

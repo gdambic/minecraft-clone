@@ -23,6 +23,7 @@
 #include "MinecraftClone.h"
 #include "HAL/IConsoleManager.h"
 #include "TimerManager.h"
+#include "VoxelConstants.h"
 
 namespace
 {
@@ -53,7 +54,7 @@ AItemDrop::AItemDrop()
 	DespawnTime = 300.0f; // 5 minuta
 	RotationSpeed = 90.0f; // stupnjeva po sekundi
 	PickupDelay = 0.5f; // 10 tickova
-	PickupReachHorizontal = 100.0f; // 1 blok
+	PickupReachHorizontal = VoxelConstants::BlockSize; // 1 blok
 	PickupReachVertical = 50.0f; // 0.5 bloka
 	FallSpeed = 400.0f; // 4 bloka po sekundi
 	bIsGrounded = false;
@@ -105,7 +106,7 @@ void AItemDrop::UpdateWaterLog(float SurfaceZ)
 	if (WaterEnterLifetime < 0.0f)
 	{
 		WaterEnterLifetime = CurrentLifetime;
-		UE_LOG(LogTemp, Log, TEXT("[WATER] drop %s u vodi, ulazna brzina %.0f UU/s"),
+		UE_LOG(LogVoxelInventory, Log, TEXT("[WATER] drop %s u vodi, ulazna brzina %.0f UU/s"),
 			*StaticEnum<EItemType>()->GetNameStringByValue((int64)ItemType), VerticalVelocity);
 	}
 	MaxWaterDepth = FMath::Max(MaxWaterDepth, SurfaceZ - GetActorLocation().Z);
@@ -113,7 +114,7 @@ void AItemDrop::UpdateWaterLog(float SurfaceZ)
 	if (VerticalVelocity > 0.0f && GetActorLocation().Z + VerticalVelocity * GetWorld()->GetDeltaSeconds() >= SurfaceZ)
 	{
 		bLoggedSurfaced = true;
-		UE_LOG(LogTemp, Log, TEXT("[WATER] drop %s izronio nakon %.2f s, najdublje %.1f UU ispod plohe, brzina %.0f UU/s"),
+		UE_LOG(LogVoxelInventory, Log, TEXT("[WATER] drop %s izronio nakon %.2f s, najdublje %.1f UU ispod plohe, brzina %.0f UU/s"),
 			*StaticEnum<EItemType>()->GetNameStringByValue((int64)ItemType),
 			CurrentLifetime - WaterEnterLifetime, MaxWaterDepth, VerticalVelocity);
 	}
@@ -225,7 +226,7 @@ void AItemDrop::Tick(float DeltaTime)
 			if (HitBlock && HitBlock->BlockType != EBlockType::Air)
 			{
 				// Vrh bloka: kocka je centrirana na pivotu actora
-				float BlockTopZ = HitBlock->GetActorLocation().Z + ABlock::BlockSize * 0.5f;
+				float BlockTopZ = HitBlock->GetActorLocation().Z + VoxelConstants::BlockSize * 0.5f;
 
 				// Ako smo blizu vrha bloka, stani tako da dno mesha lebdi iznad njega
 				if (CurrentLocation.Z <= BlockTopZ + HoverHeight)
@@ -233,7 +234,7 @@ void AItemDrop::Tick(float DeltaTime)
 					SetActorLocation(FVector(CurrentLocation.X, CurrentLocation.Y, BlockTopZ + HoverHeight));
 					bIsGrounded = true;
 					VerticalVelocity = 0.0f;
-					UE_LOG(LogTemp, Log, TEXT("ItemDrop: %s sletio na %s (blok)"),
+					UE_LOG(LogVoxelInventory, Log, TEXT("ItemDrop: %s sletio na %s (blok)"),
 						*StaticEnum<EItemType>()->GetNameStringByValue((int64)ItemType),
 						*GetActorLocation().ToCompactString());
 				}
@@ -252,7 +253,7 @@ void AItemDrop::Tick(float DeltaTime)
 					SetActorLocation(FVector(CurrentLocation.X, CurrentLocation.Y, SurfaceZ + HoverHeight));
 					bIsGrounded = true;
 					VerticalVelocity = 0.0f;
-					UE_LOG(LogTemp, Log, TEXT("ItemDrop: %s sletio na %s (povrsina: %s)"),
+					UE_LOG(LogVoxelInventory, Log, TEXT("ItemDrop: %s sletio na %s (povrsina: %s)"),
 						*StaticEnum<EItemType>()->GetNameStringByValue((int64)ItemType),
 						*GetActorLocation().ToCompactString(),
 						*GetNameSafe(HitResult.GetComponent()));
@@ -269,9 +270,9 @@ void AItemDrop::Tick(float DeltaTime)
 			SetActorLocation(NewLocation);
 
 			// Ako padne ispod dna svijeta, uništi
-			if (NewLocation.Z < (VoxelGrid::WorldMinZ - 1) * ABlock::BlockSize)
+			if (NewLocation.Z < (VoxelGrid::WorldMinZ - 1) * VoxelConstants::BlockSize)
 			{
-				UE_LOG(LogTemp, Warning, TEXT("ItemDrop: %s propao kroz svijet i unisten na %s"),
+				UE_LOG(LogVoxelInventory, Warning, TEXT("ItemDrop: %s propao kroz svijet i unisten na %s"),
 					*StaticEnum<EItemType>()->GetNameStringByValue((int64)ItemType),
 					*NewLocation.ToCompactString());
 				Destroy();
@@ -329,7 +330,7 @@ void AItemDrop::TryPickup()
 	}
 	else
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ItemDrop: nema pickup zvuka %s"), GPickupSoundPath);
+		UE_LOG(LogVoxelInventory, Warning, TEXT("ItemDrop: nema pickup zvuka %s"), GPickupSoundPath);
 	}
 
 	UE_LOG(LogMinecraftClone, Log, TEXT("[PICKUP] %s pokupljen nakon %.2f s, udaljenost %.0f"),
@@ -375,14 +376,14 @@ void AItemDrop::InitializeFromRegistry(EItemType Type)
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ItemDrop::InitializeFromRegistry: Registry not found!"));
+		UE_LOG(LogVoxelInventory, Warning, TEXT("ItemDrop::InitializeFromRegistry: Registry not found!"));
 		return;
 	}
 
 	const FItemDefinition* ItemDef = Registry->GetItemDefinition(Type);
 	if (!ItemDef)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ItemDrop::InitializeFromRegistry: No definition for item type %d"), (int32)Type);
+		UE_LOG(LogVoxelInventory, Warning, TEXT("ItemDrop::InitializeFromRegistry: No definition for item type %d"), (int32)Type);
 		return;
 	}
 
@@ -409,7 +410,7 @@ void AItemDrop::InitializeFromRegistry(EItemType Type)
 				ExtrudedMeshComponent->SetVisibility(true);
 				MeshComponent->SetVisibility(false);
 				bIsExtrudedDrop = true;
-				UE_LOG(LogTemp, Log, TEXT("ItemDrop: ekstrudirani drop za %s na %s"),
+				UE_LOG(LogVoxelInventory, Log, TEXT("ItemDrop: ekstrudirani drop za %s na %s"),
 					*StaticEnum<EItemType>()->GetNameStringByValue((int64)Type),
 					*GetActorLocation().ToCompactString());
 				return;
@@ -426,7 +427,7 @@ void AItemDrop::InitializeFromRegistry(EItemType Type)
 			HalfVisualHeight = 25.0f;
 			MeshComponent->SetRelativeRotation(FRotator(90.0f, 0.0f, 0.0f)); // uspravno
 			bIsSpriteDrop = true;
-			UE_LOG(LogTemp, Log, TEXT("ItemDrop: sprite drop za %s na %s"),
+			UE_LOG(LogVoxelInventory, Log, TEXT("ItemDrop: sprite drop za %s na %s"),
 				*StaticEnum<EItemType>()->GetNameStringByValue((int64)Type),
 				*GetActorLocation().ToCompactString());
 			return;

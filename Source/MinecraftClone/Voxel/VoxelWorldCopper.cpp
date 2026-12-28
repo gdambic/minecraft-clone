@@ -14,6 +14,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 #include "ToolData.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -255,14 +256,14 @@ float AVoxelWorld::RunCopperTest()
 	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
 	if (!Player || !Registry || !Recipes)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[COPPER] test: nema igraca, registryja ili recepata"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[COPPER] test: nema igraca, registryja ili recepata"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[COPPER] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[COPPER] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const UEnum* BlockEnum = StaticEnum<EBlockType>();
@@ -531,7 +532,7 @@ float AVoxelWorld::RunCopperTest()
 		Check(Glow.Num() - Start >= 18 && Bad == 0, FString::Printf(TEXT("cestice voska: %d (18..30), krivih %d"), Glow.Num() - Start, Bad));
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[COPPER] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[COPPER] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.5f;
 }
 
@@ -563,14 +564,14 @@ float AVoxelWorld::RunCopperShapeTest()
 	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
 	if (!Player || !Registry || !Recipes)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[COPPERSHAPE] test: nema igraca, registryja ili recepata"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[COPPERSHAPE] test: nema igraca, registryja ili recepata"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[COPPERSHAPE] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[COPPERSHAPE] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const UEnum* BlockEnum = StaticEnum<EBlockType>();
@@ -822,6 +823,6 @@ float AVoxelWorld::RunCopperShapeTest()
 				*Placed, Light, CopperFlames, Flames, Smoke));
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[COPPERSHAPE] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[COPPERSHAPE] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.5f;
 }

@@ -19,14 +19,13 @@
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
 #include "ToolData.h"
+#include "VoxelConstants.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
 namespace
 {
-	/** Minecraftov tick */
-	constexpr float FurnaceTickSeconds = 0.05f;
-
 	/** Nakon zastoja (ucitavanje) pec ne nadoknaduje vise od ovoliko tickova po frameu */
 	constexpr int32 MaxFurnaceTicksPerFrame = 10;
 
@@ -285,10 +284,10 @@ void AVoxelWorld::TickFurnaces(float DeltaSeconds)
 		return;
 	}
 
-	FurnaceTickAccumulator = FMath::Min(FurnaceTickAccumulator + DeltaSeconds, MaxFurnaceTicksPerFrame * FurnaceTickSeconds);
-	while (FurnaceTickAccumulator >= FurnaceTickSeconds)
+	FurnaceTickAccumulator = FMath::Min(FurnaceTickAccumulator + DeltaSeconds, MaxFurnaceTicksPerFrame * VoxelConstants::TickSeconds);
+	while (FurnaceTickAccumulator >= VoxelConstants::TickSeconds)
 	{
-		FurnaceTickAccumulator -= FurnaceTickSeconds;
+		FurnaceTickAccumulator -= VoxelConstants::TickSeconds;
 		StepLoadedFurnaces();
 	}
 }
@@ -348,7 +347,7 @@ void AVoxelWorld::PlayFurnaceCrackle(const FVector& WorldLocation)
 		}
 		if (FurnaceCrackleSounds.Num() == 0)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("VoxelWorld: nema zvuka pucketanja peci - pokreni Tools > MinecraftClone > Import Furnace"));
+			UE_LOG(LogVoxelBlocks, Warning, TEXT("VoxelWorld: nema zvuka pucketanja peci - pokreni Tools > MinecraftClone > Import Furnace"));
 		}
 	}
 	if (FurnaceCrackleSounds.Num() == 0)
@@ -370,14 +369,14 @@ float AVoxelWorld::RunFurnaceTest()
 	UInventoryComponent* Inventory = Player ? Player->GetInventoryComponent() : nullptr;
 	if (!Player || !Registry || !Recipes || !Inventory)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[FURNACE] test: nema igraca, registryja ili recepata"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[FURNACE] test: nema igraca, registryja ili recepata"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[FURNACE] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[FURNACE] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const UEnum* ItemEnum = StaticEnum<EItemType>();
@@ -525,7 +524,7 @@ float AVoxelWorld::RunFurnaceTest()
 		{
 			DestroyBlockAt(Block, /*bDropItems=*/false);
 		}
-		UE_LOG(LogTemp, Log, TEXT("[FURNACE] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[FURNACE] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
 		return 1.0f;
 	}
 	const auto Step = [&](int32 Ticks)
@@ -810,6 +809,6 @@ float AVoxelWorld::RunFurnaceTest()
 		DestroyBlockAt(Block, /*bDropItems=*/false);
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[FURNACE] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[FURNACE] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.0f;
 }

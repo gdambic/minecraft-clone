@@ -629,14 +629,14 @@ float AVoxelWorld::RunShelfTest()
 	const FBlockDefinition* Pot = Registry ? Registry->GetBlockDefinition(EBlockType::DecoratedPot) : nullptr;
 	if (!Player || !Registry || !Recipes || !Shelf || !Jukebox || !Pot)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[SHELF] test: nema igraca, registryja, recepata ili definicija"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[SHELF] test: nema igraca, registryja, recepata ili definicija"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[SHELF] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[SHELF] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto ItemName = [](EItemType Item) { return StaticEnum<EItemType>()->GetNameStringByValue((int64)Item); };
@@ -773,7 +773,7 @@ float AVoxelWorld::RunShelfTest()
 				*SlotText(Held), Entity ? *SlotText(Entity->Slots[0]) : TEXT("-"), *PlaceSound.ToString()));
 		if (!Entity)
 		{
-			UE_LOG(LogTemp, Log, TEXT("[SHELF] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
+			UE_LOG(LogVoxelBlocks, Log, TEXT("[SHELF] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
 			return 0.f;
 		}
 
@@ -841,7 +841,7 @@ float AVoxelWorld::RunShelfTest()
 				Entity && Entity->bSongPlaying ? TEXT("da") : TEXT("ne"), *NowPlayingText, NowPlayingTicks));
 		if (!Entity)
 		{
-			UE_LOG(LogTemp, Log, TEXT("[SHELF] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
+			UE_LOG(LogVoxelBlocks, Log, TEXT("[SHELF] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
 			return 0.f;
 		}
 
@@ -904,7 +904,7 @@ float AVoxelWorld::RunShelfTest()
 				LastPotInsertPitch, Dust, Plume.Position.Z - Pos.Z, Plume.Lifetime, Entity ? Entity->WobbleStyle : -1));
 		if (!Entity)
 		{
-			UE_LOG(LogTemp, Log, TEXT("[SHELF] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
+			UE_LOG(LogVoxelBlocks, Log, TEXT("[SHELF] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
 			return 0.f;
 		}
 
@@ -993,6 +993,6 @@ float AVoxelWorld::RunShelfTest()
 	}
 
 	MarkDrops();
-	UE_LOG(LogTemp, Log, TEXT("[SHELF] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[SHELF] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.f;
 }

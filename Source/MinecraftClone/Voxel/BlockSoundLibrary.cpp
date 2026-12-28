@@ -6,6 +6,7 @@
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
+#include "MinecraftClone.h"
 
 namespace
 {
@@ -116,7 +117,7 @@ UAudioComponent* UBlockSoundLibrary::PlayBlockSound(const UObject* WorldContextO
 
 	if (!ConsumeFrameBudget())
 	{
-		UE_LOG(LogTemp, Verbose, TEXT("[SND] preskocen zvuk bloka - granica po frameu"));
+		UE_LOG(LogVoxelData, Verbose, TEXT("[SND] preskocen zvuk bloka - granica po frameu"));
 		return nullptr;
 	}
 
@@ -159,7 +160,7 @@ static FAutoConsoleCommandWithWorldAndArgs GBlockSoundTestCmd(
 			UBlockRegistry* Registry = UBlockRegistry::Get(World);
 			if (!World || !Registry)
 			{
-				UE_LOG(LogTemp, Error, TEXT("[SND] nema svijeta ili registryja"));
+				UE_LOG(LogVoxelData, Error, TEXT("[SND] nema svijeta ili registryja"));
 				return;
 			}
 
@@ -192,7 +193,7 @@ static FAutoConsoleCommandWithWorldAndArgs GBlockSoundTestCmd(
 				USoundBase* Hit = Registry->GetRandomBlockSound(BlockType, EBlockSoundEvent::Hit);
 				USoundBase* Break = Registry->GetRandomBlockSound(BlockType, EBlockSoundEvent::Break);
 
-				UE_LOG(LogTemp, Log, TEXT("[SND] %s grupa=%s hit=%s break=%s"),
+				UE_LOG(LogVoxelData, Log, TEXT("[SND] %s grupa=%s hit=%s break=%s"),
 					*Name, *GroupEnum->GetNameStringByValue((int64)Group),
 					Hit ? *Hit->GetName() : TEXT("NEMA"),
 					Break ? *Break->GetName() : TEXT("NEMA"));
@@ -207,5 +208,5 @@ static FAutoConsoleCommandWithWorldAndArgs GBlockSoundTestCmd(
 				UBlockSoundLibrary::PlayBlockSound(World, BlockType, EBlockSoundEvent::Break, PlayLocation);
 			}
 
-			UE_LOG(LogTemp, Log, TEXT("[SND] GOTOVO: provjereno=%d, bez zvuka=%d"), Checked, Missing);
+			UE_LOG(LogVoxelData, Log, TEXT("[SND] GOTOVO: provjereno=%d, bez zvuka=%d"), Checked, Missing);
 		}));

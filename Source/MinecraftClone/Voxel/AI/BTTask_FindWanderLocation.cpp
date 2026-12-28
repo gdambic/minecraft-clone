@@ -4,6 +4,7 @@
 #include "NavigationSystem.h"
 #include "../CreatureBase.h"
 #include "../VoxelNavigation.h"
+#include "MinecraftClone.h"
 
 UBTTask_FindWanderLocation::UBTTask_FindWanderLocation()
 {
@@ -46,12 +47,12 @@ EBTNodeResult::Type UBTTask_FindWanderLocation::ExecuteTask(UBehaviorTreeCompone
 	{
 		Blackboard->SetValueAsVector(WanderLocationKey.SelectedKeyName, RandomLocation.Location);
 
-		UE_LOG(LogTemp, Log, TEXT("BTTask_FindWanderLocation: Found location at (%.0f, %.0f, %.0f)"),
+		UE_LOG(LogVoxelCreatures, Log, TEXT("BTTask_FindWanderLocation: Found location at (%.0f, %.0f, %.0f)"),
 			RandomLocation.Location.X, RandomLocation.Location.Y, RandomLocation.Location.Z);
 
 		return EBTNodeResult::Succeeded;
 	}
 
-	UE_LOG(LogTemp, Warning, TEXT("BTTask_FindWanderLocation: Could not find valid wander location"));
+	UE_LOG(LogVoxelCreatures, Warning, TEXT("BTTask_FindWanderLocation: Could not find valid wander location"));
 	return EBTNodeResult::Failed;
 }

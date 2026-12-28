@@ -32,6 +32,7 @@
 #include "MaceComponent.h"
 #include "BowComponent.h"
 #include "VoxelCharacterMovement.h"
+#include "VoxelConstants.h"
 
 /** voxel.fly.allow - smije li igrac letjeti (kasnije ga postavlja creative/survival) */
 static TAutoConsoleVariable<int32> CVarFlyAllow(
@@ -333,7 +334,7 @@ void AFirstPersonCharacter::SetCreativeFlying(bool bFly)
 			Move->SetMovementMode(MOVE_Falling);
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("[FLY] let %s (mod=%s, Z=%.0f)"), bIsFlying ? TEXT("UKLJUCEN") : TEXT("iskljucen"),
+	UE_LOG(LogVoxelPlayer, Log, TEXT("[FLY] let %s (mod=%s, Z=%.0f)"), bIsFlying ? TEXT("UKLJUCEN") : TEXT("iskljucen"),
 		*StaticEnum<EMovementMode>()->GetNameStringByValue(Move->MovementMode).RightChop(5), GetActorLocation().Z);
 }
 
@@ -466,7 +467,7 @@ void AFirstPersonCharacter::SpawnStartingItemDrops()
 	// padne na tlo vlastitom gravitacijom.
 	const FVector SpawnLocation = GetActorLocation() + GetActorRightVector() * 200.0f;
 
-	UE_LOG(LogTemp, Log, TEXT("SpawnStartingSwordDrop: igrac na %s, drop na %s"),
+	UE_LOG(LogVoxelPlayer, Log, TEXT("SpawnStartingSwordDrop: igrac na %s, drop na %s"),
 		*GetActorLocation().ToCompactString(), *SpawnLocation.ToCompactString());
 
 	AItemDrop::SpawnItemDrop(this, EItemType::WoodenSword, SpawnLocation);
@@ -1308,8 +1309,8 @@ void AFirstPersonCharacter::TickOpenScreenSafety()
 	if (CurrentOpenScreen == EOpenScreen::SignEdit && VoxelWorld && FirstPersonCameraComponent)
 	{
 		const FVector Center = VoxelWorld->GridToWorld(OpenCraftingTablePos.X, OpenCraftingTablePos.Y, OpenCraftingTablePos.Z);
-		const FBox Cell(Center - FVector(VoxelWorld->BlockSize * 0.5f), Center + FVector(VoxelWorld->BlockSize * 0.5f));
-		if (FMath::Sqrt(Cell.ComputeSquaredDistanceToPoint(FirstPersonCameraComponent->GetComponentLocation())) >= 8.5f * VoxelWorld->BlockSize)
+		const FBox Cell(Center - FVector(VoxelConstants::BlockSize * 0.5f), Center + FVector(VoxelConstants::BlockSize * 0.5f));
+		if (FMath::Sqrt(Cell.ComputeSquaredDistanceToPoint(FirstPersonCameraComponent->GetComponentLocation())) >= 8.5f * VoxelConstants::BlockSize)
 		{
 			CloseCurrentScreen();
 		}
@@ -1339,7 +1340,7 @@ void AFirstPersonCharacter::TickOpenScreenSafety()
 	// Igrac predaleko (knockback, pad) -> zatvori ekran
 	const FVector TableCenter = VoxelWorld->GridToWorld(
 		OpenCraftingTablePos.X, OpenCraftingTablePos.Y, OpenCraftingTablePos.Z)
-		+ FVector(VoxelWorld->BlockSize * 0.5f);
+		+ FVector(VoxelConstants::BlockSize * 0.5f);
 	if (FVector::Dist(GetActorLocation(), TableCenter) > ScreenAutoCloseDistance)
 	{
 		CloseCurrentScreen();

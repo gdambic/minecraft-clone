@@ -48,8 +48,7 @@ Select-String -Path test.log -Pattern "\[PERF\]|DEBUG|LogNavigation|Error"
 ```
 
 Postojeći markeri u logu: `[PERF]` (mjerenje GenerateWorld faza),
-`DEBUG:` (EnemyAIController nav dijagnostika ~2 s nakon starta:
-`Pawn on NavMesh`, `MoveToActor result`). `[BIOME]` (stupci po biomu, raspon visine i
+`[BIOME]` (stupci po biomu, raspon visine i
 CRC visina/bioma/terena oko (0,0), ispis prije i poslije bootstrapa; isti seed
 mora dati isti CRC; `more (SeaLevel=0)` = udio stupaca pod vodom i lokvi,
 `kontinentalnost` = percentili za ugađanje pragova, `najblizi ocean` i `najbliza obala` s `voxel.tp`). `[WATER]` (ploha mora: stupci pod plohom vs. stupci
@@ -58,7 +57,9 @@ s vrhom ispod mora u podacima, `OK` = prolaz; ispis na startu i na svakom soak h
 se samo sporo inicijalizira.
 
 Sve headless testove redom pokreće `bash Scripts/run_headless_tests.sh <prefiks>` (Git Bash, editor
-zatvoren); logovi su u `Saved/HeadlessTests/`, a na kraju ispiše završnu liniju svakog testa.
+zatvoren); logovi su u `Saved/HeadlessTests/`, a na kraju ispiše završnu liniju svakog testa. Iza prefiksa može
+doći popis testova; `bash Scripts/run_headless_tests.sh <prefiks> $(python Scripts/affected_tests.py)` pokrene samo
+testove koji pokrivaju datoteke izmijenjene prema HEAD-u (tablica sustava i testova je u skripti).
 
 Ograničenja: nema vizualne provjere (highlight, animacije) ni input
 interakcije — to ostaje ručni test u editoru.
@@ -89,14 +90,14 @@ moru, jedna ovca je stvorena u moru; `[WATER] mob test GOTOVO: ... najvise 0 ...
 = prolaz. `voxel.mobs.avoidwater 0` isključuje popravak za usporedbu. Svakih 10 s
 log ispiše `[WATER] stvorenja u moru: N od M`.
 
-Mace mjeri `voxel.macetest`: vrtnja i bacanje u stvorenje 5 blokova ispred igraca,
+Mace mjeri `voxel.macetest`: vrtnja i bacanje u stvorenje 5 blokova ispred igraca (najblizi neprijatelj, inace bilo koje),
 pa bacanje s ponovnim pritiskom (kugla padne i lezi) i pustanje; `[MACE] t=... A -> B`
 su promjene stanja, `[MACE] test GOTOVO: ... -> OK` = prolaz. `voxel.mace.log 1`
 ispisuje stanja i pogotke u igri. Proces se nakon testa sam ugasi.
 
 Zombija mjeri `voxel.zombietest`: prati zombija koji lovi igrača 14 s, pa ga
 ozlijedi i ubije. `[ZOMBIE] test: ... mesh=SK_Zombie anim=ABP_Zombie_C` potvrđuje
-assete; linije `lov/ozljeda/smrt` daju walkSpeed, agresivnost, napad, tint i kutove
+assete, a `[ZOMBIE] test: nav ...` položaj zombija i igrača, način kretanja i jesu li na navmeshu; linije `lov/ozljeda/smrt` daju walkSpeed, agresivnost, napad, tint i kutove
 kostiju od rest poze (GetAngle 0..360, pa 360-x = x na drugu stranu): ruka ~120
 dok ima metu, noga do walk*80, root do 90 pri smrti; `GOTOVO: ... uklonjen -> OK`
 = prolaz. Proces se nakon testa sam ugasi.
@@ -394,7 +395,7 @@ proces se nakon testova sam ugasi da se log flusha.
 | `FLootTable` | Minecraftova tablica plijena bloka iz `Content/Data/LootTables` (bazeni, unosi, uvjeti, funkcije); `AVoxelWorld::GetBlockDrops` je zove pri lomu (`LootTable.h`) |
 | `UFurnaceScreenWidget` | Prozor peći; bez WBP-a, stablo widgeta slaže u C++-u |
 | `BlockModel` | Model bloka koji nije kocka: Minecraftov JSON modela iz `Blocks.json` -> static mesh u memoriji (`BlockModel.h`) |
-| `ABlock` | Individual voxel actor with mesh, destruction system, drop spawning |
+| `ABlock` | Prikaz fokusiranog bloka: actor koji privremeno zamijeni ISM instancu bloka pod nišanom (`PromoteToActor`/`DemoteToInstance`) |
 | `AItemDrop` | Physics-enabled dropped items with auto-pickup |
 | `UInventoryComponent` | Slot-based player inventory (36 slots: 27 main + 9 hotbar) |
 | `AFirstPersonCharacter` | Player with camera, input handling, block raycast |
@@ -616,6 +617,7 @@ Detailed docs in Croatian available in `Docs/`:
 - `PLAN_Structures.md` - Građevine po nacrtu s Grabcrafta: uvoz nacrta, slaganje sloj po sloj, blokovi koji nisu kocke (ploča, gumb, poluga, znak, redstone baklja) i položaj modela po stanju (implementirano za Green ATV)
 - `PLAN_AllBlocks.md` - Svi preostali Minecraftovi blokovi osim Nethera, Enda i redstonea: donesene odluke, što čeka koji sustav i deset koraka rada (koraci 1-10 gotovi, plan zatvoren; ostalo se ne radi)
 - `BLOCK_AUDIT.md` - Generirani popis svih Minecraftovih blokova po skupinama (ima ga, koji korak, što čeka); piše ga `python Scripts/minecraft_block_audit.py --write`
+- `PLAN_Refactoring.md` - Refaktoriranje prema UE i OOP obrascima: testovi izvan svijeta, tipizirana svojstva stanja, mrtvi kod, jedan sat igre i doba dana, tipizirana stanja, ponašanja blokova i predmeta po Minecraftovim klasama `Block` i `Item` (komponente predmeta iz jara), polimorfni sadržaj bloka, menui i prozori, registri i šteta, podjela `AVoxelWorld` i lika (plan)
 - `PLAN_PerfRecorder.md` - Snimka performansi tijekom igre (uzorak po frameu u memoriji, CSV u `Saved/PerfSessions` na kraju igre, `voxel.perf.save`) i analiza `python Scripts/analyze_perf_session.py`
 - `PLAN_Chunks.md` - Chunk sustav i beskonačan svijet (streaming oko igrača, async generacija)
 - `PLAN_BlockOutline.md` - Minecraft obrub fokusiranog bloka (screen-space linije u vlastitom scene proxyju)

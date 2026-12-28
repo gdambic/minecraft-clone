@@ -14,6 +14,7 @@
 #include "InventoryComponent.h"
 #include "InventorySlotWidget.h"
 #include "PlayerInventoryPanel.h"
+#include "MinecraftClone.h"
 
 namespace
 {
@@ -57,7 +58,7 @@ namespace
 		UTexture2D* Texture = LoadObject<UTexture2D>(nullptr, *Path);
 		if (!Texture)
 		{
-			UE_LOG(LogTemp, Error, TEXT("FurnaceScreen: nema teksture %s - pokreni Tools > MinecraftClone > Import Furnace"), *Path);
+			UE_LOG(LogVoxelUI, Error, TEXT("FurnaceScreen: nema teksture %s - pokreni Tools > MinecraftClone > Import Furnace"), *Path);
 		}
 		return Texture;
 	}
@@ -87,7 +88,7 @@ void UFurnaceScreenWidget::BuildLayout()
 	UClass* PanelClass = LoadClass<UPlayerInventoryPanel>(nullptr, GInventoryPanelClassPath);
 	if (!SlotClass || !PanelClass)
 	{
-		UE_LOG(LogTemp, Error, TEXT("FurnaceScreen: nema %s ili %s"), GSlotWidgetClassPath, GInventoryPanelClassPath);
+		UE_LOG(LogVoxelUI, Error, TEXT("FurnaceScreen: nema %s ili %s"), GSlotWidgetClassPath, GInventoryPanelClassPath);
 		return;
 	}
 	// Slot koji prati mis je isti kao na ekranu radnog stola (postavke su u njegovom WBP-u)

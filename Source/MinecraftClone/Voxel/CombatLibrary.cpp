@@ -5,6 +5,7 @@
 #include "EngineUtils.h"
 #include "CreatureBase.h"
 #include "MinecraftClone.h"
+#include "VoxelConstants.h"
 
 bool UCombatLibrary::ApplyKnockback(ACharacter* Victim, FVector HorizontalDir,
 	float StrengthBlocksPerTick, float KnockbackResistance)
@@ -77,7 +78,7 @@ FVector UCombatLibrary::HorizontalDirection(const AActor* From, const AActor* To
 
 float UCombatLibrary::AirDragForDelta(float DeltaTime)
 {
-	return FMath::Pow(AirDragPerTick, DeltaTime / SecondsPerTick);
+	return FMath::Pow(AirDragPerTick, DeltaTime / VoxelConstants::TickSeconds);
 }
 
 // ==================== Dijagnostika: voxel.kbtest ====================

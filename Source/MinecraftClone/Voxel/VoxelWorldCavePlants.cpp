@@ -22,6 +22,7 @@
 #include "LootTable.h"
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -691,14 +692,14 @@ float AVoxelWorld::RunCavePlantTest()
 	const UBlockMiningComponent* Mining = Player ? Player->FindComponentByClass<UBlockMiningComponent>() : nullptr;
 	if (!Player || !Registry || !Recipes || !Mining)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[CAVEPLANT] test: nema igraca, registryja, recepata ili kopanja"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[CAVEPLANT] test: nema igraca, registryja, recepata ili kopanja"));
 		return 0.f;
 	}
 
 	TSharedRef<int32> Failures = MakeShared<int32>(0);
 	const TFunction<void(bool, const FString&)> Check = [Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[CAVEPLANT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[CAVEPLANT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		*Failures += bOk ? 0 : 1;
 	};
 	const auto Def = [Registry](EBlockType Type) { return Registry->GetBlockDefinition(Type); };
@@ -1220,7 +1221,7 @@ float AVoxelWorld::RunCavePlantTest()
 		Check(Sequence == TEXT("unstable@0 partial@10 full@20 none@120") && *FeetAfterFull < LeafTop - 50.f,
 			FString::Printf(TEXT("nagib: %s (unstable@0 partial@10 full@20 none@120), stopala nakon pada %.1f (ispod %.1f)"),
 				*Sequence, *FeetAfterFull, LeafTop - 50.f));
-		UE_LOG(LogTemp, Log, TEXT("[CAVEPLANT] test GOTOVO: neuspjelih provjera %d -> %s"), *Failures, *Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[CAVEPLANT] test GOTOVO: neuspjelih provjera %d -> %s"), *Failures, *Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	}), 8.0f, false);
 	return 9.0f;
 }

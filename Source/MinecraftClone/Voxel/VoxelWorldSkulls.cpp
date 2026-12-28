@@ -14,6 +14,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "LootTable.h"
 #include "TimerManager.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -44,14 +45,14 @@ float AVoxelWorld::RunSkullTest()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Player || !Registry || !Registry->GetBlockDefinition(EBlockType::SkeletonSkull))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[SKULL] test: nema igraca ili glava u registryju"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[SKULL] test: nema igraca ili glava u registryju"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[SKULL] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[SKULL] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto Name = [](EBlockType Type) { return StaticEnum<EBlockType>()->GetNameStringByValue((int64)Type); };
@@ -316,6 +317,6 @@ float AVoxelWorld::RunSkullTest()
 	ClearAll();
 	NewDrops();
 
-	UE_LOG(LogTemp, Log, TEXT("[SKULL] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[SKULL] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.f;
 }

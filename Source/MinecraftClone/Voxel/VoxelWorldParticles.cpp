@@ -18,14 +18,13 @@
 #include "MeshDescription.h"
 #include "StaticMeshAttributes.h"
 #include "TimerManager.h"
+#include "VoxelConstants.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
 namespace
 {
-	/** Minecraftov tick: 20 u sekundi */
-	constexpr float ParticleTickSeconds = 0.05f;
-
 	/** ClientLevel.animateTick: toliko nasumicnih celija po ticku, jednom u dometu 16 i jednom u dometu 32 */
 	constexpr int32 AnimateSamplesPerTick = 667;
 
@@ -167,7 +166,7 @@ void AVoxelWorld::EnsureParticleComponents()
 		UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, GParticleMaterialPaths[Kind]);
 		if (!Material)
 		{
-			UE_LOG(LogTemp, Error, TEXT("VoxelWorld: nema %s - pokreni Tools > MinecraftClone > Import Torch"), GParticleMaterialPaths[Kind]);
+			UE_LOG(LogVoxelWorld, Error, TEXT("VoxelWorld: nema %s - pokreni Tools > MinecraftClone > Import Torch"), GParticleMaterialPaths[Kind]);
 		}
 
 		UInstancedStaticMeshComponent* ISM = NewObject<UInstancedStaticMeshComponent>(this, GParticleComponentNames[Kind]);
@@ -551,15 +550,15 @@ void AVoxelWorld::TickBlockParticles(float DeltaSeconds)
 	EnsureParticleComponents();
 
 	// Simulacija ide Minecraftovim tickom; nakon zastoja se ne nadoknaduje vise od 5 tickova
-	ParticleTickAccumulator = FMath::Min(ParticleTickAccumulator + DeltaSeconds, 5 * ParticleTickSeconds);
+	ParticleTickAccumulator = FMath::Min(ParticleTickAccumulator + DeltaSeconds, 5 * VoxelConstants::TickSeconds);
 	const FIntVector PlayerGrid = WorldToGrid(Player->GetActorLocation() + FVector(BlockSize * 0.5f));
-	while (ParticleTickAccumulator >= ParticleTickSeconds)
+	while (ParticleTickAccumulator >= VoxelConstants::TickSeconds)
 	{
-		ParticleTickAccumulator -= ParticleTickSeconds;
+		ParticleTickAccumulator -= VoxelConstants::TickSeconds;
 		StepBlockParticles();
 		AnimateTickAround(PlayerGrid);
 	}
-	UpdateBlockParticleVisuals(ParticleTickAccumulator / ParticleTickSeconds);
+	UpdateBlockParticleVisuals(ParticleTickAccumulator / VoxelConstants::TickSeconds);
 }
 
 float AVoxelWorld::RunParticleTest()
@@ -567,14 +566,14 @@ float AVoxelWorld::RunParticleTest()
 	const APawn* Player = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
 	if (!Player)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[PARTICLE] test: nema igraca"));
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[PARTICLE] test: nema igraca"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[PARTICLE] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelWorld, Log, TEXT("[PARTICLE] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 
@@ -705,6 +704,6 @@ float AVoxelWorld::RunParticleTest()
 	DestroyBlockAt(Stone, /*bDropItems=*/false);
 	DestroyBlockAt(Ceiling, /*bDropItems=*/false);
 
-	UE_LOG(LogTemp, Log, TEXT("[PARTICLE] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelWorld, Log, TEXT("[PARTICLE] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.0f;
 }

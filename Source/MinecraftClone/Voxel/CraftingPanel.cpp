@@ -5,12 +5,13 @@
 #include "Components/UniformGridSlot.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
+#include "MinecraftClone.h"
 
 void UCraftingPanel::CreateSlots()
 {
 	if (!CraftingGrid || !OutputBox || !SlotWidgetClass)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("CraftingPanel: nedostaje BindWidget ili SlotWidgetClass"));
+		UE_LOG(LogVoxelUI, Warning, TEXT("CraftingPanel: nedostaje BindWidget ili SlotWidgetClass"));
 		return;
 	}
 

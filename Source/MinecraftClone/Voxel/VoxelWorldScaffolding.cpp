@@ -14,6 +14,7 @@
 #include "TimerManager.h"
 #include "VoxelCharacterMovement.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -175,14 +176,14 @@ float AVoxelWorld::RunScaffoldTest()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Player || !Registry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[SCAFFOLD] test: nema igraca ili registryja"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[SCAFFOLD] test: nema igraca ili registryja"));
 		return 0.f;
 	}
 
 	TSharedRef<int32> Failures = MakeShared<int32>(0);
 	const auto Check = [Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[SCAFFOLD] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[SCAFFOLD] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		*Failures += bOk ? 0 : 1;
 	};
 	const FBlockDefinition* Def = Registry->GetBlockDefinition(EBlockType::Scaffolding);
@@ -325,7 +326,7 @@ void AVoxelWorld::RunScaffoldMovementTest(TFunction<void(bool, const FString&)> 
 	if (!Player || !Def)
 	{
 		Check(false, TEXT("kretanje: nema igraca ili skele"));
-		UE_LOG(LogTemp, Log, TEXT("[SCAFFOLD] test GOTOVO: neuspjelih provjera %d -> FAIL"), *Failures);
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[SCAFFOLD] test GOTOVO: neuspjelih provjera %d -> FAIL"), *Failures);
 		return;
 	}
 	const FIntVector PlayerGrid = WorldToGrid(Player->GetActorLocation());
@@ -375,6 +376,6 @@ void AVoxelWorld::RunScaffoldMovementTest(TFunction<void(bool, const FString&)> 
 		Check(Feet < TopZ - 20.f && bClimbing && FMath::IsNearlyEqual(SpeedZ, -300.f, 5.f),
 			FString::Printf(TEXT("kretanje: uz Shift stopala %.1f (ispod %.1f), penjalica %s, brzina %.1f UU/s (-300)"),
 				Feet, TopZ - 20.f, bClimbing ? TEXT("da") : TEXT("NE"), SpeedZ));
-		UE_LOG(LogTemp, Log, TEXT("[SCAFFOLD] test GOTOVO: neuspjelih provjera %d -> %s"), *Failures, *Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[SCAFFOLD] test GOTOVO: neuspjelih provjera %d -> %s"), *Failures, *Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	}), 1.8f, false);
 }

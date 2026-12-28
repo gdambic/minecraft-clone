@@ -11,6 +11,7 @@
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
 #include "ToolData.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -267,14 +268,14 @@ float AVoxelWorld::RunUseTest()
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Player || !Registry)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[USE] test: nema igraca ili registryja"));
+		UE_LOG(LogVoxelBlocks, Warning, TEXT("[USE] test: nema igraca ili registryja"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[USE] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelBlocks, Log, TEXT("[USE] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 	const auto Property = [this, Registry](const FIntVector& Pos, const TCHAR* Name)
@@ -425,6 +426,6 @@ float AVoxelWorld::RunUseTest()
 		DestroyBlockAt(Built[Index], /*bDropItems=*/false);
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[USE] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelBlocks, Log, TEXT("[USE] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.0f;
 }

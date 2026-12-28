@@ -20,6 +20,7 @@
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialParameterCollection.h"
+#include "MinecraftClone.h"
 
 using namespace VoxelGrid;
 
@@ -411,14 +412,14 @@ float AVoxelWorld::RunEntityLightTest()
 	AFirstPersonCharacter* Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
 	if (!Player)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[ENTITYLIGHT] test: nema igraca"));
+		UE_LOG(LogVoxelWorld, Warning, TEXT("[ENTITYLIGHT] test: nema igraca"));
 		return 0.f;
 	}
 
 	int32 Failures = 0;
 	const auto Check = [&Failures](bool bOk, const FString& What)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[ENTITYLIGHT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
+		UE_LOG(LogVoxelWorld, Log, TEXT("[ENTITYLIGHT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
 		Failures += bOk ? 0 : 1;
 	};
 
@@ -522,7 +523,7 @@ float AVoxelWorld::RunEntityLightTest()
 				FLinearColor Light;
 				UMaterialInterface* Material = Mesh->GetMaterial(Slot);
 				const bool bLit = Material && Material->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("LightFallbackPos")), Light);
-				UE_LOG(LogTemp, Log, TEXT("[ENTITYLIGHT] igrac: %s [%d] %s, %s, %s"), *Mesh->GetName(), Slot,
+				UE_LOG(LogVoxelWorld, Log, TEXT("[ENTITYLIGHT] igrac: %s [%d] %s, %s, %s"), *Mesh->GetName(), Slot,
 					Material ? *Material->GetBaseMaterial()->GetName() : TEXT("bez materijala"),
 					Mesh->IsVisible() ? TEXT("vidljiv") : TEXT("skriven"), bLit ? TEXT("prima svjetlo") : TEXT("NE prima svjetlo"));
 			}
@@ -545,6 +546,6 @@ float AVoxelWorld::RunEntityLightTest()
 	}
 	DestroyBlockAt(Stone, /*bDropItems=*/false);
 
-	UE_LOG(LogTemp, Log, TEXT("[ENTITYLIGHT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	UE_LOG(LogVoxelWorld, Log, TEXT("[ENTITYLIGHT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 1.0f;
 }

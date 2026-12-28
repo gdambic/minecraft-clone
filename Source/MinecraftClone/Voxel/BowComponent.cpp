@@ -8,6 +8,7 @@
 #include "VoxelWorld.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "VoxelConstants.h"
 
 UBowComponent::UBowComponent()
 {
@@ -107,9 +108,9 @@ void UBowComponent::TickBow(float DeltaTime, EItemType HeldItem)
 		return;
 	}
 	TickAccumulator += DeltaTime;
-	while (TickAccumulator >= 0.05f)
+	while (TickAccumulator >= VoxelConstants::TickSeconds)
 	{
-		TickAccumulator -= 0.05f;
+		TickAccumulator -= VoxelConstants::TickSeconds;
 		if (++UseTicks >= MaxUseTicks)
 		{
 			// Isteklo trajanje koristenja (completeUsingItem): luk ne puca
@@ -134,9 +135,9 @@ void UBowComponent::UpdateHandPose()
 		return;
 	}
 	// items/bow.json: range_dispatch po use_duration * 0.05 (sekunde napinjanja), pragovi 0.65 i 0.9
-	const float Seconds = UseTicks * 0.05f;
+	const float Seconds = UseTicks * VoxelConstants::TickSeconds;
 	const int32 Pose = Seconds >= 0.9f ? 2 : Seconds >= 0.65f ? 1 : 0;
-	Arm->SetUsePose(Pose, UseTicks + TickAccumulator / 0.05f);
+	Arm->SetUsePose(Pose, UseTicks + TickAccumulator / VoxelConstants::TickSeconds);
 }
 
 float UBowComponent::GetFieldOfViewModifier() const
@@ -187,7 +188,7 @@ AArrowProjectile* UBowComponent::ReleaseUsing()
 
 	// AbstractArrow(owner): tocka je visina ociju umanjena za 0.1; Projectile.shootFromRotation u smjeru pogleda,
 	// brzina jacina * snaga luka (Minecraft 3), rasipanje 1.0, pa brzina strijelca (okomita samo kad nije na tlu)
-	const double Block = World->BlockSize;
+	const double Block = VoxelConstants::BlockSize;
 	const FVector Position = (Camera->GetComponentLocation() - World->GetActorLocation()) / Block - FVector(0.0, 0.0, 0.1);
 	FVector Direction = Character->GetControlRotation().Vector();
 	if (bInaccuracy)

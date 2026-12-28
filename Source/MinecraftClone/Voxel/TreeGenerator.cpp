@@ -1,6 +1,7 @@
 #include "TreeGenerator.h"
 #include "VoxelWorld.h"
 #include "Block.h"
+#include "MinecraftClone.h"
 
 void FTreeGenerator::GenerateTree(AVoxelWorld* World, FIntVector BasePosition, ETreeType TreeType)
 {
@@ -38,7 +39,7 @@ void FTreeGenerator::GenerateOakTree(AVoxelWorld* World, FIntVector BasePosition
 		const bool bPlaced = World->PlaceBlockAt(LogPos, EBlockType::OakLog);
 		if (!bPlaced)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("TreeGenerator: Failed to place OakLog at (%d, %d, %d)"),
+			UE_LOG(LogVoxelGen, Warning, TEXT("TreeGenerator: Failed to place OakLog at (%d, %d, %d)"),
 				LogPos.X, LogPos.Y, LogPos.Z);
 		}
 	}

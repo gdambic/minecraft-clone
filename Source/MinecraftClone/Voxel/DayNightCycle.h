@@ -5,6 +5,7 @@
 #include "DayNightCycle.generated.h"
 
 class ADirectionalLight;
+class AVoxelWorld;
 
 UENUM(BlueprintType)
 enum class EDayPhase : uint8
@@ -15,6 +16,11 @@ enum class EDayPhase : uint8
 	Night   // Noć
 };
 
+/**
+ * Sunce i mjesec po dobu dana svijeta (AVoxelWorld::DayTime, Minecraftovih 24000 tickova po danu).
+ * Granice faza su iz Minecraftovog timeline/day.json (sky_light_level): dan 133-11867, sumrak do 13670,
+ * noc do 22330, zora do 133 sljedeceg dana. voxel.time zato mijenja i nebo.
+ */
 UCLASS()
 class MINECRAFTCLONE_API ADayNightCycle : public AActor
 {
@@ -24,30 +30,6 @@ public:
 	ADayNightCycle();
 
 	virtual void Tick(float DeltaTime) override;
-
-	// === TRAJANJA FAZA (sekunde) ===
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DayNight|Timing")
-	float DawnDuration;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DayNight|Timing")
-	float DayDuration;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DayNight|Timing")
-	float DuskDuration;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DayNight|Timing")
-	float NightDuration;
-
-	// === KONTROLE ===
-
-	/** Množitelj brzine ciklusa (1.0 = normalno, 2.0 = duplo brže) */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DayNight|Control", meta = (ClampMin = "0.1", ClampMax = "100.0"))
-	float TimeScale;
-
-	/** Trenutno vrijeme u ciklusu (sekunde, 0 - ukupno trajanje) */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "DayNight|Control", meta = (ClampMin = "0.0"))
-	float CurrentTime;
 
 	// === REFERENCE ===
 
@@ -83,10 +65,6 @@ public:
 	UFUNCTION(BlueprintPure, Category = "DayNight")
 	float GetPhaseProgress() const;
 
-	/** Vraća ukupno trajanje ciklusa u sekundama */
-	UFUNCTION(BlueprintPure, Category = "DayNight")
-	float GetFullCycleDuration() const;
-
 protected:
 	virtual void BeginPlay() override;
 
@@ -95,8 +73,9 @@ private:
 	void UpdateMoonRotation();
 	void UpdateLightIntensities();
 
-	// Keširane granice faza u sekundama (izračunate u BeginPlay)
-	float DawnEnd;    // Kraj jutra = DawnDuration
-	float DayEnd;     // Kraj dana = DawnDuration + DayDuration
-	float DuskEnd;    // Kraj sumraka = DawnDuration + DayDuration + DuskDuration
+	/** Doba dana u danu (0-23999) iz svijeta; 0 dok svijet ne postoji */
+	int64 GetTimeOfDay() const;
+
+	/** Svijet iz kojeg se cita DayTime (prvi AVoxelWorld u razini) */
+	TWeakObjectPtr<AVoxelWorld> VoxelWorld;
 };
