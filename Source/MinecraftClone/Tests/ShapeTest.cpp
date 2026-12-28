@@ -1,83 +1,70 @@
-// Oblici iz Minecrafta (Docs/PLAN_AllBlocks.md, korak 4): voxel.shapetest.
-// Modele i stanja pise Scripts/build_block_data.py iz blockstates i modela u jaru.
-// Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
+// voxel.shapetest: blokovi s modelom iz koraka 4 (Docs/PLAN_AllBlocks.md) - model za svako stanje, ploca, tepih, os lanca,
+// drveni gumb i recepti ([SHAPE] u logu). Modele i stanja pise Scripts/build_block_data.py iz blockstates i modela u jaru.
+// Headless run se nakon testa sam ugasi.
 
-#include "VoxelWorld.h"
+#include "VoxelTest.h"
+
+#if !UE_BUILD_SHIPPING
+
 #include "BlockRegistry.h"
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
-#include "HAL/IConsoleManager.h"
 #include "ItemDrop.h"
-#include "Kismet/GameplayStatics.h"
+#include "MinecraftClone.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
-#include "TimerManager.h"
-#include "MinecraftClone.h"
+#include "VoxelConstants.h"
+#include "VoxelWorld.h"
 
 using namespace VoxelGrid;
 
-/**
- * voxel.shapetest - provjeri blokove s modelom iz koraka 4 ([SHAPE] u logu). Headless run se nakon testa sam ugasi.
- */
-static FAutoConsoleCommandWithWorldAndArgs GVoxelShapeTestCmd(
-	TEXT("voxel.shapetest"),
-	TEXT("Provjeri ploce, tepihe, lanac i drvene gumbe iz Minecrafta: modele, postavljanje, oslonac, plijen i recepte."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
-		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-			{
-				const float Duration = It->RunShapeTest();
-				if (!GIsEditor)
-				{
-					FTimerHandle QuitHandle;
-					World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-						[]() { FPlatformMisc::RequestExit(false); }), Duration + 2.0f, false);
-				}
-				break;
-			}
-		}));
-
-float AVoxelWorld::RunShapeTest()
+class FShapeTest : public FVoxelTest
 {
-	AFirstPersonCharacter* Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
-	if (!Player || !Registry || !Recipes)
+public:
+	FShapeTest() : FVoxelTest(TEXT("[SHAPE]"), LogVoxelBlocks) {}
+
+protected:
+	virtual float Run(const TArray<FString>& Args) override;
+};
+
+static TVoxelTestCommand<FShapeTest> GShapeTestCommand(
+	TEXT("voxel.shapetest"),
+	TEXT("Provjeri ploce, tepihe, lanac i drvene gumbe iz Minecrafta: modele, postavljanje, oslonac, plijen i recepte."));
+
+float FShapeTest::Run(const TArray<FString>& Args)
+{
+	AVoxelWorld* World = VoxelWorld.Get();
+	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(World);
+	if (!Player.IsValid() || !Registry.IsValid() || !Recipes)
 	{
-		UE_LOG(LogVoxelBlocks, Warning, TEXT("[SHAPE] test: nema igraca, registryja ili recepata"));
+		Warn(TEXT("test: nema igraca, registryja ili recepata"));
 		return 0.f;
 	}
 
-	int32 Failures = 0;
-	const auto Check = [&Failures](bool bOk, const FString& What)
-	{
-		UE_LOG(LogVoxelBlocks, Log, TEXT("[SHAPE] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
-		Failures += bOk ? 0 : 1;
-	};
 	const UEnum* ItemEnum = StaticEnum<EItemType>();
 	const auto ItemName = [ItemEnum](EItemType Item) { return ItemEnum->GetNameStringByValue((int64)Item); };
-	const auto Property = [this, Registry](const FIntVector& Pos, const TCHAR* Name)
+	const auto Property = [World, this](const FIntVector& Pos, const TCHAR* Name)
 	{
-		const FBlockDefinition* Def = Registry->GetBlockDefinition(GetBlockTypeAt(Pos));
-		return Def ? Def->GetStatePropertyValue(GetBlockStateAt(Pos), Name) : FString();
+		const FBlockDefinition* Def = Registry->GetBlockDefinition(World->GetBlockTypeAt(Pos));
+		return Def ? Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), Name) : FString();
 	};
-	const auto Height = [this](EBlockType Type, uint16 State)
+	const auto Height = [World](EBlockType Type, uint16 State)
 	{
-		return GetBlockOutlineBox(Type, State).GetSize().Z / BlockSize * 16.0;
+		return World->GetBlockOutlineBox(Type, State).GetSize().Z / VoxelConstants::BlockSize * 16.0;
 	};
 
 	// Novi AItemDrop-ovi od zadnjeg poziva, po vrsti; maknu se da ne padnu igracu u inventar
 	TSet<AItemDrop*> Seen;
-	for (TActorIterator<AItemDrop> It(GetWorld()); It; ++It)
+	for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 	{
 		Seen.Add(*It);
 	}
-	const auto NewDrops = [this, &Seen]()
+	const auto NewDrops = [World, &Seen]()
 	{
 		TMap<EItemType, int32> Result;
-		for (TActorIterator<AItemDrop> It(GetWorld()); It; ++It)
+		for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 		{
 			if (!Seen.Contains(*It))
 			{
@@ -127,14 +114,14 @@ float AVoxelWorld::RunShapeTest()
 				Broken.Num() ? *(TEXT(", nepotpuni: ") + FString::Join(Broken, TEXT(", "))) : TEXT("")));
 	}
 
-	const FIntVector PlayerGrid = WorldToGrid(Player->GetActorLocation());
+	const FIntVector PlayerGrid = World->WorldToGridPublic(Player->GetActorLocation());
 	const FIntVector Base(PlayerGrid.X, PlayerGrid.Y, FMath::Min(PlayerGrid.Z + 30, WorldMaxZ - 6));
 	const FIntVector Up(0, 0, 1);
 	const FVector LookDown(0.2, 0.3, -0.9);
 	TArray<FIntVector> Built;
-	const auto Build = [this, &Built](const FIntVector& Pos, EBlockType Type)
+	const auto Build = [World, &Built](const FIntVector& Pos, EBlockType Type)
 	{
-		PlaceBlockAt(Pos, Type);
+		World->PlaceBlockAt(Pos, Type);
 		Built.Add(Pos);
 	};
 
@@ -143,14 +130,14 @@ float AVoxelWorld::RunShapeTest()
 		const FIntVector Floor = Base;
 		Build(Floor, EBlockType::Stone);
 		const FIntVector Pos = Floor + Up;
-		const FVector Hit = GridToWorld(Floor.X, Floor.Y, Floor.Z) + FVector(0, 0, BlockSize * 0.5);
-		const bool bPlaced = PlaceItemAt(Pos, EItemType::OakSlab, Up, LookDown, &Hit);
+		const FVector Hit = World->GridToWorld(Floor.X, Floor.Y, Floor.Z) + FVector(0, 0, VoxelConstants::BlockSize * 0.5);
+		const bool bPlaced = World->PlaceItemAt(Pos, EItemType::OakSlab, Up, LookDown, &Hit);
 		const FString First = Property(Pos, TEXT("type"));
-		const double FirstHeight = Height(EBlockType::OakSlab, GetBlockStateAt(Pos));
-		const FVector TopHit = GridToWorld(Pos.X, Pos.Y, Pos.Z);
-		PlaceItemAt(Pos + Up, EItemType::OakSlab, Up, LookDown, &TopHit);
+		const double FirstHeight = Height(EBlockType::OakSlab, World->GetBlockStateAt(Pos));
+		const FVector TopHit = World->GridToWorld(Pos.X, Pos.Y, Pos.Z);
+		World->PlaceItemAt(Pos + Up, EItemType::OakSlab, Up, LookDown, &TopHit);
 		const FString Second = Property(Pos, TEXT("type"));
-		DestroyBlockAt(Pos, true);
+		World->DestroyBlockAt(Pos, true);
 		const TMap<EItemType, int32> Drops = NewDrops();
 		Check(bPlaced && First == TEXT("bottom") && FMath::IsNearlyEqual(FirstHeight, 8.0, 0.05) && Second == TEXT("double")
 			&& Drops.FindRef(EItemType::OakSlab) == 2 && Drops.Num() == 1,
@@ -161,13 +148,13 @@ float AVoxelWorld::RunShapeTest()
 	// 3. Tepih: visok 1 piksel, drzi se dok ispod nije zrak (i na tepihu); bez oslonca ispadne
 	{
 		const FIntVector Floor = Base + FIntVector(2, 0, 0);
-		PlaceBlockAt(Floor, EBlockType::Stone);
+		World->PlaceBlockAt(Floor, EBlockType::Stone);
 		const FIntVector Pos = Floor + Up;
-		const bool bPlaced = PlaceItemAt(Pos, EItemType::RedCarpet, Up, LookDown);
-		const bool bOnCarpet = PlaceItemAt(Pos + Up, EItemType::WhiteCarpet, Up, LookDown);
+		const bool bPlaced = World->PlaceItemAt(Pos, EItemType::RedCarpet, Up, LookDown);
+		const bool bOnCarpet = World->PlaceItemAt(Pos + Up, EItemType::WhiteCarpet, Up, LookDown);
 		const double CarpetHeight = Height(EBlockType::RedCarpet, 0);
-		DestroyBlockAt(Floor, false);
-		const bool bFell = GetBlockTypeAt(Pos) == EBlockType::Air && GetBlockTypeAt(Pos + Up) == EBlockType::Air;
+		World->DestroyBlockAt(Floor, false);
+		const bool bFell = World->GetBlockTypeAt(Pos) == EBlockType::Air && World->GetBlockTypeAt(Pos + Up) == EBlockType::Air;
 		const TMap<EItemType, int32> Drops = NewDrops();
 		Check(bPlaced && bOnCarpet && FMath::IsNearlyEqual(CarpetHeight, 1.0, 0.05) && bFell
 			&& Drops.FindRef(EItemType::RedCarpet) == 1 && Drops.FindRef(EItemType::WhiteCarpet) == 1,
@@ -179,14 +166,14 @@ float AVoxelWorld::RunShapeTest()
 	// 4. Lanac se postavlja po osi kliknute stranice, kao deblo
 	{
 		const FIntVector Pos = Base + FIntVector(4, 0, 2);
-		PlaceItemAt(Pos, EItemType::IronChain, FIntVector(1, 0, 0), LookDown);
+		World->PlaceItemAt(Pos, EItemType::IronChain, FIntVector(1, 0, 0), LookDown);
 		const FString AxisX = Property(Pos, TEXT("axis"));
-		DestroyBlockAt(Pos, false);
-		PlaceItemAt(Pos, EItemType::IronChain, Up, LookDown);
+		World->DestroyBlockAt(Pos, false);
+		World->PlaceItemAt(Pos, EItemType::IronChain, Up, LookDown);
 		const FString AxisY = Property(Pos, TEXT("axis"));
-		const bool bPassable = !GetBlockOutlineBox(EBlockType::IronChain, 0).IsValid
-			|| GetBlockOutlineBox(EBlockType::IronChain, 0).GetSize().X < BlockSize;
-		DestroyBlockAt(Pos, false);
+		const bool bPassable = !World->GetBlockOutlineBox(EBlockType::IronChain, 0).IsValid
+			|| World->GetBlockOutlineBox(EBlockType::IronChain, 0).GetSize().X < VoxelConstants::BlockSize;
+		World->DestroyBlockAt(Pos, false);
 		Check(AxisX == TEXT("x") && AxisY == TEXT("y") && bPassable,
 			FString::Printf(TEXT("lanac: klik na istocnu stranicu %s (x), na gornju %s (y), obris uzi od bloka %s"),
 				*AxisX, *AxisY, bPassable ? TEXT("da") : TEXT("NE")));
@@ -197,17 +184,17 @@ float AVoxelWorld::RunShapeTest()
 		const FIntVector Floor = Base + FIntVector(6, 0, 0);
 		Build(Floor, EBlockType::Stone);
 		const FIntVector Pos = Floor + Up;
-		const bool bPlaced = PlaceItemAt(Pos, EItemType::OakButton, Up, LookDown);
+		const bool bPlaced = World->PlaceItemAt(Pos, EItemType::OakButton, Up, LookDown);
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(EBlockType::OakButton);
-		UseBlockAt(Pos);
+		World->UseBlockAt(Pos);
 		for (int32 i = 0; i < 29; i++)
 		{
-			StepBlockTick();
+			World->StepBlockTick();
 		}
 		const FString Before = Property(Pos, TEXT("powered"));
-		StepBlockTick();
+		World->StepBlockTick();
 		const FString After = Property(Pos, TEXT("powered"));
-		DestroyBlockAt(Pos, false);
+		World->DestroyBlockAt(Pos, false);
 		Check(bPlaced && Def && Def->PressTicks == 30 && Before == TEXT("true") && After == TEXT("false"),
 			FString::Printf(TEXT("hrastov gumb: pressTicks %d (30), nakon 29 tickova %s, nakon 30 %s (true, false)"),
 				Def ? Def->PressTicks : -1, *Before, *After));
@@ -235,10 +222,12 @@ float AVoxelWorld::RunShapeTest()
 
 	for (const FIntVector& Pos : Built)
 	{
-		DestroyBlockAt(Pos, false);
+		World->DestroyBlockAt(Pos, false);
 	}
 	NewDrops();
 
-	UE_LOG(LogVoxelBlocks, Log, TEXT("[SHAPE] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	Finish();
 	return 1.0f;
 }
+
+#endif

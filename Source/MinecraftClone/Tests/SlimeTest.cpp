@@ -1,8 +1,11 @@
-// Blok sluzi i paucina (Docs/PLAN_AllBlocks.md, korak 9, dio 9d). Pravila kretanja su u UVoxelCharacterMovement
-// (SlimeBlock.bounceUp i stepOn, WebBlock.entityInside), kopanje paucine macem i skarama u UBlockMiningComponent.
-// Ovdje je voxel.slimetest. Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
+// voxel.slimetest: blok sluzi i paucina (Docs/PLAN_AllBlocks.md, korak 9, dio 9d) - podaci, recepti, kopanje paucine,
+// odbijanje igraca i zombija od sluzi, hod po sluzi i ledu, hod i pad kroz paucinu ([SLIME] u logu). Pocinje 4 s nakon
+// komande, kad igrac stoji na tlu. Headless run se nakon testa sam ugasi.
 
-#include "VoxelWorld.h"
+#include "VoxelTest.h"
+
+#if !UE_BUILD_SHIPPING
+
 #include "BlockMiningComponent.h"
 #include "BlockRegistry.h"
 #include "Components/CapsuleComponent.h"
@@ -11,73 +14,56 @@
 #include "CreatureBase.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
-#include "HAL/IConsoleManager.h"
-#include "Kismet/GameplayStatics.h"
 #include "LootTable.h"
-#include "TimerManager.h"
-#include "VoxelCharacterMovement.h"
 #include "MinecraftClone.h"
+#include "VoxelCharacterMovement.h"
+#include "VoxelConstants.h"
+#include "VoxelWorld.h"
 
 using namespace VoxelGrid;
 
-/**
- * voxel.slimetest - provjeri blok sluzi i paucinu ([SLIME] u logu). Headless run se nakon testa sam ugasi.
- */
-static FAutoConsoleCommandWithWorldAndArgs GVoxelSlimeTestCmd(
-	TEXT("voxel.slimetest"),
-	TEXT("Provjeri dio 9d: odbijanje i hod po sluzi, klizanje po ledu, kretanje kroz paucinu (igrac i zombi), kopanje i plijen paucine."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
-		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-			{
-				const float Duration = It->RunSlimeTest();
-				if (!GIsEditor)
-				{
-					FTimerHandle QuitHandle;
-					World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-						[]() { FPlatformMisc::RequestExit(false); }), Duration + 2.0f, false);
-				}
-				break;
-			}
-		}));
+class FSlimeTest : public FVoxelTest
+{
+public:
+	FSlimeTest() : FVoxelTest(TEXT("[SLIME]"), LogVoxelBlocks) {}
 
-float AVoxelWorld::RunSlimeTest()
+protected:
+	virtual float Run(const TArray<FString>& Args) override;
+
+private:
+	/** Koraci nakon cekanja da igrac stane na tlo */
+	void Start();
+};
+
+static TVoxelTestCommand<FSlimeTest> GSlimeTestCommand(
+	TEXT("voxel.slimetest"),
+	TEXT("Provjeri dio 9d: odbijanje i hod po sluzi, klizanje po ledu, kretanje kroz paucinu (igrac i zombi), kopanje i plijen paucine."));
+
+float FSlimeTest::Run(const TArray<FString>& Args)
 {
 	// Pricekaj da igrac stane na tlo i da se chunkovi oko njega izgrade
-	FTimerHandle Handle;
-	GetWorldTimerManager().SetTimer(Handle, FTimerDelegate::CreateUObject(this, &AVoxelWorld::StartSlimeTest), 4.0f, false);
+	Schedule(4.0f, [this]() { Start(); });
 	return 4.0f + 19.0f;
 }
 
-void AVoxelWorld::StartSlimeTest()
+void FSlimeTest::Start()
 {
-	AFirstPersonCharacter* Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
-	const UBlockMiningComponent* Mining = Player ? Player->FindComponentByClass<UBlockMiningComponent>() : nullptr;
-	UVoxelCharacterMovement* PlayerMove = Player ? Cast<UVoxelCharacterMovement>(Player->GetCharacterMovement()) : nullptr;
-	const FBlockDefinition* Slime = Registry ? Registry->GetBlockDefinition(EBlockType::SlimeBlock) : nullptr;
-	const FBlockDefinition* Web = Registry ? Registry->GetBlockDefinition(EBlockType::Cobweb) : nullptr;
-	const TSubclassOf<ACreatureBase> ZombieCreature = GetCreatureClass(TEXT("zombie"));
-	if (!Player || !Registry || !Recipes || !Mining || !PlayerMove || !Slime || !Web || !ZombieCreature)
+	AVoxelWorld* World = VoxelWorld.Get();
+	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(World);
+	const UBlockMiningComponent* Mining = Player.IsValid() ? Player->FindComponentByClass<UBlockMiningComponent>() : nullptr;
+	UVoxelCharacterMovement* PlayerMove = Player.IsValid() ? Cast<UVoxelCharacterMovement>(Player->GetCharacterMovement()) : nullptr;
+	const FBlockDefinition* Slime = Registry.IsValid() ? Registry->GetBlockDefinition(EBlockType::SlimeBlock) : nullptr;
+	const FBlockDefinition* Web = Registry.IsValid() ? Registry->GetBlockDefinition(EBlockType::Cobweb) : nullptr;
+	const TSubclassOf<ACreatureBase> ZombieCreature = World->GetCreatureClass(TEXT("zombie"));
+	if (!Player.IsValid() || !Registry.IsValid() || !Recipes || !Mining || !PlayerMove || !Slime || !Web || !ZombieCreature)
 	{
-		UE_LOG(LogVoxelBlocks, Warning, TEXT("[SLIME] test: nema igraca, registryja, recepata, kopanja, definicija ili zombija"));
-		UE_LOG(LogVoxelBlocks, Log, TEXT("[SLIME] test GOTOVO: neuspjelih provjera 1 -> FAIL"));
+		Warn(TEXT("test: nema igraca, registryja, recepata, kopanja, definicija ili zombija"));
+		Log(TEXT("test GOTOVO: neuspjelih provjera 1 -> FAIL"));
 		return;
 	}
 
-	struct FResult
-	{
-		int32 Failures = 0;
-	};
-	TSharedRef<FResult> R = MakeShared<FResult>();
-	const auto Check = [R](bool bOk, const FString& What)
-	{
-		UE_LOG(LogVoxelBlocks, Log, TEXT("[SLIME] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
-		R->Failures += bOk ? 0 : 1;
-	};
 	// Stvorenja koja svijet stvori na startu ne smiju gurati igraca ni stati na poligon
-	for (TActorIterator<ACreatureBase> It(GetWorld()); It; ++It)
+	for (TActorIterator<ACreatureBase> It(World->GetWorld()); It; ++It)
 	{
 		It->Destroy();
 	}
@@ -90,9 +76,9 @@ void AVoxelWorld::StartSlimeTest()
 		Expect(Slime->Behavior == EBlockBehavior::Slime && FMath::IsNearlyEqual(Slime->Friction, 0.8f) && Slime->TimeToDestroy == 0.f
 			&& Slime->bHasCollision && !Slime->bFullCube && !Slime->bBlocksLight && Slime->Model.IsValid() && Slime->Model->Elements.Num() == 2,
 			TEXT("SlimeBlock"));
-		const FBox WebShape = GetBlockOutlineBox(EBlockType::Cobweb);
+		const FBox WebShape = World->GetBlockOutlineBox(EBlockType::Cobweb);
 		Expect(Web->Behavior == EBlockBehavior::Cobweb && !Web->bHasCollision && FMath::IsNearlyEqual(Web->TimeToDestroy, 6.f) && Web->bRequiresTool
-			&& !Web->bBlocksLight && FMath::IsNearlyEqual(WebShape.GetSize().X, BlockSize) && FMath::IsNearlyEqual(WebShape.GetSize().Z, BlockSize),
+			&& !Web->bBlocksLight && FMath::IsNearlyEqual(WebShape.GetSize().X, VoxelConstants::BlockSize) && FMath::IsNearlyEqual(WebShape.GetSize().Z, VoxelConstants::BlockSize),
 			TEXT("Cobweb"));
 		const FBlockDefinition* Ice = Registry->GetBlockDefinition(EBlockType::PackedIce);
 		Expect(Ice && FMath::IsNearlyEqual(Ice->Friction, 0.98f), TEXT("PackedIce trenje 0.98"));
@@ -123,13 +109,13 @@ void AVoxelWorld::StartSlimeTest()
 	}
 
 	// Poligon visoko iznad igraca: dno svakog dijela je na Base.Z
-	const FIntVector PlayerGrid = WorldToGrid(Player->GetActorLocation());
+	const FIntVector PlayerGrid = World->WorldToGrid(Player->GetActorLocation());
 	const FIntVector Base(PlayerGrid.X + 3, PlayerGrid.Y, FMath::Min(PlayerGrid.Z + 30, WorldMaxZ - 20));
 	const FIntVector Up(0, 0, 1), East(1, 0, 0), North(0, 1, 0);
 	TArray<FIntVector> Built;
-	const auto Put = [this, &Built](const FIntVector& Pos, EBlockType Type)
+	const auto Put = [World, &Built](const FIntVector& Pos, EBlockType Type)
 	{
-		SetBlockType(Pos.X, Pos.Y, Pos.Z, Type);
+		World->SetBlockType(Pos.X, Pos.Y, Pos.Z, Type);
 		Built.Add(Pos);
 	};
 	// Sluz za igraca (3 x 3), traka sluzi i traka leda za hod prema +Y, kamena traka s paucinom u visini lika,
@@ -174,10 +160,10 @@ void AVoxelWorld::StartSlimeTest()
 		const float Shears = Mining->GetBreakTime(WebPos, EItemType::Shears, &bShearsHarvest);
 		const float Pick = Mining->GetBreakTime(WebPos, EItemType::DiamondPickaxe, &bPickHarvest);
 		const float SlimeTime = Mining->GetBreakTime(PadA, EItemType::None);
-		const auto Drop = [this](EBlockType Type, EItemType Tool)
+		const auto Drop = [World](EBlockType Type, EItemType Tool)
 		{
 			TArray<FLootDrop> Drops;
-			GetBlockDrops(Type, 0, Tool, Drops);
+			World->GetBlockDrops(Type, 0, Tool, Drops);
 			return Drops.Num() == 1 ? FString::Printf(TEXT("%s x%d"), *StaticEnum<EItemType>()->GetNameStringByValue((int64)Drops[0].Item), Drops[0].Count)
 				: FString::Printf(TEXT("%d plijena"), Drops.Num());
 		};
@@ -203,20 +189,14 @@ void AVoxelWorld::StartSlimeTest()
 
 	// Mjerenja u svijetu idu po fazama; svaka faza postavi igraca ili zombija i nakon nekog vremena procita stanje
 	TWeakObjectPtr<AFirstPersonCharacter> WeakPlayer = Player;
-	TWeakObjectPtr<AVoxelWorld> WeakThis = this;
-	const auto Schedule = [this](float Delay, TFunction<void()> Fn)
-	{
-		FTimerHandle TimerHandle;
-		GetWorldTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateLambda(MoveTemp(Fn)), Delay, false);
-	};
 	const float HalfHeight = Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-	const auto TopOf = [this](const FIntVector& Pos) { return (float)GridToWorld(Pos.X, Pos.Y, Pos.Z).Z + BlockSize * 0.5f; };
+	const auto TopOf = [World](const FIntVector& Pos) { return (float)World->GridToWorld(Pos.X, Pos.Y, Pos.Z).Z + VoxelConstants::BlockSize * 0.5f; };
 	// Igrac stopalima na Feet, miruje, gleda prema +Y
 	const auto PlacePlayer = [WeakPlayer, HalfHeight](const FVector& Feet)
 	{
 		if (AFirstPersonCharacter* P = WeakPlayer.Get())
 		{
-			P->SetMoveInputForTest(FVector2D::ZeroVector);
+			P->SimulateInput(ESimulatedInput::MoveForward, false);
 			P->SetActorLocation(Feet + FVector(0.f, 0.f, HalfHeight), false, nullptr, ETeleportType::TeleportPhysics);
 			P->GetCharacterMovement()->Velocity = FVector::ZeroVector;
 			P->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
@@ -274,13 +254,13 @@ void AVoxelWorld::StartSlimeTest()
 	// 4. Igrac pada 8 blokova na sluz: odskoci do visine Minecraftove simulacije (5.16 bloka)
 	const float PadTop = TopOf(PadA);
 	TSharedRef<FBounce> PlayerBounce = MakeShared<FBounce>();
-	Schedule(1.0f, [PlacePlayer, PadA, PadTop, WeakPlayer, PlayerBounce, TrackBounce, this]()
+	Schedule(1.0f, [PlacePlayer, PadA, PadTop, WeakPlayer, PlayerBounce, TrackBounce, World]()
 	{
-		const FVector Center = GridToWorld(PadA.X, PadA.Y, PadA.Z);
-		PlacePlayer(FVector(Center.X, Center.Y, PadTop + 8.f * BlockSize));
+		const FVector Center = World->GridToWorld(PadA.X, PadA.Y, PadA.Z);
+		PlacePlayer(FVector(Center.X, Center.Y, PadTop + 8.f * VoxelConstants::BlockSize));
 		TrackBounce(WeakPlayer, PlayerBounce, 3.5f);
 	});
-	Schedule(4.6f, [PlayerBounce, Check]()
+	Schedule(4.6f, [PlayerBounce, this]()
 	{
 		const float Expected = UVoxelCharacterMovement::MinecraftSlimeBounceHeight(8.f) * 100.f;
 		const float Rise = PlayerBounce->Rise();
@@ -290,21 +270,21 @@ void AVoxelWorld::StartSlimeTest()
 
 	// 5. Isto uz Shift (isSuppressingBounce): lik ostane na sluzi
 	TSharedRef<FBounce> SneakBounce = MakeShared<FBounce>();
-	Schedule(4.7f, [PlacePlayer, PadA, PadTop, WeakPlayer, SneakBounce, TrackBounce, this]()
+	Schedule(4.7f, [PlacePlayer, PadA, PadTop, WeakPlayer, SneakBounce, TrackBounce, World]()
 	{
 		if (WeakPlayer.IsValid())
 		{
-			WeakPlayer->SetDescendInputForTest(true);
+			WeakPlayer->SimulateInput(ESimulatedInput::Descend, true);
 		}
-		const FVector Center = GridToWorld(PadA.X, PadA.Y, PadA.Z);
-		PlacePlayer(FVector(Center.X, Center.Y, PadTop + 8.f * BlockSize));
+		const FVector Center = World->GridToWorld(PadA.X, PadA.Y, PadA.Z);
+		PlacePlayer(FVector(Center.X, Center.Y, PadTop + 8.f * VoxelConstants::BlockSize));
 		TrackBounce(WeakPlayer, SneakBounce, 2.5f);
 	});
-	Schedule(7.3f, [WeakPlayer, SneakBounce, Check]()
+	Schedule(7.3f, [WeakPlayer, SneakBounce, this]()
 	{
 		if (WeakPlayer.IsValid())
 		{
-			WeakPlayer->SetDescendInputForTest(false);
+			WeakPlayer->SimulateInput(ESimulatedInput::Descend, false);
 		}
 		const float Rise = SneakBounce->Rise();
 		Check(SneakBounce->bLanded && !SneakBounce->bLaunched && Rise >= 0.f && Rise < 0.5f,
@@ -314,17 +294,17 @@ void AVoxelWorld::StartSlimeTest()
 
 	// 6. Hod po sluzi: stalna brzina je udio brzine hoda iz LivingEntity.travel s trenjem 0.8 i stepOn (0.272)
 	TSharedRef<FVector> SlimeSpeed = MakeShared<FVector>();
-	Schedule(7.4f, [PlacePlayer, StripB, TopOf, WeakPlayer, this]()
+	Schedule(7.4f, [PlacePlayer, StripB, TopOf, WeakPlayer, World]()
 	{
-		const FVector Start = GridToWorld(StripB.X, StripB.Y, StripB.Z);
+		const FVector Start = World->GridToWorld(StripB.X, StripB.Y, StripB.Z);
 		PlacePlayer(FVector(Start.X, Start.Y, TopOf(StripB) + 2.f));
 		if (WeakPlayer.IsValid())
 		{
-			WeakPlayer->SetMoveInputForTest(FVector2D(0.f, 1.f));
+			WeakPlayer->SimulateInput(ESimulatedInput::MoveForward, true);
 		}
 	});
-	Schedule(8.9f, [WeakPlayer, SlimeSpeed]() { if (WeakPlayer.IsValid()) { *SlimeSpeed = WeakPlayer->GetVelocity(); WeakPlayer->SetMoveInputForTest(FVector2D::ZeroVector); } });
-	Schedule(9.0f, [WeakPlayer, SlimeSpeed, SlimeRatio, Check]()
+	Schedule(8.9f, [WeakPlayer, SlimeSpeed]() { if (WeakPlayer.IsValid()) { *SlimeSpeed = WeakPlayer->GetVelocity(); WeakPlayer->SimulateInput(ESimulatedInput::MoveForward, false); } });
+	Schedule(9.0f, [WeakPlayer, SlimeSpeed, SlimeRatio, this]()
 	{
 		const float MaxSpeed = WeakPlayer.IsValid() ? WeakPlayer->GetCharacterMovement()->GetMaxSpeed() : 0.f;
 		const float Speed = (float)SlimeSpeed->Size2D();
@@ -334,17 +314,17 @@ void AVoxelWorld::StartSlimeTest()
 
 	// 7. Led (trenje 0.98): brzina raste s K = 0.8918 po ticku, nakon pustanja klizi istim K
 	TSharedRef<FVector2D> IceSpeeds = MakeShared<FVector2D>();
-	Schedule(9.1f, [PlacePlayer, StripC, TopOf, WeakPlayer, this]()
+	Schedule(9.1f, [PlacePlayer, StripC, TopOf, WeakPlayer, World]()
 	{
-		const FVector Start = GridToWorld(StripC.X, StripC.Y, StripC.Z);
+		const FVector Start = World->GridToWorld(StripC.X, StripC.Y, StripC.Z);
 		PlacePlayer(FVector(Start.X, Start.Y, TopOf(StripC) + 2.f));
 		if (WeakPlayer.IsValid())
 		{
-			WeakPlayer->SetMoveInputForTest(FVector2D(0.f, 1.f));
+			WeakPlayer->SimulateInput(ESimulatedInput::MoveForward, true);
 		}
 	});
-	Schedule(10.6f, [WeakPlayer, IceSpeeds]() { if (WeakPlayer.IsValid()) { IceSpeeds->X = WeakPlayer->GetVelocity().Size2D(); WeakPlayer->SetMoveInputForTest(FVector2D::ZeroVector); } });
-	Schedule(11.1f, [WeakPlayer, IceSpeeds, IceRatio, IceRetention, Check]()
+	Schedule(10.6f, [WeakPlayer, IceSpeeds]() { if (WeakPlayer.IsValid()) { IceSpeeds->X = WeakPlayer->GetVelocity().Size2D(); WeakPlayer->SimulateInput(ESimulatedInput::MoveForward, false); } });
+	Schedule(11.1f, [WeakPlayer, IceSpeeds, IceRatio, IceRetention, this]()
 	{
 		IceSpeeds->Y = WeakPlayer.IsValid() ? WeakPlayer->GetVelocity().Size2D() : 0.f;
 		const float MaxSpeed = WeakPlayer.IsValid() ? WeakPlayer->GetCharacterMovement()->GetMaxSpeed() : 0.f;
@@ -358,17 +338,17 @@ void AVoxelWorld::StartSlimeTest()
 
 	// 8. Hod kroz paucinu po tlu: pomak jednog ticka puta 0.25 = 0.1135 brzine hoda
 	TSharedRef<FVector> WebWalk = MakeShared<FVector>();
-	Schedule(11.2f, [PlacePlayer, StripD, TopOf, WeakPlayer, this]()
+	Schedule(11.2f, [PlacePlayer, StripD, TopOf, WeakPlayer, World]()
 	{
-		const FVector Start = GridToWorld(StripD.X, StripD.Y, StripD.Z);
+		const FVector Start = World->GridToWorld(StripD.X, StripD.Y, StripD.Z);
 		PlacePlayer(FVector(Start.X, Start.Y, TopOf(StripD) + 2.f));
 		if (WeakPlayer.IsValid())
 		{
-			WeakPlayer->SetMoveInputForTest(FVector2D(0.f, 1.f));
+			WeakPlayer->SimulateInput(ESimulatedInput::MoveForward, true);
 		}
 	});
-	Schedule(12.2f, [WeakPlayer, WebWalk]() { if (WeakPlayer.IsValid()) { *WebWalk = WeakPlayer->GetVelocity(); WeakPlayer->SetMoveInputForTest(FVector2D::ZeroVector); } });
-	Schedule(12.3f, [WeakPlayer, WebWalk, Check]()
+	Schedule(12.2f, [WeakPlayer, WebWalk]() { if (WeakPlayer.IsValid()) { *WebWalk = WeakPlayer->GetVelocity(); WeakPlayer->SimulateInput(ESimulatedInput::MoveForward, false); } });
+	Schedule(12.3f, [WeakPlayer, WebWalk, this]()
 	{
 		const UVoxelCharacterMovement* Move = WeakPlayer.IsValid() ? Cast<UVoxelCharacterMovement>(WeakPlayer->GetCharacterMovement()) : nullptr;
 		const float Expected = Move ? Move->GetMaxSpeed() * 0.454f * 0.25f : 0.f;
@@ -380,13 +360,13 @@ void AVoxelWorld::StartSlimeTest()
 	// 9. Pad kroz paucinu: stalno 0.0784 * 0.05 bloka/tick = 7.84 UU/s
 	TSharedRef<float> WebFall = MakeShared<float>(0.f);
 	TSharedRef<float> WebFallStart = MakeShared<float>(0.f);
-	Schedule(12.4f, [PlacePlayer, ColumnE, TopOf, WeakPlayer, WebFallStart, this]()
+	Schedule(12.4f, [PlacePlayer, ColumnE, TopOf, WeakPlayer, WebFallStart, World]()
 	{
-		const FVector Center = GridToWorld(ColumnE.X, ColumnE.Y, ColumnE.Z);
-		*WebFallStart = TopOf(ColumnE) + 5.f * BlockSize;
+		const FVector Center = World->GridToWorld(ColumnE.X, ColumnE.Y, ColumnE.Z);
+		*WebFallStart = TopOf(ColumnE) + 5.f * VoxelConstants::BlockSize;
 		PlacePlayer(FVector(Center.X, Center.Y, *WebFallStart));
 	});
-	Schedule(13.4f, [WeakPlayer, WebFall, WebFallStart, HalfHeight, Check]()
+	Schedule(13.4f, [WeakPlayer, WebFall, WebFallStart, HalfHeight, this]()
 	{
 		const float Feet = WeakPlayer.IsValid() ? (float)WeakPlayer->GetActorLocation().Z - HalfHeight : 0.f;
 		*WebFall = WeakPlayer.IsValid() ? (float)WeakPlayer->GetVelocity().Z : 0.f;
@@ -400,19 +380,19 @@ void AVoxelWorld::StartSlimeTest()
 	TSharedRef<FBounce> ZombieBounce = MakeShared<FBounce>();
 	TSharedRef<TWeakObjectPtr<ACharacter>> Zombie = MakeShared<TWeakObjectPtr<ACharacter>>();
 	TSharedRef<TWeakObjectPtr<ACharacter>> WebZombie = MakeShared<TWeakObjectPtr<ACharacter>>();
-	Schedule(13.5f, [this, ZombieCreature, PadF, ColumnG, Zombie, WebZombie, ZombieBounce, TrackBounce, PlacePlayer, PadA, PadTop]()
+	Schedule(13.5f, [World, ZombieCreature, PadF, ColumnG, Zombie, WebZombie, ZombieBounce, TrackBounce, PlacePlayer, PadA, PadTop]()
 	{
 		// Igrac stoji daleko od zombija na sluzi igraca
-		const FVector Center = GridToWorld(PadA.X, PadA.Y, PadA.Z);
+		const FVector Center = World->GridToWorld(PadA.X, PadA.Y, PadA.Z);
 		PlacePlayer(FVector(Center.X, Center.Y, PadTop + 2.f));
-		*Zombie = SpawnCreatureAtFeet(ZombieCreature, FVector(PadF.X, PadF.Y, PadF.Z + 0.5f + 5.2f), 0.f);
-		*WebZombie = SpawnCreatureAtFeet(ZombieCreature, FVector(ColumnG.X, ColumnG.Y, ColumnG.Z + 0.5f + 5.f), 0.f);
+		*Zombie = World->SpawnCreatureAtFeet(ZombieCreature, FVector(PadF.X, PadF.Y, PadF.Z + 0.5f + 5.2f), 0.f);
+		*WebZombie = World->SpawnCreatureAtFeet(ZombieCreature, FVector(ColumnG.X, ColumnG.Y, ColumnG.Z + 0.5f + 5.f), 0.f);
 		if (Zombie->IsValid())
 		{
 			TrackBounce(*Zombie, ZombieBounce, 3.f);
 		}
 	});
-	Schedule(16.6f, [Zombie, WebZombie, ZombieBounce, Check]()
+	Schedule(16.6f, [Zombie, WebZombie, ZombieBounce, this]()
 	{
 		const float Expected = UVoxelCharacterMovement::MinecraftSlimeBounceHeight(5.2f) * 100.f;
 		const float Rise = ZombieBounce->Rise();
@@ -434,20 +414,19 @@ void AVoxelWorld::StartSlimeTest()
 
 	// Pospremi poligon, igrac na tlo
 	const FVector PlayerStart = Player->GetActorLocation();
-	Schedule(16.8f, [WeakThis, WeakPlayer, Built, PlayerStart, R]()
+	Schedule(16.8f, [this, World, WeakPlayer, Built, PlayerStart]()
 	{
-		if (AVoxelWorld* Self = WeakThis.Get())
+		for (const FIntVector& Pos : Built)
 		{
-			for (const FIntVector& Pos : Built)
-			{
-				Self->SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
-			}
+			World->SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
 		}
 		if (WeakPlayer.IsValid())
 		{
 			WeakPlayer->SetActorLocation(PlayerStart, false, nullptr, ETeleportType::TeleportPhysics);
 			WeakPlayer->GetCharacterMovement()->Velocity = FVector::ZeroVector;
 		}
-		UE_LOG(LogVoxelBlocks, Log, TEXT("[SLIME] test GOTOVO: neuspjelih provjera %d -> %s"), R->Failures, R->Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+		Finish();
 	});
 }
+
+#endif

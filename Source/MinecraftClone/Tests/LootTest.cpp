@@ -1,57 +1,47 @@
-// Tablice plijena i sadrzaj bloka (Docs/PLAN_AllBlocks.md, korak 2): voxel.loottest.
-// Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
+// voxel.loottest: tablice plijena i sadrzaj bloka (Docs/PLAN_AllBlocks.md, korak 2, [LOOT] u logu) - svaki blok mnogo puta
+// s istim sjemenom prema jaru, pa u svijetu dvostruka ploca, kopanje bez pravog alata i sadrzaj peci. Headless run se
+// nakon testa sam ugasi.
 
-#include "VoxelWorld.h"
+#include "VoxelTest.h"
+
+#if !UE_BUILD_SHIPPING
+
 #include "BlockRegistry.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
 #include "HAL/FileManager.h"
-#include "HAL/IConsoleManager.h"
 #include "ItemDrop.h"
-#include "Kismet/GameplayStatics.h"
-#include "TimerManager.h"
+#include "LootTable.h"
 #include "MinecraftClone.h"
+#include "Misc/Paths.h"
+#include "VoxelWorld.h"
 
 using namespace VoxelGrid;
 
-/**
- * voxel.loottest - provjeri tablice plijena i sadrzaj bloka ([LOOT] u logu).
- * Headless run se nakon testa sam ugasi.
- */
-static FAutoConsoleCommandWithWorldAndArgs GVoxelLootTestCmd(
-	TEXT("voxel.loottest"),
-	TEXT("Provjeri tablice plijena blokova (prema jaru) i sadrzaj bloka."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
-		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-			{
-				const float Duration = It->RunLootTest();
-				if (!GIsEditor)
-				{
-					FTimerHandle QuitHandle;
-					World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-						[]() { FPlatformMisc::RequestExit(false); }), Duration + 2.0f, false);
-				}
-				break;
-			}
-		}));
-
-float AVoxelWorld::RunLootTest()
+class FLootTest : public FVoxelTest
 {
-	AFirstPersonCharacter* Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	if (!Player || !Registry)
+public:
+	FLootTest() : FVoxelTest(TEXT("[LOOT]"), LogVoxelBlocks) {}
+
+protected:
+	virtual float Run(const TArray<FString>& Args) override;
+};
+
+static TVoxelTestCommand<FLootTest> GLootTestCommand(
+	TEXT("voxel.loottest"),
+	TEXT("Provjeri tablice plijena blokova (prema jaru) i sadrzaj bloka."));
+
+float FLootTest::Run(const TArray<FString>& Args)
+{
+	AVoxelWorld* World = VoxelWorld.Get();
+	AFirstPersonCharacter* Character = Player.Get();
+	UBlockRegistry* BlockRegistry = Registry.Get();
+	if (!Character || !BlockRegistry)
 	{
-		UE_LOG(LogVoxelBlocks, Warning, TEXT("[LOOT] test: nema igraca ili registryja"));
+		Warn(TEXT("test: nema igraca ili registryja"));
 		return 0.f;
 	}
 
-	int32 Failures = 0;
-	const auto Check = [&Failures](bool bOk, const FString& What)
-	{
-		UE_LOG(LogVoxelBlocks, Log, TEXT("[LOOT] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
-		Failures += bOk ? 0 : 1;
-	};
 	const UEnum* ItemEnum = StaticEnum<EItemType>();
 	const UEnum* BlockEnum = StaticEnum<EBlockType>();
 
@@ -75,14 +65,14 @@ float AVoxelWorld::RunLootTest()
 			return Parts.Num() ? FString::Join(Parts, TEXT(", ")) : FString(TEXT("nista"));
 		}
 	};
-	const auto Roll = [this](EBlockType Type, uint16 State, EItemType Tool, int32 N)
+	const auto Roll = [World](EBlockType Type, uint16 State, EItemType Tool, int32 N)
 	{
 		FStats Stats;
 		FRandomStream Random(1234);
 		for (int32 i = 0; i < N; i++)
 		{
 			TArray<FLootDrop> Drops;
-			GetBlockDrops(Type, State, Tool, Drops, &Random);
+			World->GetBlockDrops(Type, State, Tool, Drops, &Random);
 			Stats.MaxDropsPerBreak = FMath::Max(Stats.MaxDropsPerBreak, Drops.Num());
 			for (const FLootDrop& Drop : Drops)
 			{
@@ -99,9 +89,9 @@ float AVoxelWorld::RunLootTest()
 		const double Sigma = FMath::Sqrt(Expected * (1.0 - Expected) / Trials);
 		return FMath::Abs((double)Hits / Trials - Expected) <= 4.0 * Sigma + 1e-9;
 	};
-	const auto StateOf = [Registry](EBlockType Type, const TCHAR* Property, const TCHAR* Value)
+	const auto StateOf = [BlockRegistry](EBlockType Type, const TCHAR* Property, const TCHAR* Value)
 	{
-		const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
+		const FBlockDefinition* Def = BlockRegistry->GetBlockDefinition(Type);
 		return Def ? Def->WithStatePropertyValue(0, Property, Value) : (uint16)0;
 	};
 	// Blok uvijek ispusti tocno jedan komad jednog predmeta
@@ -118,9 +108,9 @@ float AVoxelWorld::RunLootTest()
 		int32 Loaded = 0;
 		for (const FString& File : Files)
 		{
-			Loaded += Registry->GetLootTable(FLootTable::BlockFromId(FPaths::GetBaseFilename(File))) ? 1 : 0;
+			Loaded += BlockRegistry->GetLootTable(FLootTable::BlockFromId(FPaths::GetBaseFilename(File))) ? 1 : 0;
 		}
-		Check(Files.Num() > 0 && Loaded == Files.Num() && !Registry->GetLootTable(EBlockType::Bedrock) && !Registry->GetLootTable(EBlockType::Limestone),
+		Check(Files.Num() > 0 && Loaded == Files.Num() && !BlockRegistry->GetLootTable(EBlockType::Bedrock) && !BlockRegistry->GetLootTable(EBlockType::Limestone),
 			FString::Printf(TEXT("ucitano tablica %d od %d datoteka; Bedrock i Limestone bez tablice"), Loaded, Files.Num()));
 	}
 
@@ -208,13 +198,13 @@ float AVoxelWorld::RunLootTest()
 	{
 		int32 Checked = 0;
 		int32 Bad = 0;
-		for (const FBlockDefinition& Def : Registry->GetAllBlockDefinitions())
+		for (const FBlockDefinition& Def : BlockRegistry->GetAllBlockDefinitions())
 		{
 			const FStats Stats = Roll(Def.BlockType, 0, EItemType::None, 200);
 			Checked++;
 			for (const TPair<EItemType, int32>& Pair : Stats.Times)
 			{
-				Bad += Pair.Key == EItemType::None || !Registry->GetItemDefinition(Pair.Key) ? 1 : 0;
+				Bad += Pair.Key == EItemType::None || !BlockRegistry->GetItemDefinition(Pair.Key) ? 1 : 0;
 			}
 		}
 		Check(Checked > 0 && Bad == 0, FString::Printf(TEXT("plijen %d blokova: nepoznatih predmeta %d (0)"), Checked, Bad));
@@ -222,14 +212,14 @@ float AVoxelWorld::RunLootTest()
 
 	// Ispadi u svijetu (novi AItemDrop-ovi nakon zadnjeg pregleda); maknu se da ne padnu igracu u inventar
 	TSet<AItemDrop*> Seen;
-	for (TActorIterator<AItemDrop> It(GetWorld()); It; ++It)
+	for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 	{
 		Seen.Add(*It);
 	}
-	const auto NewDrops = [this, &Seen]()
+	const auto NewDrops = [World, &Seen]()
 	{
 		TMap<EItemType, int32> Result;
-		for (TActorIterator<AItemDrop> It(GetWorld()); It; ++It)
+		for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 		{
 			if (!Seen.Contains(*It))
 			{
@@ -240,51 +230,51 @@ float AVoxelWorld::RunLootTest()
 		return Result;
 	};
 
-	const FIntVector PlayerGrid = WorldToGrid(Player->GetActorLocation());
+	const FIntVector PlayerGrid = World->WorldToGridPublic(Character->GetActorLocation());
 	const FIntVector Pos(PlayerGrid.X, PlayerGrid.Y, FMath::Min(PlayerGrid.Z + 30, WorldMaxZ - 4));
 
 	// 10. U svijetu: dvostruka ploca ispusti dvije ploce, kopanje bez pravog alata nista
 	{
 		const EBlockType Slab = EBlockType::SmoothStoneSlab;
-		const bool bPlaced = PlaceBlockAt(Pos, Slab, StateOf(Slab, TEXT("type"), TEXT("double")));
-		DestroyBlockAt(Pos, /*bDropItems=*/true);
+		const bool bPlaced = World->PlaceBlockAt(Pos, Slab, StateOf(Slab, TEXT("type"), TEXT("double")));
+		World->DestroyBlockAt(Pos, /*bDropItems=*/true);
 		const TMap<EItemType, int32> Double = NewDrops();
-		PlaceBlockAt(Pos, EBlockType::IronOre);
-		DestroyBlockAt(Pos, /*bDropItems=*/false, EItemType::WoodenPickaxe);
+		World->PlaceBlockAt(Pos, EBlockType::IronOre);
+		World->DestroyBlockAt(Pos, /*bDropItems=*/false, EItemType::WoodenPickaxe);
 		const TMap<EItemType, int32> Unharvested = NewDrops();
 		Check(bPlaced && Double.Num() == 1 && Double.FindRef(EItemType::SmoothStoneSlab) == 2
-			&& Unharvested.Num() == 0 && GetBlockTypeAt(Pos) == EBlockType::Air,
+			&& Unharvested.Num() == 0 && World->GetBlockTypeAt(Pos) == EBlockType::Air,
 			FString::Printf(TEXT("u svijetu: dvostruka ploca ispustila %d ploca (2), zeljezna ruda drvenom krampom %d predmeta (0)"),
 				Double.FindRef(EItemType::SmoothStoneSlab), Unharvested.Num()));
 	}
 
 	// 11. Sadrzaj bloka: samo vrsta s "containerSize", broj polja iz definicije, ne nasljeduje se
 	{
-		PlaceBlockAt(Pos, EBlockType::Stone);
-		const bool bStoneHasNone = GetBlockEntity(Pos) == nullptr && !BlockEntities.Contains(Pos);
-		SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
+		World->PlaceBlockAt(Pos, EBlockType::Stone);
+		const bool bStoneHasNone = World->GetBlockEntity(Pos) == nullptr && !World->BlockEntities.Contains(Pos);
+		World->SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
 
-		const bool bPlaced = PlaceBlockAt(Pos, EBlockType::Furnace);
-		const FBlockDefinition* FurnaceDef = Registry->GetBlockDefinition(EBlockType::Furnace);
-		FBlockEntity* Entity = GetBlockEntity(Pos);
+		const bool bPlaced = World->PlaceBlockAt(Pos, EBlockType::Furnace);
+		const FBlockDefinition* FurnaceDef = BlockRegistry->GetBlockDefinition(EBlockType::Furnace);
+		FBlockEntity* Entity = World->GetBlockEntity(Pos);
 		const int32 Slots = Entity ? Entity->Slots.Num() : -1;
 		if (Entity)
 		{
 			Entity->Slots[FFurnaceData::SlotFuel].ItemType = EItemType::Coal;
 			Entity->Slots[FFurnaceData::SlotFuel].Quantity = 3;
 		}
-		const bool bSame = Entity && GetBlockEntity(Pos, false) == Entity && GetFurnaceData(Pos) == Entity;
+		const bool bSame = Entity && World->GetBlockEntity(Pos, false) == Entity && World->GetFurnaceData(Pos) == Entity;
 
 		// Druga vrsta bloka na istom mjestu: sadrzaj vise ne pripada nicemu i brise se u ticku
-		SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Stone);
-		const bool bEntityGone = GetBlockEntity(Pos) == nullptr;
-		StepLoadedFurnaces();
-		const bool bRemoved = !BlockEntities.Contains(Pos);
-		SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
-		PlaceBlockAt(Pos, EBlockType::Furnace);
-		const FBlockEntity* Fresh = GetBlockEntity(Pos);
+		World->SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Stone);
+		const bool bEntityGone = World->GetBlockEntity(Pos) == nullptr;
+		World->StepLoadedFurnaces();
+		const bool bRemoved = !World->BlockEntities.Contains(Pos);
+		World->SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
+		World->PlaceBlockAt(Pos, EBlockType::Furnace);
+		const FBlockEntity* Fresh = World->GetBlockEntity(Pos);
 		const bool bFreshEmpty = Fresh && Fresh->Slots.Num() == 3 && Fresh->Slots[FFurnaceData::SlotFuel].IsEmpty();
-		DestroyBlockAt(Pos, /*bDropItems=*/false);
+		World->DestroyBlockAt(Pos, /*bDropItems=*/false);
 		NewDrops();
 
 		Check(bStoneHasNone && bPlaced && FurnaceDef && FurnaceDef->ContainerSize == 3 && Slots == 3 && bSame && bEntityGone && bRemoved && bFreshEmpty,
@@ -297,19 +287,21 @@ float AVoxelWorld::RunLootTest()
 
 	// 12. Razbijena pec: sadrzaj ispadne i kad lom ne daje plijen (Containers.dropContents)
 	{
-		PlaceBlockAt(Pos, EBlockType::Furnace);
-		if (FBlockEntity* Entity = GetBlockEntity(Pos))
+		World->PlaceBlockAt(Pos, EBlockType::Furnace);
+		if (FBlockEntity* Entity = World->GetBlockEntity(Pos))
 		{
 			Entity->Slots[FFurnaceData::SlotInput].ItemType = EItemType::RawIron;
 			Entity->Slots[FFurnaceData::SlotInput].Quantity = 2;
 		}
-		DestroyBlockAt(Pos, /*bDropItems=*/false);
+		World->DestroyBlockAt(Pos, /*bDropItems=*/false);
 		const TMap<EItemType, int32> Dropped = NewDrops();
-		Check(Dropped.Num() == 1 && Dropped.FindRef(EItemType::RawIron) == 2 && !BlockEntities.Contains(Pos),
+		Check(Dropped.Num() == 1 && Dropped.FindRef(EItemType::RawIron) == 2 && !World->BlockEntities.Contains(Pos),
 			FString::Printf(TEXT("pec razbijena bez plijena: sirovog zeljeza %d (2), peci %d (0), sadrzaj %s"),
-				Dropped.FindRef(EItemType::RawIron), Dropped.FindRef(EItemType::Furnace), BlockEntities.Contains(Pos) ? TEXT("OSTAO") : TEXT("obrisan")));
+				Dropped.FindRef(EItemType::RawIron), Dropped.FindRef(EItemType::Furnace), World->BlockEntities.Contains(Pos) ? TEXT("OSTAO") : TEXT("obrisan")));
 	}
 
-	UE_LOG(LogVoxelBlocks, Log, TEXT("[LOOT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	Finish();
 	return 1.0f;
 }
+
+#endif

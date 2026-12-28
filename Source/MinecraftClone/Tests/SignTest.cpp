@@ -1,96 +1,82 @@
-// Znakovi (Docs/PLAN_AllBlocks.md, korak 4f1): voxel.signtest. Modele pise Scripts/build_block_data.py
-// iz entitetskih modela u dumpu (SignRenderer, HangingSignRenderer), a pravila su u PlaceItemAt i
-// CanBlockSurvive, prepisana iz bytecodea StandingSignBlock, WallSignBlock, CeilingHangingSignBlock,
-// WallHangingSignBlock i StandingAndWallBlockItem. Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
+// voxel.signtest: znakovi (Docs/PLAN_AllBlocks.md, korak 4f1) - stojeci, zidni i visece znakovi, obris po stanju, oslonac,
+// plijen i recepti ([SIGN] u logu). Modele pise Scripts/build_block_data.py iz entitetskih modela u dumpu, a pravila su u
+// PlaceItemAt i CanBlockSurvive. Headless run se nakon testa sam ugasi.
 
-#include "VoxelWorld.h"
+#include "VoxelTest.h"
+
+#if !UE_BUILD_SHIPPING
+
 #include "BlockRegistry.h"
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
-#include "HAL/IConsoleManager.h"
 #include "ItemDrop.h"
-#include "Kismet/GameplayStatics.h"
-#include "TimerManager.h"
 #include "MinecraftClone.h"
+#include "VoxelConstants.h"
+#include "VoxelWorld.h"
 
 using namespace VoxelGrid;
 
-/**
- * voxel.signtest - provjeri stojece, zidne i visece znakove ([SIGN] u logu). Headless run se nakon testa sam ugasi.
- */
-static FAutoConsoleCommandWithWorldAndArgs GVoxelSignTestCmd(
-	TEXT("voxel.signtest"),
-	TEXT("Provjeri znakove: modele i obris po stanju, postavljanje, oslonac, plijen i recepte."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
-		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-			{
-				const float Duration = It->RunSignTest();
-				if (!GIsEditor)
-				{
-					FTimerHandle QuitHandle;
-					World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-						[]() { FPlatformMisc::RequestExit(false); }), Duration + 2.0f, false);
-				}
-				break;
-			}
-		}));
-
-float AVoxelWorld::RunSignTest()
+class FSignTest : public FVoxelTest
 {
-	AFirstPersonCharacter* Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
-	if (!Player || !Registry || !Recipes)
+public:
+	FSignTest() : FVoxelTest(TEXT("[SIGN]"), LogVoxelBlocks) {}
+
+protected:
+	virtual float Run(const TArray<FString>& Args) override;
+};
+
+static TVoxelTestCommand<FSignTest> GSignTestCommand(
+	TEXT("voxel.signtest"),
+	TEXT("Provjeri znakove: modele i obris po stanju, postavljanje, oslonac, plijen i recepte."));
+
+float FSignTest::Run(const TArray<FString>& Args)
+{
+	AVoxelWorld* World = VoxelWorld.Get();
+	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(World);
+	if (!Player.IsValid() || !Registry.IsValid() || !Recipes)
 	{
-		UE_LOG(LogVoxelBlocks, Warning, TEXT("[SIGN] test: nema igraca, registryja ili recepata"));
+		Warn(TEXT("test: nema igraca, registryja ili recepata"));
 		return 0.f;
 	}
 
-	int32 Failures = 0;
-	const auto Check = [&Failures](bool bOk, const FString& What)
-	{
-		UE_LOG(LogVoxelBlocks, Log, TEXT("[SIGN] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
-		Failures += bOk ? 0 : 1;
-	};
 	const UEnum* BlockEnum = StaticEnum<EBlockType>();
 	const UEnum* ItemEnum = StaticEnum<EItemType>();
 	const auto ItemName = [ItemEnum](EItemType Item) { return ItemEnum->GetNameStringByValue((int64)Item); };
-	const auto Describe = [this, Registry, BlockEnum](const FIntVector& Pos)
+	const auto Describe = [World, this, BlockEnum](const FIntVector& Pos)
 	{
-		const EBlockType Type = GetBlockTypeAt(Pos);
+		const EBlockType Type = World->GetBlockTypeAt(Pos);
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
 		FString Result = BlockEnum->GetNameStringByValue((int64)Type);
 		for (const TCHAR* Name : { TEXT("rotation"), TEXT("attached"), TEXT("facing") })
 		{
-			const FString Value = Def ? Def->GetStatePropertyValue(GetBlockStateAt(Pos), Name) : FString();
+			const FString Value = Def ? Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), Name) : FString();
 			Result += Value.IsEmpty() ? FString() : FString::Printf(TEXT(" %s=%s"), Name, *Value);
 		}
 		return Result;
 	};
 	// Obris u Minecraftovim pikselima celije (x, y gore, z), kao u dumpu
-	const auto Outline = [this](EBlockType Type, uint16 State)
+	const auto Outline = [World](EBlockType Type, uint16 State)
 	{
-		const FBox Box = GetBlockOutlineBox(Type, State);
-		const auto Px = [this](double Value) { return FMath::RoundToInt32((Value / BlockSize + 0.5) * 160.0) / 10.0; };
+		const FBox Box = World->GetBlockOutlineBox(Type, State);
+		const auto Px = [](double Value) { return FMath::RoundToInt32((Value / VoxelConstants::BlockSize + 0.5) * 160.0) / 10.0; };
 		return FString::Printf(TEXT("[%g,%g,%g,%g,%g,%g]"), Px(Box.Min.X), Px(Box.Min.Z), Px(Box.Min.Y), Px(Box.Max.X), Px(Box.Max.Z), Px(Box.Max.Y));
 	};
-	const auto StateOf = [Registry](EBlockType Type, const TCHAR* Name, const FString& Value)
+	const auto StateOf = [this](EBlockType Type, const TCHAR* Name, const FString& Value)
 	{
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
 		return Def ? Def->WithStatePropertyValue(0, Name, Value) : (uint16)0;
 	};
 
 	TSet<AItemDrop*> Seen;
-	for (TActorIterator<AItemDrop> It(GetWorld()); It; ++It)
+	for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 	{
 		Seen.Add(*It);
 	}
-	const auto NewDrops = [this, &Seen]()
+	const auto NewDrops = [World, &Seen]()
 	{
 		TMap<EItemType, int32> Result;
-		for (TActorIterator<AItemDrop> It(GetWorld()); It; ++It)
+		for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 		{
 			if (!Seen.Contains(*It))
 			{
@@ -153,7 +139,7 @@ float AVoxelWorld::RunSignTest()
 	//    zakrenut za 90 stupnjeva (rotation 4) lezi uz os sjever-jug
 	{
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(EBlockType::OakSign);
-		const auto Bounds = [this, Def](int32 Rotation)
+		const auto Bounds = [Def](int32 Rotation)
 		{
 			const int32 Model = Def ? Def->GetStateModel(Def->WithStatePropertyValue(0, TEXT("rotation"), FString::FromInt(Rotation))) : INDEX_NONE;
 			return Def && Def->Models.IsValidIndex(Model) ? BlockModel::GetBounds(*Def->Models[Model], 16.f) : FBox(ForceInit);
@@ -167,13 +153,13 @@ float AVoxelWorld::RunSignTest()
 				Top, Front.GetSize().X, Side.GetSize().Y, Side.GetSize().X));
 	}
 
-	const FIntVector PlayerGrid = WorldToGrid(Player->GetActorLocation());
+	const FIntVector PlayerGrid = World->WorldToGridPublic(Player->GetActorLocation());
 	const FIntVector Base(PlayerGrid.X, PlayerGrid.Y, FMath::Min(PlayerGrid.Z + 30, WorldMaxZ - 8));
 	const FIntVector Up(0, 0, 1), Down(0, 0, -1), East(1, 0, 0);
 	TArray<FIntVector> Built;
-	const auto Solid = [this, &Built](const FIntVector& Pos, EBlockType Type = EBlockType::Stone)
+	const auto Solid = [World, &Built](const FIntVector& Pos, EBlockType Type = EBlockType::Stone)
 	{
-		PlaceBlockAt(Pos, Type);
+		World->PlaceBlockAt(Pos, Type);
 		Built.AddUnique(Pos);
 	};
 
@@ -194,10 +180,10 @@ float AVoxelWorld::RunSignTest()
 		{
 			const FIntVector Pos = Base + FIntVector(2 * Index++, 0, 1);
 			Solid(Pos + Down);
-			PlaceItemAt(Pos, EItemType::OakSign, Up, Case.Look);
+			World->PlaceItemAt(Pos, EItemType::OakSign, Up, Case.Look);
 			Got.Add(Describe(Pos));
-			bAll &= GetBlockTypeAt(Pos) == EBlockType::OakSign && Describe(Pos) == FString(TEXT("OakSign rotation=")) + Case.Expected;
-			DestroyBlockAt(Pos, false);
+			bAll &= World->GetBlockTypeAt(Pos) == EBlockType::OakSign && Describe(Pos) == FString(TEXT("OakSign rotation=")) + Case.Expected;
+			World->DestroyBlockAt(Pos, false);
 		}
 		Check(bAll, FString::Printf(TEXT("stojeci znak po pogledu jug, istok, zapad, jugoistok, sjever: %s (rotation 8, 4, 12, 6, 0)"), *FString::Join(Got, TEXT("; "))));
 	}
@@ -208,20 +194,20 @@ float AVoxelWorld::RunSignTest()
 		const FIntVector Wall = Base + FIntVector(0, 4, 1);
 		Solid(Wall);
 		const FIntVector Pos = Wall + East;
-		PlaceItemAt(Pos, EItemType::OakSign, East, FVector(-0.95, 0.1, -0.2));
+		World->PlaceItemAt(Pos, EItemType::OakSign, East, FVector(-0.95, 0.1, -0.2));
 		const FString Placed = Describe(Pos);
-		DestroyBlockAt(Pos, false);
+		World->DestroyBlockAt(Pos, false);
 
 		const FIntVector SignBase = Base + FIntVector(4, 4, 1);
 		Solid(SignBase + Down);
-		PlaceItemAt(SignBase, EItemType::OakSign, Up, FVector(0.0, 0.95, -0.3));
-		const bool bOnSign = CanBlockSurvive(EBlockType::OakWallSign, StateOf(EBlockType::OakWallSign, TEXT("facing"), TEXT("east")), SignBase + East);
+		World->PlaceItemAt(SignBase, EItemType::OakSign, Up, FVector(0.0, 0.95, -0.3));
+		const bool bOnSign = World->CanBlockSurvive(EBlockType::OakWallSign, StateOf(EBlockType::OakWallSign, TEXT("facing"), TEXT("east")), SignBase + East);
 		const FIntVector LadderPos = Base + FIntVector(8, 4, 1);
 		Solid(LadderPos + FIntVector(-1, 0, 0));
-		PlaceBlockAt(LadderPos, EBlockType::Ladder, StateOf(EBlockType::Ladder, TEXT("facing"), TEXT("east")));
+		World->PlaceBlockAt(LadderPos, EBlockType::Ladder, StateOf(EBlockType::Ladder, TEXT("facing"), TEXT("east")));
 		Built.AddUnique(LadderPos);
-		const bool bOnLadder = CanBlockSurvive(EBlockType::OakWallSign, StateOf(EBlockType::OakWallSign, TEXT("facing"), TEXT("east")), LadderPos + East);
-		DestroyBlockAt(SignBase, false);
+		const bool bOnLadder = World->CanBlockSurvive(EBlockType::OakWallSign, StateOf(EBlockType::OakWallSign, TEXT("facing"), TEXT("east")), LadderPos + East);
+		World->DestroyBlockAt(SignBase, false);
 		Check(Placed == TEXT("OakWallSign facing=east") && bOnSign && !bOnLadder,
 			FString::Printf(TEXT("zidni znak: klik na istocnu stranicu -> %s (OakWallSign facing=east); na stojecem znaku %s (da), na ljestvama %s (ne)"),
 				*Placed, bOnSign ? TEXT("da") : TEXT("ne"), bOnLadder ? TEXT("da") : TEXT("ne")));
@@ -231,17 +217,17 @@ float AVoxelWorld::RunSignTest()
 	{
 		const FIntVector Pos = Base + FIntVector(0, 8, 1);
 		Solid(Pos + Down);
-		PlaceItemAt(Pos, EItemType::SpruceSign, Up, FVector(0.0, 0.95, -0.3));
-		const bool bPlaced = GetBlockTypeAt(Pos) == EBlockType::SpruceSign;
+		World->PlaceItemAt(Pos, EItemType::SpruceSign, Up, FVector(0.0, 0.95, -0.3));
+		const bool bPlaced = World->GetBlockTypeAt(Pos) == EBlockType::SpruceSign;
 		const FIntVector WallPos = Pos + Down + East;
-		PlaceItemAt(WallPos, EItemType::SpruceSign, East, FVector(-0.95, 0.1, -0.2));
-		const bool bWallPlaced = GetBlockTypeAt(WallPos) == EBlockType::SpruceWallSign;
-		DestroyBlockAt(Pos + Down, false);
+		World->PlaceItemAt(WallPos, EItemType::SpruceSign, East, FVector(-0.95, 0.1, -0.2));
+		const bool bWallPlaced = World->GetBlockTypeAt(WallPos) == EBlockType::SpruceWallSign;
+		World->DestroyBlockAt(Pos + Down, false);
 		const TMap<EItemType, int32> Drops = NewDrops();
-		Check(bPlaced && bWallPlaced && GetBlockTypeAt(Pos) == EBlockType::Air && GetBlockTypeAt(WallPos) == EBlockType::Air
+		Check(bPlaced && bWallPlaced && World->GetBlockTypeAt(Pos) == EBlockType::Air && World->GetBlockTypeAt(WallPos) == EBlockType::Air
 			&& Drops.FindRef(EItemType::SpruceSign) == 2 && Drops.Num() == 1,
 			FString::Printf(TEXT("bez oslonca: stojeci i zidni smrekov znak %s, ispalo SpruceSign %d (2)"),
-				GetBlockTypeAt(Pos) == EBlockType::Air && GetBlockTypeAt(WallPos) == EBlockType::Air ? TEXT("otpali") : TEXT("OSTALI"),
+				World->GetBlockTypeAt(Pos) == EBlockType::Air && World->GetBlockTypeAt(WallPos) == EBlockType::Air ? TEXT("otpali") : TEXT("OSTALI"),
 				Drops.FindRef(EItemType::SpruceSign)));
 	}
 
@@ -252,17 +238,17 @@ float AVoxelWorld::RunSignTest()
 		const auto Hang = [&](const FIntVector& Pos, EBlockType Above, bool bShift)
 		{
 			Solid(Pos + Up, Above);
-			PlaceItemAt(Pos, EItemType::OakHangingSign, Down, LookSouthEast, nullptr, bShift);
+			World->PlaceItemAt(Pos, EItemType::OakHangingSign, Down, LookSouthEast, nullptr, bShift);
 			const FString Result = Describe(Pos);
-			DestroyBlockAt(Pos, false);
+			World->DestroyBlockAt(Pos, false);
 			return Result;
 		};
 		const FString UnderStone = Hang(Base + FIntVector(0, 12, -2), EBlockType::Stone, false);
 		const FString UnderFence = Hang(Base + FIntVector(2, 12, -2), EBlockType::OakFence, false);
 		const FString WithShift = Hang(Base + FIntVector(4, 12, -2), EBlockType::Stone, true);
 		const FIntVector Air = Base + FIntVector(6, 12, -2);
-		PlaceItemAt(Air, EItemType::OakHangingSign, Down, LookSouthEast);
-		const bool bNoAir = GetBlockTypeAt(Air) == EBlockType::Air;
+		World->PlaceItemAt(Air, EItemType::OakHangingSign, Down, LookSouthEast);
+		const bool bNoAir = World->GetBlockTypeAt(Air) == EBlockType::Air;
 		Check(UnderStone == TEXT("OakHangingSign rotation=8 attached=false") && UnderFence == TEXT("OakHangingSign rotation=6 attached=true")
 			&& WithShift == TEXT("OakHangingSign rotation=6 attached=true") && bNoAir,
 			FString::Printf(TEXT("stropni viseci, pogled jugoistok: pod kamenom %s (rotation=8 attached=false), pod ogradom %s, uz Shift %s (rotation=6 attached=true); bez stropa %s"),
@@ -273,18 +259,18 @@ float AVoxelWorld::RunSignTest()
 	{
 		const FIntVector Top = Base + FIntVector(0, 16, -2);
 		Solid(Top + Up);
-		PlaceItemAt(Top, EItemType::OakHangingSign, Down, FVector(0.0, 0.95, 0.3));
+		World->PlaceItemAt(Top, EItemType::OakHangingSign, Down, FVector(0.0, 0.95, 0.3));
 		const FString Upper = Describe(Top);
-		PlaceItemAt(Top + Down, EItemType::OakHangingSign, Down, FVector(0.1, 0.95, 0.3));
+		World->PlaceItemAt(Top + Down, EItemType::OakHangingSign, Down, FVector(0.1, 0.95, 0.3));
 		const FString SameAxis = Describe(Top + Down);
-		DestroyBlockAt(Top + Down, false);
-		PlaceItemAt(Top + Down, EItemType::OakHangingSign, Down, FVector(0.95, 0.1, 0.3));
+		World->DestroyBlockAt(Top + Down, false);
+		World->PlaceItemAt(Top + Down, EItemType::OakHangingSign, Down, FVector(0.95, 0.1, 0.3));
 		const FString Across = Describe(Top + Down);
-		DestroyBlockAt(Top + Up, false);
+		World->DestroyBlockAt(Top + Up, false);
 		const TMap<EItemType, int32> Drops = NewDrops();
 		Check(Upper == TEXT("OakHangingSign rotation=8 attached=false") && SameAxis == TEXT("OakHangingSign rotation=8 attached=false")
-			&& Across == TEXT("OakHangingSign rotation=4 attached=true") && GetBlockTypeAt(Top) == EBlockType::Air
-			&& GetBlockTypeAt(Top + Down) == EBlockType::Air && Drops.FindRef(EItemType::OakHangingSign) == 2,
+			&& Across == TEXT("OakHangingSign rotation=4 attached=true") && World->GetBlockTypeAt(Top) == EBlockType::Air
+			&& World->GetBlockTypeAt(Top + Down) == EBlockType::Air && Drops.FindRef(EItemType::OakHangingSign) == 2,
 			FString::Printf(TEXT("ispod viseceg: gornji %s, donji po istoj osi %s (ravan), poprijeko %s (rotation=4 attached=true); bez stropa otpala oba, ispalo %d (2)"),
 				*Upper, *SameAxis, *Across, Drops.FindRef(EItemType::OakHangingSign)));
 	}
@@ -295,18 +281,18 @@ float AVoxelWorld::RunSignTest()
 		const FIntVector Wall = Base + FIntVector(0, 20, 1);
 		Solid(Wall);
 		const FIntVector Pos = Wall + East;
-		PlaceItemAt(Pos, EItemType::OakHangingSign, East, FVector(-0.9, -0.2, -0.3));
+		World->PlaceItemAt(Pos, EItemType::OakHangingSign, East, FVector(-0.9, -0.2, -0.3));
 		const FString Placed = Describe(Pos);
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(EBlockType::OakWallHangingSign);
-		const uint16 State = GetBlockStateAt(Pos);
+		const uint16 State = World->GetBlockStateAt(Pos);
 		const bool bBeam = Def && Def->StateCollision.IsValidIndex(State) && Def->StateCollision[State].Num() == 1
 			&& FMath::IsNearlyEqual((float)Def->StateCollision[State][0].Min.Z, 0.375f, 0.001f);
 		const FIntVector Lone = Base + FIntVector(4, 20, 1);
-		PlaceItemAt(Lone, EItemType::OakHangingSign, East, FVector(-0.9, -0.2, -0.3));
-		const bool bLoneEmpty = GetBlockTypeAt(Lone) == EBlockType::Air;
-		DestroyBlockAt(Wall, false);
-		const bool bStays = GetBlockTypeAt(Pos) == EBlockType::OakWallHangingSign;
-		DestroyBlockAt(Pos, true);
+		World->PlaceItemAt(Lone, EItemType::OakHangingSign, East, FVector(-0.9, -0.2, -0.3));
+		const bool bLoneEmpty = World->GetBlockTypeAt(Lone) == EBlockType::Air;
+		World->DestroyBlockAt(Wall, false);
+		const bool bStays = World->GetBlockTypeAt(Pos) == EBlockType::OakWallHangingSign;
+		World->DestroyBlockAt(Pos, true);
 		const TMap<EItemType, int32> Drops = NewDrops();
 		Check(Placed == TEXT("OakWallHangingSign facing=south") && bBeam && bLoneEmpty && bStays && Drops.FindRef(EItemType::OakHangingSign) == 1,
 			FString::Printf(TEXT("zidni viseci: klik na istocnu stranicu, pogled zapad -> %s (facing=south); greda kolizija %s; u zraku %s; bez oslonca %s; lom ispusti %d (1)"),
@@ -333,10 +319,12 @@ float AVoxelWorld::RunSignTest()
 
 	for (const FIntVector& Pos : Built)
 	{
-		DestroyBlockAt(Pos, false);
+		World->DestroyBlockAt(Pos, false);
 	}
 	NewDrops();
 
-	UE_LOG(LogVoxelBlocks, Log, TEXT("[SIGN] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	Finish();
 	return 1.0f;
 }
+
+#endif

@@ -45,6 +45,16 @@ enum class EOpenScreen : uint8
 	Stonecutter   // rezac kamena (UStonecutterScreenWidget)
 };
 
+/** Tipka koju test drzi umjesto igraca (SimulateInput) */
+enum class ESimulatedInput : uint8
+{
+	Jump,
+	Descend,      // Shift
+	Sprint,       // Ctrl
+	Use,          // desna tipka
+	MoveForward   // W
+};
+
 /**
  * A basic first person character (without visible arms)
  */
@@ -229,13 +239,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
 	UInventoryComponent* GetInventoryComponent() const { return InventoryComponent; }
 
-	/** Testovi (voxel.swimtest): pritisni ili pusti skok kao da je igrac drzi tipku */
-	void SetJumpInputForTest(bool bPressed) { bPressed ? DoJumpStart() : DoJumpEnd(); }
-
-	/** Testovi (voxel.flytest): Shift, Ctrl i WASD kao da ih igrac drzi */
-	void SetDescendInputForTest(bool bPressed) { bPressed ? StartDescend() : StopDescend(); }
-	void SetSprintInputForTest(bool bPressed) { bPressed ? StartSprint() : StopSprint(); }
-	void SetMoveInputForTest(FVector2D RightForward) { TestMoveInput = RightForward; }
+	/** Testovi: pritisni ili pusti tipku kao da je igrac drzi */
+	void SimulateInput(ESimulatedInput Input, bool bPressed);
 
 	/** Leti li igrac (Minecraft let, Docs/PLAN_Flying.md) */
 	UFUNCTION(BlueprintCallable, Category = "Movement")
@@ -246,9 +251,6 @@ public:
 
 	/** Luk (Docs/PLAN_Bow.md) */
 	UBowComponent* GetBowComponent() const { return BowComponent; }
-
-	/** Testovi (voxel.bowtest): desna tipka kao da je igrac pritisne ili pusti */
-	void SetUseInputForTest(bool bPressed) { bPressed ? OnInteractPressed() : OnInteractReleased(); }
 
 	/** Ukljuci/iskljuci let; ukljucivanje trazi voxel.fly.allow 1 i da igrac ne pliva */
 	void SetCreativeFlying(bool bFly);
@@ -312,7 +314,7 @@ protected:
 	float BaseFieldOfView = 0.0f;
 	float FieldOfViewModifier = 1.0f;
 
-	/** Kretanje koje zadaje voxel.flytest (Right, Forward); primjenjuje se u Ticku */
+	/** Kretanje koje zadaje SimulateInput (Right, Forward); primjenjuje se u Ticku */
 	FVector2D TestMoveInput = FVector2D::ZeroVector;
 
 	void StartDescend();

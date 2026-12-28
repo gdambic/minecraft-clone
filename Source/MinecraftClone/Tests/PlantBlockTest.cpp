@@ -1,66 +1,52 @@
-// Puni blokovi biljaka (Docs/PLAN_AllBlocks.md, korak 6, dio 6d): bundeva i izrezbarena bundeva (skare),
-// lubenica, blokovi velikih gljiva (HugeMushroomBlock), mahovina s kostanim brasnom (VegetationPatchFeature)
-// i korijenje mangrove. Pravila su u UseItemOnBlock, GetConnectedState i PlaceVegetationPatch; ovdje je
-// voxel.plantblocktest. Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
+// voxel.plantblocktest: puni blokovi biljaka (Docs/PLAN_AllBlocks.md, korak 6, dio 6d) - bundeva i skare, lubenica,
+// stranice bloka gljive, korijenje mangrove i kostano brasno na mahovini ([PLANTBLOCK] u logu). Headless run se nakon
+// testa sam ugasi.
 
-#include "VoxelWorld.h"
+#include "VoxelTest.h"
+
+#if !UE_BUILD_SHIPPING
+
 #include "BlockRegistry.h"
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
-#include "HAL/IConsoleManager.h"
 #include "ItemDrop.h"
-#include "Kismet/GameplayStatics.h"
 #include "LootTable.h"
-#include "TimerManager.h"
 #include "MinecraftClone.h"
+#include "VoxelConstants.h"
+#include "VoxelWorld.h"
 
 using namespace VoxelGrid;
 
-/**
- * voxel.plantblocktest - provjeri dio 6d ([PLANTBLOCK] u logu). Headless run se nakon testa sam ugasi.
- */
-static FAutoConsoleCommandWithWorldAndArgs GVoxelPlantBlockTestCmd(
-	TEXT("voxel.plantblocktest"),
-	TEXT("Provjeri dio 6d: bundevu i skare, lubenicu, blokove gljiva, mahovinu s brasnom i korijenje mangrove."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
-		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-			{
-				const float Duration = It->RunPlantBlockTest();
-				if (!GIsEditor)
-				{
-					FTimerHandle QuitHandle;
-					World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-						[]() { FPlatformMisc::RequestExit(false); }), Duration + 2.0f, false);
-				}
-				break;
-			}
-		}));
-
-float AVoxelWorld::RunPlantBlockTest()
+class FPlantBlockTest : public FVoxelTest
 {
-	AFirstPersonCharacter* Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
-	if (!Player || !Registry || !Recipes)
+public:
+	FPlantBlockTest() : FVoxelTest(TEXT("[PLANTBLOCK]"), LogVoxelBlocks) {}
+
+protected:
+	virtual float Run(const TArray<FString>& Args) override;
+};
+
+static TVoxelTestCommand<FPlantBlockTest> GPlantBlockTestCommand(
+	TEXT("voxel.plantblocktest"),
+	TEXT("Provjeri dio 6d: bundevu i skare, lubenicu, blokove gljiva, mahovinu s brasnom i korijenje mangrove."));
+
+float FPlantBlockTest::Run(const TArray<FString>& Args)
+{
+	AVoxelWorld* World = VoxelWorld.Get();
+	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(World);
+	if (!Player.IsValid() || !Registry.IsValid() || !Recipes)
 	{
-		UE_LOG(LogVoxelBlocks, Warning, TEXT("[PLANTBLOCK] test: nema igraca, registryja ili recepata"));
+		Warn(TEXT("test: nema igraca, registryja ili recepata"));
 		return 0.f;
 	}
 
-	int32 Failures = 0;
-	const auto Check = [&Failures](bool bOk, const FString& What)
-	{
-		UE_LOG(LogVoxelBlocks, Log, TEXT("[PLANTBLOCK] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
-		Failures += bOk ? 0 : 1;
-	};
 	const UEnum* BlockEnum = StaticEnum<EBlockType>();
 	const auto BlockName = [BlockEnum](EBlockType Type) { return BlockEnum->GetNameStringByValue((int64)Type); };
-	const auto Property = [this, Registry](const FIntVector& Pos, const TCHAR* Name)
+	const auto Property = [World, this](const FIntVector& Pos, const TCHAR* Name)
 	{
-		const FBlockDefinition* Def = Registry->GetBlockDefinition(GetBlockTypeAt(Pos));
-		return Def ? Def->GetStatePropertyValue(GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
+		const FBlockDefinition* Def = Registry->GetBlockDefinition(World->GetBlockTypeAt(Pos));
+		return Def ? Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
 	};
 	// Stranice bloka redom north, east, south, west, up, down kao "1" (true) i "0"
 	const auto Sides = [&Property](const FIntVector& Pos)
@@ -73,14 +59,14 @@ float AVoxelWorld::RunPlantBlockTest()
 		return Out;
 	};
 	TSet<AItemDrop*> Seen;
-	for (TActorIterator<AItemDrop> It(GetWorld()); It; ++It)
+	for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 	{
 		Seen.Add(*It);
 	}
-	const auto NewDrops = [this, &Seen]()
+	const auto NewDrops = [World, &Seen]()
 	{
 		TMap<EItemType, int32> Result;
-		for (TActorIterator<AItemDrop> It(GetWorld()); It; ++It)
+		for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 		{
 			if (!Seen.Contains(*It))
 			{
@@ -90,7 +76,7 @@ float AVoxelWorld::RunPlantBlockTest()
 		}
 		return Result;
 	};
-	BoneMealRandom.Initialize(6404);
+	World->BoneMealRandom.Initialize(6404);
 
 	// 1. Podaci: deset blokova i kriska lubenice; ponasanja po klasi, 64 stanja gljive i korijenja,
 	//    pravilo brasna mahovine iz configured_feature, zvuk rezbarenja
@@ -178,7 +164,7 @@ float AVoxelWorld::RunPlantBlockTest()
 		for (int32 Roll = 0; Roll < Rolls; Roll++)
 		{
 			Drops.Reset();
-			GetBlockDrops(EBlockType::Melon, 0, EItemType::None, Drops, &Random);
+			World->GetBlockDrops(EBlockType::Melon, 0, EItemType::None, Drops, &Random);
 			int32 Count = 0;
 			for (const FLootDrop& Drop : Drops)
 			{
@@ -189,14 +175,14 @@ float AVoxelWorld::RunPlantBlockTest()
 			MinSlices = FMath::Min(MinSlices, Count);
 			MaxSlices = FMath::Max(MaxSlices, Count);
 		}
-		const auto DropText = [this, &Random](EBlockType Type, EItemType Tool)
+		const auto DropText = [World, &Random](EBlockType Type, EItemType Tool)
 		{
 			TArray<FLootDrop> Out;
 			FString Text;
 			for (int32 Roll = 0; Roll < 50; Roll++)
 			{
 				Out.Reset();
-				GetBlockDrops(Type, 0, Tool, Out, &Random);
+				World->GetBlockDrops(Type, 0, Tool, Out, &Random);
 				for (const FLootDrop& Drop : Out)
 				{
 					const FString Name = StaticEnum<EItemType>()->GetNameStringByValue((int64)Drop.Item);
@@ -221,16 +207,16 @@ float AVoxelWorld::RunPlantBlockTest()
 	}
 
 	// Poligon visoko iznad igraca
-	const FIntVector PlayerGrid = WorldToGrid(Player->GetActorLocation());
+	const FIntVector PlayerGrid = World->WorldToGrid(Player->GetActorLocation());
 	const FIntVector Base(PlayerGrid.X + 3, PlayerGrid.Y, FMath::Min(PlayerGrid.Z + 30, WorldMaxZ - 12));
 	const FIntVector Up(0, 0, 1), East(1, 0, 0), North(0, -1, 0);
 	TArray<FIntVector> Built;
-	const auto Set = [this, &Built](const FIntVector& Pos, EBlockType Type, uint16 State = 0)
+	const auto Set = [World, &Built](const FIntVector& Pos, EBlockType Type, uint16 State = 0)
 	{
-		SetBlockType(Pos.X, Pos.Y, Pos.Z, Type, State);
+		World->SetBlockType(Pos.X, Pos.Y, Pos.Z, Type, State);
 		Built.Add(Pos);
 	};
-	const auto ClearAll = [this, &Built]()
+	const auto ClearAll = [World, &Built]()
 	{
 		TSet<FIntVector> Cells;
 		for (const FIntVector& Pos : Built)
@@ -244,9 +230,9 @@ float AVoxelWorld::RunPlantBlockTest()
 		Sorted.Sort([](const FIntVector& A, const FIntVector& B) { return A.Z > B.Z; });
 		for (const FIntVector& Pos : Sorted)
 		{
-			if (GetBlockTypeAt(Pos) != EBlockType::Air)
+			if (World->GetBlockTypeAt(Pos) != EBlockType::Air)
 			{
-				SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
+				World->SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
 			}
 		}
 		Built.Reset();
@@ -257,18 +243,18 @@ float AVoxelWorld::RunPlantBlockTest()
 	{
 		const FIntVector Pos = Base;
 		Set(Pos, EBlockType::Pumpkin);
-		const bool bSide = UseItemOnBlock(Pos, EItemType::Shears, East, FVector(-1.f, 0.f, 0.f));
-		const FString SideFacing = BlockName(GetBlockTypeAt(Pos)) + TEXT(" ") + Property(Pos, TEXT("facing"));
-		const bool bAgain = UseItemOnBlock(Pos, EItemType::Shears, East, FVector(-1.f, 0.f, 0.f));
+		const bool bSide = World->UseItemOnBlock(Pos, EItemType::Shears, East, FVector(-1.f, 0.f, 0.f));
+		const FString SideFacing = BlockName(World->GetBlockTypeAt(Pos)) + TEXT(" ") + Property(Pos, TEXT("facing"));
+		const bool bAgain = World->UseItemOnBlock(Pos, EItemType::Shears, East, FVector(-1.f, 0.f, 0.f));
 		Set(Pos + East * 2, EBlockType::Pumpkin);
-		const bool bTop = UseItemOnBlock(Pos + East * 2, EItemType::Shears, Up, FVector(0.9f, 0.2f, -0.4f));
+		const bool bTop = World->UseItemOnBlock(Pos + East * 2, EItemType::Shears, Up, FVector(0.9f, 0.2f, -0.4f));
 		const FString TopFacing = Property(Pos + East * 2, TEXT("facing"));
 		Set(Pos + East * 4, EBlockType::Pumpkin);
-		const bool bStone = UseItemOnBlock(Pos + East * 4, EItemType::Stone, East, FVector(-1.f, 0.f, 0.f));
-		const bool bAxe = UseItemOnBlock(Pos + East * 4, EItemType::WoodenAxe, East, FVector(-1.f, 0.f, 0.f));
-		const bool bStill = GetBlockTypeAt(Pos + East * 4) == EBlockType::Pumpkin;
+		const bool bStone = World->UseItemOnBlock(Pos + East * 4, EItemType::Stone, East, FVector(-1.f, 0.f, 0.f));
+		const bool bAxe = World->UseItemOnBlock(Pos + East * 4, EItemType::WoodenAxe, East, FVector(-1.f, 0.f, 0.f));
+		const bool bStill = World->GetBlockTypeAt(Pos + East * 4) == EBlockType::Pumpkin;
 		Set(Pos + North * 3, EBlockType::Stone);
-		const bool bPlaced = PlaceItemAt(Pos + North * 3 + Up, EItemType::CarvedPumpkin, Up, FVector(0.f, -1.f, -0.3f));
+		const bool bPlaced = World->PlaceItemAt(Pos + North * 3 + Up, EItemType::CarvedPumpkin, Up, FVector(0.f, -1.f, -0.3f));
 		Built.Add(Pos + North * 3 + Up);
 		const FString PlacedFacing = Property(Pos + North * 3 + Up, TEXT("facing"));
 		const TMap<EItemType, int32> Drops = NewDrops();
@@ -287,22 +273,22 @@ float AVoxelWorld::RunPlantBlockTest()
 		Set(Pos, EBlockType::Stone);
 		const FIntVector A = Pos + Up;
 		const FVector Look(0.f, 1.f, -0.3f);
-		const bool bA = PlaceItemAt(A, EItemType::BrownMushroomBlock, Up, Look);
+		const bool bA = World->PlaceItemAt(A, EItemType::BrownMushroomBlock, Up, Look);
 		Built.Add(A);
 		const FString Alone = Sides(A);
-		const uint16 ModelAlone = GetVisualKey(EBlockType::BrownMushroomBlock, GetBlockStateAt(A)).Model;
-		const bool bB = PlaceItemAt(A + East, EItemType::BrownMushroomBlock, East, Look);
+		const uint16 ModelAlone = World->GetVisualKey(EBlockType::BrownMushroomBlock, World->GetBlockStateAt(A)).Model;
+		const bool bB = World->PlaceItemAt(A + East, EItemType::BrownMushroomBlock, East, Look);
 		Built.Add(A + East);
-		const bool bC = PlaceItemAt(A + Up, EItemType::BrownMushroomBlock, Up, Look);
+		const bool bC = World->PlaceItemAt(A + Up, EItemType::BrownMushroomBlock, Up, Look);
 		Built.Add(A + Up);
-		const bool bStem = PlaceItemAt(A - East, EItemType::MushroomStem, East * -1, Look);
+		const bool bStem = World->PlaceItemAt(A - East, EItemType::MushroomStem, East * -1, Look);
 		Built.Add(A - East);
 		const FString Joined = Sides(A);
 		const FString Neighbor = Sides(A + East);
 		const FString Top = Sides(A + Up);
 		const FString StemSides = Sides(A - East);
-		const uint16 ModelJoined = GetVisualKey(EBlockType::BrownMushroomBlock, GetBlockStateAt(A)).Model;
-		DestroyBlockAt(A + East, /*bDropItems=*/false);
+		const uint16 ModelJoined = World->GetVisualKey(EBlockType::BrownMushroomBlock, World->GetBlockStateAt(A)).Model;
+		World->DestroyBlockAt(A + East, /*bDropItems=*/false);
 		const FString AfterRemove = Sides(A);
 		// Zastavice: north east south west up down
 		Check(bA && bB && bC && bStem && Alone == TEXT("111111") && Joined == TEXT("101101") && Neighbor == TEXT("111011")
@@ -320,19 +306,19 @@ float AVoxelWorld::RunPlantBlockTest()
 		Set(Pos, EBlockType::Stone);
 		const FIntVector A = Pos + Up;
 		const FVector Look(0.f, 1.f, -0.3f);
-		const bool bA = PlaceItemAt(A, EItemType::MangroveRoots, Up, Look);
+		const bool bA = World->PlaceItemAt(A, EItemType::MangroveRoots, Up, Look);
 		Built.Add(A);
 		const FString Alone = Sides(A);
-		const bool bB = PlaceItemAt(A + East, EItemType::MangroveRoots, East, Look);
+		const bool bB = World->PlaceItemAt(A + East, EItemType::MangroveRoots, East, Look);
 		Built.Add(A + East);
 		Set(A - East, EBlockType::Glass);
 		Set(A + North, EBlockType::OakLeaves, Registry->GetBlockDefinition(EBlockType::OakLeaves)->WithStatePropertyValue(0, TEXT("persistent"), TEXT("true")));
 		Set(A + Up, EBlockType::Stone);
 		const FString Joined = Sides(A);
 		const FString Neighbor = Sides(A + East);
-		DestroyBlockAt(A + Up, /*bDropItems=*/false);
+		World->DestroyBlockAt(A + Up, /*bDropItems=*/false);
 		const FString Uncovered = Sides(A);
-		const bool bSturdy = IsFaceSturdy(A, Up);
+		const bool bSturdy = World->IsFaceSturdy(A, Up);
 		Check(bA && bB && Alone == TEXT("111110") && Joined == TEXT("101100") && Neighbor == TEXT("111011") && Uncovered == TEXT("101110") && bSturdy,
 			FString::Printf(TEXT("korijenje (n e s w u d): samo na kamenu %s (111110); uz korijenje istok, staklo zapad, lisce sjever, kamen iznad %s (101100); istocno %s (111011); kamen iznad razbijen %s (101110); gornja stranica cvrsta %s"),
 				*Alone, *Joined, *Neighbor, *Uncovered, bSturdy ? TEXT("da") : TEXT("NE")));
@@ -358,27 +344,27 @@ float AVoxelWorld::RunPlantBlockTest()
 		const auto RunTrials = [&](EBlockType MossType, EBlockType Ground, int32 Trials, TMap<EBlockType, int32>& Plants, int32& Columns, int32& Outside, int32& Particles)
 		{
 			Columns = Outside = Particles = 0;
-			EnsureParticleComponents();
+			World->EnsureParticleComponents();
 			for (int32 Trial = 0; Trial < Trials; Trial++)
 			{
 				Floor(Ground);
 				Set(Center, MossType);
-				for (TArray<FBlockParticle>& List : BlockParticles)
+				for (TArray<FBlockParticle>& List : World->BlockParticles)
 				{
 					List.Reset();
 				}
-				ApplyBoneMeal(Center);
-				Particles += BlockParticles[2].Num();
+				World->ApplyBoneMeal(Center);
+				Particles += World->BlockParticles[2].Num();
 				for (int32 X = -4; X <= 4; X++)
 				{
 					for (int32 Y = -4; Y <= 4; Y++)
 					{
 						const FIntVector Pos = Center + FIntVector(X, Y, 0);
-						const bool bMoss = GetBlockTypeAt(Pos) == MossType;
+						const bool bMoss = World->GetBlockTypeAt(Pos) == MossType;
 						const bool bInside = FMath::Abs(X) <= 3 && FMath::Abs(Y) <= 3 && !(FMath::Abs(X) == 3 && FMath::Abs(Y) == 3);
 						Columns += bMoss ? 1 : 0;
 						Outside += bMoss && !bInside ? 1 : 0;
-						const EBlockType Above = GetBlockTypeAt(Pos + Up);
+						const EBlockType Above = World->GetBlockTypeAt(Pos + Up);
 						if (Above != EBlockType::Air)
 						{
 							Plants.FindOrAdd(Above)++;
@@ -435,21 +421,21 @@ float AVoxelWorld::RunPlantBlockTest()
 		RunTrials(EBlockType::MossBlock, EBlockType::OakPlanks, 20, PlankPlants, PlankColumns, PlankOutside, PlankParticles);
 		Set(Center, EBlockType::MossBlock);
 		Set(Center + Up, EBlockType::Stone);
-		const bool bCovered = ApplyBoneMeal(Center);
+		const bool bCovered = World->ApplyBoneMeal(Center);
 		ClearAll();
 		Set(Center, EBlockType::MossBlock);
 		Set(Center + East * 2 - Up * 3, EBlockType::Stone);
-		BoneMealRandom.Initialize(1);
+		World->BoneMealRandom.Initialize(1);
 		bool bLowMoss = false;
 		for (int32 Attempt = 0; Attempt < 40 && !bLowMoss; Attempt++)
 		{
 			// Biljka na mahovini bi je zatvorila (meta je samo mahovina sa zrakom iznad)
 			for (const FIntVector& Cell : { Center + Up * 2, Center + Up })
 			{
-				SetBlockType(Cell.X, Cell.Y, Cell.Z, EBlockType::Air);
+				World->SetBlockType(Cell.X, Cell.Y, Cell.Z, EBlockType::Air);
 			}
-			ApplyBoneMeal(Center);
-			bLowMoss = GetBlockTypeAt(Center + East * 2 - Up * 3) == EBlockType::MossBlock;
+			World->ApplyBoneMeal(Center);
+			bLowMoss = World->GetBlockTypeAt(Center + East * 2 - Up * 3) == EBlockType::MossBlock;
 		}
 		ClearAll();
 		Check(PlankColumns == 20 && !bCovered && bLowMoss,
@@ -461,3 +447,5 @@ float AVoxelWorld::RunPlantBlockTest()
 	UE_LOG(LogVoxelBlocks, Warning, TEXT("[PLANTBLOCK] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
 	return 0.5f;
 }
+
+#endif

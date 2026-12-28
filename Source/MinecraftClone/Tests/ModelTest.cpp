@@ -1,59 +1,44 @@
-// Model bloka po stanju (Docs/PLAN_AllBlocks.md, korak 2): voxel.modeltest.
-// Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
+// voxel.modeltest: model bloka po stanju (Docs/PLAN_AllBlocks.md, korak 2) - ploca s tri modela i ograda slozena iz
+// dijelova ([MODEL] u logu). Headless run se nakon testa sam ugasi.
 
-#include "VoxelWorld.h"
+#include "VoxelTest.h"
+
+#if !UE_BUILD_SHIPPING
+
 #include "Block.h"
 #include "BlockRegistry.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
-#include "HAL/IConsoleManager.h"
-#include "Kismet/GameplayStatics.h"
-#include "TimerManager.h"
 #include "MinecraftClone.h"
+#include "VoxelConstants.h"
+#include "VoxelWorld.h"
 
 using namespace VoxelGrid;
 
-/**
- * voxel.modeltest - provjeri modele po stanju ([MODEL] u logu): ploca s tri
- * modela i ograda slozena iz dijelova. Headless run se nakon testa sam ugasi.
- */
-static FAutoConsoleCommandWithWorldAndArgs GVoxelModelTestCmd(
-	TEXT("voxel.modeltest"),
-	TEXT("Provjeri modele blokova po stanju: plocu i ogradu slozenu iz dijelova."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
-		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-			{
-				const float Duration = It->RunModelTest();
-				if (!GIsEditor)
-				{
-					FTimerHandle QuitHandle;
-					World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-						[]() { FPlatformMisc::RequestExit(false); }), Duration + 2.0f, false);
-				}
-				break;
-			}
-		}));
-
-float AVoxelWorld::RunModelTest()
+class FModelTest : public FVoxelTest
 {
-	AFirstPersonCharacter* Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	if (!Player || !Registry)
+public:
+	FModelTest() : FVoxelTest(TEXT("[MODEL]"), LogVoxelBlocks) {}
+
+protected:
+	virtual float Run(const TArray<FString>& Args) override;
+};
+
+static TVoxelTestCommand<FModelTest> GModelTestCommand(
+	TEXT("voxel.modeltest"),
+	TEXT("Provjeri modele blokova po stanju: plocu i ogradu slozenu iz dijelova."));
+
+float FModelTest::Run(const TArray<FString>& Args)
+{
+	AVoxelWorld* World = VoxelWorld.Get();
+	if (!Player.IsValid() || !Registry.IsValid())
 	{
-		UE_LOG(LogVoxelBlocks, Warning, TEXT("[MODEL] test: nema igraca ili registryja"));
+		Warn(TEXT("test: nema igraca ili registryja"));
 		return 0.f;
 	}
 
-	int32 Failures = 0;
-	const auto Check = [&Failures](bool bOk, const FString& What)
-	{
-		UE_LOG(LogVoxelBlocks, Log, TEXT("[MODEL] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
-		Failures += bOk ? 0 : 1;
-	};
 	const auto BoxText = [](const FBox& Box)
 	{
 		return FString::Printf(TEXT("(%.1f,%.1f,%.1f)..(%.1f,%.1f,%.1f)"), Box.Min.X, Box.Min.Y, Box.Min.Z, Box.Max.X, Box.Max.Y, Box.Max.Z);
@@ -63,10 +48,10 @@ float AVoxelWorld::RunModelTest()
 		return Box.Min.Equals(Min, 0.1) && Box.Max.Equals(Max, 0.1);
 	};
 	// U kojem je setu chunka instanca na poziciji; INDEX_NONE ako je nema
-	const auto InstanceModel = [this](const FIntVector& Pos, UStaticMesh*& OutMesh, FVector& OutLocation)
+	const auto InstanceModel = [World](const FIntVector& Pos, UStaticMesh*& OutMesh, FVector& OutLocation)
 	{
 		OutMesh = nullptr;
-		const FVoxelChunk* Chunk = FindChunk(GridToChunk(Pos));
+		const FVoxelChunk* Chunk = World->FindChunk(GridToChunk(Pos));
 		if (!Chunk)
 		{
 			return (int32)INDEX_NONE;
@@ -90,9 +75,9 @@ float AVoxelWorld::RunModelTest()
 		return Count == 1 ? Found : (Count == 0 ? (int32)INDEX_NONE : -2);
 	};
 
-	const FIntVector PlayerGrid = WorldToGrid(Player->GetActorLocation());
+	const FIntVector PlayerGrid = World->WorldToGridPublic(Player->GetActorLocation());
 	const FIntVector Base(PlayerGrid.X, PlayerGrid.Y, FMath::Min(PlayerGrid.Z + 30, WorldMaxZ - 12));
-	const float Half = BlockSize * 0.5f;
+	const float Half = VoxelConstants::BlockSize * 0.5f;
 
 	// 1. Ploca: tri stanja, tri modela, obris svakog prema Minecraftovom obliku
 	const EBlockType Slab = EBlockType::SmoothStoneSlab;
@@ -111,9 +96,9 @@ float AVoxelWorld::RunModelTest()
 		return 0.f;
 	}
 
-	const FBox BottomBox = GetBlockOutlineBox(Slab, Bottom);
-	const FBox TopBox = GetBlockOutlineBox(Slab, Top);
-	const FBox DoubleBox = GetBlockOutlineBox(Slab, Double);
+	const FBox BottomBox = World->GetBlockOutlineBox(Slab, Bottom);
+	const FBox TopBox = World->GetBlockOutlineBox(Slab, Top);
+	const FBox DoubleBox = World->GetBlockOutlineBox(Slab, Double);
 	Check(BoxIs(BottomBox, FVector(-Half, -Half, -Half), FVector(Half, Half, 0.))
 		&& BoxIs(TopBox, FVector(-Half, -Half, 0.), FVector(Half, Half, Half))
 		&& BoxIs(DoubleBox, FVector(-Half), FVector(Half)),
@@ -123,28 +108,28 @@ float AVoxelWorld::RunModelTest()
 	const FIntVector SlabPos = Base;
 	UStaticMesh* Mesh = nullptr;
 	FVector Location = FVector::ZeroVector;
-	const bool bSlabPlaced = PlaceBlockAt(SlabPos, Slab, Bottom);
+	const bool bSlabPlaced = World->PlaceBlockAt(SlabPos, Slab, Bottom);
 	const int32 ModelPlaced = InstanceModel(SlabPos, Mesh, Location);
-	const bool bPlacedMesh = Mesh && Mesh == GetModelMesh(Slab, SlabDef->GetStateModel(Bottom));
-	const bool bToTop = SetBlockStateAt(SlabPos, Top);
+	const bool bPlacedMesh = Mesh && Mesh == World->GetModelMesh(Slab, SlabDef->GetStateModel(Bottom));
+	const bool bToTop = World->SetBlockStateAt(SlabPos, Top);
 	const int32 ModelTop = InstanceModel(SlabPos, Mesh, Location);
-	const bool bTopMesh = Mesh && Mesh == GetModelMesh(Slab, SlabDef->GetStateModel(Top));
+	const bool bTopMesh = Mesh && Mesh == World->GetModelMesh(Slab, SlabDef->GetStateModel(Top));
 	Check(bSlabPlaced && bToTop && ModelPlaced == SlabDef->GetStateModel(Bottom) && ModelTop == SlabDef->GetStateModel(Top)
-		&& bPlacedMesh && bTopMesh && Location.Equals(GridToWorld(SlabPos.X, SlabPos.Y, SlabPos.Z), 0.1),
+		&& bPlacedMesh && bTopMesh && Location.Equals(World->GridToWorld(SlabPos.X, SlabPos.Y, SlabPos.Z), 0.1),
 		FString::Printf(TEXT("ploca u svijetu: donja u setu modela %d (%d), nakon promjene stanja u setu %d (%d), mesh %s, pomak instance %.1f (0)"),
 			ModelPlaced, SlabDef->GetStateModel(Bottom), ModelTop, SlabDef->GetStateModel(Top),
 			bPlacedMesh && bTopMesh ? TEXT("odgovara modelu") : TEXT("NE odgovara modelu"),
-			FVector::Dist(Location, GridToWorld(SlabPos.X, SlabPos.Y, SlabPos.Z))));
+			FVector::Dist(Location, World->GridToWorld(SlabPos.X, SlabPos.Y, SlabPos.Z))));
 
 	// 3. Fokusirani blok (actor) nosi mesh svog stanja i mijenja ga sa stanjem
-	ABlock* Promoted = PromoteToActor(SlabPos);
+	ABlock* Promoted = World->PromoteToActor(SlabPos);
 	const bool bPromotedMesh = Promoted && Promoted->MeshComponent
-		&& Promoted->MeshComponent->GetStaticMesh() == GetModelMesh(Slab, SlabDef->GetStateModel(Top));
-	const bool bNoInstanceWhilePromoted = !HasBlockInstance(SlabPos);
-	SetBlockStateAt(SlabPos, Double);
+		&& Promoted->MeshComponent->GetStaticMesh() == World->GetModelMesh(Slab, SlabDef->GetStateModel(Top));
+	const bool bNoInstanceWhilePromoted = !World->HasBlockInstance(SlabPos);
+	World->SetBlockStateAt(SlabPos, Double);
 	const bool bDoubleMesh = Promoted && Promoted->MeshComponent
-		&& Promoted->MeshComponent->GetStaticMesh() == GetModelMesh(Slab, SlabDef->GetStateModel(Double));
-	DemoteToInstance(SlabPos);
+		&& Promoted->MeshComponent->GetStaticMesh() == World->GetModelMesh(Slab, SlabDef->GetStateModel(Double));
+	World->DemoteToInstance(SlabPos);
 	const int32 ModelDouble = InstanceModel(SlabPos, Mesh, Location);
 	Check(bPromotedMesh && bNoInstanceWhilePromoted && bDoubleMesh && ModelDouble == SlabDef->GetStateModel(Double),
 		FString::Printf(TEXT("fokusirana ploca: mesh gornje %s, bez instance dok je actor %s, mesh dvostruke %s, nakon fokusa u setu modela %d (%d)"),
@@ -168,7 +153,7 @@ float AVoxelWorld::RunModelTest()
 		FString::Printf(TEXT("ograda: stanja %d (16), razlicitih modela %d (16)"), FenceDef->GetNumStates(), FenceModels.Num()));
 
 	// Stup je 4 piksela sirok (6..10), precka seze do ruba celije
-	const double Post = BlockSize * 2.0 / 16.0;
+	const double Post = VoxelConstants::BlockSize * 2.0 / 16.0;
 	struct FFenceCase
 	{
 		const TCHAR* Name;
@@ -197,32 +182,34 @@ float AVoxelWorld::RunModelTest()
 	};
 	for (const FFenceCase& Case : Cases)
 	{
-		const FBox Box = GetBlockOutlineBox(Fence, FenceState(Case.Sides));
+		const FBox Box = World->GetBlockOutlineBox(Fence, FenceState(Case.Sides));
 		Check(BoxIs(Box, Case.Min, Case.Max), FString::Printf(TEXT("obris ograde, %s: %s"), Case.Name, *BoxText(Box)));
 	}
 
 	// 5. Ograda u svijetu: jedna instanca u setu modela svog stanja; nakon ponovnog ucitavanja chunka isto
 	const FIntVector FencePos = Base + FIntVector(2, 0, 0);
 	const uint16 Corner = FenceState(TEXT("north,east"));
-	const bool bFencePlaced = PlaceBlockAt(FencePos, Fence, Corner);
+	const bool bFencePlaced = World->PlaceBlockAt(FencePos, Fence, Corner);
 	const int32 FenceModelPlaced = InstanceModel(FencePos, Mesh, Location);
 	const FIntPoint Coord = GridToChunk(FencePos);
-	UnloadChunk(Coord);
-	ApplyChunkVisuals(LoadChunkData(Coord));
+	World->UnloadChunk(Coord);
+	World->ApplyChunkVisuals(World->LoadChunkData(Coord));
 	const int32 FenceModelReloaded = InstanceModel(FencePos, Mesh, Location);
 	const int32 SlabModelReloaded = GridToChunk(SlabPos) == Coord ? InstanceModel(SlabPos, Mesh, Location) : SlabDef->GetStateModel(Double);
 	Check(bFencePlaced && FenceModelPlaced == FenceDef->GetStateModel(Corner) && FenceModelReloaded == FenceModelPlaced
-		&& GetBlockStateAt(FencePos) == Corner && SlabModelReloaded == SlabDef->GetStateModel(Double),
+		&& World->GetBlockStateAt(FencePos) == Corner && SlabModelReloaded == SlabDef->GetStateModel(Double),
 		FString::Printf(TEXT("ograda u svijetu: u setu modela %d (%d), nakon ponovnog ucitavanja chunka %d, ploca %d (%d)"),
 			FenceModelPlaced, FenceDef->GetStateModel(Corner), FenceModelReloaded, SlabModelReloaded, SlabDef->GetStateModel(Double)));
 
 	// 6. Lom uklanja instancu iz seta u kojem jest
-	DestroyBlockAt(FencePos, /*bDropItems=*/false);
-	DestroyBlockAt(SlabPos, /*bDropItems=*/false);
-	Check(!HasBlockInstance(FencePos) && !HasBlockInstance(SlabPos) && GetBlockTypeAt(FencePos) == EBlockType::Air,
+	World->DestroyBlockAt(FencePos, /*bDropItems=*/false);
+	World->DestroyBlockAt(SlabPos, /*bDropItems=*/false);
+	Check(!World->HasBlockInstance(FencePos) && !World->HasBlockInstance(SlabPos) && World->GetBlockTypeAt(FencePos) == EBlockType::Air,
 		FString::Printf(TEXT("nakon loma: instanca ograde %s, instanca ploce %s"),
-			HasBlockInstance(FencePos) ? TEXT("OSTALA") : TEXT("uklonjena"), HasBlockInstance(SlabPos) ? TEXT("OSTALA") : TEXT("uklonjena")));
+			World->HasBlockInstance(FencePos) ? TEXT("OSTALA") : TEXT("uklonjena"), World->HasBlockInstance(SlabPos) ? TEXT("OSTALA") : TEXT("uklonjena")));
 
-	UE_LOG(LogVoxelBlocks, Log, TEXT("[MODEL] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	Finish();
 	return 1.0f;
 }
+
+#endif

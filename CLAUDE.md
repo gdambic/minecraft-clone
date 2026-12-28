@@ -447,6 +447,7 @@ Generator stabala lišću upisuje udaljenost (`FChunkGenParams::LeafDistanceStat
 Source/MinecraftClone/
 ├── MinecraftClone.h/.cpp     # Module definition
 ├── MinecraftClone.Build.cs   # Build configuration
+├── Tests/                    # Headless testovi (voxel.*test): osnova FVoxelTest, jedan test po datoteci, bez Shippinga
 └── Voxel/                    # Core voxel system
 ```
 

@@ -1,62 +1,48 @@
-// Obicne kocke iz Minecrafta (Docs/PLAN_AllBlocks.md, korak 3): voxel.cubetest.
-// Podatke blokova pise Scripts/build_block_data.py; ovdje se provjerava da ih igra
-// cita i koristi kao Minecraft. Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
+// voxel.cubetest: obicne kocke iz Minecrafta (Docs/PLAN_AllBlocks.md, korak 3). Podatke blokova pise
+// Scripts/build_block_data.py; test provjerava da ih igra cita i koristi kao Minecraft ([CUBE] u logu).
+// Headless run se nakon testa sam ugasi.
 
-#include "VoxelWorld.h"
+#include "VoxelTest.h"
+
+#if !UE_BUILD_SHIPPING
+
 #include "Block.h"
 #include "BlockRegistry.h"
-#include "Materials/MaterialInstanceDynamic.h"
 #include "CraftingRecipeRegistry.h"
-#include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
-#include "HAL/IConsoleManager.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "MinecraftClone.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
-#include "Kismet/GameplayStatics.h"
-#include "TimerManager.h"
-#include "MinecraftClone.h"
+#include "VoxelConstants.h"
+#include "VoxelWorld.h"
 
 using namespace VoxelGrid;
 
-/**
- * voxel.cubetest - provjeri kocke koraka 3 ([CUBE] u logu). Headless run se nakon testa sam ugasi.
- */
-static FAutoConsoleCommandWithWorldAndArgs GVoxelCubeTestCmd(
-	TEXT("voxel.cubetest"),
-	TEXT("Provjeri kocke iz Minecrafta: podatke, os debla, smjer terakote, staklo, guljenje sjekirom i recepte."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
-		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-			{
-				const float Duration = It->RunCubeTest();
-				if (!GIsEditor)
-				{
-					FTimerHandle QuitHandle;
-					World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-						[]() { FPlatformMisc::RequestExit(false); }), Duration + 2.0f, false);
-				}
-				break;
-			}
-		}));
-
-float AVoxelWorld::RunCubeTest()
+class FCubeTest : public FVoxelTest
 {
-	AFirstPersonCharacter* Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
-	if (!Player || !Registry || !Recipes)
+public:
+	FCubeTest() : FVoxelTest(TEXT("[CUBE]"), LogVoxelBlocks) {}
+
+protected:
+	virtual float Run(const TArray<FString>& Args) override;
+};
+
+static TVoxelTestCommand<FCubeTest> GCubeTestCommand(
+	TEXT("voxel.cubetest"),
+	TEXT("Provjeri kocke iz Minecrafta: podatke, os debla, smjer terakote, staklo, guljenje sjekirom i recepte."));
+
+float FCubeTest::Run(const TArray<FString>& Args)
+{
+	AVoxelWorld* World = VoxelWorld.Get();
+	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(World);
+	if (!Player.IsValid() || !Registry.IsValid() || !Recipes)
 	{
-		UE_LOG(LogVoxelBlocks, Warning, TEXT("[CUBE] test: nema igraca, registryja ili recepata"));
+		Warn(TEXT("test: nema igraca, registryja ili recepata"));
 		return 0.f;
 	}
 
-	int32 Failures = 0;
-	const auto Check = [&Failures](bool bOk, const FString& What)
-	{
-		UE_LOG(LogVoxelBlocks, Log, TEXT("[CUBE] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
-		Failures += bOk ? 0 : 1;
-	};
 	const UEnum* ItemEnum = StaticEnum<EItemType>();
 	const auto ItemName = [ItemEnum](EItemType Item) { return ItemEnum->GetNameStringByValue((int64)Item); };
 	const auto TierName = [](EToolTier Tier) { return StaticEnum<EToolTier>()->GetNameStringByValue((int64)Tier); };
@@ -125,40 +111,40 @@ float AVoxelWorld::RunCubeTest()
 
 	// 3. Os stupa: zakret stanja okrece gornju stranicu debla u smjer osi
 	{
-		const FBlockDefinition* Log = Registry->GetBlockDefinition(EBlockType::SpruceLog);
-		const auto UpOf = [Log](const TCHAR* Axis)
+		const FBlockDefinition* LogDef = Registry->GetBlockDefinition(EBlockType::SpruceLog);
+		const auto UpOf = [LogDef](const TCHAR* Axis)
 		{
-			const FVector Up = Log->GetStateTransform(Log->WithStatePropertyValue(0, TEXT("axis"), Axis), 100.f)
+			const FVector Up = LogDef->GetStateTransform(LogDef->WithStatePropertyValue(0, TEXT("axis"), Axis), 100.f)
 				.GetRotation().RotateVector(FVector::UpVector);
 			return FIntVector(FMath::RoundToInt(FMath::Abs(Up.X)), FMath::RoundToInt(FMath::Abs(Up.Y)), FMath::RoundToInt(FMath::Abs(Up.Z)));
 		};
-		const bool bDefaultY = Log && Log->GetStatePropertyValue(0, TEXT("axis")) == TEXT("y");
-		const FIntVector X = Log ? UpOf(TEXT("x")) : FIntVector::ZeroValue;
-		const FIntVector Y = Log ? UpOf(TEXT("y")) : FIntVector::ZeroValue;
-		const FIntVector Z = Log ? UpOf(TEXT("z")) : FIntVector::ZeroValue;
+		const bool bDefaultY = LogDef && LogDef->GetStatePropertyValue(0, TEXT("axis")) == TEXT("y");
+		const FIntVector X = LogDef ? UpOf(TEXT("x")) : FIntVector::ZeroValue;
+		const FIntVector Y = LogDef ? UpOf(TEXT("y")) : FIntVector::ZeroValue;
+		const FIntVector Z = LogDef ? UpOf(TEXT("z")) : FIntVector::ZeroValue;
 		Check(bDefaultY && X == FIntVector(1, 0, 0) && Y == FIntVector(0, 0, 1) && Z == FIntVector(0, 1, 0),
 			FString::Printf(TEXT("os debla: stanje 0 je axis=%s (y); kraj debla za x %s, y %s, z %s (X, Z gore, Y)"),
-				Log ? *Log->GetStatePropertyValue(0, TEXT("axis")) : TEXT("?"), *X.ToString(), *Y.ToString(), *Z.ToString()));
+				LogDef ? *LogDef->GetStatePropertyValue(0, TEXT("axis")) : TEXT("?"), *X.ToString(), *Y.ToString(), *Z.ToString()));
 	}
 
-	const FIntVector PlayerGrid = WorldToGrid(Player->GetActorLocation());
+	const FIntVector PlayerGrid = World->WorldToGridPublic(Player->GetActorLocation());
 	const FIntVector Base(PlayerGrid.X, PlayerGrid.Y, FMath::Min(PlayerGrid.Z + 30, WorldMaxZ - 6));
 	TArray<FIntVector> Built;
 
 	// 4. Postavljanje debla po kliknutoj stranici (RotatedPillarBlock) i terakote prema igracu
 	{
-		const FBlockDefinition* Log = Registry->GetBlockDefinition(EBlockType::OakLog);
+		const FBlockDefinition* LogDef = Registry->GetBlockDefinition(EBlockType::OakLog);
 		FString Text;
-		bool bAll = Log != nullptr;
+		bool bAll = LogDef != nullptr;
 		struct FCase { FIntVector Face; const TCHAR* Axis; };
 		for (const FCase& Case : { FCase{ FIntVector(0, 0, 1), TEXT("y") }, FCase{ FIntVector(1, 0, 0), TEXT("x") },
 			FCase{ FIntVector(-1, 0, 0), TEXT("x") }, FCase{ FIntVector(0, 1, 0), TEXT("z") }, FCase{ FIntVector(0, -1, 0), TEXT("z") } })
 		{
-			PlaceItemAt(Base, EItemType::OakLog, Case.Face, FVector(0.3, 0.9, -0.3));
-			const FString Axis = Log ? Log->GetStatePropertyValue(GetBlockStateAt(Base), TEXT("axis")) : FString();
-			bAll &= GetBlockTypeAt(Base) == EBlockType::OakLog && Axis == Case.Axis;
+			World->PlaceItemAt(Base, EItemType::OakLog, Case.Face, FVector(0.3, 0.9, -0.3));
+			const FString Axis = LogDef ? LogDef->GetStatePropertyValue(World->GetBlockStateAt(Base), TEXT("axis")) : FString();
+			bAll &= World->GetBlockTypeAt(Base) == EBlockType::OakLog && Axis == Case.Axis;
 			Text += FString::Printf(TEXT(" %s -> %s (%s);"), *Case.Face.ToString(), *Axis, Case.Axis);
-			DestroyBlockAt(Base, false);
+			World->DestroyBlockAt(Base, false);
 		}
 		Check(bAll, TEXT("deblo po stranici:") + Text);
 
@@ -170,11 +156,11 @@ float AVoxelWorld::RunCubeTest()
 		for (const FLook& Look : { FLook{ FVector(1, 0, 0), TEXT("west") }, FLook{ FVector(-1, 0, 0), TEXT("east") },
 			FLook{ FVector(0, 1, 0), TEXT("north") }, FLook{ FVector(0, -1, 0), TEXT("south") } })
 		{
-			PlaceItemAt(Base, EItemType::BlueGlazedTerracotta, FIntVector(0, 0, 1), Look.Look);
-			const FString Facing = GlazedDef ? GlazedDef->GetStatePropertyValue(GetBlockStateAt(Base), TEXT("facing")) : FString();
+			World->PlaceItemAt(Base, EItemType::BlueGlazedTerracotta, FIntVector(0, 0, 1), Look.Look);
+			const FString Facing = GlazedDef ? GlazedDef->GetStatePropertyValue(World->GetBlockStateAt(Base), TEXT("facing")) : FString();
 			bAll &= Facing == Look.Facing;
 			Text += FString::Printf(TEXT(" pogled %s -> %s (%s);"), *Look.Look.ToCompactString(), *Facing, Look.Facing);
-			DestroyBlockAt(Base, false);
+			World->DestroyBlockAt(Base, false);
 		}
 		Check(bAll, TEXT("glazirana terakota gleda prema igracu:") + Text);
 	}
@@ -184,24 +170,24 @@ float AVoxelWorld::RunCubeTest()
 		const FIntVector Torch = Base;
 		const FIntVector Glass = Base + FIntVector(1, 0, 0);
 		const FIntVector Behind = Base + FIntVector(2, 0, 0);
-		PlaceBlockAt(Torch + FIntVector(0, 0, -1), EBlockType::Stone);
+		World->PlaceBlockAt(Torch + FIntVector(0, 0, -1), EBlockType::Stone);
 		Built.Add(Torch + FIntVector(0, 0, -1));
-		PlaceBlockAt(Torch, EBlockType::Torch);
+		World->PlaceBlockAt(Torch, EBlockType::Torch);
 		Built.Add(Torch);
-		PlaceBlockAt(Glass, EBlockType::Glass);
-		FlushLightDirty();
-		const int32 ThroughGlass = GetBlockLightAt(Behind);
-		DestroyBlockAt(Glass, false);
-		PlaceBlockAt(Glass, EBlockType::TintedGlass);
-		FlushLightDirty();
-		const int32 ThroughTinted = GetBlockLightAt(Behind);
+		World->PlaceBlockAt(Glass, EBlockType::Glass);
+		World->FlushLightDirty();
+		const int32 ThroughGlass = World->GetBlockLightAt(Behind);
+		World->DestroyBlockAt(Glass, false);
+		World->PlaceBlockAt(Glass, EBlockType::TintedGlass);
+		World->FlushLightDirty();
+		const int32 ThroughTinted = World->GetBlockLightAt(Behind);
 		// Bez zida svjetlo do Behind stize oko zatamnjenog stakla, zato se gleda samo celija stakla
-		const int32 InTinted = GetBlockLightAt(Glass);
-		DestroyBlockAt(Glass, false);
+		const int32 InTinted = World->GetBlockLightAt(Glass);
+		World->DestroyBlockAt(Glass, false);
 
 		TArray<FLootDrop> Drops;
-		GetBlockDrops(EBlockType::Glass, 0, EItemType::None, Drops);
-		const bool bGlassFull = IsFullCube(EBlockType::Glass);
+		World->GetBlockDrops(EBlockType::Glass, 0, EItemType::None, Drops);
+		const bool bGlassFull = World->IsFullCube(EBlockType::Glass);
 		Check(ThroughGlass == 12 && InTinted == 0 && Drops.Num() == 0 && !bGlassFull,
 			FString::Printf(TEXT("staklo: svjetlo iza stakla %d (12), u zatamnjenom staklu %d (0), iza njega %d; plijen stakla %d (0, samo Silk Touch); puna kocka %s (ne)"),
 				ThroughGlass, InTinted, ThroughTinted, Drops.Num(), bGlassFull ? TEXT("da") : TEXT("ne")));
@@ -210,33 +196,33 @@ float AVoxelWorld::RunCubeTest()
 	// 6. Sjekira guli deblo i drvo, zadrzava os; krampa ne guli
 	{
 		const FIntVector Pos = Base + FIntVector(0, 2, 0);
-		const FBlockDefinition* Log = Registry->GetBlockDefinition(EBlockType::OakLog);
+		const FBlockDefinition* LogDef = Registry->GetBlockDefinition(EBlockType::OakLog);
 		const FBlockDefinition* Stripped = Registry->GetBlockDefinition(EBlockType::StrippedOakLog);
-		PlaceBlockAt(Pos, EBlockType::OakLog, Log ? Log->WithStatePropertyValue(0, TEXT("axis"), TEXT("x")) : 0);
-		const bool bPickaxe = UseItemOnBlock(Pos, EItemType::IronPickaxe);
-		const bool bAxe = UseItemOnBlock(Pos, EItemType::StoneAxe);
-		const FString Axis = Stripped ? Stripped->GetStatePropertyValue(GetBlockStateAt(Pos), TEXT("axis")) : FString();
-		const bool bStrippedType = GetBlockTypeAt(Pos) == EBlockType::StrippedOakLog;
-		const bool bAgain = UseItemOnBlock(Pos, EItemType::StoneAxe);
-		DestroyBlockAt(Pos, false);
+		World->PlaceBlockAt(Pos, EBlockType::OakLog, LogDef ? LogDef->WithStatePropertyValue(0, TEXT("axis"), TEXT("x")) : 0);
+		const bool bPickaxe = World->UseItemOnBlock(Pos, EItemType::IronPickaxe);
+		const bool bAxe = World->UseItemOnBlock(Pos, EItemType::StoneAxe);
+		const FString Axis = Stripped ? Stripped->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("axis")) : FString();
+		const bool bStrippedType = World->GetBlockTypeAt(Pos) == EBlockType::StrippedOakLog;
+		const bool bAgain = World->UseItemOnBlock(Pos, EItemType::StoneAxe);
+		World->DestroyBlockAt(Pos, false);
 
 		// Fokusirani blok (actor): oguljeno deblo odmah ima materijal oguljenog debla
-		PlaceBlockAt(Pos, EBlockType::OakLog);
-		PromoteToActor(Pos);
-		UseItemOnBlock(Pos, EItemType::StoneAxe);
-		const ABlock* Focused = GetBlock(Pos.X, Pos.Y, Pos.Z);
+		World->PlaceBlockAt(Pos, EBlockType::OakLog);
+		World->PromoteToActor(Pos);
+		World->UseItemOnBlock(Pos, EItemType::StoneAxe);
+		const ABlock* Focused = World->GetBlock(Pos.X, Pos.Y, Pos.Z);
 		const UMaterialInterface* FocusedMaterial = Focused && Focused->MeshComponent ? Focused->MeshComponent->GetMaterial(0) : nullptr;
 		const UMaterialInstanceDynamic* FocusedMID = Cast<UMaterialInstanceDynamic>(FocusedMaterial);
 		const FString FocusedName = FocusedMID && FocusedMID->Parent ? FocusedMID->Parent->GetName() : GetNameSafe(FocusedMaterial);
 		Check(Focused && Focused->BlockType == EBlockType::StrippedOakLog && FocusedName == TEXT("MI_StrippedOakLog"),
 			FString::Printf(TEXT("guljenje fokusiranog bloka: actor %s, materijal %s (MI_StrippedOakLog)"),
 				Focused ? TEXT("postoji") : TEXT("NEMA"), *FocusedName));
-		DestroyBlockAt(Pos, false);
+		World->DestroyBlockAt(Pos, false);
 
-		PlaceBlockAt(Pos, EBlockType::CherryWood);
-		UseItemOnBlock(Pos, EItemType::WoodenAxe);
-		const bool bWood = GetBlockTypeAt(Pos) == EBlockType::StrippedCherryWood;
-		DestroyBlockAt(Pos, false);
+		World->PlaceBlockAt(Pos, EBlockType::CherryWood);
+		World->UseItemOnBlock(Pos, EItemType::WoodenAxe);
+		const bool bWood = World->GetBlockTypeAt(Pos) == EBlockType::StrippedCherryWood;
+		World->DestroyBlockAt(Pos, false);
 		Check(!bPickaxe && bAxe && bStrippedType && Axis == TEXT("x") && !bAgain && bWood,
 			FString::Printf(TEXT("guljenje: krampa %s, sjekira %s -> %s axis=%s (x), oguljeno opet %s, tresnjino drvo %s"),
 				bPickaxe ? TEXT("GULI") : TEXT("ne guli"), bAxe ? TEXT("guli") : TEXT("NE GULI"),
@@ -271,7 +257,7 @@ float AVoxelWorld::RunCubeTest()
 
 	// 8. Gorivo iz FuelValues (vanillaBurnTimes): blok ugljena 16000, deblo 300, vuna 100, polica 300
 	{
-		const auto Burn = [this](EItemType Item) { return GetFuelBurnTime(Item); };
+		const auto Burn = [World](EItemType Item) { return World->GetFuelBurnTime(Item); };
 		Check(Burn(EItemType::CoalBlock) == 16000 && Burn(EItemType::SpruceLog) == 300 && Burn(EItemType::RedWool) == 100
 			&& Burn(EItemType::Bookshelf) == 300 && Burn(EItemType::StoneBricks) == 0,
 			FString::Printf(TEXT("gorivo: blok ugljena %d (16000), smrekovo deblo %d (300), crvena vuna %d (100), polica %d (300), kamene cigle %d (0)"),
@@ -280,8 +266,10 @@ float AVoxelWorld::RunCubeTest()
 
 	for (const FIntVector& Pos : Built)
 	{
-		DestroyBlockAt(Pos, false);
+		World->DestroyBlockAt(Pos, false);
 	}
-	UE_LOG(LogVoxelBlocks, Log, TEXT("[CUBE] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	Finish();
 	return 1.0f;
 }
+
+#endif

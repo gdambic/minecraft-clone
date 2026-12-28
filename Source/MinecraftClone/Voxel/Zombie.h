@@ -81,9 +81,6 @@ public:
 
 	bool IsDead() const { return bDead; }
 
-	/** voxel.zombietest: jedna [ZOMBIE] linija sa stanjem i kutovima kostiju */
-	void LogTestState(const TCHAR* Label) const;
-
 	/** Trajanje A_Zombie_Walk: jedan period hoda (build_zombie_blender.py) */
 	static constexpr float WalkLoopSeconds = 0.5f;
 
@@ -91,6 +88,8 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+	friend class FZombieTest;
+
 	/** LivingEntity.calculateEntityAnimation + WalkAnimationState.update za jedan tick */
 	void StepWalkAnimation();
 

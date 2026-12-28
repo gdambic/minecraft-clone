@@ -19,8 +19,8 @@ class UAudioComponent;
  *   voxel.sound.hitinterval   - razmak zvukova kopanja (vanilla 0.2 s)
  *   voxel.sound.maxperframe   - koliko zvukova blokova najvise po frameu
  *
- * Dijagnostika: konzolna komanda `voxel.sndtest [BlockType]` ispise [SND]
- * linije s grupom i assetima po bloku (i odsvira ih ako ima igraca).
+ * Dijagnostika: konzolna komanda `voxel.sndtest [BlockType]` (Tests/BlockSoundTest.cpp)
+ * ispise [SND] linije s grupom i assetima po bloku (i odsvira ih ako ima igraca).
  */
 UCLASS()
 class MINECRAFTCLONE_API UBlockSoundLibrary : public UBlueprintFunctionLibrary

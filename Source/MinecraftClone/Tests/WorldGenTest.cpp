@@ -1,59 +1,55 @@
-// Korak 10 plana svih blokova (Docs/PLAN_AllBlocks.md, odjeljak 5f): blokovi u svijetu.
-// Ovdje je voxel.worldtest; pravila povrsine su u FChunkGenerator.
-// Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
+// voxel.worldtest: blokovi u svijetu (Docs/PLAN_AllBlocks.md, korak 10, odjeljak 5f; [WORLD] u logu) - pijesak i
+// pjescenjak pustinje i obale, strop nad spiljom, dno obale, diskovi pod vodom (10b), biljke na povrsini (10c) i ametistne
+// geode (10d). Pravila povrsine su u FChunkGenerator. Headless run se nakon testa sam ugasi.
 
-#include "VoxelWorld.h"
+#include "VoxelTest.h"
+
+#if !UE_BUILD_SHIPPING
+
 #include "Async/ParallelFor.h"
 #include "BlockRegistry.h"
 #include "ChunkGenerator.h"
-#include "UndergroundGenerator.h"
-#include "EngineUtils.h"
-#include "TimerManager.h"
 #include "MinecraftClone.h"
+#include "UndergroundGenerator.h"
+#include "VoxelWorld.h"
 
 using namespace VoxelGrid;
 
-/**
- * voxel.worldtest - provjeri korak 10 ([WORLD] u logu). Headless run se nakon testa sam ugasi.
- */
-static FAutoConsoleCommandWithWorldAndArgs GVoxelWorldTestCmd(
-	TEXT("voxel.worldtest"),
-	TEXT("Provjeri korak 10: pijesak i pjescenjak pustinje i obale, strop nad spiljom, dno obale, diskovi pod vodom, biljke, geode."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
-		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-			{
-				const float Duration = It->RunWorldGenTest();
-				if (!GIsEditor)
-				{
-					FTimerHandle QuitHandle;
-					World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-						[]() { FPlatformMisc::RequestExit(false); }), Duration + 2.0f, false);
-				}
-				break;
-			}
-		}));
-
-float AVoxelWorld::RunWorldGenTest()
+class FWorldGenTest : public FVoxelTest
 {
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	if (!Registry)
+public:
+	FWorldGenTest() : FVoxelTest(TEXT("[WORLD]"), LogVoxelGen) {}
+
+protected:
+	virtual float Run(const TArray<FString>& Args) override;
+
+private:
+	/** Dio 10c: biljke na povrsini ravnice, pustinje i obale */
+	void CheckVegetation();
+
+	/** Dio 10d: ametistne geode */
+	void CheckGeodes();
+};
+
+static TVoxelTestCommand<FWorldGenTest> GWorldGenTestCommand(
+	TEXT("voxel.worldtest"),
+	TEXT("Provjeri korak 10: pijesak i pjescenjak pustinje i obale, strop nad spiljom, dno obale, diskovi pod vodom, biljke, geode."));
+
+float FWorldGenTest::Run(const TArray<FString>& Args)
+{
+	AVoxelWorld* World = VoxelWorld.Get();
+	UBlockRegistry* BlockRegistry = Registry.Get();
+	if (!BlockRegistry)
 	{
-		UE_LOG(LogVoxelGen, Warning, TEXT("[WORLD] test: nema registryja"));
+		Warn(TEXT("test: nema registryja"));
 		return 0.f;
 	}
 
-	int32 Failures = 0;
-	const auto Check = [&Failures](bool bOk, const FString& What)
+	const auto FindBiome = [BlockRegistry](const TCHAR* Name)
 	{
-		UE_LOG(LogVoxelGen, Log, TEXT("[WORLD] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
-		Failures += bOk ? 0 : 1;
-	};
-	const auto FindBiome = [Registry](const TCHAR* Name)
-	{
-		for (int32 Index = 0; Index < Registry->GetBiomeCount(); Index++)
+		for (int32 Index = 0; Index < BlockRegistry->GetBiomeCount(); Index++)
 		{
-			if (Registry->GetBiome(Index).Name == FName(Name))
+			if (BlockRegistry->GetBiome(Index).Name == FName(Name))
 			{
 				return Index;
 			}
@@ -61,9 +57,9 @@ float AVoxelWorld::RunWorldGenTest()
 		return (int32)INDEX_NONE;
 	};
 
-	const FChunkGenParams& Params = CachedGenParams;
+	const FChunkGenParams& Params = World->CachedGenParams;
 	const int32 Desert = FindBiome(TEXT("Desert"));
-	Check(Desert != INDEX_NONE && Params.CoastBiome != INDEX_NONE && Registry->GetBiome(Params.CoastBiome).Name == TEXT("Beach"),
+	Check(Desert != INDEX_NONE && Params.CoastBiome != INDEX_NONE && BlockRegistry->GetBiome(Params.CoastBiome).Name == TEXT("Beach"),
 		FString::Printf(TEXT("biomi: pustinja %d, obala %d (placement coast)"), Desert, Params.CoastBiome));
 
 	// --- Dio 10a: povrsina pustinje i obale ---
@@ -104,7 +100,7 @@ float AVoxelWorld::RunWorldGenTest()
 	for (const FArea& Area : Areas)
 	{
 		FIntPoint Column;
-		if (Area.Biome < 0 || !FindNearestBiomeColumn(Area.Biome, Column))
+		if (Area.Biome < 0 || !World->FindNearestBiomeColumn(Area.Biome, Column))
 		{
 			Check(false, FString::Printf(TEXT("%s: nema stupca bioma unutar +-1024"), Area.Label));
 			continue;
@@ -383,18 +379,19 @@ float AVoxelWorld::RunWorldGenTest()
 		Check(bAll, FString::Printf(TEXT("diskovi: svaka vrsta postavljena i nesto zamijenila:%s"), *Totals));
 	}
 
-	RunVegetationChecks(Check);
-	RunGeodeChecks(Check);
+	CheckVegetation();
+	CheckGeodes();
 
-	UE_LOG(LogVoxelGen, Log, TEXT("[WORLD] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	Finish();
 	return 0.f;
 }
 
-void AVoxelWorld::RunVegetationChecks(TFunctionRef<void(bool, const FString&)> Check)
+void FWorldGenTest::CheckVegetation()
 {
 	// --- Dio 10c: biljke na povrsini (FVegetationGenerator, Vegetation.json) ---
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const FChunkGenParams& Params = CachedGenParams;
+	AVoxelWorld* World = VoxelWorld.Get();
+	UBlockRegistry* BlockRegistry = Registry.Get();
+	const FChunkGenParams& Params = World->CachedGenParams;
 	if (!Params.Vegetation || Params.Vegetation->Features.IsEmpty())
 	{
 		Check(false, TEXT("biljke: Vegetation.json nije ucitan"));
@@ -454,12 +451,12 @@ void AVoxelWorld::RunVegetationChecks(TFunctionRef<void(bool, const FString&)> C
 	for (const FPlantArea& Area : Areas)
 	{
 		int32 Biome = INDEX_NONE;
-		for (int32 Index = 0; Index < Registry->GetBiomeCount(); Index++)
+		for (int32 Index = 0; Index < BlockRegistry->GetBiomeCount(); Index++)
 		{
-			Biome = Registry->GetBiome(Index).Name == FName(Area.Biome) ? Index : Biome;
+			Biome = BlockRegistry->GetBiome(Index).Name == FName(Area.Biome) ? Index : Biome;
 		}
 		FIntPoint Column;
-		if (Biome == INDEX_NONE || !FindNearestBiomeColumn(Biome, Column))
+		if (Biome == INDEX_NONE || !World->FindNearestBiomeColumn(Biome, Column))
 		{
 			Check(false, FString::Printf(TEXT("biljke, %s: nema stupca bioma"), Area.Label));
 			continue;
@@ -584,7 +581,7 @@ void AVoxelWorld::RunVegetationChecks(TFunctionRef<void(bool, const FString&)> C
 						const int32 Y = Origin.Y + LocalY;
 						InSea += FChunkGenerator::IsSeaWater(Params, X, Y, Z) ? 1 : 0;
 						const EBlockType Below = Chunk[LocalIndex(FIntVector(LocalX, LocalY, Z - 1))];
-						const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
+						const FBlockDefinition* Def = BlockRegistry->GetBlockDefinition(Type);
 						const uint16* UpperState = Vegetation.UpperStates.Find(Type);
 						if (UpperState && StateAt(Cell) == *UpperState)
 						{
@@ -599,7 +596,7 @@ void AVoxelWorld::RunVegetationChecks(TFunctionRef<void(bool, const FString&)> C
 						bool bGroundOk = true;
 						if (Def && UBlockRegistry::IsPlantOnGround(Def->Behavior))
 						{
-							bGroundOk = Registry->PlantMayPlaceOn(*Def, Below);
+							bGroundOk = BlockRegistry->PlantMayPlaceOn(*Def, Below);
 						}
 						else if (Type == EBlockType::Pumpkin)
 						{
@@ -645,11 +642,12 @@ void AVoxelWorld::RunVegetationChecks(TFunctionRef<void(bool, const FString&)> C
 	}
 }
 
-void AVoxelWorld::RunGeodeChecks(TFunctionRef<void(bool, const FString&)> Check)
+void FWorldGenTest::CheckGeodes()
 {
 	// --- Dio 10d: ametistne geode (FUndergroundGenerator::PlaceGeode, "geodes" u Underground.json) ---
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const FChunkGenParams& Params = CachedGenParams;
+	AVoxelWorld* World = VoxelWorld.Get();
+	UBlockRegistry* BlockRegistry = Registry.Get();
+	const FChunkGenParams& Params = World->CachedGenParams;
 	if (!Params.Underground || Params.Underground->Geodes.IsEmpty())
 	{
 		Check(false, TEXT("geode: Underground.json nema \"geodes\""));
@@ -660,17 +658,17 @@ void AVoxelWorld::RunGeodeChecks(TFunctionRef<void(bool, const FString&)> Check)
 		FIntVector(0, 1, 0), FIntVector(-1, 0, 0), FIntVector(1, 0, 0) };
 
 	// Podaci: glatki bazalt je kocka s receptom i tablicom plijena, pupoljci imaju stanje za svaki smjer
-	const FBlockDefinition* Basalt = Registry->GetBlockDefinition(EBlockType::SmoothBasalt);
+	const FBlockDefinition* Basalt = BlockRegistry->GetBlockDefinition(EBlockType::SmoothBasalt);
 	bool bFacings = Geode.PlacementStates.Num() == Geode.InnerPlacements.Num() * 6;
 	for (int32 Index = 0; bFacings && Index < Geode.PlacementStates.Num(); Index++)
 	{
-		const FBlockDefinition* Bud = Registry->GetBlockDefinition(Geode.InnerPlacements[Index / 6]);
+		const FBlockDefinition* Bud = BlockRegistry->GetBlockDefinition(Geode.InnerPlacements[Index / 6]);
 		bFacings = Bud && Bud->GetFacing(Geode.PlacementStates[Index]) == Directions[Index % 6];
 	}
-	Check(Basalt && Registry->GetLootTable(EBlockType::SmoothBasalt) && Geode.Outer == EBlockType::SmoothBasalt
+	Check(Basalt && BlockRegistry->GetLootTable(EBlockType::SmoothBasalt) && Geode.Outer == EBlockType::SmoothBasalt
 		&& Geode.AlternateInner == EBlockType::BuddingAmethyst && bFacings, FString::Printf(
 		TEXT("geode: glatki bazalt (%s, plijen %s), slojevi %d/%d/%d/%d, %d pupoljaka sa stanjem za 6 smjerova %s"),
-		Basalt ? TEXT("ima ga") : TEXT("NEMA"), Registry->GetLootTable(EBlockType::SmoothBasalt) ? TEXT("da") : TEXT("ne"),
+		Basalt ? TEXT("ima ga") : TEXT("NEMA"), BlockRegistry->GetLootTable(EBlockType::SmoothBasalt) ? TEXT("da") : TEXT("ne"),
 		(int32)Geode.Filling, (int32)Geode.Inner, (int32)Geode.Middle, (int32)Geode.Outer, Geode.InnerPlacements.Num(),
 		bFacings ? TEXT("da") : TEXT("NE")));
 
@@ -797,7 +795,7 @@ void AVoxelWorld::RunGeodeChecks(TFunctionRef<void(bool, const FString&)> Check)
 						if (bBud)
 						{
 							// Pupoljak gleda od pupajuceg ametista iza sebe
-							const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
+							const FBlockDefinition* Def = BlockRegistry->GetBlockDefinition(Type);
 							const uint16 State = States[Index].Num() == BlocksPerChunk ? States[Index][Cell] : 0;
 							const bool bKind = Geode.InnerPlacements.Contains(Type) && Def;
 							BudsFound += bKind ? 1 : 0;
@@ -835,3 +833,5 @@ void AVoxelWorld::RunGeodeChecks(TFunctionRef<void(bool, const FString&)> Check)
 				Count(EBlockType::Air), BudsFound, BudWrong, BudMissing, OutsideBox, WithMs, WithoutMs));
 	}
 }
+
+#endif

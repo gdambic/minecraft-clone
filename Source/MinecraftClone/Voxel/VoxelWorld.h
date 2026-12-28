@@ -413,27 +413,6 @@ public:
 	void GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& OutDrops, FRandomStream* Random = nullptr,
 		bool bByEntity = true, const FIntVector* AtPos = nullptr) const;
 
-	/** Provjera tablica plijena i sadrzaja bloka ([LOOT] u logu). Vraca trajanje testa. */
-	float RunLootTest();
-
-	/** Provjera kocaka iz Minecrafta ([CUBE] u logu, VoxelWorldCubes.cpp). Vraca trajanje testa. */
-	float RunCubeTest();
-
-	/** Provjera blokova s modelom iz koraka 4 ([SHAPE] u logu, VoxelWorldShapes.cpp). Vraca trajanje testa. */
-	float RunShapeTest();
-
-	/** Provjera spajanja ograda, zidova i ploca ([CONNECT] u logu, VoxelWorldConnections.cpp). */
-	float RunConnectTest();
-
-	/** Provjera stepenica ([STAIRS] u logu, VoxelWorldConnections.cpp). */
-	float RunStairTest();
-
-	/** Provjera vrata, poklopaca i vrata ograde ([DOOR] u logu, VoxelWorldDoors.cpp). */
-	float RunDoorTest();
-
-	/** Provjera ljestava i penjanja ([CLIMB] u logu, VoxelWorldClimb.cpp). */
-	float RunClimbTest();
-
 	// === SKELA (VoxelWorldScaffolding.cpp, Docs/PLAN_AllBlocks.md, dio 4e2) ===
 
 	/**
@@ -453,55 +432,12 @@ public:
 	 */
 	float FindScaffoldingFloorZ(const FVector& Feet, float Radius, bool bDescending, float MinZ) const;
 
-	/** Provjera koraka 5: pijesak, snijeg, zemljani put ([GROUND] u logu, VoxelWorldGround.cpp). */
-	float RunGroundTest();
-
-	/** Provjera dijela 6a: lisce i sadnice ([LEAF] u logu, VoxelWorldPlants.cpp). */
-	float RunLeafTest();
-
-	/** Provjera dijela 6b: trava, cvijece, dvostruke biljke, skare ([PLANT] u logu, VoxelWorldPlants.cpp). */
-	float RunPlantTest();
-
 	/**
 	 * Kostano brasno na blok (BoneMealItem.useOn -> growCrop, Docs/PLAN_AllBlocks.md, dio 6c): blok s
 	 * pravilom "bonemeal" naraste, a cestice i zvuk dolaze kao Minecraftov dogadaj 1505. Vraca true ako se
 	 * brasno potrosilo. Voda (morska trava, koralji) nije blok u igri, pa je growWaterPlant izostavljen.
 	 */
 	bool ApplyBoneMeal(FIntVector Pos);
-
-	/** Provjera dijela 6c: kostano brasno ([BONEMEAL] u logu, VoxelWorldBoneMeal.cpp). */
-	float RunBoneMealTest();
-
-	/** voxel.plantblocktest: bundeva i skare, lubenica, gljive, mahovina s brasnom, korijenje mangrove ([PLANTBLOCK]) */
-	float RunPlantBlockTest();
-
-	/** voxel.lanterntest: fenjer (stojeci i viseci, oslonac, otpadanje), svjetiljka od bundeve, svjetlo, recepti ([LANTERN]) */
-	float RunLanternTest();
-
-	/** voxel.amethysttest: ametist (pupoljci, rast, plijen), smola, kapljicnjak i teska jezgra (dio 9c, [AMETHYST]) */
-	float RunAmethystTest();
-
-	/** voxel.slimetest: blok sluzi i paucina (odbijanje, hod, pad kroz paucinu, igrac i zombi), led (dio 9d, [SLIME]) */
-	float RunSlimeTest();
-
-	/** voxel.belltest: zvono (postavljanje, oslonac, zidovi, zvonjava po strani, ljuljanje; dio 9e, [BELL]) */
-	float RunBellTest();
-
-	/** voxel.skulltest: glave mobova (podaci, model, obris, postavljanje na pod i zid, opstanak, plijen; dio 9f, [SKULL]) */
-	float RunSkullTest();
-
-	/** voxel.bowtest: luk i strijele, kositar i bronca (Docs/PLAN_Bow.md, [BOW]) */
-	float RunBowTest();
-	void StartBowTest();
-
-	/** voxel.worldtest: blokovi u svijetu (korak 10: pijesak i pjescenjak pustinje i obale, [WORLD]) */
-	float RunWorldGenTest();
-
-	/** voxel.worldtest, dio 10c: biljke na povrsini ravnice, pustinje i obale */
-	void RunVegetationChecks(TFunctionRef<void(bool, const FString&)> Check);
-
-	/** voxel.worldtest, dio 10d: ametistne geode */
-	void RunGeodeChecks(TFunctionRef<void(bool, const FString&)> Check);
 
 	// === ZVONO (VoxelWorldBell.cpp, Docs/PLAN_AllBlocks.md, dio 9e) ===
 
@@ -516,18 +452,6 @@ public:
 
 	/** Tijelo zvona koje se ljulja (actor) ili nullptr; za testove */
 	ABlockPartActor* GetBellBodyActor(const FIntVector& Pos) const;
-
-	/** voxel.coppertest: bakrene kocke, oksidacija, struganje, vosak i cestice (dio 9a); vraca trajanje u sekundama */
-	float RunCopperTest();
-
-	/** voxel.coppershapetest: bakreni oblici, skrinje i baklja (dio 9b); vraca trajanje u sekundama */
-	float RunCopperShapeTest();
-
-	/** voxel.flatplanttest: latice, lisce na tlu, blijedi tepih, lisaj, povijusa i visece biljke ([FLATPLANT]) */
-	float RunFlatPlantTest();
-
-	/** voxel.caveplanttest: kakao, spiljske vrijeze, bambus, veliki i mali kapljicasti list ([CAVEPLANT]) */
-	float RunCavePlantTest();
 
 	/**
 	 * Nasumicni pomak modela biljke na Pos u jedinicama svijeta (Minecraftov OffsetType, lambde u
@@ -553,19 +477,6 @@ public:
 	 * voxel.time [ticks] ga cita i postavlja.
 	 */
 	int64 DayTime = 0;
-
-	/** Provjera skele ([SCAFFOLD] u logu, VoxelWorldScaffolding.cpp). */
-	float RunScaffoldTest();
-
-	/** Drugi dio voxel.scaffoldtest: igrac na tornju skele i spustanje Shiftom */
-	void RunScaffoldMovementTest(TFunction<void(bool, const FString&)> Check, TSharedRef<int32> Failures);
-
-	/** Provjera stojecih, zidnih i visecih znakova ([SIGN] u logu, VoxelWorldSigns.cpp). */
-	float RunSignTest();
-
-	/** Pocetak voxel.climbtest kad igrac stoji na tlu */
-	void StartClimbTest();
-	void StartSlimeTest();
 
 	/** IsClimbableAt za svjetsku poziciju (stopala lika) */
 	bool IsClimbableAtWorld(const FVector& WorldPosition, FIntVector* OutFacing = nullptr) const;
@@ -657,12 +568,6 @@ public:
 	 */
 	float GetBlockLightBrightnessAt(const FVector& WorldLocation) const;
 
-	/**
-	 * Provjera svjetla na stvorenjima i dropovima ([ENTITYLIGHT] u logu): uz
-	 * baklju dobivaju svjetlinu svog mjesta, bez nje nulu. Vraca trajanje testa.
-	 */
-	float RunEntityLightTest();
-
 	/** Je li stranica Face bloka na poziciji cvrst oslonac (Minecraft isFaceSturdy); zrak i lisce nisu. */
 	bool IsFaceSturdy(FIntVector GridPosition, FIntVector Face) const;
 
@@ -697,22 +602,6 @@ public:
 
 	/** Je li generirana ćelija izdubljena špiljom (FChunkGenerator::IsCaveCell). */
 	bool IsCaveCellAt(FIntVector GridPosition) const;
-
-	/**
-	 * Provjera špilja ([CAVE] u logu, Docs/PLAN_Underground.md): generira 9x9
-	 * chunkova oko igrača i mjeri udio šupljina po dubini, otvore na površini,
-	 * dodire mora i špilja (mora biti 0), stabla nad rupom (0) te slaganje
-	 * upita za točku s generacijom chunka.
-	 */
-	void RunCaveTest();
-
-	/**
-	 * Provjera vizuala podzemlja ([DEEP] u logu): igrač se spusti u najbližu
-	 * špilju, pa se provjeri da svaki izloženi blok u krugu 24 bloka ima vizual
-	 * i da daleki odsječci nisu izgrađeni; zatim se vrati na površinu i provjeri
-	 * da su odsječci oko špilje uklonjeni. Vraća trajanje testa u sekundama.
-	 */
-	float RunDeepVisualTest();
 
 	/**
 	 * Snimi presjek svijeta kroz igrača kao PNG u Saved/VoxelSlices (jedan
@@ -792,12 +681,6 @@ public:
 	bool ApplyHoneycomb(FIntVector Pos);
 
 	/**
-	 * Provjera desnog klika ([USE] u logu, Docs/PLAN_AllBlocks.md): poluga, gumb
-	 * koji se sam vraca i slaganje ploca prema mjestu klika. Vraca trajanje testa.
-	 */
-	float RunUseTest();
-
-	/**
 	 * Promijeni stanje bloka na Pos (vrsta ostaje ista): podaci, svjetlo koje
 	 * blok daje i izgled. Pec time pali i gasi vatru. Vraca false ako se nista nije promijenilo.
 	 */
@@ -839,9 +722,6 @@ public:
 	 */
 	void BuildSignTextQuads(const FBlockDefinition& Def, uint16 State, const FSignText& Text, bool bFront, TArray<FBlockModelQuad>& Out) const;
 
-	/** Provjera teksta na znaku ([SIGNTEXT] u logu, VoxelWorldSignText.cpp). */
-	float RunSignTextTest();
-
 	// === SPREMNICI (VoxelWorldContainers.cpp, Docs/PLAN_AllBlocks.md, dio 7a) ===
 
 	/**
@@ -872,12 +752,6 @@ public:
 	/** ChestBlock.updateShape: polovica bez para postaje jednostruka, jednostruka se spoji sa skrinjom koja je trazi */
 	uint16 GetChestConnectedState(const FBlockDefinition& Def, EBlockType Type, const FIntVector& Pos, uint16 State) const;
 
-	/** Provjera skrinje i bacve ([CHEST] u logu). Vraca trajanje testa. */
-	float RunChestTest();
-
-	/** Provjera rezaca kamena ([STONECUTTER] u logu). Vraca trajanje testa. */
-	float RunStonecutterTest();
-
 	// === KOMPOSTISTE I TEGLE (VoxelWorldComposter.cpp, Docs/PLAN_AllBlocks.md, dio 7d) ===
 
 	/**
@@ -886,9 +760,6 @@ public:
 	 * (biljka iz tegle). true = klik je potrosen i nista se dalje ne postavlja.
 	 */
 	bool UseBlockWithItem(FIntVector Pos, EItemType Held, int32& OutConsumed, EItemType& OutReturned);
-
-	/** Provjera kompostista i tegli ([COMPOST] u logu). Vraca trajanje testa. */
-	float RunCompostTest();
 
 	// === POLICA, GRAMOFON I UKRASNA POSUDA (VoxelWorldShelves.cpp, Docs/PLAN_AllBlocks.md, dio 7e) ===
 
@@ -908,9 +779,6 @@ public:
 	/** Natpis "Now Playing" iznad hotbara (Gui.setNowPlaying): tekst i preostali tickovi (60 na pocetku); false = nema ga */
 	bool GetNowPlayingOverlay(FString& OutText, float& OutTicksLeft) const;
 
-	/** Provjera police, gramofona i ukrasne posude ([SHELF] u logu). Vraca trajanje testa. */
-	float RunShelfTest();
-
 	// === STVARATELJ (VoxelWorldSpawner.cpp, Docs/PLAN_AllBlocks.md, dio 7f) ===
 
 	/**
@@ -925,9 +793,6 @@ public:
 
 	/** Podaci jaja za vrstu stvorenja (dimenzije, kategorija); nullptr = igra nema jaje te vrste */
 	const FSpawnEggDefinition* FindSpawnEgg(FName Entity) const;
-
-	/** Provjera stvaratelja i jaja ([SPAWNER] u logu). Vraca trajanje testa. */
-	float RunSpawnerTest();
 
 	// === PEC (VoxelWorldFurnace.cpp, Docs/PLAN_Furnace.md) ===
 
@@ -960,53 +825,12 @@ public:
 	int32 StepLoadedFurnaces();
 
 	/**
-	 * Provjera peci ([FURNACE] u logu): recepti, postavljanje, taljenje, gorivo,
-	 * pravila polja, ispadanje sadrzaja i ponovno ucitavanje chunka. Vraca trajanje testa.
-	 */
-	float RunFurnaceTest();
-
-	/**
-	 * Provjera visoke peci i dimilice te plijena svinje i ovce ([BLAST] u logu, dio 7b):
-	 * podaci i recepti, taljenje po vrsti recepta, gorivo upola krace, cestice i tablice plijena.
-	 * Vraca trajanje testa.
-	 */
-	float RunBlastFurnaceTest();
-
-	/**
 	 * Slozi gradevinu iz Content/Data/Structures/<Name>.json ispred igraca
 	 * (Docs/PLAN_Structures.md; [BUILD] u logu). Slojevi se postavljaju odozdo
 	 * prema gore, jedan svakih pola sekunde, ili svi odjednom uz bInstant.
 	 * Vraca false ako nacrt nije ucitan ili nema mjesta.
 	 */
 	bool BuildStructure(const FString& Name, bool bInstant = false);
-
-	/**
-	 * Provjera gradnje po nacrtu ([BUILD] u logu): asseti blokova, obrisi blokova
-	 * koji vise na susjedu i svaki blok na svom mjestu u svom stanju, odmah i
-	 * nakon 2 s. Vraca trajanje testa u sekundama.
-	 */
-	float RunBuildTest(const FString& Name);
-
-	/**
-	 * Provjera baklji ([TORCH] u logu, Docs/PLAN_Torches.md): postavljanje na pod
-	 * i zid, odbijanje bez oslonca i na liscu, prolaznost, razine svjetla i
-	 * otpadanje kad nestane oslonac. Vraca trajanje testa u sekundama.
-	 */
-	float RunTorchTest();
-
-	/**
-	 * Provjera modela po stanju ([MODEL] u logu, Docs/PLAN_AllBlocks.md): ploca s tri
-	 * modela, ograda slozena iz dijelova, selidba instance izmedu setova pri promjeni
-	 * stanja i ponovno ucitavanje chunka. Vraca trajanje testa u sekundama.
-	 */
-	float RunModelTest();
-
-	/**
-	 * Provjera tickova blokova ([TICK] u logu, Docs/PLAN_AllBlocks.md): odgodeni
-	 * tick, pad sljunka po Minecraftovoj formuli, stupac bez oslonca, pad na
-	 * baklju, chunk izvan memorije i nasumicni tick. Vraca trajanje testa.
-	 */
-	float RunTickTest();
 
 	// === TICKOVI BLOKOVA (Docs/PLAN_AllBlocks.md) ===
 
@@ -1021,37 +845,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "World|Ticks")
 	int32 RandomTickSpeed = 3;
 
-	/**
-	 * Provjera cestica baklje ([PARTICLE] u logu): mjesto nastanka plamena i
-	 * dima, trajanje, gibanje i ucestalost. Vraca trajanje testa u sekundama.
-	 */
-	float RunParticleTest();
-
 	/** Vraća listu svih tipova blokova koji se mogu postaviti (bez Air) */
 	UFUNCTION(Category = "World")
 	TArray<EBlockType> GetPlaceableBlockTypes() const;
-
-	/**
-	 * Mjerenje plivanja ([WATER] swim u logu): igrac lebdi nad najblizim
-	 * dubokim morem dok se chunkovi ne ucitaju, padne u vodu, tone, pa drzi
-	 * skok (plivanje gore) i pusti ga. Vraca trajanje testa u sekundama.
-	 */
-	float RunSwimTest();
-
-	/**
-	 * Provjera da mobovi ne ulaze u more ([WATER] mob u logu): igrac stane na
-	 * najblizu obalu s plitkim morem, kraj njega se stvori 6 ovaca na kopnu
-	 * (bjeze od igraca prema moru) i jedna u moru (mora izaci). Vraca trajanje.
-	 */
-	float RunMobWaterTest();
-
-	/**
-	 * Mjerenje leta ([FLY] u logu, Docs/PLAN_Flying.md): dvostruki skok,
-	 * dizanje, lebdenje, let i sprint-let, klizanje nakon pustanja, 20 s
-	 * sprint-leta uz provjeru streaminga, slijetanje Shiftom i prekid leta u
-	 * moru. Vraca trajanje testa u sekundama.
-	 */
-	float RunFlyTest();
 
 	/**
 	 * Je li stupac ispod WorldLocation more (FChunkGenerator::IsSeaWater, isto
@@ -1065,6 +861,46 @@ protected:
 private:
 	// Strijela (Docs/PLAN_Bow.md) pogada kutije kolizije blokova i stvorenja kao padajuci blok i stvaratelj
 	friend class AArrowProjectile;
+
+	// Testovi iz Tests/ koji provjeravaju unutrasnjost svijeta (Docs/PLAN_Refactoring.md, korak 2)
+	friend class FAmethystTest;
+	friend class FBellTest;
+	friend class FBlastFurnaceTest;
+	friend class FBoneMealTest;
+	friend class FBowTest;
+	friend class FBuildTest;
+	friend class FCavePlantTest;
+	friend class FCaveTest;
+	friend class FChestTest;
+	friend class FCompostTest;
+	friend class FCopperShapeTest;
+	friend class FCopperTest;
+	friend class FCubeTest;
+	friend class FDeepTest;
+	friend class FDoorTest;
+	friend class FFlatPlantTest;
+	friend class FFlyTest;
+	friend class FFurnaceTest;
+	friend class FGroundTest;
+	friend class FLeafTest;
+	friend class FLootTest;
+	friend class FMobWaterTest;
+	friend class FModelTest;
+	friend class FParticleTest;
+	friend class FPlantBlockTest;
+	friend class FPlantTest;
+	friend class FShapeTest;
+	friend class FShelfTest;
+	friend class FSignTextTest;
+	friend class FSlimeTest;
+	friend class FSpawnerTest;
+	friend class FStairTest;
+	friend class FStonecutterTest;
+	friend class FSwimTest;
+	friend class FTickTest;
+	friend class FTorchTest;
+	friend class FUseTest;
+	friend class FWorldGenTest;
 
 	// === CHUNKS (izvor istine) ===
 

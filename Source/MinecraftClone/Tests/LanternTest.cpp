@@ -1,85 +1,75 @@
-// Svjetla (Docs/PLAN_AllBlocks.md, korak 8): fenjer (LanternBlock) i svjetiljka od bundeve. Fenjer stoji na
-// sredini gornje stranice bloka ispod ili visi sa sredine donje stranice bloka iznad; pravila su u
-// CanBlockSurvive i PlaceItemInCell, a svjetlo nosi postojece svjetlo blokova. Ovdje je voxel.lanterntest.
-// Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
+// voxel.lanterntest: fenjer i svjetiljka od bundeve (Docs/PLAN_AllBlocks.md, korak 8, [LANTERN] u logu) - podaci, obris,
+// recepti, postavljanje, oslonac na sredini stranice po stanju, otpadanje, svjetlo i plijen. Headless run se nakon testa
+// sam ugasi.
 
-#include "VoxelWorld.h"
+#include "VoxelTest.h"
+
+#if !UE_BUILD_SHIPPING
+
 #include "BlockRegistry.h"
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
-#include "HAL/IConsoleManager.h"
 #include "ItemDrop.h"
-#include "Kismet/GameplayStatics.h"
 #include "LootTable.h"
-#include "TimerManager.h"
 #include "MinecraftClone.h"
+#include "VoxelConstants.h"
+#include "VoxelWorld.h"
 
 using namespace VoxelGrid;
 
-/**
- * voxel.lanterntest - provjeri korak 8 ([LANTERN] u logu). Headless run se nakon testa sam ugasi.
- */
-static FAutoConsoleCommandWithWorldAndArgs GVoxelLanternTestCmd(
-	TEXT("voxel.lanterntest"),
-	TEXT("Provjeri korak 8: fenjer (stojeci i viseci, oslonac, otpadanje), svjetiljku od bundeve, svjetlo i recepte."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
-		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-			{
-				const float Duration = It->RunLanternTest();
-				if (!GIsEditor)
-				{
-					FTimerHandle QuitHandle;
-					World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-						[]() { FPlatformMisc::RequestExit(false); }), Duration + 2.0f, false);
-				}
-				break;
-			}
-		}));
-
-float AVoxelWorld::RunLanternTest()
+class FLanternTest : public FVoxelTest
 {
-	AFirstPersonCharacter* Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
-	if (!Player || !Registry || !Recipes)
+public:
+	FLanternTest() : FVoxelTest(TEXT("[LANTERN]"), LogVoxelWorld) {}
+
+protected:
+	virtual float Run(const TArray<FString>& Args) override;
+};
+
+static TVoxelTestCommand<FLanternTest> GLanternTestCommand(
+	TEXT("voxel.lanterntest"),
+	TEXT("Provjeri korak 8: fenjer (stojeci i viseci, oslonac, otpadanje), svjetiljku od bundeve, svjetlo i recepte."));
+
+float FLanternTest::Run(const TArray<FString>& Args)
+{
+	constexpr float BlockSize = VoxelConstants::BlockSize;
+
+	AVoxelWorld* World = VoxelWorld.Get();
+	AFirstPersonCharacter* Character = Player.Get();
+	UBlockRegistry* BlockRegistry = Registry.Get();
+	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(World);
+	if (!Character || !BlockRegistry || !Recipes)
 	{
-		UE_LOG(LogVoxelWorld, Warning, TEXT("[LANTERN] test: nema igraca, registryja ili recepata"));
+		Warn(TEXT("test: nema igraca, registryja ili recepata"));
 		return 0.f;
 	}
 
-	int32 Failures = 0;
-	const auto Check = [&Failures](bool bOk, const FString& What)
-	{
-		UE_LOG(LogVoxelWorld, Log, TEXT("[LANTERN] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
-		Failures += bOk ? 0 : 1;
-	};
 	const UEnum* BlockEnum = StaticEnum<EBlockType>();
-	const auto Describe = [this, Registry, BlockEnum](const FIntVector& Pos)
+	const auto Describe = [World, BlockRegistry, BlockEnum](const FIntVector& Pos)
 	{
-		const EBlockType Type = GetBlockTypeAt(Pos);
-		const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
+		const EBlockType Type = World->GetBlockTypeAt(Pos);
+		const FBlockDefinition* Def = BlockRegistry->GetBlockDefinition(Type);
 		FString Text = BlockEnum->GetNameStringByValue((int64)Type);
 		if (Def && Def->Behavior == EBlockBehavior::Lantern)
 		{
-			Text += TEXT(" hanging=") + Def->GetStatePropertyValue(GetBlockStateAt(Pos), TEXT("hanging"));
+			Text += TEXT(" hanging=") + Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("hanging"));
 		}
 		else if (Def && Def->Behavior == EBlockBehavior::Facing)
 		{
-			Text += TEXT(" facing=") + Def->GetStatePropertyValue(GetBlockStateAt(Pos), TEXT("facing"));
+			Text += TEXT(" facing=") + Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("facing"));
 		}
 		return Text;
 	};
 	TSet<AItemDrop*> Seen;
-	for (TActorIterator<AItemDrop> It(GetWorld()); It; ++It)
+	for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 	{
 		Seen.Add(*It);
 	}
-	const auto NewDrops = [this, &Seen]()
+	const auto NewDrops = [World, &Seen]()
 	{
 		FString Text;
-		for (TActorIterator<AItemDrop> It(GetWorld()); It; ++It)
+		for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 		{
 			if (!Seen.Contains(*It))
 			{
@@ -89,12 +79,12 @@ float AVoxelWorld::RunLanternTest()
 		}
 		return Text.IsEmpty() ? FString(TEXT("nista")) : Text;
 	};
-	const FBlockDefinition* Lantern = Registry->GetBlockDefinition(EBlockType::Lantern);
-	const FBlockDefinition* Jack = Registry->GetBlockDefinition(EBlockType::JackOLantern);
+	const FBlockDefinition* Lantern = BlockRegistry->GetBlockDefinition(EBlockType::Lantern);
+	const FBlockDefinition* Jack = BlockRegistry->GetBlockDefinition(EBlockType::JackOLantern);
 	if (!Lantern || !Jack)
 	{
 		Check(false, TEXT("podaci: Lantern ili JackOLantern ne postoji"));
-		UE_LOG(LogVoxelWorld, Log, TEXT("[LANTERN] test GOTOVO: neuspjelih provjera %d -> FAIL"), Failures);
+		Finish();
 		return 0.f;
 	}
 	const uint16 Standing = Lantern->WithStatePropertyValue(0, TEXT("hanging"), TEXT("false"));
@@ -114,8 +104,8 @@ float AVoxelWorld::RunLanternTest()
 		Expect(Lantern->ModelIndexByName.Contains(TEXT("lantern_hanging")), TEXT("Lantern model lantern_hanging"));
 		Expect(Jack->Behavior == EBlockBehavior::Facing && Jack->GetNumStates() == 4 && Jack->GetStateLightLevel(0) == 15 && Jack->bFullCube
 			&& Jack->bBlocksLight && FMath::IsNearlyEqual(Jack->TimeToDestroy, 1.5f), TEXT("JackOLantern"));
-		Expect(Registry->GetItemDefinition(EItemType::IronNugget) != nullptr, TEXT("IronNugget"));
-		Expect(Registry->GetRandomBlockSound(EBlockType::Lantern, EBlockSoundEvent::Place) != nullptr, TEXT("zvuk postavljanja fenjera"));
+		Expect(BlockRegistry->GetItemDefinition(EItemType::IronNugget) != nullptr, TEXT("IronNugget"));
+		Expect(BlockRegistry->GetRandomBlockSound(EBlockType::Lantern, EBlockSoundEvent::Place) != nullptr, TEXT("zvuk postavljanja fenjera"));
 		Check(Wrong.Num() == 0, FString::Printf(TEXT("podaci: fenjer i svjetiljka od bundeve, grumen zeljeza, zvuk; krivih %d%s%s"),
 			Wrong.Num(), Wrong.Num() ? TEXT(": ") : TEXT(""), *FString::Join(Wrong, TEXT(", "))));
 	}
@@ -123,8 +113,8 @@ float AVoxelWorld::RunLanternTest()
 	// 2. Obris i kolizija po stanju (LanternBlock.SHAPE_STANDING = column(6, 0, 7) + column(4, 7, 9), viseci pomaknut
 	//    za piksel gore)
 	{
-		const FBox StandingOutline = GetBlockOutlineBox(EBlockType::Lantern, Standing);
-		const FBox HangingOutline = GetBlockOutlineBox(EBlockType::Lantern, Hanging);
+		const FBox StandingOutline = World->GetBlockOutlineBox(EBlockType::Lantern, Standing);
+		const FBox HangingOutline = World->GetBlockOutlineBox(EBlockType::Lantern, Hanging);
 		const float Px = BlockSize / 16.f;
 		const bool bStanding = StandingOutline.Min.Equals(FVector(-3.f * Px, -3.f * Px, -50.f), 0.01f)
 			&& StandingOutline.Max.Equals(FVector(3.f * Px, 3.f * Px, -50.f + 9.f * Px), 0.01f);
@@ -159,16 +149,16 @@ float AVoxelWorld::RunLanternTest()
 	}
 
 	// Poligon visoko iznad igraca
-	const FIntVector PlayerGrid = WorldToGrid(Player->GetActorLocation());
+	const FIntVector PlayerGrid = World->WorldToGridPublic(Character->GetActorLocation());
 	const FIntVector Base(PlayerGrid.X + 3, PlayerGrid.Y, FMath::Min(PlayerGrid.Z + 30, WorldMaxZ - 12));
 	const FIntVector Up(0, 0, 1), East(1, 0, 0), North(0, -1, 0);
 	TArray<FIntVector> Built;
-	const auto Set = [this, &Built](const FIntVector& Pos, EBlockType Type, uint16 State = 0)
+	const auto Set = [World, &Built](const FIntVector& Pos, EBlockType Type, uint16 State = 0)
 	{
-		SetBlockType(Pos.X, Pos.Y, Pos.Z, Type, State);
+		World->SetBlockType(Pos.X, Pos.Y, Pos.Z, Type, State);
 		Built.Add(Pos);
 	};
-	const auto ClearAll = [this, &Built]()
+	const auto ClearAll = [World, &Built]()
 	{
 		TSet<FIntVector> Cells;
 		for (const FIntVector& Pos : Built)
@@ -182,9 +172,9 @@ float AVoxelWorld::RunLanternTest()
 		Sorted.Sort([](const FIntVector& A, const FIntVector& B) { return A.Z > B.Z; });
 		for (const FIntVector& Pos : Sorted)
 		{
-			if (GetBlockTypeAt(Pos) != EBlockType::Air)
+			if (World->GetBlockTypeAt(Pos) != EBlockType::Air)
 			{
-				SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
+				World->SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
 			}
 		}
 		Built.Reset();
@@ -196,13 +186,13 @@ float AVoxelWorld::RunLanternTest()
 	{
 		const FIntVector Floor = Base;
 		Set(Floor, EBlockType::Stone);
-		const bool bFloor = PlaceItemAt(Floor + Up, EItemType::Lantern, Up, LookDown);
+		const bool bFloor = World->PlaceItemAt(Floor + Up, EItemType::Lantern, Up, LookDown);
 		Built.Add(Floor + Up);
 		const FString OnFloor = Describe(Floor + Up);
 
 		const FIntVector Ceiling = Base + North * 3 + Up * 3;
 		Set(Ceiling, EBlockType::Stone);
-		const bool bCeiling = PlaceItemAt(Ceiling - Up, EItemType::Lantern, Up * -1, LookUp);
+		const bool bCeiling = World->PlaceItemAt(Ceiling - Up, EItemType::Lantern, Up * -1, LookUp);
 		Built.Add(Ceiling - Up);
 		const FString UnderCeiling = Describe(Ceiling - Up);
 
@@ -210,7 +200,7 @@ float AVoxelWorld::RunLanternTest()
 		const FIntVector Side = Base + North * 6 + Up * 2;
 		Set(Side, EBlockType::Stone);
 		Set(Side + East + Up, EBlockType::Stone);
-		const bool bSide = PlaceItemAt(Side + East, EItemType::Lantern, East, LookFlat * FVector(-1.f, 1.f, 1.f));
+		const bool bSide = World->PlaceItemAt(Side + East, EItemType::Lantern, East, LookFlat * FVector(-1.f, 1.f, 1.f));
 		Built.Add(Side + East);
 		const FString BySide = Describe(Side + East);
 
@@ -218,14 +208,14 @@ float AVoxelWorld::RunLanternTest()
 		const FIntVector LookUpFloor = Base + North * 9;
 		Set(LookUpFloor, EBlockType::Stone);
 		Set(LookUpFloor + Up - East, EBlockType::Stone);
-		const bool bUpFallback = PlaceItemAt(LookUpFloor + Up, EItemType::Lantern, East, FVector(0.3f, 0.f, 0.9f));
+		const bool bUpFallback = World->PlaceItemAt(LookUpFloor + Up, EItemType::Lantern, East, FVector(0.3f, 0.f, 0.9f));
 		Built.Add(LookUpFloor + Up);
 		const FString UpFallback = Describe(LookUpFloor + Up);
 
 		// Bez oslonca gore i dolje
 		const FIntVector Lone = Base + North * 12 + Up * 2;
 		Set(Lone, EBlockType::Stone);
-		const bool bLone = PlaceItemAt(Lone + East, EItemType::Lantern, East, LookFlat * FVector(-1.f, 1.f, 1.f));
+		const bool bLone = World->PlaceItemAt(Lone + East, EItemType::Lantern, East, LookFlat * FVector(-1.f, 1.f, 1.f));
 		const FString LoneCell = Describe(Lone + East);
 		Check(bFloor && OnFloor == TEXT("Lantern hanging=false") && bCeiling && UnderCeiling == TEXT("Lantern hanging=true")
 			&& bSide && BySide == TEXT("Lantern hanging=true") && bUpFallback && UpFallback == TEXT("Lantern hanging=false")
@@ -241,18 +231,18 @@ float AVoxelWorld::RunLanternTest()
 	{
 		const FIntVector A = Base + North * 15;
 		Set(A, EBlockType::OakFence);
-		const bool bOnFence = PlaceItemAt(A + Up, EItemType::Lantern, Up, LookDown);
+		const bool bOnFence = World->PlaceItemAt(A + Up, EItemType::Lantern, Up, LookDown);
 		Built.Add(A + Up);
 		const FString OnFence = Describe(A + Up);
 		const FIntVector Chain = A + East * 3 + Up * 3;
 		Set(Chain, EBlockType::IronChain);
-		const bool bUnderChain = PlaceItemAt(Chain - Up, EItemType::Lantern, Up * -1, LookUp);
+		const bool bUnderChain = World->PlaceItemAt(Chain - Up, EItemType::Lantern, Up * -1, LookUp);
 		Built.Add(Chain - Up);
 		const FString UnderChain = Describe(Chain - Up);
-		const bool bUnderLantern = PlaceItemAt(Chain - Up * 2, EItemType::Lantern, Up * -1, LookUp);
+		const bool bUnderLantern = World->PlaceItemAt(Chain - Up * 2, EItemType::Lantern, Up * -1, LookUp);
 		Built.Add(Chain - Up * 2);
 		const FString UnderLantern = Describe(Chain - Up * 2);
-		const bool bOnLantern = PlaceItemAt(A + Up * 2, EItemType::Lantern, Up, LookDown);
+		const bool bOnLantern = World->PlaceItemAt(A + Up * 2, EItemType::Lantern, Up, LookDown);
 		Built.Add(A + Up * 2);
 		const FString OnLantern = Describe(A + Up * 2);
 		Check(bOnFence && OnFence == TEXT("Lantern hanging=false") && bUnderChain && UnderChain == TEXT("Lantern hanging=true")
@@ -263,16 +253,16 @@ float AVoxelWorld::RunLanternTest()
 		NewDrops();
 
 		// Oslonac po stanju iz dumpa: vodoravni lanac ne drzi, ploca drzi samo stranom koju pokriva
-		const FBlockDefinition* ChainDef = Registry->GetBlockDefinition(EBlockType::IronChain);
-		const FBlockDefinition* Slab = Registry->GetBlockDefinition(EBlockType::OakSlab);
+		const FBlockDefinition* ChainDef = BlockRegistry->GetBlockDefinition(EBlockType::IronChain);
+		const FBlockDefinition* Slab = BlockRegistry->GetBlockDefinition(EBlockType::OakSlab);
 		Set(A, EBlockType::IronChain, ChainDef->WithStatePropertyValue(0, TEXT("axis"), TEXT("x")));
-		const bool bUnderFlatChain = CanBlockSurvive(EBlockType::Lantern, Hanging, A - Up);
+		const bool bUnderFlatChain = World->CanBlockSurvive(EBlockType::Lantern, Hanging, A - Up);
 		Set(A, EBlockType::OakSlab, Slab->WithStatePropertyValue(0, TEXT("type"), TEXT("bottom")));
-		const bool bOnBottomSlab = CanBlockSurvive(EBlockType::Lantern, Standing, A + Up);
-		const bool bUnderBottomSlab = CanBlockSurvive(EBlockType::Lantern, Hanging, A - Up);
+		const bool bOnBottomSlab = World->CanBlockSurvive(EBlockType::Lantern, Standing, A + Up);
+		const bool bUnderBottomSlab = World->CanBlockSurvive(EBlockType::Lantern, Hanging, A - Up);
 		Set(A, EBlockType::OakSlab, Slab->WithStatePropertyValue(0, TEXT("type"), TEXT("top")));
-		const bool bOnTopSlab = CanBlockSurvive(EBlockType::Lantern, Standing, A + Up);
-		const bool bTorchOnTopSlab = CanBlockSurvive(EBlockType::Torch, 0, A + Up);
+		const bool bOnTopSlab = World->CanBlockSurvive(EBlockType::Lantern, Standing, A + Up);
+		const bool bTorchOnTopSlab = World->CanBlockSurvive(EBlockType::Torch, 0, A + Up);
 		// Ploca (dump "center"): donja drzi samo odozdo, gornja samo odozgo - stranica usred celije nije oslonac
 		Check(!bUnderFlatChain && !bOnBottomSlab && bUnderBottomSlab && bOnTopSlab && bTorchOnTopSlab,
 			FString::Printf(TEXT("oslonac po stanju: pod lancem axis=x %s (ne), na donjoj ploci %s (ne), pod donjom plocom %s (da), na gornjoj ploci %s (da), baklja na gornjoj ploci %s (da)"),
@@ -286,19 +276,19 @@ float AVoxelWorld::RunLanternTest()
 		const FIntVector Floor = Base + North * 18;
 		Set(Floor, EBlockType::Stone);
 		Set(Floor + Up + East, EBlockType::Stone);
-		PlaceItemAt(Floor + Up, EItemType::Lantern, Up, LookDown);
+		World->PlaceItemAt(Floor + Up, EItemType::Lantern, Up, LookDown);
 		Built.Add(Floor + Up);
 		const FIntVector Ceiling = Floor + East * 3 + Up * 3;
 		Set(Ceiling, EBlockType::Stone);
-		PlaceItemAt(Ceiling - Up, EItemType::Lantern, Up * -1, LookUp);
+		World->PlaceItemAt(Ceiling - Up, EItemType::Lantern, Up * -1, LookUp);
 		Built.Add(Ceiling - Up);
 		NewDrops();
-		DestroyBlockAt(Floor + Up + East, /*bDropItems=*/false);
+		World->DestroyBlockAt(Floor + Up + East, /*bDropItems=*/false);
 		const FString AfterSide = Describe(Floor + Up);
-		DestroyBlockAt(Floor, /*bDropItems=*/false);
+		World->DestroyBlockAt(Floor, /*bDropItems=*/false);
 		const FString AfterFloor = Describe(Floor + Up);
 		const FString FloorDrops = NewDrops();
-		DestroyBlockAt(Ceiling, /*bDropItems=*/false);
+		World->DestroyBlockAt(Ceiling, /*bDropItems=*/false);
 		const FString AfterCeiling = Describe(Ceiling - Up);
 		const FString CeilingDrops = NewDrops();
 		Check(AfterSide == TEXT("Lantern hanging=false") && AfterFloor == TEXT("Air") && FloorDrops == TEXT("Lantern")
@@ -314,21 +304,21 @@ float AVoxelWorld::RunLanternTest()
 	{
 		const FIntVector Floor = Base + North * 21;
 		Set(Floor, EBlockType::Stone);
-		PlaceItemAt(Floor + Up, EItemType::Lantern, Up, LookDown);
+		World->PlaceItemAt(Floor + Up, EItemType::Lantern, Up, LookDown);
 		Built.Add(Floor + Up);
-		const int32 InCell = GetBlockLightAt(Floor + Up);
-		const int32 Above = GetBlockLightAt(Floor + Up * 2);
-		const int32 Far = GetBlockLightAt(Floor + Up + East * 3);
+		const int32 InCell = World->GetBlockLightAt(Floor + Up);
+		const int32 Above = World->GetBlockLightAt(Floor + Up * 2);
+		const int32 Far = World->GetBlockLightAt(Floor + Up + East * 3);
 		const FIntVector JackPos = Floor + East * 8 + Up;
 		Set(JackPos - Up, EBlockType::Stone);
-		const bool bJack = PlaceItemAt(JackPos, EItemType::JackOLantern, Up, FVector(0.f, -1.f, -0.3f));
+		const bool bJack = World->PlaceItemAt(JackPos, EItemType::JackOLantern, Up, FVector(0.f, -1.f, -0.3f));
 		Built.Add(JackPos);
 		const FString JackFacing = Describe(JackPos);
-		const int32 JackCell = GetBlockLightAt(JackPos);
-		const int32 JackSide = GetBlockLightAt(JackPos + East);
+		const int32 JackCell = World->GetBlockLightAt(JackPos);
+		const int32 JackSide = World->GetBlockLightAt(JackPos + East);
 		const FIntVector CarvedPos = JackPos + East * 20;
 		Set(CarvedPos, EBlockType::CarvedPumpkin);
-		const int32 CarvedSide = GetBlockLightAt(CarvedPos + East);
+		const int32 CarvedSide = World->GetBlockLightAt(CarvedPos + East);
 		Check(InCell == 15 && Above == 14 && Far == 12 && bJack && JackFacing == TEXT("JackOLantern facing=south") && JackCell == 15 && JackSide == 14
 			&& CarvedSide == 0,
 			FString::Printf(TEXT("svjetlo: fenjer %d (15), iznad %d (14), 3 bloka dalje %d (12); svjetiljka %s (facing=south) %d (15), susjed %d (14); izrezbarena bundeva susjed %d (0)"),
@@ -340,10 +330,10 @@ float AVoxelWorld::RunLanternTest()
 	// 8. Plijen: oba bloka ispustaju sebe (blocks/lantern i blocks/jack_o_lantern), fenjer i bez krampe
 	{
 		FRandomStream Random(8);
-		const auto DropText = [this, &Random](EBlockType Type, EItemType Tool)
+		const auto DropText = [World, &Random](EBlockType Type, EItemType Tool)
 		{
 			TArray<FLootDrop> Out;
-			GetBlockDrops(Type, 0, Tool, Out, &Random);
+			World->GetBlockDrops(Type, 0, Tool, Out, &Random);
 			FString Text;
 			for (const FLootDrop& Drop : Out)
 			{
@@ -359,6 +349,8 @@ float AVoxelWorld::RunLanternTest()
 			FString::Printf(TEXT("plijen: fenjer rukom %s, krampom %s (Lantern x1), svjetiljka %s (JackOLantern x1)"), *Hand, *Pick, *JackDrop));
 	}
 
-	UE_LOG(LogVoxelWorld, Log, TEXT("[LANTERN] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	Finish();
 	return 0.f;
 }
+
+#endif

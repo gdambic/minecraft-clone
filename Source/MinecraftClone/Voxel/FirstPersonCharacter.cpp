@@ -298,6 +298,28 @@ void AFirstPersonCharacter::SyncFlyInput()
 	}
 }
 
+void AFirstPersonCharacter::SimulateInput(ESimulatedInput Input, bool bPressed)
+{
+	switch (Input)
+	{
+	case ESimulatedInput::Jump:
+		bPressed ? DoJumpStart() : DoJumpEnd();
+		break;
+	case ESimulatedInput::Descend:
+		bPressed ? StartDescend() : StopDescend();
+		break;
+	case ESimulatedInput::Sprint:
+		bPressed ? StartSprint() : StopSprint();
+		break;
+	case ESimulatedInput::Use:
+		bPressed ? OnInteractPressed() : OnInteractReleased();
+		break;
+	case ESimulatedInput::MoveForward:
+		TestMoveInput = bPressed ? FVector2D(0.f, 1.f) : FVector2D::ZeroVector;
+		break;
+	}
+}
+
 void AFirstPersonCharacter::SetCreativeFlying(bool bFly)
 {
 	UCharacterMovementComponent* Move = GetCharacterMovement();

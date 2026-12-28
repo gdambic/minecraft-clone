@@ -21,8 +21,6 @@
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "MinecraftClone.h"
-#include "HAL/IConsoleManager.h"
-#include "TimerManager.h"
 #include "VoxelConstants.h"
 
 namespace
@@ -488,50 +486,3 @@ AItemDrop* AItemDrop::SpawnItemDrop(const UObject* WorldContextObject, EItemType
 
 	return NewDrop;
 }
-
-// ==================== Dijagnostika: voxel.pickuptest ====================
-//
-// Spawna Dirt drop 0.8 bloka ispred igraca (u pickup zoni) i jedan 2 bloka
-// ispred (izvan nje). Ocekivano: blizi "[PICKUP] ... pokupljen nakon 0.50 s"
-// i "let gotov nakon 0.150 s", dalji nikad.
-// Primjer: UnrealEditor-Cmd.exe ... -ExecCmds="voxel.pickuptest"
-
-static FAutoConsoleCommandWithWorldAndArgs GPickupTestCmd(
-	TEXT("voxel.pickuptest"),
-	TEXT("Spawnaj drop u pickup zoni igraca i jedan izvan nje te ispisi kada je pokupljen"),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(
-		[](const TArray<FString>& Args, UWorld* World)
-		{
-			if (!World)
-			{
-				return;
-			}
-
-			// Svijet treba vremena za generaciju i doskok igraca
-			constexpr float Delay = 5.0f;
-			FTimerHandle Handle;
-			TWeakObjectPtr<UWorld> WeakWorld(World);
-			World->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateLambda(
-				[WeakWorld]()
-				{
-					ACharacter* Player = WeakWorld.IsValid() ? UGameplayStatics::GetPlayerCharacter(WeakWorld.Get(), 0) : nullptr;
-					if (!Player)
-					{
-						UE_LOG(LogMinecraftClone, Warning, TEXT("[PICKUP] test: nema igraca"));
-						return;
-					}
-
-					const FVector Forward = Player->GetActorForwardVector().GetSafeNormal2D();
-					AItemDrop::SpawnItemDrop(Player, EItemType::Dirt, Player->GetActorLocation() + Forward * 80.0f);
-					AItemDrop::SpawnItemDrop(Player, EItemType::Stone, Player->GetActorLocation() + Forward * 200.0f);
-					UE_LOG(LogMinecraftClone, Log, TEXT("[PICKUP] test: Dirt na 80, Stone na 200 ispred igraca"));
-				}), Delay, false);
-
-			// Headless run se sam gasi da se log flusha. U editoru/PIE ne.
-			if (!GIsEditor)
-			{
-				FTimerHandle QuitHandle;
-				World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-					[]() { FPlatformMisc::RequestExit(false); }), Delay + 3.0f, false);
-			}
-		}));

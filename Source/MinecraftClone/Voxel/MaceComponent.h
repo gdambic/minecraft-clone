@@ -67,15 +67,14 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Mace")
 	FVector ChainAnchorLocal = FVector(34.375f, 0.0f, 34.375f);
 
-	/** Pokreni voxel.macetest skriptu (simulirani pritisci, [MACE] u logu) */
-	void StartSelfTest();
-
 protected:
 	virtual void BeginPlay() override;
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 		FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
+	friend class FMaceTest;
+
 	void TickInternal(float DeltaTime, EItemType HeldItem);
 
 	/** Jedan Terraria tick (1/60 s) */
@@ -106,8 +105,6 @@ private:
 	void CreateVisuals();
 	void BuildBallMesh();
 	void UpdateVisuals(bool bVisible);
-
-	void TickSelfTest();
 
 	UPROPERTY()
 	TObjectPtr<AFirstPersonCharacter> OwnerCharacter;
@@ -158,11 +155,9 @@ private:
 
 	bool bHeld = false;
 
-	// voxel.macetest
+	// voxel.macetest (Tests/MaceTest.cpp): dok test traje, kuglu vodi TickComponent s Maceom, a korak testa
+	// (SelfTestTick) ide svaki frame prije simulacije
 	bool bSelfTest = false;
-	float SelfTestTime = 0.0f;
-	int32 SelfTestStep = 0;
-	float SelfTestMaxDist = 0.0f;
 	int32 SelfTestHits = 0;
-	int64 SelfTestLoggedTick = -1;
+	TFunction<void(float)> SelfTestTick;
 };

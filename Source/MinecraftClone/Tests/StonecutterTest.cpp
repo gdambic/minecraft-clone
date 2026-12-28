@@ -1,63 +1,49 @@
-// Rezac kamena (Docs/PLAN_AllBlocks.md, dio 7c): voxel.stonecuttertest. Polja i pravila su u
-// UInventoryComponent (StonecutterMenu), prozor je UStonecutterScreenWidget, a recepti
-// "stonecutting" su u UCraftingRecipeRegistry.
+// voxel.stonecuttertest: rezac kamena (Docs/PLAN_AllBlocks.md, dio 7c) - podaci, recepti, polja, uzimanje rezultata,
+// Shift+klik i prozor ([STONECUTTER] u logu). Headless run se nakon testa sam ugasi.
 
-#include "VoxelWorld.h"
+#include "VoxelTest.h"
+
+#if !UE_BUILD_SHIPPING
+
 #include "BlockRegistry.h"
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
-#include "HAL/IConsoleManager.h"
 #include "InventoryComponent.h"
 #include "ItemDrop.h"
-#include "Kismet/GameplayStatics.h"
 #include "LootTable.h"
-#include "StonecutterScreenWidget.h"
-#include "TimerManager.h"
 #include "MinecraftClone.h"
+#include "StonecutterScreenWidget.h"
+#include "VoxelConstants.h"
+#include "VoxelWorld.h"
 
 using namespace VoxelGrid;
 
-/**
- * voxel.stonecuttertest - provjeri rezac kamena ([STONECUTTER] u logu). Headless run se nakon testa sam ugasi.
- */
-static FAutoConsoleCommandWithWorldAndArgs GVoxelStonecutterTestCmd(
-	TEXT("voxel.stonecuttertest"),
-	TEXT("Provjeri rezac kamena: podatke, recepte, polja, uzimanje rezultata, Shift+klik i prozor."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
-		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-			{
-				const float Duration = It->RunStonecutterTest();
-				if (!GIsEditor)
-				{
-					FTimerHandle QuitHandle;
-					World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-						[]() { FPlatformMisc::RequestExit(false); }), Duration + 2.0f, false);
-				}
-				break;
-			}
-		}));
-
-float AVoxelWorld::RunStonecutterTest()
+class FStonecutterTest : public FVoxelTest
 {
-	AFirstPersonCharacter* Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
-	UInventoryComponent* Inventory = Player ? Player->FindComponentByClass<UInventoryComponent>() : nullptr;
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(EBlockType::Stonecutter) : nullptr;
-	if (!Player || !Registry || !Recipes || !Inventory || !Def)
+public:
+	FStonecutterTest() : FVoxelTest(TEXT("[STONECUTTER]"), LogVoxelBlocks) {}
+
+protected:
+	virtual float Run(const TArray<FString>& Args) override;
+};
+
+static TVoxelTestCommand<FStonecutterTest> GStonecutterTestCommand(
+	TEXT("voxel.stonecuttertest"),
+	TEXT("Provjeri rezac kamena: podatke, recepte, polja, uzimanje rezultata, Shift+klik i prozor."));
+
+float FStonecutterTest::Run(const TArray<FString>& Args)
+{
+	AVoxelWorld* World = VoxelWorld.Get();
+	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(World);
+	UInventoryComponent* Inventory = Player.IsValid() ? Player->FindComponentByClass<UInventoryComponent>() : nullptr;
+	const FBlockDefinition* Def = Registry.IsValid() ? Registry->GetBlockDefinition(EBlockType::Stonecutter) : nullptr;
+	if (!Player.IsValid() || !Registry.IsValid() || !Recipes || !Inventory || !Def)
 	{
-		UE_LOG(LogVoxelBlocks, Warning, TEXT("[STONECUTTER] test: nema igraca, registryja, recepata, inventara ili definicije rezaca"));
+		Warn(TEXT("test: nema igraca, registryja, recepata, inventara ili definicije rezaca"));
 		return 0.f;
 	}
 
-	int32 Failures = 0;
-	const auto Check = [&Failures](bool bOk, const FString& What)
-	{
-		UE_LOG(LogVoxelBlocks, Log, TEXT("[STONECUTTER] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
-		Failures += bOk ? 0 : 1;
-	};
 	const auto Name = [](EItemType Item)
 	{
 		return StaticEnum<EItemType>()->GetNameStringByValue((int64)Item);
@@ -82,8 +68,8 @@ float AVoxelWorld::RunStonecutterTest()
 
 	// 1. Podaci iz jara: StonecutterBlock (cvrstoca 3.5, krampa), cetiri smjera, obris 9 piksela, recept
 	{
-		const FBox Outline = GetBlockOutlineBox(EBlockType::Stonecutter, 0);
-		const float Pixels = Outline.GetSize().Z / BlockSize * 16.f;
+		const FBox Outline = World->GetBlockOutlineBox(EBlockType::Stonecutter, 0);
+		const float Pixels = Outline.GetSize().Z / VoxelConstants::BlockSize * 16.f;
 		Check(Def->Behavior == EBlockBehavior::Facing && Def->Interaction == EBlockInteraction::Stonecutter && Def->GetNumStates() == 4
 			&& FMath::IsNearlyEqual(Def->TimeToDestroy, 5.25f) && Def->bRequiresTool && !Def->bFullCube && Def->ContainerSize == 0
 			&& Def->BiomeTint == EBiomeTintType::None && FMath::IsNearlyEqual(Pixels, 9.f, 0.01f),
@@ -97,7 +83,7 @@ float AVoxelWorld::RunStonecutterTest()
 			FString::Printf(TEXT("recept: zeljezna poluga iznad tri kamena -> %s"), Made ? *Name(Made->Result.ItemType) : TEXT("nista")));
 
 		TArray<FLootDrop> Drops;
-		GetBlockDrops(EBlockType::Stonecutter, 0, EItemType::WoodenPickaxe, Drops);
+		World->GetBlockDrops(EBlockType::Stonecutter, 0, EItemType::WoodenPickaxe, Drops);
 		Check(Drops.Num() == 1 && Drops[0].Item == EItemType::Stonecutter && Drops[0].Count == 1,
 			FString::Printf(TEXT("plijen drvenom krampom: %s"), Drops.Num() == 1 ? *Name(Drops[0].Item) : TEXT("nije jedan predmet")));
 	}
@@ -116,16 +102,16 @@ float AVoxelWorld::RunStonecutterTest()
 				Recipes->IsStonecutterInput(EItemType::Dirt) ? TEXT("DA") : TEXT("ne")));
 	}
 
-	const FIntVector PlayerGrid = WorldToGrid(Player->GetActorLocation());
+	const FIntVector PlayerGrid = World->WorldToGrid(Player->GetActorLocation());
 	const FIntVector Pos(PlayerGrid.X + 2, PlayerGrid.Y + 2, FMath::Min(PlayerGrid.Z + 30, WorldMaxZ - 8));
 
 	// 3. Postavljanje: gleda prema igracu (getHorizontalDirection().getOpposite())
 	{
-		PlaceItemAt(Pos, EItemType::Stonecutter, FIntVector(0, 0, 1), FVector(0., -1., 0.));
-		const FString Facing = GetBlockTypeAt(Pos) == EBlockType::Stonecutter ? Def->GetStatePropertyValue(GetBlockStateAt(Pos), TEXT("facing")) : TEXT("-");
+		World->PlaceItemAt(Pos, EItemType::Stonecutter, FIntVector(0, 0, 1), FVector(0., -1., 0.));
+		const FString Facing = World->GetBlockTypeAt(Pos) == EBlockType::Stonecutter ? Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("facing")) : TEXT("-");
 		// Kolizija je obris (column 16, 0, 9): donja stranica puna, gornja nije
-		const bool bBottom = IsCollisionFaceFull(Pos, FIntVector(0, 0, -1));
-		const bool bTop = IsCollisionTopFaceFull(Pos);
+		const bool bBottom = World->IsCollisionFaceFull(Pos, FIntVector(0, 0, -1));
+		const bool bTop = World->IsCollisionTopFaceFull(Pos);
 		Check(Facing == TEXT("south") && bBottom && !bTop, FString::Printf(TEXT("pogled prema sjeveru: facing %s (south); kolizija pokriva dno %s, vrh %s (da, ne)"),
 			*Facing, bBottom ? TEXT("da") : TEXT("ne"), bTop ? TEXT("da") : TEXT("ne")));
 	}
@@ -153,7 +139,7 @@ float AVoxelWorld::RunStonecutterTest()
 
 	// 4. Polja: odabir recepta, uzimanje rezultata trosi jedan predmet ulaza, zvuk jednom po ticku
 	{
-		Inventory->OpenStonecutter(this, Pos);
+		Inventory->OpenStonecutter(World, Pos);
 		Inventory->SetSlot(Input, EItemType::Stone, 10);
 		const int32 SelectedBefore = Inventory->GetSelectedStonecutterRecipe();
 		const bool bFirst = Inventory->SelectStonecutterRecipe(5);
@@ -163,21 +149,21 @@ float AVoxelWorld::RunStonecutterTest()
 			FString::Printf(TEXT("ulaz 10 kamena, odabir recepta 5: rezultat %s (StoneSlab x2), ponovni odabir %s"), *Shown,
 				bAgain ? TEXT("DA") : TEXT("ne")));
 
-		const int32 SoundsBefore = EventSoundsPlayed;
+		const int32 SoundsBefore = World->EventSoundsPlayed;
 		Inventory->PickUpItem(Result);
 		const FString Held1 = Describe(Inventory->GetHeldItem());
 		const FString In1 = Describe(Inventory->GetSlot(Input));
 		Inventory->PlaceItem(Result);
 		const FString Held2 = Describe(Inventory->GetHeldItem());
-		const int32 SameTickSounds = EventSoundsPlayed - SoundsBefore;
-		StepBlockTick();
+		const int32 SameTickSounds = World->EventSoundsPlayed - SoundsBefore;
+		World->StepBlockTick();
 		Inventory->PlaceOne(Result);
 		const FString Held3 = Describe(Inventory->GetHeldItem());
 		Check(Held1 == TEXT("StoneSlab x2") && In1 == TEXT("Stone x9") && Held2 == TEXT("StoneSlab x4") && Held3 == TEXT("StoneSlab x6")
 			&& Describe(Inventory->GetSlot(Input)) == TEXT("Stone x7") && Describe(Inventory->GetSlot(Result)) == TEXT("StoneSlab x2")
-			&& SameTickSounds == 1 && EventSoundsPlayed - SoundsBefore == 2,
+			&& SameTickSounds == 1 && World->EventSoundsPlayed - SoundsBefore == 2,
 			FString::Printf(TEXT("uzimanje: ruka %s, %s, %s (2, 4, 6), ulaz %s (7), zvukova u istom ticku %d (1), nakon ticka %d (2)"),
-				*Held1, *Held2, *Held3, *Describe(Inventory->GetSlot(Input)), SameTickSounds, EventSoundsPlayed - SoundsBefore));
+				*Held1, *Held2, *Held3, *Describe(Inventory->GetSlot(Input)), SameTickSounds, World->EventSoundsPlayed - SoundsBefore));
 
 		// Puna ruka druge vrste ne uzima; dvostruki klik ne skuplja iz rezultata
 		Drop();
@@ -249,13 +235,13 @@ float AVoxelWorld::RunStonecutterTest()
 		Inventory->SetSlot(Input, EItemType::Stone, 3);
 		Inventory->SelectStonecutterRecipe(5);
 		TSet<AItemDrop*> Seen;
-		for (TActorIterator<AItemDrop> It(GetWorld()); It; ++It)
+		for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 		{
 			Seen.Add(*It);
 		}
 		Inventory->QuickMove(Result);
 		int32 Dropped = 0;
-		for (TActorIterator<AItemDrop> It(GetWorld()); It; ++It)
+		for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 		{
 			if (!Seen.Contains(*It))
 			{
@@ -324,8 +310,10 @@ float AVoxelWorld::RunStonecutterTest()
 	{
 		Inventory->SetSlot(Index, Saved[Index].ItemType, Saved[Index].Quantity);
 	}
-	SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
+	World->SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
 
-	UE_LOG(LogVoxelBlocks, Log, TEXT("[STONECUTTER] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
+	Finish();
 	return 1.f;
 }
+
+#endif

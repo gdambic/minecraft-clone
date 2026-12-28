@@ -40,7 +40,8 @@ public class MinecraftClone : ModuleRules
 		PublicIncludePaths.AddRange(new string[] {
 			"MinecraftClone",
 			"MinecraftClone/Voxel",
-			"MinecraftClone/Voxel/AI"
+			"MinecraftClone/Voxel/AI",
+			"MinecraftClone/Tests"
 		});
 
 		// Uncomment if you are using Slate UI

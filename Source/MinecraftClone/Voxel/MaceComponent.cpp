@@ -3,7 +3,6 @@
 #include "FirstPersonArmComponent.h"
 #include "CreatureBase.h"
 #include "MobBase.h"
-#include "EnemyBase.h"
 #include "VoxelWorld.h"
 #include "WeaponData.h"
 #include "CombatLibrary.h"
@@ -16,8 +15,6 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
-#include "Kismet/GameplayStatics.h"
-#include "TimerManager.h"
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
 
@@ -280,8 +277,7 @@ void UMaceComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 
 	if (bSelfTest)
 	{
-		TickSelfTest();
-		SelfTestTime += DeltaTime;
+		SelfTestTick(DeltaTime);
 		TickInternal(DeltaTime, EItemType::Mace);
 	}
 }
@@ -922,214 +918,3 @@ void UMaceComponent::UpdateVisuals(bool bVisible)
 		ChainMesh->BatchUpdateInstancesTransforms(0, Links, true, true);
 	}
 }
-
-// ==================== Dijagnostika: voxel.macetest ====================
-//
-// Headless run nema inputa, pa test sam pritisce i pusta tipku:
-//   1) kratka vrtnja (0.15 s) pa bacanje prema stvorenju (pogodak u letu), cekanje povratka
-//   2) bacanje pa ponovni pritisak nakon 0.1 s (Dropping), drzanje 1 s, pustanje
-// Prolaz: oba povratka u Idle, udaljenost nikad preko MaxLaunchLength, >= 1 pogodak.
-
-void UMaceComponent::StartSelfTest()
-{
-	if (!OwnerCharacter || !VoxelWorld)
-	{
-		UE_LOG(LogMinecraftClone, Warning, TEXT("[MACE] test: nema igraca ili svijeta"));
-		return;
-	}
-
-	// Stvorenje najblize igracu stavi 5 blokova ispred njega, na tlo. Prednost ima neprijatelj: on prilazi
-	// igracu i ulazi u vrtnju, sto daje pogodak; pasivno stvorenje samo kad neprijatelja nema.
-	ACreatureBase* Target = nullptr;
-	bool bTargetIsEnemy = false;
-	float BestDistSq = TNumericLimits<float>::Max();
-	for (TActorIterator<ACreatureBase> It(GetWorld()); It; ++It)
-	{
-		const bool bEnemy = It->IsA<AEnemyBase>();
-		const float DistSq = FVector::DistSquared(It->GetActorLocation(), OwnerCharacter->GetActorLocation());
-		if ((bEnemy && !bTargetIsEnemy) || (bEnemy == bTargetIsEnemy && DistSq < BestDistSq))
-		{
-			BestDistSq = DistSq;
-			Target = *It;
-			bTargetIsEnemy = bEnemy;
-		}
-	}
-
-	FVector Forward = OwnerCharacter->GetControlRotation().Vector();
-	Forward.Z = 0.0f;
-	Forward = Forward.GetSafeNormal(KINDA_SMALL_NUMBER, FVector::ForwardVector);
-
-	if (Target)
-	{
-		const FVector Spot = OwnerCharacter->GetActorLocation() + Forward * 500.0f;
-		const FVector Rel = (Spot - VoxelWorld->GetActorLocation()) / VoxelConstants::BlockSize;
-		FIntVector Grid(FMath::RoundToInt(Rel.X), FMath::RoundToInt(Rel.Y), FMath::RoundToInt(Rel.Z) + 6);
-		for (int32 Step = 0; Step < 20 && VoxelWorld->GetBlockTypeAt(Grid - FIntVector(0, 0, 1)) == EBlockType::Air; ++Step)
-		{
-			--Grid.Z;
-		}
-		const float HalfHeight = Target->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-		const FVector Ground = VoxelWorld->GridToWorld(Grid.X, Grid.Y, Grid.Z)
-			- FVector(0.0f, 0.0f, VoxelConstants::BlockSize * 0.5f);
-		Target->SetActorLocation(Ground + FVector(0.0f, 0.0f, HalfHeight + 2.0f), false, nullptr,
-			ETeleportType::TeleportPhysics);
-
-		// Pogled na metu (headless kamera prati control rotation)
-		if (AController* Controller = OwnerCharacter->GetController())
-		{
-			const FVector Eye = OwnerCharacter->GetFirstPersonCameraComponent()->GetComponentLocation();
-			Controller->SetControlRotation((Target->GetActorLocation() - Eye).Rotation());
-		}
-		UE_LOG(LogMinecraftClone, Log, TEXT("[MACE] test: meta %s na %s, igrac na %s"),
-			*Target->GetName(), *Target->GetActorLocation().ToCompactString(),
-			*OwnerCharacter->GetActorLocation().ToCompactString());
-	}
-	else
-	{
-		UE_LOG(LogMinecraftClone, Warning, TEXT("[MACE] test: u svijetu nema stvorenja, pogodak se ne mjeri"));
-	}
-
-	UE_LOG(LogMinecraftClone, Log,
-		TEXT("[MACE] test: domet leta %.0f UU (ocekivano), najvise %.0f UU, drop do %.0f UU"),
-		LaunchRange, MaxLaunchLength, MaxDroppedRange);
-
-	bSelfTest = true;
-	SelfTestTime = 0.0f;
-	SelfTestStep = 0;
-	SelfTestMaxDist = 0.0f;
-	SelfTestHits = 0;
-	LastUseTick = -1000;
-	KilledTick = -1000;
-	Kill();
-}
-
-void UMaceComponent::TickSelfTest()
-{
-	const float Dist = FVector::Dist(BallPos, GetMountedCenter());
-	if (State != EMaceState::Idle && State != EMaceState::Spinning)
-	{
-		SelfTestMaxDist = FMath::Max(SelfTestMaxDist, Dist);
-	}
-
-	// Visina kugle nad tlom dok lezi (Dropping)
-	if (State == EMaceState::Dropping && TickCount % 15 == 0 && TickCount != SelfTestLoggedTick)
-	{
-		SelfTestLoggedTick = TickCount;
-		UE_LOG(LogMinecraftClone, Log, TEXT("[MACE] t=%.3f lezi: pozicija=%s brzina=%s"),
-			TickCount * TickSeconds, *BallPos.ToCompactString(), *Velocity.ToCompactString());
-	}
-
-	switch (SelfTestStep)
-	{
-	case 0:   // pritisak: vrtnja
-		if (SelfTestTime >= 0.5f)
-		{
-			PressAttack();
-			++SelfTestStep;
-		}
-		break;
-	case 1:   // pusti prije prve stete vrtnje (12 tickova): bacanje u metu
-		if (SelfTestTime >= 0.65f)
-		{
-			ReleaseAttack();
-			++SelfTestStep;
-		}
-		break;
-	case 2:   // cekaj povratak
-		if (State == EMaceState::Idle && SelfTestTime > 0.75f)
-		{
-			UE_LOG(LogMinecraftClone, Log, TEXT("[MACE] test 1: vracena nakon %.2f s leta, najveca udaljenost %.0f UU"),
-				SelfTestTime - 0.65f, SelfTestMaxDist);
-			SelfTestTime = 9.5f;
-			++SelfTestStep;
-		}
-		else if (SelfTestTime > 8.0f && SelfTestTime < 9.0f)
-		{
-			UE_LOG(LogMinecraftClone, Warning, TEXT("[MACE] test 1: kugla se nije vratila (stanje %s)"), StateName(State));
-			SelfTestStep = 100;
-		}
-		break;
-	case 3:   // novi pritisak 0.5 s nakon povratka (2 ticka nakon nestanka kugla se ne moze baciti)
-		if (SelfTestTime >= 10.0f)
-		{
-			PressAttack();
-			++SelfTestStep;
-		}
-		break;
-	case 4:   // kratka vrtnja pa bacanje
-		if (SelfTestTime >= 10.3f)
-		{
-			ReleaseAttack();
-			++SelfTestStep;
-		}
-		break;
-	case 5:   // ponovni pritisak tijekom leta: Dropping
-		if (SelfTestTime >= 10.4f)
-		{
-			PressAttack();
-			++SelfTestStep;
-		}
-		break;
-	case 6:   // drzi 1 s pa pusti
-		if (SelfTestTime >= 11.4f)
-		{
-			ReleaseAttack();
-			++SelfTestStep;
-		}
-		break;
-	case 7:
-		if (State == EMaceState::Idle)
-		{
-			const bool bOk = SelfTestMaxDist <= MaxLaunchLength && SelfTestHits > 0;
-			UE_LOG(LogMinecraftClone, Log,
-				TEXT("[MACE] test GOTOVO: oba povratka OK, najveca udaljenost %.0f UU, pogodaka %d -> %s"),
-				SelfTestMaxDist, SelfTestHits, bOk ? TEXT("OK") : TEXT("FAIL"));
-			SelfTestStep = 100;
-		}
-		else if (SelfTestTime > 16.0f)
-		{
-			UE_LOG(LogMinecraftClone, Warning, TEXT("[MACE] test 2: kugla se nije vratila (stanje %s)"), StateName(State));
-			SelfTestStep = 100;
-		}
-		break;
-	default:
-		bSelfTest = false;
-		break;
-	}
-}
-
-static FAutoConsoleCommandWithWorldAndArgs GMaceTestCmd(
-	TEXT("voxel.macetest"),
-	TEXT("Simuliraj Mace: vrtnja, bacanje prema stvorenju, drop. [MACE] linije u logu."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(
-		[](const TArray<FString>& Args, UWorld* World)
-		{
-			if (!World)
-			{
-				return;
-			}
-
-			// Svijet i mobovi trebaju par sekundi za generaciju i spawn
-			TWeakObjectPtr<UWorld> WeakWorld(World);
-			FTimerHandle Handle;
-			World->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateLambda(
-				[WeakWorld]()
-				{
-					APawn* Player = WeakWorld.IsValid() ? UGameplayStatics::GetPlayerPawn(WeakWorld.Get(), 0) : nullptr;
-					UMaceComponent* Mace = Player ? Player->FindComponentByClass<UMaceComponent>() : nullptr;
-					if (!Mace)
-					{
-						UE_LOG(LogMinecraftClone, Warning, TEXT("[MACE] test: igrac nema MaceComponent"));
-						return;
-					}
-					Mace->StartSelfTest();
-				}), 6.0f, false);
-
-			// Headless run se sam gasi da se log flusha. U editoru/PIE ne.
-			if (!GIsEditor)
-			{
-				FTimerHandle QuitHandle;
-				World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-					[]() { FPlatformMisc::RequestExit(false); }), 6.0f + 18.0f, false);
-			}
-		}));

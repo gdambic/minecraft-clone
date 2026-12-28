@@ -1,7 +1,11 @@
-// Luk i strijele, kositar i bronca (Docs/PLAN_Bow.md). Luk je UBowComponent na liku, strijela AArrowProjectile;
-// ovdje je voxel.bowtest. Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
+// voxel.bowtest: luk i strijele, kositar i bronca ([BOW] u logu, Docs/PLAN_Bow.md) - podaci i recepti, jacina iz tickova
+// napinjanja, steta iz brzine, napinjanje, hitac svakog luka, let, zabijanje u blok, nestanak, pogodak i odbijanje od
+// zombija, pokupljanje i pravi hitac u teren. Pocinje 4 s nakon starta. Headless run se nakon testa sam ugasi.
 
-#include "VoxelWorld.h"
+#include "VoxelTest.h"
+
+#if !UE_BUILD_SHIPPING
+
 #include "ArrowProjectile.h"
 #include "BlockRegistry.h"
 #include "BowComponent.h"
@@ -10,69 +14,54 @@
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "HAL/IConsoleManager.h"
 #include "InventoryComponent.h"
-#include "Kismet/GameplayStatics.h"
 #include "LootTable.h"
-#include "TimerManager.h"
 #include "MinecraftClone.h"
+#include "VoxelWorld.h"
 
-/**
- * voxel.bowtest - provjeri luk, strijelu, kositar i broncu ([BOW] u logu). Headless run se nakon testa sam ugasi.
- */
-static FAutoConsoleCommandWithWorldAndArgs GVoxelBowTestCmd(
+class FBowTest : public FVoxelTest
+{
+public:
+	FBowTest() : FVoxelTest(TEXT("[BOW]"), LogVoxelPlayer) {}
+
+protected:
+	virtual float Run(const TArray<FString>& Args) override;
+
+private:
+	/** Pocetak testa kad igrac stoji na tlu */
+	void Begin();
+};
+
+static TVoxelTestCommand<FBowTest> GBowTestCommand(
 	TEXT("voxel.bowtest"),
-	TEXT("Provjeri luk i strijele (napinjanje, jacina, let, pogodak bloka i stvorenja, pokupljanje) te kositar i broncu."),
-	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
-		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-			{
-				const float Duration = It->RunBowTest();
-				if (!GIsEditor)
-				{
-					FTimerHandle QuitHandle;
-					World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-						[]() { FPlatformMisc::RequestExit(false); }), Duration + 2.0f, false);
-				}
-				break;
-			}
-		}));
+	TEXT("Provjeri luk i strijele (napinjanje, jacina, let, pogodak bloka i stvorenja, pokupljanje) te kositar i broncu."));
 
-float AVoxelWorld::RunBowTest()
+float FBowTest::Run(const TArray<FString>& Args)
 {
 	// Pricekaj da igrac stane na tlo i da se chunkovi oko njega izgrade
-	FTimerHandle Handle;
-	GetWorldTimerManager().SetTimer(Handle, FTimerDelegate::CreateUObject(this, &AVoxelWorld::StartBowTest), 4.0f, false);
+	Schedule(4.0f, [this]() { Begin(); });
 	return 4.0f + 4.0f;
 }
 
-void AVoxelWorld::StartBowTest()
+void FBowTest::Begin()
 {
-	AFirstPersonCharacter* Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
-	UBowComponent* Bow = Player ? Player->GetBowComponent() : nullptr;
-	UInventoryComponent* Inventory = Player ? Player->GetInventoryComponent() : nullptr;
-	const TSubclassOf<ACreatureBase> ZombieCreature = GetCreatureClass(TEXT("zombie"));
-	if (!Player || !Registry || !Recipes || !Bow || !Inventory || !ZombieCreature)
+	AVoxelWorld* World = VoxelWorld.Get();
+	AFirstPersonCharacter* P = Player.Get();
+	UBlockRegistry* BlockRegistry = Registry.Get();
+	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(World);
+	UBowComponent* Bow = P ? P->GetBowComponent() : nullptr;
+	UInventoryComponent* Inventory = P ? P->GetInventoryComponent() : nullptr;
+	const TSubclassOf<ACreatureBase> ZombieCreature = World->GetCreatureClass(TEXT("zombie"));
+	if (!P || !BlockRegistry || !Recipes || !Bow || !Inventory || !ZombieCreature)
 	{
-		UE_LOG(LogVoxelPlayer, Warning, TEXT("[BOW] test: nema igraca, registryja, recepata, luka, inventara ili zombija"));
-		UE_LOG(LogVoxelPlayer, Log, TEXT("[BOW] test GOTOVO: neuspjelih provjera 1 -> FAIL"));
+		Warn(TEXT("test: nema igraca, registryja, recepata, luka, inventara ili zombija"));
+		Failures = 1;
+		Finish();
 		return;
 	}
 
-	struct FResult
-	{
-		int32 Failures = 0;
-	};
-	TSharedRef<FResult> R = MakeShared<FResult>();
-	const auto Check = [R](bool bOk, const FString& What)
-	{
-		UE_LOG(LogVoxelPlayer, Log, TEXT("[BOW] %s -> %s"), *What, bOk ? TEXT("OK") : TEXT("FAIL"));
-		R->Failures += bOk ? 0 : 1;
-	};
 	const auto Name = [](EItemType Item) { return StaticEnum<EItemType>()->GetNameStringByValue((int64)Item); };
-	for (TActorIterator<ACreatureBase> It(GetWorld()); It; ++It)
+	for (TActorIterator<ACreatureBase> It(World->GetWorld()); It; ++It)
 	{
 		It->Destroy();
 	}
@@ -84,27 +73,27 @@ void AVoxelWorld::StartBowTest()
 		TArray<FString> Wrong;
 		for (int32 i = 0; i < 3; i++)
 		{
-			const FItemDefinition* Def = Registry->GetItemDefinition(Bows[i]);
+			const FItemDefinition* Def = BlockRegistry->GetItemDefinition(Bows[i]);
 			if (!Def || Def->BowPower != Powers[i] || Def->MaxStackSize != 1 || !Def->bShowcase)
 			{
 				Wrong.Add(Name(Bows[i]));
 			}
 		}
-		const FItemDefinition* Arrow = Registry->GetItemDefinition(EItemType::Arrow);
+		const FItemDefinition* Arrow = BlockRegistry->GetItemDefinition(EItemType::Arrow);
 		if (!Arrow || Arrow->ArrowDamage != 2.f || Arrow->ProjectileTexture != TEXT("Arrow"))
 		{
 			Wrong.Add(TEXT("Arrow"));
 		}
 		for (const EItemType Item : { EItemType::Feather, EItemType::RawTin, EItemType::TinIngot, EItemType::BronzeIngot })
 		{
-			if (!Registry->GetItemDefinition(Item))
+			if (!BlockRegistry->GetItemDefinition(Item))
 			{
 				Wrong.Add(Name(Item));
 			}
 		}
 		for (const EBlockType Ore : { EBlockType::TinOre, EBlockType::DeepslateTinOre })
 		{
-			const FBlockDefinition* Def = Registry->GetBlockDefinition(Ore);
+			const FBlockDefinition* Def = BlockRegistry->GetBlockDefinition(Ore);
 			if (!Def || !Def->bRequiresTool || Def->RequiredToolTier != EToolTier::Stone || Def->DropItemType != EItemType::RawTin)
 			{
 				Wrong.Add(StaticEnum<EBlockType>()->GetNameStringByValue((int64)Ore));
@@ -112,7 +101,7 @@ void AVoxelWorld::StartBowTest()
 		}
 		float Volume = 0.f;
 		float Pitch = 0.f;
-		if (!Registry->GetEventSound(TEXT("entity.arrow.shoot"), Volume, Pitch) || !Registry->GetEventSound(TEXT("entity.arrow.hit"), Volume, Pitch))
+		if (!BlockRegistry->GetEventSound(TEXT("entity.arrow.shoot"), Volume, Pitch) || !BlockRegistry->GetEventSound(TEXT("entity.arrow.hit"), Volume, Pitch))
 		{
 			Wrong.Add(TEXT("zvukovi entity.arrow.shoot/hit (Import Block Sounds)"));
 		}
@@ -147,7 +136,7 @@ void AVoxelWorld::StartBowTest()
 			TEXT("taljenje: sirovi kositar u kositrenu polugu (pec 200 tickova, visoka pec 100)"));
 
 		TArray<FLootDrop> Drops;
-		GetBlockDrops(EBlockType::TinOre, 0, EItemType::StonePickaxe, Drops);
+		World->GetBlockDrops(EBlockType::TinOre, 0, EItemType::StonePickaxe, Drops);
 		Check(Drops.Num() == 1 && Drops[0].Item == EItemType::RawTin && Drops[0].Count == 1,
 			FString::Printf(TEXT("plijen kositrene rude kamenom krampom: %d stavki (1 sirovi kositar)"), Drops.Num()));
 	}
@@ -174,10 +163,10 @@ void AVoxelWorld::StartBowTest()
 	{
 		Inventory->SetSlot(Index, EItemType::None, 0);
 	}
-	const int32 HandSlot = UInventoryComponent::HotbarStartIndex + Player->SelectedItemIndex;
-	const int32 HotbarArrows = UInventoryComponent::HotbarStartIndex + (Player->SelectedItemIndex + 4) % UInventoryComponent::HotbarSize;
+	const int32 HandSlot = UInventoryComponent::HotbarStartIndex + P->SelectedItemIndex;
+	const int32 HotbarArrows = UInventoryComponent::HotbarStartIndex + (P->SelectedItemIndex + 4) % UInventoryComponent::HotbarSize;
 	Inventory->SetSlot(HandSlot, EItemType::TinBow, 1);
-	if (UCharacterMovementComponent* Move = Player->GetCharacterMovement())
+	if (UCharacterMovementComponent* Move = P->GetCharacterMovement())
 	{
 		Move->Velocity = FVector::ZeroVector;
 	}
@@ -189,7 +178,7 @@ void AVoxelWorld::StartBowTest()
 	Inventory->SetSlot(0, EItemType::Arrow, 5);
 	Inventory->SetSlot(HotbarArrows, EItemType::Arrow, 3);
 	{
-		Player->SetUseInputForTest(true);
+		P->SimulateInput(ESimulatedInput::Use, true);
 		const bool bStarted = Bow->IsUsing();
 		Bow->TickBow(0.05f, EItemType::TinBow);
 		Bow->TickBow(0.05f, EItemType::TinBow);
@@ -237,11 +226,11 @@ void AVoxelWorld::StartBowTest()
 	Bow->bInaccuracy = true;
 
 	// Poligon visoko iznad igraca, za strijele koje se racunaju tick po tick (bez Ticka actora)
-	const FIntVector PlayerGrid = WorldToGrid(Player->GetActorLocation());
+	const FIntVector PlayerGrid = World->WorldToGrid(P->GetActorLocation());
 	const FIntVector Base = PlayerGrid + FIntVector(0, 0, 40);
-	const auto Launch = [this, Player](const FVector& Position, const FVector& Velocity, bool bCrit = false)
+	const auto Launch = [World, P](const FVector& Position, const FVector& Velocity, bool bCrit = false)
 	{
-		AArrowProjectile* Arrow = AArrowProjectile::Launch(this, Player, EItemType::Arrow, Position, Velocity, bCrit);
+		AArrowProjectile* Arrow = AArrowProjectile::Launch(World, P, EItemType::Arrow, Position, Velocity, bCrit);
 		if (Arrow)
 		{
 			Arrow->SetActorTickEnabled(false);
@@ -271,15 +260,15 @@ void AVoxelWorld::StartBowTest()
 	// 6. Pogodak bloka: zabije se 0.05 ispred stranice, brzina 0, tresenje 7, zvuk; stoji; padne kad blok nestane
 	{
 		const FIntVector Wall = Base + FIntVector(5, 2, 0);
-		SetBlockType(Wall.X, Wall.Y, Wall.Z, EBlockType::Stone);
+		World->SetBlockType(Wall.X, Wall.Y, Wall.Z, EBlockType::Stone);
 		const FVector Start = FVector(Base + FIntVector(0, 2, 0));
-		const int32 SoundsBefore = EventSoundsPlayed;
+		const int32 SoundsBefore = World->EventSoundsPlayed;
 		AArrowProjectile* Arrow = Launch(Start, FVector(3.0, 0.0, 0.0));
 		Arrow->SimulateTick();
 		Arrow->SimulateTick();
 		const bool bStuck = Arrow->bInGround && Arrow->ShakeTime == AArrowProjectile::ShakeTicks && Arrow->Velocity.IsZero()
 			&& FMath::IsNearlyEqual(Arrow->Position.X, Wall.X - 0.5 - 0.05, 1e-6);
-		const bool bSound = EventSoundsPlayed == SoundsBefore + 1 && LastEventSound == FName(TEXT("entity.arrow.hit"));
+		const bool bSound = World->EventSoundsPlayed == SoundsBefore + 1 && World->LastEventSound == FName(TEXT("entity.arrow.hit"));
 		const FVector StuckAt = Arrow->Position;
 		for (int32 Tick = 0; Tick < 20; Tick++)
 		{
@@ -289,7 +278,7 @@ void AVoxelWorld::StartBowTest()
 		Check(bStuck && bSound && bStays, FString::Printf(TEXT("pogodak bloka: x %.3f (%.3f), tresenje 7, zvuk %s, stoji 20 tickova %s"),
 			StuckAt.X, Wall.X - 0.55, bSound ? TEXT("da") : TEXT("ne"), bStays ? TEXT("da") : TEXT("ne")));
 
-		SetBlockType(Wall.X, Wall.Y, Wall.Z, EBlockType::Air);
+		World->SetBlockType(Wall.X, Wall.Y, Wall.Z, EBlockType::Air);
 		Arrow->SimulateTick();
 		const bool bFalling = !Arrow->bInGround;
 		for (int32 Tick = 0; Tick < 5; Tick++)
@@ -304,7 +293,7 @@ void AVoxelWorld::StartBowTest()
 	// 7. Zabijena strijela nestane nakon 1200 tickova
 	{
 		const FIntVector Wall = Base + FIntVector(5, 4, 0);
-		SetBlockType(Wall.X, Wall.Y, Wall.Z, EBlockType::Stone);
+		World->SetBlockType(Wall.X, Wall.Y, Wall.Z, EBlockType::Stone);
 		AArrowProjectile* Arrow = Launch(FVector(Base + FIntVector(0, 4, 0)), FVector(3.0, 0.0, 0.0));
 		Arrow->SimulateTick();
 		Arrow->SimulateTick();
@@ -315,15 +304,15 @@ void AVoxelWorld::StartBowTest()
 			Ticks++;
 		}
 		Check(Ticks == AArrowProjectile::DespawnTicks, FString::Printf(TEXT("zabijena strijela nestaje nakon %d tickova (1200)"), Ticks));
-		SetBlockType(Wall.X, Wall.Y, Wall.Z, EBlockType::Air);
+		World->SetBlockType(Wall.X, Wall.Y, Wall.Z, EBlockType::Air);
 	}
 
 	// 8. Voda: brzina * 0.6 prije pomaka, bez otpora zraka
 	{
 		FIntPoint Sea;
-		if (FindNearestSeaColumn(FIntPoint(PlayerGrid.X, PlayerGrid.Y), 8, Sea))
+		if (World->FindNearestSeaColumn(FIntPoint(PlayerGrid.X, PlayerGrid.Y), 8, Sea))
 		{
-			const FVector Start(Sea.X, Sea.Y, SeaLevel - 3.0);
+			const FVector Start(Sea.X, Sea.Y, World->SeaLevel - 3.0);
 			AArrowProjectile* Arrow = Launch(Start, FVector(1.0, 0.0, 0.0));
 			Arrow->SimulateTick();
 			const FVector Expected(0.6, 0.0, -0.05);
@@ -345,13 +334,13 @@ void AVoxelWorld::StartBowTest()
 		{
 			for (int32 Y = -1; Y <= 1; Y++)
 			{
-				SetBlockType(Floor.X + X, Floor.Y + Y, Floor.Z, EBlockType::Stone);
+				World->SetBlockType(Floor.X + X, Floor.Y + Y, Floor.Z, EBlockType::Stone);
 			}
 		}
-		ACreatureBase* Zombie = SpawnCreatureAtFeet(ZombieCreature, FVector(Floor.X + 6, Floor.Y, Floor.Z + 0.5), 90.f);
+		ACreatureBase* Zombie = World->SpawnCreatureAtFeet(ZombieCreature, FVector(Floor.X + 6, Floor.Y, Floor.Z + 0.5), 90.f);
 		if (Zombie)
 		{
-			const FBox Box = GetCharacterBox(Zombie);
+			const FBox Box = World->GetCharacterBox(Zombie);
 			const FVector Center = Box.GetCenter();
 			const float HealthBefore = Zombie->CurrentHealth;
 			AArrowProjectile* Arrow = Launch(Center - FVector(4.0, 0.0, 0.0), FVector(3.0, 0.0, 0.0));
@@ -372,7 +361,7 @@ void AVoxelWorld::StartBowTest()
 					Ticks, VelocityAtHit.Size(), Damage, Expected, HealthBefore, Zombie->CurrentHealth, bGone ? TEXT("da") : TEXT("ne")));
 
 			AArrowProjectile* Second = Launch(Center - FVector(4.0, 0.0, 0.0), FVector(3.0, 0.0, 0.0));
-			const FBox Box2 = GetCharacterBox(Zombie);
+			const FBox Box2 = World->GetCharacterBox(Zombie);
 			Second->Position = Box2.GetCenter() - FVector(1.0, 0.0, 0.0);
 			Second->SimulateTick();
 			const bool bDeflected = IsValid(Second) && !Second->IsActorBeingDestroyed() && !Second->bLastHitHurt && Second->Velocity.X < 0.0
@@ -394,21 +383,21 @@ void AVoxelWorld::StartBowTest()
 		{
 			for (int32 Y = -1; Y <= 1; Y++)
 			{
-				SetBlockType(Floor.X + X, Floor.Y + Y, Floor.Z, EBlockType::Air);
+				World->SetBlockType(Floor.X + X, Floor.Y + Y, Floor.Z, EBlockType::Air);
 			}
 		}
 	}
 
 	// 10. Pokupljanje: strijela zabijena kraj igraca, pokupi se kad se prestane tresti (7 tickova)
 	{
-		const FVector Feet = Player->GetActorLocation();
-		const FIntVector Cell = WorldToGrid(Feet);
-		Player->SetActorLocation(FVector(GridToWorld(Cell.X, Cell.Y, 0).X, GridToWorld(Cell.X, Cell.Y, 0).Y, Feet.Z));
-		const FBox PlayerBox = GetCharacterBox(Player);
+		const FVector Feet = P->GetActorLocation();
+		const FIntVector Cell = World->WorldToGrid(Feet);
+		P->SetActorLocation(FVector(World->GridToWorld(Cell.X, Cell.Y, 0).X, World->GridToWorld(Cell.X, Cell.Y, 0).Y, Feet.Z));
+		const FBox PlayerBox = World->GetCharacterBox(P);
 		const FVector Center = PlayerBox.GetCenter();
 		const FIntVector Wall(Cell.X + 2, Cell.Y, FMath::FloorToInt(Center.Z + 0.5));
-		const EBlockType WallBefore = GetBlockTypeAt(Wall);
-		SetBlockType(Wall.X, Wall.Y, Wall.Z, EBlockType::Stone);
+		const EBlockType WallBefore = World->GetBlockTypeAt(Wall);
+		World->SetBlockType(Wall.X, Wall.Y, Wall.Z, EBlockType::Stone);
 		const int32 CountBefore = Inventory->GetItemCount(EItemType::Arrow);
 		const int32 PickedBefore = AArrowProjectile::PickedUpCount;
 		AArrowProjectile* Arrow = Launch(FVector(Center.X, Center.Y, Center.Z), FVector(1.0, 0.0, 0.0));
@@ -431,12 +420,12 @@ void AVoxelWorld::StartBowTest()
 		{
 			Arrow->Destroy();
 		}
-		SetBlockType(Wall.X, Wall.Y, Wall.Z, WallBefore);
+		World->SetBlockType(Wall.X, Wall.Y, Wall.Z, WallBefore);
 	}
 
 	// 11. Pravi hitac iz ruke prema tlu, s Tickom actora: strijela se zabije u teren
 	Inventory->SetSlot(HandSlot, EItemType::TinBow, 1);
-	if (APlayerController* Controller = Cast<APlayerController>(Player->GetController()))
+	if (APlayerController* Controller = Cast<APlayerController>(P->GetController()))
 	{
 		Controller->SetControlRotation(FRotator(-35.f, 0.f, 0.f));
 	}
@@ -446,12 +435,13 @@ void AVoxelWorld::StartBowTest()
 		Bow->TickBow(0.05f, EItemType::TinBow);
 	}
 	TWeakObjectPtr<AArrowProjectile> Live = Bow->ReleaseUsing();
-	FTimerHandle Handle;
-	GetWorldTimerManager().SetTimer(Handle, FTimerDelegate::CreateLambda([R, Check, Live]()
+	Schedule(2.0f, [this, Live]()
 		{
 			const bool bStuck = Live.IsValid() && Live->bInGround;
 			Check(bStuck, FString::Printf(TEXT("hitac iz ruke prema tlu: nakon 2 s zabijena u teren %s (%d tickova)"),
 				bStuck ? TEXT("da") : TEXT("ne"), Live.IsValid() ? Live->TicksAlive : -1));
-			UE_LOG(LogVoxelPlayer, Log, TEXT("[BOW] test GOTOVO: neuspjelih provjera %d -> %s"), R->Failures, R->Failures == 0 ? TEXT("OK") : TEXT("FAIL"));
-		}), 2.0f, false);
+			Finish();
+		});
 }
+
+#endif
