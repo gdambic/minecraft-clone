@@ -53,7 +53,6 @@ namespace
 bool AVoxelWorld::GetCavePlantPlacement(const FBlockDefinition& Def, const FIntVector& Pos, const TArray<FIntVector>& Directions,
 	const FIntVector& Horizontal, EBlockType& OutType, uint16& OutState)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
 		return false;
@@ -138,7 +137,6 @@ bool AVoxelWorld::GetCavePlantPlacement(const FBlockDefinition& Def, const FIntV
 
 bool AVoxelWorld::UpdateCavePlantShape(const FIntVector& Pos, EBlockType Type, uint16 State)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
 	{
@@ -221,7 +219,6 @@ bool AVoxelWorld::UpdateCavePlantShape(const FIntVector& Pos, EBlockType Type, u
 void AVoxelWorld::TickCocoa(const FIntVector& Pos, uint16 State)
 {
 	// CocoaBlock.randomTick: level.random.nextInt(5) == 0 i age < 2 -> age + 1 (setBlock s flagom 2, bez obavijesti)
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(EBlockType::Cocoa) : nullptr;
 	if (!Def || BlockTickRandom.RandHelper(5) != 0)
 	{
@@ -239,7 +236,6 @@ void AVoxelWorld::TickCaveVines(const FIntVector& Pos, uint16 State)
 	// GrowingPlantHeadBlock.randomTick: age < 25 i nextDouble() < 0.1 -> u zrak ispod (canGrowInto: isAir) dode vrh
 	// starosti age + 1 (getGrowIntoState: cycle), a CaveVinesBlock mu doda bobice s 0.11 (setBlockAndUpdate). Stari
 	// vrh tada postane tijelo (updateShape).
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(EBlockType::CaveVines) : nullptr;
 	if (!Def)
 	{
@@ -264,7 +260,6 @@ void AVoxelWorld::PlayCavePlantSound(const FIntVector& Pos, FName Event)
 {
 	// Level.playSound s visinom Mth.randomBetween(random, 0.8, 1.2) (CaveVines.use, BigDripleafBlock.playTiltSound);
 	// visina i glasnoca samplea iz sounds.json se mnoze s njom
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	float Volume = 1.f;
 	float Pitch = 1.f;
 	if (USoundBase* Sound = Registry ? Registry->GetEventSound(Event, Volume, Pitch) : nullptr)
@@ -278,7 +273,6 @@ bool AVoxelWorld::HarvestCaveVines(const FIntVector& Pos)
 	// CaveVines.use: s bobicama plijen tablice harvest/cave_vine (Block.popResource), zvuk branja i berries=false
 	// (setBlock s flagom 2); bez bobica PASS
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && IsCaveVines(Type) ? Registry->GetBlockDefinition(Type) : nullptr;
 	const uint16 State = GetBlockStateAt(Pos);
 	if (!Def || !Def->GetValue(State, BSP::Berries))
@@ -327,7 +321,6 @@ void AVoxelWorld::GrowBamboo(const FIntVector& Pos, uint16 State, int32 Age)
 	// BambooStalkBlock.growBamboo (Age je visina stabljike): lisce novog vrha je malo iznad bambusa bez lisca, a
 	// veliko iznad bambusa s liscem; tada blok ispod dobije malo, a dva ispod nikakvo. Novi vrh je star ako je
 	// ovaj star ili je dva ispod bambus; stage 1 (prestaje rasti) od visine 11 u cetvrtini slucajeva i na 15
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(EBlockType::Bamboo) : nullptr;
 	if (!Def)
 	{
@@ -383,7 +376,6 @@ void AVoxelWorld::PlaceBigDripleafWithRandomHeight(const FIntVector& Pos, const 
 {
 	// BigDripleafBlock.placeWithRandomHeight: visina Mth.nextInt(random, 2, 5) koliko celija od Pos prema gore ima
 	// mjesta, stabljike do predzadnje, list na vrhu (BigDripleafStemBlock.place i BigDripleafBlock.place, flag 3)
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Leaf = Registry ? Registry->GetBlockDefinition(EBlockType::BigDripleaf) : nullptr;
 	const FBlockDefinition* Stem = Registry ? Registry->GetBlockDefinition(EBlockType::BigDripleafStem) : nullptr;
 	if (!Leaf || !Stem)
@@ -496,7 +488,6 @@ void AVoxelWorld::PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDe
 	case EBoneMealType::BambooSapling:
 	{
 		// BambooSaplingBlock.growBamboo: iznad bambus s malim liscem (flag 3); mladica tada postane bambus (updateShape)
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Bamboo = Registry ? Registry->GetBlockDefinition(EBlockType::Bamboo) : nullptr;
 		if (Bamboo)
 		{
@@ -515,7 +506,6 @@ void AVoxelWorld::PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDe
 		{
 			Top += Up;
 		}
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Leaf = Registry ? Registry->GetBlockDefinition(EBlockType::BigDripleaf) : nullptr;
 		const FBlockDefinition* Stem = Registry ? Registry->GetBlockDefinition(EBlockType::BigDripleafStem) : nullptr;
 		if (!Leaf || !Stem || GetBlockTypeAt(Top) != EBlockType::BigDripleaf || !CanPlaceBigDripleafAt(Top + Up))
@@ -562,7 +552,6 @@ void AVoxelWorld::PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDe
 void AVoxelWorld::SetDripleafTilt(const FIntVector& Pos, uint16 State, ETilt Tilt, const TCHAR* Sound)
 {
 	// BigDripleafBlock.setTiltAndScheduleTick: nagib (setBlock s flagom 2), zvuk ako ga ima, tick za sljedeci nagib
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(EBlockType::BigDripleaf) : nullptr;
 	if (!Def)
 	{
@@ -585,7 +574,6 @@ void AVoxelWorld::TickBigDripleaf(const FIntVector& Pos, uint16 State)
 {
 	// BigDripleafBlock.tick (bez redstonea): unstable -> partial i partial -> full uz zvuk naginjanja, full -> none
 	// (resetTilt: zvuk podizanja)
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(EBlockType::BigDripleaf) : nullptr;
 	if (!Def)
 	{
@@ -611,7 +599,6 @@ void AVoxelWorld::TickDripleafEntities()
 	// BigDripleafBlock.entityInside za svaki lik (Entity.checkInsideBlocks: celije koje dodiruje njegova kutija,
 	// smanjena za 1e-5): list bez nagiba se pocne naginjati kad lik stoji na tlu i stopala su mu iznad 11 / 16
 	// celije lista (canEntityTilt). Tick likova i tick blokova su u Minecraftu oba 20 u sekundi.
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(EBlockType::BigDripleaf) : nullptr;
 	if (!Def || !GetWorld())
 	{

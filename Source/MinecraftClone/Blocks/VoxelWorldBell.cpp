@@ -87,7 +87,6 @@ namespace
 bool AVoxelWorld::RingBellAt(const FIntVector& Pos, const FVector& HitLocation, const FVector& HitNormal)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && BehaviorByType[(uint16)Type] == EBlockBehavior::Bell ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
 	{
@@ -140,7 +139,6 @@ ABlockPartActor* AVoxelWorld::GetBellBodyActor(const FIntVector& Pos) const
 
 void AVoxelWorld::TickBells()
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
 		return;
@@ -173,7 +171,6 @@ void AVoxelWorld::TickBells()
 
 void AVoxelWorld::StartBellBody(const FIntVector& Pos, FBellSwing& Swing)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const EBlockType Type = GetBlockTypeAt(Pos);
 	const FBlockDefinition* Def = Registry && BehaviorByType[(uint16)Type] == EBlockBehavior::Bell ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
@@ -221,7 +218,6 @@ void AVoxelWorld::StartBellBody(const FIntVector& Pos, FBellSwing& Swing)
 
 void AVoxelWorld::UpdateBellVisuals(float Partial)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry || BellSwings.Num() == 0)
 	{
 		return;
@@ -243,7 +239,6 @@ void AVoxelWorld::UpdateBellVisuals(float Partial)
 
 void AVoxelWorld::StopBellsInChunk(const FIntPoint& Coord)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	for (auto It = BellSwings.CreateIterator(); It; ++It)
 	{
 		if (GridToChunk(It.Key()) != Coord)

@@ -35,7 +35,6 @@ void AVoxelWorld::TickBuddingAmethyst(const FIntVector& Pos)
 	{
 		return;
 	}
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
 		return;

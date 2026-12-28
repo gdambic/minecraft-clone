@@ -13,9 +13,11 @@
 #include "Math/RandomStream.h"
 #include "VoxelPerfRecorder.h"
 #include "VoxelConstants.h"
+#include "VoxelLevel.h"
 #include "VoxelWorld.generated.h"
 
 class ABlock;
+class UBlockRegistry;
 class AZombie;
 class AMobBase;
 class UInstancedStaticMeshComponent;
@@ -118,7 +120,7 @@ enum class ESignUse : uint8
  * je GetBlockTypeAt / SetBlockType / PlaceBlockAt / DestroyBlockAt.
  */
 UCLASS()
-class MINECRAFTCLONE_API AVoxelWorld : public AActor
+class MINECRAFTCLONE_API AVoxelWorld : public AActor, public IVoxelLevelAccessor
 {
 	GENERATED_BODY()
 
@@ -187,6 +189,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World|Water")
 	TSoftObjectPtr<UMaterialInterface> UnderwaterMaterial;
 
+	virtual void PostInitializeComponents() override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
@@ -404,7 +407,7 @@ public:
 	 * leaf decay. bDropItems=false je lom bez dropa (kopanje bez alata koji blok
 	 * zahtijeva). Sadrzaj bloka (pec) ispadne uvijek.
 	 */
-	void DestroyBlockAt(FIntVector Pos, bool bDropItems = true, EItemType Tool = EItemType::None, bool bByEntity = false);
+	virtual void DestroyBlockAt(FIntVector Pos, bool bDropItems = true, EItemType Tool = EItemType::None, bool bByEntity = false) override;
 
 	/**
 	 * Plijen bloka razbijenog predmetom Tool (Block.getDrops): Minecraftova tablica
@@ -545,22 +548,25 @@ public:
 	 */
 	void SetBlockCrack(uint32 BreakerId, FIntVector Pos, int32 Stage);
 
+	/** Registar blokova i predmeta koji svijet koristi; nullptr izvan igre */
+	UBlockRegistry* GetRegistry() const { return Registry; }
+
 	/** Tip bloka iz podataka chunka; Air ako chunk nije ucitan ili je celija prazna. */
 	UFUNCTION(Category = "World")
-	EBlockType GetBlockTypeAt(FIntVector GridPosition) const;
+	virtual EBlockType GetBlockTypeAt(FIntVector GridPosition) const override;
 
 	/**
 	 * Stanje bloka na poziciji: indeks stanja unutar njegove vrste (npr. smjer
 	 * zidne baklje). 0 ako chunk nije ucitan ili blok nema svojstava.
 	 */
-	uint16 GetBlockStateAt(FIntVector GridPosition) const;
+	virtual uint16 GetBlockStateAt(FIntVector GridPosition) const override;
 
 	/**
 	 * Razina svjetla blokova u celiji, 0..15 (Minecraft block light): baklja
 	 * daje 14, svaki korak kroz zrak jedan manje, kroz pune blokove ne prolazi.
 	 */
 	UFUNCTION(BlueprintPure, Category = "World")
-	int32 GetBlockLightAt(FIntVector GridPosition) const;
+	virtual int32 GetBlockLightAt(FIntVector GridPosition) const override;
 
 	/**
 	 * Svjetlina od svjetla blokova na mjestu u svijetu, po Minecraftovoj krivulji
@@ -599,7 +605,7 @@ public:
 	 * špilju niže od GetTerrainHeightAt. Za postavljanje igrača i mobova na tlo.
 	 */
 	UFUNCTION(BlueprintPure, Category = "World")
-	int32 GetGroundHeightAt(int32 X, int32 Y) const;
+	virtual int32 GetGroundHeightAt(int32 X, int32 Y) const override;
 
 	/** Je li generirana ćelija izdubljena špiljom (FChunkGenerator::IsCaveCell). */
 	bool IsCaveCellAt(FIntVector GridPosition) const;
@@ -629,7 +635,7 @@ public:
 	void EnsureNeighborVisuals(const FIntVector& GridPosition);
 
 	UFUNCTION(Category = "World")
-	void SetBlockType(int32 X, int32 Y, int32 Z, EBlockType NewType, uint16 NewState = 0);
+	virtual void SetBlockType(int32 X, int32 Y, int32 Z, EBlockType NewType, uint16 NewState = 0) override;
 
 	UFUNCTION(BlueprintCallable, Category = "World")
 	FVector GridToWorld(int32 X, int32 Y, int32 Z);
@@ -639,7 +645,7 @@ public:
 	 * je pozicija zauzeta, chunk nije ucitan ili blok tu ne moze opstati.
 	 */
 	UFUNCTION(Category = "World")
-	bool PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint16 State = 0);
+	virtual bool PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint16 State = 0) override;
 
 	/**
 	 * Postavi blok iz predmeta u celiju GridPosition, kao Minecraftov BlockItem.
@@ -685,7 +691,7 @@ public:
 	 * Promijeni stanje bloka na Pos (vrsta ostaje ista): podaci, svjetlo koje
 	 * blok daje i izgled. Pec time pali i gasi vatru. Vraca false ako se nista nije promijenilo.
 	 */
-	bool SetBlockStateAt(FIntVector GridPosition, uint16 NewState);
+	virtual bool SetBlockStateAt(FIntVector GridPosition, uint16 NewState) override;
 
 	// === SADRZAJ BLOKA (VoxelWorldFurnace.cpp) ===
 
@@ -695,7 +701,7 @@ public:
 	 * nema sadrzaj ili chunk nije ucitan. Pokazivac vrijedi dok se ne doda ili ne
 	 * ukloni neki drugi sadrzaj.
 	 */
-	FBlockEntity* GetBlockEntity(FIntVector GridPosition, bool bCreate = true);
+	virtual FBlockEntity* GetBlockEntity(FIntVector GridPosition, bool bCreate = true) override;
 
 	// === TEKST NA ZNAKU (VoxelWorldSignText.cpp, Docs/PLAN_AllBlocks.md, dio 4f2) ===
 
@@ -840,7 +846,7 @@ public:
 	 * DelayTicks tickova (20 u sekundi), ako tada na tom mjestu jos bude ista
 	 * vrsta bloka. Isti blok ceka najvise jedan tick.
 	 */
-	void ScheduleBlockTick(const FIntVector& Pos, int32 DelayTicks);
+	virtual void ScheduleBlockTick(const FIntVector& Pos, int32 DelayTicks) override;
 
 	/** Koliko nasumicnih celija po odsjecku chunka dobije priliku u svakom ticku (Minecraftov randomTickSpeed) */
 	UPROPERTY(EditAnywhere, Category = "World|Ticks")
@@ -1217,6 +1223,10 @@ private:
 	 * Pripadaju registryju (FBlockStateCache); dok ga svijet ne dohvati u BuildBlockAssetCache,
 	 * vrijede zadane. Pokazivaci ispod su precaci na nizove tablice, postavlja ih BindStateCache.
 	 */
+	/** Registar blokova i predmeta: dohvaca se jednom, u PostInitializeComponents; nullptr izvan igre (editor) */
+	UPROPERTY(Transient)
+	TObjectPtr<UBlockRegistry> Registry;
+
 	const FBlockStateCache* StateCache = &FBlockStateCache::GetDefault();
 	void BindStateCache(const FBlockStateCache& Cache);
 

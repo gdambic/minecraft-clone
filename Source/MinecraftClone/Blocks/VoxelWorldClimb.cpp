@@ -3,7 +3,7 @@
 // handleOnClimbable, travel); test je u Tests/ClimbTest.cpp. Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
-#include "EngineUtils.h"
+#include "VoxelWorldSubsystem.h"
 #include "FirstPersonCharacter.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
@@ -32,9 +32,9 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelLightWatchCmd(
 	TEXT("Baklja uz igraca koji miruje: biljezi promjene svjetla koje dobiva predmet u ruci."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
+			if (AVoxelWorld* VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(World))
 			{
-				TWeakObjectPtr<AVoxelWorld> Weak = *It;
+				TWeakObjectPtr<AVoxelWorld> Weak = VoxelWorld;
 				FTimerHandle StartHandle;
 				World->GetTimerManager().SetTimer(StartHandle, FTimerDelegate::CreateLambda([Weak, World]()
 				{
@@ -87,6 +87,5 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelLightWatchCmd(
 					World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
 						[]() { FPlatformMisc::RequestExit(false); }), 9.0f, false);
 				}
-				break;
 			}
 		}));

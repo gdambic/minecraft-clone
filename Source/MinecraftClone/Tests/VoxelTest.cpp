@@ -3,11 +3,11 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BlockRegistry.h"
-#include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 #include "VoxelWorld.h"
+#include "VoxelWorldSubsystem.h"
 
 FVoxelTest::FVoxelTest(const TCHAR* InTag, const FLogCategoryBase& InCategory)
 	: Tag(InTag)
@@ -17,19 +17,20 @@ FVoxelTest::FVoxelTest(const TCHAR* InTag, const FLogCategoryBase& InCategory)
 
 void FVoxelTest::RunCommand(const TSharedRef<FVoxelTest>& Test, const TArray<FString>& Args, UWorld* World, float QuitDelay)
 {
-	for (TActorIterator<AVoxelWorld> It(World); It; ++It)
+	AVoxelWorld* VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(World);
+	if (!VoxelWorld)
 	{
-		Test->VoxelWorld = *It;
-		Test->Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(World, 0));
-		Test->Registry = UBlockRegistry::Get(*It);
-		const float Duration = Test->Run(Args);
-		if (!GIsEditor)
-		{
-			FTimerHandle QuitHandle;
-			World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
-				[]() { FPlatformMisc::RequestExit(false); }), Duration + QuitDelay, false);
-		}
-		break;
+		return;
+	}
+	Test->VoxelWorld = VoxelWorld;
+	Test->Player = Cast<AFirstPersonCharacter>(UGameplayStatics::GetPlayerPawn(World, 0));
+	Test->Registry = VoxelWorld->GetRegistry();
+	const float Duration = Test->Run(Args);
+	if (!GIsEditor)
+	{
+		FTimerHandle QuitHandle;
+		World->GetTimerManager().SetTimer(QuitHandle, FTimerDelegate::CreateLambda(
+			[]() { FPlatformMisc::RequestExit(false); }), Duration + QuitDelay, false);
 	}
 }
 

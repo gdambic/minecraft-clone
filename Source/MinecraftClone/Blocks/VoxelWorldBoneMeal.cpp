@@ -78,7 +78,7 @@ bool AVoxelWorld::ApplyBoneMeal(FIntVector Pos)
 	PerformBoneMeal(Pos, Type, State);
 
 	// LevelEventHandler 1505: SoundEvents.BONE_MEAL_USE, glasnoca i visina 1 (sampleu jos one iz sounds.json)
-	if (UBlockRegistry* Registry = UBlockRegistry::Get(this))
+	if (Registry)
 	{
 		float Volume = 1.f;
 		float Pitch = 1.f;
@@ -92,7 +92,6 @@ bool AVoxelWorld::ApplyBoneMeal(FIntVector Pos)
 
 bool AVoxelWorld::IsValidBoneMealTarget(const FIntVector& Pos, EBlockType Type, uint16 State) const
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
 	{
@@ -189,7 +188,6 @@ bool AVoxelWorld::IsValidBoneMealTarget(const FIntVector& Pos, EBlockType Type, 
 
 void AVoxelWorld::PerformBoneMeal(const FIntVector& Pos, EBlockType Type, uint16 State)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
 	{
@@ -242,7 +240,7 @@ void AVoxelWorld::PerformBoneMeal(const FIntVector& Pos, EBlockType Type, uint16
 	{
 		// TallFlowerBlock: Block.popResource(level, pos, new ItemStack(this)) - pomak do 0.25 bloka po osi
 		const float Jitter = BlockSize * 0.25f;
-		AItemDrop::SpawnItemDrop(this, UInventoryComponent::BlockTypeToItemType(Type), GridToWorld(Pos.X, Pos.Y, Pos.Z)
+		AItemDrop::SpawnItemDrop(this, Registry->GetItemTypeForBlock(Type), GridToWorld(Pos.X, Pos.Y, Pos.Z)
 			+ FVector(FMath::FRandRange(-Jitter, Jitter), FMath::FRandRange(-Jitter, Jitter), FMath::FRandRange(-Jitter, Jitter)));
 		break;
 	}
@@ -284,7 +282,7 @@ void AVoxelWorld::PerformBoneMeal(const FIntVector& Pos, EBlockType Type, uint16
 		else
 		{
 			const float Jitter = BlockSize * 0.25f;
-			AItemDrop::SpawnItemDrop(this, UInventoryComponent::BlockTypeToItemType(Type), GridToWorld(Pos.X, Pos.Y, Pos.Z)
+			AItemDrop::SpawnItemDrop(this, Registry->GetItemTypeForBlock(Type), GridToWorld(Pos.X, Pos.Y, Pos.Z)
 				+ FVector(FMath::FRandRange(-Jitter, Jitter), FMath::FRandRange(-Jitter, Jitter), FMath::FRandRange(-Jitter, Jitter)));
 		}
 		break;
@@ -339,7 +337,6 @@ void AVoxelWorld::GrowGrassBoneMeal(const FIntVector& Pos)
 	// (x i z za -1..1, y za (nextInt(3) - 1) * nextInt(3) / 2); prekine se kad ispod nije travnati blok ili
 	// je celija puna kocka. Na niskoj travi je 1 od 10 da i ona dobije brasno. U praznu celiju ide u 1 od 8
 	// cvijet bioma, inace niska trava (placed_feature/grass_bonemeal: single_piece_of_grass).
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const EBlockType GrassType = GetBlockTypeAt(Pos);
 	const FIntVector Up(0, 0, 1);
 	for (int32 Attempt = 0; Attempt < 128; Attempt++)
@@ -425,7 +422,6 @@ bool AVoxelWorld::PlaceFeatureBlock(const FIntVector& Pos, EBlockType Type, uint
 {
 	// SimpleBlockFeature.place: blok samo gdje opstaje; dvostruka biljka samo ako je iznad zrak (placeAt), blijedi
 	// tepih kao MossyCarpetBlock.placeAt
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || !CanBlockSurvive(Type, State, Pos))
 	{
@@ -463,7 +459,6 @@ TArray<FIntVector> AVoxelWorld::PlaceVegetationPatch(const FIntVector& Origin, c
 {
 	// Prepisano iz bytecodea VegetationPatchFeature (place, placeGroundPatch, placeGround, distributeVegetation)
 	// za povrsinu floor: smjer povrsine je dolje, suprotni gore
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	FRandomStream& Random = BoneMealRandom;
 	const FIntVector Down(0, 0, -1);
 	const FIntVector Up(0, 0, 1);
@@ -581,7 +576,6 @@ bool AVoxelWorld::IsCollisionFullBlock(const FIntVector& Pos) const
 	// Kolizija po stanju (iz dumpa) je puna kocka ako jedna kutija pokriva celiju; blok bez modela s
 	// kolizijom je kocka; blok s modelom (dvostruka ploca) gleda obris svog modela
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || !Def->bHasCollision)
 	{
@@ -615,7 +609,6 @@ void AVoxelWorld::SpawnBoneMealParticles(const FIntVector& Pos, EBlockType Type,
 	// BoneMealItem.addGrowthParticles: NEIGHBOR_SPREADER (travnati blok) iznad bloka 3 * Count iskri u
 	// kvadru 6 x 1 x 6, samo nad blokom koji nije zrak; GROWER (ostali) Count iskri u celiji, do vrha
 	// obrisa (spawnParticleInBlock). getParticlePos: travnati blok iznad, lisce mangrove i korijen ispod.
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || Def->BoneMeal.Type == EBoneMealType::None)
 	{

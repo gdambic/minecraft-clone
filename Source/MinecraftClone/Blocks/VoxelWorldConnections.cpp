@@ -61,7 +61,6 @@ bool AVoxelWorld::IsBottomFaceCovering(const FIntVector& Pos, const float Rect[4
 	// WallBlock.isCovered(above.getCollisionShape().getFaceShape(DOWN), test): tlocrt donje
 	// stranice bloka iznad pokriva cijeli testni pravokutnik
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Type != EBlockType::Air && Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || !Def->bHasCollision)
 	{
@@ -115,7 +114,6 @@ bool AVoxelWorld::IsBottomFaceCovering(const FIntVector& Pos, const float Rect[4
 
 bool AVoxelWorld::IsClimbableAt(const FIntVector& Pos, FIntVector* OutFacing) const
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const EBlockType Type = GetBlockTypeAt(Pos);
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
@@ -180,16 +178,15 @@ bool AVoxelWorld::IsModelPassable(const FBlockDefinition& Def, int32 ModelIndex)
 bool AVoxelWorld::IsDoorHingeRight(const FIntVector& Pos, const FIntVector& Horizontal, const FVector* HitLocation) const
 {
 	// DoorBlock.getHinge (provjereno u bytecodeu)
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FIntVector Left = CounterClockWise(Horizontal);
 	const FIntVector Right = Left * -1;
 	const FIntVector Up(0, 0, 1);
-	const auto Full = [this, Registry](const FIntVector& At)
+	const auto Full = [this](const FIntVector& At)
 	{
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(GetBlockTypeAt(At)) : nullptr;
 		return Def && Def->bHasCollision && Def->bFullCube;
 	};
-	const auto LowerDoor = [this, Registry](const FIntVector& At)
+	const auto LowerDoor = [this](const FIntVector& At)
 	{
 		const EBlockType Type = GetBlockTypeAt(At);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
@@ -218,7 +215,6 @@ bool AVoxelWorld::IsDoorHingeRight(const FIntVector& Pos, const FIntVector& Hori
 
 uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, uint16 State) const
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || !IsConnecting(Def->Behavior))
 	{
@@ -398,10 +394,9 @@ EStairsShape AVoxelWorld::GetStairsShape(const FIntVector& Pos, const FBlockDefi
 	// StairBlock.getStairsShape (provjereno u bytecodeu): stepenica ispred s istom polovicom i
 	// okomitim smjerom daje vanjski kut, stepenica iza unutarnji; canTakeShape: susjed s druge
 	// strane nije stepenica istog smjera i polovice
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FIntVector Facing = Def.GetValue(State, BSP::Facing);
 	const EHalf Half = Def.GetValue(State, BSP::Half);
-	const auto StairAt = [this, Registry](const FIntVector& At, FIntVector& OutFacing, EHalf& OutHalf)
+	const auto StairAt = [this](const FIntVector& At, FIntVector& OutFacing, EHalf& OutHalf)
 	{
 		const EBlockType Type = GetBlockTypeAt(At);
 		const FBlockDefinition* Other = Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
@@ -451,7 +446,6 @@ void AVoxelWorld::UpdateConnections(const FIntVector& Pos)
 	// postane njeno stanje s vlastitom polovicom, pa i njena vrsta (bakrena vrata koja oksidiraju ili dobiju vosak)
 	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Door)
 	{
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const TOptional<EDoubleBlockHalf> Half = Def ? Def->GetOptionalValue(State, BSP::DoubleBlockHalf) : TOptional<EDoubleBlockHalf>();
 		const FIntVector Other = Pos + FIntVector(0, 0, Half.Get(EDoubleBlockHalf::Upper) == EDoubleBlockHalf::Lower ? 1 : -1);
@@ -468,7 +462,6 @@ void AVoxelWorld::UpdateConnections(const FIntVector& Pos)
 	// kao blok bez alata, kao updateOrDestroy)
 	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Door || BehaviorByType[(uint16)Type] == EBlockBehavior::DoublePlant)
 	{
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const FIntVector Above = Pos + FIntVector(0, 0, 1);
 		if (Def && Def->GetValue(State, BSP::DoubleBlockHalf) == EDoubleBlockHalf::Lower

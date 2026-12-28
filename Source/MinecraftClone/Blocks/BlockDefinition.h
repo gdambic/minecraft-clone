@@ -284,7 +284,7 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	EBlockType BlockType = EBlockType::Air;
 
 	/**
-	 * Predmet bloka za BlockTypeToItemType. Pri lomu ispada ono sto kaze
+	 * Predmet bloka za UBlockRegistry::GetItemTypeForBlock. Pri lomu ispada ono sto kaze
 	 * Minecraftova tablica plijena (Content/Data/LootTables, LootTable.h); samo blok
 	 * bez tablice (Limestone) ispusti jedan komad ovog predmeta.
 	 */

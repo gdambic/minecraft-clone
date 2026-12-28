@@ -1,6 +1,6 @@
 #include "VoxelCharacterMovement.h"
+#include "VoxelWorldSubsystem.h"
 #include "Components/CapsuleComponent.h"
-#include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "VoxelWorld.h"
 #include "BlockRegistry.h"
@@ -77,23 +77,15 @@ float UVoxelCharacterMovement::MinecraftSlimeBounceHeight(float FallBlocks)
 	return (float)Rise;
 }
 
-AVoxelWorld* UVoxelCharacterMovement::FindVoxelWorld() const
+void UVoxelCharacterMovement::OnRegister()
 {
-	if (!VoxelWorld.IsValid())
-	{
-		for (TActorIterator<AVoxelWorld> It(GetWorld()); It; ++It)
-		{
-			VoxelWorld = *It;
-			break;
-		}
-	}
-	return VoxelWorld.Get();
+	Super::OnRegister();
+	Registry = UBlockRegistry::Get(this);
 }
 
 const FBlockDefinition* UVoxelCharacterMovement::GetBlockUnder(const FHitResult& FloorHit) const
 {
-	AVoxelWorld* World = FindVoxelWorld();
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	AVoxelWorld* World = UVoxelWorldSubsystem::GetVoxelWorld(this);
 	if (!World || !Registry || !FloorHit.bBlockingHit || !UpdatedComponent)
 	{
 		return nullptr;
@@ -119,8 +111,7 @@ FVector UVoxelCharacterMovement::GetMoveInput() const
 
 bool UVoxelCharacterMovement::IsInCobweb() const
 {
-	AVoxelWorld* World = FindVoxelWorld();
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	AVoxelWorld* World = UVoxelWorldSubsystem::GetVoxelWorld(this);
 	if (!World || !Registry || !UpdatedComponent)
 	{
 		return false;
@@ -247,7 +238,8 @@ void UVoxelCharacterMovement::CalcVelocity(float DeltaTime, float Friction, bool
 float UVoxelCharacterMovement::GetScaffoldingFloor(const FVector& CapsuleLocation, float MinZ) const
 {
 	const ACharacter* Character = CharacterOwner;
-	if (!bStandsOnScaffolding || !FindVoxelWorld() || !Character || bCreativeFlying)
+	const AVoxelWorld* VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(this);
+	if (!bStandsOnScaffolding || !VoxelWorld || !Character || bCreativeFlying)
 	{
 		return -MAX_flt;
 	}

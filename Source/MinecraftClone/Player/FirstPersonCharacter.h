@@ -273,6 +273,10 @@ protected:
 	UPROPERTY(BlueprintReadOnly, Category = "Block Interaction")
 	AVoxelWorld* VoxelWorld;
 
+	/** Registar blokova i predmeta: dohvaca se jednom, u BeginPlay */
+	UPROPERTY(Transient)
+	TObjectPtr<class UBlockRegistry> Registry;
+
 
 	// === MELEE COMBAT ===
 

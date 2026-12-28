@@ -231,18 +231,6 @@ public:
 	UFUNCTION(Category = "Inventory")
 	bool HasItem(EItemType Type, int32 Amount = 1) const;
 
-	/** Konvertira EItemType u EBlockType (vraća Air ako nije moguće postaviti) */
-	UFUNCTION(Category = "Inventory")
-	static EBlockType ItemTypeToBlockType(EItemType ItemType);
-
-	/** Konvertira EBlockType u EItemType (vraća None ako nema odgovarajući item) */
-	UFUNCTION(Category = "Inventory")
-	static EItemType BlockTypeToItemType(EBlockType BlockType);
-
-	/** Provjerava može li se ItemType postaviti kao blok */
-	UFUNCTION(Category = "Inventory")
-	static bool CanItemBePlaced(EItemType ItemType);
-
 	/** Maksimalna velicina stacka za item (iz Items.json preko BlockRegistry-ja; fallback 64) */
 	UFUNCTION(Category = "Inventory")
 	int32 GetMaxStackSize(EItemType ItemType) const;

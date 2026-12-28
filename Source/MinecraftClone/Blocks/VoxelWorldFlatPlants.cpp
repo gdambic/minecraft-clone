@@ -86,7 +86,6 @@ bool AVoxelWorld::IsCollisionFaceFull(const FIntVector& Pos, const FIntVector& F
 	// Block.isFaceFull(getCollisionShape, Face): kolizija stanja pokriva cijelu stranicu celije. Blok s
 	// Minecraftovom kolizijom po stanju gleda svoje kutije, ostali obris stanja; blok bez kolizije nema stranicu
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || !Def->bHasCollision)
 	{
@@ -155,7 +154,6 @@ bool AVoxelWorld::CanVineSupportAtFace(const FIntVector& Pos, const FIntVector& 
 	{
 		return false;
 	}
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* AboveDef = Registry ? Registry->GetBlockDefinition(AboveType) : nullptr;
 	return AboveDef && HasFace(*AboveDef, GetBlockStateAt(Above), FaceIndex(Direction));
 }
@@ -273,7 +271,6 @@ int32 AVoxelWorld::GetMossyCarpetTopper(const FBlockDefinition& Def, const FIntV
 	}
 	if (!bCarpet && AboveType != EBlockType::Air)
 	{
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* AboveDef = Registry ? Registry->GetBlockDefinition(AboveType) : nullptr;
 		if (!AboveDef || !AboveDef->bReplaceable)
 		{
@@ -341,7 +338,6 @@ int32 AVoxelWorld::GetFlatPlantPlacementState(const FBlockDefinition& Def, const
 
 bool AVoxelWorld::IsMergingPlacement(const FIntVector& Pos, EItemType Item, bool bSecondaryUse) const
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockForItem(Item) : nullptr;
 	if (!Def || GetBlockTypeAt(Pos) != Def->BlockType)
 	{
@@ -433,7 +429,6 @@ bool AVoxelWorld::SpreadMultifaceRandomly(const FBlockDefinition& Def, const FIn
 void AVoxelWorld::TickVine(const FIntVector& Pos, uint16 State)
 {
 	// VineBlock.randomTick (provjereno u bytecodeu); pravilo igre doVinesSpread je ukljuceno
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(EBlockType::Vine) : nullptr;
 	if (!Def || BlockTickRandom.RandHelper(4) != 0)
 	{
@@ -610,7 +605,6 @@ bool AVoxelWorld::AnimateFlatPlant(const FIntVector& Pos, EBlockType Type)
 			return false;
 		}
 		const EBlockType AboveType = GetBlockTypeAt(Pos + FIntVector(0, 0, 1));
-		UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		if (Registry && (Registry->HasBlockTag(AboveType, TEXT("pale_oak_logs")) || AboveType == EBlockType::PaleOakLeaves))
 		{
 			float Volume = 1.f;

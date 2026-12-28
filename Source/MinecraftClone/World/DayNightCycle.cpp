@@ -1,8 +1,8 @@
 #include "DayNightCycle.h"
+#include "VoxelWorldSubsystem.h"
 #include "Engine/DirectionalLight.h"
 #include "Components/LightComponent.h"
 #include "Math/UnrealMathUtility.h"
-#include "EngineUtils.h"
 #include "VoxelWorld.h"
 
 namespace
@@ -33,8 +33,7 @@ void ADayNightCycle::BeginPlay()
 {
 	Super::BeginPlay();
 
-	TActorIterator<AVoxelWorld> It(GetWorld());
-	VoxelWorld = It ? *It : nullptr;
+	VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(this);
 
 	// Postavi početne vrijednosti
 	UpdateSunRotation();

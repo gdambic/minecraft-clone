@@ -1,4 +1,5 @@
 #include "FirstPersonCharacter.h"
+#include "VoxelWorldSubsystem.h"
 #include "BlockLightReceiverComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -7,7 +8,6 @@
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Kismet/GameplayStatics.h"
 #include "MinecraftClone.h"
 #include "Block.h"
 #include "BlockOutlineComponent.h"
@@ -377,7 +377,8 @@ void AFirstPersonCharacter::UpdateFlyFieldOfView(float DeltaTime)
 void AFirstPersonCharacter::BeginPlay()
 {
 	// Pronađi VoxelWorld PRIJE Super::BeginPlay() jer Blueprint BeginPlay ovisi o njemu
-	VoxelWorld = Cast<AVoxelWorld>(UGameplayStatics::GetActorOfClass(GetWorld(), AVoxelWorld::StaticClass()));
+	VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(this);
+	Registry = UBlockRegistry::Get(this);
 	if (!VoxelWorld)
 	{
 		UE_LOG(LogMinecraftClone, Warning, TEXT("FirstPersonCharacter: VoxelWorld not found in scene!"));
@@ -711,7 +712,6 @@ void AFirstPersonCharacter::ShowBlockOutline(FIntVector GridPos, EBlockType Type
 	OutlineGridPos = GridPos;
 	BlockOutlineComponent->SetOutlineBox(VoxelWorld->GetBlockOutlineBox(Type, VoxelWorld->GetBlockStateAt(GridPos)));
 	// Obris cvijeta prati nasumicni pomak modela (getShape s getOffset), obris trave ne
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	BlockOutlineComponent->SetWorldLocation(VoxelWorld->GridToWorld(GridPos.X, GridPos.Y, GridPos.Z)
 		+ (Def && Def->bShapeOffset ? VoxelWorld->GetBlockOffset(*Def, GridPos) : FVector::ZeroVector));
@@ -892,7 +892,7 @@ void AFirstPersonCharacter::PlaceBlock()
 	}
 
 	// Provjeri može li se item postaviti kao blok
-	if (!UInventoryComponent::CanItemBePlaced(Slot.ItemType))
+	if (!Registry || !Registry->CanItemBePlaced(Slot.ItemType))
 	{
 		return;
 	}
@@ -1002,7 +1002,7 @@ EBlockType AFirstPersonCharacter::GetSelectedBlockType() const
 	EItemType SelectedItem = GetSelectedItemType();
 	if (SelectedItem == EItemType::None) return EBlockType::Air;
 
-	return UInventoryComponent::ItemTypeToBlockType(SelectedItem);
+	return Registry ? Registry->GetBlockTypeForItem(SelectedItem) : EBlockType::Air;
 }
 
 void AFirstPersonCharacter::ToggleInventory()
@@ -1178,7 +1178,6 @@ bool AFirstPersonCharacter::TryInteractWithFocusedBlock()
 		return false;
 	}
 
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
 		return false;
@@ -1232,7 +1231,6 @@ bool AFirstPersonCharacter::TryInteractWithFocusedBlock()
 
 bool AFirstPersonCharacter::OpenContainerAt(const FIntVector& Pos)
 {
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const EBlockType Type = VoxelWorld ? VoxelWorld->GetBlockTypeAt(Pos) : EBlockType::Air;
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || Def->Interaction != EBlockInteraction::Container)
@@ -1268,7 +1266,6 @@ bool AFirstPersonCharacter::OpenContainerAt(const FIntVector& Pos)
 
 bool AFirstPersonCharacter::OpenStonecutterAt(const FIntVector& Pos)
 {
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const EBlockType Type = VoxelWorld ? VoxelWorld->GetBlockTypeAt(Pos) : EBlockType::Air;
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || Def->Interaction != EBlockInteraction::Stonecutter)

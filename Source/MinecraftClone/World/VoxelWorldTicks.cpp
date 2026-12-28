@@ -167,7 +167,7 @@ void AVoxelWorld::RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, 
 		break;
 
 	case EBlockBehavior::Composter:
-		if (const UBlockRegistry* Registry = UBlockRegistry::Get(this))
+		if (Registry)
 		{
 			if (const FBlockDefinition* Def = Registry->GetBlockDefinition(Type))
 			{
@@ -185,7 +185,7 @@ void AVoxelWorld::RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, 
 		break;
 
 	case EBlockBehavior::Button:
-		if (const UBlockRegistry* Registry = UBlockRegistry::Get(this))
+		if (Registry)
 		{
 			if (const FBlockDefinition* Def = Registry->GetBlockDefinition(Type))
 			{
@@ -310,7 +310,6 @@ void AVoxelWorld::OnBlockPlacedForTicks(const FIntVector& Pos, EBlockType Type)
 	// ComposterBlock.onPlace: postavljeno puno kompostiste (razina 7) postaje spremno za 20 tickova
 	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Composter)
 	{
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		if (Def && Def->GetValue(GetBlockStateAt(Pos), BSP::Level) == 7)
 		{
@@ -335,7 +334,6 @@ void AVoxelWorld::OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Ty
 	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Leaves)
 	{
 		const int32 Distance = GetLeafDistanceSource(From) + 1;
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		if (Distance != 1 || (Def && Def->GetValue(GetBlockStateAt(Pos), BSP::Distance) != Distance))
 		{
@@ -488,7 +486,7 @@ void AVoxelWorld::RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uin
 	// WeatheringCopper*.randomTick: bakar oksidira (ChangeOverTimeBlock.changeOverTime). Vrata samo donjom polovicom
 	// (WeatheringCopperDoorBlock), skrinja samo lijevom ili jednostrukom polovicom i dok nije otvorena
 	// (WeatheringCopperChestBlock); druga polovica zatim postane isti blok
-	else if (const FBlockDefinition* Def = UBlockRegistry::Get(this) ? UBlockRegistry::Get(this)->GetBlockDefinition(Type) : nullptr;
+	else if (const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		Def && Def->WeatheringNext != EBlockType::Air)
 	{
 		const bool bDoorUpper = Def->Behavior == EBlockBehavior::Door && Def->GetValue(State, BSP::DoubleBlockHalf) != EDoubleBlockHalf::Lower;

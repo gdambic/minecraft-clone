@@ -1,5 +1,4 @@
 #include "InventoryComponent.h"
-#include "Engine/Engine.h"
 #include "BlockRegistry.h"
 #include "CraftingRecipe.h"
 #include "CraftingRecipeRegistry.h"
@@ -644,72 +643,6 @@ int32 UInventoryComponent::GetItemCount(EItemType Type) const
 bool UInventoryComponent::HasItem(EItemType Type, int32 Amount) const
 {
 	return GetItemCount(Type) >= Amount;
-}
-
-EBlockType UInventoryComponent::ItemTypeToBlockType(EItemType ItemType)
-{
-	// Dohvati registry - moramo koristiti GEngine jer smo u static funkciji
-	UBlockRegistry* Registry = nullptr;
-	if (GEngine && GEngine->GameViewport)
-	{
-		UWorld* World = GEngine->GameViewport->GetWorld();
-		if (World)
-		{
-			Registry = UBlockRegistry::Get(World);
-		}
-	}
-
-	if (Registry)
-	{
-		return Registry->GetBlockTypeForItem(ItemType);
-	}
-
-	// Fallback ako registry nije dostupan
-	return EBlockType::Air;
-}
-
-EItemType UInventoryComponent::BlockTypeToItemType(EBlockType BlockType)
-{
-	// Dohvati registry - moramo koristiti GEngine jer smo u static funkciji
-	UBlockRegistry* Registry = nullptr;
-	if (GEngine && GEngine->GameViewport)
-	{
-		UWorld* World = GEngine->GameViewport->GetWorld();
-		if (World)
-		{
-			Registry = UBlockRegistry::Get(World);
-		}
-	}
-
-	if (Registry)
-	{
-		return Registry->GetItemTypeForBlock(BlockType);
-	}
-
-	// Fallback ako registry nije dostupan
-	return EItemType::None;
-}
-
-bool UInventoryComponent::CanItemBePlaced(EItemType ItemType)
-{
-	// Dohvati registry - moramo koristiti GEngine jer smo u static funkciji
-	UBlockRegistry* Registry = nullptr;
-	if (GEngine && GEngine->GameViewport)
-	{
-		UWorld* World = GEngine->GameViewport->GetWorld();
-		if (World)
-		{
-			Registry = UBlockRegistry::Get(World);
-		}
-	}
-
-	if (Registry)
-	{
-		return Registry->CanItemBePlaced(ItemType);
-	}
-
-	// Fallback ako registry nije dostupan
-	return false;
 }
 
 int32 UInventoryComponent::GetMaxStackSize(EItemType ItemType) const

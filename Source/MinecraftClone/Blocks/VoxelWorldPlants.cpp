@@ -6,8 +6,8 @@
 // i Tests/PlantTest.cpp.
 
 #include "VoxelWorld.h"
+#include "VoxelWorldSubsystem.h"
 #include "BlockRegistry.h"
-#include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "MinecraftClone.h"
@@ -48,14 +48,13 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelTimeCmd(
 	TEXT("Doba dana u tickovima (24000 po danu): bez argumenta ispise, s brojem postavi. Oko-cvijet je otvoren od 12600 do 23401."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
+			if (AVoxelWorld* VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(World))
 			{
 				if (Args.Num() > 0)
 				{
-					It->DayTime = FCString::Atoi64(*Args[0]);
+					VoxelWorld->DayTime = FCString::Atoi64(*Args[0]);
 				}
-				UE_LOG(LogVoxelBlocks, Log, TEXT("[PLANT] doba dana %lld (u danu %lld)"), It->DayTime, It->DayTime % 24000);
-				break;
+				UE_LOG(LogVoxelBlocks, Log, TEXT("[PLANT] doba dana %lld (u danu %lld)"), VoxelWorld->DayTime, VoxelWorld->DayTime % 24000);
 			}
 		}));
 
@@ -97,7 +96,6 @@ void AVoxelWorld::TickEyeblossom(const FIntVector& Pos, EBlockType Type, bool bL
 	SetBlockType(Pos.X, Pos.Y, Pos.Z, bOpen ? EBlockType::ClosedEyeblossom : EBlockType::OpenEyeblossom);
 
 	// Type.transform(): zvuk nove vrste - dugi iz nasumicnog ticka, kratki iz odgodenog
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const TCHAR* Event = bOpen ? (bLongSound ? TEXT("block.eyeblossom.close_long") : TEXT("block.eyeblossom.close"))
 		: (bLongSound ? TEXT("block.eyeblossom.open_long") : TEXT("block.eyeblossom.open"));
 	float Volume = 1.f;
@@ -130,7 +128,6 @@ int32 AVoxelWorld::GetLeafDistanceSource(const FIntVector& Pos) const
 {
 	// LeavesBlock.getOptionalDistanceAt: oznaka logs daje 0, blok sa svojstvom distance (lisce, ali i
 	// skela) svoju vrijednost; getDistanceAt sve ostalo broji kao 7
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const EBlockType Type = GetBlockTypeAt(Pos);
 	if (!Registry || Type == EBlockType::Air)
 	{
@@ -162,7 +159,6 @@ int32 AVoxelWorld::ComputeLeafDistance(const FIntVector& Pos) const
 
 void AVoxelWorld::TickLeaves(const FIntVector& Pos, uint16 State)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(GetBlockTypeAt(Pos)) : nullptr;
 	if (!Def)
 	{
@@ -179,7 +175,6 @@ void AVoxelWorld::TickLeaves(const FIntVector& Pos, uint16 State)
 
 bool AVoxelWorld::IsLeafDecaying(EBlockType Type, uint16 State) const
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	return Def && !Def->GetOptionalValue(State, BSP::Persistent).Get(false)
 		&& Def->GetOptionalValue(State, BSP::Distance).Get(0) == GLeafDecayDistance;

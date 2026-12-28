@@ -110,7 +110,7 @@ AArrowProjectile* AArrowProjectile::Launch(AVoxelWorld* World, AActor* Shooter, 
 	Arrow->Velocity = Velocity;
 	Arrow->bCrit = bCrit;
 	Arrow->Random.Initialize(FMath::Rand());
-	if (const UBlockRegistry* Registry = UBlockRegistry::Get(World))
+	if (const UBlockRegistry* Registry = World ? World->GetRegistry() : nullptr)
 	{
 		if (const FItemDefinition* Def = Registry->GetItemDefinition(ArrowItem))
 		{

@@ -106,7 +106,6 @@ bool AVoxelWorld::ChestCanConnectTo(EBlockType Type, EBlockType Other) const
 	{
 		return true;
 	}
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	return Registry && BehaviorByType[(uint16)Other] == EBlockBehavior::Chest && Registry->HasBlockTag(Type, TEXT("copper_chests"))
 		&& Registry->HasBlockTag(Other, TEXT("copper_chests"));
 }
@@ -115,7 +114,6 @@ EBlockType AVoxelWorld::ResolveCopperChestPlacement(const FBlockDefinition& Def,
 {
 	// getLeastOxidizedChestOfConnectedBlocks: druga polovica je bakrena skrinja; ako vosak ima samo jedna, obje se
 	// gledaju bez voska (unwaxBlock); pobjeduje manje oksidirana, a nova pri jednakom stupnju zadrzi svoju vrstu
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry || Def.GetValue(InOutState, BSP::ChestType) == EChestType::Single || !Registry->HasBlockTag(Def.BlockType, TEXT("copper_chests")))
 	{
 		return Def.BlockType;
@@ -146,7 +144,6 @@ EBlockType AVoxelWorld::ResolveCopperChestPlacement(const FBlockDefinition& Def,
 
 void AVoxelWorld::SyncChestPartner(const FIntVector& Pos)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const EBlockType Type = GetBlockTypeAt(Pos);
 	const FBlockDefinition* Def = Registry && BehaviorByType[(uint16)Type] == EBlockBehavior::Chest ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
@@ -183,7 +180,6 @@ bool AVoxelWorld::GetContainerPositions(const FIntVector& Pos, TArray<FIntVector
 		OutPositions.Add(Pos);
 		return true;
 	}
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && Behavior == EBlockBehavior::Chest ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
 	{
@@ -191,7 +187,7 @@ bool AVoxelWorld::GetContainerPositions(const FIntVector& Pos, TArray<FIntVector
 	}
 
 	// ChestBlock.isChestBlockedAt: iznad skrinje je vodic redstonea (puna kocka; macka se ne gleda, macaka nema)
-	const auto IsBlocked = [this, Registry](const FIntVector& At)
+	const auto IsBlocked = [this](const FIntVector& At)
 	{
 		return Registry->HasBlockTag(GetBlockTypeAt(At + FIntVector(0, 0, 1)), TEXT("redstone_conductor"));
 	};
@@ -227,7 +223,6 @@ bool AVoxelWorld::GetContainerPositions(const FIntVector& Pos, TArray<FIntVector
 
 void AVoxelWorld::StartOpenContainer(const TArray<FIntVector>& Positions)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	for (const FIntVector& Pos : Positions)
 	{
 		const EBlockType Type = GetBlockTypeAt(Pos);
@@ -262,7 +257,6 @@ void AVoxelWorld::StartOpenContainer(const TArray<FIntVector>& Positions)
 
 void AVoxelWorld::StopOpenContainer(const TArray<FIntVector>& Positions)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	for (const FIntVector& Pos : Positions)
 	{
 		int32* Openers = ContainerOpeners.Find(Pos);
@@ -314,7 +308,6 @@ ABlockPartActor* AVoxelWorld::GetChestLidActor(const FIntVector& Pos) const
 
 void AVoxelWorld::TickChestLids()
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
 		return;
@@ -406,7 +399,6 @@ void AVoxelWorld::TickChestLids()
 
 void AVoxelWorld::UpdateChestLidVisuals(float Partial)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry || ChestLids.Num() == 0)
 	{
 		return;
@@ -449,7 +441,6 @@ void AVoxelWorld::UpdateChestLidVisuals(float Partial)
 
 void AVoxelWorld::CloseChestLidsInChunk(const FIntPoint& Coord)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	for (auto It = ChestLids.CreateIterator(); It; ++It)
 	{
 		if (GridToChunk(It.Key()) != Coord)

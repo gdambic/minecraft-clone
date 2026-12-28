@@ -1,6 +1,6 @@
 # Plan: refaktoriranje prema UE i OOP obrascima
 
-Status: plan, čeka razgovor. Nije implementirano.
+Status: u radu. Koraci 1-4 su pushani, korak 5 je napisan.
 
 ## Cilj
 
@@ -303,7 +303,11 @@ registar.
 **Korak 5: sučelje svijeta i subsystem.** Sučelja za čitanje i pisanje svijeta i `UVoxelWorldSubsystem`.
 `AVoxelWorld` ih implementira. Pretrage u pet klasa izvan svijeta, `GetActorOfClass` u liku i dropu, šest funkcija
 `FindVoxelWorld...` i pristup registru preko `GEngine->GameViewport` prelaze na subsystem; konzolne komande ga dobivaju
-kroz osnovu testova. Registar se dohvaća jednom i čuva.
+kroz osnovu testova. Registar se dohvaća jednom i čuva. Pri izvedbi: sučelja su `IVoxelLevelReader` i
+`IVoxelLevelAccessor` u `World/VoxelLevel.h`, a svijet se prijavljuje u subsystem u `PostInitializeComponents`, prije
+svakog `BeginPlay`. Registar čuvaju svijet (`GetRegistry`), lik i kretanje lika; jednokratni pozivi (stvaranje meshova,
+prozori) i dalje zovu `UBlockRegistry::Get`. Statičke pretvorbe iz `UInventoryComponent` su obrisane, pozivatelji pitaju
+registar.
 
 **Korak 6: jedan sat igre.** Subsystem sata s fazama po `ServerLevel.tick` i fazom klijenta. Sedam brojača prelazi na
 njega jedan po jedan, a vrijeme igre i doba dana su njegovi. Testovi koji broje tickove (pad šljunka 17 tickova, peć

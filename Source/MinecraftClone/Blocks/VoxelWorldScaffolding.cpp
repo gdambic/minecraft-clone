@@ -18,8 +18,7 @@ namespace
 
 int32 AVoxelWorld::GetScaffoldingDistance(const FIntVector& Pos) const
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const auto DistanceOf = [this, Registry](const FIntVector& At)
+	const auto DistanceOf = [this](const FIntVector& At)
 	{
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(GetBlockTypeAt(At)) : nullptr;
 		return Def ? Def->GetValue(GetBlockStateAt(At), BSP::Distance) : GMaxScaffoldingDistance;
@@ -64,7 +63,6 @@ bool AVoxelWorld::IsScaffoldingBottom(const FIntVector& Pos, int32 Distance) con
 void AVoxelWorld::TickScaffolding(const FIntVector& Pos, uint16 State)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
 	{
@@ -104,7 +102,6 @@ float AVoxelWorld::FindScaffoldingFloorZ(const FVector& Feet, float Radius, bool
 	// celije - donja ploca od 2 piksela (UNSTABLE_SHAPE_BOTTOM); inace nista.
 	const float Tolerance = 0.1f;
 	const float Half = BlockSize * 0.5f;
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FIntVector Min = WorldToGrid(FVector(Feet.X - Radius + 0.01f, Feet.Y - Radius + 0.01f, MinZ));
 	const FIntVector Max = WorldToGrid(FVector(Feet.X + Radius - 0.01f, Feet.Y + Radius - 0.01f, Feet.Z));
 	float Best = -MAX_flt;

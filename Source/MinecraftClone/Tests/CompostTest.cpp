@@ -103,8 +103,8 @@ float FCompostTest::Run(const TArray<FString>& Args)
 			}
 			PotCount++;
 			// Biljka iz tegle je predmet koji je u nju stavljen, a predmet vodi natrag u istu teglu
-			const EItemType Item = UInventoryComponent::BlockTypeToItemType(D->PottedPlant);
-			if (Item == EItemType::None || Registry->GetPottedBlock(UInventoryComponent::ItemTypeToBlockType(Item)) != (EBlockType)Value)
+			const EItemType Item = Registry->GetItemTypeForBlock(D->PottedPlant);
+			if (Item == EItemType::None || Registry->GetPottedBlock(Registry->GetBlockTypeForItem(Item)) != (EBlockType)Value)
 			{
 				Wrong.Add(StaticEnum<EBlockType>()->GetNameStringByValue(Value));
 			}
@@ -295,7 +295,7 @@ float FCompostTest::Run(const TArray<FString>& Args)
 			{
 				continue;
 			}
-			const EItemType Item = UInventoryComponent::BlockTypeToItemType(D->PottedPlant);
+			const EItemType Item = Registry->GetItemTypeForBlock(D->PottedPlant);
 			World->UseBlockWithItem(Pos, Item, Consumed, Returned);
 			const bool bIn = World->GetBlockTypeAt(Pos) == (EBlockType)Value && Consumed == 1;
 			World->UseBlockWithItem(Pos, EItemType::None, Consumed, Returned);

@@ -71,6 +71,16 @@ kamena, upaljeno lice visoke peći i dimilice te svjetla grma s krijesnicama) uv
 (`import_block_textures.py`, `add_atlas`). Animacija treba materijal koji po vremenu
 bira sličicu (`frametime` u tickovima, `interpolate`).
 
+## 0i. Ovca u moru ponekad ne izađe, kopnena ponekad uđe u more
+
+`voxel.mobwatertest` pada povremeno. Na kodu iz refaktoriranja koraka 4 ovca stvorena u moru
+nije izašla u 2 od 8 pokretanja. Nakon koraka 5 (isti algoritam, drukčiji raspored frameova)
+pao je u 6 od 11 pokretanja: 4 puta ovca iz mora nije izašla, a 2 puta je kopnena ovca od
+12. sekunde plivala u moru (stopala 85 UU ispod plohe) do kraja testa. U oba pada te vrste
+ovca iz mora izašla je već u 6. sekundi. Logovi su u `Saved/HeadlessTests/k4r*_mobwatertest.log`
+i `k5r*_mobwatertest.log`. Treba naći zašto ovca u moru ne nađe put na kopno i kojim putem
+kopnena dođe u more, iako filtar navigacije i cilj bijega isključuju vodu.
+
 ## 1. NavMeshBoundsVolume u leveli je divovski
 
 **Problem:** NavMeshBoundsVolume u `Lvl_ThirdPerson` je višestruko veći od

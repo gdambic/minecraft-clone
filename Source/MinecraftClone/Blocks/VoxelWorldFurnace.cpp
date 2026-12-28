@@ -30,7 +30,6 @@ FBlockEntity* AVoxelWorld::GetBlockEntity(FIntVector GridPosition, bool bCreate)
 {
 	// Neucitan chunk daje Air, pa sadrzaj u njemu nije dostupan dok se ne vrati
 	const EBlockType Type = GetBlockTypeAt(GridPosition);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || (Def->ContainerSize <= 0 && !IsSignBehavior(Def->Behavior) && Def->Behavior != EBlockBehavior::Spawner))
 	{
@@ -60,7 +59,6 @@ FBlockEntity* AVoxelWorld::GetFurnaceData(FIntVector GridPosition, bool bCreate)
 
 int32 AVoxelWorld::GetFuelBurnTime(EItemType Item) const
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FItemDefinition* Def = Registry && Item != EItemType::None ? Registry->GetItemDefinition(Item) : nullptr;
 	return Def ? FMath::Max(Def->BurnTime, 0) : 0;
 }
@@ -73,7 +71,6 @@ bool AVoxelWorld::CanSmeltItem(EItemType Item, ECookingRecipeType Type) const
 
 ECookingRecipeType AVoxelWorld::GetFurnaceRecipeType(const FIntVector& Pos) const
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const EBlockType Type = GetBlockTypeAt(Pos);
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
 	return Def ? Def->FurnaceRecipeType : ECookingRecipeType::Smelting;
@@ -98,7 +95,6 @@ void AVoxelWorld::ResetFurnaceCooking(FIntVector GridPosition)
 void AVoxelWorld::StepFurnace(const FIntVector& Pos, FBlockEntity& Data)
 {
 	const UCraftingRecipeRegistry* Recipes = UCraftingRecipeRegistry::Get(this);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Recipes || !Registry)
 	{
 		return;
@@ -328,7 +324,6 @@ void AVoxelWorld::PlayFurnaceCrackle(const FVector& WorldLocation)
 		return;
 	}
 
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	USoundBase* Sound = FurnaceCrackleSounds[FMath::RandHelper(FurnaceCrackleSounds.Num())];
 	UGameplayStatics::PlaySoundAtLocation(this, Sound, WorldLocation, 1.0f, 1.0f, 0.0f,
 		Registry ? Registry->GetBlockSoundAttenuation() : nullptr);

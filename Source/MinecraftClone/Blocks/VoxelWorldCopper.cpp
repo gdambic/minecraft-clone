@@ -31,7 +31,6 @@ namespace
 
 int32 AVoxelWorld::GetCopperAge(EBlockType Type) const
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (Def && Def->WeatheringAge < 0 && Def->UnwaxedBlock != EBlockType::Air)
 	{
@@ -42,7 +41,6 @@ int32 AVoxelWorld::GetCopperAge(EBlockType Type) const
 
 void AVoxelWorld::ChangeCopperBlock(const FIntVector& Pos, const FBlockDefinition& Def, EBlockType NewType)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* NewDef = Registry ? Registry->GetBlockDefinition(NewType) : nullptr;
 	if (!NewDef)
 	{
@@ -72,7 +70,6 @@ void AVoxelWorld::TickWeathering(const FIntVector& Pos, const FBlockDefinition& 
 	{
 		return;
 	}
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
 		return;
@@ -119,7 +116,6 @@ bool AVoxelWorld::UseAxeOnCopper(const FIntVector& Pos, EItemType Item)
 {
 	// AxeItem.evaluateNewBlockState, nakon guljenja: prethodni stupanj oksidacije (item.axe.scrape, dogadaj 3005),
 	// inace inacica bez voska (item.axe.wax_off, dogadaj 3004)
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(GetBlockTypeAt(Pos)) : nullptr;
 	if (!Def || !UToolDataLibrary::IsCorrectTool(Item, EToolClass::Axe))
 	{
@@ -146,7 +142,6 @@ bool AVoxelWorld::ApplyHoneycomb(FIntVector Pos)
 {
 	// HoneycombItem.useOn: blok iz WAXABLES postane inacica s voskom (withPropertiesOf), dogadaj 3003 (cestice WAX_ON i
 	// item.honeycomb.wax_on); bez toga PASS i sace se ne trosi
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(GetBlockTypeAt(Pos)) : nullptr;
 	if (!Def || Def->WaxedBlock == EBlockType::Air)
 	{

@@ -78,7 +78,7 @@ const FSpawnEggDefinition* AVoxelWorld::FindSpawnEgg(FName Entity) const
 {
 	if (!bSpawnEggCacheBuilt)
 	{
-		if (const UBlockRegistry* Registry = UBlockRegistry::Get(this))
+		if (Registry)
 		{
 			bSpawnEggCacheBuilt = true;
 			for (const FItemDefinition& Def : Registry->GetAllItemDefinitions())
@@ -114,7 +114,6 @@ TSubclassOf<ACreatureBase> AVoxelWorld::GetCreatureClass(FName Entity) const
 bool AVoxelWorld::UseSpawnEgg(const FIntVector& Clicked, EItemType Item, const FIntVector& ClickedFace, bool& bOutConsume)
 {
 	bOutConsume = false;
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FItemDefinition* ItemDef = Registry && Item != EItemType::None ? Registry->GetItemDefinition(Item) : nullptr;
 	if (!ItemDef || !ItemDef->SpawnEgg.IsValid())
 	{
@@ -197,7 +196,6 @@ ACreatureBase* AVoxelWorld::SpawnCreatureAtFeet(TSubclassOf<ACreatureBase> Class
 void AVoxelWorld::GetCellCollisionBoxes(const FIntVector& Pos, TArray<FBox>& Out)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || !Def->bHasCollision)
 	{

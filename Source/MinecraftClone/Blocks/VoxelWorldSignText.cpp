@@ -46,7 +46,6 @@ bool AVoxelWorld::IsFacingFrontText(const FIntVector& Pos, const FVector& Player
 	// znak srediste obrisa, za ostale sredina celije. Minecraftove osi x i z su nase X i Y.
 	const EBlockType Type = GetBlockTypeAt(Pos);
 	const uint16 State = GetBlockStateAt(Pos);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
 	{
@@ -76,7 +75,6 @@ ESignUse AVoxelWorld::UseSignAt(const FIntVector& Pos, EItemType Item, const FVe
 	// SignBlock.useItemOn: predmet koji djeluje na znak (SignApplicator; boja je DyeItem). Boja se
 	// primi samo na stranu s tekstom i samo ako je drukcija (SignText.setColor vraca isti tekst,
 	// pa updateText ne javlja promjenu). Inace TRY_WITH_EMPTY_HAND: klik ide dalje kao bez predmeta.
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FItemDefinition* ItemDef = Registry && Item != EItemType::None ? Registry->GetItemDefinition(Item) : nullptr;
 	if (ItemDef && ItemDef->SignTextColor >= 0 && !Sign->bWaxed)
 	{
@@ -175,7 +173,6 @@ void AVoxelWorld::BuildSignTextQuads(const FBlockDefinition& Def, uint16 State, 
 
 void AVoxelWorld::SyncSignTexts()
 {
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
 		return;
@@ -187,7 +184,7 @@ void AVoxelWorld::SyncSignTexts()
 		return Chunk && Chunk->bVisualsBuilt && Entity && Entity->Type == Type && IsSignBehavior(BehaviorByType[(uint16)Type])
 			&& (Entity->Sign.Front.HasMessage() || Entity->Sign.Back.HasMessage());
 	};
-	const auto Rebuild = [this, Registry](ASignTextActor* Actor, const FIntVector& Pos, const FBlockEntity& Entity)
+	const auto Rebuild = [this](ASignTextActor* Actor, const FIntVector& Pos, const FBlockEntity& Entity)
 	{
 		const EBlockType Type = GetBlockTypeAt(Pos);
 		const uint16 State = GetBlockStateAt(Pos);

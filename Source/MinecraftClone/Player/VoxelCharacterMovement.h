@@ -102,6 +102,8 @@ public:
 	static float SlimeStepFactor();
 
 protected:
+	virtual void OnRegister() override;
+
 	virtual void PhysFlying(float DeltaTime, int32 Iterations) override;
 
 	/** Pad kroz vrh skele (stopala prijedu vrh) bez Shifta zavrsi na vrhu, kao sudar s njim */
@@ -110,8 +112,6 @@ protected:
 private:
 	/** Pod skele ispod stopala na CapsuleLocation, ili -MAX_flt */
 	float GetScaffoldingFloor(const FVector& CapsuleLocation, float MinZ) const;
-
-	class AVoxelWorld* FindVoxelWorld() const;
 
 	/** Blok na kojem lik stoji: celija ispod tocke pogotka poda (Minecraftov supporting block) */
 	const struct FBlockDefinition* GetBlockUnder(const FHitResult& FloorHit) const;
@@ -124,7 +124,9 @@ private:
 	/** Zadnja okomita brzina u paucini: veca dolazna brzina je nov poticaj (skok) */
 	mutable float WebLastVelocityZ = 0.f;
 
-	mutable TWeakObjectPtr<class AVoxelWorld> VoxelWorld;
+	/** Registar blokova: dohvaca se jednom, pri registraciji komponente */
+	UPROPERTY(Transient)
+	TObjectPtr<class UBlockRegistry> Registry;
 
 	bool bCreativeFlying = false;
 	bool bClimbing = false;

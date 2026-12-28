@@ -60,7 +60,7 @@ void AVoxelWorld::SpawnShowcaseItems()
 	// Ploce za gramofon (dio 7e), jaja za stvaranje (dio 7f) i ostali predmeti bez izvora u igri ("showcase": kost, sace)
 	// leze u redu Y = 22, jedna do druge
 	int32 DiscX = 4;
-	if (const UBlockRegistry* Registry = UBlockRegistry::Get(this))
+	if (Registry)
 	{
 		const UEnum* ItemEnum = StaticEnum<EItemType>();
 		for (int32 Index = 0; Index < ItemEnum->NumEnums() - 1; Index++)
@@ -88,7 +88,6 @@ FTransform AVoxelWorld::GetBlockInstanceTransform(const FIntVector& Pos, EBlockT
 	const FVector Location = GridToWorld(Pos.X, Pos.Y, Pos.Z);
 	if (bStateTransformByType[(uint16)Type])
 	{
-		UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		if (const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr)
 		{
 			FTransform Result = Def->GetStateTransform(State, BlockSize);
@@ -104,7 +103,6 @@ bool AVoxelWorld::DirtPathCanSurvive(const FIntVector& GridPosition) const
 	// DirtPathBlock.canSurvive: iznad nije cvrsta tvar (isSolid), ili su iznad vrata ograde
 	const FIntVector Above = GridPosition + FIntVector(0, 0, 1);
 	const EBlockType AboveType = GetBlockTypeAt(Above);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	return !Registry || !Registry->HasBlockTag(AboveType, TEXT("legacy_solid")) || BehaviorByType[(uint16)AboveType] == EBlockBehavior::FenceGate;
 }
 
@@ -123,7 +121,6 @@ bool AVoxelWorld::IsFaceSturdy(FIntVector GridPosition, FIntVector Face) const
 	{
 		return false;
 	}
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	return Def && Def->bHasCollision && Def->bSturdy;
 }
@@ -131,7 +128,6 @@ bool AVoxelWorld::IsFaceSturdy(FIntVector GridPosition, FIntVector Face) const
 bool AVoxelWorld::CanSupportCenter(const FIntVector& GridPosition, bool bTop) const
 {
 	const EBlockType Type = GetBlockTypeAt(GridPosition);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Type != EBlockType::Air && Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
 	{
@@ -167,7 +163,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	{
 		// FaceAttachedHorizontalDirectionalBlock.canAttach: cvrsta stranica bloka na
 		// koji je gumb ili poluga pricvrscena - ispod (floor), iznad (ceiling) ili iza (wall)
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const EAttachFace Face = Def ? Def->GetOptionalValue(State, BSP::AttachFace).Get(EAttachFace::Wall) : EAttachFace::Wall;
 		const FIntVector Outward = Face == EAttachFace::Floor ? FIntVector(0, 0, 1)
@@ -181,7 +176,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		// DoorBlock.canSurvive: donja polovica na punoj gornjoj stranici, gornja na donjoj polovici. Ovo pitanje igra
 		// postavlja i kad se susjed promijeni, gdje Minecraft zove updateShape: tamo gornja polovica prihvaca bilo koja
 		// vrata ispod (instanceof DoorBlock) i zatim postane njihova vrsta (UpdateConnections)
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const FIntVector Below = GridPosition + FIntVector(0, 0, -1);
 		if (Def && Def->GetValue(State, BSP::DoubleBlockHalf) == EDoubleBlockHalf::Upper)
@@ -196,7 +190,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	case EBlockBehavior::Ladder:
 	{
 		// LadderBlock.canSurvive: cvrsta stranica bloka iza ljestava, okrenuta prema njima
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const FIntVector Facing = Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
 		return Facing != FIntVector::ZeroValue && IsFaceSturdy(GridPosition - Facing, Facing);
@@ -216,7 +209,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		// AzaleaBlock i MangrovePropaguleBlock jos i glina, DryVegetationBlock oznaka dry_vegetation_may_place_on.
 		// Viseca sadnica mangrove treba lisce mangrove iznad. DoublePlantBlock.canSurvive: gornja polovica
 		// stoji na donjoj iste biljke, donja kao ostale biljke.
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		if (!Def)
 		{
@@ -239,7 +231,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	{
 		// WallSignBlock.canSurvive: blok iza znaka je cvrsta tvar (isSolid), ne
 		// nuzno puna stranica - znak drzi i na ploci i na drugom znaku
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const FIntVector Facing = Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
 		return Facing != FIntVector::ZeroValue && Registry->HasBlockTag(GetBlockTypeAt(GridPosition - Facing), TEXT("legacy_solid"));
@@ -250,7 +241,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		// SnowLayerBlock.canSurvive: ne na ledu (oznaka snow_layer_cannot_survive_on), uvijek na blatu i
 		// medu (snow_layer_can_survive_on), inace na punoj gornjoj stranici kolizije bloka ispod ili na
 		// punom snijegu (8 slojeva)
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FIntVector Below = GridPosition + FIntVector(0, 0, -1);
 		const EBlockType BelowType = GetBlockTypeAt(Below);
 		if (!Registry || Registry->HasBlockTag(BelowType, TEXT("snow_layer_cannot_survive_on")))
@@ -271,7 +261,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	case EBlockBehavior::StandingSign:
 	{
 		// StandingSignBlock.canSurvive: level.getBlockState(pos.below()).isSolid()
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		return Registry && Registry->HasBlockTag(GetBlockTypeAt(GridPosition + FIntVector(0, 0, -1)), TEXT("legacy_solid"));
 	}
 
@@ -301,7 +290,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	{
 		// LanternBlock.canSurvive: Block.canSupportCenter bloka u smjeru oslonca - viseci (hanging) donje stranice
 		// bloka iznad, stojeci gornje stranice bloka ispod (puna stranica ili njezina sredina, npr. ograda i lanac)
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const bool bHanging = Def && Def->GetValue(State, BSP::Hanging);
 		return CanSupportCenter(GridPosition + FIntVector(0, 0, bHanging ? 1 : -1), /*bTop=*/!bHanging);
@@ -313,7 +301,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		// donje stranice bloka iznad; zid - cvrsta stranica bloka u smjeru facing (FaceAttachedHorizontalDirectionalBlock.canAttach).
 		// Zvono na dva zida BellBlock.updateShape nikad ne rusi (svede ga na jedan zid, GetBellConnectedState), pa ovdje opstaje;
 		// postavlja se samo kad oba zida drze
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const TOptional<EBellAttachType> Attachment = Def ? Def->GetOptionalValue(State, BSP::BellAttachment) : TOptional<EBellAttachType>();
 		if (Attachment == TOptional<EBellAttachType>(EBellAttachType::Floor))
@@ -335,7 +322,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	case EBlockBehavior::AmethystCluster:
 	{
 		// AmethystClusterBlock.canSurvive: blok u smjeru facing.getOpposite() ima cvrstu stranicu facing
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const FIntVector Facing = Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
 		return Facing != FIntVector::ZeroValue && IsFaceSturdy(GridPosition - Facing, Facing);
@@ -348,7 +334,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	case EBlockBehavior::Cocoa:
 	{
 		// CocoaBlock.canSurvive: u smjeru facing je blok s oznakom jungle_logs
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const FIntVector Facing = Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
 		return Facing != FIntVector::ZeroValue && Registry->HasBlockTag(GetBlockTypeAt(GridPosition + Facing), TEXT("jungle_logs"));
@@ -369,7 +354,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	case EBlockBehavior::BambooSapling:
 	{
 		// BambooStalkBlock i BambooSaplingBlock.canSurvive: ispod je blok s oznakom bamboo_plantable_on
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		return Registry && Registry->HasBlockTag(GetBlockTypeAt(GridPosition + FIntVector(0, 0, -1)), TEXT("bamboo_plantable_on"));
 	}
 
@@ -378,7 +362,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	{
 		// BigDripleafBlock.canSurvive: ispod je list, stabljika ili oznaka big_dripleaf_placeable.
 		// BigDripleafStemBlock.canSurvive: ispod stabljika ili ta oznaka, a iznad stabljika ili list
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const EBlockType BelowType = GetBlockTypeAt(GridPosition + FIntVector(0, 0, -1));
 		const EBlockBehavior BelowBehavior = BehaviorByType[(uint16)BelowType];
 		const bool bPlaceable = Registry && Registry->HasBlockTag(BelowType, TEXT("big_dripleaf_placeable"));
@@ -398,7 +381,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		// VineBlock.canSurvive: nakon getUpdatedState ostaje ijedna stranica. MultifaceBlock.updateShape skida
 		// stranicu bez oslonca i bez stranica postaje zrak. MossyCarpetBlock: tepih s dnom stoji na bloku koji nije
 		// zrak, bez dna na tepihu s dnom (canSurvive), a bez ijedne stranice nestaje (updateShape)
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		if (!Def)
 		{
@@ -422,7 +404,6 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 	case EBlockBehavior::RedstoneWallTorch:
 	{
 		// WallTorchBlock.canSurvive: stranica bloka iza baklje, okrenuta prema njoj
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const FIntVector Facing = Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
 		return Facing != FIntVector::ZeroValue && IsFaceSturdy(GridPosition - Facing, Facing);
@@ -509,7 +490,6 @@ bool AVoxelWorld::IsReplaceableFor(const FIntVector& Pos, EItemType Item, bool b
 	{
 		return false;
 	}
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
 	{
@@ -567,7 +547,6 @@ bool AVoxelWorld::IsReplaceableFor(const FIntVector& Pos, EItemType Item, bool b
 bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection,
 	const FVector* HitLocation, bool bSecondaryUse, bool bReplacingClicked)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* BlockDef = Registry ? Registry->GetBlockForItem(Item) : nullptr;
 	if (!BlockDef)
 	{
@@ -598,7 +577,7 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 	// na gornju stranicu); jedan sloj snijega zamijeni bilo koji drugi blok
 	{
 		const FIntVector Clicked = bReplacingClicked ? GridPosition : GridPosition - ClickedFace;
-		const auto SnowLayers = [this, Registry](const FIntVector& At)
+		const auto SnowLayers = [this](const FIntVector& At)
 		{
 			const EBlockType AtType = GetBlockTypeAt(At);
 			return BehaviorByType[(uint16)AtType] == EBlockBehavior::SnowLayer
@@ -1194,7 +1173,6 @@ bool AVoxelWorld::CanWallHangingSignAttach(EBlockType Type, uint16 State, const 
 	// WallHangingSignBlock.canPlace: greda se drzi bloka lijevo ili desno od znaka (smjer
 	// getClockWise ili getCounterClockWise od facing). canAttachTo: susjed je zidni viseci znak
 	// iste osi ili mu je stranica prema znaku puna (SupportType.FULL)
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	const FIntVector Facing = Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
 	if (Facing == FIntVector::ZeroValue)
@@ -1228,7 +1206,6 @@ uint16 AVoxelWorld::GetCeilingHangingSignState(const FBlockDefinition& Def, cons
 	// CeilingHangingSignBlock.getStateForPlacement (provjereno u bytecodeu): znak visi s lancima
 	// u obliku slova V (attached) kad donja stranica bloka iznad nije puna ili igrac drzi Shift.
 	// Ispod viseceg znaka iste osi kao pogled je ravan i okrenut kao on
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FIntVector Above = GridPosition + FIntVector(0, 0, 1);
 	const EBlockType AboveType = GetBlockTypeAt(Above);
 	const uint16 AboveState = GetBlockStateAt(Above);

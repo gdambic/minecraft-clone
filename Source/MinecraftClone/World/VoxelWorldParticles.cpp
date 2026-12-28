@@ -277,7 +277,6 @@ bool AVoxelWorld::AnimateBlock(const FIntVector& Pos)
 		// FurnaceBlock.animateTick: samo dok gori. Dim i plamen nastaju na prednjoj
 		// stranici: 0.52 bloka od sredine prema naprijed, do 0.3 bloka lijevo ili
 		// desno i do 6 piksela iznad dna celije. U svakom desetom pozivu pucketa.
-		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const uint16 State = GetBlockStateAt(Pos);
 		if (!Def || !Def->GetValue(State, BlockStateProperties::Lit))
@@ -289,16 +288,15 @@ bool AVoxelWorld::AnimateBlock(const FIntVector& Pos)
 			// BlastFurnaceBlock.animateTick: samo dim na prednjoj stranici, do 9 piksela iznad dna celije.
 			// SmokerBlock.animateTick: dim nad sredinom, 1.1 bloka iznad dna. Oba u svakom desetom pozivu sviraju svoj zvuk.
 			const bool bBlast = Def->FurnaceRecipeType == ECookingRecipeType::Blasting;
-			UBlockRegistry* Sounds = UBlockRegistry::Get(this);
 			float Volume = 1.f;
 			float Pitch = 1.f;
 			USoundBase* Sound = ParticleRandom.FRand() < 0.1f
-				? Sounds->GetEventSound(bBlast ? TEXT("block.blastfurnace.fire_crackle") : TEXT("block.smoker.smoke"), Volume, Pitch)
+				? Registry->GetEventSound(bBlast ? TEXT("block.blastfurnace.fire_crackle") : TEXT("block.smoker.smoke"), Volume, Pitch)
 				: nullptr;
 			if (Sound)
 			{
 				UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), Volume, Pitch, 0.f,
-					Sounds->GetBlockSoundAttenuation());
+					Registry->GetBlockSoundAttenuation());
 			}
 			if (!bBlast)
 			{
@@ -337,7 +335,6 @@ bool AVoxelWorld::AnimateBlock(const FIntVector& Pos)
 	// TorchBlock.animateTick: sredina celije, 0.7 bloka iznad dna (srediste celije je nasa pozicija, pa +0.2).
 	// WallTorchBlock.animateTick: jos 0.22 gore i 0.27 prema zidu. Plamen je flameParticle baklje (bakrena: copper_fire_flame).
 	FVector Position(Pos.X, Pos.Y, Pos.Z + 0.2);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (Behavior == EBlockBehavior::WallTorch)
 	{

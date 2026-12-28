@@ -1,6 +1,6 @@
 #include "VoxelNavigation.h"
+#include "VoxelWorldSubsystem.h"
 #include "VoxelWorld.h"
-#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "HAL/IConsoleManager.h"
 
@@ -24,22 +24,6 @@ namespace
 	TAutoConsoleVariable<int32> CVarMobsAvoidWater(
 		TEXT("voxel.mobs.avoidwater"), 1,
 		TEXT("1 = mobovi ne ulaze u more (navmesh filter i cilj lutanja), 0 = iskljuceno za usporedbu"));
-
-	/** Jedan AVoxelWorld po svijetu; trazi se samo kad cache nije valjan */
-	AVoxelWorld* FindVoxelWorld(const UWorld* World)
-	{
-		static TWeakObjectPtr<AVoxelWorld> Cached;
-		if (!Cached.IsValid() || Cached->GetWorld() != World)
-		{
-			Cached = nullptr;
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-			{
-				Cached = *It;
-				break;
-			}
-		}
-		return Cached.Get();
-	}
 }
 
 bool VoxelNav::IsOverSea(const UObject* WorldContext, const FVector& Location)
@@ -48,8 +32,7 @@ bool VoxelNav::IsOverSea(const UObject* WorldContext, const FVector& Location)
 	{
 		return false;
 	}
-	const UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
-	const AVoxelWorld* VoxelWorld = World ? FindVoxelWorld(World) : nullptr;
+	const AVoxelWorld* VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(WorldContext);
 	float SurfaceZ = 0.f;
 	return VoxelWorld && VoxelWorld->GetSeaSurfaceAt(Location, SurfaceZ);
 }

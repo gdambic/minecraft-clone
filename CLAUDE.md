@@ -382,6 +382,7 @@ proces se nakon testova sam ugasi da se log flusha.
 | Class | Purpose |
 |-------|---------|
 | `AVoxelWorld` | World manager: chunk streaming (beskonačan svijet), per-chunk ISM vizuali, async generacija |
+| `UVoxelWorldSubsystem` | Pristup svijetu: `UVoxelWorldSubsystem::GetVoxelWorld(this)` umjesto pretrage actora; `GetLevel` daje isti svijet kroz sučelje `IVoxelLevelAccessor`/`IVoxelLevelReader` (`VoxelLevel.h`, Minecraftovi LevelAccessor i LevelReader). Registar svijet dohvati jednom (`GetRegistry()`) |
 | `FVoxelChunk` / `VoxelGrid` | Chunk 16×16×256, Z −128..127 (flat array, Air=0) + koordinatni helperi (`VoxelChunk.h`) |
 | `FChunkGenerator` | Čista, thread-safe generacija podataka chunka (teren+špilje+stabla+showcase, `ChunkGenerator.h`) |
 | `FCaveGenerator` | Špilje po Minecraftovim formulama (dvorane, tuneli, uski prolazi, ulazi); čista funkcija seeda i koordinata (`CaveGenerator.h`) |
@@ -612,8 +613,7 @@ const TArray<FInventorySlot>& GetAllSlots();
 void AddItem(EItemType Type, int32 Amount = 1);  // Smart add for pickup
 int32 RemoveItem(EItemType Type, int32 Amount = 1);
 int32 GetItemCount(EItemType Type);
-static EBlockType ItemTypeToBlockType(EItemType ItemType);
-static EItemType BlockTypeToItemType(EBlockType BlockType);
+// Pretvorbe predmet <-> blok su u registru: Registry->GetBlockTypeForItem / GetItemTypeForBlock / CanItemBePlaced
 ```
 
 ## Documentation

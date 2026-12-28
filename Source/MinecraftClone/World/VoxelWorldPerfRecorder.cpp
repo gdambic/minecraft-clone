@@ -2,6 +2,7 @@
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "VoxelWorldSubsystem.h"
 #include "BlockMiningComponent.h"
 #include "CreatureBase.h"
 #include "EngineUtils.h"
@@ -21,14 +22,11 @@ static FAutoConsoleCommandWithWorld GVoxelPerfSaveCmd(
 	TEXT("Zapisi dosadasnju snimku performansi u Saved/PerfSessions (snimanje se nastavlja)."),
 	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
 		{
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
+			AVoxelWorld* VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(World);
+			if (VoxelWorld && VoxelWorld->PerfRecorder.IsRecording())
 			{
-				if (It->PerfRecorder.IsRecording())
-				{
-					It->PerfRecorder.AddEvent(TEXT("spremanje"), TEXT("voxel.perf.save"));
-					It->PerfRecorder.Save();
-				}
-				break;
+				VoxelWorld->PerfRecorder.AddEvent(TEXT("spremanje"), TEXT("voxel.perf.save"));
+				VoxelWorld->PerfRecorder.Save();
 			}
 		}));
 
@@ -107,12 +105,11 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelPerfProbeCmd(
 				UE_LOG(LogVoxelWorld, Warning, TEXT("[PERFPROBE] ocekujem X Y Z yaw pitch radijus [smirivanje] [mjerenje]"));
 				return;
 			}
-			for (TActorIterator<AVoxelWorld> It(World); It; ++It)
+			if (AVoxelWorld* VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(World))
 			{
-				It->RunPerfProbe(FIntVector(FCString::Atoi(*Args[0]), FCString::Atoi(*Args[1]), FCString::Atoi(*Args[2])),
+				VoxelWorld->RunPerfProbe(FIntVector(FCString::Atoi(*Args[0]), FCString::Atoi(*Args[1]), FCString::Atoi(*Args[2])),
 					FCString::Atof(*Args[3]), FCString::Atof(*Args[4]), FCString::Atoi(*Args[5]),
 					Args.Num() > 6 ? FCString::Atof(*Args[6]) : 20.f, Args.Num() > 7 ? FCString::Atof(*Args[7]) : 10.f);
-				break;
 			}
 		}));
 

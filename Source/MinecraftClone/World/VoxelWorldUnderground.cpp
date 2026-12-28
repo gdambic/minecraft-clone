@@ -2,9 +2,9 @@
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku da VoxelWorld.cpp ne raste.
 
 #include "VoxelWorld.h"
+#include "VoxelWorldSubsystem.h"
 #include "ChunkGenerator.h"
 #include "Async/ParallelFor.h"
-#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "HAL/FileManager.h"
 #include "ImageUtils.h"
@@ -70,15 +70,6 @@ namespace
 	const FColor SeaColor(40, 90, 200);
 	const FColor PlayerColor(255, 0, 255);
 
-	AVoxelWorld* FindVoxelWorld(UWorld* World)
-	{
-		for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-		{
-			return *It;
-		}
-		return nullptr;
-	}
-
 	/** Headless run se nakon komande sam gasi da se log flusha; u editoru se ne gasi nista. */
 	void QuitIfHeadless(UWorld* World, float Delay)
 	{
@@ -101,7 +92,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelSliceCmd(
 	TEXT("Snimi presjek svijeta kroz igraca kao PNG: [x|y] okomito, [z <visina>] vodoravno."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 		{
-			AVoxelWorld* VoxelWorld = World ? FindVoxelWorld(World) : nullptr;
+			AVoxelWorld* VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(World);
 			if (!VoxelWorld)
 			{
 				return;

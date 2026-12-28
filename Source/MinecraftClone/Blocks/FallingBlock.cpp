@@ -39,17 +39,18 @@ void AFallingBlock::Init(const FIntVector& Pos, EBlockType Type, uint16 State, U
 
 bool AFallingBlock::StepTick(AVoxelWorld& World)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(&World);
+	const UBlockRegistry* Registry = World.GetRegistry();
 	const auto IsSolid = [&World, Registry, this](int32 Z)
 	{
 		const EBlockType Type = World.GetBlockTypeAt(FIntVector(GridX, GridY, Z));
 		const FBlockDefinition* Def = Type != EBlockType::Air && Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		return Def && Def->bHasCollision;
 	};
-	const auto DropAsItem = [&World, this](int32 Z)
+	const auto DropAsItem = [&World, Registry, this](int32 Z)
 	{
 		// FallingBlockEntity: spawnAtLocation(block) - ispada sam blok, ne njegov plijen
-		AItemDrop::SpawnItemDrop(&World, UInventoryComponent::BlockTypeToItemType(BlockType), World.GridToWorld(GridX, GridY, Z));
+		const EItemType Item = Registry ? Registry->GetItemTypeForBlock(BlockType) : EItemType::None;
+		AItemDrop::SpawnItemDrop(&World, Item, World.GridToWorld(GridX, GridY, Z));
 	};
 
 	Time++;

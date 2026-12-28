@@ -4,9 +4,9 @@
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "VoxelWorldSubsystem.h"
 #include "VoxelStructure.h"
 #include "BlockRegistry.h"
-#include "EngineUtils.h"
 #include "HAL/FileManager.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
@@ -36,15 +36,6 @@ namespace
 		TArray<FStructureBlock> Waiting;
 		FTimerHandle Timer;
 	};
-
-	AVoxelWorld* FindVoxelWorldForStructures(UWorld* World)
-	{
-		for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-		{
-			return *It;
-		}
-		return nullptr;
-	}
 }
 
 /**
@@ -56,7 +47,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelBuildCmd(
 	TEXT("Slozi gradevinu po nacrtu ispred igraca: voxel.build <ime> [instant]. Bez imena ispise nacrte."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 		{
-			AVoxelWorld* VoxelWorld = World ? FindVoxelWorldForStructures(World) : nullptr;
+			AVoxelWorld* VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(World);
 			if (!VoxelWorld)
 			{
 				return;
@@ -125,7 +116,6 @@ bool AVoxelWorld::FindStructureOrigin(const FIntVector& Size, FIntVector& OutOri
 
 bool AVoxelWorld::BuildStructure(const FString& Name, bool bInstant)
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	TSharedRef<FStructureJob> Job = MakeShared<FStructureJob>();
 	Job->Name = Name;
 	FString Error;
@@ -149,7 +139,7 @@ bool AVoxelWorld::BuildStructure(const FString& Name, bool bInstant)
 	const auto Step = [WeakThis, Job]()
 	{
 		AVoxelWorld* World = WeakThis.Get();
-		const UBlockRegistry* StepRegistry = World ? UBlockRegistry::Get(World) : nullptr;
+		const UBlockRegistry* StepRegistry = World ? World->GetRegistry() : nullptr;
 		if (!StepRegistry)
 		{
 			return true;

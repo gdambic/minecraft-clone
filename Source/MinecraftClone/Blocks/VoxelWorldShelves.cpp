@@ -91,7 +91,6 @@ namespace
 int32 AVoxelWorld::GetShelfHitSlot(const FIntVector& Pos, const FVector& HitLocation, const FVector& HitNormal)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && BehaviorByType[(uint16)Type] == EBlockBehavior::Shelf ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
 	{
@@ -116,7 +115,6 @@ int32 AVoxelWorld::GetShelfHitSlot(const FIntVector& Pos, const FVector& HitLoca
 bool AVoxelWorld::UseBlockWithStack(FIntVector Pos, const FVector& HitLocation, const FVector& HitNormal, FInventorySlot& InOutHeld)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Type != EBlockType::Air && Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || (Def->Behavior != EBlockBehavior::Shelf && Def->Behavior != EBlockBehavior::Jukebox && Def->Behavior != EBlockBehavior::DecoratedPot))
 	{
@@ -220,7 +218,6 @@ bool AVoxelWorld::UseBlockWithStack(FIntVector Pos, const FVector& HitLocation, 
 
 EBlockSoundGroup AVoxelWorld::GetStateSoundGroup(const FIntVector& Pos, EBlockType Type) const
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (Def && Def->CrackedSoundGroup != EBlockSoundGroup::None
 		&& Def->GetOptionalValue(GetBlockStateAt(Pos), BSP::Cracked).Get(false))
@@ -235,7 +232,6 @@ void AVoxelWorld::ShatterDecoratedPot(const FIntVector& Pos, EItemType Tool)
 	// DecoratedPotBlock.playerWillDestroy: alat iz oznake breaks_decorated_pots razbije posudu (cracked=true) prije
 	// loma, pa tablica plijena daje krhotine, a zvuk loma je SoundType.DECORATED_POT_CRACKED
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && BehaviorByType[(uint16)Type] == EBlockBehavior::DecoratedPot ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (Def && Tool != EItemType::None && Def->ShatterTools.Contains(Tool))
 	{
@@ -259,7 +255,6 @@ bool AVoxelWorld::GetNowPlayingOverlay(FString& OutText, float& OutTicksLeft) co
 
 void AVoxelWorld::StartJukeboxSong(const FIntVector& Pos, FBlockEntity& Entity)
 {
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FItemDefinition* ItemDef = Registry && !Entity.Slots[0].IsEmpty() ? Registry->GetItemDefinition(Entity.Slots[0].ItemType) : nullptr;
 	if (!ItemDef || !ItemDef->JukeboxSong.IsValid())
 	{
@@ -340,7 +335,6 @@ void AVoxelWorld::PopOutJukeboxItem(const FIntVector& Pos, FBlockEntity& Entity)
 	Entity.Revision++;
 	StopJukeboxSong(Pos, Entity);
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (const FBlockDefinition* Def = Registry && BehaviorByType[(uint16)Type] == EBlockBehavior::Jukebox ? Registry->GetBlockDefinition(Type) : nullptr)
 	{
 		SetBlockStateAt(Pos, Def->SetValue(GetBlockStateAt(Pos), BSP::HasRecord, false));
@@ -356,7 +350,6 @@ void AVoxelWorld::StepJukebox(const FIntVector& Pos, FBlockEntity& Entity)
 	{
 		return;
 	}
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FItemDefinition* ItemDef = Registry && !Entity.Slots[0].IsEmpty() ? Registry->GetItemDefinition(Entity.Slots[0].ItemType) : nullptr;
 	if (!ItemDef || Entity.SongTicks >= ItemDef->JukeboxSong.LengthInTicks() + GSongTailTicks)
 	{
@@ -444,7 +437,6 @@ void AVoxelWorld::UpdatePotWobbles(float Partial)
 	{
 		return;
 	}
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	for (auto It = WobblingPots.CreateIterator(); It; ++It)
 	{
 		const FIntVector Pos = *It;
@@ -523,7 +515,6 @@ void AVoxelWorld::SetBlockVisualTransform(const FIntVector& Pos, const FTransfor
 
 void AVoxelWorld::SyncShelfItems()
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
 		return;
@@ -538,7 +529,7 @@ void AVoxelWorld::SyncShelfItems()
 		}
 		return Entity->Slots.ContainsByPredicate([](const FInventorySlot& Slot) { return !Slot.IsEmpty(); });
 	};
-	const auto Rebuild = [this, Registry](AShelfItemsActor* Actor, const FIntVector& Pos, const FBlockEntity& Entity)
+	const auto Rebuild = [this](AShelfItemsActor* Actor, const FIntVector& Pos, const FBlockEntity& Entity)
 	{
 		const EBlockType Type = GetBlockTypeAt(Pos);
 		const uint16 State = GetBlockStateAt(Pos);

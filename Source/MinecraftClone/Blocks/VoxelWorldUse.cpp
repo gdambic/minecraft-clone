@@ -29,7 +29,6 @@ void AVoxelWorld::PlayClickSound(const FIntVector& Pos, EBlockType Type, bool bO
 
 void AVoxelWorld::PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn, float Volume, float Pitch)
 {
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	float SampleVolume = 1.f;
 	float SamplePitch = 1.f;
 	USoundBase* Sound = Registry ? Registry->GetUseSound(Type, bOn, SampleVolume, SamplePitch) : nullptr;
@@ -41,7 +40,6 @@ void AVoxelWorld::PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn,
 
 void AVoxelWorld::PlayUseSoundAt(const FVector& Location, EBlockType Type, bool bOn, float Volume, float Pitch)
 {
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	float SampleVolume = 1.f;
 	float SamplePitch = 1.f;
 	UseSoundsPlayed++;
@@ -54,7 +52,6 @@ void AVoxelWorld::PlayUseSoundAt(const FVector& Location, EBlockType Type, bool 
 
 void AVoxelWorld::PlayEventSoundAt(const FIntVector& Pos, FName Event, float Volume, float Pitch)
 {
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	float SoundVolume = 1.f;
 	float SoundPitch = 1.f;
 	EventSoundsPlayed++;
@@ -67,7 +64,6 @@ void AVoxelWorld::PlayEventSoundAt(const FIntVector& Pos, FName Event, float Vol
 
 void AVoxelWorld::PlayEventSoundAtLocation(const FVector& Location, FName Event, float Volume, float Pitch)
 {
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	float SoundVolume = 1.f;
 	float SoundPitch = 1.f;
 	EventSoundsPlayed++;
@@ -81,7 +77,6 @@ void AVoxelWorld::PlayEventSoundAtLocation(const FVector& Location, FName Event,
 bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Type != EBlockType::Air && Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
 	{
@@ -161,7 +156,6 @@ bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection)
 bool AVoxelWorld::UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector ClickedFace, FVector LookDirection)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Type != EBlockType::Air && Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 
 	// ShovelItem.useOn: lopata na travi, zemlji i slicnom (oznaka shovel_flattenable) pravi zemljani

@@ -136,7 +136,7 @@ float FFlatPlantTest::Run(const TArray<FString>& Args)
 		{
 			const FBlockDefinition* D = Def(E.Type);
 			Expect(D && D->Behavior == E.Behavior && D->GetNumStates() == E.States && D->BoneMeal.Type == E.BoneMeal && D->Models.Num() > 0
-				&& Registry->GetItemDefinition(UInventoryComponent::BlockTypeToItemType(E.Type)) != nullptr, *StaticEnum<EBlockType>()->GetNameStringByValue((int64)E.Type));
+				&& Registry->GetItemDefinition(Registry->GetItemTypeForBlock(E.Type)) != nullptr, *StaticEnum<EBlockType>()->GetNameStringByValue((int64)E.Type));
 		}
 		const FBlockDefinition* Lichen = Def(EBlockType::GlowLichen);
 		const FBlockDefinition* Vine = Def(EBlockType::Vine);
@@ -181,14 +181,14 @@ float FFlatPlantTest::Run(const TArray<FString>& Args)
 	//    skarama, povijusa, viseci korijen i mahovina samo skarama, cvijet spora sebe
 	{
 		FRandomStream Random(31);
-		const auto Count = [World, &Random](EBlockType Type, uint16 State, EItemType Tool)
+		const auto Count = [this, World, &Random](EBlockType Type, uint16 State, EItemType Tool)
 		{
 			TArray<FLootDrop> Out;
 			World->GetBlockDrops(Type, State, Tool, Out, &Random);
 			int32 Total = 0;
 			for (const FLootDrop& Drop : Out)
 			{
-				Total += Drop.Item == UInventoryComponent::BlockTypeToItemType(Type) ? Drop.Count : 100;
+				Total += Drop.Item == Registry->GetItemTypeForBlock(Type) ? Drop.Count : 100;
 			}
 			return Total;
 		};

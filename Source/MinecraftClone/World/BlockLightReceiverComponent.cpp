@@ -1,7 +1,7 @@
 #include "BlockLightReceiverComponent.h"
+#include "VoxelWorldSubsystem.h"
 #include "VoxelWorld.h"
 #include "Components/MeshComponent.h"
-#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
@@ -45,11 +45,7 @@ void UBlockLightReceiverComponent::UpdateNow()
 	}
 	if (!VoxelWorld.IsValid())
 	{
-		for (TActorIterator<AVoxelWorld> It(GetWorld()); It; ++It)
-		{
-			VoxelWorld = *It;
-			break;
-		}
+		VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(this);
 		if (!VoxelWorld.IsValid())
 		{
 			return;

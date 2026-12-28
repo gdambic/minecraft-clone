@@ -1,4 +1,5 @@
 #include "HotbarWidget.h"
+#include "VoxelWorldSubsystem.h"
 #include "InventorySlotWidget.h"
 #include "FirstPersonCharacter.h"
 #include "Components/HorizontalBox.h"
@@ -6,7 +7,6 @@
 #include "Components/TextBlock.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
-#include "EngineUtils.h"
 #include "VoxelWorld.h"
 #include "BlockRegistry.h"
 #include "Engine/DataTable.h"
@@ -274,13 +274,9 @@ void UHotbarWidget::UpdateOverlayMessage()
 	{
 		return;
 	}
-	if (!OverlayWorld.IsValid() && GetWorld())
+	if (!OverlayWorld.IsValid())
 	{
-		for (TActorIterator<AVoxelWorld> It(GetWorld()); It; ++It)
-		{
-			OverlayWorld = *It;
-			break;
-		}
+		OverlayWorld = UVoxelWorldSubsystem::GetVoxelWorld(this);
 	}
 	FString Text;
 	float TicksLeft = 0.f;

@@ -44,7 +44,6 @@ bool AVoxelWorld::UseBlockWithItem(FIntVector Pos, EItemType Held, int32& OutCon
 	OutConsumed = 0;
 	OutReturned = EItemType::None;
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Type != EBlockType::Air && Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
 	{
@@ -78,7 +77,7 @@ bool AVoxelWorld::UseBlockWithItem(FIntVector Pos, EItemType Held, int32& OutCon
 	if (Def->Behavior == EBlockBehavior::FlowerPot)
 	{
 		// useItemOn: blok predmeta koji ima teglu (POTTED_BY_CONTENT) ide u praznu teglu; puna tegla klik potrosi
-		const EBlockType Plant = Held != EItemType::None ? UInventoryComponent::ItemTypeToBlockType(Held) : EBlockType::Air;
+		const EBlockType Plant = Held != EItemType::None ? Registry->GetBlockTypeForItem(Held) : EBlockType::Air;
 		const EBlockType Potted = Plant != EBlockType::Air ? Registry->GetPottedBlock(Plant) : EBlockType::Air;
 		const bool bEmpty = Def->PottedPlant == EBlockType::Air;
 		if (Potted != EBlockType::Air)
@@ -93,7 +92,7 @@ bool AVoxelWorld::UseBlockWithItem(FIntVector Pos, EItemType Held, int32& OutCon
 		// TRY_WITH_EMPTY_HAND -> useWithoutItem: biljka ide igracu, tegla ostane prazna; prazna tegla klik potrosi
 		if (!bEmpty)
 		{
-			OutReturned = UInventoryComponent::BlockTypeToItemType(Def->PottedPlant);
+			OutReturned = Registry->GetItemTypeForBlock(Def->PottedPlant);
 			SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::FlowerPot);
 		}
 		return true;
@@ -124,7 +123,6 @@ void AVoxelWorld::PlayComposterFill(const FIntVector& Pos, bool bSuccess)
 	// Visina sadrzaja: SHAPES[razina] u sredini celije je dno do clamp(1 + razina * 2, 2, 16) piksela (spremno kao 7),
 	// plus 1/32. Cestice COMPOSTER (HappyVillagerProvider s trajanjem 3 + nextInt(5)) od kuta celije + 0.1875 do
 	// + 0.8125 vodoravno i od sadrzaja do vrha bloka; brzina nextGaussian * 0.02 po osi
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(GetBlockTypeAt(Pos)) : nullptr;
 	const int32 Level = Def ? FMath::Min(ComposterLevel(*Def, GetBlockStateAt(Pos)), GComposterFullLevel) : 0;
 	const double Height = FMath::Clamp(1 + Level * 2, 2, 16) / 16.0 + 0.03125;
@@ -167,7 +165,6 @@ void AVoxelWorld::TickPottedEyeblossom(const FIntVector& Pos, EBlockType Type)
 {
 	// FlowerPotBlock.randomTick: tegla s oko-cvijetom koja ne odgovara dobu dana postane suprotna (opposite) i svira
 	// dugi zvuk nove vrste (Type.transform().longSwitchSound); vala prema susjedima nema
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || (Def->PottedPlant != EBlockType::OpenEyeblossom && Def->PottedPlant != EBlockType::ClosedEyeblossom))
 	{

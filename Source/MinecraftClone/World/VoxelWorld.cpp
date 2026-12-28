@@ -29,6 +29,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "VoxelWaterVolume.h"
 #include "VoxelNavigation.h"
+#include "VoxelWorldSubsystem.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -54,12 +55,7 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelTeleportCmd(
 			return;
 		}
 		APawn* Player = UGameplayStatics::GetPlayerPawn(World, 0);
-		AVoxelWorld* VoxelWorld = nullptr;
-		for (TActorIterator<AVoxelWorld> It(World); It; ++It)
-		{
-			VoxelWorld = *It;
-			break;
-		}
+		AVoxelWorld* VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(World);
 		if (!Player || !VoxelWorld)
 		{
 			return;
@@ -135,6 +131,16 @@ AVoxelWorld::AVoxelWorld()
 	CrackComponent = CreateDefaultSubobject<UBlockCrackComponent>(TEXT("BlockCracks"));
 }
 
+void AVoxelWorld::PostInitializeComponents()
+{
+	Super::PostInitializeComponents();
+	Registry = UBlockRegistry::Get(this);
+	if (UVoxelWorldSubsystem* Subsystem = GetWorld() ? GetWorld()->GetSubsystem<UVoxelWorldSubsystem>() : nullptr)
+	{
+		Subsystem->Register(this);
+	}
+}
+
 void AVoxelWorld::BeginPlay()
 {
 	Super::BeginPlay();
@@ -153,6 +159,10 @@ void AVoxelWorld::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		PerfRecorder.AddEvent(TEXT("kraj"), TEXT(""));
 		PerfRecorder.Save();
 		PerfRecorder.Stop();
+	}
+	if (UVoxelWorldSubsystem* Subsystem = GetWorld() ? GetWorld()->GetSubsystem<UVoxelWorldSubsystem>() : nullptr)
+	{
+		Subsystem->Unregister(this);
 	}
 	Super::EndPlay(EndPlayReason);
 }
@@ -395,7 +405,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 
 	// Biomi po nacinu postavljanja: "noise" dijele biome noise jednakim
 	// pragovima (redom iz JSON-a), "peaks" dobiva vrhove planina, "ocean" more, "coast" obalu
-	if (UBlockRegistry* Registry = UBlockRegistry::Get(this))
+	if (Registry)
 	{
 		Params.NoiseBiomes.Reset();
 		const int32 BiomeCount = FMath::Min(Registry->GetBiomeCount(), 256);   // indeks se sprema kao uint8
@@ -468,16 +478,15 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 	UndergroundData->Geodes = Underground.Geodes;
 	const double GeodeAmplitude = 1.0;
 	UndergroundData->GeodeNoise.Init(WorldSeed, -4, MakeArrayView(&GeodeAmplitude, 1));
-	UBlockRegistry* BiomeRegistry = UBlockRegistry::Get(this);
 	for (FOreFeature& Feature : UndergroundData->Features)
 	{
 		// Imena bioma -> indeksi u registryju; nakupina s nepoznatim biomom se nigdje ne pojavljuje
 		for (const FName& BiomeName : Feature.BiomeNames)
 		{
 			int32 Found = INDEX_NONE;
-			for (int32 Index = 0; BiomeRegistry && Index < BiomeRegistry->GetBiomeCount(); Index++)
+			for (int32 Index = 0; Registry && Index < Registry->GetBiomeCount(); Index++)
 			{
-				if (BiomeRegistry->GetBiome(Index).Name == BiomeName)
+				if (Registry->GetBiome(Index).Name == BiomeName)
 				{
 					Found = Index;
 					break;
@@ -499,7 +508,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 	{
 		for (EBlockType Bud : Geode.InnerPlacements)
 		{
-			const FBlockDefinition* Def = BiomeRegistry ? BiomeRegistry->GetBlockDefinition(Bud) : nullptr;
+			const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Bud) : nullptr;
 			for (const FIntVector& Facing : GeodeFacings)
 			{
 				Geode.PlacementStates.Add(Def && Def->HasProperty(BlockStateProperties::Facing)
@@ -510,11 +519,11 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 	Params.Underground = UndergroundData;
 
 	// Biljke na povrsini: Content/Data/WorldGen/Vegetation.json (Scripts/build_vegetation_config.py)
-	Params.Vegetation = FVegetationGenerator::Build(BiomeRegistry);
+	Params.Vegetation = FVegetationGenerator::Build(Registry);
 
 	// Showcase red za chunk (0,0) - po jedan blok svake definicije,
 	// sortirano po enum vrijednosti (TMap redoslijed nije garantiran)
-	if (UBlockRegistry* Registry = UBlockRegistry::Get(this))
+	if (Registry)
 	{
 		TArray<FBlockDefinition> Definitions = Registry->GetAllBlockDefinitions();
 		Definitions.Sort([](const FBlockDefinition& A, const FBlockDefinition& B)
@@ -578,7 +587,6 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 void AVoxelWorld::GenerateWorld()
 {
 	// Provjeri je li registry dostupan
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
 		UE_LOG(LogVoxelWorld, Error, TEXT("VoxelWorld: BlockRegistry not found!"));
@@ -2080,7 +2088,6 @@ FBox AVoxelWorld::GetBlockOutlineBox(EBlockType Type, uint16 State)
 {
 	// Blok s vlastitim obrisom (baklja): obris je zadan za stanje bez zakreta,
 	// a polozaj stanja ga zakrece i pomice (gumb na zidu, gornja ploca)
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	// Obris stanja bloka slozenog iz dijelova (latice, lisaj): Minecraftov getShape, ne kutija oko modela
 	if (Def && Def->StateShapes.IsValidIndex(State) && Def->StateShapes[State].IsValid)
@@ -2121,7 +2128,6 @@ ABlock* AVoxelWorld::PromoteToActor(FIntVector Pos)
 		return nullptr;
 	}
 
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
 		return nullptr;
@@ -2229,7 +2235,6 @@ FChunkInstanceSet* AVoxelWorld::EnsureChunkInstanceSet(FVoxelChunk& Chunk, FBloc
 	BuildBlockAssetCache();
 
 	const FBlockAssets* Assets = BlockAssetCache.Find(Type);
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	UStaticMesh* Mesh = Assets && Def ? GetModelMesh(Type, Key.Model) : nullptr;
 	if (!Mesh)
@@ -2554,7 +2559,6 @@ void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems, EItemType Tool
 void AVoxelWorld::GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& OutDrops, FRandomStream* Random,
 	bool bByEntity, const FIntVector* AtPos) const
 {
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def)
 	{
@@ -2713,7 +2717,6 @@ int32 AVoxelWorld::GetBiomeIndexAt(int32 X, int32 Y) const
 
 FBiomeDefinition AVoxelWorld::GetBiomeAt(int32 X, int32 Y) const
 {
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
 		return FBiomeDefinition();
@@ -2814,8 +2817,7 @@ bool AVoxelWorld::SetBlockStateAt(FIntVector GridPosition, uint16 NewState)
 		{
 			Actor->MeshComponent->SetStaticMesh(StateMesh);
 			// Vrata ograde se otvore dok su u fokusu: prolaznost prati model stanja
-			const UBlockRegistry* StateRegistry = UBlockRegistry::Get(this);
-			const FBlockDefinition* StateDef = StateRegistry ? StateRegistry->GetBlockDefinition(Type) : nullptr;
+			const FBlockDefinition* StateDef = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 			if (StateDef && IsModelPassable(*StateDef, GetVisualKey(Type, NewState).Model))
 			{
 				Actor->MeshComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
@@ -2902,7 +2904,6 @@ TArray<EBlockType> AVoxelWorld::GetPlaceableBlockTypes() const
 {
 	TArray<EBlockType> Result;
 
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (Registry)
 	{
 		TArray<FBlockDefinition> AllBlocks = Registry->GetAllBlockDefinitions();
@@ -2975,7 +2976,6 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 	}
 
 	FString Counts;
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	for (int32 Index = 0; Index < ColumnsPerBiome.Num(); Index++)
 	{
 		const FString Name = Registry ? Registry->GetBiome(Index).Name.ToString() : FString::FromInt(Index);
@@ -3208,7 +3208,6 @@ void AVoxelWorld::BuildBlockAssetCache()
 		return;
 	}
 
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
 		UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] 1/4 Assets     -- registry nedostupan --"));
@@ -3310,7 +3309,6 @@ UStaticMesh* AVoxelWorld::GetModelMesh(EBlockType Type, int32 ModelIndex)
 		return Assets->ModelMeshes[ModelIndex];
 	}
 
-	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (!Def || !Def->Models.IsValidIndex(ModelIndex))
 	{

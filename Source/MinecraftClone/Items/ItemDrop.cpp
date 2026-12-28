@@ -1,4 +1,5 @@
 #include "ItemDrop.h"
+#include "VoxelWorldSubsystem.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SphereComponent.h"
 #include "ProceduralMeshComponent.h"
@@ -91,7 +92,7 @@ AItemDrop::AItemDrop()
 void AItemDrop::BeginPlay()
 {
 	Super::BeginPlay();
-	VoxelWorld = Cast<AVoxelWorld>(UGameplayStatics::GetActorOfClass(GetWorld(), AVoxelWorld::StaticClass()));
+	VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(this);
 	VerticalVelocity = -FallSpeed;
 }
 
