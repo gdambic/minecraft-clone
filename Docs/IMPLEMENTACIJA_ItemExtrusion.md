@@ -37,7 +37,7 @@ ispred igrača, a drop pri inicijalizaciji pita registry:
 -- ZAŠTO TU, A NE U VoxelWorld?
 
 Registry tada prvi (i jedini) put pokrene pravu tvornicu modela: klasu
-`FItemMeshExtruder` (datoteka `Voxel/ItemMeshExtruder.cpp`). Ona kao input
+`FItemMeshExtruder` (datoteka `Items/ItemMeshExtruder.cpp`). Ona kao input
 uzme teksturu `T_Item_WoodenSword`, a kao output vrati gole liste geometrije
 — vertekse, trokute, normale i UV koordinate. Radi to ovako: pročita svih
 16x16 piksela i za svaki zapamti samo je li proziran ili nije. Od

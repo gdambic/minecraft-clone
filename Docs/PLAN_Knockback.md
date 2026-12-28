@@ -89,7 +89,7 @@ smjerove (igrač → mob, mob → igrač), pa ide u dijeljeni sloj, ne u
 `FirstPersonCharacter`.
 
 ```
-UCombatLibrary (novi, Voxel/CombatLibrary.h/.cpp)
+UCombatLibrary (novi, Combat/CombatLibrary.h/.cpp)
   static void ApplyKnockback(ACharacter* Victim, FVector HorizontalDir,
                              float StrengthBlocksPerTick, float Resistance)
       // vanilla formula: pola stare XY + jačina, vertikala samo ako je na tlu, kleš na 0.4 b/t
@@ -117,7 +117,7 @@ odvojen posao — u BACKLOG.
 
 ## 5. Koraci implementacije
 
-1. **`Voxel/CombatLibrary.h/.cpp`** — `UCombatLibrary::ApplyKnockback` s vanilla
+1. **`Combat/CombatLibrary.h/.cpp`** — `UCombatLibrary::ApplyKnockback` s vanilla
    formulom (XY pola + jačina, vertikala uz `IsMovingOnGround()`, kleš 800 uu/s,
    otpor `×(1−Resistance)`, izlaz kroz `LaunchCharacter(V, true, true)`).
    Smjer uvijek s `Z = 0` i renormaliziran.

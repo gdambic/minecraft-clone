@@ -200,7 +200,7 @@ def convert_disk(jar, name):
 
 def game_block_names():
     """Imena iz EBlockType: oznaka iz jara navodi i blokove koje igra nema (portal Enda, trezor)."""
-    path = os.path.join(PROJECT_DIR, "Source", "MinecraftClone", "Voxel", "BlockType.h")
+    path = os.path.join(PROJECT_DIR, "Source", "MinecraftClone", "Blocks", "BlockType.h")
     text = open(path, encoding="utf-8").read()
     body = text[text.index("enum class EBlockType"):]
     body = body[body.index("{") + 1:body.index("};")]

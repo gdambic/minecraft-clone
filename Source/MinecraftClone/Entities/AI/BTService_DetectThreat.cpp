@@ -3,7 +3,7 @@
 #include "BehaviorTree/BlackboardComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Character.h"
-#include "../MobBase.h"
+#include "MobBase.h"
 #include "MinecraftClone.h"
 
 UBTService_DetectThreat::UBTService_DetectThreat()

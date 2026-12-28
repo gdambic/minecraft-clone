@@ -29,10 +29,10 @@ SOURCE = 'Source/MinecraftClone'
 # Datoteke koje uključuje gotovo sve ili kojima prolaze svi sustavi
 ALL = [
     f'{SOURCE}/MinecraftClone.*', f'{SOURCE}/MinecraftClone.Build.cs',
-    f'{SOURCE}/Voxel/VoxelWorld.h', f'{SOURCE}/Voxel/VoxelWorld.cpp', f'{SOURCE}/Voxel/VoxelWorldTicks.cpp',
-    f'{SOURCE}/Voxel/VoxelConstants.h', f'{SOURCE}/Voxel/VoxelChunk.*', f'{SOURCE}/Voxel/BlockDefinition.*',
-    f'{SOURCE}/Voxel/BlockRegistry.*', f'{SOURCE}/Voxel/BlockType.h', f'{SOURCE}/Voxel/ItemType.h',
-    f'{SOURCE}/Voxel/Block.*', f'{SOURCE}/Voxel/ChunkGenerator.*',
+    f'{SOURCE}/World/VoxelWorld.h', f'{SOURCE}/World/VoxelWorld.cpp', f'{SOURCE}/World/VoxelWorldTicks.cpp',
+    f'{SOURCE}/World/VoxelConstants.h', f'{SOURCE}/World/VoxelChunk.*', f'{SOURCE}/Blocks/BlockDefinition.*',
+    f'{SOURCE}/Blocks/BlockRegistry.*', f'{SOURCE}/Blocks/BlockType.h', f'{SOURCE}/Items/ItemType.h',
+    f'{SOURCE}/Blocks/Block.*', f'{SOURCE}/Generation/ChunkGenerator.*',
     f'{SOURCE}/Tests/VoxelTest.*',
     'Content/Data/*', 'Config/*', '*.uproject', 'Content/*.umap', 'Content/ThirdPerson/*',
 ]
@@ -49,9 +49,9 @@ GENERATION = ['soak', 'cavetest', 'deeptest', 'worldtest', 'leaftest', 'planttes
 MODELS = ['modeltest', 'shapetest', 'connecttest', 'stairtest', 'doortest', 'signtest', 'buildtest', 'skulltest',
           'belltest', 'chesttest']
 
-# Sustavi koje koristi vise testova (uz test u samoj datoteci)
+# Sustavi koje koristi vise testova (uz test u samoj datoteci); uzorci se usporeduju s imenom datoteke, bez mape
 SHARED = [
-    (['Zombie.*', 'EnemyBase.*', 'EnemyAIController.*', 'AI/*', 'CreatureBase.*', 'MobBase.*', 'Sheep.*',
+    (['Zombie.*', 'EnemyBase.*', 'EnemyAIController.*', 'BTService_*', 'BTTask_*', 'CreatureBase.*', 'MobBase.*', 'Sheep.*',
       'MobAIController.*', 'VoxelNavigation.*', 'HeadLookComponent.*', 'Pig.*', 'ZombieAnimInstance.*'], CREATURES),
     (['FirstPersonCharacter.*', 'VoxelCharacterMovement.*', 'FirstPersonArmComponent.*', 'FirstPersonCameraManager.*',
       'FirstPersonGameMode.*', 'FirstPersonPlayerController.*'], PLAYER),
@@ -153,7 +153,7 @@ def main():
         if matches(path, ALL):
             print('all')
             return
-        rel = path[len(SOURCE) + len('/Voxel/'):] if path.startswith(f'{SOURCE}/Voxel/') else None
+        rel = path.rsplit('/', 1)[1] if path.startswith(f'{SOURCE}/') and not path.startswith(f'{SOURCE}/Tests/') else None
         hit = False
         # Zaglavlje dijeli testove svoje .cpp datoteke
         source = re.sub(r'\.h$', '.cpp', path)

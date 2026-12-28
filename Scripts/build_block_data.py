@@ -39,7 +39,7 @@ import png_util
 PROJECT_DIR = minecraft_data.PROJECT_DIR
 DATA_DIR = os.path.join(PROJECT_DIR, "Content", "Data")
 GENERATED_DIR = os.path.join(DATA_DIR, "Generated")
-SOURCE_DIR = os.path.join(PROJECT_DIR, "Source", "MinecraftClone", "Voxel")
+SOURCE_DIR = os.path.join(PROJECT_DIR, "Source", "MinecraftClone")
 TEXTURES_PATH = os.path.join(minecraft_data.CACHE_DIR, "block_textures.json")
 SOUND_MANIFEST = os.path.join(PROJECT_DIR, "Saved", "MinecraftSounds", "manifest.csv")
 
@@ -1825,11 +1825,11 @@ def main():
             "sources": sources,
         })
 
-    added_blocks = append_enum("BlockType.h", "EBlockType", [e["blockType"] for e in blocks],
+    added_blocks = append_enum("Blocks/BlockType.h", "EBlockType", [e["blockType"] for e in blocks],
                                "// Generirano: Scripts/build_block_data.py (Docs/PLAN_AllBlocks.md)")
-    added_items = append_enum("ItemType.h", "EItemType", [e["itemType"] for e in items],
+    added_items = append_enum("Items/ItemType.h", "EItemType", [e["itemType"] for e in items],
                               "// Generirano: Scripts/build_block_data.py (Docs/PLAN_AllBlocks.md)")
-    added_groups = append_enum("BlockSoundTypes.h", "EBlockSoundGroup", [g["group"] for g in groups],
+    added_groups = append_enum("Blocks/BlockSoundTypes.h", "EBlockSoundGroup", [g["group"] for g in groups],
                                "// Generirano: Scripts/build_block_data.py (zvuk po Minecraftovom SoundType)")
 
     write_json(os.path.join(GENERATED_DIR, "Blocks.json"), blocks)

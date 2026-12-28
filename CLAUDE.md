@@ -377,7 +377,7 @@ proces se nakon testova sam ugasi da se log flusha.
 - **X** = Width, **Y** = Length, **Z** = Height (Z is UP, unlike Minecraft's Y-up)
 - Block Size = 100 Unreal Units
 
-### Core Classes (Source/MinecraftClone/Voxel/)
+### Core Classes (Source/MinecraftClone/, mape po domeni)
 
 | Class | Purpose |
 |-------|---------|
@@ -447,9 +447,19 @@ Generator stabala lišću upisuje udaljenost (`FChunkGenParams::LeafDistanceStat
 Source/MinecraftClone/
 ├── MinecraftClone.h/.cpp     # Module definition
 ├── MinecraftClone.Build.cs   # Build configuration
-├── Tests/                    # Headless testovi (voxel.*test): osnova FVoxelTest, jedan test po datoteci, bez Shippinga
-└── Voxel/                    # Core voxel system
+├── World/                    # AVoxelWorld i njegove jezgrene datoteke, chunk, konstante, streaming, svjetlo, voda, navigacija, doba dana
+├── Generation/               # Generacija svijeta: teren, biomi, špilje, podzemlje, stabla, biljke
+├── Blocks/                   # Registar i definicije blokova, modeli, plijen, sadržaj bloka, VoxelWorld<Blok>.cpp po vrsti bloka
+├── Items/                    # Predmeti, drop, ekstrudirani mesh, podaci alata, recepti
+├── Inventory/                # UInventoryComponent
+├── UI/                       # Widgeti i prozori
+├── Entities/                 # Stvorenja, njihovi kontroleri i AI/ (BT zadaci i servisi)
+├── Combat/                   # Šteta, knockback, oružja, luk, strijela, buzdovan
+├── Player/                   # Lik, kretanje, kamera, kontroler, kopanje i obris fokusiranog bloka
+└── Tests/                    # Headless testovi (voxel.*test): osnova FVoxelTest, jedan test po datoteci, bez Shippinga
 ```
+Zaglavlja se uključuju samo po imenu (`#include "BlockRegistry.h"`); svaka mapa je u `PublicIncludePaths` u
+`MinecraftClone.Build.cs`, pa nova mapa mora i tamo.
 
 ## Content Organization
 

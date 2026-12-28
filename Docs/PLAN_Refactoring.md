@@ -291,7 +291,9 @@ te klase ruši i njih.
 
 **Korak 3: mape po domeni.** Datoteke iz `Voxel/` sele se u mape `World/`, `Generation/`, `Blocks/`, `Items/`,
 `Inventory/`, `UI/`, `Entities/`, `Combat/` i `Tests/`. Selidba ne mijenja kod, osim include putanja. Ide prije
-velikih koraka da nove klase odmah dobiju mjesto.
+velikih koraka da nove klase odmah dobiju mjesto. Pri selidbi je dodana mapa `Player/` za lik i njegove komponente
+(korak 13 ih ionako dijeli), a datoteke `VoxelWorld<Blok>.cpp` već sada idu u `Blocks/`, kamo ih korak 7 svejedno
+smješta. Zaglavlja se i dalje uključuju samo po imenu, a nove mape su u `PublicIncludePaths`.
 
 **Korak 4: tipizirana stanja i predmemorija po stanju.** Ručke svojstava; česta svojstva (`facing`, `half`, `axis`,
 `powered`, `open`, `lit`, `type`) dobivaju konstantne ručke s vrijednostima kao enum. Nepoznato ime svojstva je greška

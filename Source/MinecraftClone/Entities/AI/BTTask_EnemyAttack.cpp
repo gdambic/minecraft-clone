@@ -1,7 +1,7 @@
 #include "BTTask_EnemyAttack.h"
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
-#include "../EnemyBase.h"
+#include "EnemyBase.h"
 #include "MinecraftClone.h"
 
 UBTTask_EnemyAttack::UBTTask_EnemyAttack()

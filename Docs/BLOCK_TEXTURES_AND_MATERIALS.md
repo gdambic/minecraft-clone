@@ -136,7 +136,7 @@ na strani koja nedostaje, što je gore od očito sivog bloka.
 
 ## Korak 5 — Uključi ih u igru
 
-U `Source/MinecraftClone/Voxel/BlockRegistry.cpp` (linije ~54-60 i ~219-225) zamijeni
+U `Source/MinecraftClone/Blocks/BlockRegistry.cpp` (linije ~54-60 i ~219-225) zamijeni
 putanje materijala:
 
 ```cpp

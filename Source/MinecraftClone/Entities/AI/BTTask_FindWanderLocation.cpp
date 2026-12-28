@@ -2,8 +2,8 @@
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "NavigationSystem.h"
-#include "../CreatureBase.h"
-#include "../VoxelNavigation.h"
+#include "CreatureBase.h"
+#include "VoxelNavigation.h"
 #include "MinecraftClone.h"
 
 UBTTask_FindWanderLocation::UBTTask_FindWanderLocation()

@@ -62,7 +62,7 @@ Inventory/hotbar ikone ostaju 2D kao i u Minecraftu — tu se ništa ne mijenja.
 
 ### 1. `FItemMeshExtruder` — generator geometrije iz teksture
 
-Nova statička utility klasa (`Voxel/ItemMeshExtruder.h/.cpp`), po uzoru na
+Nova statička utility klasa (`Items/ItemMeshExtruder.h/.cpp`), po uzoru na
 `FTreeGenerator`:
 
 - Ulaz: `UTexture2D*`; izlaz: `FItemExtrudedMesh` struct s

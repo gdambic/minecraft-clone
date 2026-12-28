@@ -107,7 +107,7 @@ mjerenjem** (korak 7) — ne uzimamo je na vjeru.
 
 ## 4. Nove datoteke i API
 
-### `Source/MinecraftClone/Voxel/BlockOutlineComponent.h/.cpp`
+### `Source/MinecraftClone/Player/BlockOutlineComponent.h/.cpp`
 
 ```cpp
 UCLASS(ClassGroup = (Voxel), meta = (BlueprintSpawnableComponent))

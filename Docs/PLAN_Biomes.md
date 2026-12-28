@@ -94,7 +94,7 @@ Blok bez polja ne prima tint. Time odluka "što se tinta" ostaje uz blok, a
 
 ### 1. `FBiomeDefinition` + učitavanje
 
-- `Source/MinecraftClone/Voxel/BiomeDefinition.h` — struct s poljima iz JSON-a
+- `Source/MinecraftClone/Generation/BiomeDefinition.h` — struct s poljima iz JSON-a
   (`FName Name`, `FLinearColor GrassTint`, `FLinearColor FoliageTint`, rezervirana polja).
 - Učitava se u `UBlockRegistry` (isti lifecycle i error handling kao Blocks/Items;
   poseban `UBiomeRegistry` bi dublicirao GameInstance-subsystem boilerplate bez dobitka).

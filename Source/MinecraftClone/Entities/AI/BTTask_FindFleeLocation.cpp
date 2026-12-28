@@ -2,8 +2,8 @@
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
 #include "NavigationSystem.h"
-#include "../MobBase.h"
-#include "../VoxelNavigation.h"
+#include "MobBase.h"
+#include "VoxelNavigation.h"
 #include "MinecraftClone.h"
 
 UBTTask_FindFleeLocation::UBTTask_FindFleeLocation()

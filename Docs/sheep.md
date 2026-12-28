@@ -31,7 +31,7 @@ ACharacter (UE5)
 
 ## C++ Klase
 
-### 1. ACreatureBase (Voxel/CreatureBase.h/.cpp) - NOVO
+### 1. ACreatureBase (Entities/CreatureBase.h/.cpp) - NOVO
 
 Apstraktna bazna klasa za SVE creature (hostile i passive).
 
@@ -81,7 +81,7 @@ virtual void BeginPlay() override;
 
 ---
 
-### 2. AEnemyBase (Voxel/EnemyBase.h/.cpp) - REFAKTORIRANO
+### 2. AEnemyBase (Entities/EnemyBase.h/.cpp) - REFAKTORIRANO
 
 Sada nasljeđuje `ACreatureBase`. Sadrži samo combat i detection specifične propertije.
 
@@ -126,7 +126,7 @@ virtual void PerformAttack();
 
 ---
 
-### 3. AMobBase (Voxel/MobBase.h/.cpp) - NOVO
+### 3. AMobBase (Entities/MobBase.h/.cpp) - NOVO
 
 Apstraktna bazna klasa za passive mobove. Nasljeđuje `ACreatureBase`.
 
@@ -156,7 +156,7 @@ float GetThreatDetectionRange() const { return ThreatDetectionRange; }
 
 ---
 
-### 4. AMobAIController (Voxel/MobAIController.h/.cpp) - NOVO
+### 4. AMobAIController (Entities/MobAIController.h/.cpp) - NOVO
 
 AI Controller za passive mobove. Slična struktura kao EnemyAIController.
 
@@ -184,7 +184,7 @@ void ClearThreatActor();
 
 ---
 
-### 5. ASheep (Voxel/Sheep.h/.cpp) - NOVO
+### 5. ASheep (Entities/Sheep.h/.cpp) - NOVO
 
 Konkretna implementacija ovce.
 
@@ -210,7 +210,7 @@ void DropWool();                  // Helper za spawn
 
 ---
 
-### 6. BTService_DetectThreat (Voxel/AI/BTService_DetectThreat.h/.cpp) - NOVO
+### 6. BTService_DetectThreat (Entities/AI/BTService_DetectThreat.h/.cpp) - NOVO
 
 BT Service koji detektira prijetnju (igrač preblizu ili nakon primljene štete).
 
@@ -231,7 +231,7 @@ FBlackboardKeySelector ThreatLocationKey;
 
 ---
 
-### 7. BTTask_FindFleeLocation (Voxel/AI/BTTask_FindFleeLocation.h/.cpp) - NOVO
+### 7. BTTask_FindFleeLocation (Entities/AI/BTTask_FindFleeLocation.h/.cpp) - NOVO
 
 BT Task koji pronalazi lokaciju suprotno od prijetnje.
 

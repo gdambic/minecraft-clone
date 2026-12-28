@@ -1,7 +1,7 @@
 #include "BTTask_RotateToTarget.h"
 #include "AIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
-#include "../EnemyBase.h"
+#include "EnemyBase.h"
 
 UBTTask_RotateToTarget::UBTTask_RotateToTarget()
 {

@@ -39,8 +39,16 @@ public class MinecraftClone : ModuleRules
 
 		PublicIncludePaths.AddRange(new string[] {
 			"MinecraftClone",
-			"MinecraftClone/Voxel",
-			"MinecraftClone/Voxel/AI",
+			"MinecraftClone/World",
+			"MinecraftClone/Generation",
+			"MinecraftClone/Blocks",
+			"MinecraftClone/Items",
+			"MinecraftClone/Inventory",
+			"MinecraftClone/UI",
+			"MinecraftClone/Entities",
+			"MinecraftClone/Entities/AI",
+			"MinecraftClone/Combat",
+			"MinecraftClone/Player",
 			"MinecraftClone/Tests"
 		});
 

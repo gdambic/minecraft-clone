@@ -5,7 +5,7 @@
 #include "GameFramework/Character.h"
 #include "NavigationSystem.h"
 #include "NavigationPath.h"
-#include "../EnemyBase.h"
+#include "EnemyBase.h"
 #include "MinecraftClone.h"
 
 UBTService_FindPlayer::UBTService_FindPlayer()
