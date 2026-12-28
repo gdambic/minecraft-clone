@@ -344,11 +344,11 @@ TSharedPtr<const FVegetationGenData, ESPMode::ThreadSafe> FVegetationGenerator::
 		}
 		for (const TPair<FString, FString>& Property : Block.Properties)
 		{
-			Block.State = Def->WithStatePropertyValue(Block.State, Property.Key, Property.Value);
+			Block.State = Def->SetValueByName(Block.State, Property.Key, Property.Value);
 		}
 		if (Def->Behavior == EBlockBehavior::DoublePlant)
 		{
-			Data->UpperStates.Add(Block.Type, Def->WithStatePropertyValue(Block.State, TEXT("half"), TEXT("upper")));
+			Data->UpperStates.Add(Block.Type, Def->SetValue(Block.State, BlockStateProperties::DoubleBlockHalf, EDoubleBlockHalf::Upper));
 		}
 		if (UBlockRegistry::IsPlantOnGround(Def->Behavior) && !Data->SurviveOn.Contains(Block.Type))
 		{

@@ -10,6 +10,19 @@ struct FBlockDefinition;
 
 class FLootTable;
 
+/**
+ * Jedno svojstvo Minecraftovog StatePropertiesPredicate, razrijeseno pri ucitavanju za
+ * blok uvjeta: vrijednost svojstva je (State / Multiplier) % NumValues (FBlockStateProperty).
+ */
+struct FLootStateMatch
+{
+	int32 Multiplier = 1;
+	int32 NumValues = 1;
+	int32 ValueIndex = 0;
+
+	bool Matches(uint16 State) const { return (State / Multiplier) % NumValues == ValueIndex; }
+};
+
 /** Jedan ispali predmet i broj komada */
 struct FLootDrop
 {
@@ -54,7 +67,7 @@ struct FLootContext
 	 * Uvjet location_check (LootContextParams.ORIGIN): je li na pomaku od bloka (nase osi, Z gore) blok
 	 * zadane vrste sa zadanim svojstvima. Bez njega (tablica bez svijeta) uvjet ne prolazi.
 	 */
-	TFunction<bool(const FIntVector& Offset, EBlockType Block, const TArray<TPair<FString, FString>>& Properties)> CheckLocation;
+	TFunction<bool(const FIntVector& Offset, EBlockType Block, const TArray<FLootStateMatch>& Properties)> CheckLocation;
 
 	/**
 	 * Unos dynamic (DynamicLoot, LootParams.addDynamicDrops): predmeti koje daje sadrzaj bloka pod tim imenom
@@ -92,7 +105,7 @@ public:
 		EKind Kind = EKind::Never;
 		TArray<FCondition> Terms;
 		EBlockType Block = EBlockType::Air;                   // BlockState, LocationCheck
-		TArray<TPair<FString, FString>> Properties;           // BlockState, LocationCheck
+		TArray<FLootStateMatch> Properties;                   // BlockState, LocationCheck
 		FIntVector Offset = FIntVector::ZeroValue;            // LocationCheck (Minecraftov offsetY je nas Z)
 		TArray<EItemType> Items;                              // MatchTool; prazno = svaki predmet
 		bool bNeedsEnchantment = false;                       // MatchTool s predicates.enchantments
@@ -141,9 +154,12 @@ public:
 	 * Procitaj tablicu iz Minecraftovog JSON-a. U OutProblems ide sve sto igra ne
 	 * zna (predmet, uvjet, funkcija, vrsta unosa); takav uvjet nikad ne prolazi,
 	 * takva funkcija ne radi nista. ItemTags = oznake predmeta igre (match_tool s "#oznakom").
+	 * FindBlock = definicija bloka, za svojstva stanja u uvjetima; bez nje (ili uz svojstvo koje
+	 * blok nema) uvjet sa svojstvima nikad ne prolazi.
 	 */
 	static TSharedPtr<FLootTable> Parse(const FJsonObject& Json, TArray<FString>& OutProblems,
-		const TMap<FString, TArray<EItemType>>* ItemTags = nullptr);
+		const TMap<FString, TArray<EItemType>>* ItemTags = nullptr,
+		TFunction<const FBlockDefinition*(EBlockType Block)> FindBlock = nullptr);
 
 	/** Izvuci plijen (LootTable.getRandomItems); OutDrops dobiva samo predmete s barem jednim komadom */
 	void GetRandomItems(const FLootContext& Context, TArray<FLootDrop>& OutDrops) const;

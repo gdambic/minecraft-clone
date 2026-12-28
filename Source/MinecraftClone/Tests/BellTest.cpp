@@ -17,6 +17,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FBellTest : public FVoxelTest
 {
@@ -52,7 +53,8 @@ float FBellTest::Run(const TArray<FString>& Args)
 			return StaticEnum<EBlockType>()->GetNameStringByValue((int64)World->GetBlockTypeAt(Pos));
 		}
 		const uint16 State = World->GetBlockStateAt(Pos);
-		return FString::Printf(TEXT("%s %s"), *Bell->GetStatePropertyValue(State, TEXT("attachment")), *Bell->GetStatePropertyValue(State, TEXT("facing")));
+		return FString::Printf(TEXT("%s %s"), *BSP::GetValueName(BSP::BellAttachment, Bell->GetValue(State, BSP::BellAttachment)),
+			*BSP::GetValueName(BSP::Facing, Bell->GetValue(State, BSP::Facing)));
 	};
 	TSet<AItemDrop*> Seen;
 	for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
@@ -94,9 +96,9 @@ float FBellTest::Run(const TArray<FString>& Args)
 
 	// 2. Obris i kolizija po stanju (BellBlock.getVoxelShape): pod je okvir 16 x 16 x 8 po osi facing, strop i zid oko tijela
 	{
-		const uint16 FloorNorth = Bell->WithStatePropertyValue(0, TEXT("facing"), TEXT("north"));
-		const uint16 FloorEast = Bell->WithStatePropertyValue(0, TEXT("facing"), TEXT("east"));
-		const uint16 Ceiling = Bell->WithStatePropertyValue(0, TEXT("attachment"), TEXT("ceiling"));
+		const uint16 FloorNorth = Bell->SetValue(0, BSP::Facing, FIntVector(0, -1, 0));
+		const uint16 FloorEast = Bell->SetValue(0, BSP::Facing, FIntVector(1, 0, 0));
+		const uint16 Ceiling = Bell->SetValue(0, BSP::BellAttachment, EBellAttachType::Ceiling);
 		const FBox North = World->GetBlockOutlineBox(EBlockType::Bell, FloorNorth);
 		const FBox East = World->GetBlockOutlineBox(EBlockType::Bell, FloorEast);
 		const FBox Top = World->GetBlockOutlineBox(EBlockType::Bell, Ceiling);
@@ -171,14 +173,14 @@ float FBellTest::Run(const TArray<FString>& Args)
 
 		const FBlockDefinition* Slab = Registry->GetBlockDefinition(EBlockType::OakSlab);
 		const FIntVector SlabPos = Base + North * 12 + Up * 2;
-		Set(SlabPos, EBlockType::OakSlab, Slab->WithStatePropertyValue(0, TEXT("type"), TEXT("bottom")));
+		Set(SlabPos, EBlockType::OakSlab, Slab->SetValue(0, BSP::SlabType, ESlabType::Bottom));
 		Set(SlabPos + East - Up, EBlockType::Stone);
 		World->PlaceItemAt(SlabPos + East, EItemType::Bell, East, LookWest);
 		Built.Add(SlabPos + East);
 		const FString BySlab = Describe(SlabPos + East);
 
 		const FIntVector Lone = Base + North * 15 + Up * 2;
-		Set(Lone, EBlockType::OakSlab, Slab->WithStatePropertyValue(0, TEXT("type"), TEXT("bottom")));
+		Set(Lone, EBlockType::OakSlab, Slab->SetValue(0, BSP::SlabType, ESlabType::Bottom));
 		const bool bLone = World->PlaceItemAt(Lone + East, EItemType::Bell, East, LookWest);
 		const FString LoneCell = Describe(Lone + East);
 		Check(OnFloor == TEXT("floor east") && UnderCeiling == TEXT("ceiling north") && OnWall == TEXT("single_wall west")
@@ -274,7 +276,7 @@ float FBellTest::Run(const TArray<FString>& Args)
 	// 6. Ljuljanje (BellBlockEntity, BellModel.setupAnim): udarac s istoka zaljulja rub tijela prema zapadu, sin(t/pi)/(4+t/3);
 	//    novi udarac sa sjevera krene od nule prema jugu; nakon 50 tickova zvono miruje, okvir opet nosi tijelo
 	{
-		const auto Shaking = [World, Bell](const FIntVector& Pos) { return Bell->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("shaking")); };
+		const auto Shaking = [World, Bell](const FIntVector& Pos) { return BSP::GetValueName(BSP::Shaking, Bell->GetValue(World->GetBlockStateAt(Pos), BSP::Shaking)); };
 		const auto Lip = [World](const FIntVector& Pos)
 		{
 			World->UpdateBellVisuals(0.f);

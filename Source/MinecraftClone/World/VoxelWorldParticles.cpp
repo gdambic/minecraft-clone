@@ -280,7 +280,7 @@ bool AVoxelWorld::AnimateBlock(const FIntVector& Pos)
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const uint16 State = GetBlockStateAt(Pos);
-		if (!Def || Def->GetStatePropertyValue(State, TEXT("lit")) != TEXT("true"))
+		if (!Def || !Def->GetValue(State, BlockStateProperties::Lit))
 		{
 			return false;
 		}

@@ -18,6 +18,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FScaffoldTest : public FVoxelTest
 {
@@ -56,8 +57,8 @@ float FScaffoldTest::Run(const TArray<FString>& Args)
 		{
 			return FString(TEXT("nema"));
 		}
-		return FString::Printf(TEXT("%s%s"), *Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("distance")),
-			Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("bottom")) == TEXT("true") ? TEXT("b") : TEXT(""));
+		return FString::Printf(TEXT("%d%s"), Def->GetValue(World->GetBlockStateAt(Pos), BSP::Distance),
+			Def->GetValue(World->GetBlockStateAt(Pos), BSP::Bottom) ? TEXT("b") : TEXT(""));
 	};
 
 	const FIntVector PlayerGrid = World->WorldToGridPublic(Player->GetActorLocation());
@@ -181,8 +182,8 @@ void FScaffoldTest::RunMovement()
 	const FIntVector PlayerGrid = World->WorldToGridPublic(Player->GetActorLocation());
 	const FIntVector Base(PlayerGrid.X, PlayerGrid.Y + 6, FMath::Min(PlayerGrid.Z + 20, WorldMaxZ - 12));
 	World->PlaceBlockAt(Base, EBlockType::Stone);
-	uint16 Stable = Def->WithStatePropertyValue(0, TEXT("distance"), TEXT("0"));
-	Stable = Def->WithStatePropertyValue(Stable, TEXT("bottom"), TEXT("false"));
+	uint16 Stable = Def->SetValue(0, BSP::Distance, 0);
+	Stable = Def->SetValue(Stable, BSP::Bottom, false);
 	for (int32 Z = 1; Z <= 4; Z++)
 	{
 		World->PlaceBlockAt(Base + FIntVector(0, 0, Z), EBlockType::Scaffolding, Stable);

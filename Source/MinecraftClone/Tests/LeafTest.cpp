@@ -15,6 +15,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FLeafTest : public FVoxelTest
 {
@@ -133,12 +134,12 @@ float FLeafTest::Run(const TArray<FString>& Args)
 					const EBlockType Type = World->GetBlockTypeAt(Pos);
 					const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
 					if ((Type != EBlockType::OakLeaves && Type != EBlockType::BirchLeaves)
-						|| Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("persistent")) == TEXT("true"))
+						|| Def->GetValue(World->GetBlockStateAt(Pos), BSP::Persistent))
 					{
 						continue;
 					}
 					Leaves++;
-					const int32 Stored = FCString::Atoi(*Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("distance")));
+					const int32 Stored = Def->GetValue(World->GetBlockStateAt(Pos), BSP::Distance);
 					Decaying += World->IsLeafDecaying(Type, World->GetBlockStateAt(Pos)) ? 1 : 0;
 					if (Stored != World->ComputeLeafDistance(Pos))
 					{
@@ -163,7 +164,7 @@ float FLeafTest::Run(const TArray<FString>& Args)
 	const auto DistanceAt = [World, OakLeaves](const FIntVector& Pos)
 	{
 		return World->GetBlockTypeAt(Pos) == EBlockType::OakLeaves
-			? OakLeaves->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("distance")) : FString(TEXT("-"));
+			? BSP::GetValueName(BSP::Distance, OakLeaves->GetValue(World->GetBlockStateAt(Pos), BSP::Distance)) : FString(TEXT("-"));
 	};
 
 	// 4. Niz od osam listova kao iz /setblock (distance 7): deblo na pocetku niza preko updateShape i
@@ -197,7 +198,7 @@ float FLeafTest::Run(const TArray<FString>& Args)
 		//    je postavio igrac (persistent) ostaje
 		const FIntVector Placed = Base + North;
 		World->PlaceItemAt(Placed, EItemType::OakLeaves, North, LookDown);
-		const FString PlacedState = OakLeaves->GetStatePropertyValue(World->GetBlockStateAt(Placed), TEXT("persistent"))
+		const FString PlacedState = BSP::GetValueName(BSP::Persistent, OakLeaves->GetValue(World->GetBlockStateAt(Placed), BSP::Persistent))
 			+ TEXT("/") + DistanceAt(Placed);
 		World->DestroyBlockAt(Base, false);
 		Ticks(10);
@@ -245,8 +246,8 @@ float FLeafTest::Run(const TArray<FString>& Args)
 		const FBlockDefinition* Propagule = Registry->GetBlockDefinition(EBlockType::MangrovePropagule);
 		const FIntVector PropaguleAt = Pos + East * 8 + Up;
 		const FString PropaguleState = World->GetBlockTypeAt(PropaguleAt) == EBlockType::MangrovePropagule
-			? Propagule->GetStatePropertyValue(World->GetBlockStateAt(PropaguleAt), TEXT("age")) + TEXT("/")
-				+ Propagule->GetStatePropertyValue(World->GetBlockStateAt(PropaguleAt), TEXT("hanging"))
+			? BSP::GetValueName(BSP::Age, Propagule->GetValue(World->GetBlockStateAt(PropaguleAt), BSP::Age)) + TEXT("/")
+				+ BSP::GetValueName(BSP::Hanging, Propagule->GetValue(World->GetBlockStateAt(PropaguleAt), BSP::Hanging))
 			: FString(TEXT("nema"));
 		Check(bGrass && !bStone && bAzaleaClay && !bSaplingClay && bPropagule && PropaguleState == TEXT("4/false"),
 			FString::Printf(TEXT("postavljanje: hrastova sadnica na travu %s (da), smrekova na kamen %s (ne), azaleja na glinu %s (da), brezova na glinu %s (ne), sadnica mangrove %s, age/hanging %s (4/false)"),
@@ -254,7 +255,7 @@ float FLeafTest::Run(const TArray<FString>& Args)
 				bSaplingClay ? TEXT("da") : TEXT("ne"), bPropagule ? TEXT("da") : TEXT("ne"), *PropaguleState));
 
 		// Visecoj sadnici mangrove treba lisce mangrove iznad (MangrovePropaguleBlock.canSurvive)
-		const uint16 Hanging = Propagule->WithStatePropertyValue(0, TEXT("hanging"), TEXT("true"));
+		const uint16 Hanging = Propagule->SetValue(0, BSP::Hanging, true);
 		const FIntVector HangAt = Pos + East * 10;
 		World->PlaceBlockAt(HangAt + Up, EBlockType::MangroveLeaves);
 		const bool bHangUnderLeaves = World->CanBlockSurvive(EBlockType::MangrovePropagule, Hanging, HangAt);

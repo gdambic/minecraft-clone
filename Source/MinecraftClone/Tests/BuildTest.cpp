@@ -12,6 +12,8 @@
 #include "VoxelStructure.h"
 #include "VoxelWorld.h"
 
+namespace BSP = BlockStateProperties;
+
 class FBuildTest : public FVoxelTest
 {
 public:
@@ -90,13 +92,14 @@ float FBuildTest::Run(const TArray<FString>& Args)
 
 				// Smjer od bloka prema osloncu
 				FIntVector Toward = FIntVector::ZeroValue;
-				const FString Face = Def->GetStatePropertyValue(Block.State, TEXT("face"));
+				// Blok bez svojstva face ide po facingu, kao zid
+				const EAttachFace Face = Def->GetOptionalValue(Block.State, BSP::AttachFace).Get(EAttachFace::Wall);
 				switch (Def->Behavior)
 				{
 				case EBlockBehavior::FaceAttached:
 				case EBlockBehavior::Lever:
 				case EBlockBehavior::Button:
-					Toward = Face == TEXT("floor") ? FIntVector(0, 0, -1) : Face == TEXT("ceiling") ? FIntVector(0, 0, 1) : Def->GetFacing(Block.State) * -1;
+					Toward = Face == EAttachFace::Floor ? FIntVector(0, 0, -1) : Face == EAttachFace::Ceiling ? FIntVector(0, 0, 1) : Def->GetFacing(Block.State) * -1;
 					break;
 				case EBlockBehavior::WallSign:
 				case EBlockBehavior::WallTorch:
@@ -104,7 +107,7 @@ float FBuildTest::Run(const TArray<FString>& Args)
 					Toward = Def->GetFacing(Block.State) * -1;
 					break;
 				case EBlockBehavior::Slab:
-					Toward = Def->GetStatePropertyValue(Block.State, TEXT("type")) == TEXT("top") ? FIntVector(0, 0, 1) : FIntVector(0, 0, -1);
+					Toward = Def->GetValue(Block.State, BSP::SlabType) == ESlabType::Top ? FIntVector(0, 0, 1) : FIntVector(0, 0, -1);
 					break;
 				default:
 					break;

@@ -20,6 +20,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FBoneMealTest : public FVoxelTest
 {
@@ -71,7 +72,7 @@ float FBoneMealTest::Run(const TArray<FString>& Args)
 	const auto Property = [World, this](const FIntVector& Pos, const TCHAR* Name)
 	{
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(World->GetBlockTypeAt(Pos));
-		return Def ? Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
+		return Def ? Def->GetValueName(World->GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
 	};
 	TSet<AItemDrop*> Seen;
 	for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
@@ -315,7 +316,7 @@ float FBoneMealTest::Run(const TArray<FString>& Args)
 
 		const FIntVector Ground = Base + North * 9;
 		const FBlockDefinition* Propagule = Registry->GetBlockDefinition(EBlockType::MangrovePropagule);
-		Plant(Ground, EBlockType::Grass, EBlockType::MangrovePropagule, Propagule ? Propagule->WithStatePropertyValue(0, TEXT("age"), TEXT("4")) : 0);
+		Plant(Ground, EBlockType::Grass, EBlockType::MangrovePropagule, Propagule ? Propagule->SetValue(0, BSP::Age, 4) : 0);
 		Plant(Ground + East * 2, EBlockType::Grass, EBlockType::OakSapling);
 		Plant(Ground + East * 4, EBlockType::Grass, EBlockType::Azalea);
 		Set(Ground + East * 6 + Up * 2, EBlockType::RootedDirt);

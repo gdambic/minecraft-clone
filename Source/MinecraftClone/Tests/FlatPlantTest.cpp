@@ -20,6 +20,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FFlatPlantTest : public FVoxelTest
 {
@@ -40,15 +41,15 @@ float FFlatPlantTest::Run(const TArray<FString>& Args)
 	struct FTestFace
 	{
 		FIntVector Direction;
-		const TCHAR* Name;
+		const FBooleanProperty* Side;
 	};
 	static const FTestFace FaceTable[6] = {
-		{ FIntVector(0, 0, -1), TEXT("down") },
-		{ FIntVector(0, 0, 1), TEXT("up") },
-		{ FIntVector(0, -1, 0), TEXT("north") },
-		{ FIntVector(0, 1, 0), TEXT("south") },
-		{ FIntVector(-1, 0, 0), TEXT("west") },
-		{ FIntVector(1, 0, 0), TEXT("east") },
+		{ FIntVector(0, 0, -1), &BSP::Down },
+		{ FIntVector(0, 0, 1), &BSP::Up },
+		{ FIntVector(0, -1, 0), &BSP::North },
+		{ FIntVector(0, 1, 0), &BSP::South },
+		{ FIntVector(-1, 0, 0), &BSP::West },
+		{ FIntVector(1, 0, 0), &BSP::East },
 	};
 	/** ParticleLimit.SPORE_BLOSSOM: najvise toliko cestica spora u zraku */
 	static constexpr int32 SporeAirLimit = 1000;
@@ -66,15 +67,21 @@ float FFlatPlantTest::Run(const TArray<FString>& Args)
 	const auto Property = [World, this](const FIntVector& Pos, const TCHAR* Name)
 	{
 		const FBlockDefinition* D = Registry->GetBlockDefinition(World->GetBlockTypeAt(Pos));
-		return D ? D->GetStatePropertyValue(World->GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
+		return D ? D->GetValueName(World->GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
+	};
+	// Ima li blok u Pos stranicu Face (blok bez tog svojstva je nema)
+	const auto HasFace = [World, this](const FIntVector& Pos, const FTestFace& Face)
+	{
+		const FBlockDefinition* D = Registry->GetBlockDefinition(World->GetBlockTypeAt(Pos));
+		return D && D->GetOptionalValue(World->GetBlockStateAt(Pos), *Face.Side).Get(false);
 	};
 	// Stranice redom down, up, north, south, west, east kao "1" i "0" (Direction.values())
-	const auto Faces = [&Property](const FIntVector& Pos)
+	const auto Faces = [&HasFace](const FIntVector& Pos)
 	{
 		FString Out;
 		for (const FTestFace& Face : FaceTable)
 		{
-			Out += Property(Pos, Face.Name) == TEXT("true") ? TEXT("1") : TEXT("0");
+			Out += HasFace(Pos, Face) ? TEXT("1") : TEXT("0");
 		}
 		return Out;
 	};
@@ -84,7 +91,7 @@ float FFlatPlantTest::Run(const TArray<FString>& Args)
 		uint16 State = 0;
 		for (const TPair<FString, FString>& Value : Values)
 		{
-			State = D ? D->WithStatePropertyValue(State, Value.Key, Value.Value) : 0;
+			State = D ? D->SetValueByName(State, Value.Key, Value.Value) : 0;
 		}
 		return State;
 	};
@@ -346,7 +353,7 @@ float FFlatPlantTest::Run(const TArray<FString>& Args)
 					}
 					for (int32 Face = 0; Face < 6; Face++)
 					{
-						if (Property(At, FaceTable[Face].Name) == TEXT("true"))
+						if (HasFace(At, FaceTable[Face]))
 						{
 							FacesAfter++;
 							Bad += World->CanMultifaceAttach(At, FaceTable[Face].Direction) ? 0 : 1;

@@ -60,6 +60,6 @@ void AVoxelWorld::TickBuddingAmethyst(const FIntVector& Pos)
 	if (GrownDef)
 	{
 		SetBlockType(Target.X, Target.Y, Target.Z, Grown,
-			GrownDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Direction)));
+			GrownDef->SetValue(0, BlockStateProperties::Facing, Direction));
 	}
 }

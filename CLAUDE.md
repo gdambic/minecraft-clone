@@ -510,6 +510,11 @@ void SetBlockType(int32 X, int32 Y, int32 Z, EBlockType Type);
 bool PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint8 State = 0);
 // Celija = vrsta bloka + stanje (Minecraft block state) + razina svjetla blokova.
 uint8 GetBlockStateAt(FIntVector GridPosition);       // indeks stanja unutar vrste (smjer zidne baklje)
+// Svojstva stanja po Minecraftovom Property<T> (Blocks/BlockStateProperties.h): ruke su konstante
+// BlockStateProperties::Facing (FIntVector), Half/DoubleBlockHalf, SlabType, Powered, Age...; svojstvo
+// iz JSON-a bez ruke je Error pri ucitavanju. Def->GetValue(State, Ruka) (ensure ako ga blok nema),
+// GetOptionalValue, SetValue, HasProperty. Po imenu (GetValueName/SetValueByName) samo za podatke iz JSON-a.
+// Vrijednosti za vruce petlje po vrsti i stanju: UBlockRegistry::GetStateCache() (FBlockStateCache).
 int32 GetBlockLightAt(FIntVector GridPosition);       // 0..15; baklja 14, pad 1 po bloku, ne prolazi kroz pune blokove
 bool PlaceItemAt(FIntVector Pos, EItemType Item, FIntVector ClickedFace, FVector LookDir, const FVector* HitLocation = nullptr);  // Minecraftovo postavljanje (baklja: pod ili zid; ploca po tocki pogotka: gornja, donja ili dvostruka)
 bool UseBlockAt(FIntVector Pos);  // desni klik na blok koji mijenja sam sebe (poluga, gumb); true = klik potrosen

@@ -38,7 +38,7 @@ float FUseTest::Run(const TArray<FString>& Args)
 	const auto Property = [World, this](const FIntVector& Pos, const TCHAR* Name)
 	{
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(World->GetBlockTypeAt(Pos));
-		return Def ? Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
+		return Def ? Def->GetValueName(World->GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
 	};
 	const auto BoxText = [](const FBox& Box)
 	{

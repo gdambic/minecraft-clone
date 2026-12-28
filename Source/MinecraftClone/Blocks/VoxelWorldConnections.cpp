@@ -12,23 +12,23 @@
 using namespace VoxelGrid;
 using BlockFacing::ClockWise;
 using BlockFacing::CounterClockWise;
+namespace BSP = BlockStateProperties;
 
 namespace
 {
 	struct FSide
 	{
 		FIntVector Direction;
-		const TCHAR* Name;
 		/** WallBlock.TEST_SHAPES_WALL za tu stranu: x1, z1, x2, z2 u Minecraftovim pikselima */
 		float Test[4];
 	};
 
 	/** Minecraftov sjever je -z, kod nas -Y (BlockFacing) */
 	const FSide GSides[4] = {
-		{ FIntVector(0, -1, 0), TEXT("north"), { 7.f, 0.f, 9.f, 9.f } },
-		{ FIntVector(1, 0, 0), TEXT("east"), { 7.f, 7.f, 16.f, 9.f } },
-		{ FIntVector(0, 1, 0), TEXT("south"), { 7.f, 7.f, 9.f, 16.f } },
-		{ FIntVector(-1, 0, 0), TEXT("west"), { 0.f, 7.f, 9.f, 9.f } },
+		{ FIntVector(0, -1, 0), { 7.f, 0.f, 9.f, 9.f } },
+		{ FIntVector(1, 0, 0), { 7.f, 7.f, 16.f, 9.f } },
+		{ FIntVector(0, 1, 0), { 7.f, 7.f, 9.f, 16.f } },
+		{ FIntVector(-1, 0, 0), { 0.f, 7.f, 9.f, 9.f } },
 	};
 
 	/** WallBlock.TEST_SHAPE_POST: Block.column(2, 0, 16) */
@@ -45,14 +45,14 @@ namespace
 			|| Behavior == EBlockBehavior::Chest || Behavior == EBlockBehavior::Bell;
 	}
 
-	/** Svih sest stranica bloka, imenima svojstava HugeMushroomBlock (PROPERTY_BY_DIRECTION) */
+	/** Svih sest stranica bloka, redom svojstava HugeMushroomBlock (PROPERTY_BY_DIRECTION) */
 	const FSide GAllSides[6] = {
-		{ FIntVector(0, -1, 0), TEXT("north"), {} },
-		{ FIntVector(1, 0, 0), TEXT("east"), {} },
-		{ FIntVector(0, 1, 0), TEXT("south"), {} },
-		{ FIntVector(-1, 0, 0), TEXT("west"), {} },
-		{ FIntVector(0, 0, 1), TEXT("up"), {} },
-		{ FIntVector(0, 0, -1), TEXT("down"), {} },
+		{ FIntVector(0, -1, 0), {} },
+		{ FIntVector(1, 0, 0), {} },
+		{ FIntVector(0, 1, 0), {} },
+		{ FIntVector(-1, 0, 0), {} },
+		{ FIntVector(0, 0, 1), {} },
+		{ FIntVector(0, 0, -1), {} },
 	};
 }
 
@@ -133,7 +133,7 @@ bool AVoxelWorld::IsClimbableAt(const FIntVector& Pos, FIntVector* OutFacing) co
 			{
 				for (const FSide& Side : GSides)
 				{
-					if (Def->GetStatePropertyValue(State, Side.Name) == TEXT("true"))
+					if (Def->GetValue(State, *BSP::BySide(Side.Direction)))
 					{
 						*OutFacing = Side.Direction * -1;
 						break;
@@ -144,7 +144,7 @@ bool AVoxelWorld::IsClimbableAt(const FIntVector& Pos, FIntVector* OutFacing) co
 		return true;
 	}
 	// trapdoorUsableAsLadder: otvoren poklopac, ispod ljestve istog smjera
-	if (Def->Behavior == EBlockBehavior::Trapdoor && Def->GetStatePropertyValue(State, TEXT("open")) == TEXT("true"))
+	if (Def->Behavior == EBlockBehavior::Trapdoor && Def->GetValue(State, BSP::Open))
 	{
 		const FIntVector Below = Pos + FIntVector(0, 0, -1);
 		const FBlockDefinition* BelowDef = Registry->GetBlockDefinition(GetBlockTypeAt(Below));
@@ -193,7 +193,7 @@ bool AVoxelWorld::IsDoorHingeRight(const FIntVector& Pos, const FIntVector& Hori
 	{
 		const EBlockType Type = GetBlockTypeAt(At);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-		return Def && Def->Behavior == EBlockBehavior::Door && Def->GetStatePropertyValue(GetBlockStateAt(At), TEXT("half")) == TEXT("lower");
+		return Def && Def->Behavior == EBlockBehavior::Door && Def->GetValue(GetBlockStateAt(At), BSP::DoubleBlockHalf) == EDoubleBlockHalf::Lower;
 	};
 	const int32 Balance = (Full(Pos + Left) ? -1 : 0) + (Full(Pos + Left + Up) ? -1 : 0)
 		+ (Full(Pos + Right) ? 1 : 0) + (Full(Pos + Right + Up) ? 1 : 0);
@@ -227,7 +227,7 @@ uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, ui
 
 	if (Def->Behavior == EBlockBehavior::Stairs)
 	{
-		return Def->WithStatePropertyValue(State, TEXT("shape"), *GetStairsShape(Pos, *Def, State));
+		return Def->SetValue(State, BSP::StairsShape, GetStairsShape(Pos, *Def, State));
 	}
 	if (Def->Behavior == EBlockBehavior::Chest)
 	{
@@ -240,12 +240,12 @@ uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, ui
 	if (Def->Behavior == EBlockBehavior::Door)
 	{
 		// DoorBlock.updateShape: polovica kopira stanje druge polovice istih vrata (open, hinge, facing)
-		const FString Half = Def->GetStatePropertyValue(State, TEXT("half"));
-		const FIntVector Other = Pos + FIntVector(0, 0, Half == TEXT("lower") ? 1 : -1);
+		const EDoubleBlockHalf Half = Def->GetValue(State, BSP::DoubleBlockHalf);
+		const FIntVector Other = Pos + FIntVector(0, 0, Half == EDoubleBlockHalf::Lower ? 1 : -1);
 		const uint16 OtherState = GetBlockStateAt(Other);
-		if (GetBlockTypeAt(Other) == Type && Def->GetStatePropertyValue(OtherState, TEXT("half")) != Half)
+		if (GetBlockTypeAt(Other) == Type && Def->GetValue(OtherState, BSP::DoubleBlockHalf) != Half)
 		{
-			return Def->WithStatePropertyValue(OtherState, TEXT("half"), *Half);
+			return Def->SetValue(OtherState, BSP::DoubleBlockHalf, Half);
 		}
 		return State;
 	}
@@ -269,7 +269,7 @@ uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, ui
 		{
 			if (GetBlockTypeAt(Pos + Side.Direction) == Type)
 			{
-				Result = Def->WithStatePropertyValue(Result, Side.Name, TEXT("false"));
+				Result = Def->SetValue(Result, *BSP::BySide(Side.Direction), false);
 			}
 		}
 		return Result;
@@ -284,7 +284,7 @@ uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, ui
 			const EBlockType Other = GetBlockTypeAt(Pos + Side.Direction);
 			const FBlockDefinition* OtherDef = Other != EBlockType::Air ? Registry->GetBlockDefinition(Other) : nullptr;
 			const bool bCulled = Other == Type || (OtherDef && OtherDef->bFullCube && OtherDef->bBlocksLight);
-			Result = Def->WithStatePropertyValue(Result, Side.Name, bCulled ? TEXT("false") : TEXT("true"));
+			Result = Def->SetValue(Result, *BSP::BySide(Side.Direction), !bCulled);
 		}
 		return Result;
 	}
@@ -297,7 +297,7 @@ uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, ui
 	if (Def->Behavior == EBlockBehavior::HangingMoss)
 	{
 		// HangingMossBlock.updateShape: vrh (tip) je mahovina ispod koje nije ista mahovina
-		return Def->WithStatePropertyValue(State, TEXT("tip"), GetBlockTypeAt(Pos + FIntVector(0, 0, -1)) == Type ? TEXT("false") : TEXT("true"));
+		return Def->SetValue(State, BSP::Tip, GetBlockTypeAt(Pos + FIntVector(0, 0, -1)) != Type);
 	}
 	if (Def->Behavior == EBlockBehavior::FenceGate)
 	{
@@ -305,7 +305,7 @@ uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, ui
 		const FIntVector Side = CounterClockWise(Def->GetFacing(State));
 		const bool bInWall = Registry->HasBlockTag(GetBlockTypeAt(Pos + Side), TEXT("walls"))
 			|| Registry->HasBlockTag(GetBlockTypeAt(Pos - Side), TEXT("walls"));
-		return Def->WithStatePropertyValue(State, TEXT("in_wall"), bInWall ? TEXT("true") : TEXT("false"));
+		return Def->SetValue(State, BSP::InWall, bInWall);
 	}
 
 	bool bConnects[4];
@@ -348,7 +348,7 @@ uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, ui
 	{
 		for (int32 Index = 0; Index < 4; Index++)
 		{
-			Result = Def->WithStatePropertyValue(Result, GSides[Index].Name, bConnects[Index] ? TEXT("true") : TEXT("false"));
+			Result = Def->SetValue(Result, *BSP::BySide(GSides[Index].Direction), bConnects[Index]);
 		}
 		return Result;
 	}
@@ -356,32 +356,32 @@ uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, ui
 	// WallBlock.updateSides/makeWallState: spojena strana je visoka kad je blok iznad
 	// pokriva, inace niska
 	const FIntVector Above = Pos + FIntVector(0, 0, 1);
-	FString Sides[4];
+	EWallSide Sides[4];
 	for (int32 Index = 0; Index < 4; Index++)
 	{
-		Sides[Index] = !bConnects[Index] ? TEXT("none") : IsBottomFaceCovering(Above, GSides[Index].Test) ? TEXT("tall") : TEXT("low");
-		Result = Def->WithStatePropertyValue(Result, GSides[Index].Name, *Sides[Index]);
+		Sides[Index] = !bConnects[Index] ? EWallSide::None : IsBottomFaceCovering(Above, GSides[Index].Test) ? EWallSide::Tall : EWallSide::Low;
+		Result = Def->SetValue(Result, *BSP::WallBySide(GSides[Index].Direction), Sides[Index]);
 	}
 
 	// WallBlock.shouldRaisePost
 	bool bPost = false;
 	const EBlockType AboveType = GetBlockTypeAt(Above);
 	const FBlockDefinition* AboveDef = AboveType != EBlockType::Air ? Registry->GetBlockDefinition(AboveType) : nullptr;
-	if (AboveDef && AboveDef->Behavior == EBlockBehavior::Wall && AboveDef->GetStatePropertyValue(GetBlockStateAt(Above), TEXT("up")) == TEXT("true"))
+	if (AboveDef && AboveDef->Behavior == EBlockBehavior::Wall && AboveDef->GetValue(GetBlockStateAt(Above), BSP::Up))
 	{
 		bPost = true;
 	}
 	else
 	{
-		const bool bNorth = Sides[0] == TEXT("none");
-		const bool bEast = Sides[1] == TEXT("none");
-		const bool bSouth = Sides[2] == TEXT("none");
-		const bool bWest = Sides[3] == TEXT("none");
+		const bool bNorth = Sides[0] == EWallSide::None;
+		const bool bEast = Sides[1] == EWallSide::None;
+		const bool bSouth = Sides[2] == EWallSide::None;
+		const bool bWest = Sides[3] == EWallSide::None;
 		if ((bNorth && bSouth && bWest && bEast) || bNorth != bSouth || bWest != bEast)
 		{
 			bPost = true;
 		}
-		else if ((Sides[0] == TEXT("tall") && Sides[2] == TEXT("tall")) || (Sides[1] == TEXT("tall") && Sides[3] == TEXT("tall")))
+		else if ((Sides[0] == EWallSide::Tall && Sides[2] == EWallSide::Tall) || (Sides[1] == EWallSide::Tall && Sides[3] == EWallSide::Tall))
 		{
 			bPost = false;
 		}
@@ -390,18 +390,18 @@ uint16 AVoxelWorld::GetConnectedState(const FIntVector& Pos, EBlockType Type, ui
 			bPost = Registry->HasBlockTag(AboveType, TEXT("wall_post_override")) || IsBottomFaceCovering(Above, GPostTest);
 		}
 	}
-	return Def->WithStatePropertyValue(Result, TEXT("up"), bPost ? TEXT("true") : TEXT("false"));
+	return Def->SetValue(Result, BSP::Up, bPost);
 }
 
-FString AVoxelWorld::GetStairsShape(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State) const
+EStairsShape AVoxelWorld::GetStairsShape(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State) const
 {
 	// StairBlock.getStairsShape (provjereno u bytecodeu): stepenica ispred s istom polovicom i
 	// okomitim smjerom daje vanjski kut, stepenica iza unutarnji; canTakeShape: susjed s druge
 	// strane nije stepenica istog smjera i polovice
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const FIntVector Facing = BlockFacing::DirectionFromName(Def.GetStatePropertyValue(State, TEXT("facing")));
-	const FString Half = Def.GetStatePropertyValue(State, TEXT("half"));
-	const auto StairAt = [this, Registry](const FIntVector& At, FIntVector& OutFacing, FString& OutHalf)
+	const FIntVector Facing = Def.GetValue(State, BSP::Facing);
+	const EHalf Half = Def.GetValue(State, BSP::Half);
+	const auto StairAt = [this, Registry](const FIntVector& At, FIntVector& OutFacing, EHalf& OutHalf)
 	{
 		const EBlockType Type = GetBlockTypeAt(At);
 		const FBlockDefinition* Other = Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
@@ -410,33 +410,33 @@ FString AVoxelWorld::GetStairsShape(const FIntVector& Pos, const FBlockDefinitio
 			return false;
 		}
 		const uint16 OtherState = GetBlockStateAt(At);
-		OutFacing = BlockFacing::DirectionFromName(Other->GetStatePropertyValue(OtherState, TEXT("facing")));
-		OutHalf = Other->GetStatePropertyValue(OtherState, TEXT("half"));
+		OutFacing = Other->GetValue(OtherState, BSP::Facing);
+		OutHalf = Other->GetValue(OtherState, BSP::Half);
 		return true;
 	};
 	const auto CanTakeShape = [&](const FIntVector& Side)
 	{
 		FIntVector OtherFacing;
-		FString OtherHalf;
+		EHalf OtherHalf;
 		return !StairAt(Pos + Side, OtherFacing, OtherHalf) || OtherFacing != Facing || OtherHalf != Half;
 	};
 	const auto IsPerpendicular = [](const FIntVector& A, const FIntVector& B) { return (A.X == 0) != (B.X == 0); };
 
 	FIntVector FrontFacing;
-	FString FrontHalf;
+	EHalf FrontHalf;
 	if (StairAt(Pos + Facing, FrontFacing, FrontHalf) && FrontHalf == Half
 		&& IsPerpendicular(FrontFacing, Facing) && CanTakeShape(FrontFacing * -1))
 	{
-		return FrontFacing == CounterClockWise(Facing) ? TEXT("outer_left") : TEXT("outer_right");
+		return FrontFacing == CounterClockWise(Facing) ? EStairsShape::OuterLeft : EStairsShape::OuterRight;
 	}
 	FIntVector BackFacing;
-	FString BackHalf;
+	EHalf BackHalf;
 	if (StairAt(Pos - Facing, BackFacing, BackHalf) && BackHalf == Half
 		&& IsPerpendicular(BackFacing, Facing) && CanTakeShape(BackFacing))
 	{
-		return BackFacing == CounterClockWise(Facing) ? TEXT("inner_left") : TEXT("inner_right");
+		return BackFacing == CounterClockWise(Facing) ? EStairsShape::InnerLeft : EStairsShape::InnerRight;
 	}
-	return TEXT("straight");
+	return EStairsShape::Straight;
 }
 
 void AVoxelWorld::UpdateConnections(const FIntVector& Pos)
@@ -453,14 +453,14 @@ void AVoxelWorld::UpdateConnections(const FIntVector& Pos)
 	{
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-		const FString Half = Def ? Def->GetStatePropertyValue(State, TEXT("half")) : FString();
-		const FIntVector Other = Pos + FIntVector(0, 0, Half == TEXT("lower") ? 1 : -1);
+		const TOptional<EDoubleBlockHalf> Half = Def ? Def->GetOptionalValue(State, BSP::DoubleBlockHalf) : TOptional<EDoubleBlockHalf>();
+		const FIntVector Other = Pos + FIntVector(0, 0, Half.Get(EDoubleBlockHalf::Upper) == EDoubleBlockHalf::Lower ? 1 : -1);
 		const EBlockType OtherType = GetBlockTypeAt(Other);
 		const FBlockDefinition* OtherDef = Registry && OtherType != Type && BehaviorByType[(uint16)OtherType] == EBlockBehavior::Door
 			? Registry->GetBlockDefinition(OtherType) : nullptr;
-		if (OtherDef && OtherDef->GetStatePropertyValue(GetBlockStateAt(Other), TEXT("half")) != Half)
+		if (OtherDef && Half.IsSet() && OtherDef->GetValue(GetBlockStateAt(Other), BSP::DoubleBlockHalf) != Half.GetValue())
 		{
-			SetBlockType(Pos.X, Pos.Y, Pos.Z, OtherType, OtherDef->WithStatePropertyValue(GetBlockStateAt(Other), TEXT("half"), Half));
+			SetBlockType(Pos.X, Pos.Y, Pos.Z, OtherType, OtherDef->SetValue(GetBlockStateAt(Other), BSP::DoubleBlockHalf, Half.GetValue()));
 			return;
 		}
 	}
@@ -471,8 +471,8 @@ void AVoxelWorld::UpdateConnections(const FIntVector& Pos)
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const FIntVector Above = Pos + FIntVector(0, 0, 1);
-		if (Def && Def->GetStatePropertyValue(State, TEXT("half")) == TEXT("lower")
-			&& (GetBlockTypeAt(Above) != Type || Def->GetStatePropertyValue(GetBlockStateAt(Above), TEXT("half")) != TEXT("upper")))
+		if (Def && Def->GetValue(State, BSP::DoubleBlockHalf) == EDoubleBlockHalf::Lower
+			&& (GetBlockTypeAt(Above) != Type || Def->GetValue(GetBlockStateAt(Above), BSP::DoubleBlockHalf) != EDoubleBlockHalf::Upper))
 		{
 			DestroyBlockAt(Pos, /*bDropItems=*/true);
 			return;

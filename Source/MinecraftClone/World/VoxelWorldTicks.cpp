@@ -12,6 +12,8 @@
 
 using namespace VoxelGrid;
 
+namespace BSP = BlockStateProperties;
+
 namespace
 {
 	/** Najvise tickova nadoknade u jednom frameu, da zastoj ne izazove lavinu */
@@ -310,7 +312,7 @@ void AVoxelWorld::OnBlockPlacedForTicks(const FIntVector& Pos, EBlockType Type)
 	{
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-		if (Def && Def->GetStatePropertyValue(GetBlockStateAt(Pos), TEXT("level")) == TEXT("7"))
+		if (Def && Def->GetValue(GetBlockStateAt(Pos), BSP::Level) == 7)
 		{
 			ScheduleBlockTick(Pos, ComposterReadyTicks);
 		}
@@ -335,7 +337,7 @@ void AVoxelWorld::OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Ty
 		const int32 Distance = GetLeafDistanceSource(From) + 1;
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-		if (Distance != 1 || (Def && FCString::Atoi(*Def->GetStatePropertyValue(GetBlockStateAt(Pos), TEXT("distance"))) != Distance))
+		if (Distance != 1 || (Def && Def->GetValue(GetBlockStateAt(Pos), BSP::Distance) != Distance))
 		{
 			ScheduleBlockTick(Pos, 1);
 		}
@@ -422,7 +424,7 @@ int32 AVoxelWorld::RunRandomTicksInChunk(FVoxelChunk& Chunk)
 void AVoxelWorld::RunRandomTicks()
 {
 	// Dok nijedna vrsta bloka ne reagira na nasumicni tick, nema se sto birati
-	if (!bAnyRandomTickTypes || RandomTickSpeed <= 0)
+	if (!StateCache->bAnyRandomTicks || RandomTickSpeed <= 0)
 	{
 		return;
 	}
@@ -489,9 +491,9 @@ void AVoxelWorld::RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uin
 	else if (const FBlockDefinition* Def = UBlockRegistry::Get(this) ? UBlockRegistry::Get(this)->GetBlockDefinition(Type) : nullptr;
 		Def && Def->WeatheringNext != EBlockType::Air)
 	{
-		const bool bDoorUpper = Def->Behavior == EBlockBehavior::Door && Def->GetStatePropertyValue(State, TEXT("half")) != TEXT("lower");
+		const bool bDoorUpper = Def->Behavior == EBlockBehavior::Door && Def->GetValue(State, BSP::DoubleBlockHalf) != EDoubleBlockHalf::Lower;
 		const bool bChestSkipped = Def->Behavior == EBlockBehavior::Chest
-			&& (Def->GetStatePropertyValue(State, TEXT("type")) == TEXT("right") || ContainerOpeners.Contains(Pos));
+			&& (Def->GetValue(State, BSP::ChestType) == EChestType::Right || ContainerOpeners.Contains(Pos));
 		if (!bDoorUpper && !bChestSkipped)
 		{
 			TickWeathering(Pos, *Def);

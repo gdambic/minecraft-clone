@@ -17,6 +17,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FPlantBlockTest : public FVoxelTest
 {
@@ -46,7 +47,7 @@ float FPlantBlockTest::Run(const TArray<FString>& Args)
 	const auto Property = [World, this](const FIntVector& Pos, const TCHAR* Name)
 	{
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(World->GetBlockTypeAt(Pos));
-		return Def ? Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
+		return Def ? Def->GetValueName(World->GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
 	};
 	// Stranice bloka redom north, east, south, west, up, down kao "1" (true) i "0"
 	const auto Sides = [&Property](const FIntVector& Pos)
@@ -312,7 +313,7 @@ float FPlantBlockTest::Run(const TArray<FString>& Args)
 		const bool bB = World->PlaceItemAt(A + East, EItemType::MangroveRoots, East, Look);
 		Built.Add(A + East);
 		Set(A - East, EBlockType::Glass);
-		Set(A + North, EBlockType::OakLeaves, Registry->GetBlockDefinition(EBlockType::OakLeaves)->WithStatePropertyValue(0, TEXT("persistent"), TEXT("true")));
+		Set(A + North, EBlockType::OakLeaves, Registry->GetBlockDefinition(EBlockType::OakLeaves)->SetValue(0, BSP::Persistent, true));
 		Set(A + Up, EBlockType::Stone);
 		const FString Joined = Sides(A);
 		const FString Neighbor = Sides(A + East);

@@ -15,6 +15,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FStairTest : public FVoxelTest
 {
@@ -42,11 +43,11 @@ float FStairTest::Run(const TArray<FString>& Args)
 	const auto Property = [World, this](const FIntVector& Pos, const TCHAR* Name)
 	{
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(World->GetBlockTypeAt(Pos));
-		return Def ? Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), Name) : FString();
+		return Def ? Def->GetValueName(World->GetBlockStateAt(Pos), Name) : FString();
 	};
-	const auto StairState = [StairDef](const TCHAR* Facing, const TCHAR* Half)
+	const auto StairState = [StairDef](const FIntVector& Facing, EHalf Half)
 	{
-		return StairDef->WithStatePropertyValue(StairDef->WithStatePropertyValue(0, TEXT("facing"), Facing), TEXT("half"), Half);
+		return StairDef->SetValue(StairDef->SetValue(0, BSP::Facing, Facing), BSP::Half, Half);
 	};
 
 	const FIntVector PlayerGrid = World->WorldToGridPublic(Player->GetActorLocation());
@@ -82,19 +83,19 @@ float FStairTest::Run(const TArray<FString>& Args)
 	// 2. Oblik: okomita stepenica ispred daje vanjski kut, iza unutarnji; druga polovica se ne spaja
 	{
 		const FIntVector A = Base + FIntVector(3, 0, 1);
-		Place(A, EBlockType::OakStairs, StairState(TEXT("east"), TEXT("bottom")));
+		Place(A, EBlockType::OakStairs, StairState(FIntVector(1, 0, 0), EHalf::Bottom));
 		const FString Alone = Property(A, TEXT("shape"));
-		Place(A + East, EBlockType::OakStairs, StairState(TEXT("north"), TEXT("bottom")));
+		Place(A + East, EBlockType::OakStairs, StairState(FIntVector(0, -1, 0), EHalf::Bottom));
 		const FString Outer = Property(A, TEXT("shape"));
 
 		const FIntVector C = Base + FIntVector(3, 4, 1);
-		Place(C, EBlockType::OakStairs, StairState(TEXT("east"), TEXT("bottom")));
-		Place(C - East, EBlockType::OakStairs, StairState(TEXT("south"), TEXT("bottom")));
+		Place(C, EBlockType::OakStairs, StairState(FIntVector(1, 0, 0), EHalf::Bottom));
+		Place(C - East, EBlockType::OakStairs, StairState(FIntVector(0, 1, 0), EHalf::Bottom));
 		const FString Inner = Property(C, TEXT("shape"));
 
 		const FIntVector E = Base + FIntVector(3, 8, 1);
-		Place(E, EBlockType::OakStairs, StairState(TEXT("east"), TEXT("bottom")));
-		Place(E + East, EBlockType::OakStairs, StairState(TEXT("north"), TEXT("top")));
+		Place(E, EBlockType::OakStairs, StairState(FIntVector(1, 0, 0), EHalf::Bottom));
+		Place(E + East, EBlockType::OakStairs, StairState(FIntVector(0, -1, 0), EHalf::Top));
 		const FString OtherHalf = Property(E, TEXT("shape"));
 		Check(Alone == TEXT("straight") && Outer == TEXT("outer_left") && Inner == TEXT("inner_right") && OtherHalf == TEXT("straight"),
 			FString::Printf(TEXT("oblik: sama %s (straight), ispred okrenuta na sjever %s (outer_left), iza okrenuta na jug %s (inner_right), druga polovica %s (straight)"),
@@ -103,9 +104,9 @@ float FStairTest::Run(const TArray<FString>& Args)
 
 	// 3. Kolizija od kutija elemenata; uvlock model zakrenut za stanje okrece i kutije
 	{
-		const auto BoxesOf = [World, &StairState, StairDef](const TCHAR* Facing)
+		const auto BoxesOf = [World, &StairState, StairDef](const FIntVector& Facing)
 		{
-			UStaticMesh* Mesh = World->GetModelMesh(EBlockType::OakStairs, StairDef->GetStateModel(StairState(Facing, TEXT("bottom"))));
+			UStaticMesh* Mesh = World->GetModelMesh(EBlockType::OakStairs, StairDef->GetStateModel(StairState(Facing, EHalf::Bottom)));
 			return Mesh && Mesh->GetBodySetup() ? Mesh->GetBodySetup()->AggGeom.BoxElems : TArray<FKBoxElem>();
 		};
 		const auto TopCenter = [](const TArray<FKBoxElem>& Boxes)
@@ -117,8 +118,8 @@ float FStairTest::Run(const TArray<FString>& Args)
 			}
 			return Best;
 		};
-		const TArray<FKBoxElem> EastBoxes = BoxesOf(TEXT("east"));
-		const TArray<FKBoxElem> NorthBoxes = BoxesOf(TEXT("north"));
+		const TArray<FKBoxElem> EastBoxes = BoxesOf(FIntVector(1, 0, 0));
+		const TArray<FKBoxElem> NorthBoxes = BoxesOf(FIntVector(0, -1, 0));
 		const FVector EastTop = TopCenter(EastBoxes);
 		const FVector NorthTop = TopCenter(NorthBoxes);
 		Check(EastBoxes.Num() == 2 && NorthBoxes.Num() == 2 && EastTop.X > 1.f && FMath::Abs(EastTop.Y) < 1.f && NorthTop.Y < -1.f,

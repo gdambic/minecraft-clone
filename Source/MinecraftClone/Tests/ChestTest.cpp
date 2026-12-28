@@ -47,7 +47,7 @@ float FChestTest::Run(const TArray<FString>& Args)
 	const auto Property = [World, this](const FIntVector& Pos, const TCHAR* Name)
 	{
 		const FBlockDefinition* D = Registry->GetBlockDefinition(World->GetBlockTypeAt(Pos));
-		return D ? D->GetStatePropertyValue(World->GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
+		return D ? D->GetValueName(World->GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
 	};
 	const auto Describe = [&Property](const FIntVector& Pos)
 	{

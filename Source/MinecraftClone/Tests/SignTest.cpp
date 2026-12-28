@@ -16,6 +16,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FSignTest : public FVoxelTest
 {
@@ -50,7 +51,7 @@ float FSignTest::Run(const TArray<FString>& Args)
 		FString Result = BlockEnum->GetNameStringByValue((int64)Type);
 		for (const TCHAR* Name : { TEXT("rotation"), TEXT("attached"), TEXT("facing") })
 		{
-			const FString Value = Def ? Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), Name) : FString();
+			const FString Value = Def ? Def->GetValueName(World->GetBlockStateAt(Pos), Name) : FString();
 			Result += Value.IsEmpty() ? FString() : FString::Printf(TEXT(" %s=%s"), Name, *Value);
 		}
 		return Result;
@@ -62,10 +63,15 @@ float FSignTest::Run(const TArray<FString>& Args)
 		const auto Px = [](double Value) { return FMath::RoundToInt32((Value / VoxelConstants::BlockSize + 0.5) * 160.0) / 10.0; };
 		return FString::Printf(TEXT("[%g,%g,%g,%g,%g,%g]"), Px(Box.Min.X), Px(Box.Min.Z), Px(Box.Min.Y), Px(Box.Max.X), Px(Box.Max.Z), Px(Box.Max.Y));
 	};
-	const auto StateOf = [this](EBlockType Type, const TCHAR* Name, const FString& Value)
+	const auto RotationState = [this](EBlockType Type, int32 Rotation)
 	{
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
-		return Def ? Def->WithStatePropertyValue(0, Name, Value) : (uint16)0;
+		return Def ? Def->SetValue(0, BSP::Rotation, Rotation) : (uint16)0;
+	};
+	const auto FacingState = [this](EBlockType Type, const FIntVector& Facing)
+	{
+		const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
+		return Def ? Def->SetValue(0, BSP::Facing, Facing) : (uint16)0;
 	};
 
 	TSet<AItemDrop*> Seen;
@@ -121,13 +127,13 @@ float FSignTest::Run(const TArray<FString>& Args)
 		TSet<FString> Standing;
 		for (int32 Rotation = 0; Rotation < 16; Rotation++)
 		{
-			Standing.Add(Outline(EBlockType::OakSign, StateOf(EBlockType::OakSign, TEXT("rotation"), FString::FromInt(Rotation))));
+			Standing.Add(Outline(EBlockType::OakSign, RotationState(EBlockType::OakSign, Rotation)));
 		}
-		const FString Wall = Outline(EBlockType::OakWallSign, StateOf(EBlockType::OakWallSign, TEXT("facing"), TEXT("north")));
-		const FString Ceiling0 = Outline(EBlockType::OakHangingSign, StateOf(EBlockType::OakHangingSign, TEXT("rotation"), TEXT("0")));
-		const FString Ceiling2 = Outline(EBlockType::OakHangingSign, StateOf(EBlockType::OakHangingSign, TEXT("rotation"), TEXT("2")));
-		const FString Ceiling4 = Outline(EBlockType::OakHangingSign, StateOf(EBlockType::OakHangingSign, TEXT("rotation"), TEXT("4")));
-		const FString WallHanging = Outline(EBlockType::OakWallHangingSign, StateOf(EBlockType::OakWallHangingSign, TEXT("facing"), TEXT("west")));
+		const FString Wall = Outline(EBlockType::OakWallSign, FacingState(EBlockType::OakWallSign, FIntVector(0, -1, 0)));
+		const FString Ceiling0 = Outline(EBlockType::OakHangingSign, RotationState(EBlockType::OakHangingSign, 0));
+		const FString Ceiling2 = Outline(EBlockType::OakHangingSign, RotationState(EBlockType::OakHangingSign, 2));
+		const FString Ceiling4 = Outline(EBlockType::OakHangingSign, RotationState(EBlockType::OakHangingSign, 4));
+		const FString WallHanging = Outline(EBlockType::OakWallHangingSign, FacingState(EBlockType::OakWallHangingSign, FIntVector(-1, 0, 0)));
 		const FString StandingOne = Standing.Num() == 1 ? *Standing.CreateConstIterator() : FString::Printf(TEXT("%d razlicitih"), Standing.Num());
 		Check(StandingOne == TEXT("[4,0,4,12,16,12]") && Wall == TEXT("[0,4.5,14,16,12.5,16]") && Ceiling0 == TEXT("[1,0,7,15,10,9]")
 			&& Ceiling2 == TEXT("[3,0,3,13,16,13]") && Ceiling4 == TEXT("[7,0,1,9,10,15]") && WallHanging == TEXT("[6,0,0,10,16,16]"),
@@ -141,7 +147,7 @@ float FSignTest::Run(const TArray<FString>& Args)
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(EBlockType::OakSign);
 		const auto Bounds = [Def](int32 Rotation)
 		{
-			const int32 Model = Def ? Def->GetStateModel(Def->WithStatePropertyValue(0, TEXT("rotation"), FString::FromInt(Rotation))) : INDEX_NONE;
+			const int32 Model = Def ? Def->GetStateModel(Def->SetValue(0, BSP::Rotation, Rotation)) : INDEX_NONE;
 			return Def && Def->Models.IsValidIndex(Model) ? BlockModel::GetBounds(*Def->Models[Model], 16.f) : FBox(ForceInit);
 		};
 		const FBox Front = Bounds(0);
@@ -201,12 +207,12 @@ float FSignTest::Run(const TArray<FString>& Args)
 		const FIntVector SignBase = Base + FIntVector(4, 4, 1);
 		Solid(SignBase + Down);
 		World->PlaceItemAt(SignBase, EItemType::OakSign, Up, FVector(0.0, 0.95, -0.3));
-		const bool bOnSign = World->CanBlockSurvive(EBlockType::OakWallSign, StateOf(EBlockType::OakWallSign, TEXT("facing"), TEXT("east")), SignBase + East);
+		const bool bOnSign = World->CanBlockSurvive(EBlockType::OakWallSign, FacingState(EBlockType::OakWallSign, FIntVector(1, 0, 0)), SignBase + East);
 		const FIntVector LadderPos = Base + FIntVector(8, 4, 1);
 		Solid(LadderPos + FIntVector(-1, 0, 0));
-		World->PlaceBlockAt(LadderPos, EBlockType::Ladder, StateOf(EBlockType::Ladder, TEXT("facing"), TEXT("east")));
+		World->PlaceBlockAt(LadderPos, EBlockType::Ladder, FacingState(EBlockType::Ladder, FIntVector(1, 0, 0)));
 		Built.AddUnique(LadderPos);
-		const bool bOnLadder = World->CanBlockSurvive(EBlockType::OakWallSign, StateOf(EBlockType::OakWallSign, TEXT("facing"), TEXT("east")), LadderPos + East);
+		const bool bOnLadder = World->CanBlockSurvive(EBlockType::OakWallSign, FacingState(EBlockType::OakWallSign, FIntVector(1, 0, 0)), LadderPos + East);
 		World->DestroyBlockAt(SignBase, false);
 		Check(Placed == TEXT("OakWallSign facing=east") && bOnSign && !bOnLadder,
 			FString::Printf(TEXT("zidni znak: klik na istocnu stranicu -> %s (OakWallSign facing=east); na stojecem znaku %s (da), na ljestvama %s (ne)"),

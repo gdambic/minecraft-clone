@@ -18,12 +18,12 @@ namespace
 		for (const FString& Part : Parts)
 		{
 			FString Name, Value;
-			if (!Part.Split(TEXT("="), &Name, &Value) || Def.GetStatePropertyValue(0, Name).IsEmpty())
+			if (!Part.Split(TEXT("="), &Name, &Value) || Def.GetValueName(0, Name).IsEmpty())
 			{
 				return false;
 			}
-			OutState = Def.WithStatePropertyValue(OutState, Name, Value);
-			if (Def.GetStatePropertyValue(OutState, Name) != Value)
+			OutState = Def.SetValueByName(OutState, Name, Value);
+			if (Def.GetValueName(OutState, Name) != Value)
 			{
 				return false;
 			}
@@ -56,7 +56,7 @@ FString VoxelStructure::DescribeBlock(const UBlockRegistry* Registry, EBlockType
 		FString Properties;
 		for (const FBlockStateProperty& Property : Def->StateProperties)
 		{
-			Properties += (Properties.IsEmpty() ? TEXT("") : TEXT(",")) + Property.Name + TEXT("=") + Def->GetStatePropertyValue(State, Property.Name);
+			Properties += (Properties.IsEmpty() ? TEXT("") : TEXT(",")) + Property.Name + TEXT("=") + Def->GetValueName(State, Property.Name);
 		}
 		if (!Properties.IsEmpty())
 		{

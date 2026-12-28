@@ -21,6 +21,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FCavePlantTest : public FVoxelTest
 {
@@ -54,7 +55,7 @@ float FCavePlantTest::Run(const TArray<FString>& Args)
 	const auto Property = [World, this](const FIntVector& Pos, const TCHAR* Name)
 	{
 		const FBlockDefinition* D = Registry->GetBlockDefinition(World->GetBlockTypeAt(Pos));
-		return D ? D->GetStatePropertyValue(World->GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
+		return D ? D->GetValueName(World->GetBlockStateAt(Pos), Name) : FString(TEXT("-"));
 	};
 	const auto StateOf = [this](EBlockType Type, const TArray<TPair<FString, FString>>& Values)
 	{
@@ -62,7 +63,7 @@ float FCavePlantTest::Run(const TArray<FString>& Args)
 		uint16 State = 0;
 		for (const TPair<FString, FString>& Value : Values)
 		{
-			State = D ? D->WithStatePropertyValue(State, Value.Key, Value.Value) : 0;
+			State = D ? D->SetValueByName(State, Value.Key, Value.Value) : 0;
 		}
 		return State;
 	};
@@ -227,7 +228,7 @@ float FCavePlantTest::Run(const TArray<FString>& Args)
 				bPlaced ? TEXT("da") : TEXT("NE"), *Facing, bOnOak ? TEXT("DA") : TEXT("ne"), bOnTop ? TEXT("DA") : TEXT("ne")));
 
 		const FBlockDefinition* Cocoa = Def(EBlockType::Cocoa);
-		const uint16 Young = Cocoa->WithStatePropertyValue(World->GetBlockStateAt(CocoaLog + East), TEXT("age"), TEXT("0"));
+		const uint16 Young = Cocoa->SetValue(World->GetBlockStateAt(CocoaLog + East), BSP::Age, 0);
 		World->BlockTickRandom.Initialize(606);
 		int32 Grown = 0;
 		for (int32 Attempt = 0; Attempt < 2000; Attempt++)
@@ -465,7 +466,7 @@ float FCavePlantTest::Run(const TArray<FString>& Args)
 				bPlaced ? TEXT("da") : TEXT("NE"), bOnGrass ? TEXT("DA") : TEXT("ne"), *Halves));
 
 		const FBlockDefinition* Small = Def(EBlockType::SmallDripleaf);
-		const uint16 Facing = Small->WithStatePropertyValue(0, TEXT("facing"), TEXT("west"));
+		const uint16 Facing = Small->SetValue(0, BSP::Facing, FIntVector(-1, 0, 0));
 		World->BoneMealRandom.Initialize(909);
 		int32 Heights[7] = {};
 		bool bFacing = true;
@@ -476,8 +477,8 @@ float FCavePlantTest::Run(const TArray<FString>& Args)
 			{
 				World->SetBlockType(Ground.X, Ground.Y, Ground.Z + Index, EBlockType::Air);
 			}
-			World->SetBlockType(Ground.X, Ground.Y, Ground.Z + 1, EBlockType::SmallDripleaf, Small->WithStatePropertyValue(Facing, TEXT("half"), TEXT("lower")));
-			World->SetBlockType(Ground.X, Ground.Y, Ground.Z + 2, EBlockType::SmallDripleaf, Small->WithStatePropertyValue(Facing, TEXT("half"), TEXT("upper")));
+			World->SetBlockType(Ground.X, Ground.Y, Ground.Z + 1, EBlockType::SmallDripleaf, Small->SetValue(Facing, BSP::DoubleBlockHalf, EDoubleBlockHalf::Lower));
+			World->SetBlockType(Ground.X, Ground.Y, Ground.Z + 2, EBlockType::SmallDripleaf, Small->SetValue(Facing, BSP::DoubleBlockHalf, EDoubleBlockHalf::Upper));
 			World->ApplyBoneMeal(bUpper ? Ground + Up * 2 : Ground + Up);
 			int32 Height = 0;
 			while (Height < 6 && (World->GetBlockTypeAt(Ground + Up * (Height + 1)) == EBlockType::BigDripleafStem || World->GetBlockTypeAt(Ground + Up * (Height + 1)) == EBlockType::BigDripleaf))
@@ -503,8 +504,8 @@ float FCavePlantTest::Run(const TArray<FString>& Args)
 			{
 				World->SetBlockType(Ground.X, Ground.Y, Ground.Z + Index, EBlockType::Air);
 			}
-			World->SetBlockType(Ground.X, Ground.Y, Ground.Z + 1, EBlockType::SmallDripleaf, Small->WithStatePropertyValue(Facing, TEXT("half"), TEXT("lower")));
-			World->SetBlockType(Ground.X, Ground.Y, Ground.Z + 2, EBlockType::SmallDripleaf, Small->WithStatePropertyValue(Facing, TEXT("half"), TEXT("upper")));
+			World->SetBlockType(Ground.X, Ground.Y, Ground.Z + 1, EBlockType::SmallDripleaf, Small->SetValue(Facing, BSP::DoubleBlockHalf, EDoubleBlockHalf::Lower));
+			World->SetBlockType(Ground.X, Ground.Y, Ground.Z + 2, EBlockType::SmallDripleaf, Small->SetValue(Facing, BSP::DoubleBlockHalf, EDoubleBlockHalf::Upper));
 			World->ApplyBoneMeal(Ground + Up);
 			int32 Height = 0;
 			while (Height < 3 && World->GetBlockTypeAt(Ground + Up * (Height + 1)) != EBlockType::Air && World->GetBlockTypeAt(Ground + Up * (Height + 1)) != EBlockType::Stone)
@@ -548,14 +549,14 @@ float FCavePlantTest::Run(const TArray<FString>& Args)
 	{
 		FString Sequence;
 		int64 First = -1;
-		for (const TTuple<int64, FIntVector, FString>& Entry : World->DripleafTiltLog)
+		for (const TTuple<int64, FIntVector, ETilt>& Entry : World->DripleafTiltLog)
 		{
 			if (Entry.Get<1>() != Leaf)
 			{
 				continue;
 			}
 			First = First < 0 ? Entry.Get<0>() : First;
-			Sequence += FString::Printf(TEXT("%s%s@%lld"), Sequence.IsEmpty() ? TEXT("") : TEXT(" "), *Entry.Get<2>(), Entry.Get<0>() - First);
+			Sequence += FString::Printf(TEXT("%s%s@%lld"), Sequence.IsEmpty() ? TEXT("") : TEXT(" "), *BSP::GetValueName(BSP::Tilt, Entry.Get<2>()), Entry.Get<0>() - First);
 		}
 		Check(Sequence == TEXT("unstable@0 partial@10 full@20 none@120") && FeetAfterFull < LeafTop - 50.f,
 			FString::Printf(TEXT("nagib: %s (unstable@0 partial@10 full@20 none@120), stopala nakon pada %.1f (ispod %.1f)"),

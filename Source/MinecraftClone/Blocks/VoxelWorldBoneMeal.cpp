@@ -16,6 +16,8 @@
 
 using namespace VoxelGrid;
 
+namespace BSP = BlockStateProperties;
+
 namespace
 {
 	/** BoneMealItem.useOn: level.levelEvent(1505, pos, 15) - broj iskri */
@@ -112,7 +114,7 @@ bool AVoxelWorld::IsValidBoneMealTarget(const FIntVector& Pos, EBlockType Type, 
 		{
 			return true;
 		}
-		return CanBlockSurvive(Rule.Block, Grown->WithStatePropertyValue(0, TEXT("half"), TEXT("lower")), Pos)
+		return CanBlockSurvive(Rule.Block, Grown->SetValue(0, BSP::DoubleBlockHalf, EDoubleBlockHalf::Lower), Pos)
 			&& GetBlockTypeAt(Pos + Up) == EBlockType::Air;
 	}
 
@@ -137,8 +139,7 @@ bool AVoxelWorld::IsValidBoneMealTarget(const FIntVector& Pos, EBlockType Type, 
 	case EBoneMealType::Age:
 		// MangrovePropaguleBlock: viseca koja jos nije odrasla (age 4). Stojeca raste u stablo
 		// (SaplingBlock), kojeg igra nema, pa brasno na njoj ne radi nista.
-		return Def->GetStatePropertyValue(State, TEXT("hanging")) == TEXT("true")
-			&& Def->GetStatePropertyValue(State, TEXT("age")) != TEXT("4");
+		return Def->GetValue(State, BSP::Hanging) && Def->GetValue(State, BSP::Age) != 4;
 
 	case EBoneMealType::Feature:
 		// BonemealableFeaturePlacerBlock: iznad je zrak
@@ -170,7 +171,7 @@ bool AVoxelWorld::IsValidBoneMealTarget(const FIntVector& Pos, EBlockType Type, 
 
 	case EBoneMealType::MossyCarpet:
 		// MossyCarpetBlock: tepih s dnom na koji stane tepih sa svim stranicama koje mogu nastati
-		return Def->GetStatePropertyValue(State, TEXT("bottom")) == TEXT("true") && GetMossyCarpetTopper(*Def, Pos, []() { return true; }) >= 0;
+		return Def->GetValue(State, BSP::Bottom) && GetMossyCarpetTopper(*Def, Pos, []() { return true; }) >= 0;
 
 	case EBoneMealType::Cocoa:
 	case EBoneMealType::CaveVines:
@@ -208,8 +209,8 @@ void AVoxelWorld::PerformBoneMeal(const FIntVector& Pos, EBlockType Type, uint16
 		const FBlockDefinition* Grown = Registry->GetBlockDefinition(Rule.Block);
 		if (Grown && Grown->Behavior == EBlockBehavior::DoublePlant)
 		{
-			SetBlockType(Pos.X, Pos.Y, Pos.Z, Rule.Block, Grown->WithStatePropertyValue(0, TEXT("half"), TEXT("lower")));
-			SetBlockType(Pos.X, Pos.Y, Pos.Z + 1, Rule.Block, Grown->WithStatePropertyValue(0, TEXT("half"), TEXT("upper")));
+			SetBlockType(Pos.X, Pos.Y, Pos.Z, Rule.Block, Grown->SetValue(0, BSP::DoubleBlockHalf, EDoubleBlockHalf::Lower));
+			SetBlockType(Pos.X, Pos.Y, Pos.Z + 1, Rule.Block, Grown->SetValue(0, BSP::DoubleBlockHalf, EDoubleBlockHalf::Upper));
 		}
 		else
 		{
@@ -253,7 +254,7 @@ void AVoxelWorld::PerformBoneMeal(const FIntVector& Pos, EBlockType Type, uint16
 		uint16 GrownState = 0;
 		for (const TPair<FString, FString>& Property : Rule.Properties)
 		{
-			GrownState = Grown ? Grown->WithStatePropertyValue(GrownState, Property.Key, Property.Value) : 0;
+			GrownState = Grown ? Grown->SetValueByName(GrownState, Property.Key, Property.Value) : 0;
 		}
 		SetBlockType(Pos.X, Pos.Y, Pos.Z - 1, Rule.Block, GrownState);
 		break;
@@ -262,8 +263,8 @@ void AVoxelWorld::PerformBoneMeal(const FIntVector& Pos, EBlockType Type, uint16
 	case EBoneMealType::Age:
 	{
 		// MangrovePropaguleBlock: state.cycle(AGE)
-		const int32 Age = FCString::Atoi(*Def->GetStatePropertyValue(State, TEXT("age")));
-		SetBlockStateAt(Pos, Def->WithStatePropertyValue(State, TEXT("age"), FString::FromInt(Age + 1)));
+		const int32 Age = Def->GetValue(State, BSP::Age);
+		SetBlockStateAt(Pos, Def->SetValue(State, BSP::Age, Age + 1));
 		break;
 	}
 
@@ -275,10 +276,10 @@ void AVoxelWorld::PerformBoneMeal(const FIntVector& Pos, EBlockType Type, uint16
 	case EBoneMealType::Segment:
 	{
 		// FlowerBedBlock.performBonemeal: komad vise (setBlock bez obavijesti susjeda), na cetiri ispusti sebe
-		const int32 Amount = FCString::Atoi(*Def->GetStatePropertyValue(State, TEXT("flower_amount")));
+		const int32 Amount = Def->GetValue(State, BSP::FlowerAmount);
 		if (Amount < 4)
 		{
-			SetBlockStateAt(Pos, Def->WithStatePropertyValue(State, TEXT("flower_amount"), FString::FromInt(Amount + 1)));
+			SetBlockStateAt(Pos, Def->SetValue(State, BSP::FlowerAmount, Amount + 1));
 		}
 		else
 		{
@@ -301,7 +302,7 @@ void AVoxelWorld::PerformBoneMeal(const FIntVector& Pos, EBlockType Type, uint16
 		const FIntVector Below = GetHangingMossTip(Pos) - Up;
 		if (GetBlockTypeAt(Below) == EBlockType::Air)
 		{
-			SetBlockType(Below.X, Below.Y, Below.Z, Type, Def->WithStatePropertyValue(0, TEXT("tip"), TEXT("true")));
+			SetBlockType(Below.X, Below.Y, Below.Z, Type, Def->SetValue(0, BSP::Tip, true));
 		}
 		break;
 	}
@@ -450,8 +451,8 @@ bool AVoxelWorld::PlaceFeatureBlock(const FIntVector& Pos, EBlockType Type, uint
 		{
 			return false;
 		}
-		SetBlockType(Pos.X, Pos.Y, Pos.Z, Type, Def->WithStatePropertyValue(State, TEXT("half"), TEXT("lower")));
-		SetBlockType(Pos.X, Pos.Y, Pos.Z + 1, Type, Def->WithStatePropertyValue(State, TEXT("half"), TEXT("upper")));
+		SetBlockType(Pos.X, Pos.Y, Pos.Z, Type, Def->SetValue(State, BSP::DoubleBlockHalf, EDoubleBlockHalf::Lower));
+		SetBlockType(Pos.X, Pos.Y, Pos.Z + 1, Type, Def->SetValue(State, BSP::DoubleBlockHalf, EDoubleBlockHalf::Upper));
 		return true;
 	}
 	SetBlockType(Pos.X, Pos.Y, Pos.Z, Type, State);
@@ -568,7 +569,7 @@ TArray<FIntVector> AVoxelWorld::PlaceVegetationPatch(const FIntVector& Origin, c
 		uint16 State = 0;
 		for (const TPair<FString, FString>& Property : Chosen->Properties)
 		{
-			State = PlantDef ? PlantDef->WithStatePropertyValue(State, Property.Key, Property.Value) : 0;
+			State = PlantDef ? PlantDef->SetValueByName(State, Property.Key, Property.Value) : 0;
 		}
 		PlaceFeatureBlock(Pos + Up, Chosen->Block, State);
 	}

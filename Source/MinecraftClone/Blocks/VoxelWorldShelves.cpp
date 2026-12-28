@@ -14,6 +14,7 @@
 #include "Sound/SoundAttenuation.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 namespace
 {
@@ -157,7 +158,7 @@ bool AVoxelWorld::UseBlockWithStack(FIntVector Pos, const FVector& HitLocation, 
 	if (Def->Behavior == EBlockBehavior::Jukebox)
 	{
 		// JukeboxBlock.useItemOn: s plocom unutra ide dalje na useWithoutItem, koji je izbaci
-		if (Def->GetStatePropertyValue(State, TEXT("has_record")) == TEXT("true"))
+		if (Def->GetValue(State, BSP::HasRecord))
 		{
 			PopOutJukeboxItem(Pos, *Entity);
 			return true;
@@ -222,7 +223,7 @@ EBlockSoundGroup AVoxelWorld::GetStateSoundGroup(const FIntVector& Pos, EBlockTy
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
 	if (Def && Def->CrackedSoundGroup != EBlockSoundGroup::None
-		&& Def->GetStatePropertyValue(GetBlockStateAt(Pos), TEXT("cracked")) == TEXT("true"))
+		&& Def->GetOptionalValue(GetBlockStateAt(Pos), BSP::Cracked).Get(false))
 	{
 		return Def->CrackedSoundGroup;
 	}
@@ -239,7 +240,7 @@ void AVoxelWorld::ShatterDecoratedPot(const FIntVector& Pos, EItemType Tool)
 	if (Def && Tool != EItemType::None && Def->ShatterTools.Contains(Tool))
 	{
 		const uint16 State = GetBlockStateAt(Pos);
-		SetBlockData(Pos, Type, /*bMarkModified=*/true, Def->WithStatePropertyValue(State, TEXT("cracked"), TEXT("true")));
+		SetBlockData(Pos, Type, /*bMarkModified=*/true, Def->SetValue(State, BSP::Cracked, true));
 	}
 }
 
@@ -266,9 +267,10 @@ void AVoxelWorld::StartJukeboxSong(const FIntVector& Pos, FBlockEntity& Entity)
 	}
 	// notifyItemChangedInJukebox(true): has_record
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	if (const FBlockDefinition* Def = Registry->GetBlockDefinition(Type))
+	const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
+	if (Def && Def->HasProperty(BSP::HasRecord))
 	{
-		SetBlockStateAt(Pos, Def->WithStatePropertyValue(GetBlockStateAt(Pos), TEXT("has_record"), TEXT("true")));
+		SetBlockStateAt(Pos, Def->SetValue(GetBlockStateAt(Pos), BSP::HasRecord, true));
 	}
 	// JukeboxSongPlayer.play: od nule; LevelEventHandler.playJukeboxSong (dogadaj 1010) zaustavi prethodnu i pusti novu
 	Entity.bSongPlaying = true;
@@ -341,7 +343,7 @@ void AVoxelWorld::PopOutJukeboxItem(const FIntVector& Pos, FBlockEntity& Entity)
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (const FBlockDefinition* Def = Registry && BehaviorByType[(uint16)Type] == EBlockBehavior::Jukebox ? Registry->GetBlockDefinition(Type) : nullptr)
 	{
-		SetBlockStateAt(Pos, Def->WithStatePropertyValue(GetBlockStateAt(Pos), TEXT("has_record"), TEXT("false")));
+		SetBlockStateAt(Pos, Def->SetValue(GetBlockStateAt(Pos), BSP::HasRecord, false));
 	}
 	// Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandomXZ(random, 0.7): do 0.35 u stranu
 	const FVector Offset((ParticleRandom.FRand() - 0.5f) * 0.7f, (ParticleRandom.FRand() - 0.5f) * 0.7f, 0.51f);

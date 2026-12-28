@@ -15,22 +15,27 @@ using namespace VoxelGrid;
 using BlockFacing::ClockWise;
 using BlockFacing::CounterClockWise;
 
+namespace BSP = BlockStateProperties;
+
 namespace
 {
 	struct FFace
 	{
 		FIntVector Direction;
-		const TCHAR* Name;
+		/** Stranica lisaja i povijuse (PipeBlock.PROPERTY_BY_DIRECTION) */
+		const FBooleanProperty* Side;
+		/** Stranica blijedog tepiha (WallSide); nullptr za gore i dolje */
+		const TBlockProperty<EWallSide>* Wall;
 	};
 
 	/** Direction.values() redom: down, up, north, south, west, east (Minecraftov sjever je nas -Y) */
 	const FFace GFaces[6] = {
-		{ FIntVector(0, 0, -1), TEXT("down") },
-		{ FIntVector(0, 0, 1), TEXT("up") },
-		{ FIntVector(0, -1, 0), TEXT("north") },
-		{ FIntVector(0, 1, 0), TEXT("south") },
-		{ FIntVector(-1, 0, 0), TEXT("west") },
-		{ FIntVector(1, 0, 0), TEXT("east") },
+		{ FIntVector(0, 0, -1), &BSP::Down, nullptr },
+		{ FIntVector(0, 0, 1), &BSP::Up, nullptr },
+		{ FIntVector(0, -1, 0), &BSP::North, &BSP::NorthWall },
+		{ FIntVector(0, 1, 0), &BSP::South, &BSP::SouthWall },
+		{ FIntVector(-1, 0, 0), &BSP::West, &BSP::WestWall },
+		{ FIntVector(1, 0, 0), &BSP::East, &BSP::EastWall },
 	};
 
 	/** Direction.Plane.HORIZONTAL redom: north, east, south, west (indeksi u GFaces) */
@@ -50,7 +55,7 @@ namespace
 
 	bool HasFace(const FBlockDefinition& Def, uint16 State, int32 Face)
 	{
-		return Def.GetStatePropertyValue(State, GFaces[Face].Name) == TEXT("true");
+		return Def.GetOptionalValue(State, *GFaces[Face].Side).Get(false);
 	}
 
 	/** Util.shuffledCopy(Direction.values(), random) */
@@ -67,9 +72,9 @@ namespace
 	}
 
 	/** SegmentableBlock.getSegmentAmountProperty: latice flower_amount, lisce na tlu segment_amount */
-	const TCHAR* SegmentProperty(const FBlockDefinition& Def)
+	const FIntegerProperty& SegmentProperty(const FBlockDefinition& Def)
 	{
-		return Def.Behavior == EBlockBehavior::FlowerBed ? TEXT("flower_amount") : TEXT("segment_amount");
+		return Def.Behavior == EBlockBehavior::FlowerBed ? BSP::FlowerAmount : BSP::SegmentAmount;
 	}
 
 	/** ParticleLimit.SPORE_BLOSSOM: najvise toliko cestica spora u zraku */
@@ -167,7 +172,7 @@ uint16 AVoxelWorld::GetFacesUpdatedState(const FBlockDefinition& Def, const FInt
 		{
 			if (HasFace(Def, Result, Face) && !CanMultifaceAttach(Pos, GFaces[Face].Direction))
 			{
-				Result = Def.WithStatePropertyValue(Result, GFaces[Face].Name, TEXT("false"));
+				Result = Def.SetValue(Result, *GFaces[Face].Side, false);
 			}
 		}
 		return Result;
@@ -177,14 +182,13 @@ uint16 AVoxelWorld::GetFacesUpdatedState(const FBlockDefinition& Def, const FInt
 		// povijusi iznad koja ima istu stranicu
 		if (HasFace(Def, Result, 1))
 		{
-			Result = Def.WithStatePropertyValue(Result, TEXT("up"), CanMultifaceAttach(Pos, Up) ? TEXT("true") : TEXT("false"));
+			Result = Def.SetValue(Result, BSP::Up, CanMultifaceAttach(Pos, Up));
 		}
 		for (const int32 Face : GHorizontalFaces)
 		{
 			if (HasFace(Def, Result, Face))
 			{
-				Result = Def.WithStatePropertyValue(Result, GFaces[Face].Name,
-					CanVineSupportAtFace(Pos, GFaces[Face].Direction) ? TEXT("true") : TEXT("false"));
+				Result = Def.SetValue(Result, *GFaces[Face].Side, CanVineSupportAtFace(Pos, GFaces[Face].Direction));
 			}
 		}
 		return Result;
@@ -194,31 +198,31 @@ uint16 AVoxelWorld::GetFacesUpdatedState(const FBlockDefinition& Def, const FInt
 		// MossyCarpetBlock.getUpdatedState (provjereno u bytecodeu): stranica uz punu stranicu susjeda postane
 		// niska (pri postavljanju ili na tepihu s dnom), inace ostaje kakva je; niska je visoka kad je iznad
 		// tepih bez dna s tom stranicom, a tepih bez dna gubi stranicu koju tepih ispod nema
-		const bool bBase = Def.GetStatePropertyValue(State, TEXT("bottom")) == TEXT("true");
+		const bool bBase = Def.GetValue(State, BSP::Bottom);
 		bCreateSides |= bBase;
 		const FIntVector Above = Pos + Up;
 		const FIntVector Below = Pos - Up;
 		for (const int32 Face : GHorizontalFaces)
 		{
-			const TCHAR* Name = GFaces[Face].Name;
-			FString Side = CanMultifaceAttach(Pos, GFaces[Face].Direction)
-				? (bCreateSides ? FString(TEXT("low")) : Def.GetStatePropertyValue(State, Name)) : FString(TEXT("none"));
-			if (Side == TEXT("low"))
+			const TBlockProperty<EWallSide>& Wall = *GFaces[Face].Wall;
+			EWallSide Side = CanMultifaceAttach(Pos, GFaces[Face].Direction)
+				? (bCreateSides ? EWallSide::Low : Def.GetValue(State, Wall)) : EWallSide::None;
+			if (Side == EWallSide::Low)
 			{
 				if (GetBlockTypeAt(Above) == Def.BlockType)
 				{
 					const uint16 AboveState = GetBlockStateAt(Above);
-					if (Def.GetStatePropertyValue(AboveState, Name) != TEXT("none") && Def.GetStatePropertyValue(AboveState, TEXT("bottom")) == TEXT("false"))
+					if (Def.GetValue(AboveState, Wall) != EWallSide::None && !Def.GetValue(AboveState, BSP::Bottom))
 					{
-						Side = TEXT("tall");
+						Side = EWallSide::Tall;
 					}
 				}
-				if (!bBase && GetBlockTypeAt(Below) == Def.BlockType && Def.GetStatePropertyValue(GetBlockStateAt(Below), Name) == TEXT("none"))
+				if (!bBase && GetBlockTypeAt(Below) == Def.BlockType && Def.GetValue(GetBlockStateAt(Below), Wall) == EWallSide::None)
 				{
-					Side = TEXT("none");
+					Side = EWallSide::None;
 				}
 			}
-			Result = Def.WithStatePropertyValue(Result, Name, Side);
+			Result = Def.SetValue(Result, Wall, Side);
 		}
 		return Result;
 	}
@@ -232,13 +236,13 @@ bool AVoxelWorld::HasAnyFace(const FBlockDefinition& Def, uint16 State) const
 {
 	if (Def.Behavior == EBlockBehavior::MossyCarpet)
 	{
-		if (Def.GetStatePropertyValue(State, TEXT("bottom")) == TEXT("true"))
+		if (Def.GetValue(State, BSP::Bottom))
 		{
 			return true;
 		}
 		for (const int32 Face : GHorizontalFaces)
 		{
-			if (Def.GetStatePropertyValue(State, GFaces[Face].Name) != TEXT("none"))
+			if (Def.GetValue(State, *GFaces[Face].Wall) != EWallSide::None)
 			{
 				return true;
 			}
@@ -263,7 +267,7 @@ int32 AVoxelWorld::GetMossyCarpetTopper(const FBlockDefinition& Def, const FIntV
 	const EBlockType AboveType = GetBlockTypeAt(Above);
 	const bool bCarpet = AboveType == Def.BlockType;
 	const uint16 AboveState = GetBlockStateAt(Above);
-	if (bCarpet && Def.GetStatePropertyValue(AboveState, TEXT("bottom")) == TEXT("true"))
+	if (bCarpet && Def.GetValue(AboveState, BSP::Bottom))
 	{
 		return -1;
 	}
@@ -276,13 +280,13 @@ int32 AVoxelWorld::GetMossyCarpetTopper(const FBlockDefinition& Def, const FIntV
 			return -1;
 		}
 	}
-	uint16 State = Def.WithStatePropertyValue(0, TEXT("bottom"), TEXT("false"));
+	uint16 State = Def.SetValue(0, BSP::Bottom, false);
 	State = GetFacesUpdatedState(Def, Above, State, /*bCreateSides=*/true);
 	for (const int32 Face : GHorizontalFaces)
 	{
-		if (Def.GetStatePropertyValue(State, GFaces[Face].Name) != TEXT("none") && !KeepSide())
+		if (Def.GetValue(State, *GFaces[Face].Wall) != EWallSide::None && !KeepSide())
 		{
-			State = Def.WithStatePropertyValue(State, GFaces[Face].Name, TEXT("none"));
+			State = Def.SetValue(State, *GFaces[Face].Wall, EWallSide::None);
 		}
 	}
 	return HasAnyFace(Def, State) && !(bCarpet && State == AboveState) ? State : -1;
@@ -300,14 +304,14 @@ int32 AVoxelWorld::GetFlatPlantPlacementState(const FBlockDefinition& Def, const
 	{
 		// SegmentableBlock.getStateForPlacement: na istom bloku komad vise (najvise 4), inace jedan komad koji
 		// gleda prema igracu (getHorizontalDirection().getOpposite())
-		const TCHAR* Amount = SegmentProperty(Def);
+		const FIntegerProperty& Amount = SegmentProperty(Def);
 		if (bExisting)
 		{
-			const int32 Count = FMath::Min(4, FCString::Atoi(*Def.GetStatePropertyValue(Existing, Amount)) + 1);
-			const uint16 State = Def.WithStatePropertyValue(Existing, Amount, FString::FromInt(Count));
+			const int32 Count = FMath::Min(4, Def.GetValue(Existing, Amount) + 1);
+			const uint16 State = Def.SetValue(Existing, Amount, Count);
 			return State != Existing ? State : -1;
 		}
-		return Def.WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal * -1));
+		return Def.SetValue(0, BSP::Facing, Horizontal * -1);
 	}
 
 	case EBlockBehavior::Multiface:
@@ -325,7 +329,7 @@ int32 AVoxelWorld::GetFlatPlantPlacementState(const FBlockDefinition& Def, const
 			const bool bSupported = Def.Behavior == EBlockBehavior::Vine ? CanVineSupportAtFace(Pos, Direction) : CanMultifaceAttach(Pos, Direction);
 			if (bSupported)
 			{
-				return Def.WithStatePropertyValue(Existing, GFaces[Face].Name, TEXT("true"));
+				return Def.SetValue(Existing, *GFaces[Face].Side, true);
 			}
 		}
 		return -1;
@@ -414,11 +418,11 @@ bool AVoxelWorld::SpreadMultifaceRandomly(const FBlockDefinition& Def, const FIn
 			}
 			if (GetBlockTypeAt(Target) == Def.BlockType)
 			{
-				SetBlockStateAt(Target, Def.WithStatePropertyValue(GetBlockStateAt(Target), GFaces[TargetFace].Name, TEXT("true")));
+				SetBlockStateAt(Target, Def.SetValue(GetBlockStateAt(Target), *GFaces[TargetFace].Side, true));
 			}
 			else
 			{
-				SetBlockType(Target.X, Target.Y, Target.Z, Def.BlockType, Def.WithStatePropertyValue(0, GFaces[TargetFace].Name, TEXT("true")));
+				SetBlockType(Target.X, Target.Y, Target.Z, Def.BlockType, Def.SetValue(0, *GFaces[TargetFace].Side, true));
 			}
 			return true;
 		}
@@ -443,7 +447,7 @@ void AVoxelWorld::TickVine(const FIntVector& Pos, uint16 State)
 	const auto IsAir = [this](const FIntVector& At) { return IsValidZ(At.Z) && GetBlockTypeAt(At) == EBlockType::Air; };
 	const auto WithFace = [Def](uint16 InState, const FIntVector& Dir, bool bValue)
 	{
-		return Def->WithStatePropertyValue(InState, GFaces[FaceIndex(Dir)].Name, bValue ? TEXT("true") : TEXT("false"));
+		return Def->SetValue(InState, *GFaces[FaceIndex(Dir)].Side, bValue);
 	};
 	const auto HasHorizontal = [Def](uint16 InState)
 	{
@@ -541,7 +545,7 @@ void AVoxelWorld::TickVine(const FIntVector& Pos, uint16 State)
 			{
 				if (Random.RandHelper(2) != 0 || !CanMultifaceAttach(Above, GFaces[H].Direction))
 				{
-					NewState = Def->WithStatePropertyValue(NewState, GFaces[H].Name, TEXT("false"));
+					NewState = Def->SetValue(NewState, *GFaces[H].Side, false);
 				}
 			}
 			if (HasHorizontal(NewState))
@@ -565,7 +569,7 @@ void AVoxelWorld::TickVine(const FIntVector& Pos, uint16 State)
 			{
 				if (Random.RandHelper(2) != 0 && HasFace(*Def, State, H))
 				{
-					NewState = Def->WithStatePropertyValue(NewState, GFaces[H].Name, TEXT("true"));
+					NewState = Def->SetValue(NewState, *GFaces[H].Side, true);
 				}
 			}
 			if (NewState != Base && HasHorizontal(NewState))

@@ -24,7 +24,7 @@ namespace
 		TArray<FString> Parts;
 		for (const TCHAR* Name : { TEXT("north"), TEXT("east"), TEXT("south"), TEXT("west"), TEXT("up") })
 		{
-			const FString Value = Def->GetStatePropertyValue(State, Name);
+			const FString Value = Def->GetValueName(State, Name);
 			if (!Value.IsEmpty())
 			{
 				Parts.Add(FString::Printf(TEXT("%c=%s"), Name[0], *Value));

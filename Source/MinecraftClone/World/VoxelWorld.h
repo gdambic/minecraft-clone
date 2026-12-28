@@ -5,6 +5,7 @@
 #include "GameFramework/Actor.h"
 #include "BlockType.h"
 #include "BlockDefinition.h"
+#include "BlockStateCache.h"
 #include "VoxelChunk.h"
 #include "ChunkGenerator.h"
 #include "BlockEntity.h"
@@ -491,7 +492,7 @@ public:
 	uint16 GetConnectedState(const FIntVector& Pos, EBlockType Type, uint16 State) const;
 
 	/** Oblik stepenica na Pos u stanju State: straight, inner_left/right, outer_left/right */
-	FString GetStairsShape(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State) const;
+	EStairsShape GetStairsShape(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State) const;
 
 	/**
 	 * Je li celija penjalica (LivingEntity.onClimbable): blok s oznakom climbable (ljestve) ili
@@ -1212,45 +1213,29 @@ private:
 	// === SVOJSTVA VRSTA BLOKOVA (Docs/PLAN_Torches.md) ===
 
 	/**
-	 * Tablice po vrsti bloka, popunjene iz registryja u BuildBlockAssetCache.
-	 * Citaju ih vruce petlje (izlozenost, svjetlo) pa ne idu kroz mapu definicija.
-	 * Zive na heapu: unutar actora bi polja iza njih dobila pomak veci od 64 KB,
-	 * a Unreal pomak UPROPERTY-ja sprema u dva bajta.
+	 * Vrijednosti po vrsti i stanju koje citaju vruce petlje (izlozenost, svjetlo, vizuali, tickovi).
+	 * Pripadaju registryju (FBlockStateCache); dok ga svijet ne dohvati u BuildBlockAssetCache,
+	 * vrijede zadane. Pokazivaci ispod su precaci na nizove tablice, postavlja ih BindStateCache.
 	 */
-	struct FBlockTypeTables
-	{
-		bool bFullCube[VoxelGrid::MaxBlockTypes];
-		bool bBlocksLight[VoxelGrid::MaxBlockTypes];
-		uint8 Emission[VoxelGrid::MaxBlockTypes];
-		bool bStateTransform[VoxelGrid::MaxBlockTypes];
-		EBlockBehavior Behavior[VoxelGrid::MaxBlockTypes];
-		TArray<uint8> StateEmission[VoxelGrid::MaxBlockTypes];
-		TArray<float> StateVariant[VoxelGrid::MaxBlockTypes];
-		TArray<FQuat> StateRotation[VoxelGrid::MaxBlockTypes];
-		TArray<uint16> StateModel[VoxelGrid::MaxBlockTypes];
-		bool bRandomTicks[VoxelGrid::MaxBlockTypes];
-	};
-	TUniquePtr<FBlockTypeTables> BlockTypeTables = MakeUnique<FBlockTypeTables>();
+	const FBlockStateCache* StateCache = &FBlockStateCache::GetDefault();
+	void BindStateCache(const FBlockStateCache& Cache);
 
-	bool* bFullCubeByType = BlockTypeTables->bFullCube;                // puna kocka: sakriva stranice susjeda (JSON "fullCube")
-	bool* bBlocksLightByType = BlockTypeTables->bBlocksLight;          // ne propusta svjetlo blokova
-	uint8* EmissionByType = BlockTypeTables->Emission;                 // razina svjetla koju blok daje
-	bool* bStateTransformByType = BlockTypeTables->bStateTransform;    // stanje bloka zakrece model
-	EBlockBehavior* BehaviorByType = BlockTypeTables->Behavior;
+	const bool* bFullCubeByType = StateCache->bFullCube;                // puna kocka: sakriva stranice susjeda (JSON "fullCube")
+	const bool* bBlocksLightByType = StateCache->bBlocksLight;          // ne propusta svjetlo blokova
+	const uint8* EmissionByType = StateCache->Emission;                 // razina svjetla koju blok daje
+	const bool* bStateTransformByType = StateCache->bStateTransform;    // stanje bloka zakrece model
+	const EBlockBehavior* BehaviorByType = StateCache->Behavior;
 
 	/** Po stanju, samo za vrste kojima se to mijenja sa stanjem (pec); prazno = vrijedi tablica po vrsti */
-	TArray<uint8>* StateEmissionByType = BlockTypeTables->StateEmission;
-	TArray<float>* StateVariantByType = BlockTypeTables->StateVariant;
-	TArray<FQuat>* StateRotationByType = BlockTypeTables->StateRotation;   // zakret modela po stanju (yaw i x iz "variants")
+	const TArray<uint8>* StateEmissionByType = StateCache->StateEmission;
+	const TArray<float>* StateVariantByType = StateCache->StateVariant;
+	const TArray<FQuat>* StateRotationByType = StateCache->StateRotation;   // zakret modela po stanju (yaw i x iz "variants")
 
 	/** Indeks modela po stanju, samo za vrste s vise modela (ploca, ograda); prazno = model 0 */
-	TArray<uint16>* StateModelByType = BlockTypeTables->StateModel;
+	const TArray<uint16>* StateModelByType = StateCache->StateModel;
 
 	/** Reagira li vrsta na nasumicni tick (JSON "randomTicks") */
-	bool* bRandomTicksByType = BlockTypeTables->bRandomTicks;
-
-	/** Postoji li ijedna takva vrsta; dok ne postoji, nasumicni tick se ne vrti */
-	bool bAnyRandomTickTypes = false;
+	const bool* bRandomTicksByType = StateCache->bRandomTicks;
 
 	/** Kljuc ISM seta u kojem je blok vrste Type u stanju State */
 	FBlockVisualKey GetVisualKey(EBlockType Type, uint16 State) const
@@ -1646,7 +1631,7 @@ private:
 	void TickDripleafEntities();
 
 	/** BigDripleafBlock.setTiltAndScheduleTick: nagib, zvuk (nullptr = bez) i tick za sljedeci nagib */
-	void SetDripleafTilt(const FIntVector& Pos, uint16 State, const FString& Tilt, const TCHAR* Sound);
+	void SetDripleafTilt(const FIntVector& Pos, uint16 State, ETilt Tilt, const TCHAR* Sound);
 
 	/** Zvucni dogadaj bloka s visinom 0.8-1.2 (branje bobica, nagib lista) */
 	void PlayCavePlantSound(const FIntVector& Pos, FName Event);
@@ -1664,7 +1649,7 @@ private:
 	bool CanPlaceBigDripleafAt(const FIntVector& Pos) const;
 
 	/** BigDripleafBlock.placeWithRandomHeight: stabljika i list visine 2-5 koliko ima mjesta */
-	void PlaceBigDripleafWithRandomHeight(const FIntVector& Pos, const FString& Facing);
+	void PlaceBigDripleafWithRandomHeight(const FIntVector& Pos, const FIntVector& Direction);
 
 	/** ComposterBlock.addItem: razina raste sa sansom predmeta (prazno kompostiste uvijek); true = razina je porasla */
 	bool AddCompost(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State, float Chance);
@@ -1811,7 +1796,7 @@ private:
 	int32 JukeboxSongsStarted = 0;
 
 	/** Promjene nagiba lista (BlockTickCount, polozaj, nagib) za voxel.caveplanttest */
-	TArray<TTuple<int64, FIntVector, FString>> DripleafTiltLog;
+	TArray<TTuple<int64, FIntVector, ETilt>> DripleafTiltLog;
 
 	/** Slucajnost brasna (Minecraftov level.random); test ga postavlja za ponovljive brojke */
 	FRandomStream BoneMealRandom;

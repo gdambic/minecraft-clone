@@ -16,6 +16,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FModelTest : public FVoxelTest
 {
@@ -82,9 +83,9 @@ float FModelTest::Run(const TArray<FString>& Args)
 	// 1. Ploca: tri stanja, tri modela, obris svakog prema Minecraftovom obliku
 	const EBlockType Slab = EBlockType::SmoothStoneSlab;
 	const FBlockDefinition* SlabDef = Registry->GetBlockDefinition(Slab);
-	const uint16 Bottom = SlabDef ? SlabDef->WithStatePropertyValue(0, TEXT("type"), TEXT("bottom")) : 0;
-	const uint16 Top = SlabDef ? SlabDef->WithStatePropertyValue(0, TEXT("type"), TEXT("top")) : 0;
-	const uint16 Double = SlabDef ? SlabDef->WithStatePropertyValue(0, TEXT("type"), TEXT("double")) : 0;
+	const uint16 Bottom = SlabDef ? SlabDef->SetValue(0, BSP::SlabType, ESlabType::Bottom) : 0;
+	const uint16 Top = SlabDef ? SlabDef->SetValue(0, BSP::SlabType, ESlabType::Top) : 0;
+	const uint16 Double = SlabDef ? SlabDef->SetValue(0, BSP::SlabType, ESlabType::Double) : 0;
 	Check(SlabDef && SlabDef->Models.Num() == 3 && SlabDef->GetNumStates() == 3
 		&& SlabDef->GetStateModel(Bottom) != SlabDef->GetStateModel(Top) && SlabDef->GetStateModel(Top) != SlabDef->GetStateModel(Double)
 		&& SlabDef->GetStateModel(Bottom) != SlabDef->GetStateModel(Double),
@@ -157,26 +158,24 @@ float FModelTest::Run(const TArray<FString>& Args)
 	struct FFenceCase
 	{
 		const TCHAR* Name;
-		const TCHAR* Sides;   // koja su svojstva true
+		TArray<const FBooleanProperty*> Sides;   // koja su svojstva true
 		FVector Min;
 		FVector Max;
 	};
 	const FFenceCase Cases[] = {
-		{ TEXT("bez spoja"), TEXT(""), FVector(-Post, -Post, -Half), FVector(Post, Post, Half) },
-		{ TEXT("north"), TEXT("north"), FVector(-Post, -Half, -Half), FVector(Post, Post, Half) },
-		{ TEXT("east"), TEXT("east"), FVector(-Post, -Post, -Half), FVector(Half, Post, Half) },
-		{ TEXT("south"), TEXT("south"), FVector(-Post, -Post, -Half), FVector(Post, Half, Half) },
-		{ TEXT("west"), TEXT("west"), FVector(-Half, -Post, -Half), FVector(Post, Post, Half) },
-		{ TEXT("sve cetiri"), TEXT("north,east,south,west"), FVector(-Half, -Half, -Half), FVector(Half, Half, Half) },
+		{ TEXT("bez spoja"), {}, FVector(-Post, -Post, -Half), FVector(Post, Post, Half) },
+		{ TEXT("north"), { &BSP::North }, FVector(-Post, -Half, -Half), FVector(Post, Post, Half) },
+		{ TEXT("east"), { &BSP::East }, FVector(-Post, -Post, -Half), FVector(Half, Post, Half) },
+		{ TEXT("south"), { &BSP::South }, FVector(-Post, -Post, -Half), FVector(Post, Half, Half) },
+		{ TEXT("west"), { &BSP::West }, FVector(-Half, -Post, -Half), FVector(Post, Post, Half) },
+		{ TEXT("sve cetiri"), { &BSP::North, &BSP::East, &BSP::South, &BSP::West }, FVector(-Half, -Half, -Half), FVector(Half, Half, Half) },
 	};
-	const auto FenceState = [FenceDef](const FString& Sides)
+	const auto FenceState = [FenceDef](const TArray<const FBooleanProperty*>& Sides)
 	{
 		uint16 State = 0;
-		TArray<FString> Names;
-		Sides.ParseIntoArray(Names, TEXT(","));
-		for (const FString& Name : Names)
+		for (const FBooleanProperty* Side : Sides)
 		{
-			State = FenceDef->WithStatePropertyValue(State, Name, TEXT("true"));
+			State = FenceDef->SetValue(State, *Side, true);
 		}
 		return State;
 	};
@@ -188,7 +187,7 @@ float FModelTest::Run(const TArray<FString>& Args)
 
 	// 5. Ograda u svijetu: jedna instanca u setu modela svog stanja; nakon ponovnog ucitavanja chunka isto
 	const FIntVector FencePos = Base + FIntVector(2, 0, 0);
-	const uint16 Corner = FenceState(TEXT("north,east"));
+	const uint16 Corner = FenceState({ &BSP::North, &BSP::East });
 	const bool bFencePlaced = World->PlaceBlockAt(FencePos, Fence, Corner);
 	const int32 FenceModelPlaced = InstanceModel(FencePos, Mesh, Location);
 	const FIntPoint Coord = GridToChunk(FencePos);

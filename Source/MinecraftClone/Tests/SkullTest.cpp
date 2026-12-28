@@ -16,6 +16,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FSkullTest : public FVoxelTest
 {
@@ -124,13 +125,13 @@ float FSkullTest::Run(const TArray<FString>& Args)
 		const bool bMob = Mob.Min.Equals(FVector(-4.f * Px, -4.f * Px, -8.f * Px), 0.01) && Mob.Max.Equals(FVector(4.f * Px, 4.f * Px, 0.), 0.01);
 		const bool bHumanoid = Humanoid.Min.Equals(FVector(-4.25f * Px, -4.25f * Px, -8.25f * Px), 0.01) && Humanoid.Max.Equals(FVector(4.25f * Px, 4.25f * Px, 0.25f * Px), 0.01);
 
-		const auto Rotation = [](const FBlockDefinition* Def, int32 Value) { return Def->WithStatePropertyValue(0, TEXT("rotation"), FString::FromInt(Value)); };
-		const auto Facing = [](const FBlockDefinition* Def, const TCHAR* Value) { return Def->WithStatePropertyValue(0, TEXT("facing"), Value); };
+		const auto Rotation = [](const FBlockDefinition* Def, int32 Value) { return Def->SetValue(0, BSP::Rotation, Value); };
+		const auto Facing = [](const FBlockDefinition* Def, const FIntVector& Value) { return Def->SetValue(0, BSP::Facing, Value); };
 		const FIntVector Face0 = FaceDirection(*Skeleton, Rotation(Skeleton, 0));
 		const FIntVector Face4 = FaceDirection(*Skeleton, Rotation(Skeleton, 4));
 		const FIntVector Face8 = FaceDirection(*PlayerHead, Rotation(PlayerHead, 8));
-		const FIntVector WallEast = FaceDirection(*SkeletonWall, Facing(SkeletonWall, TEXT("east")));
-		const FIntVector WallSouth = FaceDirection(*SkeletonWall, Facing(SkeletonWall, TEXT("south")));
+		const FIntVector WallEast = FaceDirection(*SkeletonWall, Facing(SkeletonWall, FIntVector(1, 0, 0)));
+		const FIntVector WallSouth = FaceDirection(*SkeletonWall, Facing(SkeletonWall, FIntVector(0, 1, 0)));
 		const bool bFaces = Face0 == FIntVector(0, -1, 0) && Face4 == FIntVector(1, 0, 0) && Face8 == FIntVector(0, 1, 0)
 			&& WallEast == FIntVector(1, 0, 0) && WallSouth == FIntVector(0, 1, 0);
 		Check(bMob && bHumanoid && bFaces && Wall.Min.Equals(FVector(-4.f * Px, 0., -4.f * Px), 0.01) && Wall.Max.Equals(FVector(4.f * Px, 8.f * Px, 4.f * Px), 0.01),
@@ -141,8 +142,8 @@ float FSkullTest::Run(const TArray<FString>& Args)
 
 		// Obris i kolizija iz dumpa: Block.column(8, 0, 8) i za zidnu Block.boxZ(8, 8, 16) po smjeru
 		const FBox Outline = World->GetBlockOutlineBox(EBlockType::SkeletonSkull, Rotation(Skeleton, 3));
-		const FBox WallNorth = World->GetBlockOutlineBox(EBlockType::SkeletonWallSkull, Facing(SkeletonWall, TEXT("north")));
-		const FBox WallWest = World->GetBlockOutlineBox(EBlockType::SkeletonWallSkull, Facing(SkeletonWall, TEXT("west")));
+		const FBox WallNorth = World->GetBlockOutlineBox(EBlockType::SkeletonWallSkull, Facing(SkeletonWall, FIntVector(0, -1, 0)));
+		const FBox WallWest = World->GetBlockOutlineBox(EBlockType::SkeletonWallSkull, Facing(SkeletonWall, FIntVector(-1, 0, 0)));
 		Check(Outline.Min.Equals(FVector(-4.f * Px, -4.f * Px, -8.f * Px), 0.01) && Outline.Max.Equals(FVector(4.f * Px, 4.f * Px, 0.), 0.01)
 			&& WallNorth.Min.Equals(FVector(-4.f * Px, 0., -4.f * Px), 0.01) && WallNorth.Max.Equals(FVector(4.f * Px, 8.f * Px, 4.f * Px), 0.01)
 			&& WallWest.Min.Equals(FVector(0., -4.f * Px, -4.f * Px), 0.01) && WallWest.Max.Equals(FVector(8.f * Px, 4.f * Px, 4.f * Px), 0.01),
@@ -184,7 +185,8 @@ float FSkullTest::Run(const TArray<FString>& Args)
 		const uint16 State = World->GetBlockStateAt(Pos);
 		const bool bWall = Def->Behavior == EBlockBehavior::WallSkull;
 		return FString::Printf(TEXT("%s %s=%s powered=%s"), *Name(Type), bWall ? TEXT("facing") : TEXT("rotation"),
-			*Def->GetStatePropertyValue(State, bWall ? TEXT("facing") : TEXT("rotation")), *Def->GetStatePropertyValue(State, TEXT("powered")));
+			*(bWall ? BSP::GetValueName(BSP::Facing, Def->GetValue(State, BSP::Facing)) : BSP::GetValueName(BSP::Rotation, Def->GetValue(State, BSP::Rotation))),
+			*BSP::GetValueName(BSP::Powered, Def->GetValue(State, BSP::Powered)));
 	};
 	TSet<AItemDrop*> Seen;
 	for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)

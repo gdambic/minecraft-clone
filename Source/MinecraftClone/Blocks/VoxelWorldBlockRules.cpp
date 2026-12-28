@@ -12,6 +12,8 @@
 
 using namespace VoxelGrid;
 
+namespace BSP = BlockStateProperties;
+
 namespace
 {
 	const FIntVector GBlockDirections[6] = {
@@ -167,9 +169,9 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		// koji je gumb ili poluga pricvrscena - ispod (floor), iznad (ceiling) ili iza (wall)
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-		const FString Face = Def ? Def->GetStatePropertyValue(State, TEXT("face")) : FString();
-		const FIntVector Outward = Face == TEXT("floor") ? FIntVector(0, 0, 1)
-			: Face == TEXT("ceiling") ? FIntVector(0, 0, -1)
+		const EAttachFace Face = Def ? Def->GetOptionalValue(State, BSP::AttachFace).Get(EAttachFace::Wall) : EAttachFace::Wall;
+		const FIntVector Outward = Face == EAttachFace::Floor ? FIntVector(0, 0, 1)
+			: Face == EAttachFace::Ceiling ? FIntVector(0, 0, -1)
 			: Def ? Def->GetFacing(State) : FIntVector::ZeroValue;
 		return Outward != FIntVector::ZeroValue && IsFaceSturdy(GridPosition - Outward, Outward);
 	}
@@ -182,11 +184,11 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 		const FIntVector Below = GridPosition + FIntVector(0, 0, -1);
-		if (Def && Def->GetStatePropertyValue(State, TEXT("half")) == TEXT("upper"))
+		if (Def && Def->GetValue(State, BSP::DoubleBlockHalf) == EDoubleBlockHalf::Upper)
 		{
 			const EBlockType BelowType = GetBlockTypeAt(Below);
 			const FBlockDefinition* BelowDef = BehaviorByType[(uint16)BelowType] == EBlockBehavior::Door ? Registry->GetBlockDefinition(BelowType) : nullptr;
-			return BelowDef && BelowDef->GetStatePropertyValue(GetBlockStateAt(Below), TEXT("half")) == TEXT("lower");
+			return BelowDef && BelowDef->GetValue(GetBlockStateAt(Below), BSP::DoubleBlockHalf) == EDoubleBlockHalf::Lower;
 		}
 		return IsFaceSturdy(Below, FIntVector(0, 0, 1));
 	}
@@ -220,15 +222,15 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		{
 			return false;
 		}
-		if (Def->Behavior == EBlockBehavior::MangrovePropagule && Def->GetStatePropertyValue(State, TEXT("hanging")) == TEXT("true"))
+		if (Def->Behavior == EBlockBehavior::MangrovePropagule && Def->GetValue(State, BSP::Hanging))
 		{
 			return GetBlockTypeAt(GridPosition + FIntVector(0, 0, 1)) == EBlockType::MangroveLeaves;
 		}
 		const FIntVector Below = GridPosition + FIntVector(0, 0, -1);
 		const EBlockType BelowType = GetBlockTypeAt(Below);
-		if (Def->Behavior == EBlockBehavior::DoublePlant && Def->GetStatePropertyValue(State, TEXT("half")) == TEXT("upper"))
+		if (Def->Behavior == EBlockBehavior::DoublePlant && Def->GetValue(State, BSP::DoubleBlockHalf) == EDoubleBlockHalf::Upper)
 		{
-			return BelowType == Type && Def->GetStatePropertyValue(GetBlockStateAt(Below), TEXT("half")) == TEXT("lower");
+			return BelowType == Type && Def->GetValue(GetBlockStateAt(Below), BSP::DoubleBlockHalf) == EDoubleBlockHalf::Lower;
 		}
 		return Registry->PlantMayPlaceOn(*Def, BelowType);
 	}
@@ -261,7 +263,7 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		}
 		if (BehaviorByType[(uint16)BelowType] == EBlockBehavior::SnowLayer)
 		{
-			return Registry->GetBlockDefinition(BelowType)->GetStatePropertyValue(GetBlockStateAt(Below), TEXT("layers")) == TEXT("8");
+			return Registry->GetBlockDefinition(BelowType)->GetValue(GetBlockStateAt(Below), BSP::Layers) == 8;
 		}
 		return IsCollisionTopFaceFull(Below);
 	}
@@ -301,7 +303,7 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		// bloka iznad, stojeci gornje stranice bloka ispod (puna stranica ili njezina sredina, npr. ograda i lanac)
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-		const bool bHanging = Def && Def->GetStatePropertyValue(State, TEXT("hanging")) == TEXT("true");
+		const bool bHanging = Def && Def->GetValue(State, BSP::Hanging);
 		return CanSupportCenter(GridPosition + FIntVector(0, 0, bHanging ? 1 : -1), /*bTop=*/!bHanging);
 	}
 
@@ -313,16 +315,16 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		// postavlja se samo kad oba zida drze
 		const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-		const FString Attachment = Def ? Def->GetStatePropertyValue(State, TEXT("attachment")) : FString();
-		if (Attachment == TEXT("floor"))
+		const TOptional<EBellAttachType> Attachment = Def ? Def->GetOptionalValue(State, BSP::BellAttachment) : TOptional<EBellAttachType>();
+		if (Attachment == TOptional<EBellAttachType>(EBellAttachType::Floor))
 		{
 			return IsFaceSturdy(GridPosition + FIntVector(0, 0, -1), FIntVector(0, 0, 1));
 		}
-		if (Attachment == TEXT("ceiling"))
+		if (Attachment == TOptional<EBellAttachType>(EBellAttachType::Ceiling))
 		{
 			return CanSupportCenter(GridPosition + FIntVector(0, 0, 1), /*bTop=*/false);
 		}
-		if (Attachment == TEXT("double_wall"))
+		if (Attachment == TOptional<EBellAttachType>(EBellAttachType::DoubleWall))
 		{
 			return true;
 		}
@@ -406,8 +408,8 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 		{
 			const FIntVector Below = GridPosition + FIntVector(0, 0, -1);
 			const EBlockType BelowType = GetBlockTypeAt(Below);
-			const bool bOnGround = Def->GetStatePropertyValue(State, TEXT("bottom")) == TEXT("true") ? BelowType != EBlockType::Air
-				: BelowType == Type && Def->GetStatePropertyValue(GetBlockStateAt(Below), TEXT("bottom")) == TEXT("true");
+			const bool bOnGround = Def->GetValue(State, BSP::Bottom) ? BelowType != EBlockType::Air
+				: BelowType == Type && Def->GetValue(GetBlockStateAt(Below), BSP::Bottom);
 			if (!bOnGround)
 			{
 				return false;
@@ -520,8 +522,8 @@ bool AVoxelWorld::IsReplaceableFor(const FIntVector& Pos, EItemType Item, bool b
 	case EBlockBehavior::LeafLitter:
 	{
 		// SegmentableBlock.canBeReplaced: bez Shifta predmet istog bloka dodaje komad dok ih nije cetiri
-		const TCHAR* Amount = Def->Behavior == EBlockBehavior::FlowerBed ? TEXT("flower_amount") : TEXT("segment_amount");
-		if (!bSecondaryUse && Def->PlaceableFromItem == Item && FCString::Atoi(*Def->GetStatePropertyValue(State, Amount)) < 4)
+		const FIntegerProperty& Amount = Def->Behavior == EBlockBehavior::FlowerBed ? BSP::FlowerAmount : BSP::SegmentAmount;
+		if (!bSecondaryUse && Def->PlaceableFromItem == Item && Def->GetValue(State, Amount) < 4)
 		{
 			return true;
 		}
@@ -535,9 +537,9 @@ bool AVoxelWorld::IsReplaceableFor(const FIntVector& Pos, EItemType Item, bool b
 		{
 			return true;
 		}
-		for (const TCHAR* Name : { TEXT("down"), TEXT("up"), TEXT("north"), TEXT("south"), TEXT("west"), TEXT("east") })
+		for (const FBooleanProperty* Side : { &BSP::Down, &BSP::Up, &BSP::North, &BSP::South, &BSP::West, &BSP::East })
 		{
-			if (Def->GetStatePropertyValue(State, Name) != TEXT("true"))
+			if (!Def->GetOptionalValue(State, *Side).Get(false))
 			{
 				return true;
 			}
@@ -549,9 +551,9 @@ bool AVoxelWorld::IsReplaceableFor(const FIntVector& Pos, EItemType Item, bool b
 	{
 		// VineBlock.canBeReplaced: kliknuta celija je povijusa s manje od pet stranica (bilo koji predmet)
 		int32 Faces = 0;
-		for (const TCHAR* Name : { TEXT("up"), TEXT("north"), TEXT("east"), TEXT("south"), TEXT("west") })
+		for (const FBooleanProperty* Side : { &BSP::Up, &BSP::North, &BSP::East, &BSP::South, &BSP::West })
 		{
-			Faces += Def->GetStatePropertyValue(State, Name) == TEXT("true") ? 1 : 0;
+			Faces += Def->GetOptionalValue(State, *Side).Get(false) ? 1 : 0;
 		}
 		return Faces < 5;
 	}
@@ -600,7 +602,7 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 		{
 			const EBlockType AtType = GetBlockTypeAt(At);
 			return BehaviorByType[(uint16)AtType] == EBlockBehavior::SnowLayer
-				? FCString::Atoi(*Registry->GetBlockDefinition(AtType)->GetStatePropertyValue(GetBlockStateAt(At), TEXT("layers"))) : 0;
+				? Registry->GetBlockDefinition(AtType)->GetValue(GetBlockStateAt(At), BSP::Layers) : 0;
 		};
 		if (BlockDef->Behavior == EBlockBehavior::SnowLayer)
 		{
@@ -609,8 +611,8 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 				: SnowLayers(GridPosition) > 0 && SnowLayers(GridPosition) < 8 ? GridPosition : FIntVector(INT32_MAX);
 			if (Target.X != INT32_MAX)
 			{
-				const FString NewLayers = FString::FromInt(FMath::Min(8, SnowLayers(Target) + 1));
-				if (!SetBlockStateAt(Target, BlockDef->WithStatePropertyValue(GetBlockStateAt(Target), TEXT("layers"), NewLayers)))
+				const int32 NewLayers = FMath::Min(8, SnowLayers(Target) + 1);
+				if (!SetBlockStateAt(Target, BlockDef->SetValue(GetBlockStateAt(Target), BSP::Layers, NewLayers)))
 				{
 					return false;
 				}
@@ -681,8 +683,8 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 		}
 		// ScaffoldingBlock.getStateForPlacement; predmet ne trazi canSurvive (mustSurvive je false)
 		const int32 Distance = GetScaffoldingDistance(Target);
-		uint16 State = BlockDef->WithStatePropertyValue(0, TEXT("distance"), FString::FromInt(Distance));
-		State = BlockDef->WithStatePropertyValue(State, TEXT("bottom"), IsScaffoldingBottom(Target, Distance) ? TEXT("true") : TEXT("false"));
+		uint16 State = BlockDef->SetValue(0, BSP::Distance, Distance);
+		State = BlockDef->SetValue(State, BSP::Bottom, IsScaffoldingBottom(Target, Distance));
 		return PlaceBlockAt(Target, Type, State);
 	}
 
@@ -698,7 +700,7 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 		case EBlockBehavior::Furnace:
 			// AbstractFurnaceBlock.getStateForPlacement: prednja stranica gleda
 			// suprotno od vodoravnog smjera u kojem igrac gleda, dakle prema njemu
-			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal * -1));
+			State = BlockDef->SetValue(0, BSP::Facing, Horizontal * -1);
 			break;
 
 		case EBlockBehavior::Door:
@@ -710,14 +712,14 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			{
 				return false;
 			}
-			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal));
-			State = BlockDef->WithStatePropertyValue(State, TEXT("hinge"), IsDoorHingeRight(GridPosition, Horizontal, HitLocation) ? TEXT("right") : TEXT("left"));
-			State = BlockDef->WithStatePropertyValue(State, TEXT("half"), TEXT("lower"));
+			State = BlockDef->SetValue(0, BSP::Facing, Horizontal);
+			State = BlockDef->SetValue(State, BSP::DoorHinge, IsDoorHingeRight(GridPosition, Horizontal, HitLocation) ? EDoorHingeSide::Right : EDoorHingeSide::Left);
+			State = BlockDef->SetValue(State, BSP::DoubleBlockHalf, EDoubleBlockHalf::Lower);
 			if (!PlaceBlockAt(GridPosition, Type, State))
 			{
 				return false;
 			}
-			return PlaceBlockAt(Above, Type, BlockDef->WithStatePropertyValue(State, TEXT("half"), TEXT("upper")));
+			return PlaceBlockAt(Above, Type, BlockDef->SetValue(State, BSP::DoubleBlockHalf, EDoubleBlockHalf::Upper));
 		}
 
 		case EBlockBehavior::DoublePlant:
@@ -730,9 +732,9 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			{
 				return false;
 			}
-			const uint16 Facing = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal * -1));
-			if (!CanBlockSurvive(Type, BlockDef->WithStatePropertyValue(Facing, TEXT("half"), TEXT("lower")), GridPosition)
-				|| !PlaceBlockAt(GridPosition, Type, BlockDef->WithStatePropertyValue(Facing, TEXT("half"), TEXT("lower"))))
+			const uint16 Facing = BlockDef->HasProperty(BSP::Facing) ? BlockDef->SetValue(0, BSP::Facing, Horizontal * -1) : 0;
+			if (!CanBlockSurvive(Type, BlockDef->SetValue(Facing, BSP::DoubleBlockHalf, EDoubleBlockHalf::Lower), GridPosition)
+				|| !PlaceBlockAt(GridPosition, Type, BlockDef->SetValue(Facing, BSP::DoubleBlockHalf, EDoubleBlockHalf::Lower)))
 			{
 				return false;
 			}
@@ -746,7 +748,7 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 					Actor->Destroy();
 				}
 			}
-			return PlaceBlockAt(Above, Type, BlockDef->WithStatePropertyValue(Facing, TEXT("half"), TEXT("upper")));
+			return PlaceBlockAt(Above, Type, BlockDef->SetValue(Facing, BSP::DoubleBlockHalf, EDoubleBlockHalf::Upper));
 		}
 
 		case EBlockBehavior::Cocoa:
@@ -774,13 +776,13 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			if (ClickedFace.Z == 0 && ClickedFace != FIntVector::ZeroValue)
 			{
 				const bool bUpperHalf = HitLocation && HitLocation->Z > GridToWorld(Clicked.X, Clicked.Y, Clicked.Z).Z;
-				State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(ClickedFace));
-				State = BlockDef->WithStatePropertyValue(State, TEXT("half"), bUpperHalf ? TEXT("top") : TEXT("bottom"));
+				State = BlockDef->SetValue(0, BSP::Facing, ClickedFace);
+				State = BlockDef->SetValue(State, BSP::Half, bUpperHalf ? EHalf::Top : EHalf::Bottom);
 			}
 			else
 			{
-				State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal * -1));
-				State = BlockDef->WithStatePropertyValue(State, TEXT("half"), ClickedFace.Z > 0 ? TEXT("bottom") : TEXT("top"));
+				State = BlockDef->SetValue(0, BSP::Facing, Horizontal * -1);
+				State = BlockDef->SetValue(State, BSP::Half, ClickedFace.Z > 0 ? EHalf::Bottom : EHalf::Top);
 			}
 			break;
 		}
@@ -794,7 +796,7 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 				{
 					continue;
 				}
-				const uint16 Candidate = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Direction * -1));
+				const uint16 Candidate = BlockDef->SetValue(0, BSP::Facing, Direction * -1);
 				if (CanBlockSurvive(Type, Candidate, GridPosition))
 				{
 					return PlaceBlockAt(GridPosition, Type, Candidate);
@@ -804,7 +806,7 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 
 		case EBlockBehavior::FenceGate:
 			// FenceGateBlock.getStateForPlacement: facing = smjer pogleda; in_wall u UpdateConnections
-			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal));
+			State = BlockDef->SetValue(0, BSP::Facing, Horizontal);
 			break;
 
 		case EBlockBehavior::Stairs:
@@ -814,36 +816,36 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			const FIntVector Clicked = bReplacingClicked ? GridPosition : GridPosition - ClickedFace;
 			const bool bUpperHalf = HitLocation && HitLocation->Z > GridToWorld(Clicked.X, Clicked.Y, Clicked.Z).Z;
 			const bool bTop = ClickedFace.Z < 0 || (ClickedFace.Z == 0 && bUpperHalf);
-			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal));
-			State = BlockDef->WithStatePropertyValue(State, TEXT("half"), bTop ? TEXT("top") : TEXT("bottom"));
+			State = BlockDef->SetValue(0, BSP::Facing, Horizontal);
+			State = BlockDef->SetValue(State, BSP::Half, bTop ? EHalf::Top : EHalf::Bottom);
 			break;
 		}
 
 		case EBlockBehavior::Leaves:
 			// LeavesBlock.getStateForPlacement: persistent, udaljenost po susjedima (updateDistance)
-			State = BlockDef->WithStatePropertyValue(0, TEXT("persistent"), TEXT("true"));
-			State = BlockDef->WithStatePropertyValue(State, TEXT("distance"), FString::FromInt(ComputeLeafDistance(GridPosition)));
+			State = BlockDef->SetValue(0, BSP::Persistent, true);
+			State = BlockDef->SetValue(State, BSP::Distance, ComputeLeafDistance(GridPosition));
 			break;
 
 		case EBlockBehavior::MangrovePropagule:
 			// MangrovePropaguleBlock.getStateForPlacement: postavljena sadnica je odrasla (age 4), ne visi
-			State = BlockDef->WithStatePropertyValue(0, TEXT("age"), TEXT("4"));
+			State = BlockDef->SetValue(0, BSP::Age, 4);
 			break;
 
 		case EBlockBehavior::Facing:
 			// GlazedTerracottaBlock.getStateForPlacement: facing = getHorizontalDirection().getOpposite()
-			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal * -1));
+			State = BlockDef->SetValue(0, BSP::Facing, Horizontal * -1);
 			break;
 
 		case EBlockBehavior::Shelf:
 			// ShelfBlock.getStateForPlacement: facing = getHorizontalDirection().getOpposite(); powered = hasNeighborSignal,
 			// a struje u igri nema
-			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal * -1));
+			State = BlockDef->SetValue(0, BSP::Facing, Horizontal * -1);
 			break;
 
 		case EBlockBehavior::DecoratedPot:
 			// DecoratedPotBlock.getStateForPlacement: facing = getHorizontalDirection (bez okretanja), cracked = false
-			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal));
+			State = BlockDef->SetValue(0, BSP::Facing, Horizontal);
 			break;
 
 		case EBlockBehavior::Chest:
@@ -870,24 +872,22 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 					Nearest = Direction;
 				}
 			}
-			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Nearest * -1));
+			State = BlockDef->SetValue(0, BSP::Facing, Nearest * -1);
 			break;
 		}
 
 		case EBlockBehavior::AmethystCluster:
 			// AmethystClusterBlock.getStateForPlacement: facing = getClickedFace (pupoljak raste od kliknute stranice)
-			State = BlockDef->WithStatePropertyValue(0, TEXT("facing"),
-				ClickedFace == FIntVector::ZeroValue ? TEXT("up") : BlockFacing::NameFromDirection(ClickedFace));
+			State = BlockDef->SetValue(0, BSP::Facing, ClickedFace == FIntVector::ZeroValue ? FIntVector(0, 0, 1) : ClickedFace);
 			break;
 
 		case EBlockBehavior::Pillar:
 		{
 			// RotatedPillarBlock.getStateForPlacement: os kliknute stranice. Minecraftova
-			// os y je nasa Z; x i z se citaju iz imena smjera (east/west je x, north/south z)
-			const FString Face = ClickedFace.Z != 0 || ClickedFace == FIntVector::ZeroValue
-				? FString() : BlockFacing::NameFromDirection(ClickedFace);
-			const TCHAR* Axis = Face.IsEmpty() ? TEXT("y") : (Face == TEXT("east") || Face == TEXT("west")) ? TEXT("x") : TEXT("z");
-			State = BlockDef->WithStatePropertyValue(0, TEXT("axis"), Axis);
+			// os y je nasa Z; east/west je os x (nasa X), north/south os z (nasa Y)
+			const EBlockAxis Axis = ClickedFace.Z != 0 || ClickedFace == FIntVector::ZeroValue ? EBlockAxis::Y
+				: ClickedFace.X != 0 ? EBlockAxis::X : EBlockAxis::Z;
+			State = BlockDef->SetValue(0, BSP::Axis, Axis);
 			break;
 		}
 
@@ -898,12 +898,12 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			const bool bUpperHalf = HitLocation && HitLocation->Z > GridToWorld(Clicked.X, Clicked.Y, Clicked.Z).Z;
 			const auto SlabTypeAt = [this, BlockDef, Type](const FIntVector& Pos)
 			{
-				return GetBlockTypeAt(Pos) == Type ? BlockDef->GetStatePropertyValue(GetBlockStateAt(Pos), TEXT("type")) : FString();
+				return GetBlockTypeAt(Pos) == Type ? TOptional<ESlabType>(BlockDef->GetValue(GetBlockStateAt(Pos), BSP::SlabType)) : TOptional<ESlabType>();
 			};
 			const auto MakeDouble = [this, BlockDef, Type](const FIntVector& Pos)
 			{
 				// SlabBlock.getStateForPlacement: ista ploca na mjestu postojece daje dvostruku
-				if (!SetBlockStateAt(Pos, BlockDef->WithStatePropertyValue(GetBlockStateAt(Pos), TEXT("type"), TEXT("double"))))
+				if (!SetBlockStateAt(Pos, BlockDef->SetValue(GetBlockStateAt(Pos), BSP::SlabType, ESlabType::Double)))
 				{
 					return false;
 				}
@@ -913,19 +913,19 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 
 			// SlabBlock.canBeReplaced, klik na samu plocu: donja prima drugu polovicu
 			// odozgo (ili sa strane u gornju polovicu), gornja odozdo (ili sa strane u donju)
-			const FString ClickedSlab = ClickedFace != FIntVector::ZeroValue ? SlabTypeAt(Clicked) : FString();
-			if (ClickedSlab == TEXT("bottom") && (ClickedFace.Z > 0 || (ClickedFace.Z == 0 && bUpperHalf)))
+			const TOptional<ESlabType> ClickedSlab = ClickedFace != FIntVector::ZeroValue ? SlabTypeAt(Clicked) : TOptional<ESlabType>();
+			if (ClickedSlab == TOptional<ESlabType>(ESlabType::Bottom) && (ClickedFace.Z > 0 || (ClickedFace.Z == 0 && bUpperHalf)))
 			{
 				return MakeDouble(Clicked);
 			}
-			if (ClickedSlab == TEXT("top") && (ClickedFace.Z < 0 || (ClickedFace.Z == 0 && !bUpperHalf)))
+			if (ClickedSlab == TOptional<ESlabType>(ESlabType::Top) && (ClickedFace.Z < 0 || (ClickedFace.Z == 0 && !bUpperHalf)))
 			{
 				return MakeDouble(Clicked);
 			}
 
 			// SlabBlock.canBeReplaced, susjedna celija: polovica u njoj prima drugu
-			const FString Existing = SlabTypeAt(GridPosition);
-			if (Existing == TEXT("bottom") || Existing == TEXT("top"))
+			const TOptional<ESlabType> Existing = SlabTypeAt(GridPosition);
+			if (Existing == TOptional<ESlabType>(ESlabType::Bottom) || Existing == TOptional<ESlabType>(ESlabType::Top))
 			{
 				return MakeDouble(GridPosition);
 			}
@@ -933,7 +933,7 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			// SlabBlock.getStateForPlacement: gornja ploca za klik na donju stranicu
 			// bloka iznad ili u gornju polovicu bocne stranice
 			const bool bTop = ClickedFace.Z < 0 || (ClickedFace.Z == 0 && bUpperHalf);
-			State = BlockDef->WithStatePropertyValue(0, TEXT("type"), bTop ? TEXT("top") : TEXT("bottom"));
+			State = BlockDef->SetValue(0, BSP::SlabType, bTop ? ESlabType::Top : ESlabType::Bottom);
 			break;
 		}
 
@@ -948,13 +948,13 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 				uint16 Candidate = 0;
 				if (Direction.Z != 0)
 				{
-					Candidate = BlockDef->WithStatePropertyValue(0, TEXT("face"), Direction.Z > 0 ? TEXT("ceiling") : TEXT("floor"));
-					Candidate = BlockDef->WithStatePropertyValue(Candidate, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal));
+					Candidate = BlockDef->SetValue(0, BSP::AttachFace, Direction.Z > 0 ? EAttachFace::Ceiling : EAttachFace::Floor);
+					Candidate = BlockDef->SetValue(Candidate, BSP::Facing, Horizontal);
 				}
 				else
 				{
-					Candidate = BlockDef->WithStatePropertyValue(0, TEXT("face"), TEXT("wall"));
-					Candidate = BlockDef->WithStatePropertyValue(Candidate, TEXT("facing"), BlockFacing::NameFromDirection(Direction * -1));
+					Candidate = BlockDef->SetValue(0, BSP::AttachFace, EAttachFace::Wall);
+					Candidate = BlockDef->SetValue(Candidate, BSP::Facing, Direction * -1);
 				}
 				if (CanBlockSurvive(Type, Candidate, GridPosition))
 				{
@@ -1012,7 +1012,7 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			// gore = viseci. Kliknuta stranica bira samo poredak (BlockPlaceContext.getNearestLookingDirections)
 			for (const FIntVector& Direction : Directions)
 			{
-				const uint16 Candidate = BlockDef->WithStatePropertyValue(0, TEXT("hanging"), Direction.Z > 0 ? TEXT("true") : TEXT("false"));
+				const uint16 Candidate = BlockDef->SetValue(0, BSP::Hanging, Direction.Z > 0);
 				if (Direction.Z != 0 && CanBlockSurvive(Type, Candidate, GridPosition))
 				{
 					return PlaceBlockAt(GridPosition, Type, Candidate);
@@ -1031,8 +1031,8 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			};
 			if (ClickedFace.Z != 0)
 			{
-				uint16 Candidate = BlockDef->WithStatePropertyValue(0, TEXT("attachment"), ClickedFace.Z < 0 ? TEXT("ceiling") : TEXT("floor"));
-				Candidate = BlockDef->WithStatePropertyValue(Candidate, TEXT("facing"), BlockFacing::NameFromDirection(Horizontal));
+				uint16 Candidate = BlockDef->SetValue(0, BSP::BellAttachment, ClickedFace.Z < 0 ? EBellAttachType::Ceiling : EBellAttachType::Floor);
+				Candidate = BlockDef->SetValue(Candidate, BSP::Facing, Horizontal);
 				return CanBlockSurvive(Type, Candidate, GridPosition) && PlaceBlockAt(GridPosition, Type, Candidate);
 			}
 			if (ClickedFace == FIntVector::ZeroValue)
@@ -1041,14 +1041,14 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			}
 			const FIntVector Facing = ClickedFace * -1;
 			const bool bDouble = CanAttach(GridPosition, Facing) && CanAttach(GridPosition, ClickedFace);
-			uint16 Candidate = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Facing));
-			Candidate = BlockDef->WithStatePropertyValue(Candidate, TEXT("attachment"), bDouble ? TEXT("double_wall") : TEXT("single_wall"));
+			uint16 Candidate = BlockDef->SetValue(0, BSP::Facing, Facing);
+			Candidate = BlockDef->SetValue(Candidate, BSP::BellAttachment, bDouble ? EBellAttachType::DoubleWall : EBellAttachType::SingleWall);
 			if (CanAttach(GridPosition, Facing))
 			{
 				return PlaceBlockAt(GridPosition, Type, Candidate);
 			}
 			const bool bFloor = IsFaceSturdy(GridPosition + FIntVector(0, 0, -1), FIntVector(0, 0, 1));
-			Candidate = BlockDef->WithStatePropertyValue(Candidate, TEXT("attachment"), bFloor ? TEXT("floor") : TEXT("ceiling"));
+			Candidate = BlockDef->SetValue(Candidate, BSP::BellAttachment, bFloor ? EBellAttachType::Floor : EBellAttachType::Ceiling);
 			return CanBlockSurvive(Type, Candidate, GridPosition) && PlaceBlockAt(GridPosition, Type, Candidate);
 		}
 
@@ -1057,7 +1057,7 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			// kojem je blok iza znaka cvrst; znak gleda od njega
 			for (const FIntVector& Direction : Directions)
 			{
-				const uint16 Candidate = BlockDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Direction * -1));
+				const uint16 Candidate = BlockDef->SetValue(0, BSP::Facing, Direction * -1);
 				if (Direction.Z == 0 && CanBlockSurvive(Type, Candidate, GridPosition))
 				{
 					return PlaceBlockAt(GridPosition, Type, Candidate);
@@ -1104,7 +1104,7 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 			{
 				continue;
 			}
-			const uint16 Candidate = WallDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Direction * -1));
+			const uint16 Candidate = WallDef->SetValue(0, BSP::Facing, Direction * -1);
 			if (CanWallHangingSignAttach(WallType, Candidate, GridPosition))
 			{
 				bWallStateFound = true;
@@ -1123,12 +1123,12 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 				continue;
 			}
 			bWallStateFound = true;
-			WallState = WallDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Direction * -1));
+			WallState = WallDef->SetValue(0, BSP::Facing, Direction * -1);
 			break;
 		}
 		// WallTorchBlock i WallSignBlock.getStateForPlacement: prvi vodoravni smjer s popisa
 		// u kojem blok iza moze nositi baklju ili znak; gleda od njega
-		const uint16 Candidate = WallDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Direction * -1));
+		const uint16 Candidate = WallDef->HasProperty(BSP::Facing) ? WallDef->SetValue(0, BSP::Facing, Direction * -1) : 0;
 		if (CanBlockSurvive(WallType, Candidate, GridPosition))
 		{
 			bWallStateFound = true;
@@ -1143,7 +1143,7 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 	if (BlockDef->Behavior == EBlockBehavior::StandingSign)
 	{
 		// StandingSignBlock.getStateForPlacement: RotationSegment.convertToSegment(yRot + 180)
-		State = BlockDef->WithStatePropertyValue(0, TEXT("rotation"), FString::FromInt(SignRotationSegment(YRot + 180.f)));
+		State = BlockDef->SetValue(0, BSP::Rotation, SignRotationSegment(YRot + 180.f));
 	}
 	else if (BlockDef->Behavior == EBlockBehavior::CeilingHangingSign)
 	{
@@ -1153,7 +1153,7 @@ bool AVoxelWorld::PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntV
 	{
 		// SkullBlock.getStateForPlacement: RotationSegment.convertToSegment(yRot), bez +180 kao kod znaka;
 		// lice modela gleda na sjever pri rotation 0, dakle prema igracu
-		State = BlockDef->WithStatePropertyValue(0, TEXT("rotation"), FString::FromInt(SignRotationSegment(YRot)));
+		State = BlockDef->SetValue(0, BSP::Rotation, SignRotationSegment(YRot));
 	}
 
 	// StandingAndWallBlockItem.getPlacementState: prolazi istim popisom, preskace smjer suprotan
@@ -1249,7 +1249,7 @@ uint16 AVoxelWorld::GetCeilingHangingSignState(const FBlockDefinition& Def, cons
 		else if (AboveDef->Behavior == EBlockBehavior::CeilingHangingSign)
 		{
 			// RotationSegment.convertToDirection: 0 sjever, 4 istok, 8 jug, 12 zapad, ostalo nista
-			const int32 Rotation = FCString::Atoi(*AboveDef->GetStatePropertyValue(AboveState, TEXT("rotation")));
+			const int32 Rotation = AboveDef->GetValue(AboveState, BSP::Rotation);
 			static const FIntVector BySegment[4] = { FIntVector(0, -1, 0), FIntVector(1, 0, 0), FIntVector(0, 1, 0), FIntVector(-1, 0, 0) };
 			if (Rotation % 4 == 0 && SameAxis(BySegment[Rotation / 4]))
 			{
@@ -1262,6 +1262,6 @@ uint16 AVoxelWorld::GetCeilingHangingSignState(const FBlockDefinition& Def, cons
 	// V-znak u jednom od 16 smjerova kao stojeci
 	const int32 Rotation = bAttached ? SignRotationSegment(YRot + 180.f)
 		: ((FMath::FloorToInt32(YRot / 90.f + 0.5f) + 2) & 3) * 4;
-	uint16 State = Def.WithStatePropertyValue(0, TEXT("attached"), bAttached ? TEXT("true") : TEXT("false"));
-	return Def.WithStatePropertyValue(State, TEXT("rotation"), FString::FromInt(Rotation));
+	const uint16 State = Def.SetValue(0, BSP::Attached, bAttached);
+	return Def.SetValue(State, BSP::Rotation, Rotation);
 }

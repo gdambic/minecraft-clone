@@ -8,6 +8,7 @@
 #include "BlockSoundTypes.h"
 #include "BlockModel.h"
 #include "CraftingRecipe.h"
+#include "BlockStateProperties.h"
 #include "BlockDefinition.generated.h"
 
 /**
@@ -210,13 +211,25 @@ inline bool IsFaceAttachedBehavior(EBlockBehavior Behavior)
 }
 
 /**
- * Svojstvo stanja bloka (Minecraft block state property), npr. facing s
- * vrijednostima north/south/west/east. JSON "properties".
+ * Svojstvo stanja jednog bloka (JSON "properties"), npr. facing s vrijednostima
+ * north/south/west/east. Stanje je broj u mjesovitoj bazi: vrijednost svojstva je
+ * (State / Multiplier) % Values.Num(), redom vrijednosti iz JSON-a.
  */
 struct FBlockStateProperty
 {
 	FString Name;
 	TArray<FString> Values;
+
+	/** Ruka svojstva (BlockStateProperties); nullptr ako je nema (greska pri ucitavanju) */
+	const FBlockProperty* Property = nullptr;
+	int32 Multiplier = 1;
+
+	/** Indeks vrijednosti u ruci po indeksu u Values, i obrnuto (INDEX_NONE = blok tu vrijednost nema) */
+	TArray<int8> ToPropertyIndex;
+	TArray<int8> FromPropertyIndex;
+
+	int32 GetLocalIndex(uint16 State) const { return (State / Multiplier) % Values.Num(); }
+	uint16 WithLocalIndex(uint16 State, int32 Index) const { return (uint16)(State + (Index - GetLocalIndex(State)) * Multiplier); }
 };
 
 /** Strane svijeta za svojstvo "facing": north = -Y, south = +Y, west = -X, east = +X (kao Minecraft uz z -> Y). */
@@ -573,51 +586,111 @@ struct MINECRAFTCLONE_API FBlockDefinition
 		return Count;
 	}
 
-	/** Vrijednost svojstva u stanju; prazno ako svojstvo ne postoji */
-	FString GetStatePropertyValue(uint16 State, const FString& Name) const
+	/** Svojstvo bloka s rukom Property; nullptr ako ga blok nema */
+	const FBlockStateProperty* FindStateProperty(const FBlockProperty& Property) const
 	{
-		int32 Remaining = State;
-		for (const FBlockStateProperty& Property : StateProperties)
+		for (const FBlockStateProperty& Slot : StateProperties)
 		{
-			const int32 Count = FMath::Max(Property.Values.Num(), 1);
-			if (Property.Name == Name)
+			if (Slot.Property == &Property)
 			{
-				return Property.Values.IsValidIndex(Remaining % Count) ? Property.Values[Remaining % Count] : FString();
+				return &Slot;
 			}
-			Remaining /= Count;
 		}
-		return FString();
+		return nullptr;
 	}
 
-	/** Stanje jednako State, osim sto svojstvo Name ima vrijednost Value. Nepoznato svojstvo ili vrijednost vraca State. */
-	uint16 WithStatePropertyValue(uint16 State, const FString& Name, const FString& Value) const
+	/** Svojstvo bloka po imenu (ucitavanje: kljucevi varijanti, nacrti, konfiguracija); nullptr ako ga nema */
+	const FBlockStateProperty* FindStatePropertyByName(const FString& Name) const
 	{
-		int32 Multiplier = 1;
-		int32 Remaining = State;
-		for (const FBlockStateProperty& Property : StateProperties)
+		return StateProperties.FindByPredicate([&Name](const FBlockStateProperty& Slot) { return Slot.Name == Name; });
+	}
+
+	/** StateHolder.hasProperty */
+	bool HasProperty(const FBlockProperty& Property) const
+	{
+		return FindStateProperty(Property) != nullptr;
+	}
+
+	/** StateHolder.getValue: vrijednost svojstva u stanju. Blok bez svojstva je greska (ensure) i vraca prvu vrijednost ruke. */
+	template<typename T>
+	T GetValue(uint16 State, const TBlockProperty<T>& Property) const
+	{
+		const FBlockStateProperty* Slot = FindStateProperty(Property);
+		if (!ensureMsgf(Slot, TEXT("Blok %d nema svojstvo %s"), (int32)BlockType, *Property.GetName()))
 		{
-			const int32 Count = FMath::Max(Property.Values.Num(), 1);
-			if (Property.Name == Name)
-			{
-				const int32 NewIndex = Property.Values.IndexOfByKey(Value);
-				return NewIndex == INDEX_NONE ? State : (uint16)(State + (NewIndex - Remaining % Count) * Multiplier);
-			}
-			Remaining /= Count;
-			Multiplier *= Count;
+			return Property.FromIndex(0);
 		}
-		return State;
+		return Property.FromIndex(Slot->ToPropertyIndex[Slot->GetLocalIndex(State)]);
+	}
+
+	/** StateHolder.getOptionalValue: vrijednost svojstva ili nista ako ga blok nema */
+	template<typename T>
+	TOptional<T> GetOptionalValue(uint16 State, const TBlockProperty<T>& Property) const
+	{
+		const FBlockStateProperty* Slot = FindStateProperty(Property);
+		return Slot ? TOptional<T>(Property.FromIndex(Slot->ToPropertyIndex[Slot->GetLocalIndex(State)])) : TOptional<T>();
+	}
+
+	/**
+	 * StateHolder.setValue: stanje jednako State, osim sto svojstvo ima vrijednost Value.
+	 * Vrijednost koju blok nema (gore za vodoravni facing) vraca State; blok bez svojstva je greska (ensure).
+	 */
+	template<typename T>
+	uint16 SetValue(uint16 State, const TBlockProperty<T>& Property, const T& Value) const
+	{
+		const FBlockStateProperty* Slot = FindStateProperty(Property);
+		if (!ensureMsgf(Slot, TEXT("Blok %d nema svojstvo %s"), (int32)BlockType, *Property.GetName()))
+		{
+			return State;
+		}
+		const int32 PropertyIndex = Property.ToIndex(Value);
+		const int32 Local = Slot->FromPropertyIndex.IsValidIndex(PropertyIndex) ? Slot->FromPropertyIndex[PropertyIndex] : INDEX_NONE;
+		return Local == INDEX_NONE ? State : Slot->WithLocalIndex(State, Local);
+	}
+
+	/** Ima li blok vrijednost Value svojstva Property (Property.getPossibleValues) */
+	template<typename T>
+	bool AllowsValue(const TBlockProperty<T>& Property, const T& Value) const
+	{
+		const FBlockStateProperty* Slot = FindStateProperty(Property);
+		const int32 PropertyIndex = Property.ToIndex(Value);
+		return Slot && Slot->FromPropertyIndex.IsValidIndex(PropertyIndex) && Slot->FromPropertyIndex[PropertyIndex] != INDEX_NONE;
+	}
+
+	/** Ime vrijednosti svojstva Name u stanju (ucitavanje i ispis); prazno ako svojstvo ne postoji */
+	FString GetValueName(uint16 State, const FString& Name) const
+	{
+		const FBlockStateProperty* Slot = FindStatePropertyByName(Name);
+		return Slot ? Slot->Values[Slot->GetLocalIndex(State)] : FString();
+	}
+
+	/** Ime vrijednosti svojstva u stanju, kao u JSON-u (ispis); prazno ako blok nema svojstvo */
+	template<typename T>
+	FString GetValueName(uint16 State, const TBlockProperty<T>& Property) const
+	{
+		const TOptional<T> Value = GetOptionalValue(State, Property);
+		return Value.IsSet() ? BlockStateProperties::GetValueName(Property, Value.GetValue()) : FString();
+	}
+
+	/** Stanje jednako State, osim sto svojstvo Name ima vrijednost Value (ucitavanje). Nepoznato svojstvo ili vrijednost vraca State. */
+	uint16 SetValueByName(uint16 State, const FString& Name, const FString& Value) const
+	{
+		const FBlockStateProperty* Slot = FindStatePropertyByName(Name);
+		const int32 Local = Slot ? Slot->Values.IndexOfByKey(Value) : INDEX_NONE;
+		return Local == INDEX_NONE ? State : Slot->WithLocalIndex(State, Local);
 	}
 
 	/** Block.withPropertiesOf: zadano stanje ovog bloka sa svim svojstvima koja ima i From u stanju State */
 	uint16 WithPropertiesOf(const FBlockDefinition& From, uint16 State) const
 	{
 		uint16 Result = 0;
-		for (const FBlockStateProperty& Property : StateProperties)
+		for (const FBlockStateProperty& Slot : StateProperties)
 		{
-			const FString Value = From.GetStatePropertyValue(State, Property.Name);
-			if (!Value.IsEmpty())
+			const FBlockStateProperty* FromSlot = Slot.Property ? From.FindStateProperty(*Slot.Property) : nullptr;
+			if (FromSlot)
 			{
-				Result = WithStatePropertyValue(Result, Property.Name, Value);
+				const int32 Local = Slot.FromPropertyIndex[FromSlot->ToPropertyIndex[FromSlot->GetLocalIndex(State)]];
+				Result = Local == INDEX_NONE ? Result : Slot.WithLocalIndex(Result, Local);
 			}
 		}
 		return Result;
@@ -662,7 +735,7 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	/** Smjer u koji blok gleda (svojstvo "facing"); nula ako ga nema */
 	FIntVector GetFacing(uint16 State) const
 	{
-		return BlockFacing::DirectionFromName(GetStatePropertyValue(State, TEXT("facing")));
+		return GetOptionalValue(State, BlockStateProperties::Facing).Get(FIntVector::ZeroValue);
 	}
 
 	/** Je li definicija validna */

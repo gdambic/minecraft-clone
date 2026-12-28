@@ -18,6 +18,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FPlantTest : public FVoxelTest
 {
@@ -48,7 +49,7 @@ float FPlantTest::Run(const TArray<FString>& Args)
 	const auto Half = [World, this](const FIntVector& Pos)
 	{
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(World->GetBlockTypeAt(Pos));
-		return Def ? Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("half")) : FString(TEXT("-"));
+		return Def ? Def->GetValueName(World->GetBlockStateAt(Pos), BSP::DoubleBlockHalf) : FString(TEXT("-"));
 	};
 	TSet<AItemDrop*> Seen;
 	for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)

@@ -19,6 +19,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FTorchTest : public FVoxelTest
 {
@@ -65,7 +66,7 @@ float FTorchTest::Run(const TArray<FString>& Args)
 	{
 		const EBlockType Type = World->GetBlockTypeAt(Pos);
 		const FBlockDefinition* Def = BlockRegistry->GetBlockDefinition(Type);
-		const FString Facing = Def ? Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("facing")) : FString();
+		const FString Facing = Def ? Def->GetValueName(World->GetBlockStateAt(Pos), BSP::Facing) : FString();
 		return BlockEnum->GetNameStringByValue((int64)Type) + (Facing.IsEmpty() ? FString() : TEXT(" facing=") + Facing);
 	};
 
@@ -95,7 +96,7 @@ float FTorchTest::Run(const TArray<FString>& Args)
 						Unsupported += World->CanBlockSurvive(Type, Showcase->GetState(Local), Origin + Local) ? 0 : 1;
 						if (Type == EBlockType::WallTorch)
 						{
-							Facings.Add(BlockRegistry->GetBlockDefinition(Type)->GetStatePropertyValue(Showcase->GetState(Local), TEXT("facing")));
+							Facings.Add(BSP::GetValueName(BSP::Facing, BlockRegistry->GetBlockDefinition(Type)->GetValue(Showcase->GetState(Local), BSP::Facing)));
 						}
 					}
 				}

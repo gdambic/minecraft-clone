@@ -17,6 +17,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FLanternTest : public FVoxelTest
 {
@@ -53,11 +54,11 @@ float FLanternTest::Run(const TArray<FString>& Args)
 		FString Text = BlockEnum->GetNameStringByValue((int64)Type);
 		if (Def && Def->Behavior == EBlockBehavior::Lantern)
 		{
-			Text += TEXT(" hanging=") + Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("hanging"));
+			Text += TEXT(" hanging=") + BSP::GetValueName(BSP::Hanging, Def->GetValue(World->GetBlockStateAt(Pos), BSP::Hanging));
 		}
 		else if (Def && Def->Behavior == EBlockBehavior::Facing)
 		{
-			Text += TEXT(" facing=") + Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("facing"));
+			Text += TEXT(" facing=") + BSP::GetValueName(BSP::Facing, Def->GetValue(World->GetBlockStateAt(Pos), BSP::Facing));
 		}
 		return Text;
 	};
@@ -87,8 +88,8 @@ float FLanternTest::Run(const TArray<FString>& Args)
 		Finish();
 		return 0.f;
 	}
-	const uint16 Standing = Lantern->WithStatePropertyValue(0, TEXT("hanging"), TEXT("false"));
-	const uint16 Hanging = Lantern->WithStatePropertyValue(0, TEXT("hanging"), TEXT("true"));
+	const uint16 Standing = Lantern->SetValue(0, BSP::Hanging, false);
+	const uint16 Hanging = Lantern->SetValue(0, BSP::Hanging, true);
 
 	// 1. Podaci iz dumpa: fenjer svjetlo 15 u oba stanja, nije puna kocka i ne zaustavlja svjetlo, cvrstoca 3.5
 	//    (rukom 5.25 s), krampa; svjetiljka od bundeve svjetlo 15, puna kocka, smjer kao izrezbarena bundeva;
@@ -255,12 +256,12 @@ float FLanternTest::Run(const TArray<FString>& Args)
 		// Oslonac po stanju iz dumpa: vodoravni lanac ne drzi, ploca drzi samo stranom koju pokriva
 		const FBlockDefinition* ChainDef = BlockRegistry->GetBlockDefinition(EBlockType::IronChain);
 		const FBlockDefinition* Slab = BlockRegistry->GetBlockDefinition(EBlockType::OakSlab);
-		Set(A, EBlockType::IronChain, ChainDef->WithStatePropertyValue(0, TEXT("axis"), TEXT("x")));
+		Set(A, EBlockType::IronChain, ChainDef->SetValue(0, BSP::Axis, EBlockAxis::X));
 		const bool bUnderFlatChain = World->CanBlockSurvive(EBlockType::Lantern, Hanging, A - Up);
-		Set(A, EBlockType::OakSlab, Slab->WithStatePropertyValue(0, TEXT("type"), TEXT("bottom")));
+		Set(A, EBlockType::OakSlab, Slab->SetValue(0, BSP::SlabType, ESlabType::Bottom));
 		const bool bOnBottomSlab = World->CanBlockSurvive(EBlockType::Lantern, Standing, A + Up);
 		const bool bUnderBottomSlab = World->CanBlockSurvive(EBlockType::Lantern, Hanging, A - Up);
-		Set(A, EBlockType::OakSlab, Slab->WithStatePropertyValue(0, TEXT("type"), TEXT("top")));
+		Set(A, EBlockType::OakSlab, Slab->SetValue(0, BSP::SlabType, ESlabType::Top));
 		const bool bOnTopSlab = World->CanBlockSurvive(EBlockType::Lantern, Standing, A + Up);
 		const bool bTorchOnTopSlab = World->CanBlockSurvive(EBlockType::Torch, 0, A + Up);
 		// Ploca (dump "center"): donja drzi samo odozdo, gornja samo odozgo - stranica usred celije nije oslonac

@@ -61,6 +61,24 @@ namespace
 	{
 		TArray<FString>& Problems;
 		const TMap<FString, TArray<EItemType>>* ItemTags;   // Oznake predmeta igre ("cluster_max_harvestables")
+		TFunction<const FBlockDefinition*(EBlockType)> FindBlock;
+
+		/** Svojstvo=vrijednost bloka Block -> polozaj u broju stanja; false ako ga blok nema */
+		bool StateMatch(EBlockType Block, const FString& Name, const FString& Value, FLootStateMatch& Out)
+		{
+			const FBlockDefinition* Def = FindBlock ? FindBlock(Block) : nullptr;
+			const FBlockStateProperty* Slot = Def ? Def->FindStatePropertyByName(Name) : nullptr;
+			const int32 Index = Slot ? Slot->Values.IndexOfByKey(Value) : INDEX_NONE;
+			if (Index == INDEX_NONE)
+			{
+				Problem(FString::Printf(TEXT("svojstvo %s=%s"), *Name, *Value));
+				return false;
+			}
+			Out.Multiplier = Slot->Multiplier;
+			Out.NumValues = Slot->Values.Num();
+			Out.ValueIndex = Index;
+			return true;
+		}
 
 		void Problem(const FString& What)
 		{
@@ -179,7 +197,10 @@ namespace
 							Problem(TEXT("block_state_property s rasponom vrijednosti"));
 							Result.Kind = EKind::Never;
 						}
-						Result.Properties.Emplace(Pair.Key, Value);
+						else if (!StateMatch(Result.Block, Pair.Key, Value, Result.Properties.AddDefaulted_GetRef()))
+						{
+							Result.Kind = EKind::Never;
+						}
 					}
 				}
 			}
@@ -209,7 +230,10 @@ namespace
 				{
 					for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : (*State)->Values)
 					{
-						Result.Properties.Emplace(Pair.Key, Pair.Value->AsString());
+						if (!StateMatch(Result.Block, Pair.Key, Pair.Value->AsString(), Result.Properties.AddDefaulted_GetRef()))
+						{
+							Result.Kind = EKind::Never;
+						}
 					}
 				}
 			}
@@ -527,9 +551,9 @@ namespace
 			{
 				return false;
 			}
-			for (const TPair<FString, FString>& Property : Condition.Properties)
+			for (const FLootStateMatch& Property : Condition.Properties)
 			{
-				if (Context.BlockDef->GetStatePropertyValue(Context.State, Property.Key) != Property.Value)
+				if (!Property.Matches(Context.State))
 				{
 					return false;
 				}
@@ -700,9 +724,10 @@ float FLootTable::FNumber::GetFloat(FRandomStream& Random) const
 	}
 }
 
-TSharedPtr<FLootTable> FLootTable::Parse(const FJsonObject& Json, TArray<FString>& OutProblems, const TMap<FString, TArray<EItemType>>* ItemTags)
+TSharedPtr<FLootTable> FLootTable::Parse(const FJsonObject& Json, TArray<FString>& OutProblems, const TMap<FString, TArray<EItemType>>* ItemTags,
+	TFunction<const FBlockDefinition*(EBlockType Block)> FindBlock)
 {
-	FParser Parser{ OutProblems, ItemTags };
+	FParser Parser{ OutProblems, ItemTags, MoveTemp(FindBlock) };
 	TSharedPtr<FLootTable> Table = MakeShared<FLootTable>();
 	Table->Functions = Parser.Functions(Json);
 

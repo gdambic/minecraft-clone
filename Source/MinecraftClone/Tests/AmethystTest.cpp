@@ -17,6 +17,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FAmethystTest : public FVoxelTest
 {
@@ -54,7 +55,7 @@ float FAmethystTest::Run(const TArray<FString>& Args)
 		FString Text = BlockEnum->GetNameStringByValue((int64)Type);
 		if (Def && Def->Behavior == EBlockBehavior::AmethystCluster)
 		{
-			Text += TEXT(" facing=") + Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("facing"));
+			Text += TEXT(" facing=") + BSP::GetValueName(BSP::Facing, Def->GetValue(World->GetBlockStateAt(Pos), BSP::Facing));
 		}
 		return Text;
 	};
@@ -96,7 +97,7 @@ float FAmethystTest::Run(const TArray<FString>& Args)
 	}
 	const auto FacingState = [this](EBlockType Type, const FIntVector& Direction)
 	{
-		return Registry->GetBlockDefinition(Type)->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Direction));
+		return Registry->GetBlockDefinition(Type)->SetValue(0, BSP::Facing, Direction);
 	};
 
 	// 1. Podaci iz dumpa: pupoljci i grozd sa svjetlom 1, 2, 4 i 5 (AmethystClusterBlock, Blocks), sest smjerova, ne
@@ -231,7 +232,7 @@ float FAmethystTest::Run(const TArray<FString>& Args)
 		const bool bFence = World->PlaceItemAt(Fence + Up, EItemType::MediumAmethystBud, Up, LookDown);
 		const FString OnFence = Describe(Fence + Up);
 		const FIntVector Leaves = Base + North * 12;
-		Set(Leaves, EBlockType::OakLeaves, Registry->GetBlockDefinition(EBlockType::OakLeaves)->WithStatePropertyValue(0, TEXT("persistent"), TEXT("true")));
+		Set(Leaves, EBlockType::OakLeaves, Registry->GetBlockDefinition(EBlockType::OakLeaves)->SetValue(0, BSP::Persistent, true));
 		const bool bLeaves = World->PlaceItemAt(Leaves + Up, EItemType::AmethystCluster, Up, LookDown);
 		const FString OnLeaves = Describe(Leaves + Up);
 		Check(bTop && OnTop == TEXT("AmethystCluster facing=up") && bSide && OnSide == TEXT("SmallAmethystBud facing=east")
@@ -378,9 +379,9 @@ float FAmethystTest::Run(const TArray<FString>& Args)
 		}
 		const FString BuddingDrop = DropText(EBlockType::BuddingAmethyst, 0, EItemType::DiamondPickaxe);
 		const FString BlockDrop = DropText(EBlockType::AmethystBlock, 0, EItemType::WoodenPickaxe);
-		uint16 ThreeFaces = Clump->WithStatePropertyValue(0, TEXT("down"), TEXT("true"));
-		ThreeFaces = Clump->WithStatePropertyValue(ThreeFaces, TEXT("north"), TEXT("true"));
-		ThreeFaces = Clump->WithStatePropertyValue(ThreeFaces, TEXT("east"), TEXT("true"));
+		uint16 ThreeFaces = Clump->SetValue(0, BSP::Down, true);
+		ThreeFaces = Clump->SetValue(ThreeFaces, BSP::North, true);
+		ThreeFaces = Clump->SetValue(ThreeFaces, BSP::East, true);
 		const FString ClumpDrop = DropText(EBlockType::ResinClump, ThreeFaces, EItemType::None);
 		const FString CoreDrop = DropText(EBlockType::HeavyCore, 0, EItemType::None);
 		const FString ResinDrop = DropText(EBlockType::ResinBlock, 0, EItemType::None);
@@ -427,14 +428,14 @@ float FAmethystTest::Run(const TArray<FString>& Args)
 		Built.Add(Pos);
 		const bool bSecond = World->PlaceItemAt(Pos, EItemType::ResinClump, Up, LookDown);
 		const uint16 Faces = World->GetBlockStateAt(Pos);
-		const bool bWest = Clump->GetStatePropertyValue(Faces, TEXT("west")) == TEXT("true");
-		const bool bDown = Clump->GetStatePropertyValue(Faces, TEXT("down")) == TEXT("true");
+		const bool bWest = Clump->GetValue(Faces, BSP::West);
+		const bool bDown = Clump->GetValue(Faces, BSP::Down);
 		const bool bBoneMeal = World->ApplyBoneMeal(Pos);
 		const uint16 AfterMeal = World->GetBlockStateAt(Pos);
 		NewDrops();
 		World->DestroyBlockAt(Wall, /*bDropItems=*/false);
 		const FString AfterWall = Describe(Pos);
-		const bool bStillDown = World->GetBlockTypeAt(Pos) == EBlockType::ResinClump && Clump->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("west")) == TEXT("false");
+		const bool bStillDown = World->GetBlockTypeAt(Pos) == EBlockType::ResinClump && !Clump->GetValue(World->GetBlockStateAt(Pos), BSP::West);
 		World->DestroyBlockAt(Wall + East - Up, /*bDropItems=*/false);
 		const FString AfterFloor = Describe(Pos);
 		const FString ClumpDrops = NewDrops();

@@ -18,6 +18,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FStonecutterTest : public FVoxelTest
 {
@@ -108,7 +109,7 @@ float FStonecutterTest::Run(const TArray<FString>& Args)
 	// 3. Postavljanje: gleda prema igracu (getHorizontalDirection().getOpposite())
 	{
 		World->PlaceItemAt(Pos, EItemType::Stonecutter, FIntVector(0, 0, 1), FVector(0., -1., 0.));
-		const FString Facing = World->GetBlockTypeAt(Pos) == EBlockType::Stonecutter ? Def->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("facing")) : TEXT("-");
+		const FString Facing = World->GetBlockTypeAt(Pos) == EBlockType::Stonecutter ? BSP::GetValueName(BSP::Facing, Def->GetValue(World->GetBlockStateAt(Pos), BSP::Facing)) : TEXT("-");
 		// Kolizija je obris (column 16, 0, 9): donja stranica puna, gornja nije
 		const bool bBottom = World->IsCollisionFaceFull(Pos, FIntVector(0, 0, -1));
 		const bool bTop = World->IsCollisionTopFaceFull(Pos);

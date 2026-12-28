@@ -18,6 +18,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FCompostTest : public FVoxelTest
 {
@@ -49,9 +50,9 @@ float FCompostTest::Run(const TArray<FString>& Args)
 	const auto BlockName = [World](const FIntVector& Pos) { return StaticEnum<EBlockType>()->GetNameStringByValue((int64)World->GetBlockTypeAt(Pos)); };
 	const auto Level = [World, Composter](const FIntVector& Pos)
 	{
-		return World->GetBlockTypeAt(Pos) == EBlockType::Composter ? FCString::Atoi(*Composter->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("level"))) : -1;
+		return World->GetBlockTypeAt(Pos) == EBlockType::Composter ? Composter->GetValue(World->GetBlockStateAt(Pos), BSP::Level) : -1;
 	};
-	const auto LevelState = [Composter](int32 Value) { return Composter->WithStatePropertyValue(0, TEXT("level"), FString::FromInt(Value)); };
+	const auto LevelState = [Composter](int32 Value) { return Composter->SetValue(0, BSP::Level, Value); };
 	const auto DropsText = [&ItemName](const TArray<FLootDrop>& Drops)
 	{
 		TArray<FString> Out;

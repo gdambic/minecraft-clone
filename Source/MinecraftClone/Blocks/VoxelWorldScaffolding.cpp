@@ -8,6 +8,7 @@
 #include "MinecraftClone.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 namespace
 {
@@ -21,7 +22,7 @@ int32 AVoxelWorld::GetScaffoldingDistance(const FIntVector& Pos) const
 	const auto DistanceOf = [this, Registry](const FIntVector& At)
 	{
 		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(GetBlockTypeAt(At)) : nullptr;
-		return Def ? FCString::Atoi(*Def->GetStatePropertyValue(GetBlockStateAt(At), TEXT("distance"))) : GMaxScaffoldingDistance;
+		return Def ? Def->GetValue(GetBlockStateAt(At), BSP::Distance) : GMaxScaffoldingDistance;
 	};
 
 	// Skela ispod daje svoju udaljenost; puna gornja stranica bloka ispod daje 0
@@ -72,11 +73,11 @@ void AVoxelWorld::TickScaffolding(const FIntVector& Pos, uint16 State)
 	// ScaffoldingBlock.tick: nova udaljenost i bottom. Na 7 skela koja je vec bila na 7 postane blok
 	// koji pada (FallingBlockEntity.fall), a ostala se razbije s plijenom (destroyBlock(pos, true))
 	const int32 Distance = GetScaffoldingDistance(Pos);
-	uint16 NewState = Def->WithStatePropertyValue(State, TEXT("distance"), FString::FromInt(Distance));
-	NewState = Def->WithStatePropertyValue(NewState, TEXT("bottom"), IsScaffoldingBottom(Pos, Distance) ? TEXT("true") : TEXT("false"));
+	uint16 NewState = Def->SetValue(State, BSP::Distance, Distance);
+	NewState = Def->SetValue(NewState, BSP::Bottom, IsScaffoldingBottom(Pos, Distance));
 	if (Distance == GMaxScaffoldingDistance)
 	{
-		if (FCString::Atoi(*Def->GetStatePropertyValue(State, TEXT("distance"))) == GMaxScaffoldingDistance)
+		if (Def->GetValue(State, BSP::Distance) == GMaxScaffoldingDistance)
 		{
 			SetBlockStateAt(Pos, NewState);
 			StartFalling(Pos);
@@ -129,7 +130,7 @@ float AVoxelWorld::FindScaffoldingFloorZ(const FVector& Feet, float Radius, bool
 				const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
 				const uint16 State = GetBlockStateAt(Cell);
 				const float Plate = Bottom + BlockSize * 2.f / 16.f;
-				if (Def && Def->GetStatePropertyValue(State, TEXT("distance")) != TEXT("0") && Def->GetStatePropertyValue(State, TEXT("bottom")) == TEXT("true")
+				if (Def && Def->GetValue(State, BSP::Distance) != 0 && Def->GetValue(State, BSP::Bottom)
 					&& Feet.Z > Bottom - Tolerance && Feet.Z > Plate - Tolerance && Plate >= MinZ)
 				{
 					Best = FMath::Max(Best, Plate);

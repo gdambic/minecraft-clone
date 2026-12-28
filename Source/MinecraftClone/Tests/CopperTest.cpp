@@ -12,6 +12,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FCopperTest : public FVoxelTest
 {
@@ -211,8 +212,8 @@ float FCopperTest::Run(const TArray<FString>& Args)
 	{
 		const FBlockDefinition* Slab = Def(EBlockType::CutCopperSlab);
 		const FBlockDefinition* Stairs = Def(EBlockType::ExposedCutCopperStairs);
-		const uint16 Top = Slab->WithStatePropertyValue(0, TEXT("type"), TEXT("top"));
-		const uint16 Facing = Stairs->WithStatePropertyValue(Stairs->WithStatePropertyValue(0, TEXT("facing"), TEXT("east")), TEXT("half"), TEXT("top"));
+		const uint16 Top = Slab->SetValue(0, BSP::SlabType, ESlabType::Top);
+		const uint16 Facing = Stairs->SetValue(Stairs->SetValue(0, BSP::Facing, FIntVector(1, 0, 0)), BSP::Half, EHalf::Top);
 		const FIntVector A = Base, B = Base + FIntVector(6, 0, 0);
 		Set(A, EBlockType::CutCopperSlab, Top);
 		Set(B, EBlockType::ExposedCutCopperStairs, Facing);
@@ -221,11 +222,11 @@ float FCopperTest::Run(const TArray<FString>& Args)
 			World->RunRandomBlockTick(A, EBlockType::CutCopperSlab, Top);
 		}
 		const FBlockDefinition* SlabNow = Def(World->GetBlockTypeAt(A));
-		const FString SlabText = Name(World->GetBlockTypeAt(A)) + TEXT(" ") + (SlabNow ? SlabNow->GetStatePropertyValue(World->GetBlockStateAt(A), TEXT("type")) : FString());
+		const FString SlabText = Name(World->GetBlockTypeAt(A)) + TEXT(" ") + (SlabNow ? SlabNow->GetValueName(World->GetBlockStateAt(A), BSP::SlabType) : FString());
 		World->UseAxeOnCopper(B, EItemType::IronAxe);
 		const FBlockDefinition* StairsNow = Def(World->GetBlockTypeAt(B));
-		const FString StairsText = Name(World->GetBlockTypeAt(B)) + TEXT(" ") + (StairsNow ? StairsNow->GetStatePropertyValue(World->GetBlockStateAt(B), TEXT("facing"))
-			+ TEXT(",") + StairsNow->GetStatePropertyValue(World->GetBlockStateAt(B), TEXT("half")) : FString());
+		const FString StairsText = Name(World->GetBlockTypeAt(B)) + TEXT(" ") + (StairsNow ? StairsNow->GetValueName(World->GetBlockStateAt(B), BSP::Facing)
+			+ TEXT(",") + StairsNow->GetValueName(World->GetBlockStateAt(B), BSP::Half) : FString());
 		ClearAll();
 		Check(SlabText == TEXT("ExposedCutCopperSlab top") && StairsText == TEXT("CutCopperStairs east,top"),
 			FString::Printf(TEXT("stanje: ploca nakon oksidacije %s (ExposedCutCopperSlab top), stepenice nakon struganja %s (CutCopperStairs east,top)"),
@@ -263,11 +264,11 @@ float FCopperTest::Run(const TArray<FString>& Args)
 	// 7. Sace: bakar dobije vosak (item.honeycomb.wax_on, cestice), blok s voskom i kamen ne primaju; vosak zaustavlja oksidaciju
 	{
 		const FIntVector Pos = Base;
-		Set(Pos, EBlockType::WeatheredCutCopperSlab, Def(EBlockType::WeatheredCutCopperSlab)->WithStatePropertyValue(0, TEXT("type"), TEXT("double")));
+		Set(Pos, EBlockType::WeatheredCutCopperSlab, Def(EBlockType::WeatheredCutCopperSlab)->SetValue(0, BSP::SlabType, ESlabType::Double));
 		const int32 ParticlesBefore = World->BlockParticles[GlowParticleKind].Num();
 		const bool bWax = World->ApplyHoneycomb(Pos);
 		const FBlockDefinition* Now = Def(World->GetBlockTypeAt(Pos));
-		const FString After = Name(World->GetBlockTypeAt(Pos)) + TEXT(" ") + (Now ? Now->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("type")) : FString());
+		const FString After = Name(World->GetBlockTypeAt(Pos)) + TEXT(" ") + (Now ? Now->GetValueName(World->GetBlockStateAt(Pos), BSP::SlabType) : FString());
 		const FName Sound = World->LastEventSound;
 		const int32 Particles = World->BlockParticles[GlowParticleKind].Num() - ParticlesBefore;
 		const bool bAgain = World->ApplyHoneycomb(Pos);

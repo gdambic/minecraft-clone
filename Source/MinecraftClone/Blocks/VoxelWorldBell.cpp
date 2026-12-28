@@ -13,6 +13,7 @@
 #include "MinecraftClone.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 namespace
 {
@@ -102,10 +103,10 @@ bool AVoxelWorld::RingBellAt(const FIntVector& Pos, const FVector& HitLocation, 
 		return false;
 	}
 	const uint16 State = GetBlockStateAt(Pos);
-	const FString Attachment = Def->GetStatePropertyValue(State, TEXT("attachment"));
+	const EBellAttachType Attachment = Def->GetValue(State, BSP::BellAttachment);
 	const FIntVector Facing = Def->GetFacing(State);
 	const bool bSameAxis = (Facing.X != 0) == (Direction.X != 0);
-	const bool bProper = Attachment == TEXT("ceiling") || (Attachment == TEXT("floor") ? bSameAxis : !bSameAxis);
+	const bool bProper = Attachment == EBellAttachType::Ceiling || (Attachment == EBellAttachType::Floor ? bSameAxis : !bSameAxis);
 	if (!bProper)
 	{
 		return false;
@@ -157,7 +158,7 @@ void AVoxelWorld::TickBells()
 		{
 			if (Def)
 			{
-				SetBlockStateAt(Pos, Def->WithStatePropertyValue(GetBlockStateAt(Pos), TEXT("shaking"), TEXT("false")));
+				SetBlockStateAt(Pos, Def->SetValue(GetBlockStateAt(Pos), BSP::Shaking, false));
 			}
 			if (Swing.Actor.IsValid())
 			{
@@ -181,7 +182,7 @@ void AVoxelWorld::StartBellBody(const FIntVector& Pos, FBellSwing& Swing)
 	}
 	// Okvir bez tijela; tijelo je zaseban mesh u prostoru tocke ljuljanja
 	const uint16 State = GetBlockStateAt(Pos);
-	const uint16 Wanted = Def->WithStatePropertyValue(State, TEXT("shaking"), TEXT("true"));
+	const uint16 Wanted = Def->SetValue(State, BSP::Shaking, true);
 	if (Wanted != State)
 	{
 		SetBlockStateAt(Pos, Wanted);
@@ -254,7 +255,7 @@ void AVoxelWorld::StopBellsInChunk(const FIntPoint& Coord)
 		const FBlockDefinition* Def = Registry && BehaviorByType[(uint16)Type] == EBlockBehavior::Bell ? Registry->GetBlockDefinition(Type) : nullptr;
 		if (Def)
 		{
-			SetBlockData(It.Key(), Type, /*bMarkModified=*/true, Def->WithStatePropertyValue(GetBlockStateAt(It.Key()), TEXT("shaking"), TEXT("false")));
+			SetBlockData(It.Key(), Type, /*bMarkModified=*/true, Def->SetValue(GetBlockStateAt(It.Key()), BSP::Shaking, false));
 		}
 		if (It.Value().Actor.IsValid())
 		{
@@ -269,26 +270,26 @@ uint16 AVoxelWorld::GetBellConnectedState(const FBlockDefinition& Def, const FIn
 	// BellBlock.updateShape za susjede na osi facing. Zvono na dva zida: susjed u smjeru direction kojem stranica direction
 	// (ne ona prema zvonu, kao u jaru) nije cvrsta -> jedan zid, facing suprotno od direction. Zvono na jednom zidu: susjed
 	// nasuprot zidu sa cvrstom stranicom facing -> dva zida
-	const FString Attachment = Def.GetStatePropertyValue(State, TEXT("attachment"));
+	const EBellAttachType Attachment = Def.GetValue(State, BSP::BellAttachment);
 	const FIntVector Facing = Def.GetFacing(State);
 	if (Facing == FIntVector::ZeroValue)
 	{
 		return State;
 	}
-	if (Attachment == TEXT("double_wall"))
+	if (Attachment == EBellAttachType::DoubleWall)
 	{
 		for (const FIntVector& Direction : { Facing, Facing * -1 })
 		{
 			if (!IsFaceSturdy(Pos + Direction, Direction))
 			{
-				const uint16 Single = Def.WithStatePropertyValue(State, TEXT("attachment"), TEXT("single_wall"));
-				return Def.WithStatePropertyValue(Single, TEXT("facing"), BlockFacing::NameFromDirection(Direction * -1));
+				const uint16 Single = Def.SetValue(State, BSP::BellAttachment, EBellAttachType::SingleWall);
+				return Def.SetValue(Single, BSP::Facing, Direction * -1);
 			}
 		}
 	}
-	else if (Attachment == TEXT("single_wall") && IsFaceSturdy(Pos - Facing, Facing))
+	else if (Attachment == EBellAttachType::SingleWall && IsFaceSturdy(Pos - Facing, Facing))
 	{
-		return Def.WithStatePropertyValue(State, TEXT("attachment"), TEXT("double_wall"));
+		return Def.SetValue(State, BSP::BellAttachment, EBellAttachType::DoubleWall);
 	}
 	return State;
 }

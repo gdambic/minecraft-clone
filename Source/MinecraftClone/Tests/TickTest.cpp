@@ -230,9 +230,12 @@ float FTickTest::Run(const TArray<FString>& Args)
 	{
 		const FIntPoint Coord = GridToChunk(Base);
 		FVoxelChunk* Chunk = World->FindChunk(Coord);
-		TArray<bool> SavedRandomTicks(World->bRandomTicksByType, MaxBlockTypes);
-		FMemory::Memzero(World->bRandomTicksByType, MaxBlockTypes * sizeof(bool));
-		World->bRandomTicksByType[(uint16)EBlockType::Stone] = true;
+		// Kopija tablica registryja u kojoj nasumicni tick ima samo kamen
+		const FBlockStateCache* SavedCache = World->StateCache;
+		const TUniquePtr<FBlockStateCache> StoneOnly = MakeUnique<FBlockStateCache>(*SavedCache);
+		FMemory::Memzero(StoneOnly->bRandomTicks, MaxBlockTypes * sizeof(bool));
+		StoneOnly->bRandomTicks[(uint16)EBlockType::Stone] = true;
+		World->BindStateCache(*StoneOnly);
 
 		double ExpectedPerTick = 0.0;
 		int32 SectionsWithStone = 0;
@@ -272,7 +275,7 @@ float FTickTest::Run(const TArray<FString>& Args)
 			MaskBits = FMath::CountBits(Chunk->RandomTickMask);
 		}
 		World->RandomTickProbe = nullptr;
-		FMemory::Memcpy(World->bRandomTicksByType, SavedRandomTicks.GetData(), MaxBlockTypes * sizeof(bool));
+		World->BindStateCache(*SavedCache);
 		if (Chunk)
 		{
 			Chunk->bRandomTickMaskValid = false;

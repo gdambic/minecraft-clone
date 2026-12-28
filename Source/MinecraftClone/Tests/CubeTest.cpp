@@ -19,6 +19,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FCubeTest : public FVoxelTest
 {
@@ -112,19 +113,19 @@ float FCubeTest::Run(const TArray<FString>& Args)
 	// 3. Os stupa: zakret stanja okrece gornju stranicu debla u smjer osi
 	{
 		const FBlockDefinition* LogDef = Registry->GetBlockDefinition(EBlockType::SpruceLog);
-		const auto UpOf = [LogDef](const TCHAR* Axis)
+		const auto UpOf = [LogDef](EBlockAxis Axis)
 		{
-			const FVector Up = LogDef->GetStateTransform(LogDef->WithStatePropertyValue(0, TEXT("axis"), Axis), 100.f)
+			const FVector Up = LogDef->GetStateTransform(LogDef->SetValue(0, BSP::Axis, Axis), 100.f)
 				.GetRotation().RotateVector(FVector::UpVector);
 			return FIntVector(FMath::RoundToInt(FMath::Abs(Up.X)), FMath::RoundToInt(FMath::Abs(Up.Y)), FMath::RoundToInt(FMath::Abs(Up.Z)));
 		};
-		const bool bDefaultY = LogDef && LogDef->GetStatePropertyValue(0, TEXT("axis")) == TEXT("y");
-		const FIntVector X = LogDef ? UpOf(TEXT("x")) : FIntVector::ZeroValue;
-		const FIntVector Y = LogDef ? UpOf(TEXT("y")) : FIntVector::ZeroValue;
-		const FIntVector Z = LogDef ? UpOf(TEXT("z")) : FIntVector::ZeroValue;
+		const bool bDefaultY = LogDef && LogDef->GetValue(0, BSP::Axis) == EBlockAxis::Y;
+		const FIntVector X = LogDef ? UpOf(EBlockAxis::X) : FIntVector::ZeroValue;
+		const FIntVector Y = LogDef ? UpOf(EBlockAxis::Y) : FIntVector::ZeroValue;
+		const FIntVector Z = LogDef ? UpOf(EBlockAxis::Z) : FIntVector::ZeroValue;
 		Check(bDefaultY && X == FIntVector(1, 0, 0) && Y == FIntVector(0, 0, 1) && Z == FIntVector(0, 1, 0),
 			FString::Printf(TEXT("os debla: stanje 0 je axis=%s (y); kraj debla za x %s, y %s, z %s (X, Z gore, Y)"),
-				LogDef ? *LogDef->GetStatePropertyValue(0, TEXT("axis")) : TEXT("?"), *X.ToString(), *Y.ToString(), *Z.ToString()));
+				LogDef ? *BSP::GetValueName(BSP::Axis, LogDef->GetValue(0, BSP::Axis)) : TEXT("?"), *X.ToString(), *Y.ToString(), *Z.ToString()));
 	}
 
 	const FIntVector PlayerGrid = World->WorldToGridPublic(Player->GetActorLocation());
@@ -141,7 +142,7 @@ float FCubeTest::Run(const TArray<FString>& Args)
 			FCase{ FIntVector(-1, 0, 0), TEXT("x") }, FCase{ FIntVector(0, 1, 0), TEXT("z") }, FCase{ FIntVector(0, -1, 0), TEXT("z") } })
 		{
 			World->PlaceItemAt(Base, EItemType::OakLog, Case.Face, FVector(0.3, 0.9, -0.3));
-			const FString Axis = LogDef ? LogDef->GetStatePropertyValue(World->GetBlockStateAt(Base), TEXT("axis")) : FString();
+			const FString Axis = LogDef ? BSP::GetValueName(BSP::Axis, LogDef->GetValue(World->GetBlockStateAt(Base), BSP::Axis)) : FString();
 			bAll &= World->GetBlockTypeAt(Base) == EBlockType::OakLog && Axis == Case.Axis;
 			Text += FString::Printf(TEXT(" %s -> %s (%s);"), *Case.Face.ToString(), *Axis, Case.Axis);
 			World->DestroyBlockAt(Base, false);
@@ -157,7 +158,7 @@ float FCubeTest::Run(const TArray<FString>& Args)
 			FLook{ FVector(0, 1, 0), TEXT("north") }, FLook{ FVector(0, -1, 0), TEXT("south") } })
 		{
 			World->PlaceItemAt(Base, EItemType::BlueGlazedTerracotta, FIntVector(0, 0, 1), Look.Look);
-			const FString Facing = GlazedDef ? GlazedDef->GetStatePropertyValue(World->GetBlockStateAt(Base), TEXT("facing")) : FString();
+			const FString Facing = GlazedDef ? BSP::GetValueName(BSP::Facing, GlazedDef->GetValue(World->GetBlockStateAt(Base), BSP::Facing)) : FString();
 			bAll &= Facing == Look.Facing;
 			Text += FString::Printf(TEXT(" pogled %s -> %s (%s);"), *Look.Look.ToCompactString(), *Facing, Look.Facing);
 			World->DestroyBlockAt(Base, false);
@@ -198,10 +199,10 @@ float FCubeTest::Run(const TArray<FString>& Args)
 		const FIntVector Pos = Base + FIntVector(0, 2, 0);
 		const FBlockDefinition* LogDef = Registry->GetBlockDefinition(EBlockType::OakLog);
 		const FBlockDefinition* Stripped = Registry->GetBlockDefinition(EBlockType::StrippedOakLog);
-		World->PlaceBlockAt(Pos, EBlockType::OakLog, LogDef ? LogDef->WithStatePropertyValue(0, TEXT("axis"), TEXT("x")) : 0);
+		World->PlaceBlockAt(Pos, EBlockType::OakLog, LogDef ? LogDef->SetValue(0, BSP::Axis, EBlockAxis::X) : 0);
 		const bool bPickaxe = World->UseItemOnBlock(Pos, EItemType::IronPickaxe);
 		const bool bAxe = World->UseItemOnBlock(Pos, EItemType::StoneAxe);
-		const FString Axis = Stripped ? Stripped->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("axis")) : FString();
+		const FString Axis = Stripped ? BSP::GetValueName(BSP::Axis, Stripped->GetValue(World->GetBlockStateAt(Pos), BSP::Axis)) : FString();
 		const bool bStrippedType = World->GetBlockTypeAt(Pos) == EBlockType::StrippedOakLog;
 		const bool bAgain = World->UseItemOnBlock(Pos, EItemType::StoneAxe);
 		World->DestroyBlockAt(Pos, false);

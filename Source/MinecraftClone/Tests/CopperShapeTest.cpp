@@ -12,6 +12,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FCopperShapeTest : public FVoxelTest
 {
@@ -42,7 +43,7 @@ float FCopperShapeTest::Run(const TArray<FString>& Args)
 	const auto Property = [World, this](const FIntVector& Pos, const TCHAR* Prop)
 	{
 		const FBlockDefinition* D = Registry->GetBlockDefinition(World->GetBlockTypeAt(Pos));
-		return D ? D->GetStatePropertyValue(World->GetBlockStateAt(Pos), Prop) : FString(TEXT("-"));
+		return D ? D->GetValueName(World->GetBlockStateAt(Pos), Prop) : FString(TEXT("-"));
 	};
 
 	// 1. Podaci: sest oblika u cetiri stupnja i s voskom (48 blokova) s ponasanjem osnovnog bloka, lanci oksidacije,
@@ -173,11 +174,11 @@ float FCopperShapeTest::Run(const TArray<FString>& Args)
 		const FIntVector Lower = Floor + Up;
 		Set(Floor, EBlockType::Stone);
 		const FBlockDefinition* Door = Def(EBlockType::CopperDoor);
-		uint16 State = Door->WithStatePropertyValue(0, TEXT("facing"), TEXT("east"));
-		State = Door->WithStatePropertyValue(State, TEXT("hinge"), TEXT("right"));
-		State = Door->WithStatePropertyValue(State, TEXT("open"), TEXT("true"));
-		Set(Lower, EBlockType::CopperDoor, Door->WithStatePropertyValue(State, TEXT("half"), TEXT("lower")));
-		Set(Lower + Up, EBlockType::CopperDoor, Door->WithStatePropertyValue(State, TEXT("half"), TEXT("upper")));
+		uint16 State = Door->SetValue(0, BSP::Facing, FIntVector(1, 0, 0));
+		State = Door->SetValue(State, BSP::DoorHinge, EDoorHingeSide::Right);
+		State = Door->SetValue(State, BSP::Open, true);
+		Set(Lower, EBlockType::CopperDoor, Door->SetValue(State, BSP::DoubleBlockHalf, EDoubleBlockHalf::Lower));
+		Set(Lower + Up, EBlockType::CopperDoor, Door->SetValue(State, BSP::DoubleBlockHalf, EDoubleBlockHalf::Upper));
 		const bool bUpperTicks = TickUntilChanged(Lower + Up, 4000);
 		const bool bLowerTicks = TickUntilChanged(Lower, 20000);
 		const FString Weathered = DoorText(Lower);
@@ -245,9 +246,9 @@ float FCopperShapeTest::Run(const TArray<FString>& Args)
 	{
 		// Dalje od 4 jedan od drugoga, da manje oksidiran susjed ne zaustavi promjenu
 		const FIntVector P1 = Base, P2 = Base + FIntVector(6, 0, 0), P3 = Base + FIntVector(12, 0, 0);
-		Set(P1, EBlockType::CopperChain, Def(EBlockType::CopperChain)->WithStatePropertyValue(0, TEXT("axis"), TEXT("x")));
-		Set(P2, EBlockType::WeatheredCopperLantern, Def(EBlockType::WeatheredCopperLantern)->WithStatePropertyValue(0, TEXT("hanging"), TEXT("true")));
-		Set(P3, EBlockType::ExposedCopperBars, Def(EBlockType::ExposedCopperBars)->WithStatePropertyValue(0, TEXT("east"), TEXT("true")));
+		Set(P1, EBlockType::CopperChain, Def(EBlockType::CopperChain)->SetValue(0, BSP::Axis, EBlockAxis::X));
+		Set(P2, EBlockType::WeatheredCopperLantern, Def(EBlockType::WeatheredCopperLantern)->SetValue(0, BSP::Hanging, true));
+		Set(P3, EBlockType::ExposedCopperBars, Def(EBlockType::ExposedCopperBars)->SetValue(0, BSP::East, true));
 		const bool bChain = TickUntilChanged(P1, 20000);
 		const bool bLantern = TickUntilChanged(P2, 20000);
 		const bool bBars = TickUntilChanged(P3, 20000);

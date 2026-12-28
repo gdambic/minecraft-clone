@@ -17,6 +17,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FFurnaceTest : public FVoxelTest
 {
@@ -144,7 +145,7 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
 		const uint16 State = World->GetBlockStateAt(Pos);
 		return StaticEnum<EBlockType>()->GetNameStringByValue((int64)Type)
-			+ (Def ? TEXT(" facing=") + Def->GetStatePropertyValue(State, TEXT("facing")) + TEXT(" lit=") + Def->GetStatePropertyValue(State, TEXT("lit")) : FString());
+			+ (Def ? TEXT(" facing=") + Def->GetValueName(State, BSP::Facing) + TEXT(" lit=") + Def->GetValueName(State, BSP::Lit) : FString());
 	};
 	const auto InstanceFloat = [World](const FIntVector& Pos, EBlockType Type, int32 FloatIndex)
 	{
@@ -460,7 +461,7 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 				if (Showcase->Blocks[Index] == EBlockType::Furnace && Showcase->States.IsValidIndex(Index))
 				{
 					Count++;
-					Facing = FurnaceDef->GetStatePropertyValue(Showcase->States[Index], TEXT("facing"));
+					Facing = BSP::GetValueName(BSP::Facing, FurnaceDef->GetValue(Showcase->States[Index], BSP::Facing));
 				}
 			}
 		}

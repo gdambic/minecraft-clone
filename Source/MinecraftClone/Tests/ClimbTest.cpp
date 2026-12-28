@@ -16,6 +16,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FClimbTest : public FVoxelTest
 {
@@ -85,7 +86,7 @@ void FClimbTest::Begin()
 		World->PlaceItemAt(LadderBase + Up * Z, EItemType::Ladder, East * -1, LookEast);
 	}
 	const FBlockDefinition* LadderDef = Registry->GetBlockDefinition(EBlockType::Ladder);
-	const FString Facing = LadderDef ? LadderDef->GetStatePropertyValue(World->GetBlockStateAt(LadderBase), TEXT("facing")) : FString();
+	const FString Facing = LadderDef ? BSP::GetValueName(BSP::Facing, LadderDef->GetValue(World->GetBlockStateAt(LadderBase), BSP::Facing)) : FString();
 	int32 Placed = 0;
 	for (int32 Z = 0; Z < 6; Z++)
 	{

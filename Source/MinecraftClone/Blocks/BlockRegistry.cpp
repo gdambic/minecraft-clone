@@ -313,6 +313,28 @@ namespace
 				UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: blok '%s' ima vise od 65535 stanja - svojstva odbacena"), *BlockName);
 				Def.StateProperties.Reset();
 			}
+
+			// Ruka svakog svojstva (BlockStateProperties) i polozaj u broju stanja
+			int32 Multiplier = 1;
+			for (FBlockStateProperty& Property : Def.StateProperties)
+			{
+				Property.Multiplier = Multiplier;
+				Multiplier *= Property.Values.Num();
+				Property.Property = FBlockProperty::Find(Property.Name, Property.Values);
+				if (!Property.Property)
+				{
+					UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: blok '%s' ima nepoznato svojstvo '%s' [%s] - nema ga u BlockStateProperties"),
+						*BlockName, *Property.Name, *FString::Join(Property.Values, TEXT(", ")));
+					continue;
+				}
+				Property.FromPropertyIndex.Init(INDEX_NONE, Property.Property->GetValueNames().Num());
+				for (const FString& Value : Property.Values)
+				{
+					const int32 PropertyIndex = Property.Property->IndexOfValueName(Value);
+					Property.FromPropertyIndex[PropertyIndex] = (int8)Property.ToPropertyIndex.Num();
+					Property.ToPropertyIndex.Add((int8)PropertyIndex);
+				}
+			}
 		}
 
 		// "model" (prvi, bez imena) i "models": { "ime": { model }, ... } - modeli na koje se
@@ -402,14 +424,14 @@ namespace
 				for (const FString& Part : Parts)
 				{
 					FString Name, Value;
-					if (!Part.Split(TEXT("="), &Name, &Value) || Def.GetStatePropertyValue(0, Name).IsEmpty())
+					if (!Part.Split(TEXT("="), &Name, &Value) || Def.GetValueName(0, Name).IsEmpty())
 					{
 						bKeyOk = false;
 						break;
 					}
 					const uint16 Before = KeyState;
-					KeyState = Def.WithStatePropertyValue(KeyState, Name, Value);
-					bKeyOk &= KeyState != Before || Def.GetStatePropertyValue(KeyState, Name) == Value;
+					KeyState = Def.SetValueByName(KeyState, Name, Value);
+					bKeyOk &= KeyState != Before || Def.GetValueName(KeyState, Name) == Value;
 					KeyValues.Emplace(Name, Value);
 				}
 				if (!bKeyOk)
@@ -426,7 +448,7 @@ namespace
 					bool bMatch = true;
 					for (const TPair<FString, FString>& KeyValue : KeyValues)
 					{
-						bMatch &= Def.GetStatePropertyValue((uint16)Candidate, KeyValue.Key) == KeyValue.Value;
+						bMatch &= Def.GetValueName((uint16)Candidate, KeyValue.Key) == KeyValue.Value;
 					}
 					if (bMatch)
 					{
@@ -568,7 +590,7 @@ namespace
 					FString Name, Value;
 					if (Part.Split(TEXT("="), &Name, &Value))
 					{
-						State = Def.WithStatePropertyValue(State, Name, Value);
+						State = Def.SetValueByName(State, Name, Value);
 					}
 				}
 				const FQuat Inverse = Def.StateTransform.IsValidIndex(State) ? Def.StateTransform[State].GetRotation().Inverse() : FQuat::Identity;
@@ -603,7 +625,7 @@ namespace
 					FString Name, Value;
 					if (Part.Split(TEXT("="), &Name, &Value))
 					{
-						State = Def.WithStatePropertyValue(State, Name, Value);
+						State = Def.SetValueByName(State, Name, Value);
 					}
 				}
 				const FString Bits = Pair.Value->AsString();
@@ -629,7 +651,7 @@ namespace
 					FString Name, Value;
 					if (Part.Split(TEXT("="), &Name, &Value))
 					{
-						State = Def.WithStatePropertyValue(State, Name, Value);
+						State = Def.SetValueByName(State, Name, Value);
 					}
 				}
 				const TArray<TSharedPtr<FJsonValue>>& V = Pair.Value->AsArray();
@@ -725,7 +747,7 @@ namespace
 					}
 					TArray<FString> Allowed;
 					Condition.Value->AsString().ParseIntoArray(Allowed, TEXT("|"));
-					if (!Allowed.Contains(Def.GetStatePropertyValue(State, Condition.Key)))
+					if (!Allowed.Contains(Def.GetValueName(State, Condition.Key)))
 					{
 						return false;
 					}
@@ -842,6 +864,9 @@ void UBlockRegistry::Initialize(FSubsystemCollectionBase& Collection)
 			Waxed->UnwaxedBlock = Pair.Key;
 		}
 	}
+
+	StateCache = MakeUnique<FBlockStateCache>();
+	StateCache->Build(BlockDefinitions);
 
 	UE_LOG(LogVoxelData, Log, TEXT("BlockRegistry: Initialized with %d blocks, %d items, %d biomes, %d sound grupa and %d tablica plijena"),
 		BlockDefinitions.Num(), ItemDefinitions.Num(), BiomeDefinitions.Num(), BlockSoundSets.Num(), LootTables.Num());
@@ -1132,6 +1157,7 @@ void UBlockRegistry::LoadLootTablesFromJson()
 	TArray<FString> Files;
 	IFileManager::Get().FindFiles(Files, *(Folder / TEXT("*.json")), /*Files=*/true, /*Directories=*/false);
 	Files.Sort();
+	const auto FindBlock = [this](EBlockType Block) { return GetBlockDefinition(Block); };
 
 	for (const FString& File : Files)
 	{
@@ -1153,7 +1179,7 @@ void UBlockRegistry::LoadLootTablesFromJson()
 
 		// Ono sto igra ne zna (predmet, alat, uvjet) ne daje nista; ispis jednom po tablici
 		TArray<FString> Problems;
-		LootTables.Add(Block, FLootTable::Parse(*Json, Problems, &ItemTags));
+		LootTables.Add(Block, FLootTable::Parse(*Json, Problems, &ItemTags, FindBlock));
 		if (Problems.Num() > 0)
 		{
 			UE_LOG(LogVoxelData, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *BlockId, *FString::Join(Problems, TEXT(", ")));
@@ -1175,7 +1201,7 @@ void UBlockRegistry::LoadLootTablesFromJson()
 			continue;
 		}
 		TArray<FString> Problems;
-		HarvestLootTables.Add(FPaths::GetBaseFilename(File), FLootTable::Parse(*Json, Problems, &ItemTags));
+		HarvestLootTables.Add(FPaths::GetBaseFilename(File), FLootTable::Parse(*Json, Problems, &ItemTags, FindBlock));
 	}
 
 	// Tablice stvorenja (Entities/<put>.json -> "entities/<put>", npr. entities/sheep/white), s podmapama
@@ -1196,7 +1222,7 @@ void UBlockRegistry::LoadLootTablesFromJson()
 			continue;
 		}
 		TArray<FString> Problems;
-		EntityLootTables.Add(TableId, FLootTable::Parse(*Json, Problems, &ItemTags));
+		EntityLootTables.Add(TableId, FLootTable::Parse(*Json, Problems, &ItemTags, FindBlock));
 		if (Problems.Num() > 0)
 		{
 			UE_LOG(LogVoxelData, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *TableId, *FString::Join(Problems, TEXT(", ")));

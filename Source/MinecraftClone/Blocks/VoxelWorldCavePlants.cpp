@@ -21,6 +21,8 @@
 
 using namespace VoxelGrid;
 
+namespace BSP = BlockStateProperties;
+
 namespace
 {
 	/** GrowingPlantHeadBlock.MAX_AGE */
@@ -37,9 +39,9 @@ namespace
 	constexpr double GDripleafTiltHeight = 0.6875;
 
 	/** BigDripleafBlock.DELAY_UNTIL_NEXT_TILT_STATE: unstable 10, partial 10, full 100, none -1 (nema ticka) */
-	int32 TiltDelay(const FString& Tilt)
+	int32 TiltDelay(ETilt Tilt)
 	{
-		return Tilt == TEXT("unstable") || Tilt == TEXT("partial") ? 10 : Tilt == TEXT("full") ? 100 : -1;
+		return Tilt == ETilt::Unstable || Tilt == ETilt::Partial ? 10 : Tilt == ETilt::Full ? 100 : -1;
 	}
 
 	bool IsCaveVines(EBlockType Type)
@@ -70,7 +72,7 @@ bool AVoxelWorld::GetCavePlantPlacement(const FBlockDefinition& Def, const FIntV
 			{
 				continue;
 			}
-			const uint16 Candidate = Def.WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Direction));
+			const uint16 Candidate = Def.SetValue(0, BSP::Facing, Direction);
 			if (CanBlockSurvive(Def.BlockType, Candidate, Pos))
 			{
 				OutState = Candidate;
@@ -87,7 +89,7 @@ bool AVoxelWorld::GetCavePlantPlacement(const FBlockDefinition& Def, const FIntV
 			OutType = EBlockType::CaveVinesPlant;
 			return true;
 		}
-		OutState = Def.WithStatePropertyValue(0, TEXT("age"), FString::FromInt(BlockTickRandom.RandHelper(GCaveVinesMaxAge)));
+		OutState = Def.SetValue(0, BSP::Age, BlockTickRandom.RandHelper(GCaveVinesMaxAge));
 		return true;
 
 	case EBlockBehavior::Bamboo:
@@ -99,19 +101,19 @@ bool AVoxelWorld::GetCavePlantPlacement(const FBlockDefinition& Def, const FIntV
 		{
 			return false;
 		}
-		const auto Age = [this, &Def](const FIntVector& At) { return Def.GetStatePropertyValue(GetBlockStateAt(At), TEXT("age")); };
+		const auto Age = [this, &Def](const FIntVector& At) { return Def.GetValue(GetBlockStateAt(At), BSP::Age); };
 		if (Below == EBlockType::BambooSapling)
 		{
 			return true;
 		}
 		if (Below == Def.BlockType)
 		{
-			OutState = Def.WithStatePropertyValue(0, TEXT("age"), Age(Pos - Up) != TEXT("0") ? TEXT("1") : TEXT("0"));
+			OutState = Def.SetValue(0, BSP::Age, Age(Pos - Up) != 0 ? 1 : 0);
 			return true;
 		}
 		if (GetBlockTypeAt(Pos + Up) == Def.BlockType)
 		{
-			OutState = Def.WithStatePropertyValue(0, TEXT("age"), Age(Pos + Up));
+			OutState = Def.SetValue(0, BSP::Age, Age(Pos + Up));
 			return true;
 		}
 		OutType = EBlockType::BambooSapling;
@@ -124,9 +126,8 @@ bool AVoxelWorld::GetCavePlantPlacement(const FBlockDefinition& Def, const FIntV
 		const EBlockType Below = GetBlockTypeAt(Pos - Up);
 		const FBlockDefinition* BelowDef = Registry->GetBlockDefinition(Below);
 		const bool bOnDripleaf = BelowDef && (BelowDef->Behavior == EBlockBehavior::BigDripleaf || BelowDef->Behavior == EBlockBehavior::BigDripleafStem);
-		const FString Facing = bOnDripleaf ? BelowDef->GetStatePropertyValue(GetBlockStateAt(Pos - Up), TEXT("facing"))
-			: FString(BlockFacing::NameFromDirection(Horizontal * -1));
-		OutState = Def.WithStatePropertyValue(0, TEXT("facing"), Facing);
+		const FIntVector Facing = bOnDripleaf ? BelowDef->GetValue(GetBlockStateAt(Pos - Up), BSP::Facing) : Horizontal * -1;
+		OutState = Def.SetValue(0, BSP::Facing, Facing);
 		return true;
 	}
 
@@ -146,7 +147,7 @@ bool AVoxelWorld::UpdateCavePlantShape(const FIntVector& Pos, EBlockType Type, u
 	const FIntVector Up(0, 0, 1);
 	const EBlockType Above = GetBlockTypeAt(Pos + Up);
 	const EBlockType Below = GetBlockTypeAt(Pos - Up);
-	const FString Berries = Def->GetStatePropertyValue(State, TEXT("berries"));
+	const bool bBerries = Def->GetOptionalValue(State, BSP::Berries).Get(false);
 	switch (Def->Behavior)
 	{
 	case EBlockBehavior::CaveVines:
@@ -157,7 +158,7 @@ bool AVoxelWorld::UpdateCavePlantShape(const FIntVector& Pos, EBlockType Type, u
 			return false;
 		}
 		const FBlockDefinition* Body = Registry->GetBlockDefinition(EBlockType::CaveVinesPlant);
-		SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::CaveVinesPlant, Body ? Body->WithStatePropertyValue(0, TEXT("berries"), Berries) : 0);
+		SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::CaveVinesPlant, Body ? Body->SetValue(0, BSP::Berries, bBerries) : 0);
 		return true;
 	}
 
@@ -170,8 +171,8 @@ bool AVoxelWorld::UpdateCavePlantShape(const FIntVector& Pos, EBlockType Type, u
 			return false;
 		}
 		const FBlockDefinition* Head = Registry->GetBlockDefinition(EBlockType::CaveVines);
-		uint16 HeadState = Head ? Head->WithStatePropertyValue(0, TEXT("age"), FString::FromInt(BlockTickRandom.RandHelper(GCaveVinesMaxAge))) : 0;
-		HeadState = Head ? Head->WithStatePropertyValue(HeadState, TEXT("berries"), Berries) : 0;
+		uint16 HeadState = Head ? Head->SetValue(0, BSP::Age, BlockTickRandom.RandHelper(GCaveVinesMaxAge)) : 0;
+		HeadState = Head ? Head->SetValue(HeadState, BSP::Berries, bBerries) : 0;
 		SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::CaveVines, HeadState);
 		return true;
 	}
@@ -188,12 +189,11 @@ bool AVoxelWorld::UpdateCavePlantShape(const FIntVector& Pos, EBlockType Type, u
 	case EBlockBehavior::Bamboo:
 	{
 		// BambooStalkBlock.updateShape: bambus iznad je stariji -> ovaj odraste (state.cycle(AGE))
-		const FString Age = Def->GetStatePropertyValue(State, TEXT("age"));
-		if (Above != Type || Age != TEXT("0") || Def->GetStatePropertyValue(GetBlockStateAt(Pos + Up), TEXT("age")) == TEXT("0"))
+		if (Above != Type || Def->GetValue(State, BSP::Age) != 0 || Def->GetValue(GetBlockStateAt(Pos + Up), BSP::Age) == 0)
 		{
 			return false;
 		}
-		if (SetBlockStateAt(Pos, Def->WithStatePropertyValue(State, TEXT("age"), TEXT("1"))))
+		if (SetBlockStateAt(Pos, Def->SetValue(State, BSP::Age, 1)))
 		{
 			NotifyNeighborsChanged(Pos);
 		}
@@ -209,7 +209,7 @@ bool AVoxelWorld::UpdateCavePlantShape(const FIntVector& Pos, EBlockType Type, u
 		}
 		const FBlockDefinition* Stem = Registry->GetBlockDefinition(EBlockType::BigDripleafStem);
 		SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::BigDripleafStem,
-			Stem ? Stem->WithStatePropertyValue(0, TEXT("facing"), Def->GetStatePropertyValue(State, TEXT("facing"))) : 0);
+			Stem ? Stem->SetValue(0, BSP::Facing, Def->GetValue(State, BSP::Facing)) : 0);
 		return true;
 	}
 
@@ -227,10 +227,10 @@ void AVoxelWorld::TickCocoa(const FIntVector& Pos, uint16 State)
 	{
 		return;
 	}
-	const int32 Age = FCString::Atoi(*Def->GetStatePropertyValue(State, TEXT("age")));
+	const int32 Age = Def->GetValue(State, BSP::Age);
 	if (Age < 2)
 	{
-		SetBlockStateAt(Pos, Def->WithStatePropertyValue(State, TEXT("age"), FString::FromInt(Age + 1)));
+		SetBlockStateAt(Pos, Def->SetValue(State, BSP::Age, Age + 1));
 	}
 }
 
@@ -245,7 +245,7 @@ void AVoxelWorld::TickCaveVines(const FIntVector& Pos, uint16 State)
 	{
 		return;
 	}
-	const int32 Age = FCString::Atoi(*Def->GetStatePropertyValue(State, TEXT("age")));
+	const int32 Age = Def->GetValue(State, BSP::Age);
 	if (Age >= GCaveVinesMaxAge || BlockTickRandom.FRand() >= GCaveVinesGrowChance)
 	{
 		return;
@@ -255,8 +255,8 @@ void AVoxelWorld::TickCaveVines(const FIntVector& Pos, uint16 State)
 	{
 		return;
 	}
-	uint16 Grown = Def->WithStatePropertyValue(State, TEXT("age"), FString::FromInt(Age + 1));
-	Grown = Def->WithStatePropertyValue(Grown, TEXT("berries"), BlockTickRandom.FRand() < GCaveVinesBerryChance ? TEXT("true") : TEXT("false"));
+	uint16 Grown = Def->SetValue(State, BSP::Age, Age + 1);
+	Grown = Def->SetValue(Grown, BSP::Berries, BlockTickRandom.FRand() < GCaveVinesBerryChance);
 	SetBlockType(Below.X, Below.Y, Below.Z, EBlockType::CaveVines, Grown);
 }
 
@@ -281,7 +281,7 @@ bool AVoxelWorld::HarvestCaveVines(const FIntVector& Pos)
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry && IsCaveVines(Type) ? Registry->GetBlockDefinition(Type) : nullptr;
 	const uint16 State = GetBlockStateAt(Pos);
-	if (!Def || Def->GetStatePropertyValue(State, TEXT("berries")) != TEXT("true"))
+	if (!Def || !Def->GetValue(State, BSP::Berries))
 	{
 		return false;
 	}
@@ -307,7 +307,7 @@ bool AVoxelWorld::HarvestCaveVines(const FIntVector& Pos)
 		}
 	}
 	PlayCavePlantSound(Pos, TEXT("block.cave_vines.pick_berries"));
-	SetBlockStateAt(Pos, Def->WithStatePropertyValue(State, TEXT("berries"), TEXT("false")));
+	SetBlockStateAt(Pos, Def->SetValue(State, BSP::Berries, false));
 	return true;
 }
 
@@ -340,35 +340,35 @@ void AVoxelWorld::GrowBamboo(const FIntVector& Pos, uint16 State, int32 Age)
 	const bool bBelow2Bamboo = GetBlockTypeAt(Below2) == EBlockType::Bamboo;
 	const uint16 BelowState = GetBlockStateAt(Below);
 	const uint16 Below2State = GetBlockStateAt(Below2);
-	const TCHAR* Leaves = TEXT("none");
+	EBambooLeaves Leaves = EBambooLeaves::None;
 	if (Age >= 1)
 	{
-		if (!bBelowBamboo || Def->GetStatePropertyValue(BelowState, TEXT("leaves")) == TEXT("none"))
+		if (!bBelowBamboo || Def->GetValue(BelowState, BSP::BambooLeaves) == EBambooLeaves::None)
 		{
-			Leaves = TEXT("small");
+			Leaves = EBambooLeaves::Small;
 		}
 		else
 		{
-			Leaves = TEXT("large");
+			Leaves = EBambooLeaves::Large;
 			if (bBelow2Bamboo)
 			{
 				// setBlock s flagom 3: stanje i obavijest susjedima
-				if (SetBlockStateAt(Below, Def->WithStatePropertyValue(BelowState, TEXT("leaves"), TEXT("small"))))
+				if (SetBlockStateAt(Below, Def->SetValue(BelowState, BSP::BambooLeaves, EBambooLeaves::Small)))
 				{
 					NotifyNeighborsChanged(Below);
 				}
-				if (SetBlockStateAt(Below2, Def->WithStatePropertyValue(Below2State, TEXT("leaves"), TEXT("none"))))
+				if (SetBlockStateAt(Below2, Def->SetValue(Below2State, BSP::BambooLeaves, EBambooLeaves::None)))
 				{
 					NotifyNeighborsChanged(Below2);
 				}
 			}
 		}
 	}
-	const bool bOld = Def->GetStatePropertyValue(State, TEXT("age")) == TEXT("1") || bBelow2Bamboo;
+	const bool bOld = Def->GetValue(State, BSP::Age) == 1 || bBelow2Bamboo;
 	const bool bMature = (Age >= 11 && BoneMealRandom.FRand() < 0.25f) || Age == 15;
-	uint16 Grown = Def->WithStatePropertyValue(0, TEXT("age"), bOld ? TEXT("1") : TEXT("0"));
-	Grown = Def->WithStatePropertyValue(Grown, TEXT("leaves"), Leaves);
-	Grown = Def->WithStatePropertyValue(Grown, TEXT("stage"), bMature ? TEXT("1") : TEXT("0"));
+	uint16 Grown = Def->SetValue(0, BSP::Age, bOld ? 1 : 0);
+	Grown = Def->SetValue(Grown, BSP::BambooLeaves, Leaves);
+	Grown = Def->SetValue(Grown, BSP::Stage, bMature ? 1 : 0);
 	SetBlockType(Pos.X, Pos.Y, Pos.Z + 1, EBlockType::Bamboo, Grown);
 }
 
@@ -379,7 +379,7 @@ bool AVoxelWorld::CanPlaceBigDripleafAt(const FIntVector& Pos) const
 	return IsValidZ(Pos.Z) && (Type == EBlockType::Air || Type == EBlockType::SmallDripleaf);
 }
 
-void AVoxelWorld::PlaceBigDripleafWithRandomHeight(const FIntVector& Pos, const FString& Facing)
+void AVoxelWorld::PlaceBigDripleafWithRandomHeight(const FIntVector& Pos, const FIntVector& Direction)
 {
 	// BigDripleafBlock.placeWithRandomHeight: visina Mth.nextInt(random, 2, 5) koliko celija od Pos prema gore ima
 	// mjesta, stabljike do predzadnje, list na vrhu (BigDripleafStemBlock.place i BigDripleafBlock.place, flag 3)
@@ -400,9 +400,9 @@ void AVoxelWorld::PlaceBigDripleafWithRandomHeight(const FIntVector& Pos, const 
 	FIntVector Cursor = Pos;
 	for (; Cursor.Z < TopZ; Cursor.Z++)
 	{
-		SetBlockType(Cursor.X, Cursor.Y, Cursor.Z, EBlockType::BigDripleafStem, Stem->WithStatePropertyValue(0, TEXT("facing"), Facing));
+		SetBlockType(Cursor.X, Cursor.Y, Cursor.Z, EBlockType::BigDripleafStem, Stem->SetValue(0, BSP::Facing, Direction));
 	}
-	SetBlockType(Cursor.X, Cursor.Y, Cursor.Z, EBlockType::BigDripleaf, Leaf->WithStatePropertyValue(0, TEXT("facing"), Facing));
+	SetBlockType(Cursor.X, Cursor.Y, Cursor.Z, EBlockType::BigDripleaf, Leaf->SetValue(0, BSP::Facing, Direction));
 }
 
 bool AVoxelWorld::IsValidCavePlantBoneMeal(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State) const
@@ -412,18 +412,18 @@ bool AVoxelWorld::IsValidCavePlantBoneMeal(const FIntVector& Pos, const FBlockDe
 	{
 	case EBoneMealType::Cocoa:
 		// CocoaBlock.isValidBonemealTarget: age < 2
-		return FCString::Atoi(*Def.GetStatePropertyValue(State, TEXT("age"))) < 2;
+		return Def.GetValue(State, BSP::Age) < 2;
 
 	case EBoneMealType::CaveVines:
 		// CaveVinesBlock i CaveVinesPlantBlock.isValidBonemealTarget: jos nema bobica
-		return Def.GetStatePropertyValue(State, TEXT("berries")) != TEXT("true");
+		return !Def.GetValue(State, BSP::Berries);
 
 	case EBoneMealType::Bamboo:
 	{
 		// BambooStalkBlock.isValidBonemealTarget: stabljika niza od 16 i vrh jos raste (stage 0)
 		const int32 Above = GetBambooHeight(Pos, 1);
 		const int32 Below = GetBambooHeight(Pos, -1);
-		return Above + Below + 1 < GBambooMaxHeight && Def.GetStatePropertyValue(GetBlockStateAt(Pos + Up * Above), TEXT("stage")) != TEXT("1");
+		return Above + Below + 1 < GBambooMaxHeight && Def.GetValue(GetBlockStateAt(Pos + Up * Above), BSP::Stage) != 1;
 	}
 
 	case EBoneMealType::BambooSapling:
@@ -462,13 +462,12 @@ void AVoxelWorld::PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDe
 	{
 	case EBoneMealType::Cocoa:
 		// CocoaBlock.performBonemeal: age + 1 (flag 2)
-		SetBlockStateAt(Pos, Def.WithStatePropertyValue(State, TEXT("age"),
-			FString::FromInt(FCString::Atoi(*Def.GetStatePropertyValue(State, TEXT("age"))) + 1)));
+		SetBlockStateAt(Pos, Def.SetValue(State, BSP::Age, Def.GetValue(State, BSP::Age) + 1));
 		break;
 
 	case EBoneMealType::CaveVines:
 		// performBonemeal: berries = true (flag 2)
-		SetBlockStateAt(Pos, Def.WithStatePropertyValue(State, TEXT("berries"), TEXT("true")));
+		SetBlockStateAt(Pos, Def.SetValue(State, BSP::Berries, true));
 		break;
 
 	case EBoneMealType::Bamboo:
@@ -482,7 +481,7 @@ void AVoxelWorld::PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDe
 		{
 			const FIntVector Top = Pos + Up * Above;
 			const uint16 TopState = GetBlockStateAt(Top);
-			if (Height >= GBambooMaxHeight || Def.GetStatePropertyValue(TopState, TEXT("stage")) == TEXT("1")
+			if (Height >= GBambooMaxHeight || Def.GetValue(TopState, BSP::Stage) == 1
 				|| !IsValidZ(Top.Z + 1) || GetBlockTypeAt(Top + Up) != EBlockType::Air)
 			{
 				return;
@@ -501,7 +500,7 @@ void AVoxelWorld::PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDe
 		const FBlockDefinition* Bamboo = Registry ? Registry->GetBlockDefinition(EBlockType::Bamboo) : nullptr;
 		if (Bamboo)
 		{
-			SetBlockType(Pos.X, Pos.Y, Pos.Z + 1, EBlockType::Bamboo, Bamboo->WithStatePropertyValue(0, TEXT("leaves"), TEXT("small")));
+			SetBlockType(Pos.X, Pos.Y, Pos.Z + 1, EBlockType::Bamboo, Bamboo->SetValue(0, BSP::BambooLeaves, EBambooLeaves::Small));
 		}
 		break;
 	}
@@ -523,9 +522,9 @@ void AVoxelWorld::PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDe
 		{
 			break;
 		}
-		const FString Facing = Leaf->GetStatePropertyValue(GetBlockStateAt(Top), TEXT("facing"));
-		SetBlockType(Top.X, Top.Y, Top.Z, EBlockType::BigDripleafStem, Stem->WithStatePropertyValue(0, TEXT("facing"), Facing));
-		SetBlockType(Top.X, Top.Y, Top.Z + 1, EBlockType::BigDripleaf, Leaf->WithStatePropertyValue(0, TEXT("facing"), Facing));
+		const FIntVector Facing = Leaf->GetValue(GetBlockStateAt(Top), BSP::Facing);
+		SetBlockType(Top.X, Top.Y, Top.Z, EBlockType::BigDripleafStem, Stem->SetValue(0, BSP::Facing, Facing));
+		SetBlockType(Top.X, Top.Y, Top.Z + 1, EBlockType::BigDripleaf, Leaf->SetValue(0, BSP::Facing, Facing));
 		break;
 	}
 
@@ -533,12 +532,12 @@ void AVoxelWorld::PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDe
 	{
 		// SmallDripleafBlock.performBonemeal: na donjoj polovici gornja postane zrak bez obavijesti (flag 18), pa
 		// veliki list nasumicne visine od donje; na gornjoj isto za donju
-		const FIntVector Lower = Def.GetStatePropertyValue(State, TEXT("half")) == TEXT("upper") ? Pos - Up : Pos;
+		const FIntVector Lower = Def.GetValue(State, BSP::DoubleBlockHalf) == EDoubleBlockHalf::Upper ? Pos - Up : Pos;
 		if (GetBlockTypeAt(Lower) != Def.BlockType)
 		{
 			break;
 		}
-		const FString Facing = Def.GetStatePropertyValue(GetBlockStateAt(Lower), TEXT("facing"));
+		const FIntVector Facing = Def.GetValue(GetBlockStateAt(Lower), BSP::Facing);
 		const FIntVector Upper = Lower + Up;
 		if (GetBlockTypeAt(Upper) == Def.BlockType)
 		{
@@ -560,7 +559,7 @@ void AVoxelWorld::PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDe
 	}
 }
 
-void AVoxelWorld::SetDripleafTilt(const FIntVector& Pos, uint16 State, const FString& Tilt, const TCHAR* Sound)
+void AVoxelWorld::SetDripleafTilt(const FIntVector& Pos, uint16 State, ETilt Tilt, const TCHAR* Sound)
 {
 	// BigDripleafBlock.setTiltAndScheduleTick: nagib (setBlock s flagom 2), zvuk ako ga ima, tick za sljedeci nagib
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
@@ -569,7 +568,7 @@ void AVoxelWorld::SetDripleafTilt(const FIntVector& Pos, uint16 State, const FSt
 	{
 		return;
 	}
-	SetBlockStateAt(Pos, Def->WithStatePropertyValue(State, TEXT("tilt"), Tilt));
+	SetBlockStateAt(Pos, Def->SetValue(State, BSP::Tilt, Tilt));
 	DripleafTiltLog.Add(MakeTuple(BlockTickCount, Pos, Tilt));
 	if (Sound)
 	{
@@ -592,18 +591,18 @@ void AVoxelWorld::TickBigDripleaf(const FIntVector& Pos, uint16 State)
 	{
 		return;
 	}
-	const FString Tilt = Def->GetStatePropertyValue(State, TEXT("tilt"));
-	if (Tilt == TEXT("unstable"))
+	const ETilt Tilt = Def->GetValue(State, BSP::Tilt);
+	if (Tilt == ETilt::Unstable)
 	{
-		SetDripleafTilt(Pos, State, TEXT("partial"), TEXT("block.big_dripleaf.tilt_down"));
+		SetDripleafTilt(Pos, State, ETilt::Partial, TEXT("block.big_dripleaf.tilt_down"));
 	}
-	else if (Tilt == TEXT("partial"))
+	else if (Tilt == ETilt::Partial)
 	{
-		SetDripleafTilt(Pos, State, TEXT("full"), TEXT("block.big_dripleaf.tilt_down"));
+		SetDripleafTilt(Pos, State, ETilt::Full, TEXT("block.big_dripleaf.tilt_down"));
 	}
-	else if (Tilt == TEXT("full"))
+	else if (Tilt == ETilt::Full)
 	{
-		SetDripleafTilt(Pos, State, TEXT("none"), TEXT("block.big_dripleaf.tilt_up"));
+		SetDripleafTilt(Pos, State, ETilt::None, TEXT("block.big_dripleaf.tilt_up"));
 	}
 }
 
@@ -648,9 +647,9 @@ void AVoxelWorld::TickDripleafEntities()
 					}
 					const uint16 State = GetBlockStateAt(Cell);
 					const double CellBottom = GridToWorld(X, Y, Z).Z - BlockSize * 0.5;
-					if (Def->GetStatePropertyValue(State, TEXT("tilt")) == TEXT("none") && (Feet - CellBottom) / BlockSize > GDripleafTiltHeight)
+					if (Def->GetValue(State, BSP::Tilt) == ETilt::None && (Feet - CellBottom) / BlockSize > GDripleafTiltHeight)
 					{
-						SetDripleafTilt(Cell, State, TEXT("unstable"), nullptr);
+						SetDripleafTilt(Cell, State, ETilt::Unstable, nullptr);
 					}
 				}
 			}

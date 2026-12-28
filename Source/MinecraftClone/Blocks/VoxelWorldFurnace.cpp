@@ -199,10 +199,10 @@ void AVoxelWorld::StepFurnace(const FIntVector& Pos, FBlockEntity& Data)
 	if (bWasLit != Data.Furnace.IsLit())
 	{
 		const EBlockType Type = GetBlockTypeAt(Pos);
-		if (const FBlockDefinition* Def = Registry->GetBlockDefinition(Type))
+		const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
+		if (Def && Def->HasProperty(BlockStateProperties::Lit))
 		{
-			SetBlockStateAt(Pos, Def->WithStatePropertyValue(GetBlockStateAt(Pos), TEXT("lit"),
-				Data.Furnace.IsLit() ? TEXT("true") : TEXT("false")));
+			SetBlockStateAt(Pos, Def->SetValue(GetBlockStateAt(Pos), BlockStateProperties::Lit, Data.Furnace.IsLit()));
 		}
 	}
 }

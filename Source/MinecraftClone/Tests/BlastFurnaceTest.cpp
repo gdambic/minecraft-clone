@@ -21,6 +21,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FBlastFurnaceTest : public FVoxelTest
 {
@@ -160,7 +161,7 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 		const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
 		const uint16 State = World->GetBlockStateAt(Pos);
 		return StaticEnum<EBlockType>()->GetNameStringByValue((int64)Type)
-			+ (Def ? TEXT(" facing=") + Def->GetStatePropertyValue(State, TEXT("facing")) + TEXT(" lit=") + Def->GetStatePropertyValue(State, TEXT("lit")) : FString());
+			+ (Def ? TEXT(" facing=") + Def->GetValueName(State, BSP::Facing) + TEXT(" lit=") + Def->GetValueName(State, BSP::Lit) : FString());
 	};
 
 	// 4. Postavljanje (prednja stranica prema igracu) i kopanje: krampom ispusta sebe, rukom nista

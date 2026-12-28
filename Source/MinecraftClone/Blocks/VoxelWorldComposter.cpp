@@ -11,6 +11,8 @@
 
 using namespace VoxelGrid;
 
+namespace BSP = BlockStateProperties;
+
 namespace
 {
 	/** ComposterBlock.LEVEL: 0-7 puni se, 8 = spremno (READY) */
@@ -33,7 +35,7 @@ namespace
 
 	int32 ComposterLevel(const FBlockDefinition& Def, uint16 State)
 	{
-		return FCString::Atoi(*Def.GetStatePropertyValue(State, TEXT("level")));
+		return Def.GetOptionalValue(State, BSP::Level).Get(0);
 	}
 }
 
@@ -107,7 +109,7 @@ bool AVoxelWorld::AddCompost(const FIntVector& Pos, const FBlockDefinition& Def,
 		return false;
 	}
 	const int32 NewLevel = Level + 1;
-	SetBlockStateAt(Pos, Def.WithStatePropertyValue(State, TEXT("level"), FString::FromInt(NewLevel)));
+	SetBlockStateAt(Pos, Def.SetValue(State, BSP::Level, NewLevel));
 	if (NewLevel == GComposterFullLevel)
 	{
 		ScheduleBlockTick(Pos, ComposterReadyTicks);
@@ -147,7 +149,7 @@ void AVoxelWorld::ExtractComposterProduce(const FIntVector& Pos, const FBlockDef
 	const double OffsetY = (ComposterRandom.FRand() - 0.5) * 0.7;
 	AItemDrop::SpawnItemDrop(this, EItemType::BoneMeal, GridToWorld(Pos.X, Pos.Y, Pos.Z)
 		+ FVector(OffsetX, OffsetY, 0.51) * BlockSize);
-	SetBlockStateAt(Pos, Def.WithStatePropertyValue(State, TEXT("level"), TEXT("0")));
+	SetBlockStateAt(Pos, Def.SetValue(State, BSP::Level, 0));
 	PlayEventSoundAt(Pos, TEXT("block.composter.empty"));
 }
 
@@ -156,7 +158,7 @@ void AVoxelWorld::TickComposter(const FIntVector& Pos, const FBlockDefinition& D
 	// ComposterBlock.tick: razina 7 prelazi u sljedecu (cycle), uz block.composter.ready
 	if (ComposterLevel(Def, State) == GComposterFullLevel)
 	{
-		SetBlockStateAt(Pos, Def.WithStatePropertyValue(State, TEXT("level"), FString::FromInt(GComposterReadyLevel)));
+		SetBlockStateAt(Pos, Def.SetValue(State, BSP::Level, GComposterReadyLevel));
 		PlayEventSoundAt(Pos, TEXT("block.composter.ready"));
 	}
 }

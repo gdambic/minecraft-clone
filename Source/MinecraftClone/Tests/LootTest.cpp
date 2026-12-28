@@ -17,6 +17,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FLootTest : public FVoxelTest
 {
@@ -89,10 +90,10 @@ float FLootTest::Run(const TArray<FString>& Args)
 		const double Sigma = FMath::Sqrt(Expected * (1.0 - Expected) / Trials);
 		return FMath::Abs((double)Hits / Trials - Expected) <= 4.0 * Sigma + 1e-9;
 	};
-	const auto StateOf = [BlockRegistry](EBlockType Type, const TCHAR* Property, const TCHAR* Value)
+	const auto StateOf = [BlockRegistry](EBlockType Type, ESlabType Value)
 	{
 		const FBlockDefinition* Def = BlockRegistry->GetBlockDefinition(Type);
-		return Def ? Def->WithStatePropertyValue(0, Property, Value) : (uint16)0;
+		return Def ? Def->SetValue(0, BSP::SlabType, Value) : (uint16)0;
 	};
 	// Blok uvijek ispusti tocno jedan komad jednog predmeta
 	const auto Always = [&](EBlockType Type, EItemType Item, EItemType Tool = EItemType::None, uint16 State = 0)
@@ -170,9 +171,9 @@ float FLootTest::Run(const TArray<FString>& Args)
 	// 6. Ploca: jedan komad, dvostruka dva (set_count uz block_state_property)
 	{
 		const EBlockType Slab = EBlockType::SmoothStoneSlab;
-		const FStats Bottom = Roll(Slab, StateOf(Slab, TEXT("type"), TEXT("bottom")), EItemType::None, 1000);
-		const FStats Top = Roll(Slab, StateOf(Slab, TEXT("type"), TEXT("top")), EItemType::None, 1000);
-		const FStats Double = Roll(Slab, StateOf(Slab, TEXT("type"), TEXT("double")), EItemType::None, 1000);
+		const FStats Bottom = Roll(Slab, StateOf(Slab, ESlabType::Bottom), EItemType::None, 1000);
+		const FStats Top = Roll(Slab, StateOf(Slab, ESlabType::Top), EItemType::None, 1000);
+		const FStats Double = Roll(Slab, StateOf(Slab, ESlabType::Double), EItemType::None, 1000);
 		const EItemType Item = EItemType::SmoothStoneSlab;
 		Check(Bottom.Total.FindRef(Item) == 1000 && Top.Total.FindRef(Item) == 1000 && Double.Total.FindRef(Item) == 2000
 			&& Double.Times.FindRef(Item) == 1000,
@@ -236,7 +237,7 @@ float FLootTest::Run(const TArray<FString>& Args)
 	// 10. U svijetu: dvostruka ploca ispusti dvije ploce, kopanje bez pravog alata nista
 	{
 		const EBlockType Slab = EBlockType::SmoothStoneSlab;
-		const bool bPlaced = World->PlaceBlockAt(Pos, Slab, StateOf(Slab, TEXT("type"), TEXT("double")));
+		const bool bPlaced = World->PlaceBlockAt(Pos, Slab, StateOf(Slab, ESlabType::Double));
 		World->DestroyBlockAt(Pos, /*bDropItems=*/true);
 		const TMap<EItemType, int32> Double = NewDrops();
 		World->PlaceBlockAt(Pos, EBlockType::IronOre);

@@ -17,6 +17,7 @@
 #include "VoxelWorld.h"
 
 using namespace VoxelGrid;
+namespace BSP = BlockStateProperties;
 
 class FGroundTest : public FVoxelTest
 {
@@ -46,7 +47,7 @@ float FGroundTest::Run(const TArray<FString>& Args)
 	const FBlockDefinition* Snow = Registry->GetBlockDefinition(EBlockType::Snow);
 	const auto SnowLayersAt = [World, Snow](const FIntVector& Pos)
 	{
-		return World->GetBlockTypeAt(Pos) == EBlockType::Snow && Snow ? FCString::Atoi(*Snow->GetStatePropertyValue(World->GetBlockStateAt(Pos), TEXT("layers"))) : 0;
+		return World->GetBlockTypeAt(Pos) == EBlockType::Snow && Snow ? Snow->GetValue(World->GetBlockStateAt(Pos), BSP::Layers) : 0;
 	};
 	const auto Height = [World](const FIntVector& Pos)
 	{
@@ -92,8 +93,8 @@ float FGroundTest::Run(const TArray<FString>& Args)
 		}
 		World->PlaceItemAt(Pos + Up, EItemType::Snow, Up, LookDown);
 		const int32 Above = SnowLayersAt(Pos + Up);
-		const uint16 TwoLayers = Snow ? Snow->WithStatePropertyValue(0, TEXT("layers"), TEXT("2")) : 0;
-		const uint16 OneLayer = Snow ? Snow->WithStatePropertyValue(0, TEXT("layers"), TEXT("1")) : 0;
+		const uint16 TwoLayers = Snow ? Snow->SetValue(0, BSP::Layers, 2) : 0;
+		const uint16 OneLayer = Snow ? Snow->SetValue(0, BSP::Layers, 1) : 0;
 		const bool bOneCollision = Snow && Snow->StateCollision.IsValidIndex(OneLayer) && Snow->StateCollision[OneLayer].Num() == 0;
 		const float TwoCollisionTop = Snow && Snow->StateCollision.IsValidIndex(TwoLayers) && Snow->StateCollision[TwoLayers].Num() == 1
 			? (float)(Snow->StateCollision[TwoLayers][0].Max.Z + 0.5) * 16.f : -1.f;
@@ -107,19 +108,19 @@ float FGroundTest::Run(const TArray<FString>& Args)
 
 	// 2. Oslonac snijega: ne na zbijenom ledu, da na lisce (puna kolizija), ne na donjoj ploci, da na gornjoj
 	{
-		const auto SnowOn = [&](EBlockType Below, const TCHAR* SlabType, int32 Offset)
+		const auto SnowOn = [&](EBlockType Below, TOptional<ESlabType> SlabType, int32 Offset)
 		{
 			const FIntVector Pos = Base + FIntVector(0, 3 + Offset, 0);
 			const FBlockDefinition* BelowDef = Registry->GetBlockDefinition(Below);
-			Solid(Pos, Below, SlabType && BelowDef ? BelowDef->WithStatePropertyValue(0, TEXT("type"), SlabType) : 0);
+			Solid(Pos, Below, SlabType.IsSet() && BelowDef ? BelowDef->SetValue(0, BSP::SlabType, SlabType.GetValue()) : 0);
 			const bool bPlaced = World->PlaceItemAt(Pos + Up, EItemType::Snow, Up, LookDown);
 			World->DestroyBlockAt(Pos + Up, false);
 			return bPlaced;
 		};
-		const bool bIce = SnowOn(EBlockType::PackedIce, nullptr, 0);
-		const bool bLeaves = SnowOn(EBlockType::OakLeaves, nullptr, 2);
-		const bool bBottomSlab = SnowOn(EBlockType::OakSlab, TEXT("bottom"), 4);
-		const bool bTopSlab = SnowOn(EBlockType::OakSlab, TEXT("top"), 6);
+		const bool bIce = SnowOn(EBlockType::PackedIce, NullOpt, 0);
+		const bool bLeaves = SnowOn(EBlockType::OakLeaves, NullOpt, 2);
+		const bool bBottomSlab = SnowOn(EBlockType::OakSlab, ESlabType::Bottom, 4);
+		const bool bTopSlab = SnowOn(EBlockType::OakSlab, ESlabType::Top, 6);
 		Check(!bIce && bLeaves && !bBottomSlab && bTopSlab,
 			FString::Printf(TEXT("oslonac snijega: zbijeni led %s (ne), lisce %s (da), donja ploca %s (ne), gornja ploca %s (da)"),
 				bIce ? TEXT("da") : TEXT("ne"), bLeaves ? TEXT("da") : TEXT("ne"), bBottomSlab ? TEXT("da") : TEXT("ne"), bTopSlab ? TEXT("da") : TEXT("ne")));
@@ -180,7 +181,7 @@ float FGroundTest::Run(const TArray<FString>& Args)
 	// 5. Plijen (tablice iz jara): sloj daje grudu po sloju samo lopatom i samo kad ga razbije lik
 	//    (entity_properties); blok snijega 4 grude
 	{
-		const uint16 Three = Snow ? Snow->WithStatePropertyValue(0, TEXT("layers"), TEXT("3")) : 0;
+		const uint16 Three = Snow ? Snow->SetValue(0, BSP::Layers, 3) : 0;
 		const FString Shovel = Drops(EBlockType::Snow, Three, EItemType::WoodenShovel);
 		const FString Hand = Drops(EBlockType::Snow, Three, EItemType::None);
 		TArray<FLootDrop> Melted;

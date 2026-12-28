@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "BlockDefinition.h"
+#include "BlockStateCache.h"
 #include "ItemMeshExtruder.h"
 #include "BlockRegistry.generated.h"
 
@@ -49,6 +50,9 @@ public:
 	/** Dohvati sve registrirane blokove */
 	UFUNCTION(BlueprintCallable, Category = "BlockRegistry")
 	TArray<FBlockDefinition> GetAllBlockDefinitions() const;
+
+	/** Vrijednosti po vrsti i stanju za vruce petlje (BlockStateBase.Cache); gotove nakon Initialize */
+	const FBlockStateCache& GetStateCache() const { return StateCache ? *StateCache : FBlockStateCache::GetDefault(); }
 
 	// === Item API ===
 
@@ -256,6 +260,9 @@ private:
 	/** Mapa svih blok definicija */
 	UPROPERTY()
 	TMap<EBlockType, FBlockDefinition> BlockDefinitions;
+
+	/** Predracunato iz BlockDefinitions na kraju Initialize; na heapu jer ima nizove za sve vrste */
+	TUniquePtr<FBlockStateCache> StateCache;
 
 	struct FSoundEventSample
 	{

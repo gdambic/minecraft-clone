@@ -14,6 +14,8 @@
 
 using namespace VoxelGrid;
 
+namespace BSP = BlockStateProperties;
+
 namespace
 {
 	/** LeavesBlock.DECAY_DISTANCE: lisce na toj udaljenosti nema debla u dosegu */
@@ -139,8 +141,8 @@ int32 AVoxelWorld::GetLeafDistanceSource(const FIntVector& Pos) const
 		return 0;
 	}
 	const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
-	const FString Value = Def ? Def->GetStatePropertyValue(GetBlockStateAt(Pos), TEXT("distance")) : FString();
-	return Value.IsEmpty() ? GLeafDecayDistance : FCString::Atoi(*Value);
+	const TOptional<int32> Value = Def ? Def->GetOptionalValue(GetBlockStateAt(Pos), BSP::Distance) : TOptional<int32>();
+	return Value.Get(GLeafDecayDistance);
 }
 
 int32 AVoxelWorld::ComputeLeafDistance(const FIntVector& Pos) const
@@ -167,7 +169,7 @@ void AVoxelWorld::TickLeaves(const FIntVector& Pos, uint16 State)
 		return;
 	}
 	// LeavesBlock.tick: setBlock(updateDistance(state), 3); isto stanje ne mijenja nista
-	const uint16 NewState = Def->WithStatePropertyValue(State, TEXT("distance"), FString::FromInt(ComputeLeafDistance(Pos)));
+	const uint16 NewState = Def->SetValue(State, BSP::Distance, ComputeLeafDistance(Pos));
 	if (NewState != State)
 	{
 		SetBlockStateAt(Pos, NewState);
@@ -179,6 +181,6 @@ bool AVoxelWorld::IsLeafDecaying(EBlockType Type, uint16 State) const
 {
 	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	return Def && Def->GetStatePropertyValue(State, TEXT("persistent")) != TEXT("true")
-		&& FCString::Atoi(*Def->GetStatePropertyValue(State, TEXT("distance"))) == GLeafDecayDistance;
+	return Def && !Def->GetOptionalValue(State, BSP::Persistent).Get(false)
+		&& Def->GetOptionalValue(State, BSP::Distance).Get(0) == GLeafDecayDistance;
 }

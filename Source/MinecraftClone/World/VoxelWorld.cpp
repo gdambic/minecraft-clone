@@ -87,16 +87,6 @@ AVoxelWorld::AVoxelWorld()
 	UndergroundVisualRadius = 2;
 	SurfaceVisualDepth = 8;
 
-	// Dok registry ne popuni tablice, svaki blok osim zraka je puna kocka
-	for (int32 Type = 0; Type < VoxelGrid::MaxBlockTypes; Type++)
-	{
-		bFullCubeByType[Type] = Type != (int32)EBlockType::Air;
-		bBlocksLightByType[Type] = Type != (int32)EBlockType::Air;
-		EmissionByType[Type] = 0;
-		bStateTransformByType[Type] = false;
-		BehaviorByType[Type] = EBlockBehavior::None;
-		bRandomTicksByType[Type] = false;
-	}
 	WaterMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Water/MI_Water.MI_Water")));
 	WaterSubdivisions = 2;
 	WaterSurfaceHeight = 0.875f;
@@ -501,16 +491,19 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 			Feature.Biomes.Add(Found);
 		}
 	}
-	// Stanje pupoljka geode za svaki smjer (facing), redom Direction.values()
-	static const TCHAR* GeodeFacings[6] = { TEXT("down"), TEXT("up"), TEXT("north"), TEXT("south"), TEXT("west"), TEXT("east") };
+	// Stanje pupoljka geode za svaki smjer (facing), redom Direction.values(): down, up, north, south, west, east
+	static const FIntVector GeodeFacings[6] = {
+		FIntVector(0, 0, -1), FIntVector(0, 0, 1), FIntVector(0, -1, 0), FIntVector(0, 1, 0), FIntVector(-1, 0, 0), FIntVector(1, 0, 0)
+	};
 	for (FGeodeFeature& Geode : UndergroundData->Geodes)
 	{
 		for (EBlockType Bud : Geode.InnerPlacements)
 		{
 			const FBlockDefinition* Def = BiomeRegistry ? BiomeRegistry->GetBlockDefinition(Bud) : nullptr;
-			for (const TCHAR* Facing : GeodeFacings)
+			for (const FIntVector& Facing : GeodeFacings)
 			{
-				Geode.PlacementStates.Add(Def ? Def->WithStatePropertyValue(0, TEXT("facing"), Facing) : 0);
+				Geode.PlacementStates.Add(Def && Def->HasProperty(BlockStateProperties::Facing)
+					? Def->SetValue(0, BlockStateProperties::Facing, Facing) : 0);
 			}
 		}
 	}
@@ -544,7 +537,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 				Params.ShowcaseWallBlock = Def.BlockType;
 				for (int32 Side = 0; Side < 4; Side++)
 				{
-					Params.ShowcaseWallStates[Side] = Def.WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Sides[Side]));
+					Params.ShowcaseWallStates[Side] = Def.SetValue(0, BlockStateProperties::Facing, Sides[Side]);
 				}
 				continue;
 			}
@@ -562,10 +555,10 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 			// Polica gleda prema igracu, a ukrasna posuda kao da ju je postavio igrac koji gleda na sjever
 			Params.ShowcaseStates.Add(Def.Behavior == EBlockBehavior::Furnace || Def.Behavior == EBlockBehavior::Chest || Def.Behavior == EBlockBehavior::Barrel
 				|| Def.Behavior == EBlockBehavior::Shelf
-				? Def.WithStatePropertyValue(0, TEXT("facing"), TEXT("south"))
-				: Def.Behavior == EBlockBehavior::DecoratedPot ? Def.WithStatePropertyValue(0, TEXT("facing"), TEXT("north"))
-				: Def.Behavior == EBlockBehavior::Skull ? Def.WithStatePropertyValue(0, TEXT("rotation"), TEXT("8"))
-				: Def.Behavior == EBlockBehavior::Leaves ? Def.WithStatePropertyValue(0, TEXT("persistent"), TEXT("true"))
+				? Def.SetValue(0, BlockStateProperties::Facing, FIntVector(0, 1, 0))
+				: Def.Behavior == EBlockBehavior::DecoratedPot ? Def.SetValue(0, BlockStateProperties::Facing, FIntVector(0, -1, 0))
+				: Def.Behavior == EBlockBehavior::Skull ? Def.SetValue(0, BlockStateProperties::Rotation, 8)
+				: Def.Behavior == EBlockBehavior::Leaves ? Def.SetValue(0, BlockStateProperties::Persistent, true)
 				: 0);
 		}
 
@@ -574,7 +567,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 		{
 			for (int32 Distance = 1; Distance <= 7; Distance++)
 			{
-				Params.LeafDistanceStates[Distance] = Leaves->WithStatePropertyValue(0, TEXT("distance"), FString::FromInt(Distance));
+				Params.LeafDistanceStates[Distance] = Leaves->SetValue(0, BlockStateProperties::Distance, Distance);
 			}
 		}
 	}
@@ -2605,17 +2598,17 @@ void AVoxelWorld::GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, T
 	{
 		// location_check: blok na pomaku od razbijenog (visoka trava gleda svoju drugu polovicu)
 		const FIntVector Origin = *AtPos;
-		Context.CheckLocation = [this, Registry, Origin](const FIntVector& Offset, EBlockType Block, const TArray<TPair<FString, FString>>& Properties)
+		Context.CheckLocation = [this, Origin](const FIntVector& Offset, EBlockType Block, const TArray<FLootStateMatch>& Properties)
 		{
 			const FIntVector At = Origin + Offset;
 			if (GetBlockTypeAt(At) != Block)
 			{
 				return false;
 			}
-			const FBlockDefinition* AtDef = Registry->GetBlockDefinition(Block);
-			for (const TPair<FString, FString>& Property : Properties)
+			const uint16 AtState = GetBlockStateAt(At);
+			for (const FLootStateMatch& Property : Properties)
 			{
-				if (!AtDef || AtDef->GetStatePropertyValue(GetBlockStateAt(At), Property.Key) != Property.Value)
+				if (!Property.Matches(AtState))
 				{
 					return false;
 				}
@@ -3193,6 +3186,21 @@ bool AVoxelWorld::IsOpenGroundColumn(int32 X, int32 Y) const
 
 // === [PERF] DIJAGNOSTIKA ===
 
+void AVoxelWorld::BindStateCache(const FBlockStateCache& Cache)
+{
+	StateCache = &Cache;
+	bFullCubeByType = Cache.bFullCube;
+	bBlocksLightByType = Cache.bBlocksLight;
+	EmissionByType = Cache.Emission;
+	bStateTransformByType = Cache.bStateTransform;
+	BehaviorByType = Cache.Behavior;
+	StateEmissionByType = Cache.StateEmission;
+	StateVariantByType = Cache.StateVariant;
+	StateRotationByType = Cache.StateRotation;
+	StateModelByType = Cache.StateModel;
+	bRandomTicksByType = Cache.bRandomTicks;
+}
+
 void AVoxelWorld::BuildBlockAssetCache()
 {
 	if (bAssetCacheReady)
@@ -3208,6 +3216,7 @@ void AVoxelWorld::BuildBlockAssetCache()
 	}
 
 	const TArray<FBlockDefinition> AllBlocks = Registry->GetAllBlockDefinitions();
+	BindStateCache(Registry->GetStateCache());
 
 	const double Start = FPlatformTime::Seconds();
 
@@ -3240,25 +3249,6 @@ void AVoxelWorld::BuildBlockAssetCache()
 			Assets.Mesh = Cast<UStaticMesh>(Def.Mesh.TryLoad());
 		}
 		BlockAssetCache.Add(Def.BlockType, Assets);
-
-		const uint16 TypeIndex = (uint16)Def.BlockType;
-		checkf(TypeIndex < VoxelGrid::MaxBlockTypes, TEXT("EBlockType %d ne stane u tablice po vrsti (MaxBlockTypes)"), (int32)TypeIndex);
-		bFullCubeByType[TypeIndex] = Def.bFullCube;
-		bBlocksLightByType[TypeIndex] = Def.bBlocksLight;
-		EmissionByType[TypeIndex] = (uint8)FMath::Clamp(Def.LightLevel, 0, 15);
-		// Stanje zakrece model ili je model pomaknut po polozaju (biljke, OffsetType)
-		bStateTransformByType[TypeIndex] = Def.StateYaw.Num() > 0 || Def.OffsetType != 0;
-		StateEmissionByType[TypeIndex] = Def.StateLightLevel;
-		StateVariantByType[TypeIndex] = Def.StateVariant;
-		StateRotationByType[TypeIndex].Reset();
-		for (const FTransform& StateTransform : Def.StateTransform)
-		{
-			StateRotationByType[TypeIndex].Add(StateTransform.GetRotation());
-		}
-		StateModelByType[TypeIndex] = Def.StateModel;
-		BehaviorByType[TypeIndex] = Def.Behavior;
-		bRandomTicksByType[TypeIndex] = Def.bRandomTicks;
-		bAnyRandomTickTypes |= Def.bRandomTicks;
 
 		// Statistika za [PERF] log
 		const FSoftObjectPath* Paths[2] = { &Def.Mesh, &Def.Material };

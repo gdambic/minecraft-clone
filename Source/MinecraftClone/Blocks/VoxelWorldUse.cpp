@@ -11,6 +11,8 @@
 
 using namespace VoxelGrid;
 
+namespace BSP = BlockStateProperties;
+
 void AVoxelWorld::PlayClickSound(const FIntVector& Pos, EBlockType Type, bool bOn)
 {
 	// LeverBlock.playSound: glasnoca 0.3, visina 0.6 kad se ukljuci i 0.5 kad se iskljuci;
@@ -87,7 +89,7 @@ bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection)
 	}
 
 	const uint16 State = GetBlockStateAt(Pos);
-	const bool bPowered = Def->GetStatePropertyValue(State, TEXT("powered")) == TEXT("true");
+	const bool bPowered = Def->GetOptionalValue(State, BSP::Powered).Get(false);
 	switch (Def->Behavior)
 	{
 	case EBlockBehavior::CaveVines:
@@ -97,7 +99,7 @@ bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection)
 
 	case EBlockBehavior::Lever:
 		// LeverBlock.useWithoutItem: svaki klik prebaci polugu
-		SetBlockStateAt(Pos, Def->WithStatePropertyValue(State, TEXT("powered"), bPowered ? TEXT("false") : TEXT("true")));
+		SetBlockStateAt(Pos, Def->SetValue(State, BSP::Powered, !bPowered));
 		PlayClickSound(Pos, Type, !bPowered);
 		return true;
 
@@ -106,7 +108,7 @@ bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection)
 		// inace se pritisne i sam vrati nakon PressTicks tickova
 		if (!bPowered)
 		{
-			SetBlockStateAt(Pos, Def->WithStatePropertyValue(State, TEXT("powered"), TEXT("true")));
+			SetBlockStateAt(Pos, Def->SetValue(State, BSP::Powered, true));
 			ScheduleBlockTick(Pos, Def->PressTicks);
 			PlayClickSound(Pos, Type, true);
 		}
@@ -121,8 +123,8 @@ bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection)
 		{
 			return false;
 		}
-		const bool bOpen = Def->GetStatePropertyValue(State, TEXT("open")) != TEXT("true");
-		SetBlockStateAt(Pos, Def->WithStatePropertyValue(State, TEXT("open"), bOpen ? TEXT("true") : TEXT("false")));
+		const bool bOpen = !Def->GetValue(State, BSP::Open);
+		SetBlockStateAt(Pos, Def->SetValue(State, BSP::Open, bOpen));
 		NotifyNeighborsChanged(Pos);
 		// playSound: glasnoca 1, visina nextFloat * 0.1 + 0.9
 		PlayUseSound(Pos, Type, bOpen, 1.f, FMath::FRand() * 0.1f + 0.9f);
@@ -134,17 +136,17 @@ bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection)
 		// FenceGateBlock.useWithoutItem: otvorena se zatvore; zatvorena se otvore od igraca,
 		// a ako gledaju prema njemu, okrenu se na njegovu stranu
 		uint16 NewState = State;
-		const bool bWasOpen = Def->GetStatePropertyValue(State, TEXT("open")) == TEXT("true");
+		const bool bWasOpen = Def->GetValue(State, BSP::Open);
 		if (!bWasOpen)
 		{
 			const FIntVector Look = FMath::Abs(LookDirection.X) >= FMath::Abs(LookDirection.Y)
 				? FIntVector(LookDirection.X >= 0. ? 1 : -1, 0, 0) : FIntVector(0, LookDirection.Y >= 0. ? 1 : -1, 0);
 			if (Def->GetFacing(State) == Look * -1)
 			{
-				NewState = Def->WithStatePropertyValue(NewState, TEXT("facing"), BlockFacing::NameFromDirection(Look));
+				NewState = Def->SetValue(NewState, BSP::Facing, Look);
 			}
 		}
-		NewState = Def->WithStatePropertyValue(NewState, TEXT("open"), bWasOpen ? TEXT("false") : TEXT("true"));
+		NewState = Def->SetValue(NewState, BSP::Open, !bWasOpen);
 		SetBlockStateAt(Pos, NewState);
 		NotifyNeighborsChanged(Pos);
 		PlayUseSound(Pos, Type, !bWasOpen, 1.f, FMath::FRand() * 0.1f + 0.9f);
@@ -193,7 +195,7 @@ bool AVoxelWorld::UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector Clic
 			Facing = Look * -1;
 		}
 		const FBlockDefinition* CarvedDef = Registry->GetBlockDefinition(Def->ShearsCarveBlock);
-		const uint16 State = CarvedDef ? CarvedDef->WithStatePropertyValue(0, TEXT("facing"), BlockFacing::NameFromDirection(Facing)) : 0;
+		const uint16 State = CarvedDef && CarvedDef->HasProperty(BSP::Facing) ? CarvedDef->SetValue(0, BSP::Facing, Facing) : 0;
 		float Volume = 1.f;
 		float Pitch = 1.f;
 		if (USoundBase* Sound = Registry->GetEventSound(TEXT("block.pumpkin.carve"), Volume, Pitch))
@@ -216,8 +218,8 @@ bool AVoxelWorld::UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector Clic
 
 	// Oguljeni blok s istim stanjem (os stupa); svira item.axe.strip
 	const FBlockDefinition* StrippedDef = Registry->GetBlockDefinition(Def->StrippedBlock);
-	const FString Axis = Def->GetStatePropertyValue(GetBlockStateAt(Pos), TEXT("axis"));
-	const uint16 State = StrippedDef && !Axis.IsEmpty() ? StrippedDef->WithStatePropertyValue(0, TEXT("axis"), Axis) : 0;
+	const TOptional<EBlockAxis> Axis = Def->GetOptionalValue(GetBlockStateAt(Pos), BSP::Axis);
+	const uint16 State = StrippedDef && Axis.IsSet() && StrippedDef->HasProperty(BSP::Axis) ? StrippedDef->SetValue(0, BSP::Axis, Axis.GetValue()) : 0;
 	SetBlockType(Pos.X, Pos.Y, Pos.Z, Def->StrippedBlock, State);
 	PlayEventSoundAt(Pos, TEXT("item.axe.strip"));
 	return true;
@@ -226,9 +228,9 @@ bool AVoxelWorld::UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector Clic
 void AVoxelWorld::ReleaseButton(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State)
 {
 	// ButtonBlock.tick: pritisnut gumb se vraca
-	if (Def.GetStatePropertyValue(State, TEXT("powered")) == TEXT("true"))
+	if (Def.GetValue(State, BSP::Powered))
 	{
-		SetBlockStateAt(Pos, Def.WithStatePropertyValue(State, TEXT("powered"), TEXT("false")));
+		SetBlockStateAt(Pos, Def.SetValue(State, BSP::Powered, false));
 		PlayClickSound(Pos, Def.BlockType, false);
 	}
 }
