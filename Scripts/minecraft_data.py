@@ -40,28 +40,29 @@ DUMP_SOURCE = os.path.join(PROJECT_DIR, "Scripts", "minecraft_dump", "BlockDump.
 
 MIN_JAVA = 21
 
+# Verzija iz koje su napravljeni svi podaci igre. Od 26.1 Minecraft nije obfusciran i nema client_mappings,
+# a BlockDump cita klase po Mojangovim mappingsima, pa se ne uzima najnovija instalirana verzija.
+MINECRAFT_VERSION = "1.21.11"
+
 
 def _version_key(name):
     return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", name)]
 
 
 def find_version():
-    """Najnovija instalirana verzija koja ima jar: (ime, putanja jara, putanja json-a)."""
-    versions_dir = os.path.join(MINECRAFT_DIR, "versions")
-    if not os.path.isdir(versions_dir):
-        return None
-    for version in sorted(os.listdir(versions_dir), key=_version_key, reverse=True):
-        jar = os.path.join(versions_dir, version, version + ".jar")
-        meta = os.path.join(versions_dir, version, version + ".json")
-        if os.path.isfile(jar) and os.path.isfile(meta):
-            return version, jar, meta
+    """Instalirana verzija MINECRAFT_VERSION: (ime, putanja jara, putanja json-a), ili None."""
+    version = MINECRAFT_VERSION
+    jar = os.path.join(MINECRAFT_DIR, "versions", version, version + ".jar")
+    meta = os.path.join(MINECRAFT_DIR, "versions", version, version + ".json")
+    if os.path.isfile(jar) and os.path.isfile(meta):
+        return version, jar, meta
     return None
 
 
 def open_jar():
     version = find_version()
     if not version:
-        sys.exit("Minecraft Java instalacija nije nadena u " + MINECRAFT_DIR)
+        sys.exit("Minecraft " + MINECRAFT_VERSION + " nije instaliran u " + MINECRAFT_DIR)
     return zipfile.ZipFile(version[1])
 
 
@@ -169,7 +170,7 @@ def build_registry(force=False):
     """Napravi Intermediate/MinecraftData/registry.json ako ga nema; vrati putanju."""
     version = find_version()
     if not version:
-        sys.exit("Minecraft Java instalacija nije nadena u " + MINECRAFT_DIR)
+        sys.exit("Minecraft " + MINECRAFT_VERSION + " nije instaliran u " + MINECRAFT_DIR)
     name, jar_path, meta_path = version
 
     if (not force and os.path.isfile(REGISTRY_PATH)
@@ -202,7 +203,7 @@ def fuel_values():
     """
     version = find_version()
     if not version:
-        sys.exit("Minecraft Java instalacija nije nadena u " + MINECRAFT_DIR)
+        sys.exit("Minecraft " + MINECRAFT_VERSION + " nije instaliran u " + MINECRAFT_DIR)
     name, jar_path, meta_path = version
     javac, _java = find_java_tools()
     javap = os.path.join(os.path.dirname(javac or ""), "javap.exe")
@@ -280,7 +281,7 @@ def dye_text_colors():
     """
     version = find_version()
     if not version:
-        sys.exit("Minecraft Java instalacija nije nadena u " + MINECRAFT_DIR)
+        sys.exit("Minecraft " + MINECRAFT_VERSION + " nije instaliran u " + MINECRAFT_DIR)
     name, jar_path, meta_path = version
     javac, _java = find_java_tools()
     javap = os.path.join(os.path.dirname(javac or ""), "javap.exe")

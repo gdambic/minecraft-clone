@@ -24,13 +24,13 @@
 #include "Blueprint/UserWidget.h"
 #include "CreatureBase.h"
 #include "MobBase.h"
-#include "WeaponData.h"
 #include "CombatLibrary.h"
 #include "InputCoreTypes.h"
 #include "FirstPersonArmComponent.h"
 #include "ItemDrop.h"
 #include "MaceComponent.h"
 #include "BowComponent.h"
+#include "ItemBehavior.h"
 #include "VoxelCharacterMovement.h"
 #include "VoxelConstants.h"
 
@@ -570,18 +570,7 @@ void AFirstPersonCharacter::Tick(float DeltaTime)
 
 void AFirstPersonCharacter::OnInteractPressed()
 {
-	const EItemType Held = GetSelectedItemType();
-	if (BowComponent && UBowComponent::IsBow(this, Held))
-	{
-		// Kao u Minecraftu blok ima prednost (useItemOn: vrata, skrinja, pec), pa tek onda luk (BowItem.use)
-		if (VoxelWorld && IsValid(CurrentlyLookedAtBlock) && TryInteractWithFocusedBlock())
-		{
-			return;
-		}
-		BowComponent->StartUsing(Held);
-		return;
-	}
-	PlaceBlock();
+	StartUseItem();
 }
 
 void AFirstPersonCharacter::OnInteractReleased()
@@ -731,18 +720,22 @@ void AFirstPersonCharacter::HideBlockOutline()
 
 void AFirstPersonCharacter::StartAttack()
 {
-	// Mace preuzima lijevu tipku: ne kopa i ne udara melee (Terraria noMelee)
-	if (MaceComponent && UMaceComponent::IsMace(GetSelectedItemType()))
+	// Predmet koji napada sam (buzdovan, Terraria noMelee) preuzima lijevu tipku: ne kopa i ne udara melee
+	const EItemType Held = GetSelectedItemType();
+	const FItemDefinition* HeldDef = Registry && Held != EItemType::None ? Registry->GetItemDefinition(Held) : nullptr;
+	if (HeldDef && HeldDef->GetBehavior().StartAttack(*this))
 	{
-		MaceComponent->PressAttack();
+		AttackingItem = Held;
 		return;
 	}
 
 	// Always play swing animation on attack input
 	if (FirstPersonArmComponent)
 	{
-		FWeaponData Weapon = GetEquippedWeaponData();
-		FirstPersonArmComponent->PlaySwingAnimation(Weapon.GetCooldown() * 0.6f);
+		float Damage = 0.f;
+		float Cooldown = 0.f;
+		GetEquippedAttack(Damage, Cooldown);
+		FirstPersonArmComponent->PlaySwingAnimation(Cooldown * 0.6f);
 	}
 
 	// PRIORITY 1: Attack creature if in range
@@ -761,10 +754,13 @@ void AFirstPersonCharacter::StartAttack()
 
 void AFirstPersonCharacter::StopAttack()
 {
-	if (MaceComponent)
+	// Napad predmeta zavrsava predmet koji ga je poceo, i kad je u ruci vec drugi
+	const FItemDefinition* AttackingDef = Registry && AttackingItem != EItemType::None ? Registry->GetItemDefinition(AttackingItem) : nullptr;
+	if (AttackingDef)
 	{
-		MaceComponent->ReleaseAttack();
+		AttackingDef->GetBehavior().StopAttack(*this);
 	}
+	AttackingItem = EItemType::None;
 
 	// Pustena tipka resetira progres i brise pukotinu
 	if (MiningComponent)
@@ -773,18 +769,32 @@ void AFirstPersonCharacter::StopAttack()
 	}
 }
 
-void AFirstPersonCharacter::PlaceBlock()
+void AFirstPersonCharacter::StartUseItem()
 {
-	if (!VoxelWorld || !IsValid(CurrentlyLookedAtBlock) || !InventoryComponent)
+	if (!VoxelWorld || !InventoryComponent)
 	{
 		return;
 	}
-
-	// Interakcija s blokom ima prednost pred postavljanjem (Minecraft semantika);
-	// radi i praznom rukom jer dolazi prije provjera hotbar slota
-	if (TryInteractWithFocusedBlock())
+	// Minecraft.startUseItem: najprije klik na blok pod nisanom (useItemOn), pa Item.use u zrak (luk)
+	if (IsValid(CurrentlyLookedAtBlock) && UseItemOnFocusedBlock())
 	{
 		return;
+	}
+	const int32 HeldIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
+	FInventorySlot Held = InventoryComponent->GetSlot(HeldIndex);
+	const FItemDefinition* HeldDef = Registry && !Held.IsEmpty() ? Registry->GetItemDefinition(Held.ItemType) : nullptr;
+	if (HeldDef)
+	{
+		HeldDef->GetBehavior().Use(*this, Held);
+	}
+}
+
+bool AFirstPersonCharacter::UseItemOnFocusedBlock()
+{
+	// Prozor bloka (radni stol, pec, skrinja, rezac kamena) ima prednost; otvaranje iz ponasanja bloka ceka menue
+	if (TryInteractWithFocusedBlock())
+	{
+		return true;
 	}
 
 	// Znak (SignBlock.useItemOn, pa useWithoutItem): boja na tekst ili prozor za upis. Kao u
@@ -800,143 +810,71 @@ void AFirstPersonCharacter::PlaceBlock()
 			{
 				InventoryComponent->SetSlot(UInventoryComponent::HotbarStartIndex + SelectedItemIndex,
 					HeldSlot.Quantity > 1 ? HeldSlot.ItemType : EItemType::None, HeldSlot.Quantity - 1);
-				return;
+				return true;
 			}
 			if (Use == ESignUse::OpenEditor)
 			{
 				OpenSignEditor(SignPos, bFront);
-				return;
+				return true;
 			}
 		}
 	}
 
-	// Polica, gramofon i ukrasna posuda (useItemOn): hrpa iz ruke (polica je zamijeni cijelu, polje po tocki pogotka)
+	// Blok pod nisanom (useItemOn, pa useWithoutItem): polica, gramofon, posuda, kompostiste, tegla, bundeva, zvono,
+	// poluga, gumb, vrata. Igrac koji drzi Shift i predmet preskace blok (isSecondaryUseActive)
+	const int32 HeldIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
+	FInventorySlot Held = InventoryComponent->GetSlot(HeldIndex);
+	const auto StoreHeld = [this, HeldIndex](const FInventorySlot& Slot)
 	{
-		const int32 HeldIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
-		FInventorySlot Held = InventoryComponent->GetSlot(HeldIndex);
-		if (!(bDescendHeld && !Held.IsEmpty())
-			&& VoxelWorld->UseItemOn(CurrentlyLookedAtBlock->GridPosition, CurrentHitLocation, CurrentHitNormal, Held))
+		const FInventorySlot Old = InventoryComponent->GetSlot(HeldIndex);
+		if (Old.ItemType != Slot.ItemType || Old.Quantity != Slot.Quantity)
 		{
-			InventoryComponent->SetSlot(HeldIndex, Held.IsEmpty() ? EItemType::None : Held.ItemType, Held.IsEmpty() ? 0 : Held.Quantity);
-			return;
+			InventoryComponent->SetSlot(HeldIndex, Slot.ItemType, Slot.Quantity);
+		}
+	};
+	if (!(bDescendHeld && !Held.IsEmpty()))
+	{
+		FBlockUseContext BlockContext;
+		BlockContext.LookDirection = FirstPersonCameraComponent ? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector();
+		BlockContext.HitLocation = (CurrentHitLocation - VoxelWorld->GetActorLocation()) / AVoxelWorld::BlockSize;
+		BlockContext.HitNormal = CurrentHitNormal;
+		BlockContext.Player = this;
+		const bool bUsed = VoxelWorld->UseBlock(CurrentlyLookedAtBlock->GridPosition, Held, BlockContext);
+		StoreHeld(Held);
+		if (bUsed)
+		{
+			return true;
 		}
 	}
 
-	// Kompostiste i tegla (useItemOn, pa useWithoutItem); Shift s predmetom preskace blok kao kod znaka
+	// Item.useOn: ponasanje predmeta u ruci (sjekira, lopata, kostano brasno, sace, jaje, postavljanje bloka)
+	const FItemDefinition* ItemDef = Registry && !Held.IsEmpty() ? Registry->GetItemDefinition(Held.ItemType) : nullptr;
+	if (!ItemDef)
 	{
-		const FInventorySlot HeldSlot = InventoryComponent->GetSlot(UInventoryComponent::HotbarStartIndex + SelectedItemIndex);
-		if (!(bDescendHeld && !HeldSlot.IsEmpty()) && UseBlockWithHeldItem(CurrentlyLookedAtBlock->GridPosition))
-		{
-			return;
-		}
-		// useWithoutItem s tockom pogotka: zvono zazvoni klik po pravoj strani; klik po drugoj ide dalje (postavljanje)
-		if (!(bDescendHeld && !HeldSlot.IsEmpty())
-			&& VoxelWorld->UseBlockAt(CurrentlyLookedAtBlock->GridPosition,
-				FirstPersonCameraComponent ? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector(),
-				CurrentHitLocation, CurrentHitNormal))
-		{
-			return;
-		}
+		return false;
 	}
-
-	// Blok koji na klik mijenja sam sebe (poluga, gumb) takoder ima prednost
-	if (VoxelWorld->UseBlockAt(CurrentlyLookedAtBlock->GridPosition,
-		FirstPersonCameraComponent ? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector()))
-	{
-		return;
-	}
-
-	// Dohvati selektirani hotbar slot
-	int32 HotbarSlotIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
-	FInventorySlot Slot = InventoryComponent->GetSlot(HotbarSlotIndex);
-
-	if (Slot.IsEmpty())
-	{
-		return; // Prazan slot
-	}
-
-	// Kostano brasno (BoneMealItem.useOn): blok koji naraste potrosi jedno, inace se nista ne dogodi
-	if (Slot.ItemType == EItemType::BoneMeal)
-	{
-		if (VoxelWorld->ApplyBoneMeal(CurrentlyLookedAtBlock->GridPosition))
-		{
-			InventoryComponent->SetSlot(HotbarSlotIndex, Slot.Quantity > 1 ? Slot.ItemType : EItemType::None, Slot.Quantity - 1);
-		}
-		return;
-	}
-
-	// Sace (HoneycombItem.useOn): bakar dobije vosak i potrosi se jedno
-	if (Slot.ItemType == EItemType::Honeycomb)
-	{
-		if (VoxelWorld->ApplyHoneycomb(CurrentlyLookedAtBlock->GridPosition))
-		{
-			InventoryComponent->SetSlot(HotbarSlotIndex, Slot.Quantity > 1 ? Slot.ItemType : EItemType::None, Slot.Quantity - 1);
-		}
-		return;
-	}
-
-	// Predmet koji djeluje na blok (sjekira guli deblo), prije postavljanja
-	const FIntVector UseFace(FMath::RoundToInt(CurrentHitNormal.X), FMath::RoundToInt(CurrentHitNormal.Y), FMath::RoundToInt(CurrentHitNormal.Z));
-	// Jaje za stvaranje (SpawnEggItem.useOn): vrsta stvaratelju ili stvorenje na kliknutom bloku; uspjeh trosi jedno
-	bool bConsumeEgg = false;
-	if (VoxelWorld->UseSpawnEgg(CurrentlyLookedAtBlock->GridPosition, Slot.ItemType, UseFace, bConsumeEgg))
-	{
-		if (bConsumeEgg)
-		{
-			InventoryComponent->SetSlot(HotbarSlotIndex, Slot.Quantity > 1 ? Slot.ItemType : EItemType::None, Slot.Quantity - 1);
-		}
-		return;
-	}
-	if (VoxelWorld->UseItemOnBlock(CurrentlyLookedAtBlock->GridPosition, Slot.ItemType, UseFace,
-		FirstPersonCameraComponent ? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector()))
-	{
-		return;
-	}
-
-	// Provjeri može li se item postaviti kao blok
-	if (!Registry || !Registry->CanItemBePlaced(Slot.ItemType))
-	{
-		return;
-	}
-
-	// Izračunaj poziciju novog bloka na temelju normale
-	FIntVector CurrentGridPos = CurrentlyLookedAtBlock->GridPosition;
-	FIntVector NormalOffset(
-		FMath::RoundToInt(CurrentHitNormal.X),
-		FMath::RoundToInt(CurrentHitNormal.Y),
-		FMath::RoundToInt(CurrentHitNormal.Z)
-	);
-	FIntVector NewBlockPos = CurrentGridPos + NormalOffset;
-
-	// Postavi novi blok. Koji blok i u kojem stanju odlucuje svijet (baklja
-	// bira pod ili zid prema kliknutoj stranici i pogledu, kao u Minecraftu).
-	const FVector LookDirection = FirstPersonCameraComponent
-		? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector();
+	FItemUseOnContext Context;
+	Context.ClickedPos = CurrentlyLookedAtBlock->GridPosition;
+	Context.ClickedFace = FIntVector(FMath::RoundToInt(CurrentHitNormal.X), FMath::RoundToInt(CurrentHitNormal.Y), FMath::RoundToInt(CurrentHitNormal.Z));
+	Context.ClickLocation = (CurrentHitLocation - VoxelWorld->GetActorLocation()) / AVoxelWorld::BlockSize;
+	Context.LookDirection = FirstPersonCameraComponent ? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector();
+	Context.bSecondaryUse = bDescendHeld;
+	Context.Player = this;
+	const EItemType UsedItem = Held.ItemType;
 	// Kliknuta trava se zamijeni (BlockPlaceContext), pa predmet zavrsi na njenom mjestu
-	const FIntVector PlacedPos = VoxelWorld->GetPlacePosition(CurrentGridPos, NormalOffset, Slot.ItemType);
-	const bool bPlaced = VoxelWorld->PlaceItemAt(NewBlockPos, Slot.ItemType, NormalOffset, LookDirection, &CurrentHitLocation, bDescendHeld);
-	if (bPlaced)
+	const FIntVector PlacedPos = VoxelWorld->GetPlacePosition(Context.ClickedPos, Context.ClickedFace, UsedItem);
+	const EBlockUseResult Result = ItemDef->GetBehavior().UseOn(*VoxelWorld, Context, Held);
+	if (Result == EBlockUseResult::Pass)
 	{
-		// SignItem.updateCustomBlockEntityTag: postavljen znak odmah otvara upis prednje strane
-		if (VoxelWorld->GetSignData(PlacedPos))
-		{
-			OpenSignEditor(PlacedPos, true);
-		}
-
-		// Oduzmi item iz hotbar slota
-		int32 NewQuantity = Slot.Quantity - 1;
-		if (NewQuantity > 0)
-		{
-			InventoryComponent->SetSlot(HotbarSlotIndex, Slot.ItemType, NewQuantity);
-		}
-		else
-		{
-			InventoryComponent->SetSlot(HotbarSlotIndex, EItemType::None, 0);
-		}
-
-		UE_LOG(LogMinecraftClone, Log, TEXT("Placed block at (%d, %d, %d), remaining: %d"),
-			PlacedPos.X, PlacedPos.Y, PlacedPos.Z, NewQuantity);
+		return false;
 	}
+	StoreHeld(Held);
+	// SignItem.updateCustomBlockEntityTag: postavljen znak odmah otvara upis prednje strane
+	if (Result == EBlockUseResult::Success && Registry->CanItemBePlaced(UsedItem) && VoxelWorld->GetSignData(PlacedPos))
+	{
+		OpenSignEditor(PlacedPos, true);
+	}
+	return true;
 }
 
 void AFirstPersonCharacter::ScrollInventory(const FInputActionValue& Value)
@@ -1144,33 +1082,6 @@ void AFirstPersonCharacter::ApplyScreenInputMode(bool bUIMode)
 		PC->SetShowMouseCursor(false);
 		PC->SetInputMode(FInputModeGameOnly());
 	}
-}
-
-bool AFirstPersonCharacter::UseBlockWithHeldItem(const FIntVector& Pos)
-{
-	if (!VoxelWorld || !InventoryComponent)
-	{
-		return false;
-	}
-	const int32 HotbarSlotIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
-	const FInventorySlot Slot = InventoryComponent->GetSlot(HotbarSlotIndex);
-	int32 Consumed = 0;
-	EItemType Returned = EItemType::None;
-	if (!VoxelWorld->UseBlockWithItem(Pos, Slot.IsEmpty() ? EItemType::None : Slot.ItemType, Consumed, Returned))
-	{
-		return false;
-	}
-	if (Consumed > 0)
-	{
-		const int32 Left = Slot.Quantity - Consumed;
-		InventoryComponent->SetSlot(HotbarSlotIndex, Left > 0 ? Slot.ItemType : EItemType::None, FMath::Max(Left, 0));
-	}
-	// FlowerPotBlock.useWithoutItem: player.addItem, a ako ne stane, player.drop
-	if (Returned != EItemType::None && InventoryComponent->AddItem(Returned, 1) > 0)
-	{
-		AItemDrop::SpawnItemDrop(this, Returned, GetActorLocation() + GetActorForwardVector() * 50.f);
-	}
-	return true;
 }
 
 bool AFirstPersonCharacter::TryInteractWithFocusedBlock()
@@ -1393,18 +1304,13 @@ ACreatureBase* AFirstPersonCharacter::MeleeTrace() const
 	return nullptr;
 }
 
-FWeaponData AFirstPersonCharacter::GetEquippedWeaponData() const
+void AFirstPersonCharacter::GetEquippedAttack(float& OutDamage, float& OutCooldown) const
 {
-	if (!InventoryComponent)
-	{
-		return FWeaponData(); // Fist default
-	}
-
-	// Get item from current hotbar slot
-	int32 HotbarSlotIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
-	FInventorySlot CurrentSlot = InventoryComponent->GetSlot(HotbarSlotIndex);
-
-	return UWeaponDataLibrary::GetWeaponData(CurrentSlot.ItemType);
+	const EItemType Held = GetSelectedItemType();
+	const FItemDefinition* Def = Registry && Held != EItemType::None ? Registry->GetItemDefinition(Held) : nullptr;
+	OutDamage = Def ? Def->GetAttackDamage() : (float)ItemAttributes::PlayerBaseAttackDamage;
+	const float AttackSpeed = Def ? Def->GetAttackSpeed() : (float)ItemAttributes::PlayerBaseAttackSpeed;
+	OutCooldown = AttackSpeed > 0.f ? 1.f / AttackSpeed : 0.25f;
 }
 
 float AFirstPersonCharacter::CalculateDamageMultiplier(float CooldownProgress) const
@@ -1421,9 +1327,9 @@ void AFirstPersonCharacter::PerformMeleeAttack()
 {
 	const float CurrentTime = GetWorld()->GetTimeSeconds();
 
-	// Get equipped weapon data
-	FWeaponData Weapon = GetEquippedWeaponData();
-	const float Cooldown = Weapon.GetCooldown();
+	float Damage = 0.f;
+	float Cooldown = 0.f;
+	GetEquippedAttack(Damage, Cooldown);
 
 	// Calculate time since last attack
 	const float TimeSinceAttack = CurrentTime - LastAttackTime;
@@ -1458,7 +1364,7 @@ void AFirstPersonCharacter::PerformMeleeAttack()
 	const float DamageMultiplier = CalculateDamageMultiplier(CooldownProgress);
 
 	// Calculate final damage
-	const float FinalDamage = Weapon.Damage * DamageMultiplier;
+	const float FinalDamage = Damage * DamageMultiplier;
 
 	// Apply damage
 	const bool bKilled = Target->TakeDamage(FinalDamage);
@@ -1470,7 +1376,7 @@ void AFirstPersonCharacter::PerformMeleeAttack()
 	}
 
 	// Knockback: osnovnih 0.4 bloka/tick + 0.5 za sprint-hit (vanilla zahtijeva
-	// napunjen cooldown >= 84.8%). Mnozitelj oruzja je 1.0 po vanilli.
+	// napunjen cooldown >= 84.8%); oruzje ga ne mijenja.
 	const bool bSprintHit = bIsSprinting
 		&& CooldownProgress >= UCombatLibrary::SprintAttackChargeThreshold;
 
@@ -1479,7 +1385,6 @@ void AFirstPersonCharacter::PerformMeleeAttack()
 	{
 		KnockbackStrength += UCombatLibrary::SprintKnockbackBonus;
 	}
-	KnockbackStrength *= Weapon.KnockbackMultiplier;
 
 	// Smjer je yaw pogleda (vanilla sprint-knockback smjer), a ne razlika
 	// pozicija - inace odbacivanje skrene kad je mob postrance u kapsuli
@@ -1513,10 +1418,10 @@ void AFirstPersonCharacter::PerformMeleeAttack()
 	}
 
 	UE_LOG(LogMinecraftClone, Log,
-		TEXT("Melee hit %s for %.1f damage (weapon: %s, multiplier: %.2f, knockback: %.2f b/t%s)"),
+		TEXT("Melee hit %s for %.1f damage (item: %s, multiplier: %.2f, knockback: %.2f b/t%s)"),
 		*Target->GetName(),
 		FinalDamage,
-		Weapon.bIsWeapon ? TEXT("Sword") : TEXT("Fist"),
+		*StaticEnum<EItemType>()->GetNameStringByValue((int64)GetSelectedItemType()),
 		DamageMultiplier,
 		KnockbackStrength,
 		bSprintHit ? TEXT(", sprint") : TEXT(""));

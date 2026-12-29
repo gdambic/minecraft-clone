@@ -4,7 +4,7 @@
 #include "BlockType.h"
 #include "ItemType.h"
 #include "BiomeDefinition.h"
-#include "ToolData.h"
+#include "ItemComponents.h"
 #include "BlockSoundTypes.h"
 #include "BlockModel.h"
 #include "CraftingRecipe.h"
@@ -12,6 +12,7 @@
 #include "BlockDefinition.generated.h"
 
 class FBlockBehavior;
+class FItemBehavior;
 
 /**
  * Vrsta interakcije bloka na desni klik (JSON polje "interaction").
@@ -100,7 +101,8 @@ enum class EBlockBehavior : uint8
 	Bell,               // BellBlock: pod, strop, jedan ili dva zida; desni klik po pravoj strani zazvoni i zaljulja tijelo (shaking, nije Minecraftovo)
 	Skull,              // SkullBlock (glava moba): rotation (16 smjerova) prema igracu; bez uvjeta opstanka
 	WallSkull,          // WallSkullBlock: facing od prvog vodoravnog susjeda koji nije zamjenjiv; ne otpada kad ga nestane
-	BuddingAmethyst     // BuddingAmethystBlock: u nasumicnom ticku na susjednoj stranici nastane ili naraste pupoljak ametista
+	BuddingAmethyst,    // BuddingAmethystBlock: u nasumicnom ticku na susjednoj stranici nastane ili naraste pupoljak ametista
+	Pumpkin             // PumpkinBlock: skare je izrezbare u "shearsCarve" prema kliknutoj stranici
 };
 
 /**
@@ -282,27 +284,12 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	float TimeToDestroy = 1.5f;
 
 	/**
-	 * Klasa alata koja ubrzava kopanje ovog bloka (JSON "toolClass":
-	 * "axe"/"pickaxe"/"shovel"). None = nijedan alat ne pomaže.
-	 */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
-	EToolClass ToolClass = EToolClass::None;
-
-	/**
-	 * Zahtijeva li blok pravi alat za drop (Minecraft "canHarvest", JSON
-	 * "requiresTool"). Bez njega kopanje traje 5/1.5 puta dulje i blok se
-	 * razbije bez dropa.
+	 * Zahtijeva li blok pravi alat za drop (Minecraftov requiresCorrectToolForDrops, JSON "requiresTool"). Pravi
+	 * alat odlucuje komponenta alata predmeta (Tool.isCorrectForDrops, oznake mineable i incorrect_for_*_tool); bez
+	 * njega kopanje traje 5/1.5 puta dulje i blok se razbije bez dropa.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
 	bool bRequiresTool = false;
-
-	/**
-	 * Najmanja razina alata koja ostavlja drop (JSON "requiredToolTier":
-	 * "Stone"/"Iron"/"Diamond"); vrijedi samo uz "requiresTool". None = bilo
-	 * koji alat prave klase.
-	 */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
-	EToolTier RequiredToolTier = EToolTier::None;
 
 	/**
 	 * Sound grupa bloka (JSON "soundGroup": "stone"/"wood"/"gravel"/"grass"/
@@ -907,6 +894,35 @@ struct MINECRAFTCLONE_API FItemDefinition
 	/** Slika strijele u letu (JSON "projectileTexture"): /Game/Items/Textures/T_Projectile_<ime>, 32x32 */
 	UPROPERTY()
 	FString ProjectileTexture;
+
+	/** Ponasanje predmeta ("behavior" u Generated/ItemComponents.json, Minecraftova klasa predmeta); None = osnova ili BlockItem */
+	FName BehaviorName;
+
+	/** Instanca ponasanja (FItemBehavior::Create); registar je napravi za svaki predmet */
+	TSharedPtr<FItemBehavior> ItemBehavior;
+
+	const FItemBehavior& GetBehavior() const { return *ItemBehavior; }
+
+	/** Komponenta TOOL (Generated/ItemComponents.json); nevaljana = predmet kopa kao ruka */
+	TSharedPtr<const FToolComponent> Tool;
+
+	/** Komponenta WEAPON */
+	TOptional<FWeaponComponent> Weapon;
+
+	/** Komponenta ATTRIBUTE_MODIFIERS (steta i brzina napada) */
+	FItemAttributeModifiers AttributeModifiers;
+
+	/** Steta udarca s predmetom u glavnoj ruci: atribut attack_damage igraca (osnova 1) s modifikatorima predmeta */
+	float GetAttackDamage() const
+	{
+		return (float)AttributeModifiers.Compute(ItemAttributes::AttackDamage, ItemAttributes::PlayerBaseAttackDamage, ItemAttributes::MainHand);
+	}
+
+	/** Udaraca u sekundi: atribut attack_speed igraca (osnova 4) s modifikatorima predmeta */
+	float GetAttackSpeed() const
+	{
+		return (float)AttributeModifiers.Compute(ItemAttributes::AttackSpeed, ItemAttributes::PlayerBaseAttackSpeed, ItemAttributes::MainHand);
+	}
 
 	/** Je li definicija validna */
 	bool IsValid() const { return ItemType != EItemType::None; }

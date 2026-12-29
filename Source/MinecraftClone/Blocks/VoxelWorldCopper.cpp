@@ -1,6 +1,6 @@
-// Bakar (Docs/PLAN_AllBlocks.md, dio 9a): oksidacija u nasumicnom ticku (ChangeOverTimeBlock.changeOverTime),
-// struganje oksidacije i skidanje voska sjekirom (AxeItem.evaluateNewBlockState), vosak od saca
-// (HoneycombItem.useOn) i cestice voska i struganja (ParticleUtils.spawnParticlesOnBlockFaces, GlowParticle),
+// Bakar (Docs/PLAN_AllBlocks.md, dio 9a): oksidacija u nasumicnom ticku (ChangeOverTimeBlock.changeOverTime) i
+// cestice voska i struganja (ParticleUtils.spawnParticlesOnBlockFaces, GlowParticle); sjekira i sace su ponasanja
+// predmeta (FAxeItem, FHoneycombItem),
 // prepisano iz bytecodea 1.21.11. Bakreni oblici (dio 9b) koriste postojeca ponasanja; pravila druge polovice vrata
 // i bakrene skrinje su u ChangeCopperBlock i VoxelWorldContainers.cpp. Testovi su u Tests/CopperTest.cpp i Tests/CopperShapeTest.cpp.
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
@@ -8,7 +8,6 @@
 #include "VoxelWorld.h"
 #include "CopperBlock.h"
 #include "BlockRegistry.h"
-#include "ToolData.h"
 
 using namespace VoxelGrid;
 
@@ -32,47 +31,6 @@ int32 AVoxelWorld::GetCopperAge(EBlockType Type) const
 void AVoxelWorld::ChangeCopperBlock(const FIntVector& Pos, const FBlockDefinition& Def, EBlockType NewType)
 {
 	WeatheringCopper::ChangeBlock(*this, Pos, Def, NewType);
-}
-
-bool AVoxelWorld::UseAxeOnCopper(const FIntVector& Pos, EItemType Item)
-{
-	// AxeItem.evaluateNewBlockState, nakon guljenja: prethodni stupanj oksidacije (item.axe.scrape, dogadaj 3005),
-	// inace inacica bez voska (item.axe.wax_off, dogadaj 3004)
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(GetBlockTypeAt(Pos)) : nullptr;
-	if (!Def || !UToolDataLibrary::IsCorrectTool(Item, EToolClass::Axe))
-	{
-		return false;
-	}
-	if (Def->WeatheringPrevious != EBlockType::Air)
-	{
-		ChangeCopperBlock(Pos, *Def, Def->WeatheringPrevious);
-		PlayEventSoundAt(Pos, TEXT("item.axe.scrape"));
-		SpawnCopperParticles(Pos, ECopperParticle::Scrape);
-		return true;
-	}
-	if (Def->UnwaxedBlock != EBlockType::Air)
-	{
-		ChangeCopperBlock(Pos, *Def, Def->UnwaxedBlock);
-		PlayEventSoundAt(Pos, TEXT("item.axe.wax_off"));
-		SpawnCopperParticles(Pos, ECopperParticle::WaxOff);
-		return true;
-	}
-	return false;
-}
-
-bool AVoxelWorld::ApplyHoneycomb(FIntVector Pos)
-{
-	// HoneycombItem.useOn: blok iz WAXABLES postane inacica s voskom (withPropertiesOf), dogadaj 3003 (cestice WAX_ON i
-	// item.honeycomb.wax_on); bez toga PASS i sace se ne trosi
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(GetBlockTypeAt(Pos)) : nullptr;
-	if (!Def || Def->WaxedBlock == EBlockType::Air)
-	{
-		return false;
-	}
-	ChangeCopperBlock(Pos, *Def, Def->WaxedBlock);
-	SpawnCopperParticles(Pos, ECopperParticle::WaxOn);
-	PlayEventSoundAt(Pos, TEXT("item.honeycomb.wax_on"));
-	return true;
 }
 
 void AVoxelWorld::SpawnCopperParticles(const FIntVector& Pos, ECopperParticle Kind)

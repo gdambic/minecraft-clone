@@ -104,6 +104,16 @@ class FComposterBlock : public FBlockBehavior
 public:
 	virtual void OnPlace(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State) const override;
 	virtual void Tick(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State) const override;
+
+	/** useItemOn: predmet iz COMPOSTABLES ide u kompostiste dok nije spremno; puno (7) klik potrosi bez predmeta */
+	virtual EBlockUseResult UseItemOn(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FInventorySlot& InOutHeld,
+		const FBlockUseContext& Context) const override;
+
+	/** useWithoutItem: spremno kompostiste daje kostano brasno (extractProduce), inace klik ide dalje */
+	virtual bool UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const override;
+
+	/** ComposterBlock.addItem: razina raste sa sansom predmeta (prazno kompostiste uvijek); true = razina je porasla */
+	static bool AddItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, const FBlockDefinition& Def, uint16 State, float Chance);
 };
 
 /** FlowerPotBlock: oko-cvijet u tegli se otvara i zatvara po dobu dana */
@@ -111,6 +121,13 @@ class FFlowerPotBlock : public FBlockBehavior
 {
 public:
 	virtual void RandomTick(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FRandomStream& Random) const override;
+
+	/** useItemOn: blok predmeta koji ima teglu (POTTED_BY_CONTENT) ide u praznu teglu; puna tegla klik potrosi */
+	virtual EBlockUseResult UseItemOn(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FInventorySlot& InOutHeld,
+		const FBlockUseContext& Context) const override;
+
+	/** useWithoutItem: biljka ide igracu (player.addItem, a ako ne stane player.drop), tegla ostane prazna */
+	virtual bool UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const override;
 };
 
 /** SpawnerBlock: sadrzaj (BaseSpawner, s kasnjenjem) nastaje kad se blok postavi */

@@ -6,6 +6,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "ItemType.h"
 
 #if !UE_BUILD_SHIPPING
 
@@ -16,6 +17,7 @@
 class AVoxelWorld;
 class AFirstPersonCharacter;
 class UBlockRegistry;
+struct FInventorySlot;
 
 class FVoxelTest : public TSharedFromThis<FVoxelTest>
 {
@@ -42,6 +44,16 @@ protected:
 
 	/** "[OZNAKA] test GOTOVO: neuspjelih provjera N -> OK" ili "-> FAIL" */
 	void Finish() const;
+
+	/**
+	 * Item.useOn jednog predmeta Item na blok Pos, kao desni klik kad ga blok ne potrosi (sjekira, lopata, sace, jaje).
+	 * true = klik je potrosen (i FAIL jajeta); OutHeld = hrpa od jednog predmeta nakon klika
+	 */
+	bool ItemUseOn(const FIntVector& Pos, EItemType Item, const FIntVector& Face = FIntVector::ZeroValue,
+		const FVector& Look = FVector::ForwardVector, FInventorySlot* OutHeld = nullptr);
+
+	/** BlockBehaviour.useItemOn bloka na Pos s jednim predmetom Item u ruci (skare na bundevi); true = SUCCESS */
+	bool BlockUseItemOn(const FIntVector& Pos, EItemType Item, const FIntVector& Face, const FVector& Look);
 
 	/** Pozove Fn nakon Delay sekundi ako svijet jos postoji; test zivi dok se ne izvrsi zadnji zakazani poziv */
 	void Schedule(float Delay, TFunction<void()> Fn);

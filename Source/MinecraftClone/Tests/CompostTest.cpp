@@ -7,6 +7,7 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BlockRegistry.h"
+#include "BlockBehavior.h"
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
@@ -88,7 +89,7 @@ float FCompostTest::Run(const TArray<FString>& Args)
 		const FBox Outline = World->GetBlockOutlineBox(EBlockType::FlowerPot, 0);
 		const float PotPixels = Outline.GetSize().Z / VoxelConstants::BlockSize * 16.f;
 		Check(Composter->Behavior == EBlockBehavior::Composter && Composter->GetNumStates() == 9 && FMath::IsNearlyEqual(Composter->TimeToDestroy, 0.9f)
-			&& Composter->ToolClass == EToolClass::Axe && !Composter->bFullCube
+			&& Registry->HasBlockTag(Composter->BlockType, TEXT("mineable/axe")) && !Composter->bFullCube
 			&& Pot->Behavior == EBlockBehavior::FlowerPot && Pot->PottedPlant == EBlockType::Air && Pot->TimeToDestroy == 0.f
 			&& FMath::IsNearlyEqual(PotPixels, 6.f, 0.01f),
 			FString::Printf(TEXT("kompostiste: razina %d (9), kopanje %.2f s (0.90); tegla: kopanje %.2f s (0), obris visok %.2f piksela (6)"),
@@ -249,7 +250,7 @@ float FCompostTest::Run(const TArray<FString>& Args)
 			for (int32 Trial = 0; Trial < Trials; Trial++)
 			{
 				World->SetBlockStateAt(Pos, LevelState(1));
-				Rises += World->AddCompost(Pos, *Composter, LevelState(1), Registry->GetCompostChance(Case.Key)) && Level(Pos) == 2 ? 1 : 0;
+				Rises += FComposterBlock::AddItem(*World, Pos, *Composter, LevelState(1), Registry->GetCompostChance(Case.Key)) && Level(Pos) == 2 ? 1 : 0;
 			}
 			const double Share = (double)Rises / Trials;
 			const double Sigma = FMath::Sqrt(Case.Value * (1.0 - Case.Value) / Trials);
@@ -319,10 +320,20 @@ float FCompostTest::Run(const TArray<FString>& Args)
 		}
 		const int32 Hand = UInventoryComponent::HotbarStartIndex + Player->SelectedItemIndex;
 		Inventory->SetSlot(Hand, EItemType::OakSapling, 3);
-		const bool bPlayerIn = Player->UseBlockWithHeldItem(Pos);
+		// Desni klik lika na blok: hrpa iz odabranog polja, a sto blok vrati ide igracu (GiveItemToPlayer)
+		const auto UseWithHand = [&]()
+		{
+			FInventorySlot Held = Inventory->GetSlot(Hand);
+			FBlockUseContext Context;
+			Context.Player = Player.Get();
+			const bool bUsed = World->UseBlock(Pos, Held, Context);
+			Inventory->SetSlot(Hand, Held.ItemType, Held.Quantity);
+			return bUsed;
+		};
+		const bool bPlayerIn = UseWithHand();
 		const FInventorySlot AfterIn = Inventory->GetSlot(Hand);
 		Inventory->SetSlot(Hand, EItemType::Stone, 5);
-		const bool bPlayerOut = Player->UseBlockWithHeldItem(Pos);
+		const bool bPlayerOut = UseWithHand();
 		const int32 Saplings = Inventory->GetItemCount(EItemType::OakSapling);
 		const int32 Stones = Inventory->GetItemCount(EItemType::Stone);
 		Check(bPlayerIn && AfterIn.ItemType == EItemType::OakSapling && AfterIn.Quantity == 2 && bPlayerOut && Saplings == 1 && Stones == 5

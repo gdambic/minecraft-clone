@@ -209,6 +209,11 @@ public class BlockDump
 		{
 			return Long.toString((long) value);
 		}
+		if (Math.abs(value) >= 1e9)
+		{
+			// Float.MAX_VALUE (brzina maca na bambusu): Math.round bi ga srezao na Long.MAX_VALUE
+			return Double.toString(value);
+		}
 		return Double.toString(Math.round(value * 1e6) / 1e6);
 	}
 
@@ -397,6 +402,33 @@ public class BlockDump
 		Method entityCategory = method("net.minecraft.world.entity.EntityType", "getCategory");
 		Method categoryName = method("net.minecraft.world.entity.MobCategory", "getName");
 		Method categoryFriendly = method("net.minecraft.world.entity.MobCategory", "isFriendly");
+		// Alat (komponenta TOOL): pravila po skupu blokova (oznaka ili popis) s brzinom i pravom na plijen, brzina
+		// izvan pravila; oruzje (WEAPON) i modifikatori atributa (ATTRIBUTE_MODIFIERS: steta i brzina napada)
+		String components = "net.minecraft.core.component.DataComponents";
+		Object toolComponent = field(components, "TOOL").get(null);
+		Method toolRules = method("net.minecraft.world.item.component.Tool", "rules");
+		Method toolDefaultSpeed = method("net.minecraft.world.item.component.Tool", "defaultMiningSpeed");
+		Method toolDamagePerBlock = method("net.minecraft.world.item.component.Tool", "damagePerBlock");
+		Method ruleBlocks = method("net.minecraft.world.item.component.Tool$Rule", "blocks");
+		Method ruleSpeed = method("net.minecraft.world.item.component.Tool$Rule", "speed");
+		Method ruleCorrect = method("net.minecraft.world.item.component.Tool$Rule", "correctForDrops");
+		Method holderSetKey = method("net.minecraft.core.HolderSet", "unwrapKey");
+		Method holderSetStream = method("net.minecraft.core.HolderSet", "stream");
+		Method holderValue = method("net.minecraft.core.Holder", "value");
+		Method holderKey = method("net.minecraft.core.Holder", "unwrapKey");
+		Method tagLocation = method("net.minecraft.tags.TagKey", "location");
+		Object weaponComponent = field(components, "WEAPON").get(null);
+		Method weaponDamage = method("net.minecraft.world.item.component.Weapon", "itemDamagePerAttack");
+		Method weaponDisable = method("net.minecraft.world.item.component.Weapon", "disableBlockingForSeconds");
+		Object attributesComponent = field(components, "ATTRIBUTE_MODIFIERS").get(null);
+		Method attributeEntries = method("net.minecraft.world.item.component.ItemAttributeModifiers", "modifiers");
+		Method entryAttribute = method("net.minecraft.world.item.component.ItemAttributeModifiers$Entry", "attribute");
+		Method entryModifier = method("net.minecraft.world.item.component.ItemAttributeModifiers$Entry", "modifier");
+		Method entrySlot = method("net.minecraft.world.item.component.ItemAttributeModifiers$Entry", "slot");
+		Method modifierAmount = method("net.minecraft.world.entity.ai.attributes.AttributeModifier", "amount");
+		Method modifierOperation = method("net.minecraft.world.entity.ai.attributes.AttributeModifier", "operation");
+		Field operationName = field("net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation", "name");
+		Method slotName = method("net.minecraft.world.entity.EquipmentSlotGroup", "getSerializedName");
 
 		try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(Paths.get(argv[1]), StandardCharsets.UTF_8)))
 		{
@@ -697,6 +729,69 @@ public class BlockDump
 						+ ",\"height\":" + number((Float) entityHeight.invoke(entityType))
 						+ ",\"category\":" + quote(categoryName.invoke(category))
 						+ ",\"friendly\":" + categoryFriendly.invoke(category) + "}");
+				}
+				Object tool = componentGet.invoke(itemComponents.invoke(item), toolComponent);
+				if (tool != null)
+				{
+					out.print(",\"tool\":{\"defaultMiningSpeed\":" + number((Float) toolDefaultSpeed.invoke(tool))
+						+ ",\"damagePerBlock\":" + toolDamagePerBlock.invoke(tool) + ",\"rules\":[");
+					boolean firstRule = true;
+					for (Object rule : (List<?>) toolRules.invoke(tool))
+					{
+						out.print(firstRule ? "{" : ",{");
+						firstRule = false;
+						Object blocks = ruleBlocks.invoke(rule);
+						java.util.Optional<?> tag = (java.util.Optional<?>) holderSetKey.invoke(blocks);
+						if (tag.isPresent())
+						{
+							out.print("\"tag\":" + quote(tagLocation.invoke(tag.get())));
+						}
+						else
+						{
+							List<String> ids = new ArrayList<>();
+							for (Object holder : ((java.util.stream.Stream<?>) holderSetStream.invoke(blocks)).toList())
+							{
+								ids.add(getKey.invoke(blockRegistry, holderValue.invoke(holder)).toString());
+							}
+							out.print("\"blocks\":" + strings(ids));
+						}
+						java.util.Optional<?> speed = (java.util.Optional<?>) ruleSpeed.invoke(rule);
+						if (speed.isPresent())
+						{
+							out.print(",\"speed\":" + number((Float) speed.get()));
+						}
+						java.util.Optional<?> correct = (java.util.Optional<?>) ruleCorrect.invoke(rule);
+						if (correct.isPresent())
+						{
+							out.print(",\"correctForDrops\":" + correct.get());
+						}
+						out.print("}");
+					}
+					out.print("]}");
+				}
+				Object weapon = componentGet.invoke(itemComponents.invoke(item), weaponComponent);
+				if (weapon != null)
+				{
+					out.print(",\"weapon\":{\"itemDamagePerAttack\":" + weaponDamage.invoke(weapon)
+						+ ",\"disableBlockingForSeconds\":" + number((Float) weaponDisable.invoke(weapon)) + "}");
+				}
+				Object attributes = componentGet.invoke(itemComponents.invoke(item), attributesComponent);
+				List<?> entries = attributes != null ? (List<?>) attributeEntries.invoke(attributes) : List.of();
+				if (!entries.isEmpty())
+				{
+					out.print(",\"attributeModifiers\":[");
+					boolean firstEntry = true;
+					for (Object entry : entries)
+					{
+						Object modifier = entryModifier.invoke(entry);
+						Object attributeKey = ((java.util.Optional<?>) holderKey.invoke(entryAttribute.invoke(entry))).orElseThrow();
+						out.print((firstEntry ? "" : ",") + "{\"attribute\":" + quote(keyIdentifier.invoke(attributeKey))
+							+ ",\"amount\":" + number((Double) modifierAmount.invoke(modifier))
+							+ ",\"operation\":" + quote(operationName.get(modifierOperation.invoke(modifier)))
+							+ ",\"slot\":" + quote(slotName.invoke(entrySlot.invoke(entry))) + "}");
+						firstEntry = false;
+					}
+					out.print("]");
 				}
 				if (compostables.containsKey(item))
 				{

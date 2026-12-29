@@ -82,7 +82,7 @@ float FBellTest::Run(const TArray<FString>& Args)
 		TArray<FString> Wrong;
 		const auto Expect = [&Wrong](bool bOk, const TCHAR* What) { if (!bOk) { Wrong.Add(What); } };
 		Expect(Bell->Behavior == EBlockBehavior::Bell && Bell->GetNumStates() == 64, TEXT("ponasanje i 64 stanja"));
-		Expect(FMath::IsNearlyEqual(Bell->TimeToDestroy, 7.5f) && Bell->ToolClass == EToolClass::Pickaxe && !Bell->bRequiresTool, TEXT("kopanje"));
+		Expect(FMath::IsNearlyEqual(Bell->TimeToDestroy, 7.5f) && Registry->HasBlockTag(Bell->BlockType, TEXT("mineable/pickaxe")) && !Bell->bRequiresTool, TEXT("kopanje"));
 		Expect(!Bell->bFullCube && !Bell->bBlocksLight && Bell->bHasCollision, TEXT("oblik"));
 		Expect(Bell->BellPivot.Equals(FVector3f(8.f, 12.f, 8.f)), TEXT("tocka ljuljanja"));
 		Expect(Bell->ModelIndexByName.Contains(TEXT("body")) && Bell->ModelIndexByName.Contains(TEXT("bell_floor"))

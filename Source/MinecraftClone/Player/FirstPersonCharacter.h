@@ -4,7 +4,6 @@
 #include "GameFramework/Character.h"
 #include "BlockType.h"
 #include "ItemType.h"
-#include "WeaponData.h"
 #include "InventoryComponent.h"
 #include "FirstPersonCharacter.generated.h"
 
@@ -225,13 +224,6 @@ public:
 	/** Desni klik na rezac kamena na Pos (StonecutterBlock.useWithoutItem): otvori njegov prozor. False ako na Pos nije rezac. */
 	bool OpenStonecutterAt(const FIntVector& Pos);
 
-	/**
-	 * Desni klik predmetom iz odabranog polja na kompostiste ili teglu na Pos (AVoxelWorld::UseBlockWithItem):
-	 * potroseni predmet ode iz ruke, a biljka iz tegle ide u inventar (Player.addItem, a sto ne stane ispadne).
-	 * True = klik je potrosen.
-	 */
-	bool UseBlockWithHeldItem(const FIntVector& Pos);
-
 	/** Prozor rezaca kamena (za testove) */
 	UInventoryScreenWidget* GetStonecutterScreen() const { return StonecutterScreen; }
 
@@ -345,8 +337,11 @@ protected:
 	/** Execute melee attack on target creature */
 	void PerformMeleeAttack();
 
-	/** Get weapon data for currently equipped item */
-	FWeaponData GetEquippedWeaponData() const;
+	/**
+	 * Steta i trajanje punjenja udarca predmetom u ruci (Player.getAttackStrengthDelay: 20 / attack_speed tickova);
+	 * prazna ruka ima osnovne atribute igraca
+	 */
+	void GetEquippedAttack(float& OutDamage, float& OutCooldown) const;
 
 	/** Calculate damage multiplier based on cooldown progress (Minecraft formula) */
 	float CalculateDamageMultiplier(float CooldownProgress) const;
@@ -372,11 +367,20 @@ protected:
 	void StartAttack();
 	void StopAttack();
 
-	/** Place block on looked-at face */
-	void PlaceBlock();
+	/** Desni klik (Minecraft.startUseItem): klik na blok pod nisanom, a kad ga nista ne potrosi Item.use (luk) */
+	void StartUseItem();
 
-	/** Desna tipka: s lukom u ruci napinjanje (nakon interakcije s blokom), inace PlaceBlock */
+	/**
+	 * Desni klik na blok pod nisanom (ServerPlayerGameMode.useItemOn): prozor bloka, useItemOn i useWithoutItem bloka,
+	 * pa Item.useOn predmeta u ruci. true = klik je potrosen
+	 */
+	bool UseItemOnFocusedBlock();
+
+	/** Desna tipka: StartUseItem */
 	void OnInteractPressed();
+
+	/** Predmet koji je preuzeo lijevu tipku (buzdovan); None = napad je kopanje ili udarac */
+	EItemType AttackingItem = EItemType::None;
 
 	/** Pustena desna tipka: luk ispali strijelu */
 	void OnInteractReleased();

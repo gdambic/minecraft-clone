@@ -394,6 +394,7 @@ proces se nakon testova sam ugasi da se log flusha.
 | `AFallingBlock` | Blok koji pada (šljunak): privremeni objekt umjesto bloka, korake mu daje tick blokova u `AVoxelWorld` |
 | `UBowComponent` | Luk na liku (Minecraftov BowItem): desna tipka napinje, puštanje ispali strijelu jačine iz tickova napinjanja; usporava kretanje i sužava vidno polje (Docs/PLAN_Bow.md) |
 | `AArrowProjectile` | Strijela u letu (AbstractArrow): 20 tickova u sekundi u jedinicama mreže, pogađa kutije kolizije blokova i stvorenja, zabije se, nestane nakon 1200 tickova, igrač je pokupi |
+| `FItemBehavior` | Ponašanje predmeta (Minecraftova klasa `Item`): `UseOn` (klik na blok), `Use` (klik u zrak), `StartAttack` (buzdovan); bira ga `behavior` iz `Generated/ItemComponents.json` (`FItemBehavior::Create` u `ItemBehavior.cpp`), predmet koji postavlja blok je `FBlockItem`. Komponente alata, oružja i atributa (`FToolComponent`, `FItemAttributeModifiers`) su u `ItemComponents.h` |
 | `FBlockEntity` | Sadržaj bloka (Minecraft BlockEntity, `BlockEntity.h`): osnova i podklase po vrsti (spremnik s poljima iz `containerSize`, škrinja s poklopcem, bačva, peć, gramofon, posuda, znak, stvaratelj, zvono), provjera vrste `CastBlockEntity<T>`; stvara ga ponašanje bloka (`NewBlockEntity`), čuva `AVoxelWorld` po položaju bloka; tick, ispadanje i uklanjanje su virtualne metode (`BlockEntity.cpp`, `SpawnerBlockEntity.cpp`), a promjena (`SetChanged`) javlja prikazu u svijetu da se izgradi iznova |
 | `FLootTable` | Minecraftova tablica plijena bloka iz `Content/Data/LootTables` (bazeni, unosi, uvjeti, funkcije); `AVoxelWorld::GetBlockDrops` je zove pri lomu (`LootTable.h`) |
 | `UFurnaceScreenWidget` | Prozor peći; bez WBP-a, stablo widgeta slaže u C++-u |
@@ -419,11 +420,11 @@ proces se nakon testova sam ugasi da se log flusha.
 // EItemType: None, Dirt, Stone, Grass, OakLog, BirchLog, OakSapling, BirchSapling, ...
 //   podzemlje: Cobblestone, Deepslate, CobbledDeepslate, Granite, Diorite, Tuff, Flint, Coal,
 //   RawIron, RawCopper, RawGold, Redstone, LapisLazuli, Diamond, Emerald, Torch
-//   krampe: StonePickaxe, CopperPickaxe, IronPickaxe, GoldenPickaxe, DiamondPickaxe (brzine i razine u ToolData.cpp)
+//   krampe: StonePickaxe, CopperPickaxe, IronPickaxe, GoldenPickaxe, DiamondPickaxe (brzine i razine u komponenti alata, ItemComponents.json)
 //   poluge: CopperIngot, IronIngot, GoldIngot (taljenjem sirove rude u peci)
 //   Furnace, Charcoal (deblo istaljeno u peci; gori i sluzi kao ugljen)
 //   sjekire, lopate i macevi: <Wooden|Stone|Copper|Iron|Golden|Diamond><Axe|Shovel|Sword>
-//   (brzina kopanja u ToolData.cpp, steta i brzina napada u WeaponData.cpp)
+//   (brzina kopanja, steta i brzina napada su komponente iz jara u Generated/ItemComponents.json)
 //   luk i strijele (Docs/PLAN_Bow.md): RawTin, TinIngot, BronzeIngot, TinBow, BronzeBow, GoldenBow, Arrow, Feather
 //   (EBlockType: TinOre, DeepslateTinOre; kositar i bronca nisu Minecraftovi)
 //   gradevine po nacrtu: GreenWool, BlackWool, GrayWool, SmoothStoneSlab, StoneButton, Lever, OakSign, RedstoneTorch
@@ -480,7 +481,7 @@ iz jara, čita `FVegetationGenerator::Build`. `layers`, `features`, `disks` i `g
 - Lukovi, strijela, pero, kositar i bronca (Docs/PLAN_Bow.md) imaju slike u `Resources/Textures/Custom/` (obični PNG-ovi koje korisnik zamjenjuje svojima); nedostajuće privremene napravi `python Scripts/make_custom_textures.py` iz jara (nikad ne pregazi postojeću), a Tools > MinecraftClone > Import Custom Textures (`Scripts/import_custom_textures.py`) ih uveze (luk ima i `T_Item_<Luk>_Pulling0..2`, strijela `T_Projectile_<ime>`) i izgradi materijale rude. Luk u `Items.json` ima `bowPower` (brzina hica punim lukom), strijela `arrowDamage` (osnovna šteta) i `projectileTexture`. Recepti koji nisu iz jara (lukovi, bronca, taljenje kositra) su u `GAME_RECIPES` u `build_block_data.py`, a kositrena ruda u `EXTRA_FEATURES` u `build_underground_config.py`
 - Teksture peći, sličice njezinog prozora (`Content/UI/Furnace`), sličice prozora rezača kamena (`Content/UI/Stonecutter`) i zvuk vatre uvozi Tools > MinecraftClone > Import Furnace (`Scripts/import_furnace_assets.py`)
 - `Content/Data/Structures/` - nacrti građevina (paleta blokova sa stanjima + slojevi odozdo prema gore). Piše ih `python Scripts/grabcraft_import.py <adresa na grabcraft.com>`, koji skine JSON nacrta i prevede imena blokova tablicom `RULES`; nepoznato ime je greška i nacrt se ne zapisuje. Teksture blokova za građevine uvozi Tools > MinecraftClone > Import Structure Blocks (`Scripts/import_structure_blocks.py`); novi blok = enum, `Blocks.json`, redak u toj skripti i redak u `RULES` (Docs/PLAN_Structures.md)
-- `Content/Data/Generated/` - `Blocks.json`, `Items.json` i `BlockSounds.json` za blokove koje ruka ne piše: `python Scripts/build_block_data.py` (gotovi koraci su u popisu `STEPS` u skripti) ih napiše iz Minecraftovog registra i jara (uz to dopiše vrste na kraj `EBlockType`, `EItemType` i `EBlockSoundGroup`, prepiše cijelu mapu `Content/Data/Recipes` i upiše teksture u `Intermediate/MinecraftData/block_textures.json`). Igra ih čita iza ručno pisanih datoteka. Teksture, materijale i ikone uvozi Tools > MinecraftClone > Import Block Textures (`Scripts/import_block_textures.py`), zvukove Import Block Sounds. Redoslijed: `minecraft_data.py`, `build_block_data.py`, `build_loot_tables.py`, build, uvoz u editoru
+- `Content/Data/Generated/` - `Blocks.json`, `Items.json` i `BlockSounds.json` za blokove koje ruka ne piše: `python Scripts/build_block_data.py` (gotovi koraci su u popisu `STEPS` u skripti) ih napiše iz Minecraftovog registra i jara (uz to dopiše vrste na kraj `EBlockType`, `EItemType` i `EBlockSoundGroup`, prepiše cijelu mapu `Content/Data/Recipes` i upiše teksture u `Intermediate/MinecraftData/block_textures.json`). Uz to piše `ItemComponents.json` (ponašanje i komponente alata, oružja i atributa za sve predmete igre, i ručno pisane) i oznake alata u `BlockTags.json`. Skripte čitaju Minecraft 1.21.11 (`MINECRAFT_VERSION` u `minecraft_data.py`), ne najnoviju instaliranu verziju. Igra ih čita iza ručno pisanih datoteka. Teksture, materijale i ikone uvozi Tools > MinecraftClone > Import Block Textures (`Scripts/import_block_textures.py`), zvukove Import Block Sounds. Redoslijed: `minecraft_data.py`, `build_block_data.py`, `build_loot_tables.py`, build, uvoz u editoru
 - `Content/Data/LootTables/<id bloka>.json` - Minecraftove tablice plijena, prepisane iz jara nepromijenjene (`python Scripts/build_loot_tables.py`, nakon `python Scripts/minecraft_data.py`); tablicu bloka (i posuđenu, npr. zidna baklja ima tablicu baklje) čita iz `registry.json`. Blok bez tablice ispusti jedan `dropItemType` (Limestone); Bedrock ne ispusti ništa. Tablice stvorenja (`ENTITY_TABLES` u skripti, svinja i ovca, s tablicama na koje upućuju) su u `LootTables/Entities/<put>.json`; stvorenje navodi svoju (`ACreatureBase::GetLootTableId`) i ispusti je pri smrti
 - `Content/Data/Recipes/` - recepti, svi prevedeni iz jara (`build_block_data.py`; ručno se ne pišu) (JSON, file-per-recipe): izrada (`shaped`/`shapeless`; ključ je `"item"` ili popis `"items"` koji se smiju miješati; uzorak vrijedi i zrcalno, kao u Minecraftu) i taljenje (`"type": "smelting"`, datoteke `smelting_*.json`)
 - Podaci iz Minecraftovog koda: `python Scripts/minecraft_data.py` pokrene Minecraft iz lokalnog jara (`Scripts/minecraft_dump/BlockDump.java`, refleksijom preko Mojangovih mappingsa) i u `Intermediate/MinecraftData/registry.json` ispiše svaki blok i svako stanje: klasu, čvrstoću, zvuk, svjetlo, obris, koliziju, čvrste stranice i predmet. Odatle se čitaju vrijednosti koje u jaru nisu u JSON-u
@@ -586,13 +587,15 @@ void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems = true, EItemTy
 // Sto ispadne kaze tablica plijena bloka za predmet kojim je razbijen (bez Fortunea i Silk Toucha)
 void AVoxelWorld::GetBlockDrops(EBlockType Type, uint16 State, EItemType Tool, TArray<FLootDrop>& Out, FRandomStream* Random = nullptr);
 
-// Drop i alat (Blocks.json): "requiresTool" + "requiredToolTier" (Stone/Iron/Diamond) =
-// slabijim alatom se blok razbije bez dropa;
+// Drop i alat: blok s "requiresTool" (Blocks.json) bez pravog alata se razbije bez dropa;
 // "timeToDestroy" = vrijeme kopanja rukom = Minecraftova cvrstoca * 1.5 (zemlja 0.75, deblo 3.0);
 // 0 = puca trenutno (baklja), negativno = ne moze se iskopati (Bedrock).
-// Razine alata su u ToolData.cpp.
-static bool UToolDataLibrary::CanHarvest(EItemType Item, EToolClass BlockToolClass,
-                                         bool bBlockRequiresTool, EToolTier RequiredTier);
+// Brzinu i pravi alat daje komponenta alata predmeta (Minecraftov Tool, Items/ItemComponents.h) po oznakama
+// mineable/* i incorrect_for_*_tool iz BlockTags.json; stetu i brzinu napada modifikatori atributa.
+// Komponente pise build_block_data.py u Content/Data/Generated/ItemComponents.json.
+float FToolComponent::GetMiningSpeed(EBlockType Type) const;
+bool FToolComponent::IsCorrectForDrops(EBlockType Type) const;
+float FItemDefinition::GetAttackDamage() const;   // attack_damage igraca (1) s modifikatorima predmeta
 
 // Letenje (Docs/PLAN_Flying.md): dvostruki Space pali/gasi let, Space gore,
 // Shift dolje, Ctrl sprint (i na tlu). UVoxelCharacterMovement u letu racuna

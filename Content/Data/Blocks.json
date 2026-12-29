@@ -4,7 +4,6 @@
     "dropItemType": "Dirt",
     "placeableFromItem": "Dirt",
     "timeToDestroy": 0.75,
-    "toolClass": "shovel",
     "soundGroup": "Gravel",
     "displayName": "Dirt",
     "material": "/Game/Blocks/Materials/MI_Dirt.MI_Dirt"
@@ -14,7 +13,6 @@
     "dropItemType": "Andesite",
     "placeableFromItem": "Andesite",
     "timeToDestroy": 2.25,
-    "toolClass": "pickaxe",
     "soundGroup": "Stone",
     "displayName": "Andesite",
     "material": "/Game/Blocks/Materials/MI_Andesite.MI_Andesite",
@@ -25,7 +23,6 @@
     "dropItemType": "Basalt",
     "placeableFromItem": "Basalt",
     "timeToDestroy": 1.875,
-    "toolClass": "pickaxe",
     "soundGroup": "Basalt",
     "displayName": "Basalt",
     "material": "/Game/Blocks/Materials/MI_Basalt.MI_Basalt"
@@ -35,7 +32,6 @@
     "dropItemType": "Limestone",
     "placeableFromItem": "Limestone",
     "timeToDestroy": 3.0,
-    "toolClass": "pickaxe",
     "soundGroup": "Stone",
     "displayName": "Limestone",
     "material": "/Game/Blocks/Materials/MI_Limestone.MI_Limestone"
@@ -45,7 +41,6 @@
     "dropItemType": "Cobblestone",
     "placeableFromItem": "Stone",
     "timeToDestroy": 2.25,
-    "toolClass": "pickaxe",
     "soundGroup": "Stone",
     "displayName": "Stone",
     "material": "/Game/Blocks/Materials/MI_Stone.MI_Stone",
@@ -56,7 +51,6 @@
     "dropItemType": "Grass",
     "placeableFromItem": "Grass",
     "timeToDestroy": 0.9,
-    "toolClass": "shovel",
     "soundGroup": "Grass",
     "displayName": "Grass",
     "biomeTint": "grass",
@@ -68,7 +62,6 @@
     "dropItemType": "OakLog",
     "placeableFromItem": "OakLog",
     "timeToDestroy": 3.0,
-    "toolClass": "axe",
     "soundGroup": "Wood",
     "displayName": "Oak Log",
     "material": "/Game/Blocks/Materials/MI_OakLog.MI_OakLog",
@@ -86,7 +79,6 @@
     "dropItemType": "BirchLog",
     "placeableFromItem": "BirchLog",
     "timeToDestroy": 3.0,
-    "toolClass": "axe",
     "soundGroup": "Wood",
     "displayName": "Birch Log",
     "material": "/Game/Blocks/Materials/MI_BirchLog.MI_BirchLog",
@@ -104,7 +96,6 @@
     "dropItemType": "OakPlanks",
     "placeableFromItem": "OakPlanks",
     "timeToDestroy": 3.0,
-    "toolClass": "axe",
     "soundGroup": "Wood",
     "displayName": "Oak Planks",
     "material": "/Game/Blocks/Materials/MI_OakPlanks.MI_OakPlanks"
@@ -114,7 +105,6 @@
     "dropItemType": "BirchPlanks",
     "placeableFromItem": "BirchPlanks",
     "timeToDestroy": 3.0,
-    "toolClass": "axe",
     "soundGroup": "Wood",
     "displayName": "Birch Planks",
     "material": "/Game/Blocks/Materials/MI_BirchPlanks.MI_BirchPlanks"
@@ -124,7 +114,6 @@
     "dropItemType": "CraftingTable",
     "placeableFromItem": "CraftingTable",
     "timeToDestroy": 3.75,
-    "toolClass": "axe",
     "soundGroup": "Wood",
     "displayName": "Crafting Table",
     "material": "/Game/Blocks/Materials/MI_CraftingTable.MI_CraftingTable",
@@ -135,7 +124,6 @@
     "dropItemType": "Calcite",
     "placeableFromItem": "Calcite",
     "timeToDestroy": 1.125,
-    "toolClass": "pickaxe",
     "soundGroup": "Stone",
     "displayName": "Calcite",
     "material": "/Game/Blocks/Materials/MI_Calcite.MI_Calcite"
@@ -145,7 +133,6 @@
     "dropItemType": "Gravel",
     "placeableFromItem": "Gravel",
     "timeToDestroy": 0.9,
-    "toolClass": "shovel",
     "soundGroup": "Gravel",
     "displayName": "Gravel",
     "material": "/Game/Blocks/Materials/MI_Gravel.MI_Gravel",
@@ -156,7 +143,6 @@
     "dropItemType": "Cobblestone",
     "placeableFromItem": "Cobblestone",
     "timeToDestroy": 3.0,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Cobblestone",
@@ -167,7 +153,6 @@
     "dropItemType": "CobbledDeepslate",
     "placeableFromItem": "Deepslate",
     "timeToDestroy": 4.5,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Deepslate",
@@ -178,7 +163,6 @@
     "dropItemType": "CobbledDeepslate",
     "placeableFromItem": "CobbledDeepslate",
     "timeToDestroy": 5.25,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Cobbled Deepslate",
@@ -198,7 +182,6 @@
     "dropItemType": "Granite",
     "placeableFromItem": "Granite",
     "timeToDestroy": 2.25,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Granite",
@@ -209,7 +192,6 @@
     "dropItemType": "Diorite",
     "placeableFromItem": "Diorite",
     "timeToDestroy": 2.25,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Diorite",
@@ -220,7 +202,6 @@
     "dropItemType": "Tuff",
     "placeableFromItem": "Tuff",
     "timeToDestroy": 2.25,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Tuff",
@@ -231,7 +212,6 @@
     "dropItemType": "Coal",
     "placeableFromItem": "None",
     "timeToDestroy": 4.5,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Coal Ore",
@@ -242,7 +222,6 @@
     "dropItemType": "Coal",
     "placeableFromItem": "None",
     "timeToDestroy": 6.75,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Deepslate Coal Ore",
@@ -253,168 +232,140 @@
     "dropItemType": "RawIron",
     "placeableFromItem": "None",
     "timeToDestroy": 4.5,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Iron Ore",
-    "material": "/Game/Blocks/Materials/MI_IronOre.MI_IronOre",
-    "requiredToolTier": "Stone"
+    "material": "/Game/Blocks/Materials/MI_IronOre.MI_IronOre"
   },
   {
     "blockType": "DeepslateIronOre",
     "dropItemType": "RawIron",
     "placeableFromItem": "None",
     "timeToDestroy": 6.75,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Deepslate Iron Ore",
-    "material": "/Game/Blocks/Materials/MI_DeepslateIronOre.MI_DeepslateIronOre",
-    "requiredToolTier": "Stone"
+    "material": "/Game/Blocks/Materials/MI_DeepslateIronOre.MI_DeepslateIronOre"
   },
   {
     "blockType": "CopperOre",
     "dropItemType": "RawCopper",
     "placeableFromItem": "None",
     "timeToDestroy": 4.5,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Copper Ore",
-    "material": "/Game/Blocks/Materials/MI_CopperOre.MI_CopperOre",
-    "requiredToolTier": "Stone"
+    "material": "/Game/Blocks/Materials/MI_CopperOre.MI_CopperOre"
   },
   {
     "blockType": "DeepslateCopperOre",
     "dropItemType": "RawCopper",
     "placeableFromItem": "None",
     "timeToDestroy": 6.75,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Deepslate Copper Ore",
-    "material": "/Game/Blocks/Materials/MI_DeepslateCopperOre.MI_DeepslateCopperOre",
-    "requiredToolTier": "Stone"
+    "material": "/Game/Blocks/Materials/MI_DeepslateCopperOre.MI_DeepslateCopperOre"
   },
   {
     "blockType": "GoldOre",
     "dropItemType": "RawGold",
     "placeableFromItem": "None",
     "timeToDestroy": 4.5,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Gold Ore",
-    "material": "/Game/Blocks/Materials/MI_GoldOre.MI_GoldOre",
-    "requiredToolTier": "Iron"
+    "material": "/Game/Blocks/Materials/MI_GoldOre.MI_GoldOre"
   },
   {
     "blockType": "DeepslateGoldOre",
     "dropItemType": "RawGold",
     "placeableFromItem": "None",
     "timeToDestroy": 6.75,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Deepslate Gold Ore",
-    "material": "/Game/Blocks/Materials/MI_DeepslateGoldOre.MI_DeepslateGoldOre",
-    "requiredToolTier": "Iron"
+    "material": "/Game/Blocks/Materials/MI_DeepslateGoldOre.MI_DeepslateGoldOre"
   },
   {
     "blockType": "RedstoneOre",
     "dropItemType": "Redstone",
     "placeableFromItem": "None",
     "timeToDestroy": 4.5,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Redstone Ore",
-    "material": "/Game/Blocks/Materials/MI_RedstoneOre.MI_RedstoneOre",
-    "requiredToolTier": "Iron"
+    "material": "/Game/Blocks/Materials/MI_RedstoneOre.MI_RedstoneOre"
   },
   {
     "blockType": "DeepslateRedstoneOre",
     "dropItemType": "Redstone",
     "placeableFromItem": "None",
     "timeToDestroy": 6.75,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Deepslate Redstone Ore",
-    "material": "/Game/Blocks/Materials/MI_DeepslateRedstoneOre.MI_DeepslateRedstoneOre",
-    "requiredToolTier": "Iron"
+    "material": "/Game/Blocks/Materials/MI_DeepslateRedstoneOre.MI_DeepslateRedstoneOre"
   },
   {
     "blockType": "LapisOre",
     "dropItemType": "LapisLazuli",
     "placeableFromItem": "None",
     "timeToDestroy": 4.5,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Lapis Lazuli Ore",
-    "material": "/Game/Blocks/Materials/MI_LapisOre.MI_LapisOre",
-    "requiredToolTier": "Stone"
+    "material": "/Game/Blocks/Materials/MI_LapisOre.MI_LapisOre"
   },
   {
     "blockType": "DeepslateLapisOre",
     "dropItemType": "LapisLazuli",
     "placeableFromItem": "None",
     "timeToDestroy": 6.75,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Deepslate Lapis Lazuli Ore",
-    "material": "/Game/Blocks/Materials/MI_DeepslateLapisOre.MI_DeepslateLapisOre",
-    "requiredToolTier": "Stone"
+    "material": "/Game/Blocks/Materials/MI_DeepslateLapisOre.MI_DeepslateLapisOre"
   },
   {
     "blockType": "DiamondOre",
     "dropItemType": "Diamond",
     "placeableFromItem": "None",
     "timeToDestroy": 4.5,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Diamond Ore",
-    "material": "/Game/Blocks/Materials/MI_DiamondOre.MI_DiamondOre",
-    "requiredToolTier": "Iron"
+    "material": "/Game/Blocks/Materials/MI_DiamondOre.MI_DiamondOre"
   },
   {
     "blockType": "DeepslateDiamondOre",
     "dropItemType": "Diamond",
     "placeableFromItem": "None",
     "timeToDestroy": 6.75,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Deepslate Diamond Ore",
-    "material": "/Game/Blocks/Materials/MI_DeepslateDiamondOre.MI_DeepslateDiamondOre",
-    "requiredToolTier": "Iron"
+    "material": "/Game/Blocks/Materials/MI_DeepslateDiamondOre.MI_DeepslateDiamondOre"
   },
   {
     "blockType": "EmeraldOre",
     "dropItemType": "Emerald",
     "placeableFromItem": "None",
     "timeToDestroy": 4.5,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Emerald Ore",
-    "material": "/Game/Blocks/Materials/MI_EmeraldOre.MI_EmeraldOre",
-    "requiredToolTier": "Iron"
+    "material": "/Game/Blocks/Materials/MI_EmeraldOre.MI_EmeraldOre"
   },
   {
     "blockType": "DeepslateEmeraldOre",
     "dropItemType": "Emerald",
     "placeableFromItem": "None",
     "timeToDestroy": 6.75,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Deepslate Emerald Ore",
-    "material": "/Game/Blocks/Materials/MI_DeepslateEmeraldOre.MI_DeepslateEmeraldOre",
-    "requiredToolTier": "Iron"
+    "material": "/Game/Blocks/Materials/MI_DeepslateEmeraldOre.MI_DeepslateEmeraldOre"
   },
   {
     "blockType": "Torch",
@@ -494,7 +445,6 @@
     "dropItemType": "Furnace",
     "placeableFromItem": "Furnace",
     "timeToDestroy": 5.25,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Furnace",
@@ -549,7 +499,6 @@
     "dropItemType": "SmoothStoneSlab",
     "placeableFromItem": "SmoothStoneSlab",
     "timeToDestroy": 3.0,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Smooth Stone Slab",
@@ -623,7 +572,6 @@
     "dropItemType": "StoneButton",
     "placeableFromItem": "StoneButton",
     "timeToDestroy": 0.75,
-    "toolClass": "pickaxe",
     "soundGroup": "Stone",
     "displayName": "Stone Button",
     "material": "/Game/Blocks/Materials/MI_StoneButton.MI_StoneButton",
@@ -962,7 +910,6 @@
     "dropItemType": "OakFence",
     "placeableFromItem": "OakFence",
     "timeToDestroy": 3.0,
-    "toolClass": "axe",
     "soundGroup": "Wood",
     "displayName": "Oak Fence",
     "behavior": "Fence",
@@ -1035,23 +982,19 @@
     "dropItemType": "RawTin",
     "placeableFromItem": "None",
     "timeToDestroy": 4.5,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Tin Ore",
-    "material": "/Game/Blocks/Materials/MI_TinOre.MI_TinOre",
-    "requiredToolTier": "Stone"
+    "material": "/Game/Blocks/Materials/MI_TinOre.MI_TinOre"
   },
   {
     "blockType": "DeepslateTinOre",
     "dropItemType": "RawTin",
     "placeableFromItem": "None",
     "timeToDestroy": 6.75,
-    "toolClass": "pickaxe",
     "requiresTool": true,
     "soundGroup": "Stone",
     "displayName": "Deepslate Tin Ore",
-    "material": "/Game/Blocks/Materials/MI_DeepslateTinOre.MI_DeepslateTinOre",
-    "requiredToolTier": "Stone"
+    "material": "/Game/Blocks/Materials/MI_DeepslateTinOre.MI_DeepslateTinOre"
   }
 ]

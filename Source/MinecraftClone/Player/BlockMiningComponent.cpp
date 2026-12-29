@@ -2,7 +2,6 @@
 #include "BlockRegistry.h"
 #include "BlockSoundLibrary.h"
 #include "MinecraftClone.h"
-#include "ToolData.h"
 #include "VoxelWorld.h"
 #include "Components/AudioComponent.h"
 #include "HAL/IConsoleManager.h"
@@ -109,44 +108,20 @@ float UBlockMiningComponent::GetBreakTime(FIntVector GridPos, EItemType HeldItem
 		return 0.0f;
 	}
 
-	// Minecraft model: pravi alat kopa brze za svoj mining speed, a blok koji
-	// alat zahtijeva bez njega traje dulje i ne ostavlja drop (canHarvest).
-	const bool bCorrectTool = UToolDataLibrary::IsCorrectTool(HeldItem, Def->ToolClass);
-	bool bCanHarvest = UToolDataLibrary::CanHarvest(HeldItem, Def->ToolClass, Def->bRequiresTool, Def->RequiredToolTier);
-	float MiningSpeed = bCorrectTool ? UToolDataLibrary::GetToolData(HeldItem).MiningSpeed : 1.0f;
-	const bool bSword = HeldItem == EItemType::WoodenSword || HeldItem == EItemType::StoneSword || HeldItem == EItemType::CopperSword
-		|| HeldItem == EItemType::IronSword || HeldItem == EItemType::GoldenSword || HeldItem == EItemType::DiamondSword;
-	// ShearsItem.createToolProperties (provjereno u bytecodeu): lisce 15, vuna 5, povijusa i svjetlucavi
-	// lisaj 2, ostalo 1 (paucina 15 dolazi s njom)
-	if (HeldItem == EItemType::Shears)
-	{
-		MiningSpeed = Registry->HasBlockTag(Type, TEXT("leaves")) ? 15.0f : Registry->HasBlockTag(Type, TEXT("wool")) ? 5.0f
-			: (Type == EBlockType::Vine || Type == EBlockType::GlowLichen) ? 2.0f : 1.0f;
-	}
-	// ToolMaterial.applySwordProperties (provjereno u bytecodeu): oznaka sword_instantly_mines brzinom Float.MAX_VALUE
-	// (bambus puca na prvi udarac), sword_efficient 1.5; plijen ne mijenja (overrideSpeed)
-	if (bSword && Registry->HasBlockTag(Type, TEXT("sword_instantly_mines")))
-	{
-		if (bOutCanHarvest)
-		{
-			*bOutCanHarvest = bCanHarvest;
-		}
-		return 0.0f;
-	}
-	if (bSword && Registry->HasBlockTag(Type, TEXT("sword_efficient")))
-	{
-		MiningSpeed = 1.5f;
-	}
-	// Mac i skare imaju pravilo minesAndDrops(paucina, 15) (ToolMaterial.applySwordProperties, ShearsItem.createToolProperties):
-	// kopaju je brzinom 15 i s njima ispusta plijen, iako paucina trazi alat
-	if ((bSword || HeldItem == EItemType::Shears) && Type == EBlockType::Cobweb)
-	{
-		MiningSpeed = 15.0f;
-		bCanHarvest = true;
-	}
+	// Player.getDestroySpeed i hasCorrectToolForDrops: brzinu i pravo na plijen daje komponenta alata predmeta
+	// (krampe po oznakama mineable i incorrect_for_*_tool, mac i skare paucinu, lisce i vunu), bez nje ruka
+	const FItemDefinition* Item = HeldItem != EItemType::None ? Registry->GetItemDefinition(HeldItem) : nullptr;
+	const FToolComponent* Tool = Item ? Item->Tool.Get() : nullptr;
+	const float MiningSpeed = Tool ? Tool->GetMiningSpeed(Type) : 1.0f;
+	const bool bCanHarvest = !Def->bRequiresTool || (Tool && Tool->IsCorrectForDrops(Type));
 	if (bOutCanHarvest)
 	{
 		*bOutCanHarvest = bCanHarvest;
+	}
+	// Oznaka sword_instantly_mines ima brzinu Float.MAX_VALUE (bambus puca na prvi udarac)
+	if (MiningSpeed >= TNumericLimits<float>::Max())
+	{
+		return 0.0f;
 	}
 
 	const float Seconds = Def->TimeToDestroy * (bCanHarvest ? 1.0f : WrongToolTimePenalty)

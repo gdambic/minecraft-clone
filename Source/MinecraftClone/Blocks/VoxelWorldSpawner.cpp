@@ -37,12 +37,6 @@ namespace
 			&& A.Min.Z < B.Max.Z - GTouchEpsilon && A.Max.Z > B.Min.Z + GTouchEpsilon;
 	}
 
-	/** Kutija stvorenja iz EntityType.getSpawnAABB: sredina dna na Feet, sirina i visina u blokovima */
-	FBox EntityBox(const FVector& Feet, float Width, float Height)
-	{
-		return FBox(FVector(Feet.X - Width * 0.5, Feet.Y - Width * 0.5, Feet.Z), FVector(Feet.X + Width * 0.5, Feet.Y + Width * 0.5, Feet.Z + Height));
-	}
-
 	/** RandomSource.nextGaussian (Marsaglia polar, kao java.util.Random) */
 	double NextGaussian(FRandomStream& Random)
 	{
@@ -100,71 +94,6 @@ TSubclassOf<ACreatureBase> AVoxelWorld::GetCreatureClass(FName Entity) const
 bool AVoxelWorld::HasCreatureClass(FName Entity) const
 {
 	return GetCreatureClass(Entity) != nullptr;
-}
-
-bool AVoxelWorld::UseSpawnEgg(const FIntVector& Clicked, EItemType Item, const FIntVector& ClickedFace, bool& bOutConsume)
-{
-	bOutConsume = false;
-	const FItemDefinition* ItemDef = Registry && Item != EItemType::None ? Registry->GetItemDefinition(Item) : nullptr;
-	if (!ItemDef || !ItemDef->SpawnEgg.IsValid())
-	{
-		return false;
-	}
-	const FSpawnEggDefinition& Egg = ItemDef->SpawnEgg;
-
-	// SpawnEggItem.useOn: stvaratelj (Spawner) dobije vrstu iz jajeta (setEntityId), jaje se potrosi
-	if (BehaviorByType[(uint16)GetBlockTypeAt(Clicked)] == EBlockBehavior::Spawner)
-	{
-		FSpawnerBlockEntity* Entity = CastBlockEntity<FSpawnerBlockEntity>(GetBlockEntity(Clicked));
-		if (!Entity)
-		{
-			return true;
-		}
-		Entity->Spawner.Entity = Egg.Entity;
-		Entity->SetChanged(*this, Clicked);
-		bOutConsume = true;
-		UE_LOG(LogVoxelBlocks, Log, TEXT("[SPAWNER] stvaratelj (%d, %d, %d) stvara %s"), Clicked.X, Clicked.Y, Clicked.Z, *Egg.Entity.ToString());
-		return true;
-	}
-
-	// Inace stvorenje na kliknutom bloku ako mu je kolizija prazna, a na susjedu do kliknute stranice ako nije
-	TArray<FBox> ClickedBoxes;
-	GetCellCollisionBoxes(Clicked, ClickedBoxes);
-	const FIntVector Target = ClickedBoxes.Num() == 0 ? Clicked : Clicked + ClickedFace;
-	const bool bOffsetYMore = Target != Clicked && ClickedFace == FIntVector(0, 0, 1);
-	const TSubclassOf<ACreatureBase> Class = GetCreatureClass(Egg.Entity);
-	if (!Class)
-	{
-		return true;
-	}
-
-	// EntityType.create + getYOffset: kutija stvorenja od vrha celije spusti se do kolizije u celiji (i onoj ispod
-	// kad je kliknuta gornja stranica), najvise 1 (2) bloka; stopala su na dnu celije + 1 + pomak
-	const FBox Start = EntityBox(FVector(Target.X, Target.Y, Target.Z + 0.5), Egg.Width, Egg.Height);
-	double Move = bOffsetYMore ? -2.0 : -1.0;
-	TArray<FBox> Boxes;
-	GetCellCollisionBoxes(Target, Boxes);
-	if (bOffsetYMore)
-	{
-		GetCellCollisionBoxes(Target - FIntVector(0, 0, 1), Boxes);
-	}
-	for (const FBox& Box : Boxes)
-	{
-		const bool bOverlapsXY = Box.Min.X < Start.Max.X - GTouchEpsilon && Box.Max.X > Start.Min.X + GTouchEpsilon
-			&& Box.Min.Y < Start.Max.Y - GTouchEpsilon && Box.Max.Y > Start.Min.Y + GTouchEpsilon;
-		if (bOverlapsXY && Box.Max.Z <= Start.Min.Z + GTouchEpsilon)
-		{
-			Move = FMath::Max(Move, Box.Max.Z - Start.Min.Z);
-		}
-	}
-	const double YOffset = 1.0 + Move;
-	// snapTo s nasumicnim kutom (Mth.wrapDegrees(random.nextFloat() * 360))
-	const float McYaw = FRotator::NormalizeAxis(SpawnerRandom.FRand() * 360.f);
-	if (SpawnCreatureAtFeet(Class, FVector(Target.X, Target.Y, Target.Z - 0.5 + YOffset), McYaw))
-	{
-		bOutConsume = true;
-	}
-	return true;
 }
 
 ACreatureBase* AVoxelWorld::SpawnCreatureAtFeet(TSubclassOf<ACreatureBase> Class, const FVector& Feet, float McYaw)

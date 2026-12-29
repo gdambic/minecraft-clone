@@ -94,7 +94,7 @@ void FBowTest::Begin()
 		for (const EBlockType Ore : { EBlockType::TinOre, EBlockType::DeepslateTinOre })
 		{
 			const FBlockDefinition* Def = BlockRegistry->GetBlockDefinition(Ore);
-			if (!Def || !Def->bRequiresTool || Def->RequiredToolTier != EToolTier::Stone || Def->DropItemType != EItemType::RawTin)
+			if (!Def || !Def->bRequiresTool || !(Registry->HasBlockTag(Def->BlockType, TEXT("incorrect_for_wooden_tool")) && !Registry->HasBlockTag(Def->BlockType, TEXT("incorrect_for_stone_tool"))) || Def->DropItemType != EItemType::RawTin)
 			{
 				Wrong.Add(StaticEnum<EBlockType>()->GetNameStringByValue((int64)Ore));
 			}

@@ -20,6 +20,7 @@ class ABlock;
 class UBlockRegistry;
 class FBlockBehavior;
 struct FBlockReplaceContext;
+struct FBlockUseContext;
 class UGameClockSubsystem;
 class AZombie;
 class AMobBase;
@@ -66,14 +67,6 @@ struct FBlockParticle
 	/** BaseAshSmokeParticle.getQuadSize: dim naraste u prvoj 1/32 trajanja; oblak stvorenja (ExplodeParticle) ne */
 	bool bGrowIn = true;
 	FLinearColor Color = FLinearColor::White;
-};
-
-/** Cestice na stranicama bakrenog bloka (LevelEventHandler 3003, 3004, 3005: WAX_ON, WAX_OFF, SCRAPE) */
-enum class ECopperParticle : uint8
-{
-	WaxOn,
-	WaxOff,
-	Scrape
 };
 
 
@@ -419,7 +412,7 @@ public:
 	 * pravilom "bonemeal" naraste, a cestice i zvuk dolaze kao Minecraftov dogadaj 1505. Vraca true ako se
 	 * brasno potrosilo. Voda (morska trava, koralji) nije blok u igri, pa je growWaterPlant izostavljen.
 	 */
-	bool ApplyBoneMeal(FIntVector Pos);
+	virtual bool ApplyBoneMeal(FIntVector Pos) override;
 
 	// === ZVONO (VoxelWorldBell.cpp, Docs/PLAN_AllBlocks.md, dio 9e) ===
 
@@ -507,6 +500,7 @@ public:
 	virtual FRandomStream& GetRandom() const override { return const_cast<FRandomStream&>(BlockTickRandom); }
 	virtual FRandomStream& GetSpawnerRandom() const override { return const_cast<FRandomStream&>(SpawnerRandom); }
 	virtual FRandomStream& GetParticleRandom() const override { return const_cast<FRandomStream&>(ParticleRandom); }
+	virtual FRandomStream& GetComposterRandom() const override { return const_cast<FRandomStream&>(ComposterRandom); }
 	virtual const UCraftingRecipeRegistry* GetRecipes() const override;
 
 	/** Block.popResource: dropovi rasuti do cetvrt bloka oko sredista celije */
@@ -654,15 +648,8 @@ public:
 	 */
 	bool UseItemOn(FIntVector Pos, const FVector& HitLocation, const FVector& HitNormal, FInventorySlot& InOutHeld);
 
-	/**
-	 * Desni klik predmetom na blok (Minecraftov Item.useOn): sjekira oguli deblo i
-	 * drvo u "strippedBlock" istog stanja (AxeItem), skare izrezbare bundevu ("shearsCarve",
-	 * PumpkinBlock.useItemOn). Vraca true ako je klik potrosen.
-	 */
-	bool UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector ClickedFace = FIntVector::ZeroValue, FVector LookDirection = FVector::ZeroVector);
-
-	/** HoneycombItem.useOn: bakar dobije vosak; true = sace se potrosi (VoxelWorldCopper.cpp) */
-	bool ApplyHoneycomb(FIntVector Pos);
+	virtual bool PlaceItem(const FIntVector& Clicked, const FIntVector& ClickedFace, EItemType Item, const FVector& LookDirection,
+		const TOptional<FVector>& ClickLocation, bool bSecondaryUse) override;
 
 	/**
 	 * Promijeni stanje bloka na Pos (vrsta ostaje ista): podaci, svjetlo koje
@@ -732,9 +719,15 @@ public:
 	// === KOMPOSTISTE I TEGLE (VoxelWorldComposter.cpp, Docs/PLAN_AllBlocks.md, dio 7d) ===
 
 	/**
-	 * Desni klik predmetom iz ruke na kompostiste ili teglu (ComposterBlock i FlowerPotBlock.useItemOn, pa
-	 * useWithoutItem). OutConsumed = koliko predmeta ode iz ruke, OutReturned = predmet koji igrac dobije
-	 * (biljka iz tegle). true = klik je potrosen i nista se dalje ne postavlja.
+	 * Desni klik na blok Pos s hrpom InOutHeld u ruci, dio ServerPlayerGameMode.useItemOn koji pripada bloku:
+	 * useItemOn bloka, a kad blok vrati TRY_WITH_EMPTY_HAND useWithoutItem. true = klik je potrosen. Igrac koji
+	 * drzi Shift i predmet preskace blok, pa ovo ne zove.
+	 */
+	bool UseBlock(FIntVector Pos, FInventorySlot& InOutHeld, const FBlockUseContext& Context);
+
+	/**
+	 * UseBlock s jednim predmetom Held (None = prazna ruka), bez igraca; za testove kompostista i tegle.
+	 * OutConsumed = koliko predmeta ode iz ruke, OutReturned = predmet koji bi igrac dobio (biljka iz tegle).
 	 */
 	bool UseBlockWithItem(FIntVector Pos, EItemType Held, int32& OutConsumed, EItemType& OutReturned);
 
@@ -747,13 +740,6 @@ public:
 	bool GetNowPlayingOverlay(FString& OutText, float& OutTicksLeft) const;
 
 	// === STVARATELJ (VoxelWorldSpawner.cpp, Docs/PLAN_AllBlocks.md, dio 7f) ===
-
-	/**
-	 * SpawnEggItem.useOn: jaje na stvaratelju mu zadaje vrstu (setEntityId), drugdje stvori stvorenje na kliknutom
-	 * bloku ili do njega (EntityType.spawn s pomakom po koliziji). false = predmet nije jaje; bOutConsume = jaje
-	 * se trosi (uspjeh), inace je klik potrosen bez ucinka (FAIL).
-	 */
-	bool UseSpawnEgg(const FIntVector& Clicked, EItemType Item, const FIntVector& ClickedFace, bool& bOutConsume);
 
 	/** Klasa stvorenja za vrstu iz jaja (sheep -> BP_Sheep iz MobSpawns, zombie -> ZombieClass); nullptr = igra je nema */
 	TSubclassOf<ACreatureBase> GetCreatureClass(FName Entity) const;
@@ -1414,11 +1400,7 @@ private:
 	/** Stupanj oksidacije bakrenog bloka, i s voskom (CopperChestBlock.weatherState); -1 = nije bakar */
 	int32 GetCopperAge(EBlockType Type) const;
 
-	/** AxeItem.evaluateNewBlockState: sjekira ostruze stupanj oksidacije ili skine vosak; true = blok se promijenio */
-	bool UseAxeOnCopper(const FIntVector& Pos, EItemType Item);
-
-	/** ParticleUtils.spawnParticlesOnBlockFaces: 3-5 cestica voska ili struganja na svakoj stranici bloka */
-	void SpawnCopperParticles(const FIntVector& Pos, ECopperParticle Kind);
+	virtual void SpawnCopperParticles(const FIntVector& Pos, ECopperParticle Kind) override;
 
 	/** GlowParticle s brzinom Speed (getRandomSpeedRanges) prije mnozenja providera */
 	void SpawnGlowParticle(ECopperParticle Kind, const FVector& Position, const FVector& Speed);
@@ -1494,14 +1476,11 @@ private:
 	/** BigDripleafBlock.placeWithRandomHeight: stabljika i list visine 2-5 koliko ima mjesta */
 	void PlaceBigDripleafWithRandomHeight(const FIntVector& Pos, const FIntVector& Direction);
 
-	/** ComposterBlock.addItem: razina raste sa sansom predmeta (prazno kompostiste uvijek); true = razina je porasla */
-	bool AddCompost(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State, float Chance);
+	virtual void PlayComposterFill(const FIntVector& Pos, bool bSuccess) override;
+	virtual void GiveItemToPlayer(AActor* Player, EItemType Item, const FIntVector& Pos) override;
 
-	/** ComposterBlock.handleFill (dogadaj 1500): zvuk punjenja i deset iskri iznad sadrzaja */
-	void PlayComposterFill(const FIntVector& Pos, bool bSuccess);
-
-	/** ComposterBlock.extractProduce: kostano brasno iskoci iznad kompostista, kompostiste se isprazni */
-	void ExtractComposterProduce(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State);
+	/** Zadnji predmet koji je blok dao bez igraca (GiveItemToPlayer); za testove */
+	EItemType LastGivenItem = EItemType::None;
 
 
 	/** Slucajnost kompostista (Minecraftov level.random); test ga postavlja za ponovljive brojke */
@@ -1526,7 +1505,7 @@ private:
 	 * Kolizijske kutije bloka na Pos u blokovima, u koordinatama mreze (celija X ide od X - 0.5 do X + 0.5);
 	 * kolizija po stanju iz dumpa, inace obris modela, inace puna kocka. Prolazan blok ne daje nista.
 	 */
-	void GetCellCollisionBoxes(const FIntVector& Pos, TArray<FBox>& Out);
+	virtual void GetCellCollisionBoxes(const FIntVector& Pos, TArray<FBox>& Out) override;
 
 	virtual bool NoCollision(const FBox& Box) override;
 	virtual bool IsSpawnUnobstructed(const FVector& Feet, const FBox& Box) override;

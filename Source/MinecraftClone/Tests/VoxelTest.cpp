@@ -3,6 +3,8 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BlockRegistry.h"
+#include "ItemBehavior.h"
+#include "ItemStack.h"
 #include "FirstPersonCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
@@ -48,6 +50,45 @@ void FVoxelTest::Log(const FString& Text) const
 void FVoxelTest::Warn(const FString& Text) const
 {
 	UE_LOG_REF(Category, Warning, TEXT("%s %s"), Tag, *Text);
+}
+
+bool FVoxelTest::ItemUseOn(const FIntVector& Pos, EItemType Item, const FIntVector& Face, const FVector& Look, FInventorySlot* OutHeld)
+{
+	const FItemDefinition* Def = Registry.IsValid() ? Registry->GetItemDefinition(Item) : nullptr;
+	if (!Def || !VoxelWorld.IsValid())
+	{
+		return false;
+	}
+	FItemUseOnContext Context;
+	Context.ClickedPos = Pos;
+	Context.ClickedFace = Face;
+	Context.LookDirection = Look;
+	FInventorySlot Held;
+	Held.ItemType = Item;
+	Held.Quantity = 1;
+	const EBlockUseResult Result = Def->GetBehavior().UseOn(*VoxelWorld, Context, Held);
+	if (OutHeld)
+	{
+		*OutHeld = Held;
+	}
+	return Result != EBlockUseResult::Pass;
+}
+
+bool FVoxelTest::BlockUseItemOn(const FIntVector& Pos, EItemType Item, const FIntVector& Face, const FVector& Look)
+{
+	const EBlockType Type = VoxelWorld.IsValid() ? VoxelWorld->GetBlockTypeAt(Pos) : EBlockType::Air;
+	const FBlockDefinition* Def = Type != EBlockType::Air && Registry.IsValid() ? Registry->GetBlockDefinition(Type) : nullptr;
+	if (!Def)
+	{
+		return false;
+	}
+	FBlockUseContext Context;
+	Context.LookDirection = Look;
+	Context.HitNormal = FVector(Face);
+	FInventorySlot Held;
+	Held.ItemType = Item;
+	Held.Quantity = 1;
+	return Def->GetBehavior().UseItemOn(*VoxelWorld, Pos, VoxelWorld->GetBlockStateAt(Pos), Held, Context) == EBlockUseResult::Success;
 }
 
 void FVoxelTest::Finish() const

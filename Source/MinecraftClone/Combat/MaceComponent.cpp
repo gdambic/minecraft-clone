@@ -4,7 +4,7 @@
 #include "CreatureBase.h"
 #include "MobBase.h"
 #include "VoxelWorld.h"
-#include "WeaponData.h"
+#include "BlockRegistry.h"
 #include "CombatLibrary.h"
 #include "BlockSoundLibrary.h"
 #include "Camera/CameraComponent.h"
@@ -803,7 +803,9 @@ void UMaceComponent::HitCreature(ACreatureBase* Target)
 
 	// Stvarna osnovna steta flaila je pola iznosa s tooltipa (Terraria wiki);
 	// let i vracanje je udvostruce, vrtnja mnozi s 1.2
-	const FWeaponData Weapon = UWeaponDataLibrary::GetWeaponData(EItemType::Mace);
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FItemDefinition* MaceDef = Registry ? Registry->GetItemDefinition(EItemType::Mace) : nullptr;
+	const float BaseDamage = MaceDef ? MaceDef->GetAttackDamage() : (float)ItemAttributes::PlayerBaseAttackDamage;
 	float DamageMult = 1.0f;
 	float KnockbackMult = 1.0f;
 	switch (State)
@@ -823,8 +825,8 @@ void UMaceComponent::HitCreature(ACreatureBase* Target)
 		break;
 	}
 
-	const float Damage = Weapon.Damage * 0.5f * DamageMult;
-	const float Knockback = UCombatLibrary::BaseKnockbackStrength * Weapon.KnockbackMultiplier * KnockbackMult;
+	const float Damage = BaseDamage * 0.5f * DamageMult;
+	const float Knockback = UCombatLibrary::BaseKnockbackStrength * KnockbackMult;
 	const bool bKilled = Target->TakeDamage(Damage);
 	LastHitTick.Add(Target, TickCount);
 

@@ -14,6 +14,7 @@
 #include "LanternBlock.h"
 #include "LeavesBlock.h"
 #include "MultifaceBlock.h"
+#include "PumpkinBlock.h"
 #include "RotatedBlock.h"
 #include "SignBlock.h"
 #include "SkullBlock.h"
@@ -93,6 +94,7 @@ TSharedRef<FBlockBehavior> FBlockBehavior::Create(EBlockBehavior Behavior, const
 	case EBlockBehavior::Lantern:           return MakeShared<FLanternBlock>();
 	case EBlockBehavior::AmethystCluster:   return MakeShared<FAmethystClusterBlock>();
 	case EBlockBehavior::BuddingAmethyst:   return MakeShared<FBuddingAmethystBlock>();
+	case EBlockBehavior::Pumpkin:           return MakeShared<FPumpkinBlock>();
 	case EBlockBehavior::Bell:              return MakeShared<FBellBlock>();
 	case EBlockBehavior::StandingSign:      return MakeShared<FStandingSignBlock>();
 	case EBlockBehavior::WallSign:          return MakeShared<FWallSignBlock>();

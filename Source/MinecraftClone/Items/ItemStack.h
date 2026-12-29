@@ -26,4 +26,14 @@ struct FInventorySlot
 		ItemType = EItemType::None;
 		Quantity = 0;
 	}
+
+	/** ItemStack.shrink: oduzmi Count predmeta; prazna hrpa postane prazno polje */
+	void Shrink(int32 Count = 1)
+	{
+		Quantity -= Count;
+		if (Quantity <= 0)
+		{
+			Clear();
+		}
+	}
 };

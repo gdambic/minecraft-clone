@@ -5266,6 +5266,107 @@
     }
   },
   {
+    "itemType": "Honeycomb",
+    "showcase": true,
+    "displayName": "Honeycomb",
+    "display": {
+      "type": "sprite",
+      "texture": "Honeycomb"
+    }
+  },
+  {
+    "itemType": "CopperNugget",
+    "displayName": "Copper Nugget",
+    "display": {
+      "type": "sprite",
+      "texture": "CopperNugget"
+    }
+  },
+  {
+    "itemType": "AmethystShard",
+    "displayName": "Amethyst Shard",
+    "display": {
+      "type": "sprite",
+      "texture": "AmethystShard"
+    }
+  },
+  {
+    "itemType": "ResinBrick",
+    "displayName": "Resin Brick",
+    "display": {
+      "type": "sprite",
+      "texture": "ResinBrick"
+    }
+  },
+  {
+    "itemType": "String",
+    "displayName": "String",
+    "display": {
+      "type": "sprite",
+      "texture": "String"
+    }
+  },
+  {
+    "itemType": "SlimeBall",
+    "showcase": true,
+    "displayName": "Slimeball",
+    "display": {
+      "type": "sprite",
+      "texture": "SlimeBall"
+    }
+  },
+  {
+    "itemType": "Shears",
+    "maxStackSize": 1,
+    "displayName": "Shears",
+    "display": {
+      "type": "sprite",
+      "texture": "Shears"
+    }
+  },
+  {
+    "itemType": "BoneMeal",
+    "displayName": "Bone Meal",
+    "display": {
+      "type": "sprite",
+      "texture": "BoneMeal"
+    }
+  },
+  {
+    "itemType": "Bone",
+    "showcase": true,
+    "displayName": "Bone",
+    "display": {
+      "type": "sprite",
+      "texture": "Bone"
+    }
+  },
+  {
+    "itemType": "MelonSlice",
+    "displayName": "Melon Slice",
+    "display": {
+      "type": "sprite",
+      "texture": "MelonSlice"
+    }
+  },
+  {
+    "itemType": "IronNugget",
+    "displayName": "Iron Nugget",
+    "display": {
+      "type": "sprite",
+      "texture": "IronNugget"
+    }
+  },
+  {
+    "itemType": "Snowball",
+    "maxStackSize": 16,
+    "displayName": "Snowball",
+    "display": {
+      "type": "sprite",
+      "texture": "Snowball"
+    }
+  },
+  {
     "itemType": "WhiteDye",
     "signTextColor": 16777215,
     "displayName": "White Dye",
@@ -5412,98 +5513,6 @@
     }
   },
   {
-    "itemType": "Shears",
-    "maxStackSize": 1,
-    "displayName": "Shears",
-    "display": {
-      "type": "sprite",
-      "texture": "Shears"
-    }
-  },
-  {
-    "itemType": "BoneMeal",
-    "displayName": "Bone Meal",
-    "display": {
-      "type": "sprite",
-      "texture": "BoneMeal"
-    }
-  },
-  {
-    "itemType": "Bone",
-    "showcase": true,
-    "displayName": "Bone",
-    "display": {
-      "type": "sprite",
-      "texture": "Bone"
-    }
-  },
-  {
-    "itemType": "MelonSlice",
-    "displayName": "Melon Slice",
-    "display": {
-      "type": "sprite",
-      "texture": "MelonSlice"
-    }
-  },
-  {
-    "itemType": "Honeycomb",
-    "showcase": true,
-    "displayName": "Honeycomb",
-    "display": {
-      "type": "sprite",
-      "texture": "Honeycomb"
-    }
-  },
-  {
-    "itemType": "CopperNugget",
-    "displayName": "Copper Nugget",
-    "display": {
-      "type": "sprite",
-      "texture": "CopperNugget"
-    }
-  },
-  {
-    "itemType": "AmethystShard",
-    "displayName": "Amethyst Shard",
-    "display": {
-      "type": "sprite",
-      "texture": "AmethystShard"
-    }
-  },
-  {
-    "itemType": "ResinBrick",
-    "displayName": "Resin Brick",
-    "display": {
-      "type": "sprite",
-      "texture": "ResinBrick"
-    }
-  },
-  {
-    "itemType": "String",
-    "displayName": "String",
-    "display": {
-      "type": "sprite",
-      "texture": "String"
-    }
-  },
-  {
-    "itemType": "SlimeBall",
-    "showcase": true,
-    "displayName": "Slimeball",
-    "display": {
-      "type": "sprite",
-      "texture": "SlimeBall"
-    }
-  },
-  {
-    "itemType": "IronNugget",
-    "displayName": "Iron Nugget",
-    "display": {
-      "type": "sprite",
-      "texture": "IronNugget"
-    }
-  },
-  {
     "itemType": "Porkchop",
     "displayName": "Raw Porkchop",
     "display": {
@@ -5577,15 +5586,6 @@
     "display": {
       "type": "sprite",
       "texture": "ZombieSpawnEgg"
-    }
-  },
-  {
-    "itemType": "Snowball",
-    "maxStackSize": 16,
-    "displayName": "Snowball",
-    "display": {
-      "type": "sprite",
-      "texture": "Snowball"
     }
   },
   {

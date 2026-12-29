@@ -2,7 +2,6 @@
 #include "FirstPersonCharacter.h"
 #include "BlockRegistry.h"
 #include "ItemMeshExtruder.h"
-#include "WeaponData.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "ProceduralMeshComponent.h"
@@ -501,7 +500,9 @@ void UFirstPersonArmComponent::SetHeldItem(EItemType ItemType)
 	ArmMesh->SetRelativeScale3D(ArmScale);
 
 	// 3) Oruzje bez vlastitog sprite-a: stari placeholder mac
-	if (UWeaponDataLibrary::IsWeapon(ItemType))
+	const UBlockRegistry* WeaponRegistry = UBlockRegistry::Get(this);
+	const FItemDefinition* WeaponDef = WeaponRegistry ? WeaponRegistry->GetItemDefinition(ItemType) : nullptr;
+	if (WeaponDef && WeaponDef->Weapon.IsSet())
 	{
 		HeldItemMesh->SetVisibility(true);
 		UpdateSwordAppearance(ItemType);

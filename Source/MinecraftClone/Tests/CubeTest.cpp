@@ -46,7 +46,13 @@ float FCubeTest::Run(const TArray<FString>& Args)
 
 	const UEnum* ItemEnum = StaticEnum<EItemType>();
 	const auto ItemName = [ItemEnum](EItemType Item) { return ItemEnum->GetNameStringByValue((int64)Item); };
-	const auto TierName = [](EToolTier Tier) { return StaticEnum<EToolTier>()->GetNameStringByValue((int64)Tier); };
+	// Najslabija razina alata koja daje plijen, po oznakama incorrect_for_*_tool (needs_*_tool u jaru)
+	const auto TierName = [this](EBlockType Type)
+	{
+		return FString(Registry->HasBlockTag(Type, TEXT("incorrect_for_iron_tool")) ? TEXT("Diamond")
+			: Registry->HasBlockTag(Type, TEXT("incorrect_for_stone_tool")) ? TEXT("Iron")
+			: Registry->HasBlockTag(Type, TEXT("incorrect_for_wooden_tool")) ? TEXT("Stone") : TEXT("None"));
+	};
 
 	// 1. Svaki generirani blok ima definiciju, materijal, predmet, zvucnu grupu i (osim izuzetaka) tablicu plijena
 	{
@@ -85,27 +91,39 @@ float FCubeTest::Run(const TArray<FString>& Args)
 
 	// 2. Podaci prema registru iz Minecrafta (cvrstoca * 1.5, alat, razina, svjetlo)
 	{
-		struct FExpect { EBlockType Type; float Time; EToolClass Tool; bool bRequires; EToolTier Tier; };
+		// Alat je oznaka mineable/<alat> (prazno = nijedna), razina kao TierName
+		struct FExpect { EBlockType Type; float Time; const TCHAR* Tool; bool bRequires; const TCHAR* Tier; };
 		const FExpect Expected[] = {
-			{ EBlockType::Obsidian, 75.f, EToolClass::Pickaxe, true, EToolTier::Diamond },
-			{ EBlockType::DiamondBlock, 7.5f, EToolClass::Pickaxe, true, EToolTier::Iron },
-			{ EBlockType::StoneBricks, 2.25f, EToolClass::Pickaxe, true, EToolTier::None },
-			{ EBlockType::Glass, 0.45f, EToolClass::None, false, EToolTier::None },
-			{ EBlockType::SpruceLog, 3.0f, EToolClass::Axe, false, EToolTier::None },
-			{ EBlockType::Clay, 0.9f, EToolClass::Shovel, false, EToolTier::None },
-			{ EBlockType::WhiteWool, 1.2f, EToolClass::None, false, EToolTier::None },
+			{ EBlockType::Obsidian, 75.f, TEXT("pickaxe"), true, TEXT("Diamond") },
+			{ EBlockType::DiamondBlock, 7.5f, TEXT("pickaxe"), true, TEXT("Iron") },
+			{ EBlockType::StoneBricks, 2.25f, TEXT("pickaxe"), true, TEXT("None") },
+			{ EBlockType::Glass, 0.45f, TEXT(""), false, TEXT("None") },
+			{ EBlockType::SpruceLog, 3.0f, TEXT("axe"), false, TEXT("None") },
+			{ EBlockType::Clay, 0.9f, TEXT("shovel"), false, TEXT("None") },
+			{ EBlockType::WhiteWool, 1.2f, TEXT(""), false, TEXT("None") },
+		};
+		const auto ToolOf = [this](EBlockType Type)
+		{
+			for (const TCHAR* Tool : { TEXT("pickaxe"), TEXT("axe"), TEXT("shovel") })
+			{
+				if (Registry->HasBlockTag(Type, FName(FString(TEXT("mineable/")) + Tool)))
+				{
+					return FString(Tool);
+				}
+			}
+			return FString();
 		};
 		FString Text;
 		bool bAll = true;
 		for (const FExpect& E : Expected)
 		{
 			const FBlockDefinition* Def = Registry->GetBlockDefinition(E.Type);
-			const bool bOk = Def && FMath::IsNearlyEqual(Def->TimeToDestroy, E.Time, 1e-3f) && Def->ToolClass == E.Tool
-				&& Def->bRequiresTool == E.bRequires && Def->RequiredToolTier == E.Tier;
+			const bool bOk = Def && FMath::IsNearlyEqual(Def->TimeToDestroy, E.Time, 1e-3f) && ToolOf(E.Type) == E.Tool
+				&& Def->bRequiresTool == E.bRequires && TierName(E.Type) == E.Tier;
 			bAll &= bOk;
 			Text += FString::Printf(TEXT(" %s %.2f s %s%s;"), *StaticEnum<EBlockType>()->GetNameStringByValue((int64)E.Type),
 				Def ? Def->TimeToDestroy : -1.f, Def && Def->bRequiresTool ? TEXT("treba alat ") : TEXT(""),
-				Def ? *TierName(Def->RequiredToolTier) : TEXT("?"));
+				Def ? *TierName(E.Type) : TEXT("?"));
 		}
 		Check(bAll, TEXT("podaci:") + Text);
 	}
@@ -200,17 +218,17 @@ float FCubeTest::Run(const TArray<FString>& Args)
 		const FBlockDefinition* LogDef = Registry->GetBlockDefinition(EBlockType::OakLog);
 		const FBlockDefinition* Stripped = Registry->GetBlockDefinition(EBlockType::StrippedOakLog);
 		World->PlaceBlockAt(Pos, EBlockType::OakLog, LogDef ? LogDef->SetValue(0, BSP::Axis, EBlockAxis::X) : 0);
-		const bool bPickaxe = World->UseItemOnBlock(Pos, EItemType::IronPickaxe);
-		const bool bAxe = World->UseItemOnBlock(Pos, EItemType::StoneAxe);
+		const bool bPickaxe = ItemUseOn(Pos, EItemType::IronPickaxe);
+		const bool bAxe = ItemUseOn(Pos, EItemType::StoneAxe);
 		const FString Axis = Stripped ? BSP::GetValueName(BSP::Axis, Stripped->GetValue(World->GetBlockStateAt(Pos), BSP::Axis)) : FString();
 		const bool bStrippedType = World->GetBlockTypeAt(Pos) == EBlockType::StrippedOakLog;
-		const bool bAgain = World->UseItemOnBlock(Pos, EItemType::StoneAxe);
+		const bool bAgain = ItemUseOn(Pos, EItemType::StoneAxe);
 		World->DestroyBlockAt(Pos, false);
 
 		// Fokusirani blok (actor): oguljeno deblo odmah ima materijal oguljenog debla
 		World->PlaceBlockAt(Pos, EBlockType::OakLog);
 		World->PromoteToActor(Pos);
-		World->UseItemOnBlock(Pos, EItemType::StoneAxe);
+		ItemUseOn(Pos, EItemType::StoneAxe);
 		const ABlock* Focused = World->GetBlock(Pos.X, Pos.Y, Pos.Z);
 		const UMaterialInterface* FocusedMaterial = Focused && Focused->MeshComponent ? Focused->MeshComponent->GetMaterial(0) : nullptr;
 		const UMaterialInstanceDynamic* FocusedMID = Cast<UMaterialInstanceDynamic>(FocusedMaterial);
@@ -221,7 +239,7 @@ float FCubeTest::Run(const TArray<FString>& Args)
 		World->DestroyBlockAt(Pos, false);
 
 		World->PlaceBlockAt(Pos, EBlockType::CherryWood);
-		World->UseItemOnBlock(Pos, EItemType::WoodenAxe);
+		ItemUseOn(Pos, EItemType::WoodenAxe);
 		const bool bWood = World->GetBlockTypeAt(Pos) == EBlockType::StrippedCherryWood;
 		World->DestroyBlockAt(Pos, false);
 		Check(!bPickaxe && bAxe && bStrippedType && Axis == TEXT("x") && !bAgain && bWood,

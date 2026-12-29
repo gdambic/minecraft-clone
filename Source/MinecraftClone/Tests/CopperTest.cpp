@@ -73,7 +73,7 @@ float FCopperTest::Run(const TArray<FString>& Args)
 				Expect(Block->bRandomTicks == (Age < 3), Base + TEXT(" nasumicni tick"));
 				Expect(Block->WaxedBlock == Waxed->BlockType && Waxed->UnwaxedBlock == Block->BlockType && Waxed->WeatheringAge < 0
 					&& !Waxed->bRandomTicks && Waxed->WaxedBlock == EBlockType::Air, Base + TEXT(" vosak"));
-				Expect(Block->ToolClass == EToolClass::Pickaxe && Block->bRequiresTool && Block->RequiredToolTier == EToolTier::Stone
+				Expect(Registry->HasBlockTag(Block->BlockType, TEXT("mineable/pickaxe")) && Block->bRequiresTool && (Registry->HasBlockTag(Block->BlockType, TEXT("incorrect_for_wooden_tool")) && !Registry->HasBlockTag(Block->BlockType, TEXT("incorrect_for_stone_tool")))
 					&& FMath::IsNearlyEqual(Block->TimeToDestroy, 4.5f), Base + TEXT(" kopanje"));
 				Previous = Block->BlockType;
 			}
@@ -223,7 +223,7 @@ float FCopperTest::Run(const TArray<FString>& Args)
 		}
 		const FBlockDefinition* SlabNow = Def(World->GetBlockTypeAt(A));
 		const FString SlabText = Name(World->GetBlockTypeAt(A)) + TEXT(" ") + (SlabNow ? SlabNow->GetValueName(World->GetBlockStateAt(A), BSP::SlabType) : FString());
-		World->UseAxeOnCopper(B, EItemType::IronAxe);
+		ItemUseOn(B, EItemType::IronAxe);
 		const FBlockDefinition* StairsNow = Def(World->GetBlockTypeAt(B));
 		const FString StairsText = Name(World->GetBlockTypeAt(B)) + TEXT(" ") + (StairsNow ? StairsNow->GetValueName(World->GetBlockStateAt(B), BSP::Facing)
 			+ TEXT(",") + StairsNow->GetValueName(World->GetBlockStateAt(B), BSP::Half) : FString());
@@ -239,20 +239,20 @@ float FCopperTest::Run(const TArray<FString>& Args)
 		const FIntVector Pos = Base;
 		const int32 ParticlesBefore = World->BlockParticles[GlowParticleKind].Num();
 		Set(Pos, EBlockType::OxidizedCopper);
-		const bool bScrape = World->UseAxeOnCopper(Pos, EItemType::StoneAxe);
+		const bool bScrape = ItemUseOn(Pos, EItemType::StoneAxe);
 		const FString AfterScrape = Name(World->GetBlockTypeAt(Pos));
 		const FName ScrapeSound = World->LastEventSound;
 		const int32 ScrapeParticles = World->BlockParticles[GlowParticleKind].Num() - ParticlesBefore;
 		Set(Pos, EBlockType::WaxedWeatheredCopperGrate);
-		const bool bWaxOff = World->UseAxeOnCopper(Pos, EItemType::DiamondAxe);
+		const bool bWaxOff = ItemUseOn(Pos, EItemType::DiamondAxe);
 		const FString AfterWaxOff = Name(World->GetBlockTypeAt(Pos));
 		const FName WaxOffSound = World->LastEventSound;
 		Set(Pos, EBlockType::CopperBlock);
-		const bool bFresh = World->UseAxeOnCopper(Pos, EItemType::IronAxe) || World->UseItemOnBlock(Pos, EItemType::IronAxe);
+		const bool bFresh = ItemUseOn(Pos, EItemType::IronAxe);
 		Set(Pos, EBlockType::ExposedCopper);
-		const bool bPickaxe = World->UseItemOnBlock(Pos, EItemType::IronPickaxe);
-		// Kroz World->UseItemOnBlock, kao desni klik igraca
-		const bool bThroughUse = World->UseItemOnBlock(Pos, EItemType::WoodenAxe) && World->GetBlockTypeAt(Pos) == EBlockType::CopperBlock;
+		const bool bPickaxe = ItemUseOn(Pos, EItemType::IronPickaxe);
+		// Kroz ponasanje sjekire, kao desni klik igraca
+		const bool bThroughUse = ItemUseOn(Pos, EItemType::WoodenAxe) && World->GetBlockTypeAt(Pos) == EBlockType::CopperBlock;
 		ClearAll();
 		Check(bScrape && AfterScrape == TEXT("WeatheredCopper") && ScrapeSound == TEXT("item.axe.scrape") && ScrapeParticles >= 18 && ScrapeParticles <= 30
 			&& bWaxOff && AfterWaxOff == TEXT("WeatheredCopperGrate") && WaxOffSound == TEXT("item.axe.wax_off") && !bFresh && !bPickaxe && bThroughUse,
@@ -266,14 +266,14 @@ float FCopperTest::Run(const TArray<FString>& Args)
 		const FIntVector Pos = Base;
 		Set(Pos, EBlockType::WeatheredCutCopperSlab, Def(EBlockType::WeatheredCutCopperSlab)->SetValue(0, BSP::SlabType, ESlabType::Double));
 		const int32 ParticlesBefore = World->BlockParticles[GlowParticleKind].Num();
-		const bool bWax = World->ApplyHoneycomb(Pos);
+		const bool bWax = ItemUseOn(Pos, EItemType::Honeycomb);
 		const FBlockDefinition* Now = Def(World->GetBlockTypeAt(Pos));
 		const FString After = Name(World->GetBlockTypeAt(Pos)) + TEXT(" ") + (Now ? Now->GetValueName(World->GetBlockStateAt(Pos), BSP::SlabType) : FString());
 		const FName Sound = World->LastEventSound;
 		const int32 Particles = World->BlockParticles[GlowParticleKind].Num() - ParticlesBefore;
-		const bool bAgain = World->ApplyHoneycomb(Pos);
+		const bool bAgain = ItemUseOn(Pos, EItemType::Honeycomb);
 		Set(Pos + FIntVector(0, 0, 1), EBlockType::Stone);
-		const bool bStone = World->ApplyHoneycomb(Pos + FIntVector(0, 0, 1));
+		const bool bStone = ItemUseOn(Pos + FIntVector(0, 0, 1), EItemType::Honeycomb);
 		ClearAll();
 		Check(bWax && After == TEXT("WaxedWeatheredCutCopperSlab double") && Sound == TEXT("item.honeycomb.wax_on") && Particles >= 18 && Particles <= 30
 			&& !bAgain && !bStone,

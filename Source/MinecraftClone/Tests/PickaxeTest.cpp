@@ -10,7 +10,6 @@
 #include "EngineUtils.h"
 #include "ItemDrop.h"
 #include "MinecraftClone.h"
-#include "ToolData.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
 
@@ -80,8 +79,10 @@ float FPickaxeTest::Run(const TArray<FString>& Args)
 	const FBlockDefinition* Stone = BlockRegistry->GetBlockDefinition(EBlockType::Stone);
 	const auto Harvests = [BlockRegistry](EItemType Tool, EBlockType Block)
 	{
+		// Player.hasCorrectToolForDrops: blok koji ne trazi alat uvijek, inace po komponenti alata
 		const FBlockDefinition* Def = BlockRegistry->GetBlockDefinition(Block);
-		return Def && UToolDataLibrary::CanHarvest(Tool, Def->ToolClass, Def->bRequiresTool, Def->RequiredToolTier);
+		const FItemDefinition* Item = BlockRegistry->GetItemDefinition(Tool);
+		return Def && (!Def->bRequiresTool || (Item && Item->Tool && Item->Tool->IsCorrectForDrops(Block)));
 	};
 	for (const FToolCase& Case : ToolCases)
 	{
@@ -90,7 +91,8 @@ float FPickaxeTest::Run(const TArray<FString>& Args)
 		const bool bDiamond = Harvests(Case.Pickaxe, EBlockType::DiamondOre);
 
 		// Minecraft: sekunde = cvrstoca * 1.5 / brzina, zaokruzeno navise na tick od 0.05 s
-		const float Speed = UToolDataLibrary::GetMiningSpeed(Case.Pickaxe, EToolClass::Pickaxe);
+		const FItemDefinition* PickaxeDef = BlockRegistry->GetItemDefinition(Case.Pickaxe);
+		const float Speed = PickaxeDef && PickaxeDef->Tool ? PickaxeDef->Tool->GetMiningSpeed(EBlockType::Stone) : 1.f;
 		const float Seconds = Stone ? FMath::CeilToFloat(Stone->TimeToDestroy / Speed / VoxelConstants::TickSeconds - 1e-3f) * VoxelConstants::TickSeconds : -1.f;
 		Check(bCoal == Case.bCoal && bIron == Case.bIron && bDiamond == Case.bDiamond && FMath::IsNearlyEqual(Seconds, Case.StoneSeconds, 0.001f),
 			FString::Printf(TEXT("%s: ugljen %s, zeljezo %s, dijamant %s; kamen za %.2f s (ocekivano %.2f)"), *NameOf(Case.Pickaxe),

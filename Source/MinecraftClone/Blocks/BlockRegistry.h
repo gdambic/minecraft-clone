@@ -173,6 +173,9 @@ public:
 	/** Ima li blok Minecraftovu oznaku (Content/Data/Generated/BlockTags.json: walls, fences, wall_post_override...) */
 	bool HasBlockTag(EBlockType BlockType, FName Tag) const;
 
+	/** Blokovi oznake; nullptr ako je igra nema */
+	const TSet<EBlockType>* GetBlockTagMembers(FName Tag) const { return BlockTags.Find(Tag); }
+
 	/** Biljka koja stoji na bloku ispod (VegetationBlock i podklase): sadnice, cvijece, trava, dvostruke biljke */
 	static bool IsPlantOnGround(EBlockBehavior Behavior);
 
@@ -244,6 +247,9 @@ protected:
 	void LoadBlockTagsFromJson();
 	/** Content/Data/Generated/ItemTags.json: oznake predmeta za tablice plijena (match_tool "#oznaka") */
 	void LoadItemTagsFromJson();
+
+	/** Generated/ItemComponents.json: alat, oruzje i modifikatori atributa (nakon oznaka blokova, pravila alata ih citaju) */
+	void LoadItemComponentsFromJson();
 
 	/** Generated/SoundEvents.json i BlockUseSounds.json */
 	void LoadUseSoundsFromJson();

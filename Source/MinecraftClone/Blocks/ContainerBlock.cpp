@@ -304,6 +304,86 @@ void FComposterBlock::Tick(IVoxelLevelAccessor& Level, const FIntVector& Pos, ui
 	}
 }
 
+EBlockUseResult FComposterBlock::UseItemOn(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FInventorySlot& InOutHeld,
+	const FBlockUseContext& Context) const
+{
+	const int32 Fill = GetDefinition().GetOptionalValue(State, BSP::Level).Get(0);
+	const float Chance = InOutHeld.IsEmpty() ? -1.f : Level.GetRegistry()->GetCompostChance(InOutHeld.ItemType);
+	if (Fill < GComposterReadyLevel && Chance >= 0.f)
+	{
+		if (Fill < GComposterFullLevel)
+		{
+			// levelEvent 1500 (handleFill): zvuk punjenja i deset iskri
+			Level.PlayComposterFill(Pos, AddItem(Level, Pos, GetDefinition(), State, Chance));
+			InOutHeld.Shrink();
+		}
+		return EBlockUseResult::Success;
+	}
+	return FBlockBehavior::UseItemOn(Level, Pos, State, InOutHeld, Context);
+}
+
+bool FComposterBlock::UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const
+{
+	if (GetDefinition().GetOptionalValue(State, BSP::Level).Get(0) != GComposterReadyLevel)
+	{
+		return false;
+	}
+	// extractProduce: ItemEntity na kutu celije + (0.5, 1.01, 0.5), pomaknut offsetRandomXZ(random, 0.7)
+	FRandomStream& Random = Level.GetComposterRandom();
+	const double OffsetX = (Random.FRand() - 0.5) * 0.7;
+	const double OffsetY = (Random.FRand() - 0.5) * 0.7;
+	Level.SpawnItemAt(FVector(Pos) + FVector(OffsetX, OffsetY, 0.51), EItemType::BoneMeal);
+	Level.SetBlockStateAt(Pos, GetDefinition().SetValue(State, BSP::Level, 0));
+	Level.PlayEventSoundAt(Pos, TEXT("block.composter.empty"));
+	return true;
+}
+
+bool FComposterBlock::AddItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, const FBlockDefinition& Def, uint16 State, float Chance)
+{
+	const int32 Fill = Def.GetOptionalValue(State, BSP::Level).Get(0);
+	if (!((Fill == 0 && Chance > 0.f) || Level.GetComposterRandom().FRand() < Chance))
+	{
+		return false;
+	}
+	const int32 NewFill = Fill + 1;
+	Level.SetBlockStateAt(Pos, Def.SetValue(State, BSP::Level, NewFill));
+	if (NewFill == GComposterFullLevel)
+	{
+		Level.ScheduleBlockTick(Pos, ComposterReadyTicks);
+	}
+	return true;
+}
+
+EBlockUseResult FFlowerPotBlock::UseItemOn(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FInventorySlot& InOutHeld,
+	const FBlockUseContext& Context) const
+{
+	const UBlockRegistry* Registry = Level.GetRegistry();
+	const EBlockType Plant = InOutHeld.IsEmpty() ? EBlockType::Air : Registry->GetBlockTypeForItem(InOutHeld.ItemType);
+	const EBlockType Potted = Plant != EBlockType::Air ? Registry->GetPottedBlock(Plant) : EBlockType::Air;
+	if (Potted == EBlockType::Air)
+	{
+		return FBlockBehavior::UseItemOn(Level, Pos, State, InOutHeld, Context);
+	}
+	if (GetDefinition().PottedPlant == EBlockType::Air)
+	{
+		Level.SetBlockType(Pos.X, Pos.Y, Pos.Z, Potted);
+		InOutHeld.Shrink();
+	}
+	return EBlockUseResult::Success;
+}
+
+bool FFlowerPotBlock::UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const
+{
+	// Prazna tegla klik potrosi (CONSUME)
+	const EBlockType Plant = GetDefinition().PottedPlant;
+	if (Plant != EBlockType::Air)
+	{
+		Level.GiveItemToPlayer(Context.Player, Level.GetRegistry()->GetItemTypeForBlock(Plant), Pos);
+		Level.SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::FlowerPot);
+	}
+	return true;
+}
+
 void FFlowerPotBlock::RandomTick(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FRandomStream& Random) const
 {
 	// FlowerPotBlock.randomTick: tegla s oko-cvijetom koja ne odgovara dobu dana postane suprotna (opposite) i svira

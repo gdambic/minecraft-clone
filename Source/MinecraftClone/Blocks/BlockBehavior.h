@@ -95,6 +95,9 @@ struct FBlockUseContext
 
 	/** Normala stranice pogotka; nula kad nije poznata */
 	FVector HitNormal = FVector::ZeroVector;
+
+	/** Igrac koji klika; nullptr u testovima (predmet koji blok vrati tada ispadne na blok) */
+	AActor* Player = nullptr;
 };
 
 /** InteractionResult desnog klika predmetom na blok */
@@ -106,6 +109,8 @@ enum class EBlockUseResult : uint8
 	Pass,
 	/** Blok ne zna za predmet; klik ide dalje kao da je ruka prazna (TRY_WITH_EMPTY_HAND) */
 	TryWithEmptyHand,
+	/** Klik nije uspio i nista dalje se ne radi (FAIL: jaje bez stvorenja, predmet koji se ne moze postaviti) */
+	Fail,
 };
 
 /** Ponasanje (EBlockBehavior iz Blocks.json) bloka na Pos; None za zrak */

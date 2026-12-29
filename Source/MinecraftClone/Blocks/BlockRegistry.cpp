@@ -1,6 +1,7 @@
 #include "BlockRegistry.h"
 #include "LootTable.h"
 #include "BlockBehavior.h"
+#include "ItemBehavior.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Engine/Texture2D.h"
@@ -830,6 +831,7 @@ void UBlockRegistry::Initialize(FSubsystemCollectionBase& Collection)
 	LoadBlockSoundsFromJson();
 	LoadBlockTagsFromJson();
 	LoadItemTagsFromJson();
+	LoadItemComponentsFromJson();
 	LoadLootTablesFromJson();
 	LoadUseSoundsFromJson();
 	LoadCompostablesFromJson();
@@ -867,6 +869,12 @@ void UBlockRegistry::Initialize(FSubsystemCollectionBase& Collection)
 			Pair.Value.BlockBehavior = FBlockBehavior::Create(Pair.Value.Behavior, nullptr);
 		}
 		Pair.Value.BlockBehavior->Bind(Pair.Value);
+	}
+
+	// Ponasanje predmeta: po imenu iz podataka, inace BlockItem za predmet koji postavlja blok
+	for (TPair<EItemType, FItemDefinition>& Pair : ItemDefinitions)
+	{
+		Pair.Value.ItemBehavior = FItemBehavior::Create(Pair.Value.BehaviorName, CanItemBePlaced(Pair.Key));
 	}
 
 	StateCache = MakeUnique<FBlockStateCache>();
@@ -1322,6 +1330,60 @@ void UBlockRegistry::LoadItemTagsFromJson()
 			{
 				Members.Add((EItemType)Value);
 			}
+		}
+	}
+}
+
+void UBlockRegistry::LoadItemComponentsFromJson()
+{
+	const FString Path = FPaths::ProjectContentDir() / TEXT("Data") / TEXT("Generated") / TEXT("ItemComponents.json");
+	FString JsonString;
+	TSharedPtr<FJsonObject> Json;
+	if (!FFileHelper::LoadFileToString(JsonString, *Path)
+		|| !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), Json) || !Json.IsValid())
+	{
+		UE_LOG(LogVoxelData, Warning, TEXT("BlockRegistry: nema %s - predmeti nemaju komponente alata i oruzja"), *Path);
+		return;
+	}
+	for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Json->Values)
+	{
+		const int64 Value = StaticEnum<EItemType>()->GetValueByNameString(Pair.Key);
+		FItemDefinition* Def = Value != INDEX_NONE ? ItemDefinitions.Find((EItemType)Value) : nullptr;
+		const TSharedPtr<FJsonObject>* Components = nullptr;
+		if (!Def || !Pair.Value->TryGetObject(Components))
+		{
+			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: ItemComponents.json ima predmet '%s' koji igra nema - preskacem"), *Pair.Key);
+			continue;
+		}
+		FString Behavior;
+		if ((*Components)->TryGetStringField(TEXT("behavior"), Behavior))
+		{
+			Def->BehaviorName = FName(*Behavior);
+		}
+		const TSharedPtr<FJsonObject>* Tool = nullptr;
+		if ((*Components)->TryGetObjectField(TEXT("tool"), Tool))
+		{
+			Def->Tool = FToolComponent::FromJson(**Tool, *this);
+			if (!Def->Tool.IsValid())
+			{
+				UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: neispravna komponenta alata predmeta '%s'"), *Pair.Key);
+			}
+		}
+		const TSharedPtr<FJsonObject>* Weapon = nullptr;
+		if ((*Components)->TryGetObjectField(TEXT("weapon"), Weapon))
+		{
+			FWeaponComponent& Component = Def->Weapon.Emplace();
+			(*Weapon)->TryGetNumberField(TEXT("itemDamagePerAttack"), Component.ItemDamagePerAttack);
+			double Seconds = 0.0;
+			if ((*Weapon)->TryGetNumberField(TEXT("disableBlockingForSeconds"), Seconds))
+			{
+				Component.DisableBlockingForSeconds = (float)Seconds;
+			}
+		}
+		const TArray<TSharedPtr<FJsonValue>>* Modifiers = nullptr;
+		if ((*Components)->TryGetArrayField(TEXT("attributeModifiers"), Modifiers))
+		{
+			Def->AttributeModifiers = FItemAttributeModifiers::FromJson(*Modifiers);
 		}
 	}
 }

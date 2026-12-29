@@ -17,7 +17,6 @@ namespace BSP = BlockStateProperties;
 namespace
 {
 	/** ComposterBlock.LEVEL: 0-7 puni se, 8 = spremno (READY) */
-	constexpr int32 GComposterReadyLevel = 8;
 	constexpr int32 GComposterFullLevel = 7;
 
 	/** RandomSource.nextGaussian (Marsaglia, kao java.util.Random) */
@@ -42,79 +41,30 @@ namespace
 
 bool AVoxelWorld::UseBlockWithItem(FIntVector Pos, EItemType Held, int32& OutConsumed, EItemType& OutReturned)
 {
-	OutConsumed = 0;
-	OutReturned = EItemType::None;
-	const EBlockType Type = GetBlockTypeAt(Pos);
-	const FBlockDefinition* Def = Type != EBlockType::Air && Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (!Def)
-	{
-		return false;
-	}
-	const uint16 State = GetBlockStateAt(Pos);
-
-	if (Def->Behavior == EBlockBehavior::Composter)
-	{
-		// useItemOn: predmet iz COMPOSTABLES ide u kompostiste dok nije spremno; puno (7) klik potrosi bez predmeta
-		const int32 Level = ComposterLevel(*Def, State);
-		const float Chance = Held != EItemType::None ? Registry->GetCompostChance(Held) : -1.f;
-		if (Level < GComposterReadyLevel && Chance >= 0.f)
-		{
-			if (Level < GComposterFullLevel)
-			{
-				PlayComposterFill(Pos, AddCompost(Pos, *Def, State, Chance));
-				OutConsumed = 1;
-			}
-			return true;
-		}
-		// TRY_WITH_EMPTY_HAND -> useWithoutItem: spremno kompostiste daje kostano brasno, inace klik ide dalje
-		if (Level == GComposterReadyLevel)
-		{
-			ExtractComposterProduce(Pos, *Def, State);
-			return true;
-		}
-		return false;
-	}
-
-	if (Def->Behavior == EBlockBehavior::FlowerPot)
-	{
-		// useItemOn: blok predmeta koji ima teglu (POTTED_BY_CONTENT) ide u praznu teglu; puna tegla klik potrosi
-		const EBlockType Plant = Held != EItemType::None ? Registry->GetBlockTypeForItem(Held) : EBlockType::Air;
-		const EBlockType Potted = Plant != EBlockType::Air ? Registry->GetPottedBlock(Plant) : EBlockType::Air;
-		const bool bEmpty = Def->PottedPlant == EBlockType::Air;
-		if (Potted != EBlockType::Air)
-		{
-			if (bEmpty)
-			{
-				SetBlockType(Pos.X, Pos.Y, Pos.Z, Potted);
-				OutConsumed = 1;
-			}
-			return true;
-		}
-		// TRY_WITH_EMPTY_HAND -> useWithoutItem: biljka ide igracu, tegla ostane prazna; prazna tegla klik potrosi
-		if (!bEmpty)
-		{
-			OutReturned = Registry->GetItemTypeForBlock(Def->PottedPlant);
-			SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::FlowerPot);
-		}
-		return true;
-	}
-	return false;
+	FInventorySlot Slot;
+	Slot.ItemType = Held;
+	Slot.Quantity = Held != EItemType::None ? 1 : 0;
+	LastGivenItem = EItemType::None;
+	const bool bUsed = UseBlock(Pos, Slot, FBlockUseContext());
+	OutConsumed = Held != EItemType::None ? 1 - Slot.Quantity : 0;
+	OutReturned = LastGivenItem;
+	return bUsed;
 }
 
-bool AVoxelWorld::AddCompost(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State, float Chance)
+void AVoxelWorld::GiveItemToPlayer(AActor* Player, EItemType Item, const FIntVector& Pos)
 {
-	const int32 Level = ComposterLevel(Def, State);
-	if (!((Level == 0 && Chance > 0.f) || ComposterRandom.FRand() < Chance))
+	UInventoryComponent* Inventory = Player ? Player->FindComponentByClass<UInventoryComponent>() : nullptr;
+	if (!Inventory)
 	{
-		return false;
+		LastGivenItem = Item;
+		AItemDrop::SpawnItemDrop(this, Item, GridToWorld(Pos.X, Pos.Y, Pos.Z));
+		return;
 	}
-	const int32 NewLevel = Level + 1;
-	SetBlockStateAt(Pos, Def.SetValue(State, BSP::Level, NewLevel));
-	if (NewLevel == GComposterFullLevel)
+	// Player.drop: predmet koji ne stane u inventar ispadne ispred igraca
+	if (Inventory->AddItem(Item, 1) > 0)
 	{
-		ScheduleBlockTick(Pos, ComposterReadyTicks);
+		AItemDrop::SpawnItemDrop(this, Item, Player->GetActorLocation() + Player->GetActorForwardVector() * 50.f);
 	}
-	return true;
 }
 
 void AVoxelWorld::PlayComposterFill(const FIntVector& Pos, bool bSuccess)
@@ -141,14 +91,4 @@ void AVoxelWorld::PlayComposterFill(const FIntVector& Pos, bool bSuccess)
 	}
 }
 
-void AVoxelWorld::ExtractComposterProduce(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State)
-{
-	// ItemEntity na kutu celije + (0.5, 1.01, 0.5), pomaknut offsetRandomXZ(random, 0.7)
-	const double OffsetX = (ComposterRandom.FRand() - 0.5) * 0.7;
-	const double OffsetY = (ComposterRandom.FRand() - 0.5) * 0.7;
-	AItemDrop::SpawnItemDrop(this, EItemType::BoneMeal, GridToWorld(Pos.X, Pos.Y, Pos.Z)
-		+ FVector(OffsetX, OffsetY, 0.51) * BlockSize);
-	SetBlockStateAt(Pos, Def.SetValue(State, BSP::Level, 0));
-	PlayEventSoundAt(Pos, TEXT("block.composter.empty"));
-}
 

@@ -197,13 +197,13 @@ float FGroundTest::Run(const TArray<FString>& Args)
 	{
 		const FIntVector Pos = Base + FIntVector(0, 12, 0);
 		Solid(Pos, EBlockType::Grass);
-		const bool bFromBelow = World->UseItemOnBlock(Pos, EItemType::WoodenShovel, Down);
-		const bool bFlattened = World->UseItemOnBlock(Pos, EItemType::WoodenShovel, Up) && World->GetBlockTypeAt(Pos) == EBlockType::DirtPath;
+		const bool bFromBelow = ItemUseOn(Pos, EItemType::WoodenShovel, Down);
+		const bool bFlattened = ItemUseOn(Pos, EItemType::WoodenShovel, Up) && World->GetBlockTypeAt(Pos) == EBlockType::DirtPath;
 		const int32 PathHeight = Height(Pos);
 		const FIntVector Covered = Pos + East;
 		Solid(Covered, EBlockType::Grass);
 		Solid(Covered + Up);
-		const bool bCoveredStays = !World->UseItemOnBlock(Covered, EItemType::WoodenShovel, Up) && World->GetBlockTypeAt(Covered) == EBlockType::Grass;
+		const bool bCoveredStays = !ItemUseOn(Covered, EItemType::WoodenShovel, Up) && World->GetBlockTypeAt(Covered) == EBlockType::Grass;
 		const FIntVector Under = Pos + East * 2;
 		Solid(Under + Up);
 		Solid(Under + Down);

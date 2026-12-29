@@ -114,7 +114,7 @@ float FAmethystTest::Run(const TArray<FString>& Args)
 			const FBlockDefinition* Def = Registry->GetBlockDefinition(Buds[Index]);
 			Expect(Def && Def->Behavior == EBlockBehavior::AmethystCluster && Def->GetNumStates() == 6
 				&& Def->GetStateLightLevel(0) == Lights[Index] && !Def->bBlocksLight && !Def->bFullCube && Def->bHasCollision
-				&& FMath::IsNearlyEqual(Def->TimeToDestroy, 2.25f) && Def->ToolClass == EToolClass::Pickaxe && !Def->bRequiresTool,
+				&& FMath::IsNearlyEqual(Def->TimeToDestroy, 2.25f) && Registry->HasBlockTag(Def->BlockType, TEXT("mineable/pickaxe")) && !Def->bRequiresTool,
 				*FString::Printf(TEXT("%s ponasanje, svjetlo, kopanje"), *BlockEnum->GetNameStringByValue((int64)Buds[Index])));
 		}
 		Expect(Budding->bRandomTicks && Budding->bRequiresTool && Budding->bFullCube, TEXT("BuddingAmethyst"));

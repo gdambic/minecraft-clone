@@ -186,9 +186,9 @@ float FCopperShapeTest::Run(const TArray<FString>& Args)
 		const bool bUpperTicks = TickUntilChanged(Lower + Up, 4000);
 		const bool bLowerTicks = TickUntilChanged(Lower, 20000);
 		const FString Weathered = DoorText(Lower);
-		World->UseItemOnBlock(Lower + Up, EItemType::IronAxe);
+		ItemUseOn(Lower + Up, EItemType::IronAxe);
 		const FString Scraped = DoorText(Lower);
-		World->ApplyHoneycomb(Lower);
+		ItemUseOn(Lower, EItemType::Honeycomb);
 		const FString Waxed = DoorText(Lower);
 		const bool bOpens = World->UseBlockAt(Lower) && Property(Lower, TEXT("open")) == TEXT("false") && Property(Lower + Up, TEXT("open")) == TEXT("false");
 		ClearAll();
@@ -233,9 +233,9 @@ float FCopperShapeTest::Run(const TArray<FString>& Args)
 		const FString Weathered = Name(World->GetBlockTypeAt(Left)) + TEXT(" + ") + Name(World->GetBlockTypeAt(Right));
 		const FContainerBlockEntity* After = CastBlockEntity<FContainerBlockEntity>(World->GetBlockEntity(A, /*bCreate=*/false));
 		const bool bContentsAfter = After && After->Slots[5].ItemType == EItemType::Diamond && After->Slots[5].Quantity == 7;
-		World->ApplyHoneycomb(Right);
+		ItemUseOn(Right, EItemType::Honeycomb);
 		const FString Waxed = Name(World->GetBlockTypeAt(Left)) + TEXT(" + ") + Name(World->GetBlockTypeAt(Right));
-		World->UseItemOnBlock(Left, EItemType::StoneAxe);
+		ItemUseOn(Left, EItemType::StoneAxe);
 		const FString Unwaxed = Name(World->GetBlockTypeAt(Left)) + TEXT(" + ") + Name(World->GetBlockTypeAt(Right)) + TEXT(" ") + Property(Left, TEXT("type"));
 		ClearAll();
 		Check(bFirst && bSecond && Placed.StartsWith(TEXT("CopperChest")) && Placed.Contains(TEXT("+ CopperChest")) && bDouble && bContents

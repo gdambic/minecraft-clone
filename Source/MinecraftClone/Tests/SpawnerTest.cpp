@@ -7,6 +7,7 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BlockRegistry.h"
+#include "ItemBehavior.h"
 #include "CreatureBase.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
@@ -82,9 +83,9 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		TArray<FLootDrop> Drops;
 		World->GetBlockDrops(EBlockType::Spawner, 0, EItemType::DiamondPickaxe, Drops);
 		Check(SpawnerDef->Behavior == EBlockBehavior::Spawner && FMath::IsNearlyEqual(SpawnerDef->TimeToDestroy, 7.5f) && SpawnerDef->bRequiresTool
-			&& SpawnerDef->ToolClass == EToolClass::Pickaxe && !SpawnerDef->bFullCube && !SpawnerDef->bBlocksLight && Drops.Num() == 0,
+			&& Registry->HasBlockTag(SpawnerDef->BlockType, TEXT("mineable/pickaxe")) && !SpawnerDef->bFullCube && !SpawnerDef->bBlocksLight && Drops.Num() == 0,
 			FString::Printf(TEXT("stvaratelj: kopanje %.2f s (7.50), krampa %s, puna kocka %s (ne), zaustavlja svjetlo %s (ne), plijen dijamantnom krampom %d (0)"),
-				SpawnerDef->TimeToDestroy, SpawnerDef->ToolClass == EToolClass::Pickaxe && SpawnerDef->bRequiresTool ? TEXT("da") : TEXT("ne"),
+				SpawnerDef->TimeToDestroy, Registry->HasBlockTag(SpawnerDef->BlockType, TEXT("mineable/pickaxe")) && SpawnerDef->bRequiresTool ? TEXT("da") : TEXT("ne"),
 				SpawnerDef->bFullCube ? TEXT("da") : TEXT("ne"), SpawnerDef->bBlocksLight ? TEXT("da") : TEXT("ne"), Drops.Num()));
 		const FSpawnEggDefinition& S = SheepEgg->SpawnEgg;
 		const FSpawnEggDefinition& Z = ZombieEgg->SpawnEgg;
@@ -153,10 +154,17 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 	// 3. Jaje zombija na stvaratelju zada vrstu i potrosi se; kasnjenje se ne mijenja. Kamen nije jaje.
 	{
 		const int32 DelayBefore = Entity->Spawner.SpawnDelay;
-		bool bConsume = false;
-		const bool bUsed = World->UseSpawnEgg(S, EItemType::ZombieSpawnEgg, FIntVector(0, 0, 1), bConsume);
-		bool bStoneConsume = false;
-		const bool bStone = World->UseSpawnEgg(S, EItemType::Stone, FIntVector(0, 0, 1), bStoneConsume);
+		FInventorySlot Held;
+		const bool bUsed = ItemUseOn(S, EItemType::ZombieSpawnEgg, FIntVector(0, 0, 1), FVector::ForwardVector, &Held);
+		const bool bConsume = Held.IsEmpty();
+		// Ponasanje jajeta s kamenom u ruci (kamen sam postavlja blok, pa se pita jaje)
+		FItemUseOnContext StoneContext;
+		StoneContext.ClickedPos = S;
+		StoneContext.ClickedFace = FIntVector(0, 0, 1);
+		FInventorySlot Stone;
+		Stone.ItemType = EItemType::Stone;
+		Stone.Quantity = 1;
+		const bool bStone = Registry->GetItemDefinition(EItemType::ZombieSpawnEgg)->GetBehavior().UseOn(*World, StoneContext, Stone) != EBlockUseResult::Pass;
 		Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 		Check(bUsed && bConsume && Entity->Spawner.Entity == FName(TEXT("zombie")) && Entity->Spawner.SpawnDelay == DelayBefore && !bStone,
 			FString::Printf(TEXT("jaje zombija: klik %s, potroseno %s, vrsta %s (zombie), kasnjenje %d (%d); kamen kao jaje %s (ne)"),
@@ -309,8 +317,9 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 	Fill(S - FIntVector(4, 4, 1), S + FIntVector(4, 4, -1), EBlockType::Grass);
 	World->SetBlockType(S.X, S.Y, S.Z - 1, EBlockType::Stone);
 	{
-		bool bConsume = false;
-		World->UseSpawnEgg(S, EItemType::SheepSpawnEgg, FIntVector(0, 0, 1), bConsume);
+		FInventorySlot Held;
+		ItemUseOn(S, EItemType::SheepSpawnEgg, FIntVector(0, 0, 1), FVector::ForwardVector, &Held);
+		const bool bConsume = Held.IsEmpty();
 		int32 Ticks = 0;
 		while (Creatures(SheepClass).Num() == 0 && Ticks < 40)
 		{
@@ -360,8 +369,9 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		const auto EggAt = [&](const FIntVector& Clicked, const FIntVector& Face, double ExpectedFeetZ, const TCHAR* What)
 		{
 			const TArray<ACreatureBase*> Before = Creatures(SheepClass);
-			bool bConsume = false;
-			const bool bUsed = World->UseSpawnEgg(Clicked, EItemType::SheepSpawnEgg, Face, bConsume);
+			FInventorySlot Held;
+			const bool bUsed = ItemUseOn(Clicked, EItemType::SheepSpawnEgg, Face, FVector::ForwardVector, &Held);
+			const bool bConsume = Held.IsEmpty();
 			ACreatureBase* Spawned = nullptr;
 			for (ACreatureBase* Sheep : Creatures(SheepClass))
 			{

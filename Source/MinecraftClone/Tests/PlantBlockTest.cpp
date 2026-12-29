@@ -94,7 +94,7 @@ float FPlantBlockTest::Run(const TArray<FString>& Args)
 		const FBlockDefinition* PaleMoss = Registry->GetBlockDefinition(EBlockType::PaleMossBlock);
 		const FBlockDefinition* Roots = Registry->GetBlockDefinition(EBlockType::MangroveRoots);
 		const FBlockDefinition* Muddy = Registry->GetBlockDefinition(EBlockType::MuddyMangroveRoots);
-		Expect(Pumpkin && Pumpkin->ShearsCarveBlock == EBlockType::CarvedPumpkin && Pumpkin->Behavior == EBlockBehavior::None, TEXT("Pumpkin"));
+		Expect(Pumpkin && Pumpkin->ShearsCarveBlock == EBlockType::CarvedPumpkin && Pumpkin->Behavior == EBlockBehavior::Pumpkin, TEXT("Pumpkin"));
 		Expect(Carved && Carved->Behavior == EBlockBehavior::Facing && Carved->GetNumStates() == 4 && Carved->ShearsCarveBlock == EBlockType::Air, TEXT("CarvedPumpkin"));
 		Expect(Melon && Melon->DropItemType == EItemType::Melon && Registry->GetItemDefinition(EItemType::MelonSlice), TEXT("Melon/MelonSlice"));
 		for (const FBlockDefinition* Def : { Brown, Red, Stem })
@@ -244,15 +244,15 @@ float FPlantBlockTest::Run(const TArray<FString>& Args)
 	{
 		const FIntVector Pos = Base;
 		Set(Pos, EBlockType::Pumpkin);
-		const bool bSide = World->UseItemOnBlock(Pos, EItemType::Shears, East, FVector(-1.f, 0.f, 0.f));
+		const bool bSide = BlockUseItemOn(Pos, EItemType::Shears, East, FVector(-1.f, 0.f, 0.f));
 		const FString SideFacing = BlockName(World->GetBlockTypeAt(Pos)) + TEXT(" ") + Property(Pos, TEXT("facing"));
-		const bool bAgain = World->UseItemOnBlock(Pos, EItemType::Shears, East, FVector(-1.f, 0.f, 0.f));
+		const bool bAgain = BlockUseItemOn(Pos, EItemType::Shears, East, FVector(-1.f, 0.f, 0.f));
 		Set(Pos + East * 2, EBlockType::Pumpkin);
-		const bool bTop = World->UseItemOnBlock(Pos + East * 2, EItemType::Shears, Up, FVector(0.9f, 0.2f, -0.4f));
+		const bool bTop = BlockUseItemOn(Pos + East * 2, EItemType::Shears, Up, FVector(0.9f, 0.2f, -0.4f));
 		const FString TopFacing = Property(Pos + East * 2, TEXT("facing"));
 		Set(Pos + East * 4, EBlockType::Pumpkin);
-		const bool bStone = World->UseItemOnBlock(Pos + East * 4, EItemType::Stone, East, FVector(-1.f, 0.f, 0.f));
-		const bool bAxe = World->UseItemOnBlock(Pos + East * 4, EItemType::WoodenAxe, East, FVector(-1.f, 0.f, 0.f));
+		const bool bStone = BlockUseItemOn(Pos + East * 4, EItemType::Stone, East, FVector(-1.f, 0.f, 0.f));
+		const bool bAxe = BlockUseItemOn(Pos + East * 4, EItemType::WoodenAxe, East, FVector(-1.f, 0.f, 0.f));
 		const bool bStill = World->GetBlockTypeAt(Pos + East * 4) == EBlockType::Pumpkin;
 		Set(Pos + North * 3, EBlockType::Stone);
 		const bool bPlaced = World->PlaceItemAt(Pos + North * 3 + Up, EItemType::CarvedPumpkin, Up, FVector(0.f, -1.f, -0.3f));

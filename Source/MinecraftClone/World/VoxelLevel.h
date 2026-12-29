@@ -9,6 +9,7 @@
 #include "ItemType.h"
 #include "Math/RandomStream.h"
 
+class AActor;
 struct FBlockEntity;
 struct FSpawnEggDefinition;
 class UBlockRegistry;
@@ -28,6 +29,14 @@ constexpr int32 NoteParticleKind = 5;
 constexpr int32 GlowParticleKind = 6;
 /** Plamen bakrene baklje (copper_fire_flame): gibanje kao plamen (vrsta 0), druga slicica */
 constexpr int32 CopperFlameParticleKind = 7;
+
+/** Cestice na stranicama bakrenog bloka (LevelEventHandler 3003, 3004, 3005: WAX_ON, WAX_OFF, SCRAPE) */
+enum class ECopperParticle : uint8
+{
+	WaxOn,
+	WaxOff,
+	Scrape
+};
 
 /** Citanje svijeta (LevelReader): vrsta, stanje i svjetlo celije */
 class IVoxelLevelReader
@@ -94,6 +103,9 @@ public:
 
 	/** Slucajnost klijenta (cestice, mjesto predmeta koji iskoci) */
 	virtual FRandomStream& GetParticleRandom() const = 0;
+
+	/** Slucajnost kompostista (Minecraftov level.random); test je postavlja za ponovljive brojke */
+	virtual FRandomStream& GetComposterRandom() const = 0;
 };
 
 /** Pisanje svijeta (LevelAccessor): promjena bloka i stanja, odgodeni tick, sadrzaj bloka */
@@ -180,4 +192,35 @@ public:
 
 	/** Level.blockEntityChanged: sadrzaj na Pos se promijenio, prikaz mu se gradi iznova */
 	virtual void BlockEntityChanged(const FIntVector& Pos) = 0;
+
+	/**
+	 * Kolizijske kutije bloka na Pos u blokovima, u koordinatama mreze (celija X ide od X - 0.5 do X + 0.5);
+	 * prolazan blok ne daje nista
+	 */
+	virtual void GetCellCollisionBoxes(const FIntVector& Pos, TArray<FBox>& Out) = 0;
+
+	/** ParticleUtils.spawnParticlesOnBlockFaces: 3-5 cestica voska ili struganja na svakoj stranici bloka */
+	virtual void SpawnCopperParticles(const FIntVector& Pos, ECopperParticle Kind) = 0;
+
+	/**
+	 * Kostano brasno na blok (BoneMealItem.growCrop): blok s pravilom "bonemeal" naraste, cestice i zvuk su dogadaj
+	 * 1505. true = brasno se potrosilo
+	 */
+	virtual bool ApplyBoneMeal(FIntVector Pos) = 0;
+
+	/**
+	 * BlockItem.place: predmet Item kliknut na stranicu ClickedFace bloka Clicked postavi svoj blok (BlockPlaceContext:
+	 * na kliknuti blok ako ga zamijeni, inace do stranice). ClickLocation je tocka pogotka u blokovima. true = postavljen
+	 */
+	/** levelEvent 1500 (ComposterBlock.handleFill): zvuk punjenja kompostista na Pos i deset iskri iznad sadrzaja */
+	virtual void PlayComposterFill(const FIntVector& Pos, bool bSuccess) = 0;
+
+	/**
+	 * Player.addItem, a ako ne stane Player.drop: predmet Item ide igracu Player. Bez igraca (testovi) predmet ispadne
+	 * na blok Pos i zapamti se kao zadnji dani
+	 */
+	virtual void GiveItemToPlayer(AActor* Player, EItemType Item, const FIntVector& Pos) = 0;
+
+	virtual bool PlaceItem(const FIntVector& Clicked, const FIntVector& ClickedFace, EItemType Item, const FVector& LookDirection,
+		const TOptional<FVector>& ClickLocation, bool bSecondaryUse) = 0;
 };

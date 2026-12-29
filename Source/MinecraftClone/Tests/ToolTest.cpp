@@ -10,10 +10,8 @@
 #include "EngineUtils.h"
 #include "ItemDrop.h"
 #include "MinecraftClone.h"
-#include "ToolData.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
-#include "WeaponData.h"
 
 class FToolTest : public FVoxelTest
 {
@@ -65,9 +63,10 @@ float FToolTest::Run(const TArray<FString>& Args)
 	};
 	const FBlockDefinition* LogDef = BlockRegistry->GetBlockDefinition(EBlockType::OakLog);
 	const FBlockDefinition* Dirt = BlockRegistry->GetBlockDefinition(EBlockType::Dirt);
-	const auto Seconds = [](const FBlockDefinition* Def, EItemType Tool)
+	const auto Seconds = [BlockRegistry](const FBlockDefinition* Def, EItemType Tool)
 	{
-		const float Speed = Def ? UToolDataLibrary::GetMiningSpeed(Tool, Def->ToolClass) : 1.f;
+		const FItemDefinition* Item = BlockRegistry->GetItemDefinition(Tool);
+		const float Speed = Def && Item && Item->Tool ? Item->Tool->GetMiningSpeed(Def->BlockType) : 1.f;
 		return Def ? FMath::CeilToFloat(Def->TimeToDestroy / Speed / VoxelConstants::TickSeconds - 1e-3f) * VoxelConstants::TickSeconds : -1.f;
 	};
 	const auto ResultOf = [&](const TArray<EItemType>& Grid)
@@ -100,9 +99,16 @@ float FToolTest::Run(const TArray<FString>& Args)
 		Seen.Add(Case.Axe);
 
 		// Steta, brzina napada, brzina kopanja i ikona
-		const FWeaponData AxeWeapon = UWeaponDataLibrary::GetWeaponData(Case.Axe);
-		const FWeaponData ShovelWeapon = UWeaponDataLibrary::GetWeaponData(Case.Shovel);
-		const FWeaponData SwordWeapon = UWeaponDataLibrary::GetWeaponData(Case.Sword);
+		// Steta i brzina napada iz modifikatora atributa (attack_damage 1 i attack_speed 4 igraca)
+		struct FAttack { float Damage = 0.f; float AttackSpeed = 0.f; };
+		const auto AttackOf = [BlockRegistry](EItemType Item)
+		{
+			const FItemDefinition* Def = BlockRegistry->GetItemDefinition(Item);
+			return Def ? FAttack{ Def->GetAttackDamage(), Def->GetAttackSpeed() } : FAttack();
+		};
+		const FAttack AxeWeapon = AttackOf(Case.Axe);
+		const FAttack ShovelWeapon = AttackOf(Case.Shovel);
+		const FAttack SwordWeapon = AttackOf(Case.Sword);
 		const float LogSeconds = Seconds(LogDef, Case.Axe);
 		const float DirtSeconds = Seconds(Dirt, Case.Shovel);
 		const bool bIcons = BlockRegistry->GetItemIconTexture(Case.Axe) && BlockRegistry->GetItemIconTexture(Case.Shovel) && BlockRegistry->GetItemIconTexture(Case.Sword);

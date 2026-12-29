@@ -359,7 +359,21 @@ u ponašanja; `UseBlockWithStack`, `RingBellAt`, `GetShelfHitSlot` i šest funkc
 
 **Korak 9: ponašanja i komponente predmeta.** Osnova i podklase predmeta, komponente podataka i desni klik lika po
 `useItemOn`, čime `PlaceBlock` od 163 retka postaje tri poziva. `minecraft_data.py` izvozi komponente alata i oružja iz
-jara, a predmeti koji nisu Minecraftovi (kositar, bronca, lukovi) dobivaju svoje u `GAME_` dijelu skripte.
+jara, a predmeti koji nisu Minecraftovi (kositar, bronca, lukovi) dobivaju svoje u `GAME_` dijelu skripte. Pri izvedbi:
+skripte su prikovane na Minecraft 1.21.11 (`MINECRAFT_VERSION` u `minecraft_data.py`), jer od 26.1 Minecraft nema
+mappingsa. `BlockDump` izvozi komponente `TOOL`, `WEAPON` i `ATTRIBUTE_MODIFIERS`, a `build_block_data.py` ih s klasom
+predmeta (`behavior`) pise u `Content/Data/Generated/ItemComponents.json`, i za rucno pisane predmete; lukovi igre i
+buzdovan imaju svoje u `GAME_ITEM_COMPONENTS`. Komponente su u `Items/ItemComponents.h` (`FToolComponent` s pravilima
+po oznakama blokova, `FItemAttributeModifiers` s Minecraftovim `compute`), a stetu i brzinu napada daju atributi igraca
+(1 i 4) s modifikatorima predmeta. Blok vise ne navodi klasu ni razinu alata: kopanje cita oznake `mineable/*` i
+`incorrect_for_*_tool` iz `BlockTags.json`, za kositrenu rudu i vapnenac dopunjene u `GAME_TAG_MEMBERS`. Ponasanja
+predmeta su `FItemBehavior` u `Items/ItemBehavior.h` (`UseOn`, `Use`, i `StartAttack`/`StopAttack` za buzdovan, sto
+nije Minecraftovo) s podklasama sjekire, lopate, kostanog brasna, saca, jajeta, luka, buzdovana i `FBlockItem` za svaki
+predmet koji postavlja blok. Skare nemaju vlastitu klasu: rezbarenje bundeve je `PumpkinBlock.useItemOn`, pa je bundeva
+dobila ponasanje bloka `Pumpkin`. Kompostiste i tegla presli su u `UseItemOn`/`UseWithoutItem` svojih ponasanja, a
+predmet koji blok vrati igracu ide kroz `GiveItemToPlayer`. Desni klik lika je `StartUseItem`: prozor bloka, znak (oba
+cekaju korak 10), `AVoxelWorld::UseBlock` (useItemOn bloka, pa useWithoutItem kad blok vrati TRY_WITH_EMPTY_HAND, sve
+preskoceno uz Shift i predmet), `UseOn` predmeta i na kraju `Use` u zrak.
 
 **Korak 10: menui i prozori.** Izrada, peć, škrinja i rezač kamena izlaze iz `UInventoryComponent` u podklase menua,
 a logika klika iz widgeta u osnovu menua. Stvaranje i otvaranje prozora prelazi iz lika u kontroler, s registrom

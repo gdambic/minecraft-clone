@@ -77,8 +77,8 @@ enum class EItemType : uint16
 	Charcoal,       // Drveni ugljen: deblo istaljeno u peci, gori i sluzi kao ugljen
 
 	// Sjekire, lopate i macevi u svim materijalima (drvena sjekira i drveni,
-	// kameni, zeljezni i dijamantni mac su gore). Brzine i steta su u
-	// ToolData.cpp i WeaponData.cpp.
+	// kameni, zeljezni i dijamantni mac su gore). Brzine i steta su komponente
+	// iz jara (Content/Data/Generated/ItemComponents.json).
 	StoneAxe,
 	CopperAxe,
 	IronAxe,

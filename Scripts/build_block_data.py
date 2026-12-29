@@ -390,6 +390,32 @@ GAME_TAGS = ("copper_chests", "dirt", "logs", "leaves", "wool", "dry_vegetation_
              # Dio 10c: stablo u generaciji zauzme mjesto biljke (TreeFeature.validTreePos)
              "replaceable_by_trees")
 
+# Oznake iz pravila komponente alata (Tool.Rule u jaru): kopanje i pravo na plijen po bloku. Blokovi koji nisu
+# Minecraftovi dobivaju clanstvo iz GAME_TAG_MEMBERS (kositrena ruda trazi kamenu krampu kao bakrena)
+TOOL_RULE_TAGS = ("mineable/pickaxe", "mineable/axe", "mineable/shovel", "mineable/hoe",
+                  "incorrect_for_wooden_tool", "incorrect_for_stone_tool", "incorrect_for_copper_tool",
+                  "incorrect_for_iron_tool", "incorrect_for_gold_tool", "incorrect_for_diamond_tool",
+                  "incorrect_for_netherite_tool")
+GAME_TAG_MEMBERS = {
+    "mineable/pickaxe": ("Limestone", "TinOre", "DeepslateTinOre"),
+    "needs_stone_tool": ("TinOre", "DeepslateTinOre"),
+}
+
+# Komponente predmeta koje igra mijenja (odstupanje od jara): buzdovan je Terrarijin cep (Docs/PLAN_Mace.md) s
+# upotrebom svakih 45 tickova (60 / 45 napada u sekundi umjesto Minecraftovih 0.6); steta je ista kao u jaru
+GAME_ITEM_COMPONENTS = {
+    # Lukovi igre (Docs/PLAN_Bow.md) su Minecraftov BowItem s drugom brzinom hica
+    "TinBow": {"behavior": "Bow"}, "BronzeBow": {"behavior": "Bow"}, "GoldenBow": {"behavior": "Bow"},
+    "Mace": {"behavior": "Mace", "attributeModifiers": [
+        {"attribute": "attack_damage", "amount": 5, "operation": "add_value", "slot": "mainhand"},
+        {"attribute": "attack_speed", "amount": round(60 / 45 - 4, 6), "operation": "add_value", "slot": "mainhand"}]},
+}
+
+# Ponasanje predmeta (FItemBehavior::Create) po Minecraftovoj klasi predmeta; predmet koji postavlja blok je BlockItem
+# i bez toga, ostali su osnova
+ITEM_BEHAVIORS = {"AxeItem": "Axe", "ShovelItem": "Shovel", "BoneMealItem": "BoneMeal", "HoneycombItem": "Honeycomb",
+                  "SpawnEggItem": "SpawnEgg", "BowItem": "Bow"}
+
 # Oznake predmeta koje tablice plijena traze u match_tool ("items": "#minecraft:..."): grozd ametista krampom daje 4 krhotine
 GAME_ITEM_TAGS = ("cluster_max_harvestables",)
 
@@ -461,9 +487,6 @@ GAME_RECIPES = {
     "recipe_golden_bow": _bow_recipe("GoldenBow", "GoldIngot"),
 }
 
-TOOL_TAGS = (("pickaxe", "pickaxe"), ("axe", "axe"), ("shovel", "shovel"))
-TIER_TAGS = (("needs_diamond_tool", "Diamond"), ("needs_iron_tool", "Iron"), ("needs_stone_tool", "Stone"))
-
 # Kocka iz modela: roditelj -> (gornja, bocna, donja) kljuc teksture u modelu
 CUBE_PARENTS = {
     "block/cube_all": ("all", "all", "all"),
@@ -480,6 +503,54 @@ CUBE_PARENTS = {
     "block/template_glazed_terracotta": ("pattern", "pattern", "pattern"),
     "block/cube": ("up", "north", "down"),
 }
+
+
+def game_tag(jar, name, _seen=None):
+    """Clanovi oznake bloka s ugnijezdenim oznakama, uz clanove iz GAME_TAG_MEMBERS (imena igre)."""
+    seen = _seen if _seen is not None else set()
+    if name in seen:
+        return set()
+    seen.add(name)
+    result = set(GAME_TAG_MEMBERS.get(name, ()))
+    data = minecraft_data.read_json(jar, "data/minecraft/tags/block/%s.json" % name)
+    for value in (data or {}).get("values", []):
+        if isinstance(value, dict):
+            value = value["id"]
+        if value.startswith("#"):
+            result |= game_tag(jar, value[1:].split(":")[-1], seen)
+        else:
+            result.add(camel(value))
+    return result
+
+
+def item_components(item, game_blocks):
+    """Ponasanje (klasa predmeta) i komponente alata, oruzja i modifikatora atributa iz dumpa, s imenima igre."""
+    result = {}
+    behavior = next((ITEM_BEHAVIORS[c] for c in item["class"] if c in ITEM_BEHAVIORS), None)
+    if behavior:
+        result["behavior"] = behavior
+    tool = item.get("tool")
+    if tool:
+        rules = []
+        for rule in tool["rules"]:
+            out = {}
+            if "tag" in rule:
+                out["tag"] = rule["tag"].split(":")[-1]
+            else:
+                out["blocks"] = sorted(camel(b) for b in rule["blocks"] if camel(b) in game_blocks)
+                if not out["blocks"]:
+                    continue
+            for key in ("speed", "correctForDrops"):
+                if key in rule:
+                    out[key] = rule[key]
+            rules.append(out)
+        result["tool"] = {"defaultMiningSpeed": tool["defaultMiningSpeed"], "damagePerBlock": tool["damagePerBlock"],
+                          "rules": rules}
+    if "weapon" in item:
+        result["weapon"] = item["weapon"]
+    if "attributeModifiers" in item:
+        result["attributeModifiers"] = [dict(m, attribute=m["attribute"].split(":")[-1]) for m in item["attributeModifiers"]]
+    return result
 
 
 def camel(identifier):
@@ -1262,16 +1333,9 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         entry["placeableFromItem"] = "None"
     elif item.get("block") != block_id:
         entry["placeableFromItem"] = "None"
-    for tag, tool in TOOL_TAGS:
-        if short in jar.block_tag("mineable/" + tag):
-            entry["toolClass"] = tool
-            break
+    # Alat i razinu ne pise blok: pravila alata citaju oznake mineable i incorrect_for_*_tool (TOOL_RULE_TAGS)
     if state["requiresTool"]:
         entry["requiresTool"] = True
-        for tag, tier in TIER_TAGS:
-            if short in jar.block_tag(tag):
-                entry["requiredToolTier"] = tier
-                break
     entry["soundGroup"] = sound_group
     entry["displayName"] = jar.lang.get("block.minecraft." + short, name)
     # Blok koji reagira na nasumicni tick (snijeg se topi)
@@ -1525,6 +1589,9 @@ def block_entry(jar, block_id, block, item_name, sound_group):
     # BuddingAmethystBlock: u nasumicnom ticku na susjednoj stranici nastane ili naraste pupoljak
     if "BuddingAmethystBlock" in block["class"]:
         entry["behavior"] = "BuddingAmethyst"
+    # PumpkinBlock: skare je izrezbare (useItemOn)
+    if base_class(block) == "PumpkinBlock":
+        entry["behavior"] = "Pumpkin"
     defaults = dict(part.split("=") for part in state["state"].split(",") if part)
     properties = {k: sorted(v, key=lambda value: value != defaults.get(k))
                   for k, v in block["properties"].items() if k in ("axis", "facing")}
@@ -1857,11 +1924,23 @@ def main():
     # isRedstoneConductor zadanog stanja: skrinja se ne otvara ispod takvog bloka (ChestBlock.isChestBlockedAt)
     tags["redstone_conductor"] = sorted(b for b in game_blocks if b in defaults and defaults[b]["conductor"])
     tags["shovel_flattenable"] = sorted(camel(b) for b in FLATTENABLES if camel(b) in game_blocks)
+    for tag in TOOL_RULE_TAGS:
+        tags[tag] = sorted(b for b in game_tag(jar.jar, tag) if b in game_blocks)
     write_json(os.path.join(GENERATED_DIR, "BlockTags.json"), tags)
     # Oznake predmeta (tablice plijena): samo predmeti koje igra ima
     known_items_now = hand_items | {e["itemType"] for e in items}
     write_json(os.path.join(GENERATED_DIR, "ItemTags.json"),
                {tag: sorted(camel(i) for i in jar.item_tag(tag) if camel(i) in known_items_now) for tag in GAME_ITEM_TAGS})
+    # Komponente alata i oruzja (DataComponents.TOOL, WEAPON, ATTRIBUTE_MODIFIERS) za sve predmete igre, i rucno pisane
+    components = {}
+    for item_id, item in sorted(registry["items"].items()):
+        if camel(item_id) in known_items_now:
+            found = item_components(item, game_blocks)
+            if found:
+                components[camel(item_id)] = found
+    for name, override in GAME_ITEM_COMPONENTS.items():
+        components[name] = dict(components.get(name, {}), **override)
+    write_json(os.path.join(GENERATED_DIR, "ItemComponents.json"), dict(sorted(components.items())))
     # ComposterBlock.COMPOSTABLES: vjerojatnost da predmet podigne razinu kompostista, za sve predmete igre
     game_items = hand_items | {e["itemType"] for e in items}
     write_json(os.path.join(GENERATED_DIR, "Compostables.json"),

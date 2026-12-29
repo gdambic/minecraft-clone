@@ -110,7 +110,7 @@ float FShelfTest::Run(const TArray<FString>& Args)
 	//    posuda (smjer i razbijenost; jedno polje, odmah puca, alati koji je razbiju), ploce i recepti
 	{
 		Check(Shelf->Behavior == EBlockBehavior::Shelf && Shelf->GetNumStates() == 32 && Shelf->ContainerSize == 3
-			&& FMath::IsNearlyEqual(Shelf->TimeToDestroy, 3.f) && Shelf->ToolClass == EToolClass::Axe && Shelf->SoundGroup == EBlockSoundGroup::Shelf,
+			&& FMath::IsNearlyEqual(Shelf->TimeToDestroy, 3.f) && Registry->HasBlockTag(Shelf->BlockType, TEXT("mineable/axe")) && Shelf->SoundGroup == EBlockSoundGroup::Shelf,
 			FString::Printf(TEXT("polica: stanja %d (32), polja %d (3), kopanje %.2f s (3.00), sjekira, zvuk Shelf"),
 				Shelf->GetNumStates(), Shelf->ContainerSize, Shelf->TimeToDestroy));
 		Check(Jukebox->Behavior == EBlockBehavior::Jukebox && Jukebox->GetNumStates() == 2 && Jukebox->ContainerSize == 1 && Jukebox->bFullCube

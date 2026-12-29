@@ -100,7 +100,7 @@ float FLanternTest::Run(const TArray<FString>& Args)
 		Expect(Lantern->Behavior == EBlockBehavior::Lantern && Lantern->GetNumStates() == 2, TEXT("Lantern ponasanje i stanja"));
 		Expect(Lantern->GetStateLightLevel(Standing) == 15 && Lantern->GetStateLightLevel(Hanging) == 15, TEXT("Lantern svjetlo"));
 		Expect(!Lantern->bFullCube && !Lantern->bBlocksLight && Lantern->bHasCollision && !Lantern->bSturdy, TEXT("Lantern oblik"));
-		Expect(FMath::IsNearlyEqual(Lantern->TimeToDestroy, 5.25f) && Lantern->ToolClass == EToolClass::Pickaxe && !Lantern->bRequiresTool,
+		Expect(FMath::IsNearlyEqual(Lantern->TimeToDestroy, 5.25f) && Registry->HasBlockTag(Lantern->BlockType, TEXT("mineable/pickaxe")) && !Lantern->bRequiresTool,
 			TEXT("Lantern kopanje"));
 		Expect(Lantern->ModelIndexByName.Contains(TEXT("lantern_hanging")), TEXT("Lantern model lantern_hanging"));
 		Expect(Jack->Behavior == EBlockBehavior::Facing && Jack->GetNumStates() == 4 && Jack->GetStateLightLevel(0) == 15 && Jack->bFullCube

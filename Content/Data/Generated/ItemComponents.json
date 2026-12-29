@@ -1,0 +1,1017 @@
+{
+  "BoneMeal": {
+    "behavior": "BoneMeal"
+  },
+  "BronzeBow": {
+    "behavior": "Bow"
+  },
+  "CarvedPumpkin": {
+    "attributeModifiers": [
+      {
+        "attribute": "waypoint_transmit_range",
+        "amount": -1,
+        "operation": "add_multiplied_total",
+        "slot": "head"
+      }
+    ]
+  },
+  "CopperAxe": {
+    "behavior": "Axe",
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_copper_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/axe",
+          "speed": 5,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 5
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 8,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -3.2,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "CopperPickaxe": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_copper_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/pickaxe",
+          "speed": 5,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 2,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -2.8,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "CopperShovel": {
+    "behavior": "Shovel",
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_copper_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/shovel",
+          "speed": 5,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 2.5,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -3,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "CopperSword": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 2,
+      "rules": [
+        {
+          "blocks": [
+            "Cobweb"
+          ],
+          "speed": 15,
+          "correctForDrops": true
+        },
+        {
+          "tag": "sword_instantly_mines",
+          "speed": 3.4028234663852886e+38
+        },
+        {
+          "tag": "sword_efficient",
+          "speed": 1.5
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 1,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 4,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -2.4,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "CreeperHead": {
+    "attributeModifiers": [
+      {
+        "attribute": "waypoint_transmit_range",
+        "amount": -1,
+        "operation": "add_multiplied_total",
+        "slot": "head"
+      }
+    ]
+  },
+  "DiamondAxe": {
+    "behavior": "Axe",
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_diamond_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/axe",
+          "speed": 8,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 5
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 8,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -3,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "DiamondPickaxe": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_diamond_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/pickaxe",
+          "speed": 8,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 4,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -2.8,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "DiamondShovel": {
+    "behavior": "Shovel",
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_diamond_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/shovel",
+          "speed": 8,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 4.5,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -3,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "DiamondSword": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 2,
+      "rules": [
+        {
+          "blocks": [
+            "Cobweb"
+          ],
+          "speed": 15,
+          "correctForDrops": true
+        },
+        {
+          "tag": "sword_instantly_mines",
+          "speed": 3.4028234663852886e+38
+        },
+        {
+          "tag": "sword_efficient",
+          "speed": 1.5
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 1,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 6,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -2.4,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "GoldenAxe": {
+    "behavior": "Axe",
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_gold_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/axe",
+          "speed": 12,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 5
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 6,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -3,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "GoldenBow": {
+    "behavior": "Bow"
+  },
+  "GoldenPickaxe": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_gold_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/pickaxe",
+          "speed": 12,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 1,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -2.8,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "GoldenShovel": {
+    "behavior": "Shovel",
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_gold_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/shovel",
+          "speed": 12,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 1.5,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -3,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "GoldenSword": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 2,
+      "rules": [
+        {
+          "blocks": [
+            "Cobweb"
+          ],
+          "speed": 15,
+          "correctForDrops": true
+        },
+        {
+          "tag": "sword_instantly_mines",
+          "speed": 3.4028234663852886e+38
+        },
+        {
+          "tag": "sword_efficient",
+          "speed": 1.5
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 1,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 3,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -2.4,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "Honeycomb": {
+    "behavior": "Honeycomb"
+  },
+  "IronAxe": {
+    "behavior": "Axe",
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_iron_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/axe",
+          "speed": 6,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 5
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 8,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -3.1,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "IronPickaxe": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_iron_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/pickaxe",
+          "speed": 6,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 3,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -2.8,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "IronShovel": {
+    "behavior": "Shovel",
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_iron_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/shovel",
+          "speed": 6,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 3.5,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -3,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "IronSword": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 2,
+      "rules": [
+        {
+          "blocks": [
+            "Cobweb"
+          ],
+          "speed": 15,
+          "correctForDrops": true
+        },
+        {
+          "tag": "sword_instantly_mines",
+          "speed": 3.4028234663852886e+38
+        },
+        {
+          "tag": "sword_efficient",
+          "speed": 1.5
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 1,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 5,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -2.4,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "Mace": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 2,
+      "rules": []
+    },
+    "weapon": {
+      "itemDamagePerAttack": 1,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 5,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -2.666667,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ],
+    "behavior": "Mace"
+  },
+  "PlayerHead": {
+    "attributeModifiers": [
+      {
+        "attribute": "waypoint_transmit_range",
+        "amount": -1,
+        "operation": "add_multiplied_total",
+        "slot": "head"
+      }
+    ]
+  },
+  "Shears": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "blocks": [
+            "Cobweb"
+          ],
+          "speed": 15,
+          "correctForDrops": true
+        },
+        {
+          "tag": "leaves",
+          "speed": 15
+        },
+        {
+          "tag": "wool",
+          "speed": 5
+        },
+        {
+          "blocks": [
+            "GlowLichen",
+            "Vine"
+          ],
+          "speed": 2
+        }
+      ]
+    }
+  },
+  "SheepSpawnEgg": {
+    "behavior": "SpawnEgg"
+  },
+  "SkeletonSkull": {
+    "attributeModifiers": [
+      {
+        "attribute": "waypoint_transmit_range",
+        "amount": -1,
+        "operation": "add_multiplied_total",
+        "slot": "head"
+      }
+    ]
+  },
+  "StoneAxe": {
+    "behavior": "Axe",
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_stone_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/axe",
+          "speed": 4,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 5
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 8,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -3.2,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "StonePickaxe": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_stone_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/pickaxe",
+          "speed": 4,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 2,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -2.8,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "StoneShovel": {
+    "behavior": "Shovel",
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_stone_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/shovel",
+          "speed": 4,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 2.5,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -3,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "StoneSword": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 2,
+      "rules": [
+        {
+          "blocks": [
+            "Cobweb"
+          ],
+          "speed": 15,
+          "correctForDrops": true
+        },
+        {
+          "tag": "sword_instantly_mines",
+          "speed": 3.4028234663852886e+38
+        },
+        {
+          "tag": "sword_efficient",
+          "speed": 1.5
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 1,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 4,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -2.4,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "TinBow": {
+    "behavior": "Bow"
+  },
+  "WoodenAxe": {
+    "behavior": "Axe",
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_wooden_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/axe",
+          "speed": 2,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 5
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 6,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -3.2,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "WoodenPickaxe": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_wooden_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/pickaxe",
+          "speed": 2,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 1,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -2.8,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "WoodenShovel": {
+    "behavior": "Shovel",
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 1,
+      "rules": [
+        {
+          "tag": "incorrect_for_wooden_tool",
+          "correctForDrops": false
+        },
+        {
+          "tag": "mineable/shovel",
+          "speed": 2,
+          "correctForDrops": true
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 2,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 1.5,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -3,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "WoodenSword": {
+    "tool": {
+      "defaultMiningSpeed": 1,
+      "damagePerBlock": 2,
+      "rules": [
+        {
+          "blocks": [
+            "Cobweb"
+          ],
+          "speed": 15,
+          "correctForDrops": true
+        },
+        {
+          "tag": "sword_instantly_mines",
+          "speed": 3.4028234663852886e+38
+        },
+        {
+          "tag": "sword_efficient",
+          "speed": 1.5
+        }
+      ]
+    },
+    "weapon": {
+      "itemDamagePerAttack": 1,
+      "disableBlockingForSeconds": 0
+    },
+    "attributeModifiers": [
+      {
+        "attribute": "attack_damage",
+        "amount": 3,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "attribute": "attack_speed",
+        "amount": -2.4,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  },
+  "ZombieHead": {
+    "attributeModifiers": [
+      {
+        "attribute": "waypoint_transmit_range",
+        "amount": -1,
+        "operation": "add_multiplied_total",
+        "slot": "head"
+      }
+    ]
+  },
+  "ZombieSpawnEgg": {
+    "behavior": "SpawnEgg"
+  }
+}
