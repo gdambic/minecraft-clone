@@ -30,6 +30,7 @@ SOURCE = 'Source/MinecraftClone'
 ALL = [
     f'{SOURCE}/MinecraftClone.*', f'{SOURCE}/MinecraftClone.Build.cs',
     f'{SOURCE}/World/VoxelWorld.h', f'{SOURCE}/World/VoxelWorld.cpp', f'{SOURCE}/World/VoxelWorldTicks.cpp',
+    f'{SOURCE}/World/GameClockSubsystem.*',
     f'{SOURCE}/World/VoxelConstants.h', f'{SOURCE}/World/VoxelChunk.*', f'{SOURCE}/Blocks/BlockDefinition.*',
     f'{SOURCE}/Blocks/BlockRegistry.*', f'{SOURCE}/Blocks/BlockType.h', f'{SOURCE}/Items/ItemType.h',
     f'{SOURCE}/Blocks/Block.*', f'{SOURCE}/Generation/ChunkGenerator.*',
@@ -58,7 +59,7 @@ SHARED = [
     (['VoxelWaterVolume.*'], ['swimtest', 'mobwatertest', 'flytest']),
     (['ItemMeshExtruder.*'], ['pickuptest', 'pickaxetest', 'tooltest', 'bowtest']),
     (['ShelfItemsActor.*'], ['shelftest']),
-    (['SignEditState.*', 'SignTextActor.*'], ['signtexttest', 'signtest']),
+    (['SignEditState.*', 'SignTextActor.*', 'SignEditScreenWidget.*'], ['signtexttest', 'signtest']),
     (['SpawnerDisplayActor.*'], ['spawnertest']),
     (['BowComponent.*', 'ArrowProjectile.*'], ['bowtest']),
     (['CombatLibrary.*'], ['kbtest', 'macetest', 'bowtest', 'zombietest']),

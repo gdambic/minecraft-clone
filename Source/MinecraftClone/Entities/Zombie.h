@@ -86,12 +86,16 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
 	friend class FZombieTest;
 
 	/** LivingEntity.calculateEntityAnimation + WalkAnimationState.update za jedan tick */
 	void StepWalkAnimation();
+
+	/** Udio ticka iz sata igre, za hod izmedu tickova */
+	float GetPartialTick() const;
 
 	/** Meta iz blackboarda (TargetActor), nullptr ako je nema */
 	AActor* FindTarget() const;
@@ -102,7 +106,6 @@ private:
 	float WalkSpeedOld = 0.0f;
 	float WalkSpeed01 = 0.0f;
 	float WalkPos = 0.0f;
-	float TickAccumulator = 0.0f;
 	FVector LastTickLocation = FVector::ZeroVector;
 
 	bool bAggressive = false;

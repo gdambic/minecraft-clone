@@ -5,7 +5,7 @@
 #include "DayNightCycle.generated.h"
 
 class ADirectionalLight;
-class AVoxelWorld;
+class UGameClockSubsystem;
 
 UENUM(BlueprintType)
 enum class EDayPhase : uint8
@@ -17,7 +17,7 @@ enum class EDayPhase : uint8
 };
 
 /**
- * Sunce i mjesec po dobu dana svijeta (AVoxelWorld::DayTime, Minecraftovih 24000 tickova po danu).
+ * Sunce i mjesec po dobu dana svijeta (UGameClockSubsystem::GetDayTime, Minecraftovih 24000 tickova po danu).
  * Granice faza su iz Minecraftovog timeline/day.json (sky_light_level): dan 133-11867, sumrak do 13670,
  * noc do 22330, zora do 133 sljedeceg dana. voxel.time zato mijenja i nebo.
  */
@@ -73,9 +73,9 @@ private:
 	void UpdateMoonRotation();
 	void UpdateLightIntensities();
 
-	/** Doba dana u danu (0-23999) iz svijeta; 0 dok svijet ne postoji */
+	/** Doba dana u danu (0-23999) iz sata igre; 0 izvan igre */
 	int64 GetTimeOfDay() const;
 
-	/** Svijet iz kojeg se cita DayTime (prvi AVoxelWorld u razini) */
-	TWeakObjectPtr<AVoxelWorld> VoxelWorld;
+	/** Sat igre iz kojeg se cita doba dana */
+	TWeakObjectPtr<UGameClockSubsystem> Clock;
 };

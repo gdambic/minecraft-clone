@@ -13,6 +13,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Sound/SoundBase.h"
 #include "VoxelConstants.h"
+#include "GameClockSubsystem.h"
 
 int32 AArrowProjectile::PickedUpCount = 0;
 int32 AArrowProjectile::LastDamageDealt = -1;
@@ -182,22 +183,37 @@ void AArrowProjectile::BuildMesh()
 	}
 }
 
+void AArrowProjectile::BeginPlay()
+{
+	Super::BeginPlay();
+	if (UGameClockSubsystem* Clock = UGameClockSubsystem::Get(this))
+	{
+		Clock->Register(EGameTickPhase::Entities, this, [this]()
+		{
+			if (!IsActorBeingDestroyed())
+			{
+				SimulateTick();
+			}
+		});
+	}
+}
+
+void AArrowProjectile::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UGameClockSubsystem* Clock = UGameClockSubsystem::Get(this))
+	{
+		Clock->Unregister(this);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
 void AArrowProjectile::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	TickAccumulator += DeltaTime;
-	// Najvise 10 tickova po frejmu, da zastoj igre ne zavrti petlju
-	int32 Steps = 0;
-	while (TickAccumulator >= VoxelConstants::TickSeconds && Steps < 10 && !IsActorBeingDestroyed())
-	{
-		TickAccumulator -= VoxelConstants::TickSeconds;
-		SimulateTick();
-		Steps++;
-	}
-	TickAccumulator = FMath::Min(TickAccumulator, VoxelConstants::TickSeconds);
+	const UGameClockSubsystem* Clock = UGameClockSubsystem::Get(this);
 	if (!IsActorBeingDestroyed())
 	{
-		UpdateVisual(TickAccumulator / VoxelConstants::TickSeconds);
+		UpdateVisual(Clock ? Clock->GetPartialTick() : 0.f);
 	}
 }
 

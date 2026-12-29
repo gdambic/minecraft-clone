@@ -20,9 +20,6 @@ using namespace VoxelGrid;
 
 namespace
 {
-	/** Nakon zastoja (ucitavanje) pec ne nadoknaduje vise od ovoliko tickova po frameu */
-	constexpr int32 MaxFurnaceTicksPerFrame = 10;
-
 	constexpr int32 FurnaceCrackleCount = 5;
 }
 
@@ -243,22 +240,6 @@ int32 AVoxelWorld::StepLoadedFurnaces()
 		BlockEntities.Remove(Pos);
 	}
 	return Stepped;
-}
-
-void AVoxelWorld::TickFurnaces(float DeltaSeconds)
-{
-	if (BlockEntities.Num() == 0)
-	{
-		FurnaceTickAccumulator = 0.f;
-		return;
-	}
-
-	FurnaceTickAccumulator = FMath::Min(FurnaceTickAccumulator + DeltaSeconds, MaxFurnaceTicksPerFrame * VoxelConstants::TickSeconds);
-	while (FurnaceTickAccumulator >= VoxelConstants::TickSeconds)
-	{
-		FurnaceTickAccumulator -= VoxelConstants::TickSeconds;
-		StepLoadedFurnaces();
-	}
 }
 
 void AVoxelWorld::RemoveBlockEntityAt(const FIntVector& Pos, bool bDropContents)

@@ -9,6 +9,7 @@
 #include "Camera/CameraComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "VoxelConstants.h"
+#include "GameClockSubsystem.h"
 
 UBowComponent::UBowComponent()
 {
@@ -81,7 +82,6 @@ bool UBowComponent::StartUsing(EItemType Bow)
 	bUsing = true;
 	UsedItem = Bow;
 	UseTicks = 0;
-	TickAccumulator = 0.f;
 	UpdateHandPose();
 	return true;
 }
@@ -91,11 +91,28 @@ void UBowComponent::StopUsing()
 	bUsing = false;
 	UsedItem = EItemType::None;
 	UseTicks = 0;
-	TickAccumulator = 0.f;
 	UpdateHandPose();
 }
 
-void UBowComponent::TickBow(float DeltaTime, EItemType HeldItem)
+void UBowComponent::BeginPlay()
+{
+	Super::BeginPlay();
+	if (UGameClockSubsystem* Clock = UGameClockSubsystem::Get(this))
+	{
+		Clock->Register(EGameTickPhase::Entities, this, [this]() { StepUseTick(); });
+	}
+}
+
+void UBowComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UGameClockSubsystem* Clock = UGameClockSubsystem::Get(this))
+	{
+		Clock->Unregister(this);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+void UBowComponent::TickBow(EItemType HeldItem)
 {
 	if (!bUsing)
 	{
@@ -107,18 +124,16 @@ void UBowComponent::TickBow(float DeltaTime, EItemType HeldItem)
 		StopUsing();
 		return;
 	}
-	TickAccumulator += DeltaTime;
-	while (TickAccumulator >= VoxelConstants::TickSeconds)
-	{
-		TickAccumulator -= VoxelConstants::TickSeconds;
-		if (++UseTicks >= MaxUseTicks)
-		{
-			// Isteklo trajanje koristenja (completeUsingItem): luk ne puca
-			StopUsing();
-			return;
-		}
-	}
 	UpdateHandPose();
+}
+
+void UBowComponent::StepUseTick()
+{
+	if (bUsing && ++UseTicks >= MaxUseTicks)
+	{
+		// Isteklo trajanje koristenja (completeUsingItem): luk ne puca
+		StopUsing();
+	}
 }
 
 void UBowComponent::UpdateHandPose()
@@ -137,7 +152,8 @@ void UBowComponent::UpdateHandPose()
 	// items/bow.json: range_dispatch po use_duration * 0.05 (sekunde napinjanja), pragovi 0.65 i 0.9
 	const float Seconds = UseTicks * VoxelConstants::TickSeconds;
 	const int32 Pose = Seconds >= 0.9f ? 2 : Seconds >= 0.65f ? 1 : 0;
-	Arm->SetUsePose(Pose, UseTicks + TickAccumulator / VoxelConstants::TickSeconds);
+	const UGameClockSubsystem* Clock = UGameClockSubsystem::Get(this);
+	Arm->SetUsePose(Pose, UseTicks + (Clock ? Clock->GetPartialTick() : 0.f));
 }
 
 float UBowComponent::GetFieldOfViewModifier() const

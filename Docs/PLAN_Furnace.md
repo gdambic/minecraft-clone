@@ -164,7 +164,7 @@ Njime peć pali i gasi vatru.
 `FFurnaceData` (tri polja i četiri brojača) čuva `AVoxelWorld` u mapi po položaju bloka.
 Podaci nastaju pri prvom pristupu, brišu se kad blok nestane, a preživljavaju izlazak
 chunka iz memorije. `StepFurnace` je prijepis `AbstractFurnaceBlockEntity.serverTick`;
-`TickFurnaces` ga zove 20 puta u sekundi za svaku peć čiji je chunk učitan.
+Sat igre (`UGameClockSubsystem`, faza sadržaja blokova) ga zove 20 puta u sekundi za svaku peć čiji je chunk učitan.
 
 Recepti taljenja su datoteke `smelting_*.json` u `Content/Data/Recipes` (`"type":
 "smelting"`), a trajanje gorenja je polje `burnTime` u `Items.json`. Ključ recepta izrade

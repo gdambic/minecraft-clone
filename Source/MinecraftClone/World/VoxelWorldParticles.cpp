@@ -488,7 +488,19 @@ void AVoxelWorld::UpdateBlockParticleVisuals(float PartialTick)
 	}
 }
 
-void AVoxelWorld::TickBlockParticles(float DeltaSeconds)
+void AVoxelWorld::StepParticleTick()
+{
+	const APawn* Player = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
+	if (!Player || !bAssetCacheReady || CVarVoxelParticles.GetValueOnGameThread() == 0)
+	{
+		return;
+	}
+	EnsureParticleComponents();
+	StepBlockParticles();
+	AnimateTickAround(WorldToGrid(Player->GetActorLocation() + FVector(BlockSize * 0.5f)));
+}
+
+void AVoxelWorld::UpdateBlockParticles(float Partial)
 {
 	const APawn* Player = UGameplayStatics::GetPlayerPawn(GetWorld(), 0);
 	if (!Player || !bAssetCacheReady)
@@ -513,15 +525,5 @@ void AVoxelWorld::TickBlockParticles(float DeltaSeconds)
 		return;
 	}
 	EnsureParticleComponents();
-
-	// Simulacija ide Minecraftovim tickom; nakon zastoja se ne nadoknaduje vise od 5 tickova
-	ParticleTickAccumulator = FMath::Min(ParticleTickAccumulator + DeltaSeconds, 5 * VoxelConstants::TickSeconds);
-	const FIntVector PlayerGrid = WorldToGrid(Player->GetActorLocation() + FVector(BlockSize * 0.5f));
-	while (ParticleTickAccumulator >= VoxelConstants::TickSeconds)
-	{
-		ParticleTickAccumulator -= VoxelConstants::TickSeconds;
-		StepBlockParticles();
-		AnimateTickAround(PlayerGrid);
-	}
-	UpdateBlockParticleVisuals(ParticleTickAccumulator / VoxelConstants::TickSeconds);
+	UpdateBlockParticleVisuals(Partial);
 }

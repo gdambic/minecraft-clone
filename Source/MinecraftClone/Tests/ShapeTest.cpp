@@ -17,6 +17,7 @@
 #include "Serialization/JsonSerializer.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
 
@@ -189,10 +190,10 @@ float FShapeTest::Run(const TArray<FString>& Args)
 		World->UseBlockAt(Pos);
 		for (int32 i = 0; i < 29; i++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		const FString Before = Property(Pos, TEXT("powered"));
-		World->StepBlockTick();
+		World->GetClock()->StepServerTick();
 		const FString After = Property(Pos, TEXT("powered"));
 		World->DestroyBlockAt(Pos, false);
 		Check(bPlaced && Def && Def->PressTicks == 30 && Before == TEXT("true") && After == TEXT("false"),

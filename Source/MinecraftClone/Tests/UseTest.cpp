@@ -10,6 +10,7 @@
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
 
@@ -101,15 +102,15 @@ float FUseTest::Run(const TArray<FString>& Args)
 		const FBox PressedBox = World->GetBlockOutlineBox(EBlockType::StoneButton, World->GetBlockStateAt(Pos));
 		for (int32 i = 0; i < 5; i++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		const bool bUsedAgain = World->UseBlockAt(Pos);
 		for (int32 i = 5; i < PressTicks - 1; i++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		const FString BeforeRelease = Property(Pos, TEXT("powered"));
-		World->StepBlockTick();
+		World->GetClock()->StepServerTick();
 		const FString Released = Property(Pos, TEXT("powered"));
 		const FBox ReleasedBox = World->GetBlockOutlineBox(EBlockType::StoneButton, World->GetBlockStateAt(Pos));
 		// Visina obrisa u Minecraftovim pikselima: 2 otpusten, 1 pritisnut

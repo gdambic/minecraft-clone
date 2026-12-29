@@ -17,6 +17,7 @@
 #include "ShelfItemsActor.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
 
@@ -351,7 +352,7 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		const float Tilted = FMath::RadiansToDegrees(VisualTransform().GetRotation().AngularDistance(Upright.GetRotation()));
 		for (int32 Tick = 0; Tick < 8; Tick++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		World->UpdatePotWobbles(0.f);
 		const float After = FMath::RadiansToDegrees(VisualTransform().GetRotation().AngularDistance(Upright.GetRotation()));

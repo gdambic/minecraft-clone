@@ -30,6 +30,7 @@
 #include "VoxelWaterVolume.h"
 #include "VoxelNavigation.h"
 #include "VoxelWorldSubsystem.h"
+#include "GameClockSubsystem.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -135,6 +136,7 @@ void AVoxelWorld::PostInitializeComponents()
 {
 	Super::PostInitializeComponents();
 	Registry = UBlockRegistry::Get(this);
+	Clock = UGameClockSubsystem::Get(this);
 	if (UVoxelWorldSubsystem* Subsystem = GetWorld() ? GetWorld()->GetSubsystem<UVoxelWorldSubsystem>() : nullptr)
 	{
 		Subsystem->Register(this);
@@ -150,6 +152,7 @@ void AVoxelWorld::BeginPlay()
 	}
 	GenerateWorld();
 	SetupUnderwater();
+	RegisterGameTicks();
 }
 
 void AVoxelWorld::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -164,6 +167,10 @@ void AVoxelWorld::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		Subsystem->Unregister(this);
 	}
+	if (Clock)
+	{
+		Clock->Unregister(this);
+	}
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -176,11 +183,9 @@ void AVoxelWorld::Tick(float DeltaSeconds)
 		FScopedPerfMs Timer(Perf.VisualsMs);
 		ApplyPendingChunkVisuals();
 	}
-	{
-		FScopedPerfMs Timer(Perf.BlockTicksMs);
-		TickFurnaces(DeltaSeconds);
-		TickBlocks(DeltaSeconds);
-	}
+	// Tickovi su vec odradeni: sat ih pokrece prije tickova actora (UGameClockSubsystem)
+	const float Partial = Clock ? Clock->GetPartialTick() : 0.f;
+	UpdateBlockTickVisuals(Partial);
 	SyncSignTexts();
 	SyncShelfItems();
 	SyncSpawnerDisplays();
@@ -192,7 +197,7 @@ void AVoxelWorld::Tick(float DeltaSeconds)
 	}
 	{
 		FScopedPerfMs Timer(Perf.ParticlesMs);
-		TickBlockParticles(DeltaSeconds);
+		UpdateBlockParticles(Partial);
 	}
 	{
 		FScopedPerfMs Timer(Perf.WaterMs);

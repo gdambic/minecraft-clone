@@ -13,6 +13,7 @@
 #include "ItemDrop.h"
 #include "MinecraftClone.h"
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
 
@@ -86,15 +87,15 @@ float FTickTest::Run(const TArray<FString>& Args)
 		World->PlaceBlockAt(Start, EBlockType::Gravel);
 		const int32 Pending = World->ScheduledTicks.Num();
 
-		World->StepBlockTick();
+		World->GetClock()->StepServerTick();
 		const bool bStillThere = World->GetBlockTypeAt(Start) == EBlockType::Gravel && World->FallingBlocks.Num() == 0;
-		World->StepBlockTick();
+		World->GetClock()->StepServerTick();
 		const bool bFalling = World->GetBlockTypeAt(Start) == EBlockType::Air && World->FallingBlocks.Num() == 1;
 		// Entitet dobije prvi korak u ticku u kojem je nastao
 		int32 FallTicks = 1;
 		while (World->GetBlockTypeAt(Landing) != EBlockType::Gravel && FallTicks < 400)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 			FallTicks++;
 		}
 		const int32 Expected = ExpectedFallTicks(Height);
@@ -120,14 +121,14 @@ float FTickTest::Run(const TArray<FString>& Args)
 		}
 		for (int32 i = 0; i < 5; i++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		const bool bRests = World->GetBlockTypeAt(Support + FIntVector(0, 0, 3)) == EBlockType::Gravel && World->FallingBlocks.Num() == 0;
 
 		World->SetBlockType(Support.X, Support.Y, Support.Z, EBlockType::Air);
 		for (int32 i = 0; i < 200 && (World->FallingBlocks.Num() > 0 || World->ScheduledTicks.Num() > 0 || i < 5); i++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		int32 Low = 0;
 		int32 High = 0;
@@ -156,7 +157,7 @@ float FTickTest::Run(const TArray<FString>& Args)
 		World->PlaceBlockAt(Floor + FIntVector(0, 0, 5), EBlockType::Gravel);
 		for (int32 i = 0; i < 200 && (World->FallingBlocks.Num() > 0 || i < 5); i++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		const int32 Drops = CountDrops(EItemType::Gravel) - DropsBefore;
 		Check(World->GetBlockTypeAt(TorchPos) == EBlockType::Torch && Drops == 1 && World->FallingBlocks.Num() == 0,
@@ -174,7 +175,7 @@ float FTickTest::Run(const TArray<FString>& Args)
 		World->PlaceBlockAt(Pos, EBlockType::Gravel);
 		for (int32 i = 0; i < 4; i++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		const int32 PendingBefore = World->ScheduledTicks.Num();
 		World->ScheduleBlockTick(Pos, 5);
@@ -187,7 +188,7 @@ float FTickTest::Run(const TArray<FString>& Args)
 		World->SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Stone);
 		for (int32 i = 0; i < 6; i++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		Check(Added == 1 && World->ScheduledTicksSkipped - SkippedBefore == 1 && World->ScheduledTicksRun == RunBefore && World->GetBlockTypeAt(Pos) == EBlockType::Stone,
 			FString::Printf(TEXT("tri zahtjeva za isti blok: u redu %d (1); blok zamijenjen prije roka: preskocenih %d (1), izvrsenih %d (0)"),
@@ -208,14 +209,14 @@ float FTickTest::Run(const TArray<FString>& Args)
 		const bool bStashed = World->StashedBlockTicks.Contains(Coord);
 		for (int32 i = 0; i < 10; i++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		const bool bWaited = World->FallingBlocks.Num() == 0 && World->StashedBlockTicks.Contains(Coord);
 		World->ApplyChunkVisuals(World->LoadChunkData(Coord));
 		const bool bBack = World->GetBlockTypeAt(Start) == EBlockType::Gravel;
 		for (int32 i = 0; i < 200 && World->GetBlockTypeAt(Landing) != EBlockType::Gravel; i++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		Check(bStashed && bWaited && bBack && World->GetBlockTypeAt(Landing) == EBlockType::Gravel && !World->StashedBlockTicks.Contains(Coord),
 			FString::Printf(TEXT("chunk izvan memorije: tick %s, dok ga nema %s, nakon povratka blok %s i %s"),

@@ -558,7 +558,7 @@ void AVoxelWorld::SetDripleafTilt(const FIntVector& Pos, uint16 State, ETilt Til
 		return;
 	}
 	SetBlockStateAt(Pos, Def->SetValue(State, BSP::Tilt, Tilt));
-	DripleafTiltLog.Add(MakeTuple(BlockTickCount, Pos, Tilt));
+	DripleafTiltLog.Add(MakeTuple(GetGameTime(), Pos, Tilt));
 	if (Sound)
 	{
 		PlayCavePlantSound(Pos, Sound);

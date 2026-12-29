@@ -18,6 +18,7 @@
 #include "Sound/SoundBase.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -542,7 +543,7 @@ float FFlatPlantTest::Run(const TArray<FString>& Args)
 				Left += World->GetBlockTypeAt(Moss - Up * Index) == EBlockType::PaleHangingMoss ? 1 : 0;
 			}
 			Collapse += FString::FromInt(Left);
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		const int32 Dropped = NewDrops().Num();
 		ClearAll();

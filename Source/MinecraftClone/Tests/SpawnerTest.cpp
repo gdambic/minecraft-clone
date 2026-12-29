@@ -16,6 +16,7 @@
 #include "SpawnerDisplayActor.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
 
@@ -269,7 +270,7 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		Entity = World->GetBlockEntity(S, false);
 		World->SyncSpawnerDisplays();
 		const ASpawnerDisplayActor* Display = World->SpawnerDisplays.FindRef(S);
-		const float Partial = FMath::Clamp(World->FurnaceTickAccumulator / VoxelConstants::TickSeconds, 0.f, 1.f);
+		const float Partial = World->GetClock()->GetPartialTick();
 		const float ExpectedDegrees = (float)(FMath::Lerp(Entity->Spawner.OSpin, Entity->Spawner.Spin, (double)Partial) * 10.0);
 		Check(FMath::IsNearlyEqual(Entity->Spawner.Spin, Expected, 1e-3) && Entity->Spawner.ClientSpawnDelay == 290
 			&& Particles(SmokeParticleKind) - Smoke == 10 && Particles(0) - Flame == 10,

@@ -16,6 +16,7 @@
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -197,10 +198,10 @@ float FCompostTest::Run(const TArray<FString>& Args)
 		const int32 ReadySounds = World->EventSoundsPlayed;
 		for (int32 Tick = 0; Tick < ComposterReadyTicks - 1; Tick++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		const int32 BeforeReady = Level(Pos);
-		World->StepBlockTick();
+		World->GetClock()->StepServerTick();
 		Check(Used == Tries && bFullClick && FullConsumed == 0 && BeforeReady == 7 && Level(Pos) == 8 && World->EventSoundsPlayed == ReadySounds + 1,
 			FString::Printf(TEXT("do razine 7: %d pokusaja, potroseno %d; puno + gljiva: klik %s, potroseno %d (0); nakon 19 tickova %d (7), nakon 20 %d (8), zvuk spremnog %d"),
 				Tries, Used, bFullClick ? TEXT("da") : TEXT("ne"), FullConsumed, BeforeReady, Level(Pos), World->EventSoundsPlayed - ReadySounds));
@@ -230,7 +231,7 @@ float FCompostTest::Run(const TArray<FString>& Args)
 		World->PlaceBlockAt(Placed, EBlockType::Composter, LevelState(7));
 		for (int32 Tick = 0; Tick < ComposterReadyTicks; Tick++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		Check(Level(Placed) == 8, FString::Printf(TEXT("postavljeno puno kompostiste nakon 20 tickova: razina %d (8)"), Level(Placed)));
 	}
@@ -336,19 +337,19 @@ float FCompostTest::Run(const TArray<FString>& Args)
 	// 5. Oko-cvijet u tegli: nocu se zatvoreni otvori u nasumicnom ticku, danju otvoreni zatvori; bez vala prema susjedima
 	{
 		const FIntVector Pos = Base + East * 8;
-		const int64 SavedTime = World->DayTime;
+		const int64 SavedTime = World->GetClock()->GetDayTime();
 		World->PlaceBlockAt(Pos, EBlockType::PottedClosedEyeblossom);
 		World->PlaceBlockAt(Pos + East, EBlockType::PottedClosedEyeblossom);
-		World->DayTime = 13000;
+		World->GetClock()->SetDayTime(13000);
 		const int32 SoundsBefore = World->EventSoundsPlayed;
 		World->RunRandomBlockTick(Pos, EBlockType::PottedClosedEyeblossom, 0);
 		const bool bOpened = World->GetBlockTypeAt(Pos) == EBlockType::PottedOpenEyeblossom;
 		const bool bNeighborWaits = World->GetBlockTypeAt(Pos + East) == EBlockType::PottedClosedEyeblossom
 			&& !World->ScheduledTickKeys.Contains(AVoxelWorld::FScheduledTickKey{ Pos + East, EBlockType::PottedClosedEyeblossom });
-		World->DayTime = 1000;
+		World->GetClock()->SetDayTime(1000);
 		World->RunRandomBlockTick(Pos, EBlockType::PottedOpenEyeblossom, 0);
 		const bool bClosed = World->GetBlockTypeAt(Pos) == EBlockType::PottedClosedEyeblossom;
-		World->DayTime = SavedTime;
+		World->GetClock()->SetDayTime(SavedTime);
 		Check(bOpened && bNeighborWaits && bClosed && World->EventSoundsPlayed == SoundsBefore + 2,
 			FString::Printf(TEXT("nocu %s, susjed ceka %s, danju %s, zvukova %d (2)"), bOpened ? TEXT("otvoren") : TEXT("NIJE otvoren"),
 				bNeighborWaits ? TEXT("da") : TEXT("NE"), bClosed ? TEXT("zatvoren") : TEXT("NIJE zatvoren"), World->EventSoundsPlayed - SoundsBefore));

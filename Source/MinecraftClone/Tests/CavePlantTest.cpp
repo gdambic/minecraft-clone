@@ -19,6 +19,7 @@
 #include "Sound/SoundBase.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -208,7 +209,7 @@ float FCavePlantTest::Run(const TArray<FString>& Args)
 	{
 		for (int32 Index = 0; Index < Count; Index++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 	};
 

@@ -13,6 +13,7 @@
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -59,7 +60,7 @@ float FLeafTest::Run(const TArray<FString>& Args)
 	{
 		for (int32 Tick = 0; Tick < Count; Tick++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 	};
 

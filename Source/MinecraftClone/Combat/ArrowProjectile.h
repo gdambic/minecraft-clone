@@ -30,7 +30,7 @@ public:
 	static AArrowProjectile* Launch(AVoxelWorld* World, AActor* Shooter, EItemType ArrowItem,
 		const FVector& Position, const FVector& Velocity, bool bCrit);
 
-	/** Jedan tick strijele (AbstractArrow.tick); zove ga Tick, a test i izravno */
+	/** Jedan tick strijele (AbstractArrow.tick); zove ga sat igre, a test i izravno */
 	void SimulateTick();
 
 	// Stanje u Minecraftovim jedinicama (javno zbog voxel.bowtest)
@@ -66,6 +66,8 @@ public:
 	static int32 BaseHitDamage(double Speed, double BaseDamage);
 
 protected:
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void Tick(float DeltaTime) override;
 
 private:
@@ -85,7 +87,6 @@ private:
 	float PrevYaw = 0.f;
 	float PrevPitch = 0.f;
 	FVector PrevPosition = FVector::ZeroVector;
-	float TickAccumulator = 0.f;
 
 	FRandomStream Random;
 

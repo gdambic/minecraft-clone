@@ -16,6 +16,7 @@
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -71,12 +72,12 @@ float FPlantTest::Run(const TArray<FString>& Args)
 	};
 	const int32 SavedRandomTickSpeed = World->RandomTickSpeed;
 	World->RandomTickSpeed = 0;
-	const int64 SavedDayTime = World->DayTime;
+	const int64 SavedDayTime = World->GetClock()->GetDayTime();
 	const auto Ticks = [World](int32 Count)
 	{
 		for (int32 Tick = 0; Tick < Count; Tick++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 	};
 
@@ -354,18 +355,18 @@ float FPlantTest::Run(const TArray<FString>& Args)
 			Ground(Pos + East * Index, EBlockType::Grass);
 			Ground(Pos + East * Index + Up, EBlockType::ClosedEyeblossom);
 		}
-		World->DayTime = 13000;
+		World->GetClock()->SetDayTime(13000);
 		World->RunRandomBlockTick(Pos + Up, EBlockType::ClosedEyeblossom, 0);
 		const bool bOpened = World->GetBlockTypeAt(Pos + Up) == EBlockType::OpenEyeblossom;
 		const bool bNeighborWaits = World->GetBlockTypeAt(Pos + East * 2 + Up) == EBlockType::ClosedEyeblossom;
 		Ticks(21);
 		const bool bNeighborOpened = World->GetBlockTypeAt(Pos + East * 2 + Up) == EBlockType::OpenEyeblossom;
-		World->DayTime = 1000;
+		World->GetClock()->SetDayTime(1000);
 		World->RunRandomBlockTick(Pos + Up, EBlockType::OpenEyeblossom, 0);
 		const bool bClosed = World->GetBlockTypeAt(Pos + Up) == EBlockType::ClosedEyeblossom;
-		World->DayTime = 23401;
+		World->GetClock()->SetDayTime(23401);
 		const bool bMorning = !World->IsEyeblossomOpenTime();
-		World->DayTime = 12600;
+		World->GetClock()->SetDayTime(12600);
 		const bool bEvening = World->IsEyeblossomOpenTime();
 		Check(bOpened && bNeighborWaits && bNeighborOpened && bClosed && bMorning && bEvening,
 			FString::Printf(TEXT("oko-cvijet: nocu %s, susjed na 2 bloka odmah %s, nakon 21 ticka %s; danju %s; tick 23401 %s, 12600 %s"),
@@ -376,7 +377,7 @@ float FPlantTest::Run(const TArray<FString>& Args)
 	}
 
 	NewDrops();
-	World->DayTime = SavedDayTime;
+	World->GetClock()->SetDayTime(SavedDayTime);
 	World->RandomTickSpeed = SavedRandomTickSpeed;
 
 	UE_LOG(LogVoxelBlocks, Warning, TEXT("[PLANT] test GOTOVO: neuspjelih provjera %d -> %s"), Failures, Failures == 0 ? TEXT("OK") : TEXT("FAIL"));

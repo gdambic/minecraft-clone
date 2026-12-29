@@ -1,9 +1,8 @@
 #include "DayNightCycle.h"
-#include "VoxelWorldSubsystem.h"
+#include "GameClockSubsystem.h"
 #include "Engine/DirectionalLight.h"
 #include "Components/LightComponent.h"
 #include "Math/UnrealMathUtility.h"
-#include "VoxelWorld.h"
 
 namespace
 {
@@ -33,7 +32,7 @@ void ADayNightCycle::BeginPlay()
 {
 	Super::BeginPlay();
 
-	VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(this);
+	Clock = UGameClockSubsystem::Get(this);
 
 	// Postavi početne vrijednosti
 	UpdateSunRotation();
@@ -182,11 +181,11 @@ void ADayNightCycle::UpdateLightIntensities()
 
 int64 ADayNightCycle::GetTimeOfDay() const
 {
-	if (!VoxelWorld.IsValid())
+	if (!Clock.IsValid())
 	{
 		return 0;
 	}
-	return ((VoxelWorld->DayTime % DayTicks) + DayTicks) % DayTicks;
+	return ((Clock->GetDayTime() % DayTicks) + DayTicks) % DayTicks;
 }
 
 EDayPhase ADayNightCycle::GetCurrentPhase() const

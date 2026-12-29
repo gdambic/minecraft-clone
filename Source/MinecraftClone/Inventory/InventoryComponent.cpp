@@ -1505,9 +1505,9 @@ void UInventoryComponent::FinishStonecutterTake()
 
 	// Zvuk rezanja na bloku, najvise jednom po ticku
 	AVoxelWorld* World = FurnaceWorld.Get();
-	if (World && World->GetBlockTickCount() != LastStonecutterSoundTick)
+	if (World && World->GetGameTime() != LastStonecutterSoundTick)
 	{
-		LastStonecutterSoundTick = World->GetBlockTickCount();
+		LastStonecutterSoundTick = World->GetGameTime();
 		World->PlayEventSoundAt(StonecutterPosition, TEXT("ui.stonecutter.take_result"));
 	}
 }

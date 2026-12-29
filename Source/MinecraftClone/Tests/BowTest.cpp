@@ -180,8 +180,10 @@ void FBowTest::Begin()
 	{
 		P->SimulateInput(ESimulatedInput::Use, true);
 		const bool bStarted = Bow->IsUsing();
-		Bow->TickBow(0.05f, EItemType::TinBow);
-		Bow->TickBow(0.05f, EItemType::TinBow);
+		Bow->TickBow(EItemType::TinBow);
+		Bow->StepUseTick();
+		Bow->TickBow(EItemType::TinBow);
+		Bow->StepUseTick();
 		const float Move = Bow->GetMoveInputMultiplier();
 		const int32 Before = Inventory->GetItemCount(EItemType::Arrow);
 		AArrowProjectile* Arrow = Bow->ReleaseUsing();
@@ -200,7 +202,8 @@ void FBowTest::Begin()
 			{
 				Fov = Bow->GetFieldOfViewModifier();
 			}
-			Bow->TickBow(0.05f, Bows[i]);
+			Bow->TickBow(Bows[i]);
+			Bow->StepUseTick();
 		}
 		const float FullFov = Bow->GetFieldOfViewModifier();
 		const int32 HotbarBefore = Inventory->GetSlot(HotbarArrows).Quantity;
@@ -220,7 +223,7 @@ void FBowTest::Begin()
 	{
 		// Promjena predmeta u ruci prekida napinjanje bez hica
 		Bow->StartUsing(EItemType::GoldenBow);
-		Bow->TickBow(0.05f, EItemType::Stick);
+		Bow->TickBow(EItemType::Stick);
 		Check(!Bow->IsUsing(), TEXT("drugi predmet u ruci prekida napinjanje"));
 	}
 	Bow->bInaccuracy = true;
@@ -432,7 +435,8 @@ void FBowTest::Begin()
 	Bow->StartUsing(EItemType::TinBow);
 	for (int32 Tick = 0; Tick < 20; Tick++)
 	{
-		Bow->TickBow(0.05f, EItemType::TinBow);
+		Bow->TickBow(EItemType::TinBow);
+		Bow->StepUseTick();
 	}
 	TWeakObjectPtr<AArrowProjectile> Live = Bow->ReleaseUsing();
 	Schedule(2.0f, [this, Live]()

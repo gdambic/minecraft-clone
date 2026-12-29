@@ -16,6 +16,7 @@
 #include "StonecutterScreenWidget.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -157,7 +158,7 @@ float FStonecutterTest::Run(const TArray<FString>& Args)
 		Inventory->PlaceItem(Result);
 		const FString Held2 = Describe(Inventory->GetHeldItem());
 		const int32 SameTickSounds = World->EventSoundsPlayed - SoundsBefore;
-		World->StepBlockTick();
+		World->GetClock()->StepServerTick();
 		Inventory->PlaceOne(Result);
 		const FString Held3 = Describe(Inventory->GetHeldItem());
 		Check(Held1 == TEXT("StoneSlab x2") && In1 == TEXT("Stone x9") && Held2 == TEXT("StoneSlab x4") && Held3 == TEXT("StoneSlab x6")

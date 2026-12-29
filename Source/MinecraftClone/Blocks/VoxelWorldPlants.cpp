@@ -6,7 +6,7 @@
 // i Tests/PlantTest.cpp.
 
 #include "VoxelWorld.h"
-#include "VoxelWorldSubsystem.h"
+#include "GameClockSubsystem.h"
 #include "BlockRegistry.h"
 #include "HAL/IConsoleManager.h"
 #include "Kismet/GameplayStatics.h"
@@ -48,13 +48,13 @@ static FAutoConsoleCommandWithWorldAndArgs GVoxelTimeCmd(
 	TEXT("Doba dana u tickovima (24000 po danu): bez argumenta ispise, s brojem postavi. Oko-cvijet je otvoren od 12600 do 23401."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 		{
-			if (AVoxelWorld* VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(World))
+			if (UGameClockSubsystem* Clock = UGameClockSubsystem::Get(World))
 			{
 				if (Args.Num() > 0)
 				{
-					VoxelWorld->DayTime = FCString::Atoi64(*Args[0]);
+					Clock->SetDayTime(FCString::Atoi64(*Args[0]));
 				}
-				UE_LOG(LogVoxelBlocks, Log, TEXT("[PLANT] doba dana %lld (u danu %lld)"), VoxelWorld->DayTime, VoxelWorld->DayTime % 24000);
+				UE_LOG(LogVoxelBlocks, Log, TEXT("[PLANT] doba dana %lld (u danu %lld)"), Clock->GetDayTime(), Clock->GetDayTime() % 24000);
 			}
 		}));
 
@@ -81,6 +81,7 @@ FVector AVoxelWorld::GetBlockOffset(const FBlockDefinition& Def, const FIntVecto
 
 bool AVoxelWorld::IsEyeblossomOpenTime() const
 {
+	const int64 DayTime = Clock ? Clock->GetDayTime() : 0;
 	const int64 Time = ((DayTime % 24000) + 24000) % 24000;
 	return Time >= GEyeblossomOpenFrom && Time < GEyeblossomOpenUntil;
 }

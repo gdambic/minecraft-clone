@@ -43,8 +43,11 @@ public:
 	/** Prekid bez hica (promjena predmeta u ruci, otvoren prozor) */
 	void StopUsing();
 
-	/** Zove ga lik svaki frame s predmetom u ruci; broji tickove napinjanja */
-	void TickBow(float DeltaTime, EItemType HeldItem);
+	/** Zove ga lik svaki frame s predmetom u ruci: drugi predmet prekida napinjanje, ruka prati napetost */
+	void TickBow(EItemType HeldItem);
+
+	/** Jedan tick napinjanja (LivingEntity.updatingUsingItem); zove ga sat igre, a test i izravno */
+	void StepUseTick();
 
 	bool IsUsing() const { return bUsing; }
 	int32 GetUseTicks() const { return UseTicks; }
@@ -65,13 +68,16 @@ public:
 	/** Rasipanje hica (Projectile.getMovementToShoot); test ga gasi da usporedi tocne brojke */
 	bool bInaccuracy = true;
 
+protected:
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
 private:
 	TWeakObjectPtr<AVoxelWorld> VoxelWorld;
 
 	bool bUsing = false;
 	EItemType UsedItem = EItemType::None;
 	int32 UseTicks = 0;
-	float TickAccumulator = 0.f;
 
 	FRandomStream Random;
 

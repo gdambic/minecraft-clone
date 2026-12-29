@@ -17,6 +17,7 @@
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
 
@@ -57,7 +58,7 @@ float FChestTest::Run(const TArray<FString>& Args)
 	{
 		for (int32 Index = 0; Index < Count; Index++)
 		{
-			World->StepBlockTick();
+			World->GetClock()->StepServerTick();
 		}
 		World->UpdateChestLidVisuals(0.f);
 	};

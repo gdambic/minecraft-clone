@@ -7,7 +7,7 @@
 #include "Rendering/DrawElements.h"
 #include "Styling/AppStyle.h"
 #include "VoxelWorld.h"
-#include "VoxelConstants.h"
+#include "GameClockSubsystem.h"
 #include "MinecraftClone.h"
 
 namespace
@@ -46,6 +46,15 @@ bool USignEditScreenWidget::Initialize()
 	return bResult;
 }
 
+void USignEditScreenWidget::NativeDestruct()
+{
+	if (UGameClockSubsystem* Clock = UGameClockSubsystem::Get(World.Get()))
+	{
+		Clock->Unregister(this);
+	}
+	Super::NativeDestruct();
+}
+
 void USignEditScreenWidget::Open(AVoxelWorld* InWorld, const FIntVector& InPos, bool bInFront)
 {
 	World = InWorld;
@@ -53,7 +62,12 @@ void USignEditScreenWidget::Open(AVoxelWorld* InWorld, const FIntVector& InPos, 
 	bFront = bInFront;
 	bCommitted = false;
 	Frame = 0;
-	TickAccumulator = 0.f;
+	// Screen.tick 20 puta u sekundi
+	if (UGameClockSubsystem* Clock = UGameClockSubsystem::Get(InWorld))
+	{
+		Clock->Unregister(this);
+		Clock->Register(EGameTickPhase::Client, this, [this]() { Frame++; });
+	}
 
 	const UBlockRegistry* Registry = UBlockRegistry::Get(InWorld);
 	const EBlockType Type = InWorld ? InWorld->GetBlockTypeAt(InPos) : EBlockType::Air;
@@ -116,14 +130,6 @@ FBox2D USignEditScreenWidget::GetDoneButtonRect(const FVector2D& GuiSize) const
 void USignEditScreenWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
-
-	// Screen.tick 20 puta u sekundi
-	TickAccumulator += InDeltaTime;
-	while (TickAccumulator >= VoxelConstants::TickSeconds)
-	{
-		TickAccumulator -= VoxelConstants::TickSeconds;
-		Frame++;
-	}
 
 	// AbstractSignEditScreen.tick: prozor se zatvori (i spremi) kad znaka vise nema
 	if (!World.IsValid() || !World->GetSignData(Pos, false))

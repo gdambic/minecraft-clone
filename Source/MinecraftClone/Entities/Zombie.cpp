@@ -10,6 +10,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
+#include "GameClockSubsystem.h"
 
 namespace
 {
@@ -93,20 +94,27 @@ void AZombie::BeginPlay()
 	{
 		BodyMaterial = GetMesh()->CreateDynamicMaterialInstance(0);
 	}
+
+	// Minecraft hod se racuna po ticku (20 Hz); frame izmedu tickova
+	// interpoliraju GetWalkAmount/GetWalkCycleTime kao Minecraftov renderer
+	if (UGameClockSubsystem* Clock = UGameClockSubsystem::Get(this))
+	{
+		Clock->Register(EGameTickPhase::Entities, this, [this]() { StepWalkAnimation(); });
+	}
+}
+
+void AZombie::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UGameClockSubsystem* Clock = UGameClockSubsystem::Get(this))
+	{
+		Clock->Unregister(this);
+	}
+	Super::EndPlay(EndPlayReason);
 }
 
 void AZombie::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
-	// Minecraft hod se racuna po ticku (20 Hz); frame izmedu tickova
-	// interpoliraju GetWalkAmount/GetWalkCycleTime kao Minecraftov renderer
-	TickAccumulator += DeltaTime;
-	while (TickAccumulator >= VoxelConstants::TickSeconds)
-	{
-		TickAccumulator -= VoxelConstants::TickSeconds;
-		StepWalkAnimation();
-	}
 
 	const float Now = GetWorld()->GetTimeSeconds();
 
@@ -138,17 +146,23 @@ void AZombie::StepWalkAnimation()
 	WalkPos += WalkSpeed01;
 }
 
+float AZombie::GetPartialTick() const
+{
+	const UGameClockSubsystem* Clock = UGameClockSubsystem::Get(this);
+	return Clock ? Clock->GetPartialTick() : 0.f;
+}
+
 float AZombie::GetWalkAmount() const
 {
 	// WalkAnimationState.speed(partialTick)
-	const float Partial = TickAccumulator / VoxelConstants::TickSeconds;
+	const float Partial = GetPartialTick();
 	return FMath::Lerp(WalkSpeedOld, WalkSpeed01, Partial);
 }
 
 float AZombie::GetWalkCycleTime() const
 {
 	// WalkAnimationState.position(partialTick) = position - speed * (1 - partialTick)
-	const float Partial = TickAccumulator / VoxelConstants::TickSeconds;
+	const float Partial = GetPartialTick();
 	const float Pos = WalkPos - WalkSpeed01 * (1.0f - Partial);
 	const float Cycles = Pos * WalkFrequency / (2.0f * PI);
 	return (Cycles - FMath::FloorToFloat(Cycles)) * WalkLoopSeconds;

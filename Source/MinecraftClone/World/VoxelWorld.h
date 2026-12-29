@@ -18,6 +18,7 @@
 
 class ABlock;
 class UBlockRegistry;
+class UGameClockSubsystem;
 class AZombie;
 class AMobBase;
 class UInstancedStaticMeshComponent;
@@ -475,12 +476,8 @@ public:
 	 */
 	bool IsReplaceableFor(const FIntVector& Pos, EItemType Item, bool bSecondaryUse = false) const;
 
-	/**
-	 * Doba dana u tickovima (Minecraftov dayTime, 24000 po danu, 0 = jutro). Citaju ga pravila (oko-cvijet je
-	 * otvoren od 12600 do 23401, timeline/day.json, gameplay/eyeblossom_open) i ADayNightCycle (sunce i mjesec).
-	 * voxel.time [ticks] ga cita i postavlja.
-	 */
-	int64 DayTime = 0;
+	/** Sat igre ove mape (vrijeme igre, doba dana, faze ticka); postoji od PostInitializeComponents */
+	UGameClockSubsystem* GetClock() const { return Clock; }
 
 	/** IsClimbableAt za svjetsku poziciju (stopala lika) */
 	bool IsClimbableAtWorld(const FVector& WorldPosition, FIntVector* OutFacing = nullptr) const;
@@ -533,8 +530,8 @@ public:
 	int32 EventSoundsPlayed = 0;
 	FName LastEventSound;
 
-	/** Broj odradenih tickova blokova od pocetka igre (Minecraftov getGameTime) */
-	int64 GetBlockTickCount() const { return BlockTickCount; }
+	/** Level.getGameTime: tickova od pocetka igre, iz sata */
+	int64 GetGameTime() const;
 
 	/** Postavi blok na Pos u stanje po susjedima; promjena se javlja susjedima */
 	void UpdateConnections(const FIntVector& Pos);
@@ -1227,6 +1224,10 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UBlockRegistry> Registry;
 
+	/** Sat igre: dohvaca se u PostInitializeComponents; nullptr izvan igre (editor) */
+	UPROPERTY(Transient)
+	TObjectPtr<UGameClockSubsystem> Clock;
+
 	const FBlockStateCache* StateCache = &FBlockStateCache::GetDefault();
 	void BindStateCache(const FBlockStateCache& Cache);
 
@@ -1330,8 +1331,11 @@ private:
 
 	// === CESTICE BLOKOVA (VoxelWorldParticles.cpp) ===
 
-	/** Svaki frame: Minecraftovi tickovi simulacije (20 u sekundi) i osvjezavanje vizuala. */
-	void TickBlockParticles(float DeltaSeconds);
+	/** Faza klijenta: jedan tick simulacije cestica i animateTick oko igraca */
+	void StepParticleTick();
+
+	/** Svaki frame: instance cestica izmedu dva ticka (Partial 0..1) */
+	void UpdateBlockParticles(float Partial);
 
 	/** ClientLevel.animateTick: nasumicne celije oko Center; vraca koliko ih je ispustilo cestice. */
 	int32 AnimateTickAround(const FIntVector& Center);
@@ -1410,8 +1414,6 @@ private:
 	/** Chunk se unistava: poklopci u njemu se zatvore bez animacije */
 	void CloseChestLidsInChunk(const FIntPoint& Coord);
 
-	float FurnaceTickAccumulator = 0.f;
-
 	// === TICKOVI BLOKOVA ===
 
 	struct FScheduledBlockTick
@@ -1437,11 +1439,14 @@ private:
 		friend uint32 GetTypeHash(const FScheduledTickKey& Key) { return HashCombine(GetTypeHash(Key.Pos), (uint32)Key.Type); }
 	};
 
-	/** Nakupi vrijeme framea i izvrsi dospjele tickove (20 u sekundi) */
-	void TickBlocks(float DeltaSeconds);
+	/** Prijavi tickove svijeta u faze sata (ServerLevel.tick) */
+	void RegisterGameTicks();
 
-	/** Jedan tick: odgodeni tickovi, nasumicni tickovi, blokovi koji padaju */
-	void StepBlockTick();
+	/** Svaki frame: poklopci, zvona, posude i blokovi koji padaju izmedu dva ticka (Partial 0..1) */
+	void UpdateBlockTickVisuals(float Partial);
+
+	/** Entity.tick blokova koji padaju; popis se smije mijenjati dok traje (pad pokrene novi pad) */
+	void StepFallingBlocks();
 
 	void RunDueScheduledTicks();
 	void RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, uint16 State);
@@ -1757,9 +1762,6 @@ private:
 	/** Particle(level, x, y, z, xa, ya, za): pocetna brzina cestice s nasumicnim smjerom, u blokovima po ticku */
 	FVector RandomParticleVelocity(const FVector& InitialVelocity);
 
-	/** Dio ticka proteklog od zadnjeg ticka blokova (0..1), za crtanje izmedu tickova */
-	float LastTickPartial = 0.f;
-
 	/** Visina tona zadnjeg zvuka punjenja posude (0.7 + 0.5 * punoca), za testove */
 	float LastPotInsertPitch = 0.f;
 
@@ -1805,13 +1807,11 @@ private:
 	/** Broj pjesama koje su krenule (za testove; headless run zvuk ne svira) */
 	int32 JukeboxSongsStarted = 0;
 
-	/** Promjene nagiba lista (BlockTickCount, polozaj, nagib) za voxel.caveplanttest */
+	/** Promjene nagiba lista (vrijeme igre, polozaj, nagib) za voxel.caveplanttest */
 	TArray<TTuple<int64, FIntVector, ETilt>> DripleafTiltLog;
 
 	/** Slucajnost brasna (Minecraftov level.random); test ga postavlja za ponovljive brojke */
 	FRandomStream BoneMealRandom;
-
-	float BlockTickAccumulator = 0.f;
 
 	/** Vrati pritisnut gumb (ButtonBlock.tick) */
 	void ReleaseButton(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State);
@@ -1821,9 +1821,6 @@ private:
 
 	/** Obris modela u lokalnom prostoru bloka, bez zakreta stanja: vlastiti obris modela, obris bloka, kutija oko modela ili cijela celija */
 	FBox GetModelShape(const FBlockDefinition& Def, int32 ModelIndex) const;
-
-	/** Broj odradenih tickova od pocetka igre */
-	int64 BlockTickCount = 0;
 
 	/** Hrpa po roku */
 	TArray<FScheduledBlockTick> ScheduledTicks;
@@ -1844,9 +1841,6 @@ private:
 
 	/** Samo za voxel.ticktest: broji nasumicne tickove po celiji */
 	TMap<FIntVector, int32>* RandomTickProbe = nullptr;
-
-	/** Svaki frame: tickovi peci (20 u sekundi) */
-	void TickFurnaces(float DeltaSeconds);
 
 	/** Blok je nestao: njegov sadrzaj ispada kao dropovi (bDropContents) i brise se */
 	void RemoveBlockEntityAt(const FIntVector& Pos, bool bDropContents);
@@ -1879,7 +1873,6 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMesh> ParticleQuadMesh = nullptr;
 
-	float ParticleTickAccumulator = 0.f;
 	FRandomStream ParticleRandom;
 
 	UPROPERTY(Transient)

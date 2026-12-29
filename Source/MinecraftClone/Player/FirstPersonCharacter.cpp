@@ -559,7 +559,7 @@ void AFirstPersonCharacter::Tick(float DeltaTime)
 
 	if (BowComponent)
 	{
-		BowComponent->TickBow(DeltaTime, GetSelectedItemType());
+		BowComponent->TickBow(GetSelectedItemType());
 		// Sprint koji je trajao prije napinjanja prestaje (LocalPlayer.aiStep: canSprint je false)
 		if (BowComponent->IsUsing() && bIsSprinting)
 		{

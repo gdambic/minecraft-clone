@@ -312,7 +312,14 @@ registar.
 **Korak 6: jedan sat igre.** Subsystem sata s fazama po `ServerLevel.tick` i fazom klijenta. Sedam brojača prelazi na
 njega jedan po jedan, a vrijeme igre i doba dana su njegovi. Testovi koji broje tickove (pad šljunka 17 tickova, peć
 200 tickova po predmetu, gumb 20 tickova, ljuljanje zvona 50 tickova) provjeravaju da se ništa nije pomaknulo. Ide
-prije ponašanja blokova da se njihovi tickovi odmah prijave u svoju fazu.
+prije ponašanja blokova da se njihovi tickovi odmah prijave u svoju fazu. Pri izvedbi: sat je `UGameClockSubsystem` u
+`World/GameClockSubsystem.h`, običan `UWorldSubsystem` koji tickove broji u `FWorldDelegates::OnWorldPreActorTick`, a ne
+`UTickableWorldSubsystem`. Tickable objekti u UE-u tikaju nakon svih actora, a ovako su tickovi odrađeni prije actora,
+kao što je svaki stari brojač radio na početku svog `Tick`a, pa actori u istom frameu vide nove tickove i pripadni udio
+ticka. Faze su odgođeni tickovi blokova, nasumični tickovi, entiteti (list kapljičastog lista, blokovi koji padaju,
+zombi, strijela, napinjanje luka), sadržaj blokova (peć, stvaratelj, gramofon, poklopci, zvona) i klijent (natpis
+"Now Playing", čestice, treptanje kursora na znaku). Nadoknada nakon zastoja je za sve 10 tickova po frameu; čestice su
+prije imale 5. Testovi tick pomiču sa `StepServerTick` (sve faze osim klijenta), umjesto starog `StepBlockTick`.
 
 **Korak 7: ponašanja blokova.** Osnova ponašanja i registar koji svakoj vrsti bloka pri učitavanju napravi instancu
 po `behavior` iz `Blocks.json`, s njezinim parametrima. Svaki `switch` po `EBlockBehavior` i `AnimateBlock` postaju

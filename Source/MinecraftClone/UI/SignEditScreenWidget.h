@@ -35,6 +35,7 @@ public:
 
 protected:
 	virtual bool Initialize() override;
+	virtual void NativeDestruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 	virtual int32 NativePaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect,
 		FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
@@ -57,9 +58,8 @@ private:
 
 	FSignEditState State;
 
-	/** Minecraftov tick ekrana (20 u sekundi): kursor trepce svakih 6 tickova */
+	/** Minecraftov tick ekrana (faza klijenta sata igre): kursor trepce svakih 6 tickova */
 	int32 Frame = 0;
-	float TickAccumulator = 0.f;
 
 	/** Mis iznad gumba (button_highlighted) */
 	bool bDoneHovered = false;

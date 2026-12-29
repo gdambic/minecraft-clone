@@ -3,6 +3,7 @@
 // DecoratedPotBlockEntity i DecoratedPotRenderer. Pravila su procitana iz bytecodea 1.21.11.
 
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 #include "Block.h"
 #include "BlockRegistry.h"
 #include "ItemDrop.h"
@@ -247,7 +248,7 @@ bool AVoxelWorld::GetNowPlayingOverlay(FString& OutText, float& OutTicksLeft) co
 		return false;
 	}
 	OutText = NowPlayingText;
-	OutTicksLeft = (float)NowPlayingTicks - LastTickPartial;
+	OutTicksLeft = (float)NowPlayingTicks - (Clock ? Clock->GetPartialTick() : 0.f);
 	return true;
 }
 
@@ -426,7 +427,7 @@ void AVoxelWorld::SpawnDustPlumeParticle(const FVector& Position)
 void AVoxelWorld::WobbleDecoratedPot(const FIntVector& Pos, FBlockEntity& Entity, int32 Style)
 {
 	// Level.blockEvent -> triggerEvent: pocetak u tick svijeta i vrsta ljuljanja
-	Entity.WobbleStartTick = BlockTickCount;
+	Entity.WobbleStartTick = GetGameTime();
 	Entity.WobbleStyle = Style;
 	WobblingPots.Add(Pos);
 }
@@ -450,7 +451,7 @@ void AVoxelWorld::UpdatePotWobbles(float Partial)
 		}
 		const FTransform Base = GetBlockInstanceTransform(Pos, Type, GetBlockStateAt(Pos));
 		// DecoratedPotRenderer.extractRenderState: (gameTime - pocetak + partial) / trajanje
-		const float Progress = ((float)(BlockTickCount - Entity->WobbleStartTick) + Partial) / (float)GWobbleDurations[Entity->WobbleStyle];
+		const float Progress = ((float)(GetGameTime() - Entity->WobbleStartTick) + Partial) / (float)GWobbleDurations[Entity->WobbleStyle];
 		if (Progress < 0.f || Progress > 1.f)
 		{
 			Entity->WobbleStyle = -1;

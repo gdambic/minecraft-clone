@@ -4,6 +4,7 @@
 // Svjetla neba nema (odluka 5), pa vrijedi samo svjetlo blokova. Procitano iz bytecodea 1.21.11.
 
 #include "VoxelWorld.h"
+#include "GameClockSubsystem.h"
 #include "BlockRegistry.h"
 #include "CreatureBase.h"
 #include "Pig.h"
@@ -502,7 +503,7 @@ void AVoxelWorld::SyncSpawnerDisplays()
 		Actor->SetCreature(Spawner.Entity, GetCreatureClass(Spawner.Entity), Egg->Width, Egg->Height, BlockSize);
 	};
 	// SpawnerRenderState.spin = lerp(partial, oSpin, spin) * 10
-	const double Partial = FMath::Clamp(FurnaceTickAccumulator / VoxelConstants::TickSeconds, 0.f, 1.f);
+	const double Partial = (Clock ? Clock->GetPartialTick() : 0.f);
 	const auto Spin = [Partial](const FSpawnerData& Spawner) { return (float)(FMath::Lerp(Spawner.OSpin, Spawner.Spin, Partial) * 10.0); };
 
 	for (auto It = SpawnerDisplays.CreateIterator(); It; ++It)

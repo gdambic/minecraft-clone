@@ -8,6 +8,7 @@
 #include "Engine/World.h"
 #include "FallingBlock.h"
 #include "VoxelConstants.h"
+#include "GameClockSubsystem.h"
 #include "MinecraftClone.h"
 
 using namespace VoxelGrid;
@@ -16,24 +17,72 @@ namespace BSP = BlockStateProperties;
 
 namespace
 {
-	/** Najvise tickova nadoknade u jednom frameu, da zastoj ne izazove lavinu */
-	constexpr int32 GMaxBlockTicksPerFrame = 10;
-
 	/** FallingBlock.getDelayAfterPlace */
 	constexpr int32 GFallingDelayTicks = 2;
 }
 
-void AVoxelWorld::TickBlocks(float DeltaSeconds)
+int64 AVoxelWorld::GetGameTime() const
 {
-	BlockTickAccumulator = FMath::Min(BlockTickAccumulator + DeltaSeconds, GMaxBlockTicksPerFrame * VoxelConstants::TickSeconds);
-	while (BlockTickAccumulator >= VoxelConstants::TickSeconds)
-	{
-		BlockTickAccumulator -= VoxelConstants::TickSeconds;
-		StepBlockTick();
-	}
+	return Clock ? Clock->GetGameTime() : 0;
+}
 
-	const float Partial = BlockTickAccumulator / VoxelConstants::TickSeconds;
-	LastTickPartial = Partial;
+void AVoxelWorld::RegisterGameTicks()
+{
+	if (!Clock)
+	{
+		return;
+	}
+	// Snimac performansi: trajanje faze ide u njen dio i u ukupno vrijeme svijeta, kao dok je bila u AVoxelWorld::Tick
+	const auto Timed = [this](float FPerfFrameSample::* Part, TFunction<void()> Step)
+	{
+		return [this, Part, Step = MoveTemp(Step)]()
+		{
+			const double Start = FPlatformTime::Seconds();
+			Step();
+			const float Ms = (float)((FPlatformTime::Seconds() - Start) * 1000.0);
+			FPerfFrameSample& Perf = PerfRecorder.Current();
+			Perf.*Part += Ms;
+			Perf.WorldTickMs += Ms;
+		};
+	};
+
+	// Faze ServerLevel.tick; vrijeme igre i doba dana pomakne sam sat prije prve faze
+	Clock->Register(EGameTickPhase::ScheduledBlockTicks, this, Timed(&FPerfFrameSample::BlockTicksMs, [this]()
+	{
+		RestoreStashedBlockTicks();
+		RunDueScheduledTicks();
+	}));
+	Clock->Register(EGameTickPhase::RandomTicks, this, Timed(&FPerfFrameSample::BlockTicksMs, [this]()
+	{
+		RunRandomTicks();
+	}));
+	Clock->Register(EGameTickPhase::Entities, this, Timed(&FPerfFrameSample::BlockTicksMs, [this]()
+	{
+		TickDripleafEntities();
+		StepFallingBlocks();
+	}));
+	Clock->Register(EGameTickPhase::BlockEntities, this, Timed(&FPerfFrameSample::BlockTicksMs, [this]()
+	{
+		if (BlockEntities.Num() > 0)
+		{
+			StepLoadedFurnaces();
+		}
+		TickChestLids();
+		TickBells();
+	}));
+	Clock->Register(EGameTickPhase::Client, this, Timed(&FPerfFrameSample::ParticlesMs, [this]()
+	{
+		// Gui.tick: natpis "Now Playing" traje 60 tickova
+		if (NowPlayingTicks > 0)
+		{
+			NowPlayingTicks--;
+		}
+		StepParticleTick();
+	}));
+}
+
+void AVoxelWorld::UpdateBlockTickVisuals(float Partial)
+{
 	UpdateChestLidVisuals(Partial);
 	UpdateBellVisuals(Partial);
 	UpdatePotWobbles(Partial);
@@ -46,24 +95,8 @@ void AVoxelWorld::TickBlocks(float DeltaSeconds)
 	}
 }
 
-void AVoxelWorld::StepBlockTick()
+void AVoxelWorld::StepFallingBlocks()
 {
-	BlockTickCount++;
-	// ServerLevel.tickTime: doba dana raste za jedan po ticku
-	DayTime++;
-	RestoreStashedBlockTicks();
-	RunDueScheduledTicks();
-	RunRandomTicks();
-	TickDripleafEntities();
-	TickChestLids();
-	TickBells();
-	// Gui.tick: natpis "Now Playing" traje 60 tickova
-	if (NowPlayingTicks > 0)
-	{
-		NowPlayingTicks--;
-	}
-
-	// Entiteti koji padaju; popis se smije mijenjati dok traje (pad pokrene novi pad)
 	for (int32 Index = FallingBlocks.Num() - 1; Index >= 0; Index--)
 	{
 		AFallingBlock* Falling = FallingBlocks[Index];
@@ -99,7 +132,7 @@ void AVoxelWorld::ScheduleBlockTick(const FIntVector& Pos, int32 DelayTicks)
 	FScheduledBlockTick Tick;
 	Tick.Pos = Pos;
 	Tick.Type = Type;
-	Tick.DueTick = BlockTickCount + FMath::Max(DelayTicks, 1);
+	Tick.DueTick = GetGameTime() + FMath::Max(DelayTicks, 1);
 	Tick.Order = NextScheduledTickOrder++;
 	ScheduledTicks.HeapPush(Tick);
 }
@@ -108,7 +141,7 @@ void AVoxelWorld::RunDueScheduledTicks()
 {
 	// Tickovi dospjeli u ovom ticku izvrsavaju se redom kojim su zatrazeni. Tick
 	// zatrazen tijekom izvrsavanja dospijeva najranije u sljedecem ticku.
-	while (ScheduledTicks.Num() > 0 && ScheduledTicks.HeapTop().DueTick <= BlockTickCount)
+	while (ScheduledTicks.Num() > 0 && ScheduledTicks.HeapTop().DueTick <= GetGameTime())
 	{
 		FScheduledBlockTick Tick;
 		ScheduledTicks.HeapPop(Tick, EAllowShrinking::No);
@@ -217,7 +250,7 @@ void AVoxelWorld::StashBlockTicksOfChunk(const FIntPoint& Coord)
 			Stash = &StashedBlockTicks.FindOrAdd(Coord);
 		}
 		FScheduledBlockTick Waiting = Tick;
-		Waiting.DueTick = FMath::Max<int64>(Tick.DueTick - BlockTickCount, 1);   // preostalo tickova
+		Waiting.DueTick = FMath::Max<int64>(Tick.DueTick - GetGameTime(), 1);   // preostalo tickova
 		Stash->Add(Waiting);
 		ScheduledTickKeys.Remove(FScheduledTickKey{ Tick.Pos, Tick.Type });
 	}

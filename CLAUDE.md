@@ -383,6 +383,7 @@ proces se nakon testova sam ugasi da se log flusha.
 |-------|---------|
 | `AVoxelWorld` | World manager: chunk streaming (beskonačan svijet), per-chunk ISM vizuali, async generacija |
 | `UVoxelWorldSubsystem` | Pristup svijetu: `UVoxelWorldSubsystem::GetVoxelWorld(this)` umjesto pretrage actora; `GetLevel` daje isti svijet kroz sučelje `IVoxelLevelAccessor`/`IVoxelLevelReader` (`VoxelLevel.h`, Minecraftovi LevelAccessor i LevelReader). Registar svijet dohvati jednom (`GetRegistry()`) |
+| `UGameClockSubsystem` | Jedan sat igre: tick od 1/20 s s fazama po `ServerLevel.tick` (odgođeni tickovi blokova, nasumični, entiteti, sadržaj blokova, klijent), vrijeme igre i doba dana (`voxel.time`, nebo); klase se prijave u fazu (`Register`), prikaz čita `GetPartialTick` |
 | `FVoxelChunk` / `VoxelGrid` | Chunk 16×16×256, Z −128..127 (flat array, Air=0) + koordinatni helperi (`VoxelChunk.h`) |
 | `FChunkGenerator` | Čista, thread-safe generacija podataka chunka (teren+špilje+stabla+showcase, `ChunkGenerator.h`) |
 | `FCaveGenerator` | Špilje po Minecraftovim formulama (dvorane, tuneli, uski prolazi, ulazi); čista funkcija seeda i koordinata (`CaveGenerator.h`) |
@@ -523,7 +524,8 @@ bool CanBlockSurvive(EBlockType Type, uint8 State, FIntVector Pos);  // oslonac;
 bool BuildStructure(const FString& Name, bool bInstant = false);  // gradevina iz Content/Data/Structures ispred igraca, sloj po sloj
 bool SetBlockStateAt(FIntVector Pos, uint8 NewState);  // promjena stanja postojeceg bloka: podaci, svjetlo, izgled (pec pali i gasi vatru)
 
-// Tickovi blokova (Docs/PLAN_AllBlocks.md, VoxelWorldTicks.cpp): 20 u sekundi, samo za ucitane chunkove.
+// Tickovi blokova (Docs/PLAN_AllBlocks.md, VoxelWorldTicks.cpp): 20 u sekundi, samo za ucitane chunkove;
+// pokrece ih UGameClockSubsystem u svojim fazama (RegisterGameTicks), testovi tick pomicu sa GetClock()->StepServerTick().
 // Odgodeni: blok bude pozvan za zadani broj tickova ako je tada jos iste vrste (RunScheduledBlockTick).
 // Nasumicni: 3 celije po odsjecku chunka po ticku, samo vrste s "randomTicks" (RunRandomBlockTick).
 void ScheduleBlockTick(const FIntVector& Pos, int32 DelayTicks);
@@ -532,7 +534,7 @@ void ScheduleBlockTick(const FIntVector& Pos, int32 DelayTicks);
 // prezivi unload chunka, brise se kad na mjestu vise nije ta vrsta, pri lomu ispadne.
 FBlockEntity* GetBlockEntity(FIntVector Pos, bool bCreate = true);  // nullptr ako vrsta nema sadrzaj ili chunk nije ucitan
 // Pec (Docs/PLAN_Furnace.md): sadrzaj pripada bloku, ne igracu. Racuna se 20 puta u
-// sekundi dok je chunk ucitan (TickFurnaces), i kad je prozor zatvoren.
+// sekundi dok je chunk ucitan (faza sadrzaja blokova u satu igre), i kad je prozor zatvoren.
 FBlockEntity* GetFurnaceData(FIntVector Pos, bool bCreate = true);  // GetBlockEntity samo za pec
 int32 GetFuelBurnTime(EItemType Item);  // tickovi gorenja (Items.json "burnTime"), 0 = nije gorivo
 bool CanSmeltItem(EItemType Item);      // postoji recept taljenja
