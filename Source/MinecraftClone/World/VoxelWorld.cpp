@@ -185,11 +185,9 @@ void AVoxelWorld::Tick(float DeltaSeconds)
 	}
 	// Tickovi su vec odradeni: sat ih pokrece prije tickova actora (UGameClockSubsystem)
 	const float Partial = Clock ? Clock->GetPartialTick() : 0.f;
+	// Prikaz sadrzaja nastaje prije animacije, pa novi poklopac ili tijelo zvona vec u ovom frameu stoji na mjestu
+	UpdateBlockEntityDisplays();
 	UpdateBlockTickVisuals(Partial);
-	SyncSignTexts();
-	SyncShelfItems();
-	SyncSpawnerDisplays();
-	SyncJukeboxAudio();
 	{
 		FScopedPerfMs Timer(Perf.LightMs);
 		FlushLightDirty();
@@ -351,6 +349,11 @@ bool AVoxelWorld::SetBlockData(const FIntVector& GridPos, EBlockType Type, bool 
 	}
 
 	Chunk->SetBlock(GridToLocal(GridPos), Type, State);
+	// Prikaz sadrzaja ovisi o vrsti i stanju bloka (smjer police, zakret znaka, lom)
+	if (BlockEntities.Contains(GridPos))
+	{
+		DirtyBlockEntityDisplays.Add(GridPos);
+	}
 	if (bMarkModified)
 	{
 		Chunk->bModified = true;
@@ -1053,8 +1056,7 @@ void AVoxelWorld::UnloadChunk(const FIntPoint& Coord)
 	{
 		CrackComponent->ClearCracksInChunk(Coord);
 	}
-	CloseChestLidsInChunk(Coord);
-	StopBellsInChunk(Coord);
+	UnloadBlockEntitiesInChunk(Coord);
 
 	if (Chunk->WaterMesh)
 	{
@@ -1630,6 +1632,7 @@ void AVoxelWorld::ApplyChunkVisuals(FVoxelChunk& Chunk)
 
 	Chunk.bVisualsBuilt = true;
 	Chunk.State = EChunkState::Applied;
+	MarkBlockEntityDisplaysInChunk(Chunk.Coord);
 }
 
 void AVoxelWorld::BuildChunkWaterNav(FVoxelChunk& Chunk, TFunctionRef<bool(int32, int32)> IsSea)

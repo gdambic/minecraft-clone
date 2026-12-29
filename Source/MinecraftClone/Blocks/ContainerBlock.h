@@ -1,6 +1,7 @@
 // Blokovi sa sadrzajem po Minecraftovim AbstractFurnaceBlock, ChestBlock, BarrelBlock, ShelfBlock, DecoratedPotBlock,
-// ComposterBlock, FlowerPotBlock i SpawnerBlock (Docs/PLAN_Furnace.md, Docs/PLAN_AllBlocks.md, korak 7): postavljanje,
-// stanje po susjedima, tickovi i cestice. Sadrzaj, taljenje, otvaranje i prozori su u VoxelWorld<Blok>.cpp.
+// ComposterBlock, FlowerPotBlock, JukeboxBlock i SpawnerBlock (Docs/PLAN_Furnace.md, Docs/PLAN_AllBlocks.md, korak 7):
+// postavljanje, stanje po susjedima, tickovi, cestice, desni klik i sadrzaj koji blok stvara (NewBlockEntity). Sadrzaj i
+// taljenje su u BlockEntity.cpp, prikaz i prozori u VoxelWorld<Blok>.cpp.
 // Testovi su Tests/FurnaceTest.cpp, BlastFurnaceTest.cpp, ChestTest.cpp, ShelfTest.cpp, CompostTest.cpp i SpawnerTest.cpp.
 
 #pragma once
@@ -14,6 +15,7 @@ constexpr int32 ComposterReadyTicks = 20;
 class FFurnaceBlock : public FBlockBehavior
 {
 public:
+	virtual TUniquePtr<FBlockEntity> NewBlockEntity() const override { return MakeUnique<FFurnaceBlockEntity>(); }
 	virtual TOptional<uint16> GetStateForPlacement(const FBlockPlaceContext& Context) const override;
 	virtual bool AnimateTick(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FRandomStream& Random) const override;
 };
@@ -22,6 +24,7 @@ public:
 class FChestBlock : public FBlockBehavior
 {
 public:
+	virtual TUniquePtr<FBlockEntity> NewBlockEntity() const override;
 	virtual TOptional<FBlockCellState> GetBlockForPlacement(const FBlockPlaceContext& Context) const override;
 	virtual void SetPlacedBy(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State) const override;
 	virtual FBlockCellState UpdateShape(const IVoxelLevelReader& Level, const FIntVector& Pos, uint16 State) const override;
@@ -53,6 +56,7 @@ private:
 class FBarrelBlock : public FBlockBehavior
 {
 public:
+	virtual TUniquePtr<FBlockEntity> NewBlockEntity() const override;
 	virtual TOptional<uint16> GetStateForPlacement(const FBlockPlaceContext& Context) const override;
 };
 
@@ -60,6 +64,16 @@ public:
 class FShelfBlock : public FBlockBehavior
 {
 public:
+	/** ShelfBlock.useItemOn: bez struje swapSingleItem zamijeni cijelu hrpu iz ruke s poljem pod nisanom */
+	virtual EBlockUseResult UseItemOn(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FInventorySlot& InOutHeld,
+		const FBlockUseContext& Context) const override;
+
+	/**
+	 * SelectableSlotContainer.getHitSlot: polje 0-2 pod tockom pogotka HitLocation (blokovi) na stranici s normalom
+	 * HitNormal; -1 = nije prednja stranica
+	 */
+	int32 GetHitSlot(const FIntVector& Pos, uint16 State, const FVector& HitLocation, const FVector& HitNormal) const;
+	virtual TUniquePtr<FBlockEntity> NewBlockEntity() const override;
 	virtual TOptional<uint16> GetStateForPlacement(const FBlockPlaceContext& Context) const override;
 };
 
@@ -67,7 +81,21 @@ public:
 class FDecoratedPotBlock : public FBlockBehavior
 {
 public:
+	/** DecoratedPotBlock.useItemOn: hrpa iz ruke ulazi komad po komad dok je ista i nije puna, inace ljuljanje u stranu */
+	virtual EBlockUseResult UseItemOn(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FInventorySlot& InOutHeld,
+		const FBlockUseContext& Context) const override;
+	virtual TUniquePtr<FBlockEntity> NewBlockEntity() const override { return MakeUnique<FDecoratedPotBlockEntity>(); }
 	virtual TOptional<uint16> GetStateForPlacement(const FBlockPlaceContext& Context) const override;
+};
+
+/** JukeboxBlock: ploca u jednom polju */
+class FJukeboxBlock : public FBlockBehavior
+{
+public:
+	/** JukeboxBlock.useItemOn: ploca iz ruke ide unutra i svira; s plocom unutra klik je izbaci (useWithoutItem) */
+	virtual EBlockUseResult UseItemOn(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FInventorySlot& InOutHeld,
+		const FBlockUseContext& Context) const override;
+	virtual TUniquePtr<FBlockEntity> NewBlockEntity() const override { return MakeUnique<FJukeboxBlockEntity>(); }
 };
 
 /** ComposterBlock: razina 7 nakon ComposterReadyTicks postaje 8 */
@@ -89,5 +117,6 @@ public:
 class FSpawnerBlock : public FBlockBehavior
 {
 public:
+	virtual TUniquePtr<FBlockEntity> NewBlockEntity() const override { return MakeUnique<FSpawnerBlockEntity>(); }
 	virtual void OnPlace(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State) const override;
 };

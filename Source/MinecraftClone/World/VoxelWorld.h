@@ -423,15 +423,6 @@ public:
 
 	// === ZVONO (VoxelWorldBell.cpp, Docs/PLAN_AllBlocks.md, dio 9e) ===
 
-	/**
-	 * Desni klik na zvono (BellBlock.useWithoutItem -> onHit): HitLocation i HitNormal su tocka i stranica pogotka.
-	 * Zazvoni samo klik po pravoj strani (isProperHit). true = klik je potrosen.
-	 */
-	bool RingBellAt(const FIntVector& Pos, const FVector& HitLocation, const FVector& HitNormal);
-
-	/** BellBlock.attemptToRing: zvuk i ljuljanje u smjeru Direction (stranica pogotka); false = na Pos nije zvono */
-	bool AttemptToRingBell(const FIntVector& Pos, const FIntVector& Direction);
-
 	/** Tijelo zvona koje se ljulja (actor) ili nullptr; za testove */
 	ABlockPartActor* GetBellBodyActor(const FIntVector& Pos) const;
 
@@ -482,13 +473,13 @@ public:
 	bool IsModelPassable(const FBlockDefinition& Def, int32 ModelIndex) const;
 
 
-	/** Zvuk desnog klika bloka (vrata, poklopac, vrata ograde, gumb, poluga) s Minecraftovom glasnocom i visinom */
-	virtual void PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn, float Volume, float Pitch) override;
+	/**
+	 * Zvuk desnog klika bloka (vrata, poklopac, vrata ograde, gumb, poluga, spremnik) s Minecraftovom glasnocom i
+	 * visinom; Offset u blokovima (dvostruka skrinja svira izmedu polovica, bacva na prednjoj stranici)
+	 */
+	virtual void PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn, float Volume, float Pitch, const FVector& Offset = FVector::ZeroVector) override;
 
-	/** Isto, na zadanom mjestu u svijetu (dvostruka skrinja svira izmedu polovica, bacva na prednjoj stranici) */
-	void PlayUseSoundAt(const FVector& Location, EBlockType Type, bool bOn, float Volume, float Pitch);
-
-	/** Broj zvukova iz PlayUseSoundAt i mjesto zadnjeg (za testove; headless run zvuk ne svira) */
+	/** Broj zvukova iz PlayUseSound i mjesto zadnjeg u svijetu (za testove; headless run zvuk ne svira) */
 	int32 UseSoundsPlayed = 0;
 	FVector LastUseSoundLocation = FVector::ZeroVector;
 
@@ -504,15 +495,19 @@ public:
 	/** Isto, na tocki u svijetu (strijela; Docs/PLAN_Bow.md) */
 	void PlayEventSoundAtLocation(const FVector& Location, FName Event, float Volume = 1.f, float Pitch = 1.f);
 
-	/** Broj zvukova iz PlayEventSoundAt i dogadaj zadnjeg (za testove) */
+	/** Broj zvukova iz PlayEventSoundAt, dogadaj zadnjeg i njegov mnozitelj visine Pitch (za testove) */
 	int32 EventSoundsPlayed = 0;
 	FName LastEventSound;
+	float LastEventSoundPitch = 1.f;
 
 	/** Level.getGameTime: tickova od pocetka igre, iz sata */
 	virtual int64 GetGameTime() const override;
 
 	/** LevelAccessor.getRandom: slucajnost tickova blokova (BlockTickRandom) */
 	virtual FRandomStream& GetRandom() const override { return const_cast<FRandomStream&>(BlockTickRandom); }
+	virtual FRandomStream& GetSpawnerRandom() const override { return const_cast<FRandomStream&>(SpawnerRandom); }
+	virtual FRandomStream& GetParticleRandom() const override { return const_cast<FRandomStream&>(ParticleRandom); }
+	virtual const UCraftingRecipeRegistry* GetRecipes() const override;
 
 	/** Block.popResource: dropovi rasuti do cetvrt bloka oko sredista celije */
 	virtual void PopResource(const FIntVector& Pos, EItemType Item, int32 Count) override;
@@ -649,6 +644,16 @@ public:
 	 */
 	bool UseBlockAt(FIntVector Pos, FVector LookDirection = FVector::ZeroVector);
 
+	/** Isto, s tockom i normalom pogotka u svijetu (zvono zazvoni samo klikom po pravoj strani) */
+	bool UseBlockAt(FIntVector Pos, FVector LookDirection, const FVector& HitLocation, const FVector& HitNormal);
+
+	/**
+	 * Desni klik hrpom iz ruke na blok (BlockBehaviour.useItemOn: polica, gramofon, ukrasna posuda). HitLocation i
+	 * HitNormal su tocka i stranica pogotka u svijetu, InOutHeld je hrpa u ruci prije i poslije klika. true = klik
+	 * je potrosen i nista se dalje ne postavlja.
+	 */
+	bool UseItemOn(FIntVector Pos, const FVector& HitLocation, const FVector& HitNormal, FInventorySlot& InOutHeld);
+
 	/**
 	 * Desni klik predmetom na blok (Minecraftov Item.useOn): sjekira oguli deblo i
 	 * drvo u "strippedBlock" istog stanja (AxeItem), skare izrezbare bundevu ("shearsCarve",
@@ -665,20 +670,20 @@ public:
 	 */
 	virtual bool SetBlockStateAt(FIntVector GridPosition, uint16 NewState) override;
 
-	// === SADRZAJ BLOKA (VoxelWorldFurnace.cpp) ===
+	// === SADRZAJ BLOKA (VoxelWorldBlockEntities.cpp, BlockEntity.h) ===
 
 	/**
 	 * Sadrzaj bloka na Pos (Minecraft BlockEntity). Nastaje pri prvom pristupu
-	 * (bCreate) s brojem polja iz "containerSize"; nullptr ako vrsta bloka na Pos
-	 * nema sadrzaj ili chunk nije ucitan. Pokazivac vrijedi dok se ne doda ili ne
-	 * ukloni neki drugi sadrzaj.
+	 * (bCreate) iz ponasanja bloka (NewBlockEntity); nullptr ako vrsta bloka na Pos
+	 * nema sadrzaj ili chunk nije ucitan. Pokazivac vrijedi dok se sadrzaj na Pos
+	 * ne ukloni.
 	 */
 	virtual FBlockEntity* GetBlockEntity(FIntVector GridPosition, bool bCreate = true) override;
 
 	// === TEKST NA ZNAKU (VoxelWorldSignText.cpp, Docs/PLAN_AllBlocks.md, dio 4f2) ===
 
 	/** Tekst znaka na Pos; nullptr ako tamo nije znak ili chunk nije ucitan */
-	FSignData* GetSignData(const FIntVector& Pos, bool bCreate = true);
+	FSignBlockEntity* GetSignData(const FIntVector& Pos, bool bCreate = true);
 
 	/**
 	 * Desni klik na znak predmetom Item, s igracem na PlayerLocation (SignBlock.useItemOn, pa
@@ -735,16 +740,6 @@ public:
 
 	// === POLICA, GRAMOFON I UKRASNA POSUDA (VoxelWorldShelves.cpp, Docs/PLAN_AllBlocks.md, dio 7e) ===
 
-	/**
-	 * Desni klik hrpom iz ruke na policu, gramofon ili ukrasnu posudu (useItemOn, pa useWithoutItem).
-	 * HitLocation i HitNormal su tocka i stranica pogotka (polje police). InOutHeld je hrpa u ruci prije
-	 * i poslije klika. true = klik je potrosen i nista se dalje ne postavlja.
-	 */
-	bool UseBlockWithStack(FIntVector Pos, const FVector& HitLocation, const FVector& HitNormal, FInventorySlot& InOutHeld);
-
-	/** SelectableSlotContainer.getHitSlot police: polje 0-2 pod tockom pogotka na prednjoj stranici; -1 = nije prednja */
-	int32 GetShelfHitSlot(const FIntVector& Pos, const FVector& HitLocation, const FVector& HitNormal);
-
 	/** Zvucna grupa stanja bloka (DecoratedPotBlock.getSoundType: razbijena posuda); None = grupa bloka */
 	EBlockSoundGroup GetStateSoundGroup(const FIntVector& Pos, EBlockType Type) const;
 
@@ -764,22 +759,18 @@ public:
 	TSubclassOf<ACreatureBase> GetCreatureClass(FName Entity) const;
 
 	/** Podaci jaja za vrstu stvorenja (dimenzije, kategorija); nullptr = igra nema jaje te vrste */
-	const FSpawnEggDefinition* FindSpawnEgg(FName Entity) const;
+	virtual const FSpawnEggDefinition* FindSpawnEgg(FName Entity) const override;
 
-	// === PEC (VoxelWorldFurnace.cpp, Docs/PLAN_Furnace.md) ===
+	virtual bool HasCreatureClass(FName Entity) const override;
+
+	// === PEC (VoxelWorldBlockEntities.cpp, BlockEntity.cpp, Docs/PLAN_Furnace.md) ===
 
 	/**
 	 * Sadrzaj peci na Pos. Nastaje pri prvom pristupu (bCreate); nullptr ako na
-	 * Pos nije pec ili chunk nije ucitan. Pokazivac vrijedi dok se ne doda ili
-	 * ne ukloni neka druga pec.
+	 * Pos nije pec ili chunk nije ucitan. Pokazivac vrijedi dok se pec na Pos
+	 * ne ukloni.
 	 */
-	FBlockEntity* GetFurnaceData(FIntVector GridPosition, bool bCreate = true);
-
-	/**
-	 * Predmet na ulazu peci je zamijenjen drugim ili uzet (Minecraft
-	 * AbstractFurnaceBlockEntity.setItem): taljenje krece ispocetka.
-	 */
-	void ResetFurnaceCooking(FIntVector GridPosition);
+	FFurnaceBlockEntity* GetFurnaceData(FIntVector GridPosition, bool bCreate = true);
 
 	/** Koliko tickova predmet gori u peci (0 = nije gorivo); visoka pec i dimilica ga trose upola brze */
 	int32 GetFuelBurnTime(EItemType Item) const;
@@ -790,11 +781,11 @@ public:
 	/** Vrsta recepata koje prima pec na Pos (Smelting i kad na Pos nije pec) */
 	ECookingRecipeType GetFurnaceRecipeType(const FIntVector& Pos) const;
 
-	/** Jedan tick (1/20 s) jedne peci, po AbstractFurnaceBlockEntity.serverTick */
-	void StepFurnace(const FIntVector& Pos, FBlockEntity& Data);
-
-	/** Jedan tick sadrzaja blokova ciji je chunk ucitan; vraca koliko je peci izracunato */
-	int32 StepLoadedFurnaces();
+	/**
+	 * Jedan tick sadrzaja blokova ciji je chunk ucitan (Level.tickBlockEntities); sadrzaj na cijem mjestu vise nije
+	 * njegova vrsta se brise. Vraca broj sadrzaja s tickerom koji su izracunati.
+	 */
+	int32 TickBlockEntities();
 
 	/**
 	 * Slozi gradevinu iz Content/Data/Structures/<Name>.json ispred igraca
@@ -1315,73 +1306,58 @@ private:
 	// === PEC ===
 
 	/** Sadrzaj blokova po polozaju. Prezivi unload chunka; pec u neucitanom chunku miruje. */
-	TMap<FIntVector, FBlockEntity> BlockEntities;
+	TMap<FIntVector, TUniquePtr<FBlockEntity>> BlockEntities;
 
 	/**
-	 * Actori teksta na znakovima: postoje za znak s tekstom dok mu je chunk vidljiv. SyncSignTexts
-	 * ih svaki frame uskladi sa sadrzajem blokova (novi tekst, promjena stanja, lom, unload).
+	 * Polozaji ciji se prikaz sadrzaja (tekst znaka, predmeti na polici, stvorenje u kavezu) mora uskladiti: sadrzaj
+	 * je javio promjenu (BlockEntityChanged), blok na polozaju se promijenio ili je chunk dobio ili izgubio vizuale
 	 */
+	TSet<FIntVector> DirtyBlockEntityDisplays;
+
+	/** Uskladi prikaz sadrzaja na oznacenim polozajima i zavrti stvorenja u kavezima (svaki frame) */
+	void UpdateBlockEntityDisplays();
+
+	/** Oznaci prikaz svakog sadrzaja u chunku (chunk je dobio vizuale) */
+	void MarkBlockEntityDisplaysInChunk(const FIntPoint& Coord);
+
+	/** Chunk izlazi iz memorije: sadrzaj u njemu dobije setRemoved (zvuk stane) i prikaz mu nestane */
+	void UnloadBlockEntitiesInChunk(const FIntPoint& Coord);
+
+	/** Actori teksta na znakovima: postoje za znak s tekstom dok mu je chunk vidljiv */
 	UPROPERTY(Transient)
 	TMap<FIntVector, TObjectPtr<ASignTextActor>> SignTextActors;
 
-	void SyncSignTexts();
-
-	/** Poklopac skrinje (ChestLidController) i broj igraca koji je drze otvorenom (ContainerOpenersCounter) */
-	struct FChestLid
-	{
-		float Openness = 0.f;
-		float PrevOpenness = 0.f;
-		bool bShouldBeOpen = false;
-		TWeakObjectPtr<ABlockPartActor> Actor;
-	};
-	TMap<FIntVector, FChestLid> ChestLids;
-
-	/** Broj otvorenih prozora po bloku spremnika */
-	TMap<FIntVector, int32> ContainerOpeners;
+	/** Tekst znaka na Pos (AbstractSignRenderer): actor nastane, gradi se iznova ili nestane */
+	void UpdateSignText(const FIntVector& Pos);
 
 	/** Je li spremnik otvoren (sucelje IVoxelLevelReader; kroz njega ga pitaju ponasanja blokova) */
-	virtual bool IsContainerOpen(const FIntVector& Pos) const override { return ContainerOpeners.Contains(Pos); }
+	virtual bool IsContainerOpen(const FIntVector& Pos) const override;
+
+	/** Actori podignutih poklopaca skrinja (ChestRenderer); stanje lid=open bloka ih prati */
+	TMap<FIntVector, TWeakObjectPtr<ABlockPartActor>> ChestLidActors;
 
 	/** Meshevi poklopca po vrsti skrinje i vrsti (single, left, right), u prostoru sarke */
 	UPROPERTY(Transient)
 	TMap<FName, TObjectPtr<UStaticMesh>> ChestLidMeshes;
 
-	/** Tick poklopaca (0.1 po ticku prema otvoreno ili zatvoreno); stanje lid i actor prate otvorenost */
-	void TickChestLids();
+	/** Poklopac skrinje na Pos: actor postoji dok je podignut (stanje lid=open) i chunk ima vizuale */
+	void UpdateChestLid(const FIntVector& Pos);
 
-	/**
-	 * Zvono koje se ljulja (BellBlockEntity: ticks, shaking, clickDirection). Dok traje, blok je u stanju shaking=true
-	 * (okvir bez tijela), a tijelo crta Actor. Ne sprema se: chunk koji ode zaustavi ljuljanje.
-	 */
-	struct FBellSwing
-	{
-		int32 Ticks = 0;
-		FIntVector Direction = FIntVector::ZeroValue;
-		TWeakObjectPtr<ABlockPartActor> Actor;
-	};
-	TMap<FIntVector, FBellSwing> BellSwings;
+	/** Actori tijela zvona koja se ljuljaju (BellRenderer); stanje shaking=true bloka ih prati */
+	TMap<FIntVector, TWeakObjectPtr<ABlockPartActor>> BellBodyActors;
 
 	/** Mesh tijela zvona po vrsti bloka, u prostoru tocke ljuljanja */
 	UPROPERTY(Transient)
 	TMap<EBlockType, TObjectPtr<UStaticMesh>> BellBodyMeshes;
 
-	/** BellBlockEntity.clientTick: ljuljanje traje 50 tickova; stanje shaking i actor prate ljuljanje */
-	void TickBells();
-
-	/** Zvono pocne ili nastavi ljuljanje: stanje shaking=true i actor s meshom tijela */
-	void StartBellBody(const FIntVector& Pos, FBellSwing& Swing);
+	/** Tijelo zvona na Pos: actor s meshom tijela postoji dok se zvono ljulja i chunk ima vizuale */
+	void UpdateBellBody(const FIntVector& Pos);
 
 	/** BellModel.setupAnim: zakret tijela izmedu dva ticka (Partial 0..1), svaki frame */
 	void UpdateBellVisuals(float Partial);
 
-	/** Chunk se unistava: zvona u njemu prestanu se ljuljati */
-	void StopBellsInChunk(const FIntPoint& Coord);
-
 	/** Zakret poklopaca izmedu dva ticka (Partial 0..1), svaki frame */
 	void UpdateChestLidVisuals(float Partial);
-
-	/** Chunk se unistava: poklopci u njemu se zatvore bez animacije */
-	void CloseChestLidsInChunk(const FIntPoint& Coord);
 
 	// === TICKOVI BLOKOVA ===
 
@@ -1531,23 +1507,8 @@ private:
 	/** Slucajnost kompostista (Minecraftov level.random); test ga postavlja za ponovljive brojke */
 	FRandomStream ComposterRandom;
 
-	/** JukeboxBlockEntity.setTheItem s plocom: pjesma krene od nule, has_record, natpis "Now Playing" */
-	void StartJukeboxSong(const FIntVector& Pos, FBlockEntity& Entity);
-
-	/** JukeboxSongPlayer.stop: pjesma stane (dogadaj 1011 gasi zvuk) */
-	void StopJukeboxSong(const FIntVector& Pos, FBlockEntity& Entity);
-
-	/** JukeboxBlockEntity.popOutTheItem: ploca iskoci iznad gramofona, has_record se ugasi */
-	void PopOutJukeboxItem(const FIntVector& Pos, FBlockEntity& Entity);
-
-	/** JukeboxSongPlayer.tick (20 puta u sekundi dok je chunk ucitan): nota svakih 20 tickova, kraj pjesme */
-	void StepJukebox(const FIntVector& Pos, FBlockEntity& Entity);
-
-	/** Gasi zvuk gramofona ciji sadrzaj vise ne svira ili chunk nije u memoriji (BlockEntity.setRemoved) */
-	void SyncJukeboxAudio();
-
-	/** DecoratedPotBlockEntity.wobble: posuda se zaljulja (0 POSITIVE 7 tickova, 1 NEGATIVE 10 tickova) */
-	void WobbleDecoratedPot(const FIntVector& Pos, FBlockEntity& Entity, int32 Style);
+	/** Posuda na Pos se pocela ljuljati (DecoratedPotBlockEntity.wobble): ide u WobblingPots */
+	void UpdatePotWobble(const FIntVector& Pos);
 
 	/** DecoratedPotRenderer: zakret posude koja se ljulja, izmedu tickova (Partial 0..1) */
 	void UpdatePotWobbles(float Partial);
@@ -1555,26 +1516,11 @@ private:
 	/** Transform vizuala bloka (instanca ili fokusirani actor) mimo stanja; posuda koja se ljulja */
 	void SetBlockVisualTransform(const FIntVector& Pos, const FTransform& Transform);
 
-	/** Predmeti na policama (ShelfRenderer): actor za svaku policu s predmetom u ucitanom chunku */
-	void SyncShelfItems();
+	/** Predmeti na polici na Pos (ShelfRenderer): actor postoji dok polica s predmetom ima vizuale */
+	void UpdateShelfItems(const FIntVector& Pos);
 
-	/** SpawnerBlockEntity.serverTick i clientTick (20 puta u sekundi dok je chunk ucitan) */
-	void StepSpawner(const FIntVector& Pos, FBlockEntity& Entity);
-
-	/** BaseSpawner.serverTick: kasnjenje, do SpawnCount pokusaja stvaranja, granica stvorenja u blizini */
-	void ServerTickSpawner(const FIntVector& Pos, FSpawnerData& Spawner, bool bNearPlayer);
-
-	/** BaseSpawner.clientTick: dim i plamen u kavezu, vrtnja stvorenja */
-	void ClientTickSpawner(const FIntVector& Pos, FSpawnerData& Spawner, bool bNearPlayer);
-
-	/** BaseSpawner.delay: novo kasnjenje MinSpawnDelay..MaxSpawnDelay - 1 i dogadaj 1 klijentu */
-	void DelaySpawner(FSpawnerData& Spawner);
-
-	/** BaseSpawner.isNearPlayer: igrac (stopala) blize od RequiredPlayerRange sredini stvaratelja */
-	bool IsPlayerNearSpawner(const FIntVector& Pos, int32 Range) const;
-
-	/** Stvorenje u kavezu (SpawnerRenderer): actor za svaki stvaratelj s vrstom u ucitanom chunku, vrtnja izmedu tickova */
-	void SyncSpawnerDisplays();
+	/** Stvorenje u kavezu na Pos (SpawnerRenderer): actor postoji dok stvaratelj s vrstom ima vizuale */
+	void UpdateSpawnerDisplay(const FIntVector& Pos);
 
 	/**
 	 * Kolizijske kutije bloka na Pos u blokovima, u koordinatama mreze (celija X ide od X - 0.5 do X + 0.5);
@@ -1582,8 +1528,12 @@ private:
 	 */
 	void GetCellCollisionBoxes(const FIntVector& Pos, TArray<FBox>& Out);
 
-	/** Level.noCollision za kutiju u blokovima: ne sijece ni jednu kutiju kolizije blokova */
-	bool IsBoxFreeOfBlocks(const FBox& Box);
+	virtual bool NoCollision(const FBox& Box) override;
+	virtual bool IsSpawnUnobstructed(const FVector& Feet, const FBox& Box) override;
+	virtual int32 CountCreatures(FName Entity, const FBox& Box) override;
+	virtual bool SpawnCreature(FName Entity, const FVector& Feet, float McYaw) override;
+	virtual void PlaySpawnerSpawnEffects(const FIntVector& Pos, const FVector& Feet, FName Entity) override;
+	virtual bool HasNearbyAlivePlayer(const FVector& Center, double Range) const override;
 
 	/** Kutija lika u blokovima, u koordinatama mreze (kapsula) */
 	FBox GetCharacterBox(const ACharacter* Character) const;
@@ -1600,17 +1550,12 @@ private:
 	/** DecoratedPotBlock.playerWillDestroy: alat iz ShatterTools razbije posudu (cracked) prije loma */
 	void ShatterDecoratedPot(const FIntVector& Pos, EItemType Tool);
 
-	/** Nota gramofona (NoteParticle) iznad bloka; NotePitch 0..1 zadaje boju */
-	void SpawnNoteParticle(const FVector& Position, float NotePitch);
-
 	/** Oblak prasine iz ukrasne posude (DustPlumeParticle) */
-	void SpawnDustPlumeParticle(const FVector& Position);
+	virtual void AddDustPlumeParticle(const FVector& Position) override;
 
 	/** Particle(level, x, y, z, xa, ya, za): pocetna brzina cestice s nasumicnim smjerom, u blokovima po ticku */
 	FVector RandomParticleVelocity(const FVector& InitialVelocity);
 
-	/** Visina tona zadnjeg zvuka punjenja posude (0.7 + 0.5 * punoca), za testove */
-	float LastPotInsertPitch = 0.f;
 
 	/** Zvuk pjesme po gramofonu dok svira */
 	UPROPERTY(Transient)
@@ -1698,6 +1643,10 @@ private:
 
 	/** Stvori cesticu (0 = plamen, 1 = dim, 2 = iskra brasna) na poziciji u blokovima; Velocity je Minecraftov xa, ya, za. */
 	virtual void AddParticle(int32 Kind, const FVector& Position, const FVector& Velocity = FVector::ZeroVector) override;
+	virtual void SpawnItemAt(const FVector& Position, EItemType Item) override;
+	virtual void PlayJukeboxSong(const FIntVector& Pos, EItemType Record) override;
+	virtual void StopJukeboxSong(const FIntVector& Pos) override;
+	virtual void BlockEntityChanged(const FIntVector& Pos) override;
 	virtual int32 GetParticleCount(int32 Kind) const override { return BlockParticles[Kind].Num(); }
 
 	/** Jedan tick gibanja i starenja svih cestica. */

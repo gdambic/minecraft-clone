@@ -1,12 +1,11 @@
-// Polica, gramofon i ukrasna posuda (Docs/PLAN_AllBlocks.md, korak 7, dio 7e): ShelfBlock, ShelfBlockEntity
-// i ShelfRenderer; JukeboxBlock, JukeboxBlockEntity i JukeboxSongPlayer; DecoratedPotBlock,
-// DecoratedPotBlockEntity i DecoratedPotRenderer. Pravila su procitana iz bytecodea 1.21.11.
+// Polica, gramofon i ukrasna posuda (Docs/PLAN_AllBlocks.md, korak 7, dio 7e): ono sto je u svijetu i na klijentu -
+// ShelfRenderer, zvuk pjesme gramofona (LevelEventHandler) i natpis "Now Playing", DecoratedPotRenderer, oblak prasine
+// i razbijanje posude. Desni klik je u ContainerBlock.cpp, sadrzaj u BlockEntity.cpp. Procitano iz bytecodea 1.21.11.
 
 #include "VoxelWorld.h"
 #include "GameClockSubsystem.h"
 #include "Block.h"
 #include "BlockRegistry.h"
-#include "ItemDrop.h"
 #include "MinecraftClone.h"
 #include "ShelfItemsActor.h"
 #include "Components/AudioComponent.h"
@@ -19,16 +18,8 @@ namespace BSP = BlockStateProperties;
 
 namespace
 {
-	/** DecoratedPotBlockEntity.WobbleStyle: POSITIVE 7 tickova, NEGATIVE 10 tickova */
-	constexpr int32 GWobbleDurations[2] = { 7, 10 };
-	constexpr int32 GWobblePositive = 0;
-	constexpr int32 GWobbleNegative = 1;
-
 	/** Gui.setOverlayMessage: natpis traje 60 tickova */
 	constexpr int32 GNowPlayingTicks = 60;
-
-	/** JukeboxSong.hasFinished: pjesma stane 20 tickova nakon svog trajanja */
-	constexpr int32 GSongTailTicks = 20;
 
 	/** SimpleSoundInstance.forJukeboxSong: glasnoca 4, LINEAR pad do max(glasnoca, 1) * 16 blokova */
 	constexpr float GJukeboxRangeBlocks = 64.f;
@@ -74,147 +65,11 @@ namespace
 		return Facing.Y > 0 ? 0.f : Facing.X < 0 ? 90.f : Facing.Y < 0 ? 180.f : 270.f;
 	}
 
-	FInventorySlot MakeSlot(EItemType Item, int32 Quantity)
-	{
-		FInventorySlot Slot;
-		Slot.ItemType = Item;
-		Slot.Quantity = Quantity;
-		return Slot;
-	}
-
 	/** ARGB.red/green/blue kao boja cestice: Minecraft mnozi u prikaznom prostoru, nas materijal u linearnom */
 	FLinearColor DisplayToLinear(float R, float G, float B)
 	{
 		return FLinearColor(FMath::Pow(FMath::Max(R, 0.f), 2.2f), FMath::Pow(FMath::Max(G, 0.f), 2.2f), FMath::Pow(FMath::Max(B, 0.f), 2.2f));
 	}
-}
-
-int32 AVoxelWorld::GetShelfHitSlot(const FIntVector& Pos, const FVector& HitLocation, const FVector& HitNormal)
-{
-	const EBlockType Type = GetBlockTypeAt(Pos);
-	const FBlockDefinition* Def = Registry && BehaviorByType[(uint16)Type] == EBlockBehavior::Shelf ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (!Def)
-	{
-		return INDEX_NONE;
-	}
-	// getRelativeHitCoordinatesForBlockFace: samo stranica u smjeru facing
-	const FIntVector Facing = Def->GetFacing(GetBlockStateAt(Pos));
-	const FIntVector Face(FMath::RoundToInt(HitNormal.X), FMath::RoundToInt(HitNormal.Y), FMath::RoundToInt(HitNormal.Z));
-	if (Face != Facing || Facing == FIntVector::ZeroValue)
-	{
-		return INDEX_NONE;
-	}
-	// Tocka pogotka unutar bloka (0..1); Minecraftov x je nas X, z nas Y, y nas Z
-	const FVector Corner = GridToWorld(Pos.X, Pos.Y, Pos.Z) - FVector(BlockSize * 0.5f);
-	const FVector Local = (HitLocation - Corner) / BlockSize;
-	// NORTH 1 - x, SOUTH x, WEST z, EAST 1 - z
-	const double U = Facing.Y < 0 ? 1.0 - Local.X : Facing.Y > 0 ? Local.X : Facing.X < 0 ? Local.Y : 1.0 - Local.Y;
-	// getSection: floor(u * 16 / (16 / stupaca)), jedan red (getRows 1, getColumns 3)
-	return FMath::Clamp(FMath::FloorToInt((float)U * 16.f / (16.f / 3.f)), 0, 2);
-}
-
-bool AVoxelWorld::UseBlockWithStack(FIntVector Pos, const FVector& HitLocation, const FVector& HitNormal, FInventorySlot& InOutHeld)
-{
-	const EBlockType Type = GetBlockTypeAt(Pos);
-	const FBlockDefinition* Def = Type != EBlockType::Air && Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (!Def || (Def->Behavior != EBlockBehavior::Shelf && Def->Behavior != EBlockBehavior::Jukebox && Def->Behavior != EBlockBehavior::DecoratedPot))
-	{
-		return false;
-	}
-	FBlockEntity* Entity = GetBlockEntity(Pos);
-	if (!Entity || Entity->Slots.Num() == 0)
-	{
-		return false;
-	}
-	const uint16 State = GetBlockStateAt(Pos);
-
-	if (Def->Behavior == EBlockBehavior::Shelf)
-	{
-		// ShelfBlock.useItemOn: polje pod nisanom; bez struje (powered=false) swapSingleItem zamijeni cijelu hrpu
-		const int32 Slot = GetShelfHitSlot(Pos, HitLocation, HitNormal);
-		if (Slot == INDEX_NONE || !Entity->Slots.IsValidIndex(Slot))
-		{
-			return false;
-		}
-		const FInventorySlot Held = InOutHeld;
-		const FInventorySlot OnShelf = Entity->Slots[Slot];
-		Entity->Slots[Slot] = Held.IsEmpty() ? FInventorySlot() : Held;
-		InOutHeld = OnShelf.IsEmpty() ? FInventorySlot() : OnShelf;
-		Entity->Revision++;
-		if (!OnShelf.IsEmpty())
-		{
-			PlayEventSoundAt(Pos, Held.IsEmpty() ? FName(TEXT("block.shelf.take_item")) : FName(TEXT("block.shelf.single_swap")));
-			return true;
-		}
-		if (!Held.IsEmpty())
-		{
-			PlayEventSoundAt(Pos, TEXT("block.shelf.place_item"));
-			return true;
-		}
-		return false;
-	}
-
-	if (Def->Behavior == EBlockBehavior::Jukebox)
-	{
-		// JukeboxBlock.useItemOn: s plocom unutra ide dalje na useWithoutItem, koji je izbaci
-		if (Def->GetValue(State, BSP::HasRecord))
-		{
-			PopOutJukeboxItem(Pos, *Entity);
-			return true;
-		}
-		// JukeboxPlayable.tryInsertIntoJukebox: predmet s pjesmom, jedan komad ide unutra i svira
-		const FItemDefinition* ItemDef = !InOutHeld.IsEmpty() ? Registry->GetItemDefinition(InOutHeld.ItemType) : nullptr;
-		if (!ItemDef || !ItemDef->JukeboxSong.IsValid())
-		{
-			return false;
-		}
-		Entity->Slots[0] = MakeSlot(InOutHeld.ItemType, 1);
-		InOutHeld.Quantity--;
-		if (InOutHeld.Quantity <= 0)
-		{
-			InOutHeld = FInventorySlot();
-		}
-		StartJukeboxSong(Pos, *Entity);
-		return true;
-	}
-
-	// DecoratedPotBlock.useItemOn: hrpa iz ruke ulazi komad po komad dok je ista i nije puna
-	FInventorySlot& Inside = Entity->Slots[0];
-	const FItemDefinition* HeldDef = !InOutHeld.IsEmpty() ? Registry->GetItemDefinition(InOutHeld.ItemType) : nullptr;
-	const int32 MaxStack = HeldDef ? HeldDef->MaxStackSize : 64;
-	if (!InOutHeld.IsEmpty() && (Inside.IsEmpty() || (Inside.ItemType == InOutHeld.ItemType && Inside.Quantity < MaxStack)))
-	{
-		WobbleDecoratedPot(Pos, *Entity, GWobblePositive);
-		const EItemType Item = InOutHeld.ItemType;
-		InOutHeld.Quantity--;
-		if (InOutHeld.Quantity <= 0)
-		{
-			InOutHeld = FInventorySlot();
-		}
-		Inside = MakeSlot(Item, Inside.IsEmpty() ? 1 : Inside.Quantity + 1);
-		Entity->Revision++;
-		// Visina tona raste s punocom: 0.7 + 0.5 * komada / najvise
-		const float Fill = (float)Inside.Quantity / (float)FMath::Max(MaxStack, 1);
-		float Volume = 1.f, Pitch = 1.f;
-		EventSoundsPlayed++;
-		LastEventSound = TEXT("block.decorated_pot.insert");
-		LastPotInsertPitch = 0.7f + 0.5f * Fill;
-		if (USoundBase* Sound = Registry->GetEventSound(TEXT("block.decorated_pot.insert"), Volume, Pitch))
-		{
-			UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), Volume, Pitch * LastPotInsertPitch);
-		}
-		// ServerLevel.sendParticles(DUST_PLUME, x + 0.5, y + 1.2, z + 0.5, 7, 0, 0, 0, 0): sedam oblaka na istom mjestu
-		const FVector Top(Pos.X, Pos.Y, Pos.Z - 0.5 + 1.2);
-		for (int32 Index = 0; Index < 7; Index++)
-		{
-			SpawnDustPlumeParticle(Top);
-		}
-		return true;
-	}
-	// TRY_WITH_EMPTY_HAND -> useWithoutItem: posuda ne prima, zvuk neuspjeha i ljuljanje u stranu
-	PlayEventSoundAt(Pos, TEXT("block.decorated_pot.insert_fail"));
-	WobbleDecoratedPot(Pos, *Entity, GWobbleNegative);
-	return true;
 }
 
 EBlockSoundGroup AVoxelWorld::GetStateSoundGroup(const FIntVector& Pos, EBlockType Type) const
@@ -254,32 +109,16 @@ bool AVoxelWorld::GetNowPlayingOverlay(FString& OutText, float& OutTicksLeft) co
 
 // === GRAMOFON ===
 
-void AVoxelWorld::StartJukeboxSong(const FIntVector& Pos, FBlockEntity& Entity)
+void AVoxelWorld::PlayJukeboxSong(const FIntVector& Pos, EItemType Record)
 {
-	const FItemDefinition* ItemDef = Registry && !Entity.Slots[0].IsEmpty() ? Registry->GetItemDefinition(Entity.Slots[0].ItemType) : nullptr;
+	const FItemDefinition* ItemDef = Registry && Record != EItemType::None ? Registry->GetItemDefinition(Record) : nullptr;
 	if (!ItemDef || !ItemDef->JukeboxSong.IsValid())
 	{
 		return;
 	}
-	// notifyItemChangedInJukebox(true): has_record
-	const EBlockType Type = GetBlockTypeAt(Pos);
-	const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
-	if (Def && Def->HasProperty(BSP::HasRecord))
-	{
-		SetBlockStateAt(Pos, Def->SetValue(GetBlockStateAt(Pos), BSP::HasRecord, true));
-	}
-	// JukeboxSongPlayer.play: od nule; LevelEventHandler.playJukeboxSong (dogadaj 1010) zaustavi prethodnu i pusti novu
-	Entity.bSongPlaying = true;
-	Entity.SongTicks = 0;
+	// LevelEventHandler.playJukeboxSong: zaustavi prethodnu pjesmu na Pos i pusti novu
 	JukeboxSongsStarted++;
-	if (TObjectPtr<UAudioComponent>* Old = JukeboxAudio.Find(Pos))
-	{
-		if (*Old)
-		{
-			(*Old)->Stop();
-		}
-		JukeboxAudio.Remove(Pos);
-	}
+	StopJukeboxSong(Pos);
 	if (!JukeboxAttenuation)
 	{
 		JukeboxAttenuation = NewObject<USoundAttenuation>(this, TEXT("JukeboxAttenuation"));
@@ -309,15 +148,9 @@ void AVoxelWorld::StartJukeboxSong(const FIntVector& Pos, FBlockEntity& Entity)
 		*NowPlayingText, ItemDef->JukeboxSong.LengthInTicks());
 }
 
-void AVoxelWorld::StopJukeboxSong(const FIntVector& Pos, FBlockEntity& Entity)
+void AVoxelWorld::StopJukeboxSong(const FIntVector& Pos)
 {
-	if (!Entity.bSongPlaying)
-	{
-		return;
-	}
-	Entity.bSongPlaying = false;
-	Entity.SongTicks = 0;
-	// LevelEventHandler.stopJukeboxSong (dogadaj 1011)
+	// LevelEventHandler.stopJukeboxSong
 	TObjectPtr<UAudioComponent> Audio;
 	if (JukeboxAudio.RemoveAndCopyValue(Pos, Audio) && Audio)
 	{
@@ -325,83 +158,7 @@ void AVoxelWorld::StopJukeboxSong(const FIntVector& Pos, FBlockEntity& Entity)
 	}
 }
 
-void AVoxelWorld::PopOutJukeboxItem(const FIntVector& Pos, FBlockEntity& Entity)
-{
-	if (Entity.Slots.Num() == 0 || Entity.Slots[0].IsEmpty())
-	{
-		return;
-	}
-	const EItemType Item = Entity.Slots[0].ItemType;
-	Entity.Slots[0] = FInventorySlot();
-	Entity.Revision++;
-	StopJukeboxSong(Pos, Entity);
-	const EBlockType Type = GetBlockTypeAt(Pos);
-	if (const FBlockDefinition* Def = Registry && BehaviorByType[(uint16)Type] == EBlockBehavior::Jukebox ? Registry->GetBlockDefinition(Type) : nullptr)
-	{
-		SetBlockStateAt(Pos, Def->SetValue(GetBlockStateAt(Pos), BSP::HasRecord, false));
-	}
-	// Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandomXZ(random, 0.7): do 0.35 u stranu
-	const FVector Offset((ParticleRandom.FRand() - 0.5f) * 0.7f, (ParticleRandom.FRand() - 0.5f) * 0.7f, 0.51f);
-	AItemDrop::SpawnItemDrop(this, Item, GridToWorld(Pos.X, Pos.Y, Pos.Z) + Offset * BlockSize);
-}
-
-void AVoxelWorld::StepJukebox(const FIntVector& Pos, FBlockEntity& Entity)
-{
-	if (!Entity.bSongPlaying || Entity.Slots.Num() == 0)
-	{
-		return;
-	}
-	const FItemDefinition* ItemDef = Registry && !Entity.Slots[0].IsEmpty() ? Registry->GetItemDefinition(Entity.Slots[0].ItemType) : nullptr;
-	if (!ItemDef || Entity.SongTicks >= ItemDef->JukeboxSong.LengthInTicks() + GSongTailTicks)
-	{
-		// JukeboxSong.hasFinished: pjesma stane, ploca ostaje unutra
-		StopJukeboxSong(Pos, Entity);
-		return;
-	}
-	// shouldEmitJukeboxPlayingEvent: svakih 20 tickova nota iznad gramofona (spawnMusicParticles), boja nextInt(4) / 24
-	if (Entity.SongTicks % 20 == 0)
-	{
-		SpawnNoteParticle(FVector(Pos.X, Pos.Y, Pos.Z - 0.5 + 1.2), (float)ParticleRandom.RandHelper(4) / 24.f);
-	}
-	Entity.SongTicks++;
-}
-
-void AVoxelWorld::SyncJukeboxAudio()
-{
-	for (auto It = JukeboxAudio.CreateIterator(); It; ++It)
-	{
-		const FBlockEntity* Entity = BlockEntities.Find(It.Key());
-		const FVoxelChunk* Chunk = FindChunk(GridToChunk(It.Key()));
-		const bool bKeep = Entity && Entity->bSongPlaying && Entity->Type == GetBlockTypeAt(It.Key())
-			&& Chunk && Chunk->State == EChunkState::Applied && It.Value() && It.Value()->IsPlaying();
-		if (!bKeep)
-		{
-			// BlockEntity.setRemoved (chunk otisao, blok razbijen) ili pjesma odsvirana
-			if (It.Value())
-			{
-				It.Value()->Stop();
-			}
-			It.RemoveCurrent();
-		}
-	}
-}
-
-void AVoxelWorld::SpawnNoteParticle(const FVector& Position, float NotePitch)
-{
-	AddParticle(NoteParticleKind, Position);
-	if (BlockParticles[NoteParticleKind].Num() > 0)
-	{
-		// NoteParticle: boja po visini tona, max(0, sin((pitch + k / 3) * 2pi) * 0.65 + 0.35)
-		FBlockParticle& Particle = BlockParticles[NoteParticleKind].Last();
-		const auto Channel = [NotePitch](float Third)
-		{
-			return FMath::Max(0.f, FMath::Sin((NotePitch + Third) * UE_TWO_PI) * 0.65f + 0.35f);
-		};
-		Particle.Color = DisplayToLinear(Channel(0.f), Channel(1.f / 3.f), Channel(2.f / 3.f));
-	}
-}
-
-void AVoxelWorld::SpawnDustPlumeParticle(const FVector& Position)
+void AVoxelWorld::AddDustPlumeParticle(const FVector& Position)
 {
 	// DustPlumeParticle -> BaseAshSmokeParticle(0.7, 0.6, 0.7, 0, 0.15, 0, skala 1, boja 0.5, trajanje 7, gravitacija 0.5,
 	// bez fizike): slicice dima, boja 0xBAB1C2 umanjena za nextFloat * 0.2, po ticku gravitacija * 0.88 i trenje * 0.92
@@ -424,12 +181,14 @@ void AVoxelWorld::SpawnDustPlumeParticle(const FVector& Position)
 
 // === UKRASNA POSUDA ===
 
-void AVoxelWorld::WobbleDecoratedPot(const FIntVector& Pos, FBlockEntity& Entity, int32 Style)
+void AVoxelWorld::UpdatePotWobble(const FIntVector& Pos)
 {
-	// Level.blockEvent -> triggerEvent: pocetak u tick svijeta i vrsta ljuljanja
-	Entity.WobbleStartTick = GetGameTime();
-	Entity.WobbleStyle = Style;
-	WobblingPots.Add(Pos);
+	const TUniquePtr<FBlockEntity>* Found = BlockEntities.Find(Pos);
+	const FDecoratedPotBlockEntity* Pot = Found ? CastBlockEntity<FDecoratedPotBlockEntity>(Found->Get()) : nullptr;
+	if (Pot && Pot->WobbleStyle >= 0)
+	{
+		WobblingPots.Add(Pos);
+	}
 }
 
 void AVoxelWorld::UpdatePotWobbles(float Partial)
@@ -443,7 +202,9 @@ void AVoxelWorld::UpdatePotWobbles(float Partial)
 		const FIntVector Pos = *It;
 		const EBlockType Type = GetBlockTypeAt(Pos);
 		const FBlockDefinition* Def = Registry && BehaviorByType[(uint16)Type] == EBlockBehavior::DecoratedPot ? Registry->GetBlockDefinition(Type) : nullptr;
-		FBlockEntity* Entity = Def ? BlockEntities.Find(Pos) : nullptr;
+		const TUniquePtr<FBlockEntity>* Found = Def ? BlockEntities.Find(Pos) : nullptr;
+		FDecoratedPotBlockEntity* Entity = Found ? CastBlockEntity<FDecoratedPotBlockEntity>(Found->Get()) : nullptr;
+		using FPot = FDecoratedPotBlockEntity;
 		if (!Entity || Entity->Type != Type || Entity->WobbleStyle < 0)
 		{
 			It.RemoveCurrent();
@@ -451,7 +212,7 @@ void AVoxelWorld::UpdatePotWobbles(float Partial)
 		}
 		const FTransform Base = GetBlockInstanceTransform(Pos, Type, GetBlockStateAt(Pos));
 		// DecoratedPotRenderer.extractRenderState: (gameTime - pocetak + partial) / trajanje
-		const float Progress = ((float)(GetGameTime() - Entity->WobbleStartTick) + Partial) / (float)GWobbleDurations[Entity->WobbleStyle];
+		const float Progress = ((float)(GetGameTime() - Entity->WobbleStartTick) + Partial) / (float)FPot::WobbleDurations[Entity->WobbleStyle];
 		if (Progress < 0.f || Progress > 1.f)
 		{
 			Entity->WobbleStyle = -1;
@@ -461,7 +222,7 @@ void AVoxelWorld::UpdatePotWobbles(float Partial)
 		}
 		// DecoratedPotRenderer.submit: zakret oko donje sredine posude (0.5, 0, 0.5) u prostoru modela
 		FQuat Wobble = FQuat::Identity;
-		if (Entity->WobbleStyle == GWobblePositive)
+		if (Entity->WobbleStyle == FPot::WobblePositive)
 		{
 			const float F = Progress * UE_TWO_PI;
 			const float XRot = -1.5f * (FMath::Cos(F) + 0.5f) * FMath::Sin(F / 2.f);
@@ -514,76 +275,51 @@ void AVoxelWorld::SetBlockVisualTransform(const FIntVector& Pos, const FTransfor
 
 // === POLICA ===
 
-void AVoxelWorld::SyncShelfItems()
+void AVoxelWorld::UpdateShelfItems(const FIntVector& Pos)
 {
-	if (!Registry)
+	const TUniquePtr<FBlockEntity>* Found = BlockEntities.Find(Pos);
+	const FContainerBlockEntity* Entity = Found ? CastBlockEntity<FContainerBlockEntity>(Found->Get()) : nullptr;
+	const FVoxelChunk* Chunk = FindChunk(GridToChunk(Pos));
+	const EBlockType Type = GetBlockTypeAt(Pos);
+	const bool bShow = Registry && Chunk && Chunk->bVisualsBuilt && Entity && Entity->Type == Type
+		&& BehaviorByType[(uint16)Type] == EBlockBehavior::Shelf
+		&& Entity->Slots.ContainsByPredicate([](const FInventorySlot& Slot) { return !Slot.IsEmpty(); });
+	TObjectPtr<AShelfItemsActor>* Existing = ShelfItemActors.Find(Pos);
+	AShelfItemsActor* Actor = Existing && IsValid(*Existing) ? Existing->Get() : nullptr;
+	if (!bShow)
 	{
-		return;
-	}
-	const auto ShouldShow = [this](const FIntVector& Pos, const FBlockEntity* Entity)
-	{
-		const FVoxelChunk* Chunk = FindChunk(GridToChunk(Pos));
-		const EBlockType Type = GetBlockTypeAt(Pos);
-		if (!Chunk || !Chunk->bVisualsBuilt || !Entity || Entity->Type != Type || BehaviorByType[(uint16)Type] != EBlockBehavior::Shelf)
-		{
-			return false;
-		}
-		return Entity->Slots.ContainsByPredicate([](const FInventorySlot& Slot) { return !Slot.IsEmpty(); });
-	};
-	const auto Rebuild = [this](AShelfItemsActor* Actor, const FIntVector& Pos, const FBlockEntity& Entity)
-	{
-		const EBlockType Type = GetBlockTypeAt(Pos);
-		const uint16 State = GetBlockStateAt(Pos);
-		const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
-		// ShelfRenderer.submit: zakret oko y za -facing.toYRot; submitItem: pomak ((polje - 1) * 0.3125, 0, -0.25)
-		// od sredine bloka, mjerilo 0.25, predmet centriran po visini; ON_SHELF zakret modela predmeta (block.json
-		// 180 oko y, ravna slika bez zakreta)
-		const float FrameAngle = FMath::DegreesToRadians(-ToYRot(Def ? Def->GetFacing(State) : FIntVector(0, -1, 0)));
-		for (int32 Slot = 0; Slot < AShelfItemsActor::NumSlots; Slot++)
-		{
-			const FInventorySlot Item = Entity.Slots.IsValidIndex(Slot) ? Entity.Slots[Slot] : FInventorySlot();
-			const FItemDefinition* ItemDef = !Item.IsEmpty() ? Registry->GetItemDefinition(Item.ItemType) : nullptr;
-			const bool bFlat = ItemDef && ItemDef->Display.Type == TEXT("sprite");
-			const FVector Offset = RotateMc(1, FrameAngle, FVector((Slot - 1) * 0.3125, -0.25, 0.)) * BlockSize;
-			const FQuat Rotation = McQuat(1, FrameAngle + (bFlat ? 0.f : UE_PI));
-			Actor->SetSlotItem(Slot, Item.IsEmpty() ? EItemType::None : Item.ItemType, Offset, Rotation.Rotator());
-		}
-		Actor->BuiltRevision = Entity.Revision;
-		Actor->BuiltState = State;
-	};
-
-	for (auto It = ShelfItemActors.CreateIterator(); It; ++It)
-	{
-		const FBlockEntity* Entity = BlockEntities.Find(It.Key());
-		AShelfItemsActor* Actor = It.Value();
-		if (!IsValid(Actor) || !ShouldShow(It.Key(), Entity))
-		{
-			if (IsValid(Actor))
-			{
-				Actor->Destroy();
-			}
-			It.RemoveCurrent();
-			continue;
-		}
-		if (Actor->BuiltRevision != Entity->Revision || Actor->BuiltState != GetBlockStateAt(It.Key()))
-		{
-			Rebuild(Actor, It.Key(), *Entity);
-		}
-	}
-	for (const TPair<FIntVector, FBlockEntity>& Pair : BlockEntities)
-	{
-		if (ShelfItemActors.Contains(Pair.Key) || !ShouldShow(Pair.Key, &Pair.Value))
-		{
-			continue;
-		}
-		FActorSpawnParameters Params;
-		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		AShelfItemsActor* Actor = GetWorld()->SpawnActor<AShelfItemsActor>(AShelfItemsActor::StaticClass(),
-			FTransform(GridToWorld(Pair.Key.X, Pair.Key.Y, Pair.Key.Z)), Params);
 		if (Actor)
 		{
-			Rebuild(Actor, Pair.Key, Pair.Value);
-			ShelfItemActors.Add(Pair.Key, Actor);
+			Actor->Destroy();
 		}
+		ShelfItemActors.Remove(Pos);
+		return;
+	}
+	if (!Actor)
+	{
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		Actor = GetWorld()->SpawnActor<AShelfItemsActor>(AShelfItemsActor::StaticClass(), FTransform(GridToWorld(Pos.X, Pos.Y, Pos.Z)), Params);
+		if (!Actor)
+		{
+			return;
+		}
+		ShelfItemActors.Add(Pos, Actor);
+	}
+
+	const uint16 State = GetBlockStateAt(Pos);
+	const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
+	// ShelfRenderer.submit: zakret oko y za -facing.toYRot; submitItem: pomak ((polje - 1) * 0.3125, 0, -0.25)
+	// od sredine bloka, mjerilo 0.25, predmet centriran po visini; ON_SHELF zakret modela predmeta (block.json
+	// 180 oko y, ravna slika bez zakreta)
+	const float FrameAngle = FMath::DegreesToRadians(-ToYRot(Def ? Def->GetFacing(State) : FIntVector(0, -1, 0)));
+	for (int32 Slot = 0; Slot < AShelfItemsActor::NumSlots; Slot++)
+	{
+		const FInventorySlot Item = Entity->Slots.IsValidIndex(Slot) ? Entity->Slots[Slot] : FInventorySlot();
+		const FItemDefinition* ItemDef = !Item.IsEmpty() ? Registry->GetItemDefinition(Item.ItemType) : nullptr;
+		const bool bFlat = ItemDef && ItemDef->Display.Type == TEXT("sprite");
+		const FVector Offset = RotateMc(1, FrameAngle, FVector((Slot - 1) * 0.3125, -0.25, 0.)) * BlockSize;
+		const FQuat Rotation = McQuat(1, FrameAngle + (bFlat ? 0.f : UE_PI));
+		Actor->SetSlotItem(Slot, Item.IsEmpty() ? EItemType::None : Item.ItemType, Offset, Rotation.Rotator());
 	}
 }

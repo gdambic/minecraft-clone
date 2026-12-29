@@ -4,16 +4,6 @@
 
 namespace BSP = BlockStateProperties;
 
-namespace
-{
-	EBlockBehavior BehaviorAt(const IVoxelLevelReader& Level, const FIntVector& Pos)
-	{
-		const EBlockType Type = Level.GetBlockTypeAt(Pos);
-		const FBlockDefinition* Def = Type != EBlockType::Air ? Level.GetRegistry()->GetBlockDefinition(Type) : nullptr;
-		return Def ? Def->Behavior : EBlockBehavior::None;
-	}
-}
-
 // === PIJESAK I SLJUNAK ===
 
 void FFallingBlock::OnPlace(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State) const
@@ -55,7 +45,7 @@ bool FSnowLayerBlock::CanSurvive(const IVoxelLevelReader& Level, const FIntVecto
 	{
 		return true;
 	}
-	if (BehaviorAt(Level, Below) == EBlockBehavior::SnowLayer)
+	if (GetBehaviorAt(Level, Below) == EBlockBehavior::SnowLayer)
 	{
 		return Registry->GetBlockDefinition(BelowType)->GetValue(Level.GetBlockStateAt(Below), BSP::Layers) == 8;
 	}
@@ -129,7 +119,7 @@ bool FDirtPathBlock::IsUncovered(const IVoxelLevelReader& Level, const FIntVecto
 	const FIntVector Above = Pos + FIntVector(0, 0, 1);
 	const UBlockRegistry* Registry = Level.GetRegistry();
 	return !Registry || !Registry->HasBlockTag(Level.GetBlockTypeAt(Above), TEXT("legacy_solid"))
-		|| BehaviorAt(Level, Above) == EBlockBehavior::FenceGate;
+		|| GetBehaviorAt(Level, Above) == EBlockBehavior::FenceGate;
 }
 
 // === SKELA ===
@@ -187,7 +177,7 @@ int32 FScaffoldingBlock::GetDistance(const IVoxelLevelReader& Level, const FIntV
 	// Skela ispod daje svoju udaljenost; puna gornja stranica bloka ispod daje 0
 	const FIntVector Below = Pos + FIntVector(0, 0, -1);
 	int32 Distance = MaxDistance;
-	if (BehaviorAt(Level, Below) == EBlockBehavior::Scaffolding)
+	if (GetBehaviorAt(Level, Below) == EBlockBehavior::Scaffolding)
 	{
 		Distance = DistanceOf(Below);
 	}
@@ -201,7 +191,7 @@ int32 FScaffoldingBlock::GetDistance(const IVoxelLevelReader& Level, const FIntV
 	for (const FIntVector& Direction : Horizontal)
 	{
 		const FIntVector Neighbor = Pos + Direction;
-		if (BehaviorAt(Level, Neighbor) != EBlockBehavior::Scaffolding)
+		if (GetBehaviorAt(Level, Neighbor) != EBlockBehavior::Scaffolding)
 		{
 			continue;
 		}
@@ -216,5 +206,5 @@ int32 FScaffoldingBlock::GetDistance(const IVoxelLevelReader& Level, const FIntV
 
 bool FScaffoldingBlock::IsBottom(const IVoxelLevelReader& Level, const FIntVector& Pos, int32 Distance)
 {
-	return Distance > 0 && BehaviorAt(Level, Pos + FIntVector(0, 0, -1)) != EBlockBehavior::Scaffolding;
+	return Distance > 0 && GetBehaviorAt(Level, Pos + FIntVector(0, 0, -1)) != EBlockBehavior::Scaffolding;
 }

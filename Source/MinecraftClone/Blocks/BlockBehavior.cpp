@@ -1,4 +1,5 @@
 #include "BlockBehavior.h"
+#include "BlockRegistry.h"
 #include "AmethystBlock.h"
 #include "BellBlock.h"
 #include "CavePlantBlock.h"
@@ -20,6 +21,13 @@
 #include "StairBlock.h"
 #include "TorchBlock.h"
 #include "VegetationBlock.h"
+
+EBlockBehavior GetBehaviorAt(const IVoxelLevelReader& Level, const FIntVector& Pos)
+{
+	const EBlockType Type = Level.GetBlockTypeAt(Pos);
+	const FBlockDefinition* Def = Type != EBlockType::Air ? Level.GetRegistry()->GetBlockDefinition(Type) : nullptr;
+	return Def ? Def->Behavior : EBlockBehavior::None;
+}
 
 TSharedRef<FBlockBehavior> FBlockBehavior::Create(EBlockBehavior Behavior, const TSharedPtr<FJsonObject>& Entry)
 {
@@ -72,6 +80,7 @@ TSharedRef<FBlockBehavior> FBlockBehavior::Create(EBlockBehavior Behavior, const
 	case EBlockBehavior::Shelf:             return MakeShared<FShelfBlock>();
 	case EBlockBehavior::DecoratedPot:      return MakeShared<FDecoratedPotBlock>();
 	case EBlockBehavior::Composter:         return MakeShared<FComposterBlock>();
+	case EBlockBehavior::Jukebox:           return MakeShared<FJukeboxBlock>();
 	case EBlockBehavior::FlowerPot:         return MakeShared<FFlowerPotBlock>();
 	case EBlockBehavior::Spawner:           return MakeShared<FSpawnerBlock>();
 	case EBlockBehavior::Falling:           return MakeShared<FFallingBlock>();

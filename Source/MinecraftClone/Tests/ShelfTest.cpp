@@ -15,6 +15,7 @@
 #include "ItemDrop.h"
 #include "MinecraftClone.h"
 #include "ShelfItemsActor.h"
+#include "ContainerBlock.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
 #include "GameClockSubsystem.h"
@@ -149,6 +150,13 @@ float FShelfTest::Run(const TArray<FString>& Args)
 				JukeboxRecipe ? *ItemName(JukeboxRecipe->Result.ItemType) : TEXT("nista"), PotRecipe ? *ItemName(PotRecipe->Result.ItemType) : TEXT("nista")));
 	}
 
+	// SelectableSlotContainer.getHitSlot police na At za tocku pogotka u svijetu
+	const auto ShelfHitSlot = [World, Shelf](const FIntVector& At, const FVector& HitLocation, const FVector& HitNormal)
+	{
+		const FShelfBlock& Behavior = static_cast<const FShelfBlock&>(Shelf->GetBehavior());
+		return Behavior.GetHitSlot(At, World->GetBlockStateAt(At), (HitLocation - World->GetActorLocation()) / VoxelConstants::BlockSize, HitNormal);
+	};
+
 	const FIntVector PlayerGrid = World->WorldToGrid(Player->GetActorLocation());
 	const FIntVector Base(PlayerGrid.X + 2, PlayerGrid.Y + 2, FMath::Min(PlayerGrid.Z + 30, WorldMaxZ - 8));
 	const FVector North(0., -1., 0.);
@@ -163,10 +171,10 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		{
 			return Center + FVector((LocalX - 0.5) * VoxelConstants::BlockSize, 0.5 * VoxelConstants::BlockSize, (LocalZ - 0.5) * VoxelConstants::BlockSize);
 		};
-		const int32 Left = World->GetShelfHitSlot(Pos, Hit(0.1, 0.5), Front);
-		const int32 Middle = World->GetShelfHitSlot(Pos, Hit(0.5, 0.9), Front);
-		const int32 Right = World->GetShelfHitSlot(Pos, Hit(0.9, 0.1), Front);
-		const int32 Top = World->GetShelfHitSlot(Pos, Center + FVector(0., 0., 0.5 * VoxelConstants::BlockSize), FVector(0., 0., 1.));
+		const int32 Left = ShelfHitSlot(Pos, Hit(0.1, 0.5), Front);
+		const int32 Middle = ShelfHitSlot(Pos, Hit(0.5, 0.9), Front);
+		const int32 Right = ShelfHitSlot(Pos, Hit(0.9, 0.1), Front);
+		const int32 Top = ShelfHitSlot(Pos, Center + FVector(0., 0., 0.5 * VoxelConstants::BlockSize), FVector(0., 0., 1.));
 		Check(World->GetBlockTypeAt(Pos) == EBlockType::OakShelf && Property(Pos, TEXT("facing")) == TEXT("south") && Property(Pos, TEXT("powered")) == TEXT("false")
 			&& Left == 0 && Middle == 1 && Right == 2 && Top == INDEX_NONE,
 			FString::Printf(TEXT("postavljena gleda %s (south), struja %s; polja po pogotku x=0.1/0.5/0.9: %d/%d/%d (0/1/2), gornja stranica %d (-1)"),
@@ -176,17 +184,17 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		const FIntVector Other = Pos + FIntVector(3, 0, 0);
 		World->PlaceItemAt(Other, EItemType::OakShelf, FIntVector(0, 0, 1), FVector(0., 1., 0.));
 		const FVector OtherCenter = World->GridToWorld(Other.X, Other.Y, Other.Z);
-		const int32 WestEnd = World->GetShelfHitSlot(Other, OtherCenter + FVector(-0.4 * VoxelConstants::BlockSize, -0.5 * VoxelConstants::BlockSize, 0.), FVector(0., -1., 0.));
-		const int32 WrongFace = World->GetShelfHitSlot(Other, OtherCenter + FVector(0., 0.5 * VoxelConstants::BlockSize, 0.), FVector(0., 1., 0.));
+		const int32 WestEnd = ShelfHitSlot(Other, OtherCenter + FVector(-0.4 * VoxelConstants::BlockSize, -0.5 * VoxelConstants::BlockSize, 0.), FVector(0., -1., 0.));
+		const int32 WrongFace = ShelfHitSlot(Other, OtherCenter + FVector(0., 0.5 * VoxelConstants::BlockSize, 0.), FVector(0., 1., 0.));
 		Check(Property(Other, TEXT("facing")) == TEXT("north") && WestEnd == 2 && WrongFace == INDEX_NONE,
 			FString::Printf(TEXT("polica na sjever: zapadni kraj prednje stranice je polje %d (2), straznja stranica %d (-1)"), WestEnd, WrongFace));
 		World->SetBlockType(Other.X, Other.Y, Other.Z, EBlockType::Air);
 
 		// ShelfBlock.swapSingleItem: cijela hrpa ide na policu, a u ruku ono sto je bilo u polju
 		FInventorySlot Held = MakeSlot(EItemType::Dirt, 10);
-		const bool bPlaced = World->UseBlockWithStack(Pos, Hit(0.1, 0.5), Front, Held);
+		const bool bPlaced = World->UseItemOn(Pos, Hit(0.1, 0.5), Front, Held);
 		const FName PlaceSound = World->LastEventSound;
-		FBlockEntity* Entity = World->GetBlockEntity(Pos, false);
+		FContainerBlockEntity* Entity = CastBlockEntity<FContainerBlockEntity>(World->GetBlockEntity(Pos, false));
 		Check(bPlaced && Held.IsEmpty() && Entity && SlotText(Entity->Slots[0]) == TEXT("Dirt x10") && PlaceSound == FName(TEXT("block.shelf.place_item")),
 			FString::Printf(TEXT("zemlja x10 u polje 0: klik %s, u ruci %s, polje 0 %s, zvuk %s (place_item)"), bPlaced ? TEXT("da") : TEXT("ne"),
 				*SlotText(Held), Entity ? *SlotText(Entity->Slots[0]) : TEXT("-"), *PlaceSound.ToString()));
@@ -197,20 +205,20 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		}
 
 		Held = MakeSlot(EItemType::Torch, 3);
-		World->UseBlockWithStack(Pos, Hit(0.5, 0.5), Front, Held);
+		World->UseItemOn(Pos, Hit(0.5, 0.5), Front, Held);
 		Held = MakeSlot(EItemType::Stone, 5);
-		const bool bSwapped = World->UseBlockWithStack(Pos, Hit(0.5, 0.5), Front, Held);
+		const bool bSwapped = World->UseItemOn(Pos, Hit(0.5, 0.5), Front, Held);
 		const FName SwapSound = World->LastEventSound;
 		Check(bSwapped && SlotText(Held) == TEXT("Torch x3") && SlotText(Entity->Slots[1]) == TEXT("Stone x5") && SwapSound == FName(TEXT("block.shelf.single_swap")),
 			FString::Printf(TEXT("kamen x5 na baklje x3 u polju 1: u ruci %s (Torch x3), polje %s (Stone x5), zvuk %s (single_swap)"),
 				*SlotText(Held), *SlotText(Entity->Slots[1]), *SwapSound.ToString()));
 
 		Held = FInventorySlot();
-		const bool bTaken = World->UseBlockWithStack(Pos, Hit(0.1, 0.5), Front, Held);
+		const bool bTaken = World->UseItemOn(Pos, Hit(0.1, 0.5), Front, Held);
 		const FName TakeSound = World->LastEventSound;
 		FInventorySlot Empty;
 		const int32 SoundsBefore = World->EventSoundsPlayed;
-		const bool bNothing = World->UseBlockWithStack(Pos, Hit(0.9, 0.5), Front, Empty);
+		const bool bNothing = World->UseItemOn(Pos, Hit(0.9, 0.5), Front, Empty);
 		Check(bTaken && SlotText(Held) == TEXT("Dirt x10") && Entity->Slots[0].IsEmpty() && TakeSound == FName(TEXT("block.shelf.take_item"))
 			&& !bNothing && World->EventSoundsPlayed == SoundsBefore,
 			FString::Printf(TEXT("prazna ruka na polje 0: u ruci %s (Dirt x10), zvuk %s (take_item); prazna ruka na prazno polje: klik %s (ne)"),
@@ -218,8 +226,8 @@ float FShelfTest::Run(const TArray<FString>& Args)
 
 		// ShelfRenderer: predmet u polju 1 je na sredini, 0.25 bloka prema straznjoj ploci; polje 0 na zapadu
 		Held = MakeSlot(EItemType::Torch, 3);
-		World->UseBlockWithStack(Pos, Hit(0.1, 0.5), Front, Held);
-		World->SyncShelfItems();
+		World->UseItemOn(Pos, Hit(0.1, 0.5), Front, Held);
+		World->UpdateBlockEntityDisplays();
 		AShelfItemsActor* Actor = World->ShelfItemActors.FindRef(Pos);
 		FVector StoneCenter = FVector::ZeroVector, TorchCenter = FVector::ZeroVector;
 		const bool bStone = Actor && Actor->GetSlotWorldCenter(1, StoneCenter);
@@ -234,7 +242,7 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		// Lom: polica ispusti sebe i sve iz polja (Containers.dropContents), prikaz nestane
 		MarkDrops();
 		World->DestroyBlockAt(Pos, true, EItemType::None, true);
-		World->SyncShelfItems();
+		World->UpdateBlockEntityDisplays();
 		const FString Dropped = DropsText(NewDrops());
 		Check(Dropped == TEXT("Stone x5, Torch x3, OakShelf x1") && !World->ShelfItemActors.Contains(Pos),
 			FString::Printf(TEXT("lom police: ispalo %s (Stone x5, Torch x3, OakShelf x1), prikaz %s"), *Dropped,
@@ -248,11 +256,11 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		const FVector Center = World->GridToWorld(Pos.X, Pos.Y, Pos.Z);
 		const FVector Up(0., 0., 1.);
 		FInventorySlot Held = MakeSlot(EItemType::Dirt, 4);
-		const bool bDirt = World->UseBlockWithStack(Pos, Center, Up, Held);
+		const bool bDirt = World->UseItemOn(Pos, Center, Up, Held);
 		Held = MakeSlot(EItemType::MusicDisc13, 1);
 		const int32 Started = World->JukeboxSongsStarted;
-		const bool bInserted = World->UseBlockWithStack(Pos, Center, Up, Held);
-		FBlockEntity* Entity = World->GetBlockEntity(Pos, false);
+		const bool bInserted = World->UseItemOn(Pos, Center, Up, Held);
+		FJukeboxBlockEntity* Entity = CastBlockEntity<FJukeboxBlockEntity>(World->GetBlockEntity(Pos, false));
 		Check(!bDirt && bInserted && Held.IsEmpty() && Property(Pos, TEXT("has_record")) == TEXT("true") && Entity && Entity->bSongPlaying
 			&& World->JukeboxSongsStarted == Started + 1 && World->NowPlayingText == TEXT("Now Playing: C418 - 13") && World->NowPlayingTicks == 60,
 			FString::Printf(TEXT("zemlja: klik %s (ne); ploca 13: u ruci %s, has_record %s, svira %s, natpis \"%s\" %d tickova (60)"),
@@ -268,12 +276,12 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		World->BlockParticles[NoteParticleKind].Reset();
 		for (int32 Tick = 0; Tick < 3580; Tick++)
 		{
-			World->StepLoadedFurnaces();
+			World->TickBlockEntities();
 		}
 		const bool bStillPlaying = Entity->bSongPlaying;
 		const int32 Notes = World->BlockParticles[NoteParticleKind].Num();
 		const FBlockParticle FirstNote = Notes > 0 ? World->BlockParticles[NoteParticleKind][0] : FBlockParticle();
-		World->StepLoadedFurnaces();
+		World->TickBlockEntities();
 		Check(bStillPlaying && !Entity->bSongPlaying && Notes == 179 && Property(Pos, TEXT("has_record")) == TEXT("true")
 			&& FMath::IsNearlyEqual(FirstNote.Position.Z, Pos.Z + 0.7, 0.01) && FirstNote.Lifetime == 6 && FMath::IsNearlyEqual(FirstNote.Friction, 0.66f),
 			FString::Printf(TEXT("nakon 3580 tickova svira %s, nakon 3581 %s; nota %d (179), prva %.2f iznad sredine (0.70), traje %d (6); ploca ostaje (has_record %s)"),
@@ -284,7 +292,7 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		// useWithoutItem: klik s plocom unutra je izbaci iznad bloka, i kad igrac drzi drugu plocu
 		Held = MakeSlot(EItemType::MusicDiscCat, 1);
 		MarkDrops();
-		const bool bPopped = World->UseBlockWithStack(Pos, Center, Up, Held);
+		const bool bPopped = World->UseItemOn(Pos, Center, Up, Held);
 		TArray<AItemDrop*> Popped = NewDrops();
 		const float PopHeight = Popped.Num() == 1 ? (Popped[0]->GetActorLocation().Z - Center.Z) / VoxelConstants::BlockSize : -1.f;
 		Check(bPopped && SlotText(Held) == TEXT("MusicDiscCat x1") && Popped.Num() == 1 && Popped[0]->ItemType == EItemType::MusicDisc13
@@ -293,7 +301,7 @@ float FShelfTest::Run(const TArray<FString>& Args)
 				*DropsText(Popped), PopHeight, *SlotText(Held), *Property(Pos, TEXT("has_record"))));
 
 		// Lom gramofona koji svira: ploca iskoci (popOutTheItem), gramofon ispadne po tablici
-		World->UseBlockWithStack(Pos, Center, Up, Held);
+		World->UseItemOn(Pos, Center, Up, Held);
 		MarkDrops();
 		World->DestroyBlockAt(Pos, true, EItemType::None, true);
 		const FString Dropped = DropsText(NewDrops());
@@ -310,17 +318,17 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		const FVector Side(0., 1., 0.);
 		FInventorySlot Held = MakeSlot(EItemType::Dirt, 64);
 		const int32 DustBefore = World->BlockParticles[SmokeParticleKind].Num();
-		const bool bFirst = World->UseBlockWithStack(Pos, Center, Side, Held);
-		FBlockEntity* Entity = World->GetBlockEntity(Pos, false);
+		const bool bFirst = World->UseItemOn(Pos, Center, Side, Held);
+		FDecoratedPotBlockEntity* Entity = CastBlockEntity<FDecoratedPotBlockEntity>(World->GetBlockEntity(Pos, false));
 		const int32 Dust = World->BlockParticles[SmokeParticleKind].Num() - DustBefore;
 		const FBlockParticle Plume = Dust > 0 ? World->BlockParticles[SmokeParticleKind].Last() : FBlockParticle();
 		Check(Property(Pos, TEXT("facing")) == TEXT("north") && bFirst && SlotText(Held) == TEXT("Dirt x63") && Entity && SlotText(Entity->Slots[0]) == TEXT("Dirt x1")
-			&& World->LastEventSound == FName(TEXT("block.decorated_pot.insert")) && FMath::IsNearlyEqual(World->LastPotInsertPitch, 0.7f + 0.5f / 64.f, 0.0001f)
+			&& World->LastEventSound == FName(TEXT("block.decorated_pot.insert")) && FMath::IsNearlyEqual(World->LastEventSoundPitch, 0.7f + 0.5f / 64.f, 0.0001f)
 			&& Dust == 7 && FMath::IsNearlyEqual(Plume.Position.Z, Pos.Z + 0.7, 0.01) && !Plume.bCollides && Plume.Lifetime >= 7 && Plume.Lifetime <= 35
 			&& Entity->WobbleStyle == 0,
 			FString::Printf(TEXT("gleda %s (north); zemlja: u ruci %s, u posudi %s, zvuk %s visine %.4f (0.7078), oblaka %d (7) na %.2f (0.70) bez sudara, traje %d (7-35), ljuljanje %d (0)"),
 				*Property(Pos, TEXT("facing")), *SlotText(Held), Entity ? *SlotText(Entity->Slots[0]) : TEXT("-"), *World->LastEventSound.ToString(),
-				World->LastPotInsertPitch, Dust, Plume.Position.Z - Pos.Z, Plume.Lifetime, Entity ? Entity->WobbleStyle : -1));
+				World->LastEventSoundPitch, Dust, Plume.Position.Z - Pos.Z, Plume.Lifetime, Entity ? Entity->WobbleStyle : -1));
 		if (!Entity)
 		{
 			Finish();
@@ -348,6 +356,7 @@ float FShelfTest::Run(const TArray<FString>& Args)
 			return Result;
 		};
 		const FTransform Upright = World->GetBlockInstanceTransform(Pos, EBlockType::DecoratedPot, World->GetBlockStateAt(Pos));
+		World->UpdateBlockEntityDisplays();
 		World->UpdatePotWobbles(0.75f);
 		const float Tilted = FMath::RadiansToDegrees(VisualTransform().GetRotation().AngularDistance(Upright.GetRotation()));
 		for (int32 Tick = 0; Tick < 8; Tick++)
@@ -361,13 +370,14 @@ float FShelfTest::Run(const TArray<FString>& Args)
 
 		// Druga vrsta i prazna ruka: useWithoutItem, zvuk neuspjeha i ljuljanje NEGATIVE (oko okomite osi)
 		FInventorySlot Stone = MakeSlot(EItemType::Stone, 5);
-		const bool bStone = World->UseBlockWithStack(Pos, Center, Side, Stone);
+		const bool bStone = World->UseItemOn(Pos, Center, Side, Stone);
 		const FName FailSound = World->LastEventSound;
 		const int32 Style = Entity->WobbleStyle;
+		World->UpdateBlockEntityDisplays();
 		World->UpdatePotWobbles(0.5f);
 		const float Twisted = FMath::RadiansToDegrees(VisualTransform().GetRotation().AngularDistance(Upright.GetRotation()));
 		FInventorySlot Hand;
-		const bool bHand = World->UseBlockWithStack(Pos, Center, Side, Hand);
+		const bool bHand = World->UseItemOn(Pos, Center, Side, Hand);
 		Check(bStone && SlotText(Stone) == TEXT("Stone x5") && SlotText(Entity->Slots[0]) == TEXT("Dirt x1") && FailSound == FName(TEXT("block.decorated_pot.insert_fail"))
 			&& Style == 1 && Twisted > 1.f && Twisted < 8.f && bHand && World->LastEventSound == FName(TEXT("block.decorated_pot.insert_fail")),
 			FString::Printf(TEXT("kamen: u ruci %s (Stone x5), zvuk %s, ljuljanje %d (1), zakret %.2f stupnja (1-8); prazna ruka: klik %s, zvuk %s"),
@@ -376,12 +386,12 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		// Do pune hrpe: 64. komad ulazi (visina tona 1.2), 65. ne
 		for (int32 Index = 0; Index < 63; Index++)
 		{
-			World->UseBlockWithStack(Pos, Center, Side, Held);
+			World->UseItemOn(Pos, Center, Side, Held);
 		}
-		const float FullPitch = World->LastPotInsertPitch;
+		const float FullPitch = World->LastEventSoundPitch;
 		const FString Full = SlotText(Entity->Slots[0]);
 		FInventorySlot More = MakeSlot(EItemType::Dirt, 3);
-		World->UseBlockWithStack(Pos, Center, Side, More);
+		World->UseItemOn(Pos, Center, Side, More);
 		Check(Full == TEXT("Dirt x64") && Held.IsEmpty() && SlotText(More) == TEXT("Dirt x3") && FMath::IsNearlyEqual(FullPitch, 1.2f, 0.0001f)
 			&& World->LastEventSound == FName(TEXT("block.decorated_pot.insert_fail")),
 			FString::Printf(TEXT("puna posuda: %s (Dirt x64), zadnja visina %.3f (1.2), jos zemlje ostaje u ruci: %s"), *Full, FullPitch, *SlotText(More)));
@@ -396,7 +406,7 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		// Lom krampom (playerWillDestroy): cracked, zvuk DecoratedPotCracked, krhotine = cetiri cigle; skare je ne razbiju
 		World->PlaceItemAt(Pos, EItemType::DecoratedPot, FIntVector(0, 0, 1), North);
 		Held = MakeSlot(EItemType::Torch, 2);
-		World->UseBlockWithStack(Pos, Center, Side, Held);
+		World->UseItemOn(Pos, Center, Side, Held);
 		World->ShatterDecoratedPot(Pos, EItemType::Shears);
 		const FString AfterShears = Property(Pos, TEXT("cracked"));
 		World->ShatterDecoratedPot(Pos, EItemType::WoodenPickaxe);

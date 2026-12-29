@@ -15,8 +15,15 @@ namespace SignBlock
 	int32 RotationSegment(float Degrees);
 }
 
+/** SignBlock (i HangingSign blokovi): sadrzaj je tekst znaka */
+class FSignBlock : public FBlockBehavior
+{
+public:
+	virtual TUniquePtr<FBlockEntity> NewBlockEntity() const override { return MakeUnique<FSignBlockEntity>(); }
+};
+
 /** StandingSignBlock: rotation (16 smjerova) po pogledu, na cvrstoj tvari ispod sebe (isSolid) */
-class FStandingSignBlock : public FBlockBehavior
+class FStandingSignBlock : public FSignBlock
 {
 public:
 	virtual bool CanSurvive(const IVoxelLevelReader& Level, const FIntVector& Pos, uint16 State) const override;
@@ -24,7 +31,7 @@ public:
 };
 
 /** WallSignBlock: na cvrstoj tvari iza sebe (isSolid, oznaka legacy_solid); facing gleda od nje */
-class FWallSignBlock : public FBlockBehavior
+class FWallSignBlock : public FSignBlock
 {
 public:
 	virtual bool CanSurvive(const IVoxelLevelReader& Level, const FIntVector& Pos, uint16 State) const override;
@@ -32,7 +39,7 @@ public:
 };
 
 /** CeilingHangingSignBlock: rotation i attached, visi o sredini donje stranice bloka iznad */
-class FCeilingHangingSignBlock : public FBlockBehavior
+class FCeilingHangingSignBlock : public FSignBlock
 {
 public:
 	virtual bool CanSurvive(const IVoxelLevelReader& Level, const FIntVector& Pos, uint16 State) const override;
@@ -40,7 +47,7 @@ public:
 };
 
 /** WallHangingSignBlock: greda uz blok ili viseci znak lijevo ili desno; ne otpada */
-class FWallHangingSignBlock : public FBlockBehavior
+class FWallHangingSignBlock : public FSignBlock
 {
 public:
 	virtual TOptional<uint16> GetStateForPlacement(const FBlockPlaceContext& Context) const override;

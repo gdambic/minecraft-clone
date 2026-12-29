@@ -72,7 +72,7 @@ void USignEditScreenWidget::Open(AVoxelWorld* InWorld, const FIntVector& InPos, 
 	const UBlockRegistry* Registry = UBlockRegistry::Get(InWorld);
 	const EBlockType Type = InWorld ? InWorld->GetBlockTypeAt(InPos) : EBlockType::Air;
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	const FSignData* Sign = InWorld ? InWorld->GetSignData(InPos) : nullptr;
+	const FSignBlockEntity* Sign = InWorld ? InWorld->GetSignData(InPos) : nullptr;
 	if (!Def || !Sign)
 	{
 		return;

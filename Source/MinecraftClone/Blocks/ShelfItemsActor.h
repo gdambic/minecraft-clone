@@ -13,7 +13,7 @@ class UBlockLightReceiverComponent;
  * Predmeti na polici (Docs/PLAN_AllBlocks.md, dio 7e; Minecraftov ShelfRenderer): do tri predmeta,
  * svaki u izgledu kao drop (ravna slika ekstrudirana, blok kao kocka) u mjerilu 0.25. Actor stoji
  * u sredistu celije police, pa mu svjetlo baklji daje UBlockLightReceiverComponent iz te celije.
- * Stvara ga, smjesta i brise AVoxelWorld::SyncShelfItems.
+ * Stvara ga, smjesta i brise AVoxelWorld::UpdateShelfItems.
  */
 UCLASS(NotBlueprintable)
 class MINECRAFTCLONE_API AShelfItemsActor : public AActor
@@ -37,9 +37,6 @@ public:
 	/** Sredina vidljivog predmeta u svijetu (granice mesha); false = polje je prazno */
 	bool GetSlotWorldCenter(int32 Slot, FVector& OutCenter) const;
 
-	/** Za sto su predmeti postavljeni: inacica sadrzaja i stanje bloka (smjer) */
-	int32 BuiltRevision = -1;
-	uint16 BuiltState = 0;
 
 private:
 	UPROPERTY(VisibleAnywhere)

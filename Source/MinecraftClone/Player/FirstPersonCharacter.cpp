@@ -810,12 +810,12 @@ void AFirstPersonCharacter::PlaceBlock()
 		}
 	}
 
-	// Polica, gramofon i ukrasna posuda: hrpa iz ruke (polica je zamijeni cijelu, polje po tocki pogotka)
+	// Polica, gramofon i ukrasna posuda (useItemOn): hrpa iz ruke (polica je zamijeni cijelu, polje po tocki pogotka)
 	{
 		const int32 HeldIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
 		FInventorySlot Held = InventoryComponent->GetSlot(HeldIndex);
 		if (!(bDescendHeld && !Held.IsEmpty())
-			&& VoxelWorld->UseBlockWithStack(CurrentlyLookedAtBlock->GridPosition, CurrentHitLocation, CurrentHitNormal, Held))
+			&& VoxelWorld->UseItemOn(CurrentlyLookedAtBlock->GridPosition, CurrentHitLocation, CurrentHitNormal, Held))
 		{
 			InventoryComponent->SetSlot(HeldIndex, Held.IsEmpty() ? EItemType::None : Held.ItemType, Held.IsEmpty() ? 0 : Held.Quantity);
 			return;
@@ -829,9 +829,11 @@ void AFirstPersonCharacter::PlaceBlock()
 		{
 			return;
 		}
-		// Zvono (useWithoutItem): zazvoni klik po pravoj strani; klik po drugoj ide dalje (postavljanje)
+		// useWithoutItem s tockom pogotka: zvono zazvoni klik po pravoj strani; klik po drugoj ide dalje (postavljanje)
 		if (!(bDescendHeld && !HeldSlot.IsEmpty())
-			&& VoxelWorld->RingBellAt(CurrentlyLookedAtBlock->GridPosition, CurrentHitLocation, CurrentHitNormal))
+			&& VoxelWorld->UseBlockAt(CurrentlyLookedAtBlock->GridPosition,
+				FirstPersonCameraComponent ? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector(),
+				CurrentHitLocation, CurrentHitNormal))
 		{
 			return;
 		}

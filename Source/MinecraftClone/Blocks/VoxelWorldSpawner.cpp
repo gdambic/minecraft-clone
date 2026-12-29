@@ -1,7 +1,6 @@
-// Stvaratelj i jaja za stvaranje (Docs/PLAN_AllBlocks.md, korak 7, dio 7f): SpawnerBlock, SpawnerBlockEntity,
-// BaseSpawner, SpawnerRenderer i SpawnEggItem. Pravila stvaranja ovce i svinje su Animal.checkAnimalSpawnRules, a
-// zombija Monster.checkMonsterSpawnRules uz dimenziju Overworld (monster_spawn_block_light_limit 0, svjetlo 0-7).
-// Svjetla neba nema (odluka 5), pa vrijedi samo svjetlo blokova. Procitano iz bytecodea 1.21.11.
+// Stvaratelj i jaja za stvaranje (Docs/PLAN_AllBlocks.md, korak 7, dio 7f): ono sto BaseSpawner trazi od svijeta
+// (kolizija, stvorenja u blizini, stvaranje), SpawnerRenderer i SpawnEggItem. Sam BaseSpawner je u
+// SpawnerBlockEntity.cpp. Procitano iz bytecodea 1.21.11.
 
 #include "VoxelWorld.h"
 #include "GameClockSubsystem.h"
@@ -22,13 +21,6 @@ using namespace VoxelGrid;
 
 namespace
 {
-	/** Dimenzija Overworld (dimension_type/overworld.json): monster_spawn_block_light_limit i monster_spawn_light_level 0-7 */
-	constexpr int32 GMonsterBlockLightLimit = 0;
-	constexpr int32 GMonsterLightTestMax = 7;
-
-	/** Animal.isBrightEnoughToSpawn: getRawBrightness > 8 */
-	constexpr int32 GAnimalMinBrightness = 8;
-
 	/** Level.noCollision i AABB.intersects: dodir ploha nije sudar */
 	constexpr double GTouchEpsilon = 1e-7;
 
@@ -49,13 +41,6 @@ namespace
 	FBox EntityBox(const FVector& Feet, float Width, float Height)
 	{
 		return FBox(FVector(Feet.X - Width * 0.5, Feet.Y - Width * 0.5, Feet.Z), FVector(Feet.X + Width * 0.5, Feet.Y + Width * 0.5, Feet.Z + Height));
-	}
-
-	/** LevelReader.getLightLevelDependentMagicValue uz ambient_light 0: f / (4 - 3f), f = svjetlo / 15 */
-	float LightMagicValue(int32 Light)
-	{
-		const float F = (float)Light / 15.f;
-		return F / (4.f - 3.f * F);
 	}
 
 	/** RandomSource.nextGaussian (Marsaglia polar, kao java.util.Random) */
@@ -112,6 +97,11 @@ TSubclassOf<ACreatureBase> AVoxelWorld::GetCreatureClass(FName Entity) const
 	return nullptr;
 }
 
+bool AVoxelWorld::HasCreatureClass(FName Entity) const
+{
+	return GetCreatureClass(Entity) != nullptr;
+}
+
 bool AVoxelWorld::UseSpawnEgg(const FIntVector& Clicked, EItemType Item, const FIntVector& ClickedFace, bool& bOutConsume)
 {
 	bOutConsume = false;
@@ -125,12 +115,13 @@ bool AVoxelWorld::UseSpawnEgg(const FIntVector& Clicked, EItemType Item, const F
 	// SpawnEggItem.useOn: stvaratelj (Spawner) dobije vrstu iz jajeta (setEntityId), jaje se potrosi
 	if (BehaviorByType[(uint16)GetBlockTypeAt(Clicked)] == EBlockBehavior::Spawner)
 	{
-		FBlockEntity* Entity = GetBlockEntity(Clicked);
+		FSpawnerBlockEntity* Entity = CastBlockEntity<FSpawnerBlockEntity>(GetBlockEntity(Clicked));
 		if (!Entity)
 		{
 			return true;
 		}
 		Entity->Spawner.Entity = Egg.Entity;
+		Entity->SetChanged(*this, Clicked);
 		bOutConsume = true;
 		UE_LOG(LogVoxelBlocks, Log, TEXT("[SPAWNER] stvaratelj (%d, %d, %d) stvara %s"), Clicked.X, Clicked.Y, Clicked.Z, *Egg.Entity.ToString());
 		return true;
@@ -225,7 +216,7 @@ void AVoxelWorld::GetCellCollisionBoxes(const FIntVector& Pos, TArray<FBox>& Out
 	}
 }
 
-bool AVoxelWorld::IsBoxFreeOfBlocks(const FBox& Box)
+bool AVoxelWorld::NoCollision(const FBox& Box)
 {
 	TArray<FBox> Boxes;
 	for (int32 X = FMath::FloorToInt(Box.Min.X + 0.5); X <= FMath::FloorToInt(Box.Max.X + 0.5); X++)
@@ -261,11 +252,11 @@ FBox AVoxelWorld::GetCharacterBox(const ACharacter* Character) const
 	return FBox(Center - Extent / BlockSize, Center + Extent / BlockSize);
 }
 
-// === TICK STVARATELJA ===
+// === STVARANJE IZ STVARATELJA ===
 
-bool AVoxelWorld::IsPlayerNearSpawner(const FIntVector& Pos, int32 Range) const
+bool AVoxelWorld::HasNearbyAlivePlayer(const FVector& Center, double Range) const
 {
-	// Level.hasNearbyAlivePlayer(x + 0.5, y + 0.5, z + 0.5, range): udaljenost do stopala igraca manja od dometa
+	// Level.hasNearbyAlivePlayer: udaljenost do stopala igraca manja od dometa
 	const ACharacter* Player = Cast<ACharacter>(UGameplayStatics::GetPlayerPawn(GetWorld(), 0));
 	if (!Player)
 	{
@@ -273,182 +264,64 @@ bool AVoxelWorld::IsPlayerNearSpawner(const FIntVector& Pos, int32 Range) const
 	}
 	const FBox Box = GetCharacterBox(Player);
 	const FVector Feet(Box.GetCenter().X, Box.GetCenter().Y, Box.Min.Z);
-	return FVector::DistSquared(Feet, FVector(Pos)) < (double)Range * Range;
+	return FVector::DistSquared(Feet, Center) < Range * Range;
 }
 
-void AVoxelWorld::StepSpawner(const FIntVector& Pos, FBlockEntity& Entity)
+int32 AVoxelWorld::CountCreatures(FName Entity, const FBox& Box)
 {
-	// SpawnerBlock.getTicker: Minecraft tickuje stvaratelj na posluzitelju i na klijentu; ovdje oboje jedno za drugim
-	const bool bNear = IsPlayerNearSpawner(Pos, Entity.Spawner.RequiredPlayerRange);
-	ServerTickSpawner(Pos, Entity.Spawner, bNear);
-	ClientTickSpawner(Pos, Entity.Spawner, bNear);
+	const TSubclassOf<ACreatureBase> Class = GetCreatureClass(Entity);
+	int32 Count = 0;
+	for (TActorIterator<ACreatureBase> It(GetWorld()); Class && It; ++It)
+	{
+		if (It->GetClass() == Class.Get() && IsValid(*It) && StrictlyIntersects(GetCharacterBox(*It), Box))
+		{
+			Count++;
+		}
+	}
+	return Count;
 }
 
-void AVoxelWorld::DelaySpawner(FSpawnerData& Spawner)
+bool AVoxelWorld::IsSpawnUnobstructed(const FVector& Feet, const FBox& Box)
 {
-	// BaseSpawner.delay: nextInt(max - min) dodan najmanjem; popis vrsta (spawnPotentials) je prazan, pa vrsta ostaje
-	Spawner.SpawnDelay = Spawner.MaxSpawnDelay <= Spawner.MinSpawnDelay
-		? Spawner.MinSpawnDelay : Spawner.MinSpawnDelay + SpawnerRandom.RandHelper(Spawner.MaxSpawnDelay - Spawner.MinSpawnDelay);
-	// broadcastEvent(1) -> onEventTriggered na klijentu: kasnjenje za vrtnju se vrati na najmanje
-	Spawner.ClientSpawnDelay = Spawner.MinSpawnDelay;
+	// Bez tekucine (mora) na stopalima i bez zivog bica koje sijece kutiju
+	float SeaSurfaceZ = 0.f;
+	const FVector WorldFeet = GetActorLocation() + Feet * BlockSize;
+	if (GetSeaSurfaceAt(WorldFeet, SeaSurfaceZ) && WorldFeet.Z < SeaSurfaceZ)
+	{
+		return false;
+	}
+	for (TActorIterator<ACharacter> It(GetWorld()); It; ++It)
+	{
+		if (IsValid(*It) && StrictlyIntersects(GetCharacterBox(*It), Box))
+		{
+			return false;
+		}
+	}
+	return true;
 }
 
-void AVoxelWorld::ServerTickSpawner(const FIntVector& Pos, FSpawnerData& Spawner, bool bNearPlayer)
+bool AVoxelWorld::SpawnCreature(FName Entity, const FVector& Feet, float McYaw)
 {
-	if (!bNearPlayer)
+	const TSubclassOf<ACreatureBase> Class = GetCreatureClass(Entity);
+	return Class && SpawnCreatureAtFeet(Class, Feet, McYaw) != nullptr;
+}
+
+void AVoxelWorld::PlaySpawnerSpawnEffects(const FIntVector& Pos, const FVector& Feet, FName Entity)
+{
+	SpawnerSpawnedCount++;
+	// levelEvent 2004: 20 dima i plamena u kocki 2 x 2 x 2 oko sredine stvaratelja
+	for (int32 Index = 0; Index < GSpawnerSpawnParticles; Index++)
 	{
-		return;
+		const FVector Position(Pos.X + (ParticleRandom.GetFraction() - 0.5) * 2.0, Pos.Y + (ParticleRandom.GetFraction() - 0.5) * 2.0,
+			Pos.Z + (ParticleRandom.GetFraction() - 0.5) * 2.0);
+		AddParticle(SmokeParticleKind, Position);
+		AddParticle(FlameParticleKind, Position);
 	}
-	if (Spawner.SpawnDelay == -1)
+	// Mob.spawnAnim
+	if (const FSpawnEggDefinition* Egg = FindSpawnEgg(Entity))
 	{
-		DelaySpawner(Spawner);
-	}
-	if (Spawner.SpawnDelay > 0)
-	{
-		Spawner.SpawnDelay--;
-		return;
-	}
-
-	bool bSpawned = false;
-	const FSpawnEggDefinition* Egg = Spawner.Entity.IsNone() ? nullptr : FindSpawnEgg(Spawner.Entity);
-	const TSubclassOf<ACreatureBase> Class = Egg ? GetCreatureClass(Spawner.Entity) : nullptr;
-	for (int32 Attempt = 0; Attempt < Spawner.SpawnCount; Attempt++)
-	{
-		// EntityType.by: prazan stvaratelj (ili vrsta koju igra nema) samo dobije novo kasnjenje
-		if (!Class)
-		{
-			DelaySpawner(Spawner);
-			return;
-		}
-
-		// Polozaj: x + (r - r) * domet + 0.5, y + nextInt(3) - 1, z + (r - r) * domet + 0.5; nasa sredina celije je cijeli broj
-		const double DX = (SpawnerRandom.GetFraction() - SpawnerRandom.GetFraction()) * Spawner.SpawnRange;
-		const int32 DY = SpawnerRandom.RandHelper(3) - 1;
-		const double DZ = (SpawnerRandom.GetFraction() - SpawnerRandom.GetFraction()) * Spawner.SpawnRange;
-		const FVector Feet(Pos.X + DX, Pos.Y + DZ, Pos.Z - 0.5 + DY);
-		const FBox Box = EntityBox(Feet, Egg->Width, Egg->Height);
-		if (!IsBoxFreeOfBlocks(Box))
-		{
-			continue;
-		}
-		// BlockPos.containing(polozaj)
-		const FIntVector Cell(FMath::FloorToInt(Feet.X + 0.5), FMath::FloorToInt(Feet.Y + 0.5), Pos.Z + DY);
-		const int32 Light = GetBlockLightAt(Cell);
-
-		// SpawnPlacements.checkSpawnRules (razlog SPAWNER ne preskace pravila svjetla)
-		if (Egg->bFriendly)
-		{
-			// Animal.checkAnimalSpawnRules: ispod je oznaka animals_spawnable_on (travnati blok) i svjetlo vece od 8
-			if (GetBlockTypeAt(Cell - FIntVector(0, 0, 1)) != EBlockType::Grass || Light <= GAnimalMinBrightness)
-			{
-				continue;
-			}
-		}
-		else
-		{
-			// Monster.isDarkEnoughToSpawn: svjetlo neba (ovdje 0) > nextInt(32); svjetlo blokova iznad granice 0; pa
-			// najvece svjetlo <= monster_spawn_light_level (0-7)
-			SpawnerRandom.RandHelper(32);
-			if (Light > GMonsterBlockLightLimit)
-			{
-				continue;
-			}
-			if (Light > SpawnerRandom.RandHelper(GMonsterLightTestMax + 1))
-			{
-				continue;
-			}
-		}
-
-		// Stvorenja iste klase u kocki stvaratelja prosirenoj za domet: na granici se stane do sljedeceg kasnjenja
-		const FBox Around(FVector(Pos) - FVector(0.5 + Spawner.SpawnRange), FVector(Pos) + FVector(0.5 + Spawner.SpawnRange));
-		int32 Nearby = 0;
-		for (TActorIterator<ACreatureBase> It(GetWorld()); It; ++It)
-		{
-			if (It->GetClass() == Class.Get() && IsValid(*It) && StrictlyIntersects(GetCharacterBox(*It), Around))
-			{
-				Nearby++;
-			}
-		}
-		if (Nearby >= Spawner.MaxNearbyEntities)
-		{
-			DelaySpawner(Spawner);
-			return;
-		}
-		const float McYaw = SpawnerRandom.FRand() * 360.f;
-
-		// Mob.checkSpawnRules (PathfinderMob: getWalkTargetValue >= 0): ovca na travi 10, inace svjetlo - 0.5;
-		// zombi (Monster) 0.5 - svjetlo
-		const float Walk = Egg->bFriendly
-			? (GetBlockTypeAt(Cell - FIntVector(0, 0, 1)) == EBlockType::Grass ? 10.f : LightMagicValue(Light) - 0.5f)
-			: 0.5f - LightMagicValue(Light);
-		if (Walk < 0.f)
-		{
-			continue;
-		}
-		// Mob.checkSpawnObstruction: bez tekucine (mora) u kutiji i bez zivog bica koje je sijece
-		float SeaSurfaceZ = 0.f;
-		const FVector WorldCenter = GetActorLocation() + FVector(Feet.X, Feet.Y, Feet.Z) * BlockSize;
-		if (GetSeaSurfaceAt(WorldCenter, SeaSurfaceZ) && WorldCenter.Z < SeaSurfaceZ)
-		{
-			continue;
-		}
-		bool bObstructed = false;
-		for (TActorIterator<ACharacter> It(GetWorld()); It && !bObstructed; ++It)
-		{
-			bObstructed = IsValid(*It) && StrictlyIntersects(GetCharacterBox(*It), Box);
-		}
-		if (bObstructed)
-		{
-			continue;
-		}
-
-		if (!SpawnCreatureAtFeet(Class, Feet, McYaw))
-		{
-			DelaySpawner(Spawner);
-			return;
-		}
-		SpawnerSpawnedCount++;
-		// levelEvent 2004: 20 dima i plamena u kocki 2 x 2 x 2 oko sredine stvaratelja
-		for (int32 Index = 0; Index < GSpawnerSpawnParticles; Index++)
-		{
-			const FVector Position(Pos.X + (ParticleRandom.GetFraction() - 0.5) * 2.0, Pos.Y + (ParticleRandom.GetFraction() - 0.5) * 2.0,
-				Pos.Z + (ParticleRandom.GetFraction() - 0.5) * 2.0);
-			AddParticle(SmokeParticleKind, Position);
-			AddParticle(0, Position);
-		}
-		// Mob.spawnAnim
 		SpawnPoofParticles(Feet, *Egg);
-		bSpawned = true;
 	}
-	if (bSpawned)
-	{
-		DelaySpawner(Spawner);
-	}
-}
-
-void AVoxelWorld::ClientTickSpawner(const FIntVector& Pos, FSpawnerData& Spawner, bool bNearPlayer)
-{
-	if (!bNearPlayer)
-	{
-		Spawner.OSpin = Spawner.Spin;
-		return;
-	}
-	// Bez stvorenja za prikaz (prazan stvaratelj) nema ni cestica ni vrtnje
-	if (Spawner.Entity.IsNone() || !FindSpawnEgg(Spawner.Entity) || !GetCreatureClass(Spawner.Entity))
-	{
-		return;
-	}
-	// Dim i plamen na nasumicnom mjestu unutar celije
-	const FVector Position(Pos.X - 0.5 + ParticleRandom.GetFraction(), Pos.Y - 0.5 + ParticleRandom.GetFraction(),
-		Pos.Z - 0.5 + ParticleRandom.GetFraction());
-	AddParticle(SmokeParticleKind, Position);
-	AddParticle(0, Position);
-	if (Spawner.ClientSpawnDelay > 0)
-	{
-		Spawner.ClientSpawnDelay--;
-	}
-	Spawner.OSpin = Spawner.Spin;
-	Spawner.Spin = FMath::Fmod(Spawner.Spin + (double)(1000.f / ((float)Spawner.ClientSpawnDelay + 200.f)), 360.0);
 }
 
 // === CESTICE I PRIKAZ ===
@@ -488,58 +361,38 @@ void AVoxelWorld::SpawnPoofParticle(const FVector& Position, const FVector& Velo
 	BlockParticles[SmokeParticleKind].Add(Particle);
 }
 
-void AVoxelWorld::SyncSpawnerDisplays()
+void AVoxelWorld::UpdateSpawnerDisplay(const FIntVector& Pos)
 {
-	const auto Wanted = [this](const FIntVector& Pos, const FBlockEntity* Entity)
+	const TUniquePtr<FBlockEntity>* Found = BlockEntities.Find(Pos);
+	const FSpawnerBlockEntity* Entity = Found ? CastBlockEntity<FSpawnerBlockEntity>(Found->Get()) : nullptr;
+	const FVoxelChunk* Chunk = FindChunk(GridToChunk(Pos));
+	const FSpawnEggDefinition* Egg = Entity && !Entity->Spawner.Entity.IsNone() ? FindSpawnEgg(Entity->Spawner.Entity) : nullptr;
+	const TSubclassOf<ACreatureBase> Class = Egg ? GetCreatureClass(Entity->Spawner.Entity) : nullptr;
+	const bool bShow = Chunk && Chunk->bVisualsBuilt && Entity && Entity->Type == GetBlockTypeAt(Pos) && Class;
+	TObjectPtr<ASpawnerDisplayActor>* Existing = SpawnerDisplays.Find(Pos);
+	ASpawnerDisplayActor* Actor = Existing && IsValid(*Existing) ? Existing->Get() : nullptr;
+	if (!bShow)
 	{
-		const FVoxelChunk* Chunk = FindChunk(GridToChunk(Pos));
-		const EBlockType Type = GetBlockTypeAt(Pos);
-		return Chunk && Chunk->bVisualsBuilt && Entity && Entity->Type == Type && BehaviorByType[(uint16)Type] == EBlockBehavior::Spawner
-			&& !Entity->Spawner.Entity.IsNone() && FindSpawnEgg(Entity->Spawner.Entity) && GetCreatureClass(Entity->Spawner.Entity);
-	};
-	const auto Setup = [this](ASpawnerDisplayActor* Actor, const FSpawnerData& Spawner)
-	{
-		const FSpawnEggDefinition* Egg = FindSpawnEgg(Spawner.Entity);
-		Actor->SetCreature(Spawner.Entity, GetCreatureClass(Spawner.Entity), Egg->Width, Egg->Height, BlockSize);
-	};
-	// SpawnerRenderState.spin = lerp(partial, oSpin, spin) * 10
-	const double Partial = (Clock ? Clock->GetPartialTick() : 0.f);
-	const auto Spin = [Partial](const FSpawnerData& Spawner) { return (float)(FMath::Lerp(Spawner.OSpin, Spawner.Spin, Partial) * 10.0); };
-
-	for (auto It = SpawnerDisplays.CreateIterator(); It; ++It)
-	{
-		const FBlockEntity* Entity = BlockEntities.Find(It.Key());
-		ASpawnerDisplayActor* Actor = It.Value();
-		if (!IsValid(Actor) || !Wanted(It.Key(), Entity))
-		{
-			if (IsValid(Actor))
-			{
-				Actor->Destroy();
-			}
-			It.RemoveCurrent();
-			continue;
-		}
-		if (Actor->GetEntity() != Entity->Spawner.Entity)
-		{
-			Setup(Actor, Entity->Spawner);
-		}
-		Actor->SetSpinDegrees(Spin(Entity->Spawner));
-	}
-	for (const TPair<FIntVector, FBlockEntity>& Pair : BlockEntities)
-	{
-		if (SpawnerDisplays.Contains(Pair.Key) || !Wanted(Pair.Key, &Pair.Value))
-		{
-			continue;
-		}
-		FActorSpawnParameters Params;
-		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		ASpawnerDisplayActor* Actor = GetWorld()->SpawnActor<ASpawnerDisplayActor>(ASpawnerDisplayActor::StaticClass(),
-			FTransform(GridToWorld(Pair.Key.X, Pair.Key.Y, Pair.Key.Z)), Params);
 		if (Actor)
 		{
-			Setup(Actor, Pair.Value.Spawner);
-			Actor->SetSpinDegrees(Spin(Pair.Value.Spawner));
-			SpawnerDisplays.Add(Pair.Key, Actor);
+			Actor->Destroy();
 		}
+		SpawnerDisplays.Remove(Pos);
+		return;
+	}
+	if (!Actor)
+	{
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		Actor = GetWorld()->SpawnActor<ASpawnerDisplayActor>(ASpawnerDisplayActor::StaticClass(), FTransform(GridToWorld(Pos.X, Pos.Y, Pos.Z)), Params);
+		if (!Actor)
+		{
+			return;
+		}
+		SpawnerDisplays.Add(Pos, Actor);
+	}
+	if (Actor->GetEntity() != Entity->Spawner.Entity)
+	{
+		Actor->SetCreature(Entity->Spawner.Entity, Class, Egg->Width, Egg->Height, BlockSize);
 	}
 }

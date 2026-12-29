@@ -111,10 +111,10 @@ float FSignTextTest::Run(const TArray<FString>& Args)
 	World->PlaceItemAt(Pos, EItemType::OakSign, Up, FVector(0.0, 0.95, -0.3));
 	World->SetSignText(Pos, true, { TEXT("Hello"), TEXT(""), TEXT("i i"), TEXT("") });
 	World->SetSignText(Pos, false, { TEXT("W"), TEXT(""), TEXT(""), TEXT("") });
-	World->SyncSignTexts();
+	World->UpdateBlockEntityDisplays();
 	{
 		const ASignTextActor* Actor = World->GetSignTextActor(Pos);
-		const FSignData* Sign = World->GetSignData(Pos, false);
+		const FSignBlockEntity* Sign = World->GetSignData(Pos, false);
 		TArray<FBlockModelQuad> Front, Back;
 		if (OakSign && Sign)
 		{
@@ -154,9 +154,9 @@ float FSignTextTest::Run(const TArray<FString>& Args)
 		const ESignUse Again = World->UseSignAt(Pos, EItemType::RedDye, North, bSide);
 		World->SetSignText(Pos, false, { TEXT(""), TEXT(""), TEXT(""), TEXT("") });
 		const ESignUse OnEmptyBack = World->UseSignAt(Pos, EItemType::BlueDye, South, bSide);
-		const FSignData* Sign = World->GetSignData(Pos, false);
+		const FSignBlockEntity* Sign = World->GetSignData(Pos, false);
 		const FColor Dark = Sign ? Sign->Front.GetRenderColor() : FColor::Black;
-		World->SyncSignTexts();
+		World->UpdateBlockEntityDisplays();
 		const ASignTextActor* Actor = World->GetSignTextActor(Pos);
 		Check(bFrontFromNorth && !bFrontFromSouth && First == ESignUse::Applied && Again == ESignUse::OpenEditor && OnEmptyBack == ESignUse::OpenEditor
 			&& Sign && Sign->Front.Color == 0xFF0000 && Sign->Back.Color == 0 && Dark == FColor(102, 0, 0) && Actor && Actor->GlyphCount == 7,
@@ -182,10 +182,10 @@ float FSignTextTest::Run(const TArray<FString>& Args)
 		}
 		const float Step = Quads.Num() == 2 ? Quads[0].Positions[0].Y - Quads[1].Positions[0].Y : 0.f;
 		const float Offset = Quads.Num() > 0 ? FMath::Abs(Quads[0].Positions[0].Z - 8.f) : 0.f;
-		World->SyncSignTexts();
+		World->UpdateBlockEntityDisplays();
 		const bool bHadActor = World->GetSignTextActor(Hanging) != nullptr;
 		World->DestroyBlockAt(Hanging, false);
-		World->SyncSignTexts();
+		World->UpdateBlockEntityDisplays();
 		const bool bActorGone = World->GetSignTextActor(Hanging) == nullptr && !World->BlockEntities.Contains(Hanging);
 		const float ExpectedStep = 9.f * 16.f * 0.0140625f;
 		Check(Def && Def->Sign.LineHeight == 9 && Def->Sign.MaxWidth == 60 && FMath::IsNearlyEqual(Step, ExpectedStep, 0.01f)
@@ -200,7 +200,7 @@ float FSignTextTest::Run(const TArray<FString>& Args)
 	{
 		World->DestroyBlockAt(BuiltPos, false);
 	}
-	World->SyncSignTexts();
+	World->UpdateBlockEntityDisplays();
 
 	Finish();
 	return 1.0f;

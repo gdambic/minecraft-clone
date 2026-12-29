@@ -60,6 +60,7 @@ float FChestTest::Run(const TArray<FString>& Args)
 		{
 			World->GetClock()->StepServerTick();
 		}
+		World->UpdateBlockEntityDisplays();
 		World->UpdateChestLidVisuals(0.f);
 	};
 
@@ -243,7 +244,7 @@ float FChestTest::Run(const TArray<FString>& Args)
 		Inventory->OpenContainer(World, Positions);
 		const int32 Count = Inventory->GetOpenContainerSlotCount();
 		Inventory->SetSlot(UInventoryComponent::ContainerSlotStartIndex + 27, EItemType::Dirt, 5);
-		const FBlockEntity* LeftEntity = World->GetBlockEntity(B, false);
+		const FContainerBlockEntity* LeftEntity = CastBlockEntity<FContainerBlockEntity>(World->GetBlockEntity(B, false));
 		const bool bSecondHalf = LeftEntity && LeftEntity->Slots[0].ItemType == EItemType::Dirt && LeftEntity->Slots[0].Quantity == 5;
 
 		// Iz inventara u skrinju: dopuna hrpe iste vrste, ostatak u prvo prazno polje

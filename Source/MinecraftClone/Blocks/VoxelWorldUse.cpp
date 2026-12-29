@@ -15,19 +15,9 @@ using namespace VoxelGrid;
 
 namespace BSP = BlockStateProperties;
 
-void AVoxelWorld::PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn, float Volume, float Pitch)
+void AVoxelWorld::PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn, float Volume, float Pitch, const FVector& Offset)
 {
-	float SampleVolume = 1.f;
-	float SamplePitch = 1.f;
-	USoundBase* Sound = Registry ? Registry->GetUseSound(Type, bOn, SampleVolume, SamplePitch) : nullptr;
-	if (Sound)
-	{
-		UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), Volume * SampleVolume, Pitch * SamplePitch);
-	}
-}
-
-void AVoxelWorld::PlayUseSoundAt(const FVector& Location, EBlockType Type, bool bOn, float Volume, float Pitch)
-{
+	const FVector Location = GridToWorld(Pos.X, Pos.Y, Pos.Z) + Offset * BlockSize;
 	float SampleVolume = 1.f;
 	float SamplePitch = 1.f;
 	UseSoundsPlayed++;
@@ -44,6 +34,7 @@ void AVoxelWorld::PlayEventSoundAt(const FIntVector& Pos, FName Event, float Vol
 	float SoundPitch = 1.f;
 	EventSoundsPlayed++;
 	LastEventSound = Event;
+	LastEventSoundPitch = Pitch;
 	if (USoundBase* Sound = Registry ? Registry->GetEventSound(Event, SoundVolume, SoundPitch) : nullptr)
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), SoundVolume * Volume, SoundPitch * Pitch);
@@ -56,6 +47,7 @@ void AVoxelWorld::PlayEventSoundAtLocation(const FVector& Location, FName Event,
 	float SoundPitch = 1.f;
 	EventSoundsPlayed++;
 	LastEventSound = Event;
+	LastEventSoundPitch = Pitch;
 	if (USoundBase* Sound = Registry ? Registry->GetEventSound(Event, SoundVolume, SoundPitch) : nullptr)
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, Sound, Location, SoundVolume * Volume, SoundPitch * Pitch);
@@ -75,6 +67,35 @@ bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection)
 	FBlockUseContext Context;
 	Context.LookDirection = LookDirection;
 	return Def->GetBehavior().UseWithoutItem(*this, Pos, GetBlockStateAt(Pos), Context);
+}
+
+bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection, const FVector& HitLocation, const FVector& HitNormal)
+{
+	const EBlockType Type = GetBlockTypeAt(Pos);
+	const FBlockDefinition* Def = Type != EBlockType::Air && Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+	if (!Def)
+	{
+		return false;
+	}
+	FBlockUseContext Context;
+	Context.LookDirection = LookDirection;
+	Context.HitLocation = (HitLocation - GetActorLocation()) / BlockSize;
+	Context.HitNormal = HitNormal;
+	return Def->GetBehavior().UseWithoutItem(*this, Pos, GetBlockStateAt(Pos), Context);
+}
+
+bool AVoxelWorld::UseItemOn(FIntVector Pos, const FVector& HitLocation, const FVector& HitNormal, FInventorySlot& InOutHeld)
+{
+	const EBlockType Type = GetBlockTypeAt(Pos);
+	const FBlockDefinition* Def = Type != EBlockType::Air && Registry ? Registry->GetBlockDefinition(Type) : nullptr;
+	if (!Def)
+	{
+		return false;
+	}
+	FBlockUseContext Context;
+	Context.HitLocation = (HitLocation - GetActorLocation()) / BlockSize;
+	Context.HitNormal = HitNormal;
+	return Def->GetBehavior().UseItemOn(*this, Pos, GetBlockStateAt(Pos), InOutHeld, Context) == EBlockUseResult::Success;
 }
 
 bool AVoxelWorld::UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector ClickedFace, FVector LookDirection)

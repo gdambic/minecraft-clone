@@ -29,14 +29,9 @@ namespace
 	}
 }
 
-FSignData* AVoxelWorld::GetSignData(const FIntVector& Pos, bool bCreate)
+FSignBlockEntity* AVoxelWorld::GetSignData(const FIntVector& Pos, bool bCreate)
 {
-	if (!IsSignBehavior(BehaviorByType[(uint16)GetBlockTypeAt(Pos)]))
-	{
-		return nullptr;
-	}
-	FBlockEntity* Entity = GetBlockEntity(Pos, bCreate);
-	return Entity ? &Entity->Sign : nullptr;
+	return CastBlockEntity<FSignBlockEntity>(GetBlockEntity(Pos, bCreate));
 }
 
 bool AVoxelWorld::IsFacingFrontText(const FIntVector& Pos, const FVector& PlayerLocation)
@@ -65,7 +60,7 @@ bool AVoxelWorld::IsFacingFrontText(const FIntVector& Pos, const FVector& Player
 
 ESignUse AVoxelWorld::UseSignAt(const FIntVector& Pos, EItemType Item, const FVector& PlayerLocation, bool& bOutFront)
 {
-	FSignData* Sign = GetSignData(Pos);
+	FSignBlockEntity* Sign = GetSignData(Pos);
 	if (!Sign)
 	{
 		return ESignUse::Pass;
@@ -82,7 +77,7 @@ ESignUse AVoxelWorld::UseSignAt(const FIntVector& Pos, EItemType Item, const FVe
 		if (Text.HasMessage() && Text.Color != (uint32)ItemDef->SignTextColor)
 		{
 			Text.Color = (uint32)ItemDef->SignTextColor;
-			Sign->Revision++;
+			Sign->SetChanged(*this, Pos);
 			// DyeItem.tryApplyToSign: SoundEvents.DYE_USE, glasnoca i visina 1
 			float Volume = 1.f;
 			float Pitch = 1.f;
@@ -101,7 +96,7 @@ ESignUse AVoxelWorld::UseSignAt(const FIntVector& Pos, EItemType Item, const FVe
 
 bool AVoxelWorld::SetSignText(const FIntVector& Pos, bool bFront, const TArray<FString>& Lines)
 {
-	FSignData* Sign = GetSignData(Pos);
+	FSignBlockEntity* Sign = GetSignData(Pos);
 	if (!Sign || Sign->bWaxed)
 	{
 		return false;
@@ -111,7 +106,7 @@ bool AVoxelWorld::SetSignText(const FIntVector& Pos, bool bFront, const TArray<F
 	{
 		Text.Lines[Line] = Lines.IsValidIndex(Line) ? Lines[Line] : FString();
 	}
-	Sign->Revision++;
+	Sign->SetChanged(*this, Pos);
 	return true;
 }
 
@@ -171,82 +166,57 @@ void AVoxelWorld::BuildSignTextQuads(const FBlockDefinition& Def, uint16 State, 
 	}
 }
 
-void AVoxelWorld::SyncSignTexts()
+void AVoxelWorld::UpdateSignText(const FIntVector& Pos)
 {
-	if (!Registry)
+	const TUniquePtr<FBlockEntity>* Found = BlockEntities.Find(Pos);
+	const FSignBlockEntity* Entity = Found ? CastBlockEntity<FSignBlockEntity>(Found->Get()) : nullptr;
+	const FVoxelChunk* Chunk = FindChunk(GridToChunk(Pos));
+	const bool bShow = Registry && Chunk && Chunk->bVisualsBuilt && Entity && Entity->Type == GetBlockTypeAt(Pos)
+		&& (Entity->Front.HasMessage() || Entity->Back.HasMessage());
+	TObjectPtr<ASignTextActor>* Existing = SignTextActors.Find(Pos);
+	ASignTextActor* Actor = Existing && IsValid(*Existing) ? Existing->Get() : nullptr;
+	if (!bShow)
 	{
-		return;
-	}
-	const auto ShouldShow = [this](const FIntVector& Pos, const FBlockEntity* Entity)
-	{
-		const FVoxelChunk* Chunk = FindChunk(GridToChunk(Pos));
-		const EBlockType Type = GetBlockTypeAt(Pos);
-		return Chunk && Chunk->bVisualsBuilt && Entity && Entity->Type == Type && IsSignBehavior(BehaviorByType[(uint16)Type])
-			&& (Entity->Sign.Front.HasMessage() || Entity->Sign.Back.HasMessage());
-	};
-	const auto Rebuild = [this](ASignTextActor* Actor, const FIntVector& Pos, const FBlockEntity& Entity)
-	{
-		const EBlockType Type = GetBlockTypeAt(Pos);
-		const uint16 State = GetBlockStateAt(Pos);
-		const FBlockDefinition* Def = Registry->GetBlockDefinition(Type);
-		FBlockModel Model;
-		Model.TextureSize = FMinecraftFont::Get().GetAtlasSize();
-		if (Def && Def->Sign.bValid)
-		{
-			BuildSignTextQuads(*Def, State, Entity.Sign.Front, true, Model.Quads);
-			BuildSignTextQuads(*Def, State, Entity.Sign.Back, false, Model.Quads);
-		}
-		static TWeakObjectPtr<UMaterialInterface> Material;
-		if (!Material.IsValid())
-		{
-			Material = LoadObject<UMaterialInterface>(nullptr, GSignTextMaterialPath);
-			if (!Material.IsValid())
-			{
-				UE_LOG(LogVoxelBlocks, Error, TEXT("SignText: nema %s - pokreni Tools > MinecraftClone > Import Block Textures"), GSignTextMaterialPath);
-			}
-		}
-		UStaticMesh* Mesh = Model.Quads.Num() > 0
-			? BlockModel::BuildStaticMesh(Actor, TEXT("SignText"), Model, Material.Get(), FBox(FVector(-1.f), FVector(1.f)), BlockSize)
-			: nullptr;
-		Actor->SetTextMesh(Mesh);
-		Actor->GlyphCount = Model.Quads.Num();
-		Actor->BuiltRevision = Entity.Sign.Revision;
-		Actor->BuiltState = State;
-	};
-
-	for (auto It = SignTextActors.CreateIterator(); It; ++It)
-	{
-		const FBlockEntity* Entity = BlockEntities.Find(It.Key());
-		ASignTextActor* Actor = It.Value();
-		if (!IsValid(Actor) || !ShouldShow(It.Key(), Entity))
-		{
-			if (IsValid(Actor))
-			{
-				Actor->Destroy();
-			}
-			It.RemoveCurrent();
-			continue;
-		}
-		if (Actor->BuiltRevision != Entity->Sign.Revision || Actor->BuiltState != GetBlockStateAt(It.Key()))
-		{
-			Rebuild(Actor, It.Key(), *Entity);
-		}
-	}
-
-	for (const TPair<FIntVector, FBlockEntity>& Pair : BlockEntities)
-	{
-		if (SignTextActors.Contains(Pair.Key) || !ShouldShow(Pair.Key, &Pair.Value))
-		{
-			continue;
-		}
-		FActorSpawnParameters Params;
-		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		ASignTextActor* Actor = GetWorld()->SpawnActor<ASignTextActor>(ASignTextActor::StaticClass(),
-			FTransform(GridToWorld(Pair.Key.X, Pair.Key.Y, Pair.Key.Z)), Params);
 		if (Actor)
 		{
-			Rebuild(Actor, Pair.Key, Pair.Value);
-			SignTextActors.Add(Pair.Key, Actor);
+			Actor->Destroy();
+		}
+		SignTextActors.Remove(Pos);
+		return;
+	}
+	if (!Actor)
+	{
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		Actor = GetWorld()->SpawnActor<ASignTextActor>(ASignTextActor::StaticClass(), FTransform(GridToWorld(Pos.X, Pos.Y, Pos.Z)), Params);
+		if (!Actor)
+		{
+			return;
+		}
+		SignTextActors.Add(Pos, Actor);
+	}
+
+	const uint16 State = GetBlockStateAt(Pos);
+	const FBlockDefinition* Def = Registry->GetBlockDefinition(Entity->Type);
+	FBlockModel Model;
+	Model.TextureSize = FMinecraftFont::Get().GetAtlasSize();
+	if (Def && Def->Sign.bValid)
+	{
+		BuildSignTextQuads(*Def, State, Entity->Front, true, Model.Quads);
+		BuildSignTextQuads(*Def, State, Entity->Back, false, Model.Quads);
+	}
+	static TWeakObjectPtr<UMaterialInterface> Material;
+	if (!Material.IsValid())
+	{
+		Material = LoadObject<UMaterialInterface>(nullptr, GSignTextMaterialPath);
+		if (!Material.IsValid())
+		{
+			UE_LOG(LogVoxelBlocks, Error, TEXT("SignText: nema %s - pokreni Tools > MinecraftClone > Import Block Textures"), GSignTextMaterialPath);
 		}
 	}
+	UStaticMesh* Mesh = Model.Quads.Num() > 0
+		? BlockModel::BuildStaticMesh(Actor, TEXT("SignText"), Model, Material.Get(), FBox(FVector(-1.f), FVector(1.f)), BlockSize)
+		: nullptr;
+	Actor->SetTextMesh(Mesh);
+	Actor->GlyphCount = Model.Quads.Num();
 }

@@ -5,6 +5,7 @@
 
 #if !UE_BUILD_SHIPPING
 
+#include "BellBlock.h"
 #include "BlockPartActor.h"
 #include "BlockRegistry.h"
 #include "Components/StaticMeshComponent.h"
@@ -260,7 +261,7 @@ float FBellTest::Run(const TArray<FString>& Args)
 		const auto Ring = [World, &Hit](const FIntVector& Pos, const FIntVector& Face, double Height)
 		{
 			const int32 Before = World->EventSoundsPlayed;
-			const bool bRang = World->RingBellAt(Pos, Hit(Pos, Face, Height), FVector(Face));
+			const bool bRang = World->UseBlockAt(Pos, FVector::ForwardVector, Hit(Pos, Face, Height), FVector(Face));
 			return bRang && World->EventSoundsPlayed == Before + 1 && World->LastEventSound == FName(TEXT("block.bell.use")) ? TEXT("da") : TEXT("ne");
 		};
 		const FIntVector South(0, 1, 0), West(-1, 0, 0);
@@ -284,36 +285,55 @@ float FBellTest::Run(const TArray<FString>& Args)
 			return Actor ? Actor->GetActorQuat().RotateVector(FVector(0., 0., -1.)) : FVector::ZeroVector;
 		};
 		const auto Expected = [](float Ticks) { return FMath::Sin(Ticks / UE_PI) / (4.f + Ticks / 3.f); };
+		// Jedan tick sadrzaja zvona (BellBlockEntity.tick) i prikaz tijela koji ga prati
+		const auto TickBell = [World](const FIntVector& Pos)
+		{
+			if (FBellBlockEntity* Bell = CastBlockEntity<FBellBlockEntity>(World->GetBlockEntity(Pos, false)))
+			{
+				Bell->Tick(*World, Pos);
+			}
+			World->UpdateBlockEntityDisplays();
+		};
+		const auto SwingOf = [World](const FIntVector& Pos)
+		{
+			const FBellBlockEntity* Bell = CastBlockEntity<FBellBlockEntity>(World->GetBlockEntity(Pos, false));
+			return Bell && Bell->bShaking ? Bell : nullptr;
+		};
+		const auto Ring = [World](const FIntVector& Pos, const FVector& HitLocation, const FIntVector& Face)
+		{
+			World->UseBlockAt(Pos, FVector::ForwardVector, HitLocation, FVector(Face));
+			World->UpdateBlockEntityDisplays();
+		};
 
-		World->RingBellAt(FloorBell, Hit(FloorBell, East, 0.5), FVector(East));
+		Ring(FloorBell, Hit(FloorBell, East, 0.5), East);
 		const ABlockPartActor* Body = World->GetBellBodyActor(FloorBell);
 		const bool bBody = Body && Body->GetPartComponent()->GetStaticMesh() != nullptr;
 		const FString StateAtHit = Shaking(FloorBell);
 		const FVector BodyOffset = Body ? Body->GetActorLocation() - World->GridToWorld(FloorBell.X, FloorBell.Y, FloorBell.Z) : FVector::ZeroVector;
 		for (int32 Tick = 0; Tick < 5; Tick++)
 		{
-			World->TickBells();
+			TickBell(FloorBell);
 		}
 		const FVector EastLip = Lip(FloorBell);
 		const bool bEastSwing = FMath::IsNearlyEqual(EastLip.X, -FMath::Sin(Expected(5.f)), 1e-3) && FMath::Abs(EastLip.Y) < 1e-3;
 
-		World->RingBellAt(FloorBell, Hit(FloorBell, East * -1, 0.5), FVector(-1., 0., 0.));
-		const int32 TicksAfterRing = World->BellSwings.Contains(FloorBell) ? World->BellSwings[FloorBell].Ticks : -1;
-		World->AttemptToRingBell(FloorBell, North);
+		Ring(FloorBell, Hit(FloorBell, East * -1, 0.5), East * -1);
+		const int32 TicksAfterRing = SwingOf(FloorBell) ? SwingOf(FloorBell)->Ticks : -1;
+		FBellBlock::AttemptToRing(*World, FloorBell, North);
 		for (int32 Tick = 0; Tick < 3; Tick++)
 		{
-			World->TickBells();
+			TickBell(FloorBell);
 		}
 		const FVector NorthLip = Lip(FloorBell);
 		const bool bNorthSwing = FMath::IsNearlyEqual(NorthLip.Y, FMath::Sin(Expected(3.f)), 1e-3) && FMath::Abs(NorthLip.X) < 1e-3;
 		for (int32 Tick = 3; Tick < BellDuration - 1; Tick++)
 		{
-			World->TickBells();
+			TickBell(FloorBell);
 		}
 		const FString At49 = Shaking(FloorBell);
-		World->TickBells();
+		TickBell(FloorBell);
 		const FString At50 = Shaking(FloorBell);
-		const bool bGone = World->GetBellBodyActor(FloorBell) == nullptr && !World->BellSwings.Contains(FloorBell);
+		const bool bGone = World->GetBellBodyActor(FloorBell) == nullptr && !SwingOf(FloorBell);
 		Check(bBody && StateAtHit == TEXT("true") && BodyOffset.Equals(FVector(0., 0., 25.), 0.01) && bEastSwing && TicksAfterRing == 0
 			&& bNorthSwing && At49 == TEXT("true") && At50 == TEXT("false") && bGone,
 			FString::Printf(TEXT("ljuljanje: tijelo %s, shaking %s (true), tocka %s (0 0 25), rub s istoka t=5 %s (X %.4f), novi udarac ticks %d (0), rub sa sjevera t=3 %s (Y %.4f), t=49 %s, t=50 %s, actor %s"),
@@ -321,12 +341,12 @@ float FBellTest::Run(const TArray<FString>& Args)
 				TicksAfterRing, *NorthLip.ToCompactString(), FMath::Sin(Expected(3.f)), *At49, *At50, bGone ? TEXT("uklonjen") : TEXT("OSTAO")));
 
 		// Lom dok se ljulja: actor nestane u sljedecem ticku, ispadne zvono
-		World->RingBellAt(FloorBell, Hit(FloorBell, East, 0.5), FVector(East));
+		Ring(FloorBell, Hit(FloorBell, East, 0.5), East);
 		NewDrops();
 		World->DestroyBlockAt(FloorBell, /*bDropItems=*/true);
-		World->TickBells();
+		TickBell(FloorBell);
 		const FString Drops = NewDrops();
-		Check(World->GetBellBodyActor(FloorBell) == nullptr && !World->BellSwings.Contains(FloorBell) && Drops == TEXT("Bell"),
+		Check(World->GetBellBodyActor(FloorBell) == nullptr && !SwingOf(FloorBell) && Drops == TEXT("Bell"),
 			FString::Printf(TEXT("lom dok se ljulja: actor %s, drop %s (Bell)"), World->GetBellBodyActor(FloorBell) ? TEXT("OSTAO") : TEXT("uklonjen"), *Drops));
 	}
 	ClearAll();

@@ -4,33 +4,13 @@
 #include "Components/ActorComponent.h"
 #include "ItemType.h"
 #include "BlockType.h"
+#include "ItemStack.h"
 #include "InventoryComponent.generated.h"
 
 class AVoxelWorld;
 struct FCraftingRecipe;
 struct FStonecutterRecipe;
-struct FBlockEntity;
-
-/** Struktura za pojedinačni slot inventara */
-USTRUCT(BlueprintType)
-struct FInventorySlot
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, Category = "Inventory")
-	EItemType ItemType = EItemType::None;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Inventory")
-	int32 Quantity = 0;
-
-	bool IsEmpty() const { return ItemType == EItemType::None || Quantity <= 0; }
-
-	void Clear()
-	{
-		ItemType = EItemType::None;
-		Quantity = 0;
-	}
-};
+struct FFurnaceBlockEntity;
 
 /** Delegate za promjenu pojedinačnog slota */
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSlotChanged, int32, SlotIndex, FInventorySlot, NewSlot);
@@ -160,7 +140,7 @@ public:
 	void CloseFurnace() { CloseContainer(); }
 
 	/** Sadrzaj otvorene peci (nullptr ako nijedna nije otvorena ili je razbijena) */
-	FBlockEntity* GetOpenFurnace() const;
+	FFurnaceBlockEntity* GetOpenFurnace() const;
 
 	/** Otvori polja rezaca kamena na Pos (prozor rezaca se otvara); zatvara ih CloseContainer */
 	void OpenStonecutter(AVoxelWorld* World, FIntVector GridPosition);

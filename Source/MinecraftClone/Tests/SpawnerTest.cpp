@@ -122,7 +122,7 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 			InteriorLight = FMath::Max(InteriorLight, World->GetBlockLightAt(S + FIntVector(X, Y, 0)));
 		}
 	}
-	FBlockEntity* Entity = World->GetBlockEntity(S, false);
+	FSpawnerBlockEntity* Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 	Check(World->GetBlockTypeAt(S) == EBlockType::Spawner && Entity && Entity->Spawner.Entity.IsNone() && Entity->Spawner.SpawnDelay == 20 && InteriorLight == 0,
 		FString::Printf(TEXT("postavljen stvaratelj ima sadrzaj: vrsta %s (nema), kasnjenje %d (20); najjace svjetlo u sobi %d (0); udaljenost do igraca %.1f"),
 			Entity ? *Entity->Spawner.Entity.ToString() : TEXT("-"), Entity ? Entity->Spawner.SpawnDelay : -1, InteriorLight,
@@ -139,10 +139,10 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		const int32 SmokeBefore = Particles(SmokeParticleKind);
 		for (int32 Tick = 0; Tick < 21; Tick++)
 		{
-			World->StepSpawner(S, *World->GetBlockEntity(S, false));
+			CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false))->Tick(*World, S);
 		}
-		Entity = World->GetBlockEntity(S, false);
-		World->SyncSpawnerDisplays();
+		Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
+		World->UpdateBlockEntityDisplays();
 		Check(World->SpawnerSpawnedCount == SpawnedBefore && Entity->Spawner.SpawnDelay >= 200 && Entity->Spawner.SpawnDelay < 800
 			&& Particles(SmokeParticleKind) == SmokeBefore && !World->SpawnerDisplays.Contains(S),
 			FString::Printf(TEXT("prazan nakon 21 ticka: stvoreno %d (0), kasnjenje %d (200-799), novih cestica %d (0), prikaz %s (nema)"),
@@ -157,7 +157,7 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		const bool bUsed = World->UseSpawnEgg(S, EItemType::ZombieSpawnEgg, FIntVector(0, 0, 1), bConsume);
 		bool bStoneConsume = false;
 		const bool bStone = World->UseSpawnEgg(S, EItemType::Stone, FIntVector(0, 0, 1), bStoneConsume);
-		Entity = World->GetBlockEntity(S, false);
+		Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 		Check(bUsed && bConsume && Entity->Spawner.Entity == FName(TEXT("zombie")) && Entity->Spawner.SpawnDelay == DelayBefore && !bStone,
 			FString::Printf(TEXT("jaje zombija: klik %s, potroseno %s, vrsta %s (zombie), kasnjenje %d (%d); kamen kao jaje %s (ne)"),
 				bUsed ? TEXT("da") : TEXT("ne"), bConsume ? TEXT("da") : TEXT("ne"), *Entity->Spawner.Entity.ToString(),
@@ -173,7 +173,7 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		for (int32 Index = 0; Index < Trials; Index++)
 		{
 			Probe.ClientSpawnDelay = 0;
-			World->DelaySpawner(Probe);
+			Probe.Delay(World->SpawnerRandom);
 			Min = FMath::Min(Min, Probe.SpawnDelay);
 			Max = FMath::Max(Max, Probe.SpawnDelay);
 			Sum += Probe.SpawnDelay;
@@ -195,14 +195,14 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		FString Where;
 		while (Creatures(ZombieCreature).Num() < 6 && Cycles < 30)
 		{
-			Entity = World->GetBlockEntity(S, false);
+			Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 			Entity->Spawner.SpawnDelay = 0;
 			const int32 Before = Creatures(ZombieCreature).Num();
 			const int32 SpawnedBefore = World->SpawnerSpawnedCount;
 			const int32 Smoke = Particles(SmokeParticleKind);
 			const int32 Flame = Particles(0);
-			World->StepSpawner(S, *Entity);
-			Entity = World->GetBlockEntity(S, false);
+			Entity->Tick(*World, S);
+			Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 			const int32 New = Creatures(ZombieCreature).Num() - Before;
 			if (World->SpawnerSpawnedCount > SpawnedBefore)
 			{
@@ -228,8 +228,8 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 				FirstCycle, Cycles, Creatures(ZombieCreature).Num(), *Where, bParticlesOk ? TEXT("OK") : TEXT("krivo"), bDelayOk ? TEXT("OK") : TEXT("krivo")));
 
 		Entity->Spawner.SpawnDelay = 0;
-		World->StepSpawner(S, *Entity);
-		Entity = World->GetBlockEntity(S, false);
+		Entity->Tick(*World, S);
+		Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 		Check(Creatures(ZombieCreature).Num() == 6 && Entity->Spawner.SpawnDelay >= 200,
 			FString::Printf(TEXT("granica: uz 6 zombija ciklus stvori %d (0) i postavi kasnjenje %d (200-799)"),
 				Creatures(ZombieCreature).Num() - 6, Entity->Spawner.SpawnDelay));
@@ -239,12 +239,12 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 	{
 		const FVector Home = Player->GetActorLocation();
 		Player->SetActorLocation(Home + FVector(20.f * VoxelConstants::BlockSize, 0.f, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
-		Entity = World->GetBlockEntity(S, false);
+		Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 		Entity->Spawner.SpawnDelay = 5;
 		Entity->Spawner.Spin = 10.0;
 		Entity->Spawner.OSpin = 3.0;
-		World->StepSpawner(S, *Entity);
-		Entity = World->GetBlockEntity(S, false);
+		Entity->Tick(*World, S);
+		Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 		const bool bIdle = Entity->Spawner.SpawnDelay == 5 && Entity->Spawner.OSpin == 10.0 && Entity->Spawner.Spin == 10.0;
 		Player->SetActorLocation(Home, false, nullptr, ETeleportType::TeleportPhysics);
 		Check(bIdle, FString::Printf(TEXT("igrac 20 blokova dalje: kasnjenje %d (5), vrtnja %.1f -> %.1f (10 -> 10)"),
@@ -253,7 +253,7 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 
 	// 7. Vrtnja: po ticku 1000 / (kasnjenje klijenta + 200) stupnjeva / 10; prikaz zombija u mjerilu 0.53125 / 1.95
 	{
-		Entity = World->GetBlockEntity(S, false);
+		Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 		Entity->Spawner.SpawnDelay = 1000;
 		Entity->Spawner.ClientSpawnDelay = 300;
 		Entity->Spawner.Spin = 0.0;
@@ -263,12 +263,12 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		const int32 Flame = Particles(0);
 		for (int32 Tick = 0; Tick < 10; Tick++)
 		{
-			World->StepSpawner(S, *World->GetBlockEntity(S, false));
+			CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false))->Tick(*World, S);
 			ClientDelay--;
 			Expected = FMath::Fmod(Expected + 1000.0 / (ClientDelay + 200.0), 360.0);
 		}
-		Entity = World->GetBlockEntity(S, false);
-		World->SyncSpawnerDisplays();
+		Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
+		World->UpdateBlockEntityDisplays();
 		const ASpawnerDisplayActor* Display = World->SpawnerDisplays.FindRef(S);
 		const float Partial = World->GetClock()->GetPartialTick();
 		const float ExpectedDegrees = (float)(FMath::Lerp(Entity->Spawner.OSpin, Entity->Spawner.Spin, (double)Partial) * 10.0);
@@ -294,12 +294,12 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		int32 Spawned = 0;
 		for (int32 Tick = 0; Tick < 20; Tick++)
 		{
-			Entity = World->GetBlockEntity(S, false);
+			Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 			Entity->Spawner.SpawnDelay = 0;
-			World->StepSpawner(S, *Entity);
+			Entity->Tick(*World, S);
 		}
 		Spawned = Creatures(ZombieCreature).Num();
-		Entity = World->GetBlockEntity(S, false);
+		Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 		Check(World->GetBlockTypeAt(Torch) == EBlockType::Torch && Spawned == 0 && Entity->Spawner.SpawnDelay == 0,
 			FString::Printf(TEXT("baklja u sobi (svjetlo %d do %d): u 20 tickova zombija %d (0), kasnjenje %d (0)"),
 				World->GetBlockLightAt(Torch), World->GetBlockLightAt(S + FIntVector(-4, 4, 0)), Spawned, Entity->Spawner.SpawnDelay));
@@ -314,9 +314,9 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		int32 Ticks = 0;
 		while (Creatures(SheepClass).Num() == 0 && Ticks < 40)
 		{
-			Entity = World->GetBlockEntity(S, false);
+			Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 			Entity->Spawner.SpawnDelay = 0;
-			World->StepSpawner(S, *Entity);
+			Entity->Tick(*World, S);
 			Ticks++;
 		}
 		bool bRulesOk = Creatures(SheepClass).Num() > 0;
@@ -329,7 +329,7 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 			bRulesOk &= World->GetBlockTypeAt(Cell - FIntVector(0, 0, 1)) == EBlockType::Grass && Light > 8;
 			Where += FString::Printf(TEXT(" (%d, %d) svjetlo %d"), Cell.X - S.X, Cell.Y - S.Y, Light);
 		}
-		World->SyncSpawnerDisplays();
+		World->UpdateBlockEntityDisplays();
 		const ASpawnerDisplayActor* Display = World->SpawnerDisplays.FindRef(S);
 		Check(bConsume && bRulesOk,
 			FString::Printf(TEXT("ovca uz baklju: nakon %d tickova %d ovaca, sve na travi i uz svjetlo > 8:%s"), Ticks, Creatures(SheepClass).Num(), *Where));
@@ -346,9 +346,9 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		World->SetBlockType(Torch.X, Torch.Y, Torch.Z, EBlockType::Air);
 		for (int32 Tick = 0; Tick < 40; Tick++)
 		{
-			Entity = World->GetBlockEntity(S, false);
+			Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 			Entity->Spawner.SpawnDelay = 0;
-			World->StepSpawner(S, *Entity);
+			Entity->Tick(*World, S);
 		}
 		Check(Creatures(SheepClass).Num() == 0 && World->GetBlockLightAt(Torch) == 0,
 			FString::Printf(TEXT("ovca u mraku (svjetlo %d): u 40 tickova %d ovaca (0)"), World->GetBlockLightAt(Torch), Creatures(SheepClass).Num()));
@@ -400,7 +400,7 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		{
 			NewDrops += Seen.Contains(*It) ? 0 : 1;
 		}
-		World->SyncSpawnerDisplays();
+		World->UpdateBlockEntityDisplays();
 		Check(World->GetBlockTypeAt(S) == EBlockType::Air && NewDrops == 0 && !World->GetBlockEntity(S, false) && !World->SpawnerDisplays.Contains(S),
 			FString::Printf(TEXT("lom: ispalo %d (0), sadrzaj %s, prikaz %s"), NewDrops, World->GetBlockEntity(S, false) ? TEXT("ostao") : TEXT("nestao"),
 				World->SpawnerDisplays.Contains(S) ? TEXT("ostao") : TEXT("nestao")));

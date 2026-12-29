@@ -56,7 +56,7 @@ FInventorySlot* UInventoryComponent::FindContainerSlot(int32 SlotIndex) const
 	}
 	for (const FIntVector& Pos : ContainerPositions)
 	{
-		FBlockEntity* Entity = World->GetBlockEntity(Pos);
+		FContainerBlockEntity* Entity = CastBlockEntity<FContainerBlockEntity>(World->GetBlockEntity(Pos));
 		if (!Entity)
 		{
 			return nullptr;
@@ -80,7 +80,7 @@ int32 UInventoryComponent::GetOpenContainerSlotCount() const
 	int32 Count = 0;
 	for (const FIntVector& Pos : ContainerPositions)
 	{
-		const FBlockEntity* Entity = World ? World->GetBlockEntity(Pos) : nullptr;
+		const FContainerBlockEntity* Entity = World ? CastBlockEntity<FContainerBlockEntity>(World->GetBlockEntity(Pos)) : nullptr;
 		if (!Entity)
 		{
 			return 0;
@@ -95,9 +95,9 @@ void UInventoryComponent::OpenContainer(AVoxelWorld* World, const TArray<FIntVec
 	FurnaceWorld = World;
 	ContainerPositions = World ? Positions : TArray<FIntVector>();
 
-	const FBlockEntity* Furnace = GetOpenFurnace();
-	FurnaceInputShadow = Furnace && !Furnace->Slots[FFurnaceData::SlotInput].IsEmpty()
-		? Furnace->Slots[FFurnaceData::SlotInput].ItemType : EItemType::None;
+	const FFurnaceBlockEntity* Furnace = GetOpenFurnace();
+	FurnaceInputShadow = Furnace && !Furnace->Slots[FFurnaceBlockEntity::SlotInput].IsEmpty()
+		? Furnace->Slots[FFurnaceBlockEntity::SlotInput].ItemType : EItemType::None;
 }
 
 void UInventoryComponent::OpenFurnace(AVoxelWorld* World, FIntVector GridPosition)
@@ -130,7 +130,7 @@ void UInventoryComponent::CloseContainer()
 	FurnaceInputShadow = EItemType::None;
 }
 
-FBlockEntity* UInventoryComponent::GetOpenFurnace() const
+FFurnaceBlockEntity* UInventoryComponent::GetOpenFurnace() const
 {
 	AVoxelWorld* World = ContainerPositions.Num() == 1 ? FurnaceWorld.Get() : nullptr;
 	return World ? World->GetFurnaceData(ContainerPositions[0]) : nullptr;
@@ -424,13 +424,13 @@ void UInventoryComponent::BroadcastSlotChanged(int32 SlotIndex)
 	// iste vrste nista ne dira.
 	if (SlotIndex == FurnaceInputIndex)
 	{
-		if (const FBlockEntity* Furnace = GetOpenFurnace())
+		if (FFurnaceBlockEntity* Furnace = GetOpenFurnace())
 		{
-			const FInventorySlot& Input = Furnace->Slots[FFurnaceData::SlotInput];
+			const FInventorySlot& Input = Furnace->Slots[FFurnaceBlockEntity::SlotInput];
 			const EItemType Now = Input.IsEmpty() ? EItemType::None : Input.ItemType;
 			if (Now == EItemType::None || Now != FurnaceInputShadow)
 			{
-				FurnaceWorld->ResetFurnaceCooking(ContainerPositions[0]);
+				Furnace->ResetCooking(*FurnaceWorld, ContainerPositions[0]);
 			}
 			FurnaceInputShadow = Now;
 		}
@@ -1204,7 +1204,7 @@ bool UInventoryComponent::QuickMove(int32 SlotIndex)
 	// Otvorena pec (AbstractFurnaceMenu.quickMoveStack): predmet koji se moze
 	// taliti ide na ulaz, inace gorivo ide u polje goriva. Ako u tom polju lezi
 	// druga vrsta ili je puno, predmet ostaje gdje je.
-	if (FBlockEntity* Furnace = GetOpenFurnace())
+	if (FFurnaceBlockEntity* Furnace = GetOpenFurnace())
 	{
 		const EItemType Type = SourceSlot->ItemType;
 		const AVoxelWorld* World = FurnaceWorld.Get();

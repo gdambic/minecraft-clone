@@ -10,7 +10,9 @@
 #include "Math/RandomStream.h"
 
 struct FBlockEntity;
+struct FSpawnEggDefinition;
 class UBlockRegistry;
+class UCraftingRecipeRegistry;
 
 /**
  * Vrste cestica blokova (AddParticle): plamen, dim (i oblak prasine ukrasne posude, iste slicice), iskra kostanog
@@ -74,6 +76,24 @@ public:
 
 	/** BlockState.canBeReplaced(context): predmet Item postavljen na Pos zauzme mjesto bloka koji je ondje (trava) */
 	virtual bool IsReplaceableFor(const FIntVector& Pos, EItemType Item, bool bSecondaryUse = false) const = 0;
+
+	/** Recepti izrade i taljenja (RecipeManager); nullptr izvan igre */
+	virtual const UCraftingRecipeRegistry* GetRecipes() const = 0;
+
+	/** Jaje za stvaranje vrste stvorenja (sirina, visina, pasivno); nullptr ako ga nema */
+	virtual const FSpawnEggDefinition* FindSpawnEgg(FName Entity) const = 0;
+
+	/** Ima li igra klasu stvorenja te vrste (EntityType.by) */
+	virtual bool HasCreatureClass(FName Entity) const = 0;
+
+	/** Level.hasNearbyAlivePlayer: stopala igraca blize od Range blokova tocki Center (u blokovima mreze) */
+	virtual bool HasNearbyAlivePlayer(const FVector& Center, double Range) const = 0;
+
+	/** Slucajnost stvaratelja (stvaranje i kasnjenje) */
+	virtual FRandomStream& GetSpawnerRandom() const = 0;
+
+	/** Slucajnost klijenta (cestice, mjesto predmeta koji iskoci) */
+	virtual FRandomStream& GetParticleRandom() const = 0;
 };
 
 /** Pisanje svijeta (LevelAccessor): promjena bloka i stanja, odgodeni tick, sadrzaj bloka */
@@ -116,12 +136,48 @@ public:
 	/** Block.popResource: Count komada predmeta ispadne na mjestu bloka */
 	virtual void PopResource(const FIntVector& Pos, EItemType Item, int32 Count) = 0;
 
-	/** Zvuk desnog klika bloka (otvaranje ili ukljucivanje kad je bOn) iz Generated/BlockUseSounds.json */
-	virtual void PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn, float Volume, float Pitch) = 0;
+	/**
+	 * Zvuk desnog klika bloka (otvaranje ili ukljucivanje kad je bOn) iz Generated/BlockUseSounds.json, u sredini bloka
+	 * pomaknutoj za Offset blokova
+	 */
+	virtual void PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn, float Volume, float Pitch, const FVector& Offset = FVector::ZeroVector) = 0;
 
 	/** Broj zivih cestica vrste Kind (ParticleLimit) */
 	virtual int32 GetParticleCount(int32 Kind) const = 0;
 
-	/** Cestica (Level.addParticle) na poziciji u blokovima; Velocity je Minecraftov xa, ya, za */
+	/**
+	 * Cestica (Level.addParticle) na poziciji u blokovima; Velocity je Minecraftov xa, ya, za (nota gramofona u xa
+	 * nosi boju, kao NoteParticle)
+	 */
 	virtual void AddParticle(int32 Kind, const FVector& Position, const FVector& Velocity = FVector::ZeroVector) = 0;
+
+	/** Oblak prasine (DUST_PLUME, DustPlumeParticle) na poziciji u blokovima */
+	virtual void AddDustPlumeParticle(const FVector& Position) = 0;
+
+	/** Predmet (ItemEntity) na poziciji u blokovima mreze */
+	virtual void SpawnItemAt(const FVector& Position, EItemType Item) = 0;
+
+	/** Level.noCollision: kutija (u blokovima mreze) ne sijece koliziju nijednog bloka; dodir ploha nije sudar */
+	virtual bool NoCollision(const FBox& Box) = 0;
+
+	/** Mob.checkSpawnObstruction: stvorenje sa stopalima na Feet i kutijom Box nije u moru i ne sijece nijedno bice */
+	virtual bool IsSpawnUnobstructed(const FVector& Feet, const FBox& Box) = 0;
+
+	/** Level.getEntities(type, box): broj stvorenja vrste Entity cija kutija sijece Box */
+	virtual int32 CountCreatures(FName Entity, const FBox& Box) = 0;
+
+	/** Level.addFreshEntity: stvorenje vrste Entity sa stopalima na Feet i Minecraftovim kutom McYaw */
+	virtual bool SpawnCreature(FName Entity, const FVector& Feet, float McYaw) = 0;
+
+	/** levelEvent 2004 (dim i plamen oko stvaratelja na Pos) i Mob.spawnAnim stvorenja sa stopalima na Feet */
+	virtual void PlaySpawnerSpawnEffects(const FIntVector& Pos, const FVector& Feet, FName Entity) = 0;
+
+	/** levelEvent 1010 (LevelEventHandler.playJukeboxSong): pjesma ploce Record na Pos i natpis "Now Playing" */
+	virtual void PlayJukeboxSong(const FIntVector& Pos, EItemType Record) = 0;
+
+	/** levelEvent 1011 (LevelEventHandler.stopJukeboxSong): zvuk pjesme na Pos stane */
+	virtual void StopJukeboxSong(const FIntVector& Pos) = 0;
+
+	/** Level.blockEntityChanged: sadrzaj na Pos se promijenio, prikaz mu se gradi iznova */
+	virtual void BlockEntityChanged(const FIntVector& Pos) = 0;
 };

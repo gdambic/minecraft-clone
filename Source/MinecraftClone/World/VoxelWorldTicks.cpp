@@ -65,10 +65,8 @@ void AVoxelWorld::RegisterGameTicks()
 	{
 		if (BlockEntities.Num() > 0)
 		{
-			StepLoadedFurnaces();
+			TickBlockEntities();
 		}
-		TickChestLids();
-		TickBells();
 	}));
 	Clock->Register(EGameTickPhase::Client, this, Timed(&FPerfFrameSample::ParticlesMs, [this]()
 	{

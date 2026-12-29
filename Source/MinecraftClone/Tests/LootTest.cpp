@@ -257,24 +257,24 @@ float FLootTest::Run(const TArray<FString>& Args)
 
 		const bool bPlaced = World->PlaceBlockAt(Pos, EBlockType::Furnace);
 		const FBlockDefinition* FurnaceDef = BlockRegistry->GetBlockDefinition(EBlockType::Furnace);
-		FBlockEntity* Entity = World->GetBlockEntity(Pos);
+		FFurnaceBlockEntity* Entity = World->GetFurnaceData(Pos);
 		const int32 Slots = Entity ? Entity->Slots.Num() : -1;
 		if (Entity)
 		{
-			Entity->Slots[FFurnaceData::SlotFuel].ItemType = EItemType::Coal;
-			Entity->Slots[FFurnaceData::SlotFuel].Quantity = 3;
+			Entity->Slots[FFurnaceBlockEntity::SlotFuel].ItemType = EItemType::Coal;
+			Entity->Slots[FFurnaceBlockEntity::SlotFuel].Quantity = 3;
 		}
 		const bool bSame = Entity && World->GetBlockEntity(Pos, false) == Entity && World->GetFurnaceData(Pos) == Entity;
 
 		// Druga vrsta bloka na istom mjestu: sadrzaj vise ne pripada nicemu i brise se u ticku
 		World->SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Stone);
 		const bool bEntityGone = World->GetBlockEntity(Pos) == nullptr;
-		World->StepLoadedFurnaces();
+		World->TickBlockEntities();
 		const bool bRemoved = !World->BlockEntities.Contains(Pos);
 		World->SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Air);
 		World->PlaceBlockAt(Pos, EBlockType::Furnace);
-		const FBlockEntity* Fresh = World->GetBlockEntity(Pos);
-		const bool bFreshEmpty = Fresh && Fresh->Slots.Num() == 3 && Fresh->Slots[FFurnaceData::SlotFuel].IsEmpty();
+		const FFurnaceBlockEntity* Fresh = World->GetFurnaceData(Pos);
+		const bool bFreshEmpty = Fresh && Fresh->Slots.Num() == 3 && Fresh->Slots[FFurnaceBlockEntity::SlotFuel].IsEmpty();
 		World->DestroyBlockAt(Pos, /*bDropItems=*/false);
 		NewDrops();
 
@@ -289,10 +289,10 @@ float FLootTest::Run(const TArray<FString>& Args)
 	// 12. Razbijena pec: sadrzaj ispadne i kad lom ne daje plijen (Containers.dropContents)
 	{
 		World->PlaceBlockAt(Pos, EBlockType::Furnace);
-		if (FBlockEntity* Entity = World->GetBlockEntity(Pos))
+		if (FFurnaceBlockEntity* Entity = World->GetFurnaceData(Pos))
 		{
-			Entity->Slots[FFurnaceData::SlotInput].ItemType = EItemType::RawIron;
-			Entity->Slots[FFurnaceData::SlotInput].Quantity = 2;
+			Entity->Slots[FFurnaceBlockEntity::SlotInput].ItemType = EItemType::RawIron;
+			Entity->Slots[FFurnaceBlockEntity::SlotInput].Quantity = 2;
 		}
 		World->DestroyBlockAt(Pos, /*bDropItems=*/false);
 		const TMap<EItemType, int32> Dropped = NewDrops();

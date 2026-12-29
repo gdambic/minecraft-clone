@@ -210,7 +210,7 @@ float FCopperShapeTest::Run(const TArray<FString>& Args)
 		Set(B + FIntVector(0, 0, -1), EBlockType::Stone);
 		const bool bFirst = World->PlaceItemAt(A, EItemType::OxidizedCopperChest, Up, Look);
 		Built.Add(A);
-		if (FBlockEntity* Entity = World->GetBlockEntity(A))
+		if (FContainerBlockEntity* Entity = CastBlockEntity<FContainerBlockEntity>(World->GetBlockEntity(A)))
 		{
 			Entity->Slots[5].ItemType = EItemType::Diamond;
 			Entity->Slots[5].Quantity = 7;
@@ -218,7 +218,7 @@ float FCopperShapeTest::Run(const TArray<FString>& Args)
 		const bool bSecond = World->PlaceItemAt(B, EItemType::WaxedCopperChest, Up, Look);
 		Built.Add(B);
 		const FString Placed = Name(World->GetBlockTypeAt(A)) + TEXT(" ") + Property(A, TEXT("type")) + TEXT(" + ") + Name(World->GetBlockTypeAt(B)) + TEXT(" ") + Property(B, TEXT("type"));
-		const FBlockEntity* Kept = World->GetBlockEntity(A, /*bCreate=*/false);
+		const FContainerBlockEntity* Kept = CastBlockEntity<FContainerBlockEntity>(World->GetBlockEntity(A, /*bCreate=*/false));
 		const bool bContents = Kept && Kept->Slots.IsValidIndex(5) && Kept->Slots[5].ItemType == EItemType::Diamond && Kept->Slots[5].Quantity == 7;
 		TArray<FIntVector> Positions;
 		const bool bDouble = World->GetContainerPositions(A, Positions) && Positions.Num() == 2;
@@ -231,7 +231,7 @@ float FCopperShapeTest::Run(const TArray<FString>& Args)
 		World->StopOpenContainer(Positions);
 		const bool bLeftTicks = TickUntilChanged(Left, 20000);
 		const FString Weathered = Name(World->GetBlockTypeAt(Left)) + TEXT(" + ") + Name(World->GetBlockTypeAt(Right));
-		const FBlockEntity* After = World->GetBlockEntity(A, /*bCreate=*/false);
+		const FContainerBlockEntity* After = CastBlockEntity<FContainerBlockEntity>(World->GetBlockEntity(A, /*bCreate=*/false));
 		const bool bContentsAfter = After && After->Slots[5].ItemType == EItemType::Diamond && After->Slots[5].Quantity == 7;
 		World->ApplyHoneycomb(Right);
 		const FString Waxed = Name(World->GetBlockTypeAt(Left)) + TEXT(" + ") + Name(World->GetBlockTypeAt(Right));

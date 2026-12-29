@@ -189,7 +189,8 @@ void AVoxelWorld::AddParticle(int32 Kind, const FVector& Position, const FVector
 		return;
 	}
 
-	FVector Velocity = RandomParticleVelocity(InitialVelocity);
+	// NoteParticle(level, x, y, z, xa): pocetna brzina je nula, a xa (visina tona 0..1) zadaje boju
+	FVector Velocity = RandomParticleVelocity(Kind == NoteParticleKind ? FVector::ZeroVector : InitialVelocity);
 
 	// SingleQuadParticle: quadSize = 0.1 * (r * 0.5 + 0.5) * 2
 	Particle.QuadSize = 0.1f * (ParticleRandom.FRand() * 0.5f + 0.5f) * 2.f;
@@ -223,7 +224,8 @@ void AVoxelWorld::AddParticle(int32 Kind, const FVector& Position, const FVector
 	else if (Kind == NoteParticleKind)
 	{
 		// NoteParticle: brzina na stotinku i 0.2 prema gore, trenje 0.66, ubrzanje kad je put gore zatvoren,
-		// velicina * 1.5, trajanje 6 tickova. Boja dolazi iz SpawnNoteParticle (visina tona).
+		// velicina * 1.5, trajanje 6 tickova. Boja po visini tona: max(0, sin((pitch + k / 3) * 2pi) * 0.65 + 0.35);
+		// Minecraft mnozi u prikaznom prostoru, nas materijal u linearnom
 		Velocity *= 0.01;
 		Velocity.Z += 0.2;
 		Particle.QuadSize *= 1.5f;
@@ -231,7 +233,12 @@ void AVoxelWorld::AddParticle(int32 Kind, const FVector& Position, const FVector
 		Particle.Gravity = 0.f;
 		Particle.Friction = 0.66f;
 		Particle.bCollides = true;
-		Particle.Color = FLinearColor::White;
+		const float NotePitch = (float)InitialVelocity.X;
+		const auto Channel = [NotePitch](float Third)
+		{
+			return FMath::Pow(FMath::Max(0.f, FMath::Sin((NotePitch + Third) * UE_TWO_PI) * 0.65f + 0.35f), 2.2f);
+		};
+		Particle.Color = FLinearColor(Channel(0.f), Channel(1.f / 3.f), Channel(2.f / 3.f));
 	}
 	else if (Kind == 2)
 	{

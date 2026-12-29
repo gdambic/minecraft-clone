@@ -36,7 +36,7 @@ namespace
 	constexpr float AreaHeight = 55.f;
 
 	/** Gornji lijevi kut okvira slota (predmet je piksel unutra): ulaz, gorivo, rezultat */
-	const FVector2D GSlotPositions[FFurnaceData::NumSlots] = {
+	const FVector2D GSlotPositions[FFurnaceBlockEntity::NumSlots] = {
 		FVector2D(55.f, 16.f), FVector2D(55.f, 52.f), FVector2D(115.f, 34.f)
 	};
 
@@ -168,8 +168,8 @@ void UFurnaceScreenWidget::BuildLayout()
 	FlameImage->SetVisibility(ESlateVisibility::Collapsed);
 	ArrowImage->SetVisibility(ESlateVisibility::Collapsed);
 
-	static const TCHAR* SlotNames[FFurnaceData::NumSlots] = { TEXT("InputSlot"), TEXT("FuelSlot"), TEXT("ResultSlot") };
-	for (int32 Index = 0; Index < FFurnaceData::NumSlots; Index++)
+	static const TCHAR* SlotNames[FFurnaceBlockEntity::NumSlots] = { TEXT("InputSlot"), TEXT("FuelSlot"), TEXT("ResultSlot") };
+	for (int32 Index = 0; Index < FFurnaceBlockEntity::NumSlots; Index++)
 	{
 		UInventorySlotWidget* SlotWidget = WidgetTree->ConstructWidget<UInventorySlotWidget>(SlotClass, SlotNames[Index]);
 		SlotWidget->SlotIndex = UInventoryComponent::FurnaceSlotStartIndex + Index;
@@ -230,12 +230,12 @@ UInventorySlotWidget* UFurnaceScreenWidget::FindExtraSlotWidget(int32 SlotIndex)
 
 void UFurnaceScreenWidget::UpdateProgress()
 {
-	const FBlockEntity* Furnace = InventoryComp ? InventoryComp->GetOpenFurnace() : nullptr;
+	const FFurnaceBlockEntity* Furnace = InventoryComp ? InventoryComp->GetOpenFurnace() : nullptr;
 
 	// AbstractFurnaceScreen.renderBg: plamicak je visok ceil(udio * 13) + 1 piksela
 	// i crta se odozdo; strelica je siroka ceil(udio * 24) piksela, slijeva
-	const int32 FlameNow = Furnace && Furnace->Furnace.IsLit() ? FMath::CeilToInt(Furnace->Furnace.GetLitProgress() * 13.f) + 1 : 0;
-	const int32 ArrowNow = Furnace ? FMath::CeilToInt(Furnace->Furnace.GetBurnProgress() * ArrowPixelsWide) : 0;
+	const int32 FlameNow = Furnace && Furnace->IsLit() ? FMath::CeilToInt(Furnace->GetLitProgress() * 13.f) + 1 : 0;
+	const int32 ArrowNow = Furnace ? FMath::CeilToInt(Furnace->GetBurnProgress() * ArrowPixelsWide) : 0;
 
 	if (FlameImage && FlameTexture && FlameNow != ShownFlamePixels)
 	{

@@ -187,8 +187,8 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 				PickaxeTime, bPickaxeHarvest ? TEXT("s dropom") : TEXT("BEZ dropa"), HandTime, bHandHarvest ? TEXT("S DROPOM") : TEXT("bez dropa")));
 	}
 
-	FBlockEntity* Blast = World->GetFurnaceData(BlastPos);
-	FBlockEntity* Smoker = World->GetFurnaceData(SmokerPos);
+	FFurnaceBlockEntity* Blast = World->GetFurnaceData(BlastPos);
+	FFurnaceBlockEntity* Smoker = World->GetFurnaceData(SmokerPos);
 	if (!Blast || !Smoker)
 	{
 		Check(false, TEXT("visoka pec ili dimilica nema podatke - ostatak testa preskocen"));
@@ -201,36 +201,39 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 		Finish();
 		return 1.0f;
 	}
-	const auto Step = [&](const FIntVector& Pos, FBlockEntity& Data, int32 Ticks)
+	const auto Step = [&](const FIntVector& Pos, FFurnaceBlockEntity& Data, int32 Ticks)
 	{
 		for (int32 i = 0; i < Ticks; i++)
 		{
-			World->StepFurnace(Pos, Data);
+			Data.Tick(*World, Pos);
 		}
 		World->FlushLightDirty();
 	};
-	const auto Fill = [&](const FIntVector& Pos, FBlockEntity& Data, EItemType Input, int32 InputCount, EItemType Fuel, int32 FuelCount)
+	const auto Fill = [&](const FIntVector& Pos, FFurnaceBlockEntity& Data, EItemType Input, int32 InputCount, EItemType Fuel, int32 FuelCount)
 	{
 		for (FInventorySlot& Slot : Data.Slots)
 		{
 			Slot = FInventorySlot();
 		}
-		Data.Furnace = FFurnaceData();
+		Data.LitTimeRemaining = 0;
+		Data.LitTotalTime = 0;
+		Data.CookingTimer = 0;
+		Data.CookingTotalTime = FFurnaceBlockEntity::DefaultCookingTime;
 		if (InputCount > 0) { Data.Slots[0].ItemType = Input; Data.Slots[0].Quantity = InputCount; }
 		if (FuelCount > 0) { Data.Slots[1].ItemType = Fuel; Data.Slots[1].Quantity = FuelCount; }
-		World->ResetFurnaceCooking(Pos);
+		Data.ResetCooking(*World, Pos);
 	};
 
 	// 5. Visoka pec: ugljen gori 800 tickova, jedno zeljezo 100 tickova, svjetlo 13 dok gori
 	Fill(BlastPos, *Blast, EItemType::RawIron, 3, EItemType::Coal, 1);
 	Step(BlastPos, *Blast, 1);
-	const int32 LitAfterFirst = Blast->Furnace.LitTimeRemaining;
+	const int32 LitAfterFirst = Blast->LitTimeRemaining;
 	const FString LitState = Describe(BlastPos);
 	const int32 LitLight = World->GetBlockLightAt(BlastPos);
 	Step(BlastPos, *Blast, 98);
 	const int32 BeforeIngot = Blast->Slots[2].Quantity;
 	Step(BlastPos, *Blast, 1);
-	Check(LitAfterFirst == 800 && Blast->Furnace.LitTotalTime == 800 && Blast->Slots[1].IsEmpty() && LitState == TEXT("BlastFurnace facing=west lit=true")
+	Check(LitAfterFirst == 800 && Blast->LitTotalTime == 800 && Blast->Slots[1].IsEmpty() && LitState == TEXT("BlastFurnace facing=west lit=true")
 		&& LitLight == 13 && BeforeIngot == 0 && Blast->Slots[2].ItemType == EItemType::IronIngot && Blast->Slots[2].Quantity == 1,
 		FString::Printf(TEXT("visoka pec: ugljen gori %d tickova (800), %s, svjetlo %d (13); nakon 99 tickova poluga %d (0), nakon 100 %s x%d (1)"),
 			LitAfterFirst, *LitState, LitLight, BeforeIngot, *NameOf(Blast->Slots[2].ItemType), Blast->Slots[2].Quantity));
@@ -238,7 +241,7 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 	// Jedan ugljen i u visokoj peci istali osam predmeta (pola trajanja, pola vremena po predmetu)
 	Fill(BlastPos, *Blast, EItemType::RawCopper, 10, EItemType::Coal, 1);
 	Step(BlastPos, *Blast, 801);
-	Check(Blast->Slots[2].ItemType == EItemType::CopperIngot && Blast->Slots[2].Quantity == 8 && Blast->Slots[0].Quantity == 2 && !Blast->Furnace.IsLit()
+	Check(Blast->Slots[2].ItemType == EItemType::CopperIngot && Blast->Slots[2].Quantity == 8 && Blast->Slots[0].Quantity == 2 && !Blast->IsLit()
 		&& Describe(BlastPos) == TEXT("BlastFurnace facing=west lit=false"),
 		FString::Printf(TEXT("jedan ugljen u visokoj peci: %s x%d (8), na ulazu ostalo %d (2), %s"),
 			*NameOf(Blast->Slots[2].ItemType), Blast->Slots[2].Quantity, Blast->Slots[0].Quantity, *Describe(BlastPos)));
@@ -246,19 +249,19 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 	// Visoka pec ne pece meso: gorivo se ne pali
 	Fill(BlastPos, *Blast, EItemType::Porkchop, 3, EItemType::Coal, 1);
 	Step(BlastPos, *Blast, 5);
-	Check(!Blast->Furnace.IsLit() && Blast->Slots[1].Quantity == 1 && Blast->Furnace.CookingTimer == 0 && Blast->Slots[2].IsEmpty(),
+	Check(!Blast->IsLit() && Blast->Slots[1].Quantity == 1 && Blast->CookingTimer == 0 && Blast->Slots[2].IsEmpty(),
 		FString::Printf(TEXT("visoka pec i svinjetina: vatra %s, ugljena %d (1), napredak %d (0)"),
-			Blast->Furnace.IsLit() ? TEXT("GORI") : TEXT("ne gori"), Blast->Slots[1].Quantity, Blast->Furnace.CookingTimer));
+			Blast->IsLit() ? TEXT("GORI") : TEXT("ne gori"), Blast->Slots[1].Quantity, Blast->CookingTimer));
 
 	// 6. Dimilica: stap gori 50 tickova (100 / 2), pa se napredak bez vatre vraca po dva; svinjetina se pece 100 tickova
 	Fill(SmokerPos, *Smoker, EItemType::Porkchop, 2, EItemType::Stick, 1);
 	Step(SmokerPos, *Smoker, 1);
-	const int32 StickBurn = Smoker->Furnace.LitTimeRemaining;
+	const int32 StickBurn = Smoker->LitTimeRemaining;
 	Step(SmokerPos, *Smoker, 49);
-	const int32 TimerAt50 = Smoker->Furnace.CookingTimer;
+	const int32 TimerAt50 = Smoker->CookingTimer;
 	Step(SmokerPos, *Smoker, 1);
-	const bool bStickOut = !Smoker->Furnace.IsLit();
-	const int32 TimerAt51 = Smoker->Furnace.CookingTimer;
+	const bool bStickOut = !Smoker->IsLit();
+	const int32 TimerAt51 = Smoker->CookingTimer;
 	Fill(SmokerPos, *Smoker, EItemType::Porkchop, 2, EItemType::Coal, 1);
 	Step(SmokerPos, *Smoker, 100);
 	Check(StickBurn == 50 && TimerAt50 == 50 && bStickOut && TimerAt51 == 48 && Smoker->Slots[2].ItemType == EItemType::CookedPorkchop
@@ -269,8 +272,8 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 
 	Fill(SmokerPos, *Smoker, EItemType::RawIron, 3, EItemType::Coal, 1);
 	Step(SmokerPos, *Smoker, 5);
-	Check(!Smoker->Furnace.IsLit() && Smoker->Slots[1].Quantity == 1 && Smoker->Slots[2].IsEmpty(),
-		FString::Printf(TEXT("dimilica i sirovo zeljezo: vatra %s, ugljena %d (1)"), Smoker->Furnace.IsLit() ? TEXT("GORI") : TEXT("ne gori"), Smoker->Slots[1].Quantity));
+	Check(!Smoker->IsLit() && Smoker->Slots[1].Quantity == 1 && Smoker->Slots[2].IsEmpty(),
+		FString::Printf(TEXT("dimilica i sirovo zeljezo: vatra %s, ugljena %d (1)"), Smoker->IsLit() ? TEXT("GORI") : TEXT("ne gori"), Smoker->Slots[1].Quantity));
 
 	// 7. Shift+klik u otvorenu dimilicu: meso na ulaz, sirovo zeljezo ne (nije recept dimilice ni gorivo), ugljen u gorivo
 	{

@@ -343,7 +343,19 @@ ostali su u svijetu.
 
 **Korak 8: sadržaj bloka.** Polimorfna hijerarhija sadržaja, koju stvara ponašanje bloka. `FInventorySlot` seli u svoje
 zaglavlje (Minecraftov `ItemStack`). Pet funkcija `Tick...` i `Sync...` iz `AVoxelWorld::Tick` prelazi u tick i prikaz
-podklasa.
+podklasa. Pri izvedbi: osnova `FBlockEntity` i podklase su u `Blocks/BlockEntity.h` (spremnik, škrinja, bačva, peć, gramofon,
+posuda, znak, stvaratelj, zvono); UE se prevodi bez RTTI-ja, pa vrstu provjerava `CastBlockEntity<T>` po oznaci podklase.
+Sadržaj pravi `FBlockBehavior::NewBlockEntity`, svijet ga drži kao `TUniquePtr`, a `FInventorySlot` je u
+`Items/ItemStack.h`. Tick, ispadanje pri lomu i uklanjanje (Minecraftovi `BlockEntityTicker`, `preRemoveSideEffects` i
+`setRemoved`) su virtualne metode, napisane u `BlockEntity.cpp` i `SpawnerBlockEntity.cpp` kroz sučelje svijeta, koje je
+zato dobilo recepte, slučajnost stvaratelja i čestica, stvaranje stvorenja, sudar kutije, zvuk pjesme i predmet na
+položaju. Prikaz (tekst znaka, predmeti na polici, stvorenje u kavezu, poklopac škrinje, tijelo zvona, ljuljanje posude)
+gradi se samo za položaje koje je sadržaj javio (`SetChanged` -> `BlockEntityChanged`), kojima se promijenio blok ili čiji
+je chunk dobio ili izgubio vizuale; svaki frame se samo vrte stvorenja u kavezima i animiraju poklopci, zvona i posude
+koji se miču. Poklopac škrinje, broj igrača koji drže spremnik otvorenim i ljuljanje zvona prešli su iz zasebnih mapa
+svijeta u sadržaj bloka, a desni klik police, gramofona i posude (`UseItemOn`) i zvona (`UseWithoutItem` s točkom pogotka)
+u ponašanja; `UseBlockWithStack`, `RingBellAt`, `GetShelfHitSlot` i šest funkcija ticka i usklađivanja su obrisani. Znak
+(`UseSignAt`) ostaje u svijetu dok korak 10 ne uvede otvaranje prozora iz ponašanja.
 
 **Korak 9: ponašanja i komponente predmeta.** Osnova i podklase predmeta, komponente podataka i desni klik lika po
 `useItemOn`, čime `PlaceBlock` od 163 retka postaje tri poziva. `minecraft_data.py` izvozi komponente alata i oružja iz

@@ -460,7 +460,7 @@ void AArrowProjectile::OnHitBlock(const FVector& HitLocation, const FIntVector& 
 bool AArrowProjectile::ShouldFall() const
 {
 	// AbstractArrow.shouldFall: zabijena i kutija oko tocke (0.06 na svaku stranu) ne dira nijedan blok
-	return bInGround && VoxelWorld.IsValid() && VoxelWorld->IsBoxFreeOfBlocks(FBox(Position, Position).ExpandBy(0.06));
+	return bInGround && VoxelWorld.IsValid() && VoxelWorld->NoCollision(FBox(Position, Position).ExpandBy(0.06));
 }
 
 void AArrowProjectile::TryPickup()

@@ -180,7 +180,7 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 				PickaxeTime, bPickaxeHarvest ? TEXT("s dropom") : TEXT("BEZ dropa"), HandTime, bHandHarvest ? TEXT("S DROPOM") : TEXT("bez dropa")));
 	}
 
-	FBlockEntity* Data = World->GetFurnaceData(Pos);
+	FFurnaceBlockEntity* Data = World->GetFurnaceData(Pos);
 	if (!Data || !FurnaceDef)
 	{
 		Check(false, TEXT("pec nema podatke - ostatak testa preskocen"));
@@ -195,7 +195,7 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 	{
 		for (int32 i = 0; i < Ticks; i++)
 		{
-			World->StepFurnace(Pos, *Data);
+			Data->Tick(*World, Pos);
 		}
 		World->FlushLightDirty();
 	};
@@ -207,18 +207,18 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 		if (InputCount > 0) { Data->Slots[0].ItemType = Input; Data->Slots[0].Quantity = InputCount; }
 		if (FuelCount > 0) { Data->Slots[1].ItemType = Fuel; Data->Slots[1].Quantity = FuelCount; }
 		if (ResultCount > 0) { Data->Slots[2].ItemType = Result; Data->Slots[2].Quantity = ResultCount; }
-		World->ResetFurnaceCooking(Pos);
+		Data->ResetCooking(*World, Pos);
 	};
 	const FIntVector Front = Pos + FIntVector(-1, 0, 0);
 
 	// 6. Tri sirova zeljeza i jedan ugljen: prvi tick pali vatru i trosi ugljen
 	Fill(EItemType::RawIron, 3, EItemType::Coal, 1, None, 0);
 	Step(1);
-	Check(Data->Furnace.IsLit() && Data->Furnace.LitTimeRemaining == 1600 && Data->Slots[1].IsEmpty() && Data->Furnace.CookingTimer == 1
+	Check(Data->IsLit() && Data->LitTimeRemaining == 1600 && Data->Slots[1].IsEmpty() && Data->CookingTimer == 1
 		&& Describe(Pos) == TEXT("Furnace facing=west lit=true") && World->GetBlockLightAt(Pos) == 13 && World->GetBlockLightAt(Front) == 12
 		&& InstanceFloat(Pos, EBlockType::Furnace, AVoxelWorld::VariantCustomFloat) == 1.f,
 		FString::Printf(TEXT("paljenje: gori jos %d (1600), goriva u polju %d (0), napredak %d (1), %s, svjetlo peci %d (13) i ispred nje %d (12), izgled %.0f (1)"),
-			Data->Furnace.LitTimeRemaining, Data->Slots[1].Quantity, Data->Furnace.CookingTimer, *Describe(Pos), World->GetBlockLightAt(Pos), World->GetBlockLightAt(Front),
+			Data->LitTimeRemaining, Data->Slots[1].Quantity, Data->CookingTimer, *Describe(Pos), World->GetBlockLightAt(Pos), World->GetBlockLightAt(Front),
 			InstanceFloat(Pos, EBlockType::Furnace, AVoxelWorld::VariantCustomFloat)));
 
 	// Pec gleda na zapad, pa je njezina prednja stranica (-Y u prostoru instance) okrenuta celiji s razinom 12
@@ -244,44 +244,44 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 	}
 
 	Step(198);
-	const int32 TimerBefore = Data->Furnace.CookingTimer;
+	const int32 TimerBefore = Data->CookingTimer;
 	const int32 ResultBefore = Data->Slots[2].Quantity;
 	Step(1);
-	Check(TimerBefore == 199 && ResultBefore == 0 && Data->Furnace.CookingTimer == 0 && Data->Slots[2].ItemType == EItemType::IronIngot
+	Check(TimerBefore == 199 && ResultBefore == 0 && Data->CookingTimer == 0 && Data->Slots[2].ItemType == EItemType::IronIngot
 		&& Data->Slots[2].Quantity == 1 && Data->Slots[0].Quantity == 2,
 		FString::Printf(TEXT("jedno taljenje: nakon 199 tickova napredak %d i rezultata %d, nakon 200. ticka (10 s) %s x%d, na ulazu ostalo %d (2)"),
 			TimerBefore, ResultBefore, *NameOf(Data->Slots[2].ItemType), Data->Slots[2].Quantity, Data->Slots[0].Quantity));
 
 	Step(400);
-	Check(Data->Slots[2].Quantity == 3 && Data->Slots[0].IsEmpty() && Data->Furnace.IsLit() && Data->Furnace.LitTimeRemaining == 1001 && Data->Furnace.CookingTimer == 0,
+	Check(Data->Slots[2].Quantity == 3 && Data->Slots[0].IsEmpty() && Data->IsLit() && Data->LitTimeRemaining == 1001 && Data->CookingTimer == 0,
 		FString::Printf(TEXT("nakon 600 tickova (30 s): poluga %d (3), ulaz %s, vatra jos gori %d tickova (1001)"),
-			Data->Slots[2].Quantity, Data->Slots[0].IsEmpty() ? TEXT("prazan") : TEXT("NIJE prazan"), Data->Furnace.LitTimeRemaining));
+			Data->Slots[2].Quantity, Data->Slots[0].IsEmpty() ? TEXT("prazan") : TEXT("NIJE prazan"), Data->LitTimeRemaining));
 
 	// Upaljeno gorivo dogorijeva i bez ulaza; kad dogori, pec se gasi
 	Step(1000);
-	const bool bLitAt1600 = Data->Furnace.IsLit();
+	const bool bLitAt1600 = Data->IsLit();
 	Step(1);
 	const bool bAnimatedUnlit = World->AnimateBlock(Pos);
-	Check(bLitAt1600 && !Data->Furnace.IsLit() && Describe(Pos) == TEXT("Furnace facing=west lit=false") && World->GetBlockLightAt(Pos) == 0
+	Check(bLitAt1600 && !Data->IsLit() && Describe(Pos) == TEXT("Furnace facing=west lit=false") && World->GetBlockLightAt(Pos) == 0
 		&& World->GetBlockLightAt(Front) == 0 && InstanceFloat(Pos, EBlockType::Furnace, AVoxelWorld::VariantCustomFloat) == 0.f && !bAnimatedUnlit,
 		FString::Printf(TEXT("dogorijevanje: u 1600. ticku %s, u 1601. %s, %s, svjetlo %d i %d (0 i 0), izgled %.0f (0)"),
-			bLitAt1600 ? TEXT("gori") : TEXT("NE gori"), Data->Furnace.IsLit() ? TEXT("GORI") : TEXT("ugasena"), *Describe(Pos),
+			bLitAt1600 ? TEXT("gori") : TEXT("NE gori"), Data->IsLit() ? TEXT("GORI") : TEXT("ugasena"), *Describe(Pos),
 			World->GetBlockLightAt(Pos), World->GetBlockLightAt(Front), InstanceFloat(Pos, EBlockType::Furnace, AVoxelWorld::VariantCustomFloat)));
 
 	// 7. Jedan ugljen istali tocno osam predmeta
 	Fill(EItemType::RawCopper, 10, EItemType::Coal, 1, None, 0);
 	Step(1601);
-	Check(Data->Slots[2].ItemType == EItemType::CopperIngot && Data->Slots[2].Quantity == 8 && Data->Slots[0].Quantity == 2 && !Data->Furnace.IsLit(),
+	Check(Data->Slots[2].ItemType == EItemType::CopperIngot && Data->Slots[2].Quantity == 8 && Data->Slots[0].Quantity == 2 && !Data->IsLit(),
 		FString::Printf(TEXT("jedan ugljen: istaljeno %d (8), na ulazu ostalo %d (2), vatra %s"),
-			Data->Slots[2].Quantity, Data->Slots[0].Quantity, Data->Furnace.IsLit() ? TEXT("GORI") : TEXT("ugasena")));
+			Data->Slots[2].Quantity, Data->Slots[0].Quantity, Data->IsLit() ? TEXT("GORI") : TEXT("ugasena")));
 
 	// 8. Gorivo se ne pali bez icega za taljenje, ni kad se ulaz ne moze taliti
 	Fill(None, 0, EItemType::Coal, 2, None, 0);
 	Step(20);
-	const bool bIdleEmpty = !Data->Furnace.IsLit() && Data->Slots[1].Quantity == 2;
+	const bool bIdleEmpty = !Data->IsLit() && Data->Slots[1].Quantity == 2;
 	Fill(EItemType::Dirt, 1, EItemType::Coal, 2, None, 0);
 	Step(20);
-	const bool bIdleUnsmeltable = !Data->Furnace.IsLit() && Data->Slots[1].Quantity == 2 && Data->Slots[0].Quantity == 1;
+	const bool bIdleUnsmeltable = !Data->IsLit() && Data->Slots[1].Quantity == 2 && Data->Slots[0].Quantity == 1;
 	Check(bIdleEmpty && bIdleUnsmeltable,
 		FString::Printf(TEXT("gorivo se ne trosi uprazno: prazan ulaz %s, zemlja na ulazu %s"),
 			bIdleEmpty ? TEXT("ne pali") : TEXT("PALI"), bIdleUnsmeltable ? TEXT("ne pali") : TEXT("PALI")));
@@ -289,10 +289,10 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 	// 9. Puno polje rezultata ili druga vrsta predmeta u njemu zaustavlja pec
 	Fill(EItemType::RawIron, 1, EItemType::Coal, 2, EItemType::IronIngot, 64);
 	Step(20);
-	const bool bFullStops = !Data->Furnace.IsLit() && Data->Slots[1].Quantity == 2;
+	const bool bFullStops = !Data->IsLit() && Data->Slots[1].Quantity == 2;
 	Fill(EItemType::RawIron, 1, EItemType::Coal, 2, EItemType::CopperIngot, 1);
 	Step(20);
-	const bool bOtherStops = !Data->Furnace.IsLit() && Data->Slots[1].Quantity == 2;
+	const bool bOtherStops = !Data->IsLit() && Data->Slots[1].Quantity == 2;
 	Check(bFullStops && bOtherStops,
 		FString::Printf(TEXT("polje rezultata: puno (64) %s, druga vrsta %s"),
 			bFullStops ? TEXT("zaustavlja") : TEXT("NE zaustavlja"), bOtherStops ? TEXT("zaustavlja") : TEXT("NE zaustavlja")));
@@ -300,17 +300,17 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 	// 10. Stap gori 100 tickova: taljenje stane na pola, napredak se vraca po dva, a novo gorivo nastavlja odande
 	Fill(EItemType::RawGold, 1, EItemType::Stick, 1, None, 0);
 	Step(100);
-	const int32 TimerAt100 = Data->Furnace.CookingTimer;
+	const int32 TimerAt100 = Data->CookingTimer;
 	Step(1);
-	const int32 TimerAt101 = Data->Furnace.CookingTimer;
+	const int32 TimerAt101 = Data->CookingTimer;
 	Step(9);
-	const int32 TimerAt110 = Data->Furnace.CookingTimer;
+	const int32 TimerAt110 = Data->CookingTimer;
 	Data->Slots[1].ItemType = EItemType::Coal;
 	Data->Slots[1].Quantity = 1;
 	Step(1);
-	Check(TimerAt100 == 100 && TimerAt101 == 98 && TimerAt110 == 80 && Data->Furnace.CookingTimer == 81 && Data->Furnace.IsLit(),
+	Check(TimerAt100 == 100 && TimerAt101 == 98 && TimerAt110 == 80 && Data->CookingTimer == 81 && Data->IsLit(),
 		FString::Printf(TEXT("gorivo nestane usred taljenja: napredak %d (100), pa %d (98), pa %d (80); s novim gorivom %d (81)"),
-			TimerAt100, TimerAt101, TimerAt110, Data->Furnace.CookingTimer));
+			TimerAt100, TimerAt101, TimerAt110, Data->CookingTimer));
 
 	// 11. Pravila polja kroz igracev inventar (prozor peci otvoren)
 	{
@@ -326,10 +326,10 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 
 		// Uzimanje predmeta s ulaza vraca napredak na nulu, i kad se isti predmet vrati
 		const bool bPicked = Inventory->PickUpItem(InputIndex);
-		const int32 TimerAfterPick = Data->Furnace.CookingTimer;
+		const int32 TimerAfterPick = Data->CookingTimer;
 		const bool bReturned = Inventory->PlaceItem(InputIndex);
-		Check(bPicked && bReturned && TimerAfterPick == 0 && Data->Furnace.CookingTimer == 0 && Data->Slots[0].ItemType == EItemType::RawGold,
-			FString::Printf(TEXT("uzimanje predmeta s ulaza: napredak %d (0), nakon vracanja %d (0)"), TimerAfterPick, Data->Furnace.CookingTimer));
+		Check(bPicked && bReturned && TimerAfterPick == 0 && Data->CookingTimer == 0 && Data->Slots[0].ItemType == EItemType::RawGold,
+			FString::Printf(TEXT("uzimanje predmeta s ulaza: napredak %d (0), nakon vracanja %d (0)"), TimerAfterPick, Data->CookingTimer));
 
 		// Zemlja ne ide u gorivo ni u rezultat; ugljen ide u gorivo
 		Data->Slots[1] = FInventorySlot();
@@ -396,16 +396,18 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 	// 12. Chunk s peci izlazi iz memorije i vraca se: pec miruje, pa nastavlja gdje je stala
 	{
 		Step(50);
-		const FBlockEntity Snapshot = *Data;
+		const FFurnaceBlockEntity Snapshot = *Data;
 		const FIntPoint FurnaceChunk = GridToChunk(Pos);
 		World->UnloadChunk(FurnaceChunk);
-		const int32 SteppedWhileUnloaded = World->StepLoadedFurnaces();
-		const bool bFrozen = World->BlockEntities.Contains(Pos) && World->BlockEntities[Pos].Furnace.CookingTimer == Snapshot.Furnace.CookingTimer
-			&& World->BlockEntities[Pos].Furnace.LitTimeRemaining == Snapshot.Furnace.LitTimeRemaining && World->GetFurnaceData(Pos) == nullptr;
+		const int32 SteppedWhileUnloaded = World->TickBlockEntities();
+		const TUniquePtr<FBlockEntity>* Stored = World->BlockEntities.Find(Pos);
+		const FFurnaceBlockEntity* Kept = Stored ? CastBlockEntity<FFurnaceBlockEntity>(Stored->Get()) : nullptr;
+		const bool bFrozen = Kept && Kept->CookingTimer == Snapshot.CookingTimer
+			&& Kept->LitTimeRemaining == Snapshot.LitTimeRemaining && World->GetFurnaceData(Pos) == nullptr;
 		World->ApplyChunkVisuals(World->LoadChunkData(FurnaceChunk));
 		World->FlushLightDirty();
 		Data = World->GetFurnaceData(Pos);
-		const bool bSame = Data && Data->Furnace.CookingTimer == Snapshot.Furnace.CookingTimer && Data->Furnace.LitTimeRemaining == Snapshot.Furnace.LitTimeRemaining
+		const bool bSame = Data && Data->CookingTimer == Snapshot.CookingTimer && Data->LitTimeRemaining == Snapshot.LitTimeRemaining
 			&& Data->Slots[0].Quantity == Snapshot.Slots[0].Quantity && Data->Slots[1].Quantity == Snapshot.Slots[1].Quantity;
 		const FString After = Describe(Pos);
 		const int32 LightAfter = World->GetBlockLightAt(Pos);
@@ -413,11 +415,11 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 		{
 			Step(1);
 		}
-		Check(Snapshot.Furnace.IsLit() && Snapshot.Furnace.CookingTimer == 50 && SteppedWhileUnloaded == 0 && bFrozen && bSame
-			&& After == TEXT("Furnace facing=west lit=true") && LightAfter == 13 && Data && Data->Furnace.CookingTimer == 51,
+		Check(Snapshot.IsLit() && Snapshot.CookingTimer == 50 && SteppedWhileUnloaded == 0 && bFrozen && bSame
+			&& After == TEXT("Furnace facing=west lit=true") && LightAfter == 13 && Data && Data->CookingTimer == 51,
 			FString::Printf(TEXT("chunk izvan memorije: izracunato peci %d (0), podaci %s; nakon povratka %s, svjetlo %d (13), napredak %d pa %d (50 pa 51)"),
 				SteppedWhileUnloaded, bFrozen && bSame ? TEXT("sacuvani") : TEXT("PROMIJENJENI"), *After, LightAfter,
-				Snapshot.Furnace.CookingTimer, Data ? Data->Furnace.CookingTimer : -1));
+				Snapshot.CookingTimer, Data ? Data->CookingTimer : -1));
 	}
 
 	// 13. Razbijena pec ispusti sebe i sve iz sva tri polja; svjetlo nestaje

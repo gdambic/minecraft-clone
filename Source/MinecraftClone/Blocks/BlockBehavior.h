@@ -7,6 +7,7 @@
 
 #include "CoreMinimal.h"
 #include "BlockDefinition.h"
+#include "BlockEntity.h"
 #include "VoxelLevel.h"
 
 class FJsonObject;
@@ -83,12 +84,32 @@ struct FBlockCellState
 	uint16 State = 0;
 };
 
-/** Desni klik na blok (useWithoutItem) */
+/** Desni klik na blok (useItemOn, useWithoutItem; Minecraftov BlockHitResult) */
 struct FBlockUseContext
 {
 	/** Smjer pogleda igraca */
 	FVector LookDirection = FVector::ForwardVector;
+
+	/** Tocka pogotka u blokovima (srediste celije P je FVector(P)); prazno kad nije poznata */
+	TOptional<FVector> HitLocation;
+
+	/** Normala stranice pogotka; nula kad nije poznata */
+	FVector HitNormal = FVector::ZeroVector;
 };
+
+/** InteractionResult desnog klika predmetom na blok */
+enum class EBlockUseResult : uint8
+{
+	/** Klik je potrosen (SUCCESS, CONSUME) */
+	Success,
+	/** Blok nista ne radi; klik ide dalje (PASS) */
+	Pass,
+	/** Blok ne zna za predmet; klik ide dalje kao da je ruka prazna (TRY_WITH_EMPTY_HAND) */
+	TryWithEmptyHand,
+};
+
+/** Ponasanje (EBlockBehavior iz Blocks.json) bloka na Pos; None za zrak */
+EBlockBehavior GetBehaviorAt(const IVoxelLevelReader& Level, const FIntVector& Pos);
 
 class MINECRAFTCLONE_API FBlockBehavior
 {
@@ -161,8 +182,18 @@ public:
 	/** Smije li blok u ovom stanju oksidirati (vrata samo donjom polovicom, skrinja zatvorena lijevom polovicom) */
 	virtual bool CanChangeOverTime(const IVoxelLevelReader& Level, const FIntVector& Pos, uint16 State) const { return true; }
 
+	/**
+	 * BlockBehaviour.useItemOn: desni klik hrpom InOutHeld iz ruke (prazna hrpa = prazna ruka); blok moze uzeti ili
+	 * vratiti predmete u InOutHeld
+	 */
+	virtual EBlockUseResult UseItemOn(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FInventorySlot& InOutHeld,
+		const FBlockUseContext& Context) const { return EBlockUseResult::TryWithEmptyHand; }
+
 	/** BlockBehaviour.useWithoutItem: desni klik; true = klik potrosen */
 	virtual bool UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const { return false; }
+
+	/** EntityBlock.newBlockEntity: sadrzaj bloka ove vrste; nullptr = vrsta nema sadrzaj */
+	virtual TUniquePtr<FBlockEntity> NewBlockEntity() const { return nullptr; }
 
 	/** Block.animateTick: cestice i zvuk bloka blizu igraca; true = nesto je nastalo */
 	virtual bool AnimateTick(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FRandomStream& Random) const { return false; }

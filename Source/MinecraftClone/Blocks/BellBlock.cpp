@@ -4,6 +4,28 @@ namespace BSP = BlockStateProperties;
 
 namespace
 {
+	/** BellBlock.isProperHit: klik iznad ove visine u bloku (0..1) ne zvoni */
+	constexpr double GBellMaxHitHeight = 0.8123999834060669;
+
+	/** Glavna os vektora kao jedinicni smjer (stranica pogotka iz normale) */
+	FIntVector DominantDirection(const FVector& Normal)
+	{
+		const FVector Abs = Normal.GetAbs();
+		if (Abs.GetMax() < KINDA_SMALL_NUMBER)
+		{
+			return FIntVector::ZeroValue;
+		}
+		if (Abs.X >= Abs.Y && Abs.X >= Abs.Z)
+		{
+			return FIntVector(Normal.X > 0. ? 1 : -1, 0, 0);
+		}
+		if (Abs.Y >= Abs.Z)
+		{
+			return FIntVector(0, Normal.Y > 0. ? 1 : -1, 0);
+		}
+		return FIntVector(0, 0, Normal.Z > 0. ? 1 : -1);
+	}
+
 	/** FaceAttachedHorizontalDirectionalBlock.canAttach: cvrsta stranica susjeda u smjeru Direction, okrenuta prema zvonu */
 	bool CanAttach(const IVoxelLevelReader& Level, const FIntVector& Pos, const FIntVector& Direction)
 	{
@@ -94,4 +116,44 @@ FBlockCellState FBellBlock::UpdateShape(const IVoxelLevelReader& Level, const FI
 		return { Def.BlockType, Def.SetValue(State, BSP::BellAttachment, EBellAttachType::DoubleWall) };
 	}
 	return { Def.BlockType, State };
+}
+
+bool FBellBlock::UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const
+{
+	if (!Context.HitLocation.IsSet())
+	{
+		return false;
+	}
+	// BellBlock.isProperHit(state, getDirection, location.y - pos.y): ne odozgo ni odozdo, ne iznad 0.8124 bloka; pod zvoni
+	// po osi facing, zid po drugoj vodoravnoj osi, strop sa svake strane
+	const FIntVector Direction = DominantDirection(Context.HitNormal);
+	const double HitHeight = Context.HitLocation->Z - Pos.Z + 0.5;
+	if (Direction == FIntVector::ZeroValue || Direction.Z != 0 || HitHeight > GBellMaxHitHeight)
+	{
+		return false;
+	}
+	const FBlockDefinition& Def = GetDefinition();
+	const EBellAttachType Attachment = Def.GetValue(State, BSP::BellAttachment);
+	const FIntVector Facing = Def.GetFacing(State);
+	const bool bSameAxis = (Facing.X != 0) == (Direction.X != 0);
+	const bool bProper = Attachment == EBellAttachType::Ceiling || (Attachment == EBellAttachType::Floor ? bSameAxis : !bSameAxis);
+	if (!bProper)
+	{
+		return false;
+	}
+	AttemptToRing(Level, Pos, Direction);
+	return true;
+}
+
+bool FBellBlock::AttemptToRing(IVoxelLevelAccessor& Level, const FIntVector& Pos, const FIntVector& Direction)
+{
+	FBellBlockEntity* Bell = CastBlockEntity<FBellBlockEntity>(Level.GetBlockEntity(Pos));
+	if (!Bell)
+	{
+		return false;
+	}
+	Bell->OnHit(Level, Pos, Direction);
+	// Level.playSound(BELL_BLOCK, BLOCKS, 2.0, 1.0)
+	Level.PlayEventSoundAt(Pos, TEXT("block.bell.use"), 2.f, 1.f);
+	return true;
 }

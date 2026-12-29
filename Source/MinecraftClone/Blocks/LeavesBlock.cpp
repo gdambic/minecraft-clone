@@ -9,7 +9,7 @@ namespace
 	constexpr int32 GLeafDecayDistance = 7;
 
 	/** Direction.values(): dolje, gore, sjever, jug, zapad, istok (Minecraftov y je nas Z, sjever -Y) */
-	const FIntVector GDirections[6] = {
+	const FIntVector GNeighborDirections[6] = {
 		FIntVector(0, 0, -1), FIntVector(0, 0, 1), FIntVector(0, -1, 0),
 		FIntVector(0, 1, 0), FIntVector(-1, 0, 0), FIntVector(1, 0, 0)
 	};
@@ -62,7 +62,7 @@ int32 FLeavesBlock::ComputeDistance(const IVoxelLevelReader& Level, const FIntVe
 {
 	// LeavesBlock.updateDistance: susjedi redom Direction.values(), staje kad nade deblo
 	int32 Distance = GLeafDecayDistance;
-	for (const FIntVector& Direction : GDirections)
+	for (const FIntVector& Direction : GNeighborDirections)
 	{
 		Distance = FMath::Min(Distance, GetDistanceAt(Level, Pos + Direction) + 1);
 		if (Distance == 1)
@@ -98,7 +98,7 @@ FBlockCellState FHugeMushroomBlock::UpdateShape(const IVoxelLevelReader& Level, 
 	// Postavljen blok ima sve stranice true, pa ovo daje i getStateForPlacement (!susjed.is(this)).
 	const FBlockDefinition& Def = GetDefinition();
 	uint16 Result = State;
-	for (const FIntVector& Direction : GDirections)
+	for (const FIntVector& Direction : GNeighborDirections)
 	{
 		if (Level.GetBlockTypeAt(Pos + Direction) == Def.BlockType)
 		{
@@ -115,7 +115,7 @@ FBlockCellState FMangroveRootsBlock::UpdateShape(const IVoxelLevelReader& Level,
 	const FBlockDefinition& Def = GetDefinition();
 	const UBlockRegistry& Registry = *Level.GetRegistry();
 	uint16 Result = State;
-	for (const FIntVector& Direction : GDirections)
+	for (const FIntVector& Direction : GNeighborDirections)
 	{
 		const EBlockType Other = Level.GetBlockTypeAt(Pos + Direction);
 		const FBlockDefinition* OtherDef = Other != EBlockType::Air ? Registry.GetBlockDefinition(Other) : nullptr;

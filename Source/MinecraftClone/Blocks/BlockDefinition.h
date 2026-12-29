@@ -103,13 +103,6 @@ enum class EBlockBehavior : uint8
 	BuddingAmethyst     // BuddingAmethystBlock: u nasumicnom ticku na susjednoj stranici nastane ili naraste pupoljak ametista
 };
 
-/** Znakovi (Minecraftov SignBlock): imaju tekst s dvije strane */
-inline bool IsSignBehavior(EBlockBehavior Behavior)
-{
-	return Behavior == EBlockBehavior::StandingSign || Behavior == EBlockBehavior::WallSign
-		|| Behavior == EBlockBehavior::CeilingHangingSign || Behavior == EBlockBehavior::WallHangingSign;
-}
-
 /**
  * Tekst znaka (JSON "sign", Docs/PLAN_AllBlocks.md, dio 4f2). Minecraftove osi (y gore), jedinica
  * je blok. Tekst se crta kao u AbstractSignRenderer: pomak RenderOrigin, zakret stanja, pomak

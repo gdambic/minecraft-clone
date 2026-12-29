@@ -331,3 +331,135 @@ void FSpawnerBlock::OnPlace(IVoxelLevelAccessor& Level, const FIntVector& Pos, u
 	// SpawnerBlock je BaseEntityBlock: sadrzaj (i s njim kasnjenje) nastaje kad se blok postavi, pa tece od tada
 	Level.GetBlockEntity(Pos);
 }
+
+TUniquePtr<FBlockEntity> FChestBlock::NewBlockEntity() const
+{
+	return MakeUnique<FChestBlockEntity>(Definition->ContainerSize);
+}
+
+TUniquePtr<FBlockEntity> FBarrelBlock::NewBlockEntity() const
+{
+	return MakeUnique<FBarrelBlockEntity>(Definition->ContainerSize);
+}
+
+TUniquePtr<FBlockEntity> FShelfBlock::NewBlockEntity() const
+{
+	return MakeUnique<FContainerBlockEntity>(Definition->ContainerSize);
+}
+
+// === POLICA, GRAMOFON I UKRASNA POSUDA ===
+
+int32 FShelfBlock::GetHitSlot(const FIntVector& Pos, uint16 State, const FVector& HitLocation, const FVector& HitNormal) const
+{
+	// getRelativeHitCoordinatesForBlockFace: samo stranica u smjeru facing
+	const FIntVector Facing = GetDefinition().GetFacing(State);
+	const FIntVector Face(FMath::RoundToInt(HitNormal.X), FMath::RoundToInt(HitNormal.Y), FMath::RoundToInt(HitNormal.Z));
+	if (Face != Facing || Facing == FIntVector::ZeroValue)
+	{
+		return INDEX_NONE;
+	}
+	// Tocka pogotka unutar bloka (0..1); Minecraftov x je nas X, z nas Y, y nas Z
+	const FVector Local = HitLocation - (FVector(Pos) - FVector(0.5));
+	// NORTH 1 - x, SOUTH x, WEST z, EAST 1 - z
+	const double U = Facing.Y < 0 ? 1.0 - Local.X : Facing.Y > 0 ? Local.X : Facing.X < 0 ? Local.Y : 1.0 - Local.Y;
+	// getSection: floor(u * 16 / (16 / stupaca)), jedan red (getRows 1, getColumns 3)
+	return FMath::Clamp(FMath::FloorToInt((float)U * 16.f / (16.f / 3.f)), 0, 2);
+}
+
+EBlockUseResult FShelfBlock::UseItemOn(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FInventorySlot& InOutHeld,
+	const FBlockUseContext& Context) const
+{
+	FContainerBlockEntity* Entity = CastBlockEntity<FContainerBlockEntity>(Level.GetBlockEntity(Pos));
+	const int32 Slot = Entity && Context.HitLocation.IsSet() ? GetHitSlot(Pos, State, *Context.HitLocation, Context.HitNormal) : INDEX_NONE;
+	if (Slot == INDEX_NONE || !Entity->Slots.IsValidIndex(Slot))
+	{
+		return EBlockUseResult::Pass;
+	}
+	const FInventorySlot Held = InOutHeld;
+	const FInventorySlot OnShelf = Entity->Slots[Slot];
+	Entity->Slots[Slot] = Held.IsEmpty() ? FInventorySlot() : Held;
+	InOutHeld = OnShelf.IsEmpty() ? FInventorySlot() : OnShelf;
+	Entity->SetChanged(Level, Pos);
+	if (!OnShelf.IsEmpty())
+	{
+		Level.PlayEventSoundAt(Pos, Held.IsEmpty() ? FName(TEXT("block.shelf.take_item")) : FName(TEXT("block.shelf.single_swap")));
+		return EBlockUseResult::Success;
+	}
+	if (!Held.IsEmpty())
+	{
+		Level.PlayEventSoundAt(Pos, TEXT("block.shelf.place_item"));
+		return EBlockUseResult::Success;
+	}
+	return EBlockUseResult::Pass;
+}
+
+EBlockUseResult FJukeboxBlock::UseItemOn(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FInventorySlot& InOutHeld,
+	const FBlockUseContext& Context) const
+{
+	FJukeboxBlockEntity* Jukebox = CastBlockEntity<FJukeboxBlockEntity>(Level.GetBlockEntity(Pos));
+	if (!Jukebox)
+	{
+		return EBlockUseResult::Pass;
+	}
+	// S plocom unutra ide dalje na useWithoutItem, koji je izbaci
+	if (GetDefinition().GetValue(State, BSP::HasRecord))
+	{
+		Jukebox->PopOutTheItem(Level, Pos);
+		return EBlockUseResult::Success;
+	}
+	// JukeboxPlayable.tryInsertIntoJukebox: predmet s pjesmom, jedan komad ide unutra i svira
+	const FItemDefinition* ItemDef = !InOutHeld.IsEmpty() ? Level.GetRegistry()->GetItemDefinition(InOutHeld.ItemType) : nullptr;
+	if (!ItemDef || !ItemDef->JukeboxSong.IsValid())
+	{
+		return EBlockUseResult::TryWithEmptyHand;
+	}
+	Jukebox->Slots[0].ItemType = InOutHeld.ItemType;
+	Jukebox->Slots[0].Quantity = 1;
+	InOutHeld.Quantity--;
+	if (InOutHeld.Quantity <= 0)
+	{
+		InOutHeld = FInventorySlot();
+	}
+	Jukebox->StartSong(Level, Pos);
+	return EBlockUseResult::Success;
+}
+
+EBlockUseResult FDecoratedPotBlock::UseItemOn(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FInventorySlot& InOutHeld,
+	const FBlockUseContext& Context) const
+{
+	FDecoratedPotBlockEntity* Pot = CastBlockEntity<FDecoratedPotBlockEntity>(Level.GetBlockEntity(Pos));
+	if (!Pot)
+	{
+		return EBlockUseResult::Pass;
+	}
+	FInventorySlot& Inside = Pot->Slots[0];
+	const FItemDefinition* HeldDef = !InOutHeld.IsEmpty() ? Level.GetRegistry()->GetItemDefinition(InOutHeld.ItemType) : nullptr;
+	const int32 MaxStack = HeldDef ? HeldDef->MaxStackSize : 64;
+	if (!InOutHeld.IsEmpty() && (Inside.IsEmpty() || (Inside.ItemType == InOutHeld.ItemType && Inside.Quantity < MaxStack)))
+	{
+		Pot->Wobble(Level, Pos, FDecoratedPotBlockEntity::WobblePositive);
+		const EItemType Item = InOutHeld.ItemType;
+		InOutHeld.Quantity--;
+		if (InOutHeld.Quantity <= 0)
+		{
+			InOutHeld = FInventorySlot();
+		}
+		Inside.Quantity = Inside.IsEmpty() ? 1 : Inside.Quantity + 1;
+		Inside.ItemType = Item;
+		Pot->SetChanged(Level, Pos);
+		// Visina tona raste s punocom: 0.7 + 0.5 * komada / najvise
+		const float Fill = (float)Inside.Quantity / (float)FMath::Max(MaxStack, 1);
+		Level.PlayEventSoundAt(Pos, TEXT("block.decorated_pot.insert"), 1.f, 0.7f + 0.5f * Fill);
+		// ServerLevel.sendParticles(DUST_PLUME, x + 0.5, y + 1.2, z + 0.5, 7, 0, 0, 0, 0): sedam oblaka na istom mjestu
+		const FVector Top(Pos.X, Pos.Y, Pos.Z - 0.5 + 1.2);
+		for (int32 Index = 0; Index < 7; Index++)
+		{
+			Level.AddDustPlumeParticle(Top);
+		}
+		return EBlockUseResult::Success;
+	}
+	// TRY_WITH_EMPTY_HAND -> useWithoutItem: posuda ne prima, zvuk neuspjeha i ljuljanje u stranu
+	Level.PlayEventSoundAt(Pos, TEXT("block.decorated_pot.insert_fail"));
+	Pot->Wobble(Level, Pos, FDecoratedPotBlockEntity::WobbleNegative);
+	return EBlockUseResult::Success;
+}

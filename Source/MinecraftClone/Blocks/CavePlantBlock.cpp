@@ -25,13 +25,6 @@ namespace
 		return Type == EBlockType::CaveVines || Type == EBlockType::CaveVinesPlant;
 	}
 
-	EBlockBehavior BehaviorAt(const IVoxelLevelReader& Level, const FIntVector& Pos)
-	{
-		const EBlockType Type = Level.GetBlockTypeAt(Pos);
-		const FBlockDefinition* Def = Type != EBlockType::Air ? Level.GetRegistry()->GetBlockDefinition(Type) : nullptr;
-		return Def ? Def->Behavior : EBlockBehavior::None;
-	}
-
 	/** Level.playSound s visinom Mth.randomBetween(random, 0.8, 1.2) (CaveVines.use, BigDripleafBlock.playTiltSound) */
 	void PlayRandomPitchSound(IVoxelLevelAccessor& Level, const FIntVector& Pos, FName Event)
 	{
@@ -88,7 +81,7 @@ bool FCaveVinesBase::CanSurvive(const IVoxelLevelReader& Level, const FIntVector
 	// GrowingPlantBlock.canSurvive (rast prema dolje): iznad je vrh ili tijelo vrijeze ili cvrsta donja stranica
 	// (canAttachTo spiljskih vrijeza je uvijek true)
 	const FIntVector Above = Pos + FIntVector(0, 0, 1);
-	const EBlockBehavior AboveBehavior = BehaviorAt(Level, Above);
+	const EBlockBehavior AboveBehavior = GetBehaviorAt(Level, Above);
 	return AboveBehavior == EBlockBehavior::CaveVines || AboveBehavior == EBlockBehavior::CaveVinesPlant
 		|| Level.IsFaceSturdy(Above, FIntVector(0, 0, -1));
 }
@@ -273,7 +266,7 @@ bool FBigDripleafBlock::CanSurvive(const IVoxelLevelReader& Level, const FIntVec
 {
 	// BigDripleafBlock.canSurvive: ispod je list, stabljika ili oznaka big_dripleaf_placeable
 	const FIntVector Below = Pos + FIntVector(0, 0, -1);
-	const EBlockBehavior BelowBehavior = BehaviorAt(Level, Below);
+	const EBlockBehavior BelowBehavior = GetBehaviorAt(Level, Below);
 	return Level.GetRegistry()->HasBlockTag(Level.GetBlockTypeAt(Below), TEXT("big_dripleaf_placeable"))
 		|| BelowBehavior == EBlockBehavior::BigDripleaf || BelowBehavior == EBlockBehavior::BigDripleafStem;
 }
@@ -340,8 +333,8 @@ bool FBigDripleafStemBlock::CanSurvive(const IVoxelLevelReader& Level, const FIn
 	// BigDripleafStemBlock.canSurvive: ispod stabljika ili oznaka big_dripleaf_placeable, a iznad stabljika ili list
 	const FIntVector Below = Pos + FIntVector(0, 0, -1);
 	const bool bPlaceable = Level.GetRegistry()->HasBlockTag(Level.GetBlockTypeAt(Below), TEXT("big_dripleaf_placeable"));
-	const EBlockBehavior AboveBehavior = BehaviorAt(Level, Pos + FIntVector(0, 0, 1));
-	return (bPlaceable || BehaviorAt(Level, Below) == EBlockBehavior::BigDripleafStem)
+	const EBlockBehavior AboveBehavior = GetBehaviorAt(Level, Pos + FIntVector(0, 0, 1));
+	return (bPlaceable || GetBehaviorAt(Level, Below) == EBlockBehavior::BigDripleafStem)
 		&& (AboveBehavior == EBlockBehavior::BigDripleafStem || AboveBehavior == EBlockBehavior::BigDripleaf);
 }
 
