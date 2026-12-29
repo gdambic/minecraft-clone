@@ -528,7 +528,7 @@ float FBoneMealTest::Run(const TArray<FString>& Args)
 	// 9. Iskre: materijal MI_ParticleGlint, instance prate broj iskri, brzina se smanjuje 0.99 po ticku
 	{
 		ResetParticles();
-		World->SpawnBlockParticle(2, FVector(Base), FVector::ZeroVector);
+		World->AddParticle(2, FVector(Base), FVector::ZeroVector);
 		const FVector Before = World->BlockParticles[2][0].Velocity;
 		World->StepBlockParticles();
 		const FVector After = World->BlockParticles[2][0].Velocity;

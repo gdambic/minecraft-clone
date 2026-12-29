@@ -67174,7 +67174,8 @@
     "soundGroup": "Amethyst",
     "displayName": "Budding Amethyst",
     "randomTicks": true,
-    "material": "/Game/Blocks/Materials/MI_BuddingAmethyst.MI_BuddingAmethyst"
+    "material": "/Game/Blocks/Materials/MI_BuddingAmethyst.MI_BuddingAmethyst",
+    "behavior": "BuddingAmethyst"
   },
   {
     "blockType": "Bush",

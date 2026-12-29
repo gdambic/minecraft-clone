@@ -11,6 +11,8 @@
 #include "BlockStateProperties.h"
 #include "BlockDefinition.generated.h"
 
+class FBlockBehavior;
+
 /**
  * Vrsta interakcije bloka na desni klik (JSON polje "interaction").
  * None = blok nije interaktivan, desni klik postavlja blok iz ruke.
@@ -97,19 +99,9 @@ enum class EBlockBehavior : uint8
 	Cobweb,             // WebBlock: lik u njemu se krece pomakom pomnozenim s (0.25, 0.05, 0.25), brzina mu se svaki tick ponisti
 	Bell,               // BellBlock: pod, strop, jedan ili dva zida; desni klik po pravoj strani zazvoni i zaljulja tijelo (shaking, nije Minecraftovo)
 	Skull,              // SkullBlock (glava moba): rotation (16 smjerova) prema igracu; bez uvjeta opstanka
-	WallSkull           // WallSkullBlock: facing od prvog vodoravnog susjeda koji nije zamjenjiv; ne otpada kad ga nestane
+	WallSkull,          // WallSkullBlock: facing od prvog vodoravnog susjeda koji nije zamjenjiv; ne otpada kad ga nestane
+	BuddingAmethyst     // BuddingAmethystBlock: u nasumicnom ticku na susjednoj stranici nastane ili naraste pupoljak ametista
 };
-
-/**
- * Blokovi kojima updateShape bez oslonca samo zakaze tick za jedan tick, a tick ih razbije (destroyBlock): viseca
- * mahovina, spiljske vrijeze (GrowingPlantBlock), bambus i stabljika velikog kapljicastog lista. Zato se nizovi
- * rusi blok po blok, tick po tick.
- */
-inline bool BreaksOnScheduledTick(EBlockBehavior Behavior)
-{
-	return Behavior == EBlockBehavior::HangingMoss || Behavior == EBlockBehavior::CaveVines || Behavior == EBlockBehavior::CaveVinesPlant
-		|| Behavior == EBlockBehavior::Bamboo || Behavior == EBlockBehavior::BigDripleafStem;
-}
 
 /** Znakovi (Minecraftov SignBlock): imaju tekst s dvije strane */
 inline bool IsSignBehavior(EBlockBehavior Behavior)
@@ -203,12 +195,6 @@ struct FBoneMealRule
 	/** Feature: podloga i vegetacija (mahovina) */
 	FBoneMealFeature Feature;
 };
-
-/** Blokovi pricvrsceni na stranicu susjeda (Minecraftov FaceAttachedHorizontalDirectionalBlock) */
-inline bool IsFaceAttachedBehavior(EBlockBehavior Behavior)
-{
-	return Behavior == EBlockBehavior::FaceAttached || Behavior == EBlockBehavior::Lever || Behavior == EBlockBehavior::Button;
-}
 
 /**
  * Svojstvo stanja jednog bloka (JSON "properties"), npr. facing s vrijednostima
@@ -358,9 +344,12 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block", meta = (ClampMin = "0", ClampMax = "15"))
 	int32 LightLevel = 0;
 
-	/** Pravila postavljanja i opstanka (JSON "behavior") */
+	/** Klasa ponasanja (JSON "behavior"): kljuc za FBlockBehavior::Create */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
 	EBlockBehavior Behavior = EBlockBehavior::None;
+
+	/** Instanca ponasanja ove vrste (Minecraftov objekt Block); registar je napravi pri ucitavanju */
+	TSharedPtr<FBlockBehavior> BlockBehavior;
 
 	/**
 	 * Ima li blok koliziju (JSON "collision", default true). Blok bez kolizije
@@ -390,9 +379,6 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	 * isRandomlyTicking): svijet ga povremeno izabere i pusti da napravi korak
 	 */
 	bool bRandomTicks = false;
-
-	/** Koliko tickova gumb ostaje pritisnut (JSON "pressTicks"; kameni 20, drveni 30) */
-	int32 PressTicks = 20;
 
 	/** Trenje bloka (JSON "friction", Minecraftov BlockBehaviour.friction): zadano 0.6, sluz 0.8, led 0.98 */
 	float Friction = 0.6f;
@@ -436,8 +422,6 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	 */
 	TArray<TArray<FBox>> StateCollision;
 
-	/** Otvara li ga desni klik (JSON "openByHand", BlockSetType.canOpenByHand); zeljezna vrata ne */
-	bool bOpenByHand = true;
 
 	/** Blok u koji ga sjekira pretvori desnim klikom (JSON "strippedBlock", AxeItem.STRIPPABLES); Air = nijedan */
 	EBlockType StrippedBlock = EBlockType::Air;
@@ -463,9 +447,6 @@ struct MINECRAFTCLONE_API FBlockDefinition
 
 	/** Inacica bez voska (HoneycombItem.WAX_OFF_BY_BLOCK, obrnuta WAXABLES): u nju sjekira skine vosak */
 	EBlockType UnwaxedBlock = EBlockType::Air;
-
-	/** Cestica plamena baklje (JSON "flameParticle", TorchBlock.flameParticle); None = obicni plamen */
-	FName FlameParticle;
 
 	/** Biljka u tegli (JSON "pottedPlant", FlowerPotBlock.potted); Air = prazna tegla ili blok nije tegla */
 	EBlockType PottedPlant = EBlockType::Air;
@@ -737,6 +718,9 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	{
 		return GetOptionalValue(State, BlockStateProperties::Facing).Get(FIntVector::ZeroValue);
 	}
+
+	/** Ponasanje ove vrste (BlockBehavior.h); postoji za svaku definiciju iz registra */
+	const FBlockBehavior& GetBehavior() const { return *BlockBehavior; }
 
 	/** Je li definicija validna */
 	bool IsValid() const { return BlockType != EBlockType::Air; }

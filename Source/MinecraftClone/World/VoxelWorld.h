@@ -18,6 +18,8 @@
 
 class ABlock;
 class UBlockRegistry;
+class FBlockBehavior;
+struct FBlockReplaceContext;
 class UGameClockSubsystem;
 class AZombie;
 class AMobBase;
@@ -66,20 +68,6 @@ struct FBlockParticle
 	FLinearColor Color = FLinearColor::White;
 };
 
-/**
- * Vrste cestica blokova: plamen, dim (i oblak prasine ukrasne posude, iste slicice), iskra kostanog brasna,
- * spora koja pada, spora u zraku (cvijet spora) i nota gramofona
- */
-constexpr int32 NumBlockParticleKinds = 8;
-constexpr int32 SmokeParticleKind = 1;
-constexpr int32 SporeFallParticleKind = 3;
-constexpr int32 SporeAirParticleKind = 4;
-constexpr int32 NoteParticleKind = 5;
-/** Vosak i struganje bakra (GlowParticle, slicica glow) */
-constexpr int32 GlowParticleKind = 6;
-/** Plamen bakrene baklje (copper_fire_flame): gibanje kao plamen (vrsta 0), druga slicica */
-constexpr int32 CopperFlameParticleKind = 7;
-
 /** Cestice na stranicama bakrenog bloka (LevelEventHandler 3003, 3004, 3005: WAX_ON, WAX_OFF, SCRAPE) */
 enum class ECopperParticle : uint8
 {
@@ -88,8 +76,6 @@ enum class ECopperParticle : uint8
 	Scrape
 };
 
-/** ComposterBlock: puno kompostiste (razina 7) postaje spremno nakon 20 tickova (addItem, onPlace) */
-constexpr int32 ComposterReadyTicks = 20;
 
 /** Jedan unos u spawn listi pasivnih mobova: koja klasa i koliko komada. */
 USTRUCT(BlueprintType)
@@ -421,15 +407,6 @@ public:
 	// === SKELA (VoxelWorldScaffolding.cpp, Docs/PLAN_AllBlocks.md, dio 4e2) ===
 
 	/**
-	 * ScaffoldingBlock.getDistance: 0 na skeli ispod koje je puna gornja stranica, inace skela
-	 * ispod daje svoju udaljenost, a vodoravna susjedna skela svoju + 1; najvise 7
-	 */
-	int32 GetScaffoldingDistance(const FIntVector& Pos) const;
-
-	/** ScaffoldingBlock.isBottom: udaljenost > 0 i ispod nije skela */
-	bool IsScaffoldingBottom(const FIntVector& Pos, int32 Distance) const;
-
-	/**
 	 * Pod koji skela daje liku (ScaffoldingBlock.getCollisionShape po EntityCollisionContext): vrh
 	 * skele ako su stopala iznad njega i lik se ne spusta (Shift), donja ploca (2 piksela) skele
 	 * bez oslonca ako su stopala iznad dna celije. Vraca najvisi takav pod izmedu MinZ i stopala
@@ -474,7 +451,10 @@ public:
 	 * BlockBehaviour.canBeReplaced(context): zamjenjiv blok (trava) osim kad se postavlja predmet tog istog bloka;
 	 * latice primaju komad svog predmeta (bez Shifta), lisaj i povijusa stranicu
 	 */
-	bool IsReplaceableFor(const FIntVector& Pos, EItemType Item, bool bSecondaryUse = false) const;
+	virtual bool IsReplaceableFor(const FIntVector& Pos, EItemType Item, bool bSecondaryUse = false) const override;
+
+	/** canBeReplaced s cijelim kontekstom klika (ploca i snijeg gledaju kliknutu stranicu i polovicu) */
+	bool IsReplaceableFor(const FIntVector& Pos, const FBlockReplaceContext& Context) const;
 
 	/** Sat igre ove mape (vrijeme igre, doba dana, faze ticka); postoji od PostInitializeComponents */
 	UGameClockSubsystem* GetClock() const { return Clock; }
@@ -486,13 +466,10 @@ public:
 	FIntVector WorldToGridPublic(const FVector& WorldPosition) const;
 
 	/**
-	 * Stanje ograde, zida ili ploce na Pos po susjedima (Minecraftov updateShape);
-	 * za ostale blokove vraca State.
+	 * Stanje bloka na Pos po susjedima (Minecraftov updateShape, FBlockBehavior::UpdateShape);
+	 * blokovi bez takvog stanja vracaju State.
 	 */
 	uint16 GetConnectedState(const FIntVector& Pos, EBlockType Type, uint16 State) const;
-
-	/** Oblik stepenica na Pos u stanju State: straight, inner_left/right, outer_left/right */
-	EStairsShape GetStairsShape(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State) const;
 
 	/**
 	 * Je li celija penjalica (LivingEntity.onClimbable): blok s oznakom climbable (ljestve) ili
@@ -504,11 +481,9 @@ public:
 	/** Je li model bloka prolazan: blok bez kolizije ili stanje s praznom Minecraftovom kolizijom */
 	bool IsModelPassable(const FBlockDefinition& Def, int32 ModelIndex) const;
 
-	/** DoorBlock.getHinge: lijeva ili desna sarka po punim blokovima i vratima uz mjesto, pa po tocki klika */
-	bool IsDoorHingeRight(const FIntVector& Pos, const FIntVector& Horizontal, const FVector* HitLocation) const;
 
 	/** Zvuk desnog klika bloka (vrata, poklopac, vrata ograde, gumb, poluga) s Minecraftovom glasnocom i visinom */
-	void PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn, float Volume, float Pitch);
+	virtual void PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn, float Volume, float Pitch) override;
 
 	/** Isto, na zadanom mjestu u svijetu (dvostruka skrinja svira izmedu polovica, bacva na prednjoj stranici) */
 	void PlayUseSoundAt(const FVector& Location, EBlockType Type, bool bOn, float Volume, float Pitch);
@@ -521,7 +496,10 @@ public:
 	 * Minecraftov zvucni dogadaj (Generated/SoundEvents.json) u sredini bloka, npr. ui.stonecutter.take_result;
 	 * Volume i Pitch su iz poziva Level.playSound (zvono 2.0 i 1.0) i mnoze vrijednosti iz sounds.json
 	 */
-	void PlayEventSoundAt(const FIntVector& Pos, FName Event, float Volume = 1.f, float Pitch = 1.f);
+	virtual void PlayEventSoundAt(const FIntVector& Pos, FName Event, float Volume = 1.f, float Pitch = 1.f) override;
+
+	/** Dogadaj bloka iz animateTicka (prigusenje zvukova blokova, bez brojaca) */
+	virtual void PlayLocalSoundAt(const FIntVector& Pos, FName Event) override;
 
 	/** Isto, na tocki u svijetu (strijela; Docs/PLAN_Bow.md) */
 	void PlayEventSoundAtLocation(const FVector& Location, FName Event, float Volume = 1.f, float Pitch = 1.f);
@@ -531,13 +509,19 @@ public:
 	FName LastEventSound;
 
 	/** Level.getGameTime: tickova od pocetka igre, iz sata */
-	int64 GetGameTime() const;
+	virtual int64 GetGameTime() const override;
+
+	/** LevelAccessor.getRandom: slucajnost tickova blokova (BlockTickRandom) */
+	virtual FRandomStream& GetRandom() const override { return const_cast<FRandomStream&>(BlockTickRandom); }
+
+	/** Block.popResource: dropovi rasuti do cetvrt bloka oko sredista celije */
+	virtual void PopResource(const FIntVector& Pos, EItemType Item, int32 Count) override;
+
+	/** Level.getDayTime: doba dana iz sata */
+	virtual int64 GetDayTime() const override;
 
 	/** Postavi blok na Pos u stanje po susjedima; promjena se javlja susjedima */
 	void UpdateConnections(const FIntVector& Pos);
-
-	/** Pokriva li donja stranica bloka na Pos pravokutnik Rect (x1, z1, x2, z2 u Minecraftovim pikselima) */
-	bool IsBottomFaceCovering(const FIntVector& Pos, const float Rect[4]) const;
 
 	/**
 	 * Pukotina kopaca na bloku: Stage 0..9, -1 je brise. BreakerId razlikuje
@@ -546,7 +530,7 @@ public:
 	void SetBlockCrack(uint32 BreakerId, FIntVector Pos, int32 Stage);
 
 	/** Registar blokova i predmeta koji svijet koristi; nullptr izvan igre */
-	UBlockRegistry* GetRegistry() const { return Registry; }
+	virtual UBlockRegistry* GetRegistry() const override { return Registry; }
 
 	/** Tip bloka iz podataka chunka; Air ako chunk nije ucitan ili je celija prazna. */
 	UFUNCTION(Category = "World")
@@ -573,19 +557,16 @@ public:
 	float GetBlockLightBrightnessAt(const FVector& WorldLocation) const;
 
 	/** Je li stranica Face bloka na poziciji cvrst oslonac (Minecraft isFaceSturdy); zrak i lisce nisu. */
-	bool IsFaceSturdy(FIntVector GridPosition, FIntVector Face) const;
+	virtual bool IsFaceSturdy(FIntVector GridPosition, FIntVector Face) const override;
 
 	/**
 	 * Block.canSupportCenter: drzi li sredina gornje (bTop) ili donje stranice bloka na poziciji baklju, fenjer ili
 	 * viseci znak. Po stanju kad ga blok ima (StateCenterSupport), inace puna stranica ili SupportType.CENTER vrste.
 	 */
-	bool CanSupportCenter(const FIntVector& GridPosition, bool bTop) const;
+	virtual bool CanSupportCenter(const FIntVector& GridPosition, bool bTop) const override;
 
 	/** Block.isFaceFull(getCollisionShape, UP): pokriva li kolizija bloka cijelu gornju stranicu celije */
 	bool IsCollisionTopFaceFull(const FIntVector& GridPosition) const;
-
-	/** DirtPathBlock.canSurvive: iznad nije cvrsta tvar (ili su to vrata ograde) */
-	bool DirtPathCanSurvive(const FIntVector& GridPosition) const;
 
 	/** Moze li blok te vrste i stanja opstati na poziciji (Minecraft canSurvive): baklja treba oslonac. */
 	bool CanBlockSurvive(EBlockType Type, uint16 State, FIntVector GridPosition) const;
@@ -654,18 +635,12 @@ public:
 	bool PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection,
 		const FVector* HitLocation = nullptr, bool bSecondaryUse = false);
 
-	/** PlaceItemAt u zadanoj celiji; bReplacingClicked: celija je kliknuti blok koji predmet zamjenjuje */
+	/**
+	 * PlaceItemAt u zadanoj celiji; bReplacingClicked: celija je kliknuti blok koji predmet zamjenjuje, bMerging: na
+	 * celiji je isti blok koji predmet dopunjuje
+	 */
 	bool PlaceItemInCell(FIntVector GridPosition, EItemType Item, FIntVector ClickedFace, FVector LookDirection,
-		const FVector* HitLocation, bool bSecondaryUse, bool bReplacingClicked);
-
-	/** RotationSegment.convertToSegment: kut u stupnjevima -> jedan od 16 smjerova znaka */
-	static int32 SignRotationSegment(float Degrees);
-
-	/** WallHangingSignBlock.canPlace: ima li greda zidnog viseceg znaka oslonac lijevo ili desno */
-	bool CanWallHangingSignAttach(EBlockType Type, uint16 State, const FIntVector& GridPosition) const;
-
-	/** CeilingHangingSignBlock.getStateForPlacement: attached i rotation za pogled YRot (Minecraftov yRot) */
-	uint16 GetCeilingHangingSignState(const FBlockDefinition& Def, const FIntVector& GridPosition, float YRot, bool bSecondaryUse) const;
+		const FVector* HitLocation, bool bSecondaryUse, bool bReplacingClicked, bool bMerging);
 
 	/**
 	 * Desni klik na blok bez postavljanja (Minecraftov useWithoutItem): poluga
@@ -748,13 +723,6 @@ public:
 
 	/** Actor podignutog poklopca skrinje na Pos (nullptr dok je zatvoren); za testove */
 	ABlockPartActor* GetChestLidActor(const FIntVector& Pos) const;
-
-	/** ChestBlock.getStateForPlacement: smjer prema igracu, spoj sa susjednom skrinjom (Shift: s kliknutom) */
-	uint16 GetChestPlacementState(const FBlockDefinition& Def, EBlockType Type, const FIntVector& Pos,
-		const FIntVector& Horizontal, const FIntVector& ClickedFace, bool bSecondaryUse) const;
-
-	/** ChestBlock.updateShape: polovica bez para postaje jednostruka, jednostruka se spoji sa skrinjom koja je trazi */
-	uint16 GetChestConnectedState(const FBlockDefinition& Def, EBlockType Type, const FIntVector& Pos, uint16 State) const;
 
 	// === KOMPOSTISTE I TEGLE (VoxelWorldComposter.cpp, Docs/PLAN_AllBlocks.md, dio 7d) ===
 
@@ -1236,6 +1204,7 @@ private:
 	const uint8* EmissionByType = StateCache->Emission;                 // razina svjetla koju blok daje
 	const bool* bStateTransformByType = StateCache->bStateTransform;    // stanje bloka zakrece model
 	const EBlockBehavior* BehaviorByType = StateCache->Behavior;
+	const FBlockBehavior* const* BlockBehaviorByType = StateCache->Behaviors;  // ponasanje vrste (BlockBehavior.h)
 
 	/** Po stanju, samo za vrste kojima se to mijenja sa stanjem (pec); prazno = vrijedi tablica po vrsti */
 	const TArray<uint8>* StateEmissionByType = StateCache->StateEmission;
@@ -1287,7 +1256,7 @@ private:
 	 * Nakon promjene bloka na Pos pitaj 6 susjeda mogu li jos opstati (Minecraft
 	 * updateShape); onaj koji ne moze se unisti i ispusti predmet.
 	 */
-	void NotifyNeighborsChanged(const FIntVector& Pos);
+	virtual void NotifyNeighborsChanged(const FIntVector& Pos) override;
 
 	// === SVJETLO BLOKOVA ===
 
@@ -1370,6 +1339,9 @@ private:
 	/** Broj otvorenih prozora po bloku spremnika */
 	TMap<FIntVector, int32> ContainerOpeners;
 
+	/** Je li spremnik otvoren (sucelje IVoxelLevelReader; kroz njega ga pitaju ponasanja blokova) */
+	virtual bool IsContainerOpen(const FIntVector& Pos) const override { return ContainerOpeners.Contains(Pos); }
+
 	/** Meshevi poklopca po vrsti skrinje i vrsti (single, left, right), u prostoru sarke */
 	UPROPERTY(Transient)
 	TMap<FName, TObjectPtr<UStaticMesh>> ChestLidMeshes;
@@ -1404,9 +1376,6 @@ private:
 
 	/** Chunk se unistava: zvona u njemu prestanu se ljuljati */
 	void StopBellsInChunk(const FIntPoint& Coord);
-
-	/** BellBlock.updateShape: zvono na dva zida bez jednog zida visi o drugom, zvono na zidu uz novi zid nasuprot visi o oba */
-	uint16 GetBellConnectedState(const FBlockDefinition& Def, const FIntVector& Pos, uint16 State) const;
 
 	/** Zakret poklopaca izmedu dva ticka (Partial 0..1), svaki frame */
 	void UpdateChestLidVisuals(float Partial);
@@ -1459,30 +1428,12 @@ private:
 	int32 RunRandomTicksInChunk(FVoxelChunk& Chunk);
 	void RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uint16 State);
 
-	/** BuddingAmethystBlock.randomTick: na susjednoj stranici nastane pupoljak ili naraste za stupanj (VoxelWorldAmethyst.cpp) */
-	void TickBuddingAmethyst(const FIntVector& Pos);
-
-	/** ChangeOverTimeBlock.changeOverTime: bakar u nasumicnom ticku prijede u sljedeci stupanj oksidacije */
-	void TickWeathering(const FIntVector& Pos, const FBlockDefinition& Def);
-
 	/**
 	 * Bakreni blok postane NewType sa svojstvima istog imena (Block.withPropertiesOf). Druga polovica vrata
-	 * (UpdateConnections, DoorBlock.updateShape) i dvostruke bakrene skrinje (SyncChestPartner) postane isti blok, a
+	 * (UpdateConnections, DoorBlock.updateShape) i dvostruke bakrene skrinje (FChestBlock::SyncPartner) postane isti blok, a
 	 * sadrzaj bakrene skrinje ostaje (CopperChestBlock.shouldChangedStateKeepBlockEntity).
 	 */
 	void ChangeCopperBlock(const FIntVector& Pos, const FBlockDefinition& Def, EBlockType NewType);
-
-	/** ChestBlock.chestCanConnectTo: ista skrinja, a bakrena sa svakom bakrenom (oznaka copper_chests) */
-	bool ChestCanConnectTo(EBlockType Type, EBlockType Other) const;
-
-	/**
-	 * CopperChestBlock.getStateForPlacement: polovica postavljena uz bakrenu skrinju postane manje oksidirana od
-	 * dvije (bez voska ako ga ima samo jedna); vraca vrstu, a State prilagodi njoj
-	 */
-	EBlockType ResolveCopperChestPlacement(const FBlockDefinition& Def, const FIntVector& Pos, uint16& InOutState) const;
-
-	/** CopperChestBlock.updateShape: druga polovica dvostruke bakrene skrinje postane isti blok kao ova */
-	void SyncChestPartner(const FIntVector& Pos);
 
 	/** Stupanj oksidacije bakrenog bloka, i s voskom (CopperChestBlock.weatherState); -1 = nije bakar */
 	int32 GetCopperAge(EBlockType Type) const;
@@ -1501,35 +1452,11 @@ private:
 	void OnBlockPlacedForTicks(const FIntVector& Pos, EBlockType Type);
 	void OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Type, const FIntVector& From);
 
-	/** Smije li blok koji pada uci u celiju (FallingBlock.isFree) */
-	bool IsFreeForFalling(const FIntVector& Pos) const;
-
 	/** Pretvori blok u entitet koji pada (FallingBlockEntity.fall) */
-	void StartFalling(const FIntVector& Pos);
-
-	/** ScaffoldingBlock.tick: nova udaljenost i bottom; na 7 skela pada (ako je vec bila 7) ili se lomi */
-	void TickScaffolding(const FIntVector& Pos, uint16 State);
-
-	/** LeavesBlock.getDistanceAt: deblo (oznaka logs) 0, blok sa svojstvom distance njegova vrijednost, inace 7 */
-	int32 GetLeafDistanceSource(const FIntVector& Pos) const;
-
-	/** LeavesBlock.updateDistance: najmanja udaljenost susjeda + 1, najvise 7 */
-	int32 ComputeLeafDistance(const FIntVector& Pos) const;
-
-	/** LeavesBlock.tick: upisi novu udaljenost (setBlock s obavijesti susjedima) */
-	void TickLeaves(const FIntVector& Pos, uint16 State);
-
-	/** LeavesBlock.decaying: lisce koje nije postavio igrac na udaljenosti 7 */
-	bool IsLeafDecaying(EBlockType Type, uint16 State) const;
+	virtual void StartFalling(const FIntVector& Pos) override;
 
 	/** EnvironmentAttributes.EYEBLOSSOM_OPEN u trenutnom DayTime */
 	bool IsEyeblossomOpenTime() const;
-
-	/**
-	 * EyeblossomBlock.tryChangingState (nasumicni tick s dugim zvukom, odgodeni s kratkim): cvijet koji ne
-	 * odgovara dobu dana se otvori ili zatvori i zakaze tick istim cvjetovima u kvadru 7 x 5 x 7
-	 */
-	void TickEyeblossom(const FIntVector& Pos, EBlockType Type, bool bLongSound);
 
 	// === KOSTANO BRASNO (VoxelWorldBoneMeal.cpp) ===
 
@@ -1546,7 +1473,7 @@ private:
 	EBlockType PickBoneMealFlower(FName Biome, const FIntVector& Pos);
 
 	/** Block.isCollisionShapeFullBlock: kolizija bloka na Pos je puna kocka */
-	bool IsCollisionFullBlock(const FIntVector& Pos) const;
+	virtual bool IsCollisionFullBlock(const FIntVector& Pos) const override;
 
 	/** SimpleBlockFeature.place: blok samo gdje opstaje, dvostruka biljka s obje polovice */
 	bool PlaceFeatureBlock(const FIntVector& Pos, EBlockType Type, uint16 State = 0);
@@ -1560,72 +1487,15 @@ private:
 	/** BoneMealItem.addGrowthParticles po bloku prije rasta (klijent dogadaj dobije prije promjene bloka) */
 	void SpawnBoneMealParticles(const FIntVector& Pos, EBlockType Type, uint16 State, int32 Count);
 
-	// === PLOSNATE I VISECE BILJKE (VoxelWorldFlatPlants.cpp, dio 6e) ===
+	// === PLOSNATE I VISECE BILJKE (MultifaceBlock.cpp, HangingPlantBlock.cpp; dio 6e) ===
 
 	/** Block.isFaceFull kolizije: pokriva li kolizija bloka na Pos cijelu stranicu Face (vanjska normala stranice) */
-	bool IsCollisionFaceFull(const FIntVector& Pos, const FIntVector& Face) const;
+	virtual bool IsCollisionFaceFull(const FIntVector& Pos, const FIntVector& Face) const override;
 
-	/** MultifaceBlock.canAttachTo: blok u smjeru Direction od Pos ima punu stranicu okrenutu prema Pos */
-	bool CanMultifaceAttach(const FIntVector& Pos, const FIntVector& Direction) const;
+	/** Predmet se na celiji Pos spaja s istim blokom (komad latica, stranica lisaja, polovica ploce, sloj snijega) umjesto da ga zamijeni */
+	bool IsMergingPlacement(const FIntVector& Pos, const FBlockReplaceContext& Context) const;
 
-	/** VineBlock.canSupportAtFace: stranica Direction povijuse na Pos ima oslonac (susjed ili povijusa iznad) */
-	bool CanVineSupportAtFace(const FIntVector& Pos, const FIntVector& Direction) const;
-
-	/**
-	 * Stanje bloka slozenog iz stranica nakon promjene susjeda: VineBlock.getUpdatedState, MultifaceBlock.updateShape
-	 * (stranica bez oslonca otpada), MossyCarpetBlock.getUpdatedState (bCreateSides pri postavljanju).
-	 */
-	uint16 GetFacesUpdatedState(const FBlockDefinition& Def, const FIntVector& Pos, uint16 State, bool bCreateSides = false) const;
-
-	/** Ima li stanje ijednu stranicu (VineBlock.hasFaces, MultifaceBlock.hasAnyFace, MossyCarpetBlock.hasFaces) */
-	bool HasAnyFace(const FBlockDefinition& Def, uint16 State) const;
-
-	/** MossyCarpetBlock.createTopperWithSideChance: stanje tepiha za celiju iznad Pos ili -1 (zrak) */
-	int32 GetMossyCarpetTopper(const FBlockDefinition& Def, const FIntVector& Pos, TFunctionRef<bool()> KeepSide) const;
-
-	/**
-	 * getStateForPlacement latica i lisca na tlu (SegmentableBlock: komad vise na istom bloku, facing prema igracu),
-	 * lisaja (MultifaceBlock) i povijuse (VineBlock): prvi smjer s popisa na kojem stranica ima oslonac. -1 = ne moze.
-	 */
-	int32 GetFlatPlantPlacementState(const FBlockDefinition& Def, const FIntVector& Pos, const TArray<FIntVector>& Directions,
-		const FIntVector& Horizontal) const;
-
-	/** Predmet se na celiji Pos spaja s istim blokom (komad latica, stranica lisaja ili povijuse) umjesto da ga zamijeni */
-	bool IsMergingPlacement(const FIntVector& Pos, EItemType Item, bool bSecondaryUse) const;
-
-	/** MultifaceSpreader.getSpreadFromFaceTowardDirection s DefaultSpreaderConfig.canSpreadInto: celija i stranica ili false */
-	bool GetMultifaceSpreadTarget(const FBlockDefinition& Def, const FIntVector& Pos, uint16 State, int32 StartFace, int32 SpreadFace,
-		FIntVector& OutPos, int32& OutFace) const;
-
-	/** MultifaceSpreader.spreadFromRandomFaceTowardRandomDirection (lisaj s brasnom); true = dodana je stranica */
-	bool SpreadMultifaceRandomly(const FBlockDefinition& Def, const FIntVector& Pos, uint16 State);
-
-	/** VineBlock.randomTick: povijusa raste u stranu, gore i dolje */
-	void TickVine(const FIntVector& Pos, uint16 State);
-
-	/** HangingMossBlock.getTip: najnizi blok niza iste mahovine od Pos */
-	FIntVector GetHangingMossTip(const FIntVector& Pos) const;
-
-	/** animateTick cvijeta spora (cestice) i blijede visece mahovine (zvuk); true = ispustio je cestice */
-	bool AnimateFlatPlant(const FIntVector& Pos, EBlockType Type);
-
-	/** Koliko je puta blijeda viseca mahovina zasumjela (za voxel.flatplanttest) */
-	int32 PaleMossIdleSounds = 0;
-
-	// === BILJKE KOJE RASTU BEZ NEBA (VoxelWorldCavePlants.cpp, dio 6f) ===
-
-	/**
-	 * getStateForPlacement kakaa (CocoaBlock), spiljske vrijeze (GrowingPlantBlock), bambusa (BambooStalkBlock: na
-	 * podlozi mladica, na bambusu bambus) i velikog kapljicastog lista: vrsta i stanje bloka koji predmet postavi.
-	 */
-	bool GetCavePlantPlacement(const FBlockDefinition& Def, const FIntVector& Pos, const TArray<FIntVector>& Directions,
-		const FIntVector& Horizontal, EBlockType& OutType, uint16& OutState);
-
-	/**
-	 * updateShape koji mijenja vrstu ili stanje: vrh vrijeze nad vrijezom postaje tijelo i obrnuto, mladica pod
-	 * bambusom bambus, list pod listom stabljika, bambus pod starijim bambusom stari. true = blok je zamijenjen.
-	 */
-	bool UpdateCavePlantShape(const FIntVector& Pos, EBlockType Type, uint16 State);
+	// === BILJKE KOJE RASTU BEZ NEBA: kostano brasno i nagib lista (VoxelWorldCavePlants.cpp, dio 6f) ===
 
 	/** isValidBonemealTarget kakaa, vrijeza, bambusa, mladice i kapljicastih listova */
 	bool IsValidCavePlantBoneMeal(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State) const;
@@ -1633,26 +1503,8 @@ private:
 	/** performBonemeal kakaa, vrijeza, bambusa, mladice i kapljicastih listova */
 	void PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State);
 
-	/** CocoaBlock.randomTick: u 1 od 5 tickova kakao odraste za jedan */
-	void TickCocoa(const FIntVector& Pos, uint16 State);
-
-	/** GrowingPlantHeadBlock.randomTick: vrh vrijeze s vjerojatnoscu 0.1 naraste u zrak ispod sebe */
-	void TickCaveVines(const FIntVector& Pos, uint16 State);
-
-	/** BigDripleafBlock.tick: nagib lista ide dalje (unstable -> partial -> full -> none) */
-	void TickBigDripleaf(const FIntVector& Pos, uint16 State);
-
 	/** BigDripleafBlock.entityInside: likovi na tlu stoje na listu -> list se pocne naginjati */
 	void TickDripleafEntities();
-
-	/** BigDripleafBlock.setTiltAndScheduleTick: nagib, zvuk (nullptr = bez) i tick za sljedeci nagib */
-	void SetDripleafTilt(const FIntVector& Pos, uint16 State, ETilt Tilt, const TCHAR* Sound);
-
-	/** Zvucni dogadaj bloka s visinom 0.8-1.2 (branje bobica, nagib lista) */
-	void PlayCavePlantSound(const FIntVector& Pos, FName Event);
-
-	/** CaveVines.use: branje bobica desnim klikom; false = vrijeza nema bobica (klik ide dalje) */
-	bool HarvestCaveVines(const FIntVector& Pos);
 
 	/** BambooStalkBlock.getHeightAboveUpToMax / getHeightBelowUpToMax: koliko je bambusa iznad ili ispod Pos (najvise 16) */
 	int32 GetBambooHeight(const FIntVector& Pos, int32 Direction) const;
@@ -1675,11 +1527,6 @@ private:
 	/** ComposterBlock.extractProduce: kostano brasno iskoci iznad kompostista, kompostiste se isprazni */
 	void ExtractComposterProduce(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State);
 
-	/** ComposterBlock.tick: puno kompostiste (razina 7) postaje spremno (8) */
-	void TickComposter(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State);
-
-	/** FlowerPotBlock.randomTick: oko-cvijet u tegli se otvori ili zatvori po dobu dana */
-	void TickPottedEyeblossom(const FIntVector& Pos, EBlockType Type);
 
 	/** Slucajnost kompostista (Minecraftov level.random); test ga postavlja za ponovljive brojke */
 	FRandomStream ComposterRandom;
@@ -1807,17 +1654,10 @@ private:
 	/** Broj pjesama koje su krenule (za testove; headless run zvuk ne svira) */
 	int32 JukeboxSongsStarted = 0;
 
-	/** Promjene nagiba lista (vrijeme igre, polozaj, nagib) za voxel.caveplanttest */
-	TArray<TTuple<int64, FIntVector, ETilt>> DripleafTiltLog;
 
 	/** Slucajnost brasna (Minecraftov level.random); test ga postavlja za ponovljive brojke */
 	FRandomStream BoneMealRandom;
 
-	/** Vrati pritisnut gumb (ButtonBlock.tick) */
-	void ReleaseButton(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State);
-
-	/** Klik poluge i gumba (Minecraftov dogadaj bloka iz BlockUseSounds.json); bOn = ukljucivanje */
-	void PlayClickSound(const FIntVector& Pos, EBlockType Type, bool bOn);
 
 	/** Obris modela u lokalnom prostoru bloka, bez zakreta stanja: vlastiti obris modela, obris bloka, kutija oko modela ili cijela celija */
 	FBox GetModelShape(const FBlockDefinition& Def, int32 ModelIndex) const;
@@ -1842,11 +1682,14 @@ private:
 	/** Samo za voxel.ticktest: broji nasumicne tickove po celiji */
 	TMap<FIntVector, int32>* RandomTickProbe = nullptr;
 
+	/** Za testove: SetBlockStateAt javlja svaku promjenu stanja (polozaj, novo stanje) */
+	TFunction<void(const FIntVector&, uint16)> StateChangeProbe;
+
 	/** Blok je nestao: njegov sadrzaj ispada kao dropovi (bDropContents) i brise se */
 	void RemoveBlockEntityAt(const FIntVector& Pos, bool bDropContents);
 
 	/** Pucketanje vatre (Minecraft block.furnace.fire_crackle) */
-	void PlayFurnaceCrackle(const FVector& WorldLocation);
+	virtual void PlayFurnaceCrackle(const FIntVector& Pos) override;
 
 	UPROPERTY()
 	TArray<TObjectPtr<USoundBase>> FurnaceCrackleSounds;
@@ -1854,7 +1697,8 @@ private:
 	bool bFurnaceCrackleLoaded = false;
 
 	/** Stvori cesticu (0 = plamen, 1 = dim, 2 = iskra brasna) na poziciji u blokovima; Velocity je Minecraftov xa, ya, za. */
-	void SpawnBlockParticle(int32 Kind, const FVector& Position, const FVector& Velocity = FVector::ZeroVector);
+	virtual void AddParticle(int32 Kind, const FVector& Position, const FVector& Velocity = FVector::ZeroVector) override;
+	virtual int32 GetParticleCount(int32 Kind) const override { return BlockParticles[Kind].Num(); }
 
 	/** Jedan tick gibanja i starenja svih cestica. */
 	void StepBlockParticles();

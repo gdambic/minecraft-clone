@@ -1522,6 +1522,9 @@ def block_entry(jar, block_id, block, item_name, sound_group):
     # FallingBlock (pijesak, crveni pijesak): pada bez oslonca, kao sljunak
     if any(cls.endswith("FallingBlock") for cls in block["class"]):
         entry["behavior"] = "Falling"
+    # BuddingAmethystBlock: u nasumicnom ticku na susjednoj stranici nastane ili naraste pupoljak
+    if "BuddingAmethystBlock" in block["class"]:
+        entry["behavior"] = "BuddingAmethyst"
     defaults = dict(part.split("=") for part in state["state"].split(",") if part)
     properties = {k: sorted(v, key=lambda value: value != defaults.get(k))
                   for k, v in block["properties"].items() if k in ("axis", "facing")}

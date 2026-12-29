@@ -1090,7 +1090,7 @@ težine biljaka unutar 0.005), blijeda mahovina (0.348 prema 0.350), daske koje 
 
 Korak 6, dio 6e, gotov je: ružičaste latice, divlje cvijeće, lišće na tlu, blijedi mahovinasti tepih, svjetlucavi lišaj,
 povijuša, viseći korijen, blijeda viseća mahovina i cvijet spora, ukupno devet blokova. Svi su generirani iz jara, a pravila
-su prepisana iz bytecodea njihovih klasa (`VoxelWorldFlatPlants.cpp`).
+su prepisana iz bytecodea njihovih klasa (danas `MultifaceBlock.cpp` i `HangingPlantBlock.cpp`).
 
 Latice, divlje cvijeće i lišće na tlu slažu se do četiri komada u bloku (`SegmentableBlock`). Prvi komad gleda prema igraču,
 a klik istim predmetom na blok doda komad, osim uz Shift. Latice stoje na zemlji kao cvijeće, lišće na tlu na svakoj čvrstoj

@@ -4,6 +4,7 @@
 // izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "BlockBehavior.h"
 #include "BlockRegistry.h"
 #include "Engine/World.h"
 #include "FallingBlock.h"
@@ -15,15 +16,14 @@ using namespace VoxelGrid;
 
 namespace BSP = BlockStateProperties;
 
-namespace
-{
-	/** FallingBlock.getDelayAfterPlace */
-	constexpr int32 GFallingDelayTicks = 2;
-}
-
 int64 AVoxelWorld::GetGameTime() const
 {
 	return Clock ? Clock->GetGameTime() : 0;
+}
+
+int64 AVoxelWorld::GetDayTime() const
+{
+	return Clock ? Clock->GetDayTime() : 0;
 }
 
 void AVoxelWorld::RegisterGameTicks()
@@ -160,76 +160,7 @@ void AVoxelWorld::RunDueScheduledTicks()
 
 void AVoxelWorld::RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, uint16 State)
 {
-	switch (BehaviorByType[(uint16)Type])
-	{
-	case EBlockBehavior::Falling:
-		// FallingBlock.tick: pada ako je celija ispod slobodna i blok nije na dnu svijeta
-		if (Pos.Z > WorldMinZ && IsFreeForFalling(Pos + FIntVector(0, 0, -1)))
-		{
-			StartFalling(Pos);
-		}
-		break;
-
-	case EBlockBehavior::Scaffolding:
-		TickScaffolding(Pos, State);
-		break;
-
-	case EBlockBehavior::Leaves:
-		TickLeaves(Pos, State);
-		break;
-
-	case EBlockBehavior::Eyeblossom:
-		TickEyeblossom(Pos, Type, /*bLongSound=*/false);
-		break;
-
-	case EBlockBehavior::HangingMoss:
-	case EBlockBehavior::CaveVines:
-	case EBlockBehavior::CaveVinesPlant:
-	case EBlockBehavior::Bamboo:
-	case EBlockBehavior::BigDripleafStem:
-		// HangingMossBlock, GrowingPlantBlock, BambooStalkBlock i BigDripleafStemBlock.tick: bez oslonca
-		// level.destroyBlock(pos, true)
-		if (!CanBlockSurvive(Type, State, Pos))
-		{
-			DestroyBlockAt(Pos, /*bDropItems=*/true);
-		}
-		break;
-
-	case EBlockBehavior::BigDripleaf:
-		TickBigDripleaf(Pos, State);
-		break;
-
-	case EBlockBehavior::Composter:
-		if (Registry)
-		{
-			if (const FBlockDefinition* Def = Registry->GetBlockDefinition(Type))
-			{
-				TickComposter(Pos, *Def, State);
-			}
-		}
-		break;
-
-	case EBlockBehavior::DirtPath:
-		// DirtPathBlock.tick -> FarmBlock.turnToDirt: postane zemlja (bez guranja entiteta prema gore)
-		if (!DirtPathCanSurvive(Pos))
-		{
-			SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Dirt);
-		}
-		break;
-
-	case EBlockBehavior::Button:
-		if (Registry)
-		{
-			if (const FBlockDefinition* Def = Registry->GetBlockDefinition(Type))
-			{
-				ReleaseButton(Pos, *Def, State);
-			}
-		}
-		break;
-
-	default:
-		break;
-	}
+	BlockBehaviorByType[(uint16)Type]->Tick(*this, Pos, State);
 }
 
 void AVoxelWorld::StashBlockTicksOfChunk(const FIntPoint& Coord)
@@ -288,13 +219,6 @@ void AVoxelWorld::RestoreStashedBlockTicks()
 
 // === BLOKOVI KOJI PADAJU ===
 
-bool AVoxelWorld::IsFreeForFalling(const FIntVector& Pos) const
-{
-	// FallingBlock.isFree: zrak, vatra, tekucina ili blok koji se smije zamijeniti.
-	// More nije blok nego ploha, pa je celija mora u podacima zrak.
-	return GetBlockTypeAt(Pos) == EBlockType::Air;
-}
-
 void AVoxelWorld::StartFalling(const FIntVector& Pos)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
@@ -325,65 +249,12 @@ void AVoxelWorld::StartFalling(const FIntVector& Pos)
 
 void AVoxelWorld::OnBlockPlacedForTicks(const FIntVector& Pos, EBlockType Type)
 {
-	// FallingBlock.onPlace
-	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Falling)
-	{
-		ScheduleBlockTick(Pos, GFallingDelayTicks);
-	}
-	// ScaffoldingBlock.onPlace: tick za jedan tick
-	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Scaffolding)
-	{
-		ScheduleBlockTick(Pos, 1);
-	}
-	// SpawnerBlock je BaseEntityBlock: sadrzaj (i s njim kasnjenje) nastaje kad se blok postavi, pa tece od tada
-	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Spawner)
-	{
-		GetBlockEntity(Pos);
-	}
-	// ComposterBlock.onPlace: postavljeno puno kompostiste (razina 7) postaje spremno za 20 tickova
-	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Composter)
-	{
-		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-		if (Def && Def->GetValue(GetBlockStateAt(Pos), BSP::Level) == 7)
-		{
-			ScheduleBlockTick(Pos, ComposterReadyTicks);
-		}
-	}
+	BlockBehaviorByType[(uint16)Type]->OnPlace(*this, Pos, GetBlockStateAt(Pos));
 }
 
 void AVoxelWorld::OnNeighborChangedForTicks(const FIntVector& Pos, EBlockType Type, const FIntVector& From)
 {
-	// FallingBlock.updateShape: promjena bilo kojeg susjeda
-	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Falling)
-	{
-		ScheduleBlockTick(Pos, GFallingDelayTicks);
-	}
-	// ScaffoldingBlock.updateShape: tick za jedan tick
-	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Scaffolding)
-	{
-		ScheduleBlockTick(Pos, 1);
-	}
-	// LeavesBlock.updateShape: tick za jedan tick ako susjed nije deblo ili udaljenost ne odgovara
-	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Leaves)
-	{
-		const int32 Distance = GetLeafDistanceSource(From) + 1;
-		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-		if (Distance != 1 || (Def && Def->GetValue(GetBlockStateAt(Pos), BSP::Distance) != Distance))
-		{
-			ScheduleBlockTick(Pos, 1);
-		}
-	}
-	// HangingMossBlock, GrowingPlantBlock, BambooStalkBlock i BigDripleafStemBlock.updateShape: bez oslonca tick za
-	// jedan tick, koji ih razbije
-	if (BreaksOnScheduledTick(BehaviorByType[(uint16)Type]) && !CanBlockSurvive(Type, GetBlockStateAt(Pos), Pos))
-	{
-		ScheduleBlockTick(Pos, 1);
-	}
-	// DirtPathBlock.updateShape: blok iznad je postao cvrst - za jedan tick postane zemlja
-	if (BehaviorByType[(uint16)Type] == EBlockBehavior::DirtPath && !DirtPathCanSurvive(Pos))
-	{
-		ScheduleBlockTick(Pos, 1);
-	}
+	BlockBehaviorByType[(uint16)Type]->OnNeighborChanged(*this, Pos, GetBlockStateAt(Pos), From);
 }
 
 // === NASUMICNI TICK ===
@@ -475,59 +346,5 @@ void AVoxelWorld::RunRandomBlockTick(const FIntVector& Pos, EBlockType Type, uin
 		RandomTickProbe->FindOrAdd(Pos)++;
 	}
 
-	// SnowLayerBlock.randomTick: uz svjetlo blokova iznad 11 snijeg se otopi (dropResources bez alata,
-	// pa removeBlock). Ostale vrste dolaze s kasnijim koracima plana (bakar, ametist)
-	if (BehaviorByType[(uint16)Type] == EBlockBehavior::SnowLayer && GetBlockLightAt(Pos) > 11)
-	{
-		DestroyBlockAt(Pos, /*bDropItems=*/true);
-	}
-	// LeavesBlock.randomTick: lisce koje trune ispusti plijen (dropResources bez alata) i nestane
-	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Leaves && IsLeafDecaying(Type, State))
-	{
-		DestroyBlockAt(Pos, /*bDropItems=*/true);
-	}
-	// EyeblossomBlock.randomTick: otvori se ili zatvori po dobu dana
-	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Eyeblossom)
-	{
-		TickEyeblossom(Pos, Type, /*bLongSound=*/true);
-	}
-	// VineBlock.randomTick: povijusa raste
-	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Vine)
-	{
-		TickVine(Pos, State);
-	}
-	// CocoaBlock.randomTick: kakao dozrijeva; GrowingPlantHeadBlock.randomTick: vrh vrijeze raste prema dolje.
-	// Bambus, mladica i sadnice trebaju svjetlo neba, kojeg igra nema (odluka 5), pa sami ne rastu
-	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::Cocoa)
-	{
-		TickCocoa(Pos, State);
-	}
-	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::CaveVines)
-	{
-		TickCaveVines(Pos, State);
-	}
-	// BuddingAmethystBlock.randomTick: na susjednoj stranici nastane ili naraste pupoljak ametista
-	else if (Type == EBlockType::BuddingAmethyst)
-	{
-		TickBuddingAmethyst(Pos);
-	}
-	// FlowerPotBlock.randomTick: oko-cvijet u tegli (ostale tegle nemaju nasumicni tick)
-	else if (BehaviorByType[(uint16)Type] == EBlockBehavior::FlowerPot)
-	{
-		TickPottedEyeblossom(Pos, Type);
-	}
-	// WeatheringCopper*.randomTick: bakar oksidira (ChangeOverTimeBlock.changeOverTime). Vrata samo donjom polovicom
-	// (WeatheringCopperDoorBlock), skrinja samo lijevom ili jednostrukom polovicom i dok nije otvorena
-	// (WeatheringCopperChestBlock); druga polovica zatim postane isti blok
-	else if (const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-		Def && Def->WeatheringNext != EBlockType::Air)
-	{
-		const bool bDoorUpper = Def->Behavior == EBlockBehavior::Door && Def->GetValue(State, BSP::DoubleBlockHalf) != EDoubleBlockHalf::Lower;
-		const bool bChestSkipped = Def->Behavior == EBlockBehavior::Chest
-			&& (Def->GetValue(State, BSP::ChestType) == EChestType::Right || ContainerOpeners.Contains(Pos));
-		if (!bDoorUpper && !bChestSkipped)
-		{
-			TickWeathering(Pos, *Def);
-		}
-	}
+	BlockBehaviorByType[(uint16)Type]->RandomTick(*this, Pos, State, BlockTickRandom);
 }

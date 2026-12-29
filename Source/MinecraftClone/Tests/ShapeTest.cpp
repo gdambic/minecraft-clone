@@ -7,6 +7,7 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BlockRegistry.h"
+#include "FaceAttachedBlock.h"
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
@@ -196,9 +197,10 @@ float FShapeTest::Run(const TArray<FString>& Args)
 		World->GetClock()->StepServerTick();
 		const FString After = Property(Pos, TEXT("powered"));
 		World->DestroyBlockAt(Pos, false);
-		Check(bPlaced && Def && Def->PressTicks == 30 && Before == TEXT("true") && After == TEXT("false"),
+		const int32 PressTicks = Def && Def->Behavior == EBlockBehavior::Button ? static_cast<const FButtonBlock&>(Def->GetBehavior()).GetPressTicks() : -1;
+		Check(bPlaced && PressTicks == 30 && Before == TEXT("true") && After == TEXT("false"),
 			FString::Printf(TEXT("hrastov gumb: pressTicks %d (30), nakon 29 tickova %s, nakon 30 %s (true, false)"),
-				Def ? Def->PressTicks : -1, *Before, *After));
+				PressTicks, *Before, *After));
 	}
 
 	// 6. Recepti iz jara: sest ploca od tri daske, tri tepiha od dvije vune, gumb od jedne daske

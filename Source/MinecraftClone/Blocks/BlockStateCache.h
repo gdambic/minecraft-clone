@@ -25,6 +25,7 @@ struct MINECRAFTCLONE_API FBlockStateCache
 	uint8 Emission[VoxelGrid::MaxBlockTypes];          // razina svjetla koju blok daje
 	bool bStateTransform[VoxelGrid::MaxBlockTypes];    // stanje bloka zakrece model ili je model pomaknut po polozaju
 	EBlockBehavior Behavior[VoxelGrid::MaxBlockTypes];
+	const FBlockBehavior* Behaviors[VoxelGrid::MaxBlockTypes];  // ponasanje vrste; vrsta bez definicije ima osnovu
 	bool bRandomTicks[VoxelGrid::MaxBlockTypes];       // reagira na nasumicni tick (JSON "randomTicks")
 	bool bAnyRandomTicks = false;
 

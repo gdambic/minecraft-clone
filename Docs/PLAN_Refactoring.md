@@ -327,7 +327,19 @@ virtualni pozivi, a operacije pojedinih blokova (`RingBellAt`, `UseBlockWithStac
 svijeta. Ponašanja se sele skupinu po skupinu: oslonac (baklje, gumbi, poluge, ljestve, tepih), spajanje (ograde,
 zidovi, ploče, stepenice), vrata i poklopci, biljke, spremnici, padajući blokovi, bakar, ostalo. Datoteke
 `VoxelWorld<Funkcija>.cpp` postaju datoteke ponašanja u mapi `Blocks/`. Enum `EBlockBehavior` ostaje samo kao ključ za
-odabir klase iz JSON-a.
+odabir klase iz JSON-a. Pri izvedbi: osnova je `FBlockBehavior` u `Blocks/BlockBehavior.h` s Minecraftovim imenima metoda
+(`CanSurvive`, `GetStateForPlacement`, `UpdateShape`, `SetPlacedBy`, `OnPlace`, `OnNeighborChanged`, `Tick`, `RandomTick`,
+`AnimateTick`, `UseWithoutItem`, `CanBeReplaced`), a ponašanja dobivaju svijet samo kroz `IVoxelLevelReader` i
+`IVoxelLevelAccessor`, koja su zato narasla za ono što su pravila tražila (oslonac stranice, zvukovi, čestice, slučajnost
+tickova, padanje). Instancu po vrsti pravi `FBlockBehavior::Create`, a svijet je čita iz predmemorije stanja.
+`UpdateShape` vraća vrstu i stanje, pa promjena vrste (bakrena škrinja) i lom (zrak) idu istim putem. Klase su
+grupirane po Minecraftovim roditeljskim klasama u 21 datoteci (npr. `CrossCollisionBlock.h` za ograde, rešetke i zidove,
+`ContainerBlock.h` za spremnike), a `VoxelWorldAmethyst.cpp` i `VoxelWorldFlatPlants.cpp` su obrisani. Pupajući ametist
+dobio je vlastitu vrijednost `BuddingAmethyst` na kraju enuma. Nijedan `switch` po `EBlockBehavior` nije ostao izvan
+testa građevina. U svijetu ostaju usporedbe vrste koje pripadaju kasnijim koracima: otvaranje spremnika, police, gramofon,
+posuda i zvono (`UseBlockWithStack`, `RingBellAt`) čekaju korak 8, skela i smjer zidnog visećeg znaka pri postavljanju
+korak 9, a sluz i paučina su pravila kretanja lika (korak 13). Koštano brašno i nagib kapljičastog lista pod likom
+ostali su u svijetu.
 
 **Korak 8: sadržaj bloka.** Polimorfna hijerarhija sadržaja, koju stvara ponašanje bloka. `FInventorySlot` seli u svoje
 zaglavlje (Minecraftov `ItemStack`). Pet funkcija `Tick...` i `Sync...` iz `AVoxelWorld::Tick` prelazi u tick i prikaz

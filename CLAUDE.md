@@ -389,6 +389,7 @@ proces se nakon testova sam ugasi da se log flusha.
 | `FCaveGenerator` | Špilje po Minecraftovim formulama (dvorane, tuneli, uski prolazi, ulazi); čista funkcija seeda i koordinata (`CaveGenerator.h`) |
 | `FUndergroundGenerator` | Slojevi kamena (Bedrock, Deepslate) i nakupine kamena i ruda - port Minecraftovog `OreFeature` (`UndergroundGenerator.h`) |
 | `FVegetationGenerator` | Biljke na površini po `Vegetation.json` - port `RandomPatchFeature` i `placed_feature` lanca, `SimplexNoise` za broj nakupina (`VegetationGenerator.h`) |
+| `FBlockBehavior` | Ponašanje bloka (Minecraftova klasa `Block`): jedna instanca po vrsti, bira je `behavior` iz `Blocks.json` (`FBlockBehavior::Create` u `BlockBehavior.cpp`); oslonac, stanje pri postavljanju, stanje po susjedima, tickovi, desni klik bez predmeta. Podklase su u `Blocks/` po Minecraftovim klasama (`TorchBlock.h`, `DoorBlock.h`, `ContainerBlock.h`...), a svijet vide samo kroz `IVoxelLevelReader/Accessor` |
 | `UBlockLightReceiverComponent` | Svjetlo baklje na stvorenjima, dropovima i igraču: svjetlinu ćelije vlasnika upisuje u parametre `LightFallbackPos/Neg` njegovih materijala |
 | `AFallingBlock` | Blok koji pada (šljunak): privremeni objekt umjesto bloka, korake mu daje tick blokova u `AVoxelWorld` |
 | `UBowComponent` | Luk na liku (Minecraftov BowItem): desna tipka napinje, puštanje ispali strijelu jačine iz tickova napinjanja; usporava kretanje i sužava vidno polje (Docs/PLAN_Bow.md) |
@@ -451,7 +452,7 @@ Source/MinecraftClone/
 ├── MinecraftClone.Build.cs   # Build configuration
 ├── World/                    # AVoxelWorld i njegove jezgrene datoteke, chunk, konstante, streaming, svjetlo, voda, navigacija, doba dana
 ├── Generation/               # Generacija svijeta: teren, biomi, špilje, podzemlje, stabla, biljke
-├── Blocks/                   # Registar i definicije blokova, modeli, plijen, sadržaj bloka, VoxelWorld<Blok>.cpp po vrsti bloka
+├── Blocks/                   # Registar i definicije blokova, ponašanja blokova (<Ime>Block.h), modeli, plijen, sadržaj bloka; VoxelWorld<Funkcija>.cpp za ono što još nije prešlo u ponašanja
 ├── Items/                    # Predmeti, drop, ekstrudirani mesh, podaci alata, recepti
 ├── Inventory/                # UInventoryComponent
 ├── UI/                       # Widgeti i prozori

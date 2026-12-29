@@ -1,7 +1,6 @@
-// Skela (Docs/PLAN_AllBlocks.md, dio 4e2): udaljenost do oslonca, tick, pad i pod koji skela daje liku,
-// prepisano iz bytecodea ScaffoldingBlock, ScaffoldingBlockItem i LivingEntity.handleOnClimbable. Pod pod
-// nogama primjenjuje UVoxelCharacterMovement, test je u Tests/ScaffoldTest.cpp. Dio AVoxelWorld-a izdvojen u
-// zasebnu datoteku.
+// Skela (Docs/PLAN_AllBlocks.md, dio 4e2): pod koji skela daje liku, prepisano iz bytecodea ScaffoldingBlock i
+// LivingEntity.handleOnClimbable; udaljenost, tick i pad su u GroundBlock.cpp. Pod pod nogama primjenjuje
+// UVoxelCharacterMovement, test je u Tests/ScaffoldTest.cpp. Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
 #include "BlockRegistry.h"
@@ -9,90 +8,6 @@
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
-
-namespace
-{
-	/** ScaffoldingBlock: udaljenost 7 znaci bez oslonca */
-	constexpr int32 GMaxScaffoldingDistance = 7;
-}
-
-int32 AVoxelWorld::GetScaffoldingDistance(const FIntVector& Pos) const
-{
-	const auto DistanceOf = [this](const FIntVector& At)
-	{
-		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(GetBlockTypeAt(At)) : nullptr;
-		return Def ? Def->GetValue(GetBlockStateAt(At), BSP::Distance) : GMaxScaffoldingDistance;
-	};
-
-	// Skela ispod daje svoju udaljenost; puna gornja stranica bloka ispod daje 0
-	const FIntVector Below = Pos + FIntVector(0, 0, -1);
-	int32 Distance = GMaxScaffoldingDistance;
-	if (BehaviorByType[(uint16)GetBlockTypeAt(Below)] == EBlockBehavior::Scaffolding)
-	{
-		Distance = DistanceOf(Below);
-	}
-	else if (IsFaceSturdy(Below, FIntVector(0, 0, 1)))
-	{
-		return 0;
-	}
-
-	// Vodoravni susjedi redom (Direction.Plane.HORIZONTAL): susjedna skela + 1; 1 je najmanje sto moze biti
-	static const FIntVector Horizontal[4] = { FIntVector(0, -1, 0), FIntVector(1, 0, 0), FIntVector(0, 1, 0), FIntVector(-1, 0, 0) };
-	for (const FIntVector& Direction : Horizontal)
-	{
-		const FIntVector Neighbor = Pos + Direction;
-		if (BehaviorByType[(uint16)GetBlockTypeAt(Neighbor)] != EBlockBehavior::Scaffolding)
-		{
-			continue;
-		}
-		Distance = FMath::Min(Distance, DistanceOf(Neighbor) + 1);
-		if (Distance == 1)
-		{
-			break;
-		}
-	}
-	return Distance;
-}
-
-bool AVoxelWorld::IsScaffoldingBottom(const FIntVector& Pos, int32 Distance) const
-{
-	// ScaffoldingBlock.isBottom: distance > 0 i blok ispod nije skela
-	return Distance > 0 && BehaviorByType[(uint16)GetBlockTypeAt(Pos + FIntVector(0, 0, -1))] != EBlockBehavior::Scaffolding;
-}
-
-void AVoxelWorld::TickScaffolding(const FIntVector& Pos, uint16 State)
-{
-	const EBlockType Type = GetBlockTypeAt(Pos);
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (!Def)
-	{
-		return;
-	}
-	// ScaffoldingBlock.tick: nova udaljenost i bottom. Na 7 skela koja je vec bila na 7 postane blok
-	// koji pada (FallingBlockEntity.fall), a ostala se razbije s plijenom (destroyBlock(pos, true))
-	const int32 Distance = GetScaffoldingDistance(Pos);
-	uint16 NewState = Def->SetValue(State, BSP::Distance, Distance);
-	NewState = Def->SetValue(NewState, BSP::Bottom, IsScaffoldingBottom(Pos, Distance));
-	if (Distance == GMaxScaffoldingDistance)
-	{
-		if (Def->GetValue(State, BSP::Distance) == GMaxScaffoldingDistance)
-		{
-			SetBlockStateAt(Pos, NewState);
-			StartFalling(Pos);
-		}
-		else
-		{
-			DestroyBlockAt(Pos, /*bDropItems=*/true);
-		}
-		return;
-	}
-	if (NewState != State)
-	{
-		// setBlock s obavijesti susjedima: njihov updateShape im zakaze tick
-		SetBlockStateAt(Pos, NewState);
-		NotifyNeighborsChanged(Pos);
-	}
-}
 
 float AVoxelWorld::FindScaffoldingFloorZ(const FVector& Feet, float Radius, bool bDescending, float MinZ) const
 {

@@ -8,6 +8,7 @@
 
 #include "BlockMiningComponent.h"
 #include "BlockRegistry.h"
+#include "BlockBehavior.h"
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
@@ -35,6 +36,9 @@ protected:
 private:
 	/** Stopala igraca 2.5 s nakon pada na list (kad je list vec nagnut do kraja) */
 	float FeetAfterFull = 0.f;
+
+	/** Promjene nagiba lista (vrijeme igre, polozaj, nagib) iz sonde promjena stanja svijeta */
+	TArray<TTuple<int64, FIntVector, ETilt>> TiltLog;
 };
 
 static TVoxelTestCommand<FCavePlantTest> GCavePlantTestCommand(
@@ -235,7 +239,7 @@ float FCavePlantTest::Run(const TArray<FString>& Args)
 		for (int32 Attempt = 0; Attempt < 2000; Attempt++)
 		{
 			World->SetBlockStateAt(CocoaLog + East, Young);
-			World->TickCocoa(CocoaLog + East, Young);
+			Cocoa->GetBehavior().RandomTick(*World, CocoaLog + East, Young, World->BlockTickRandom);
 			Grown += Property(CocoaLog + East, TEXT("age")) == TEXT("1") ? 1 : 0;
 		}
 		World->SetBlockStateAt(CocoaLog + East, Young);
@@ -283,7 +287,7 @@ float FCavePlantTest::Run(const TArray<FString>& Args)
 		for (int32 Attempt = 0; Attempt < 2000; Attempt++)
 		{
 			World->SetBlockType(Head.X, Head.Y, Head.Z, EBlockType::CaveVines, Fresh);
-			World->TickCaveVines(Head, Fresh);
+			Def(EBlockType::CaveVines)->GetBehavior().RandomTick(*World, Head, Fresh, World->BlockTickRandom);
 			if (World->GetBlockTypeAt(Head - Up) == EBlockType::CaveVines)
 			{
 				Grown++;
@@ -296,7 +300,7 @@ float FCavePlantTest::Run(const TArray<FString>& Args)
 		World->SetBlockType(Head.X, Head.Y, Head.Z, EBlockType::CaveVines, Old);
 		for (int32 Attempt = 0; Attempt < 200; Attempt++)
 		{
-			World->TickCaveVines(Head, Old);
+			Def(EBlockType::CaveVines)->GetBehavior().RandomTick(*World, Head, Old, World->BlockTickRandom);
 		}
 		const bool bOldStill = World->GetBlockTypeAt(Head - Up) == EBlockType::Air;
 		Check(Grown >= 155 && Grown <= 245 && WithBerries >= 8 && WithBerries <= 40 && bChainOk && bOldStill,
@@ -537,7 +541,14 @@ float FCavePlantTest::Run(const TArray<FString>& Args)
 	Player->SetActorLocation(FVector(LeafCenter.X, LeafCenter.Y, LeafTop + HalfHeight + 20.f), false, nullptr, ETeleportType::TeleportPhysics);
 	Player->GetCharacterMovement()->Velocity = FVector::ZeroVector;
 	Player->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
-	World->DripleafTiltLog.Reset();
+	TiltLog.Reset();
+	World->StateChangeProbe = [this, World, Leaf](const FIntVector& Pos, uint16 NewState)
+	{
+		if (Pos == Leaf && World->GetBlockTypeAt(Pos) == EBlockType::BigDripleaf)
+		{
+			TiltLog.Add(MakeTuple(World->GetGameTime(), Pos, Registry->GetBlockDefinition(EBlockType::BigDripleaf)->GetValue(NewState, BSP::Tilt)));
+		}
+	};
 
 	Schedule(2.5f, [this, HalfHeight]()
 	{
@@ -550,7 +561,8 @@ float FCavePlantTest::Run(const TArray<FString>& Args)
 	{
 		FString Sequence;
 		int64 First = -1;
-		for (const TTuple<int64, FIntVector, ETilt>& Entry : World->DripleafTiltLog)
+		World->StateChangeProbe = nullptr;
+		for (const TTuple<int64, FIntVector, ETilt>& Entry : TiltLog)
 		{
 			if (Entry.Get<1>() != Leaf)
 			{

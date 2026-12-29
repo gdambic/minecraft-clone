@@ -1,12 +1,12 @@
 // Biljke koje rastu bez neba (Docs/PLAN_AllBlocks.md, korak 6, dio 6f): kakao (CocoaBlock), spiljske vrijeze
 // (CaveVinesBlock, CaveVinesPlantBlock s GrowingPlantHeadBlock i GrowingPlantBodyBlock), bambus i mladica bambusa
 // (BambooStalkBlock, BambooSaplingBlock), veliki kapljicasti list i stabljika (BigDripleafBlock, BigDripleafStemBlock)
-// te mali kapljicasti list (SmallDripleafBlock). Prepisano iz bytecodea 1.21.11. Oslonac je u CanBlockSurvive,
-// a ovdje su postavljanje, promjene vrste po susjedima (updateShape), nasumicni i odgodeni tickovi, kostano
-// brasno, branje bobica i nagib lista pod likom. Dio AVoxelWorld-a izdvojen u zasebnu datoteku; test je u
-// Tests/CavePlantTest.cpp.
+// te mali kapljicasti list (SmallDripleafBlock). Prepisano iz bytecodea 1.21.11. Ponasanja su u CavePlantBlock.cpp, a
+// ovdje su kostano brasno i nagib lista pod likom (entityInside). Dio AVoxelWorld-a izdvojen u zasebnu datoteku; test
+// je u Tests/CavePlantTest.cpp.
 
 #include "VoxelWorld.h"
+#include "CavePlantBlock.h"
 #include "Block.h"
 #include "BlockRegistry.h"
 #include "Components/CapsuleComponent.h"
@@ -25,284 +25,12 @@ namespace BSP = BlockStateProperties;
 
 namespace
 {
-	/** GrowingPlantHeadBlock.MAX_AGE */
-	constexpr int32 GCaveVinesMaxAge = 25;
-
-	/** CaveVinesBlock: konstruktor zadaje growPerTickProbability 0.1, a getGrowIntoState bobice s 0.11 */
-	constexpr double GCaveVinesGrowChance = 0.1;
-	constexpr float GCaveVinesBerryChance = 0.11f;
-
 	/** BambooStalkBlock.MAX_HEIGHT */
 	constexpr int32 GBambooMaxHeight = 16;
 
 	/** BigDripleafBlock.canEntityTilt: lik stoji iznad 11 / 16 bloka */
 	constexpr double GDripleafTiltHeight = 0.6875;
 
-	/** BigDripleafBlock.DELAY_UNTIL_NEXT_TILT_STATE: unstable 10, partial 10, full 100, none -1 (nema ticka) */
-	int32 TiltDelay(ETilt Tilt)
-	{
-		return Tilt == ETilt::Unstable || Tilt == ETilt::Partial ? 10 : Tilt == ETilt::Full ? 100 : -1;
-	}
-
-	bool IsCaveVines(EBlockType Type)
-	{
-		return Type == EBlockType::CaveVines || Type == EBlockType::CaveVinesPlant;
-	}
-}
-
-bool AVoxelWorld::GetCavePlantPlacement(const FBlockDefinition& Def, const FIntVector& Pos, const TArray<FIntVector>& Directions,
-	const FIntVector& Horizontal, EBlockType& OutType, uint16& OutState)
-{
-	if (!Registry)
-	{
-		return false;
-	}
-	const FIntVector Up(0, 0, 1);
-	OutType = Def.BlockType;
-	OutState = 0;
-	switch (Def.Behavior)
-	{
-	case EBlockBehavior::Cocoa:
-		// CocoaBlock.getStateForPlacement: prvi vodoravni smjer s popisa (najblizi pogledu, kliknuta stranica prva)
-		// u kojem kakao opstaje; facing pokazuje prema deblu
-		for (const FIntVector& Direction : Directions)
-		{
-			if (Direction.Z != 0)
-			{
-				continue;
-			}
-			const uint16 Candidate = Def.SetValue(0, BSP::Facing, Direction);
-			if (CanBlockSurvive(Def.BlockType, Candidate, Pos))
-			{
-				OutState = Candidate;
-				return true;
-			}
-		}
-		return false;
-
-	case EBlockBehavior::CaveVines:
-		// GrowingPlantBlock.getStateForPlacement: ispod je vrijeza -> tijelo; inace vrh s nasumicnom starosti
-		// (GrowingPlantHeadBlock.getStateForPlacement: nextInt(25))
-		if (IsCaveVines(GetBlockTypeAt(Pos - Up)))
-		{
-			OutType = EBlockType::CaveVinesPlant;
-			return true;
-		}
-		OutState = Def.SetValue(0, BSP::Age, BlockTickRandom.RandHelper(GCaveVinesMaxAge));
-		return true;
-
-	case EBlockBehavior::Bamboo:
-	{
-		// BambooStalkBlock.getStateForPlacement: na mladici bambus starosti 0, na bambusu bambus starosti 1 ako je
-		// donji star, ispod bambusa bambus njegove starosti, inace mladica; bez podloge nista
-		const EBlockType Below = GetBlockTypeAt(Pos - Up);
-		if (!Registry->HasBlockTag(Below, TEXT("bamboo_plantable_on")))
-		{
-			return false;
-		}
-		const auto Age = [this, &Def](const FIntVector& At) { return Def.GetValue(GetBlockStateAt(At), BSP::Age); };
-		if (Below == EBlockType::BambooSapling)
-		{
-			return true;
-		}
-		if (Below == Def.BlockType)
-		{
-			OutState = Def.SetValue(0, BSP::Age, Age(Pos - Up) != 0 ? 1 : 0);
-			return true;
-		}
-		if (GetBlockTypeAt(Pos + Up) == Def.BlockType)
-		{
-			OutState = Def.SetValue(0, BSP::Age, Age(Pos + Up));
-			return true;
-		}
-		OutType = EBlockType::BambooSapling;
-		return true;
-	}
-
-	case EBlockBehavior::BigDripleaf:
-	{
-		// BigDripleafBlock.getStateForPlacement: na listu ili stabljici preuzme njihov smjer, inace gleda prema igracu
-		const EBlockType Below = GetBlockTypeAt(Pos - Up);
-		const FBlockDefinition* BelowDef = Registry->GetBlockDefinition(Below);
-		const bool bOnDripleaf = BelowDef && (BelowDef->Behavior == EBlockBehavior::BigDripleaf || BelowDef->Behavior == EBlockBehavior::BigDripleafStem);
-		const FIntVector Facing = bOnDripleaf ? BelowDef->GetValue(GetBlockStateAt(Pos - Up), BSP::Facing) : Horizontal * -1;
-		OutState = Def.SetValue(0, BSP::Facing, Facing);
-		return true;
-	}
-
-	default:
-		return false;
-	}
-}
-
-bool AVoxelWorld::UpdateCavePlantShape(const FIntVector& Pos, EBlockType Type, uint16 State)
-{
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (!Def)
-	{
-		return false;
-	}
-	const FIntVector Up(0, 0, 1);
-	const EBlockType Above = GetBlockTypeAt(Pos + Up);
-	const EBlockType Below = GetBlockTypeAt(Pos - Up);
-	const bool bBerries = Def->GetOptionalValue(State, BSP::Berries).Get(false);
-	switch (Def->Behavior)
-	{
-	case EBlockBehavior::CaveVines:
-	{
-		// GrowingPlantHeadBlock.updateShape: ispod je vrijeza -> tijelo s bobicama vrha (updateBodyAfterConvertedFromHead)
-		if (!IsCaveVines(Below))
-		{
-			return false;
-		}
-		const FBlockDefinition* Body = Registry->GetBlockDefinition(EBlockType::CaveVinesPlant);
-		SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::CaveVinesPlant, Body ? Body->SetValue(0, BSP::Berries, bBerries) : 0);
-		return true;
-	}
-
-	case EBlockBehavior::CaveVinesPlant:
-	{
-		// GrowingPlantBodyBlock.updateShape: ispod nije vrijeza -> vrh nasumicne starosti s bobicama tijela
-		// (updateHeadAfterConvertedFromBody)
-		if (IsCaveVines(Below))
-		{
-			return false;
-		}
-		const FBlockDefinition* Head = Registry->GetBlockDefinition(EBlockType::CaveVines);
-		uint16 HeadState = Head ? Head->SetValue(0, BSP::Age, BlockTickRandom.RandHelper(GCaveVinesMaxAge)) : 0;
-		HeadState = Head ? Head->SetValue(HeadState, BSP::Berries, bBerries) : 0;
-		SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::CaveVines, HeadState);
-		return true;
-	}
-
-	case EBlockBehavior::BambooSapling:
-		// BambooSaplingBlock.updateShape: bambus iznad -> mladica postane bambus (zadano stanje)
-		if (Above != EBlockType::Bamboo)
-		{
-			return false;
-		}
-		SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Bamboo, 0);
-		return true;
-
-	case EBlockBehavior::Bamboo:
-	{
-		// BambooStalkBlock.updateShape: bambus iznad je stariji -> ovaj odraste (state.cycle(AGE))
-		if (Above != Type || Def->GetValue(State, BSP::Age) != 0 || Def->GetValue(GetBlockStateAt(Pos + Up), BSP::Age) == 0)
-		{
-			return false;
-		}
-		if (SetBlockStateAt(Pos, Def->SetValue(State, BSP::Age, 1)))
-		{
-			NotifyNeighborsChanged(Pos);
-		}
-		return true;
-	}
-
-	case EBlockBehavior::BigDripleaf:
-	{
-		// BigDripleafBlock.updateShape: list iznad -> ovaj postane stabljika istog smjera (withPropertiesOf)
-		if (Above != Type)
-		{
-			return false;
-		}
-		const FBlockDefinition* Stem = Registry->GetBlockDefinition(EBlockType::BigDripleafStem);
-		SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::BigDripleafStem,
-			Stem ? Stem->SetValue(0, BSP::Facing, Def->GetValue(State, BSP::Facing)) : 0);
-		return true;
-	}
-
-	default:
-		return false;
-	}
-}
-
-void AVoxelWorld::TickCocoa(const FIntVector& Pos, uint16 State)
-{
-	// CocoaBlock.randomTick: level.random.nextInt(5) == 0 i age < 2 -> age + 1 (setBlock s flagom 2, bez obavijesti)
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(EBlockType::Cocoa) : nullptr;
-	if (!Def || BlockTickRandom.RandHelper(5) != 0)
-	{
-		return;
-	}
-	const int32 Age = Def->GetValue(State, BSP::Age);
-	if (Age < 2)
-	{
-		SetBlockStateAt(Pos, Def->SetValue(State, BSP::Age, Age + 1));
-	}
-}
-
-void AVoxelWorld::TickCaveVines(const FIntVector& Pos, uint16 State)
-{
-	// GrowingPlantHeadBlock.randomTick: age < 25 i nextDouble() < 0.1 -> u zrak ispod (canGrowInto: isAir) dode vrh
-	// starosti age + 1 (getGrowIntoState: cycle), a CaveVinesBlock mu doda bobice s 0.11 (setBlockAndUpdate). Stari
-	// vrh tada postane tijelo (updateShape).
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(EBlockType::CaveVines) : nullptr;
-	if (!Def)
-	{
-		return;
-	}
-	const int32 Age = Def->GetValue(State, BSP::Age);
-	if (Age >= GCaveVinesMaxAge || BlockTickRandom.FRand() >= GCaveVinesGrowChance)
-	{
-		return;
-	}
-	const FIntVector Below = Pos - FIntVector(0, 0, 1);
-	if (!IsValidZ(Below.Z) || GetBlockTypeAt(Below) != EBlockType::Air)
-	{
-		return;
-	}
-	uint16 Grown = Def->SetValue(State, BSP::Age, Age + 1);
-	Grown = Def->SetValue(Grown, BSP::Berries, BlockTickRandom.FRand() < GCaveVinesBerryChance);
-	SetBlockType(Below.X, Below.Y, Below.Z, EBlockType::CaveVines, Grown);
-}
-
-void AVoxelWorld::PlayCavePlantSound(const FIntVector& Pos, FName Event)
-{
-	// Level.playSound s visinom Mth.randomBetween(random, 0.8, 1.2) (CaveVines.use, BigDripleafBlock.playTiltSound);
-	// visina i glasnoca samplea iz sounds.json se mnoze s njom
-	float Volume = 1.f;
-	float Pitch = 1.f;
-	if (USoundBase* Sound = Registry ? Registry->GetEventSound(Event, Volume, Pitch) : nullptr)
-	{
-		UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), Volume, Pitch * FMath::FRandRange(0.8f, 1.2f));
-	}
-}
-
-bool AVoxelWorld::HarvestCaveVines(const FIntVector& Pos)
-{
-	// CaveVines.use: s bobicama plijen tablice harvest/cave_vine (Block.popResource), zvuk branja i berries=false
-	// (setBlock s flagom 2); bez bobica PASS
-	const EBlockType Type = GetBlockTypeAt(Pos);
-	const FBlockDefinition* Def = Registry && IsCaveVines(Type) ? Registry->GetBlockDefinition(Type) : nullptr;
-	const uint16 State = GetBlockStateAt(Pos);
-	if (!Def || !Def->GetValue(State, BSP::Berries))
-	{
-		return false;
-	}
-	if (const FLootTable* Table = Registry->GetHarvestLootTable(TEXT("cave_vine")))
-	{
-		FRandomStream Random(FMath::Rand());
-		FLootContext Context;
-		Context.Block = Type;
-		Context.State = State;
-		Context.BlockDef = Def;
-		Context.bHasEntity = true;
-		Context.Random = &Random;
-		TArray<FLootDrop> Drops;
-		Table->GetRandomItems(Context, Drops);
-		const float Jitter = BlockSize * 0.25f;
-		for (const FLootDrop& Drop : Drops)
-		{
-			for (int32 Index = 0; Index < Drop.Count; Index++)
-			{
-				AItemDrop::SpawnItemDrop(this, Drop.Item, GridToWorld(Pos.X, Pos.Y, Pos.Z)
-					+ FVector(FMath::FRandRange(-Jitter, Jitter), FMath::FRandRange(-Jitter, Jitter), FMath::FRandRange(-Jitter, Jitter)));
-			}
-		}
-	}
-	PlayCavePlantSound(Pos, TEXT("block.cave_vines.pick_berries"));
-	SetBlockStateAt(Pos, Def->SetValue(State, BSP::Berries, false));
-	return true;
 }
 
 int32 AVoxelWorld::GetBambooHeight(const FIntVector& Pos, int32 Direction) const
@@ -549,51 +277,6 @@ void AVoxelWorld::PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDe
 	}
 }
 
-void AVoxelWorld::SetDripleafTilt(const FIntVector& Pos, uint16 State, ETilt Tilt, const TCHAR* Sound)
-{
-	// BigDripleafBlock.setTiltAndScheduleTick: nagib (setBlock s flagom 2), zvuk ako ga ima, tick za sljedeci nagib
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(EBlockType::BigDripleaf) : nullptr;
-	if (!Def)
-	{
-		return;
-	}
-	SetBlockStateAt(Pos, Def->SetValue(State, BSP::Tilt, Tilt));
-	DripleafTiltLog.Add(MakeTuple(GetGameTime(), Pos, Tilt));
-	if (Sound)
-	{
-		PlayCavePlantSound(Pos, Sound);
-	}
-	const int32 Delay = TiltDelay(Tilt);
-	if (Delay > 0)
-	{
-		ScheduleBlockTick(Pos, Delay);
-	}
-}
-
-void AVoxelWorld::TickBigDripleaf(const FIntVector& Pos, uint16 State)
-{
-	// BigDripleafBlock.tick (bez redstonea): unstable -> partial i partial -> full uz zvuk naginjanja, full -> none
-	// (resetTilt: zvuk podizanja)
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(EBlockType::BigDripleaf) : nullptr;
-	if (!Def)
-	{
-		return;
-	}
-	const ETilt Tilt = Def->GetValue(State, BSP::Tilt);
-	if (Tilt == ETilt::Unstable)
-	{
-		SetDripleafTilt(Pos, State, ETilt::Partial, TEXT("block.big_dripleaf.tilt_down"));
-	}
-	else if (Tilt == ETilt::Partial)
-	{
-		SetDripleafTilt(Pos, State, ETilt::Full, TEXT("block.big_dripleaf.tilt_down"));
-	}
-	else if (Tilt == ETilt::Full)
-	{
-		SetDripleafTilt(Pos, State, ETilt::None, TEXT("block.big_dripleaf.tilt_up"));
-	}
-}
-
 void AVoxelWorld::TickDripleafEntities()
 {
 	// BigDripleafBlock.entityInside za svaki lik (Entity.checkInsideBlocks: celije koje dodiruje njegova kutija,
@@ -636,7 +319,7 @@ void AVoxelWorld::TickDripleafEntities()
 					const double CellBottom = GridToWorld(X, Y, Z).Z - BlockSize * 0.5;
 					if (Def->GetValue(State, BSP::Tilt) == ETilt::None && (Feet - CellBottom) / BlockSize > GDripleafTiltHeight)
 					{
-						SetDripleafTilt(Cell, State, ETilt::Unstable, nullptr);
+						static_cast<const FBigDripleafBlock&>(Def->GetBehavior()).SetTilt(*this, Cell, State, ETilt::Unstable, nullptr);
 					}
 				}
 			}

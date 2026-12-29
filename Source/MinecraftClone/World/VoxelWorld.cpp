@@ -2809,6 +2809,10 @@ bool AVoxelWorld::SetBlockStateAt(FIntVector GridPosition, uint16 NewState)
 	{
 		return false;
 	}
+	if (StateChangeProbe)
+	{
+		StateChangeProbe(GridPosition, NewState);
+	}
 	UpdateLightForBlockChange(GridPosition, Type, NewState);
 
 	// Izgled: promovirani actor dobiva zakret i inacicu kroz parametar, instanca se stvara iznova
@@ -3199,6 +3203,7 @@ void AVoxelWorld::BindStateCache(const FBlockStateCache& Cache)
 	EmissionByType = Cache.Emission;
 	bStateTransformByType = Cache.bStateTransform;
 	BehaviorByType = Cache.Behavior;
+	BlockBehaviorByType = Cache.Behaviors;
 	StateEmissionByType = Cache.StateEmission;
 	StateVariantByType = Cache.StateVariant;
 	StateRotationByType = Cache.StateRotation;

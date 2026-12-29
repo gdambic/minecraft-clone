@@ -388,7 +388,7 @@ void AVoxelWorld::SyncJukeboxAudio()
 
 void AVoxelWorld::SpawnNoteParticle(const FVector& Position, float NotePitch)
 {
-	SpawnBlockParticle(NoteParticleKind, Position);
+	AddParticle(NoteParticleKind, Position);
 	if (BlockParticles[NoteParticleKind].Num() > 0)
 	{
 		// NoteParticle: boja po visini tona, max(0, sin((pitch + k / 3) * 2pi) * 0.65 + 0.35)

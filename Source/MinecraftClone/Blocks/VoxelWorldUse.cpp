@@ -3,7 +3,9 @@
 // zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "BlockBehavior.h"
 #include "BlockRegistry.h"
+#include "ItemDrop.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "ToolData.h"
@@ -12,20 +14,6 @@
 using namespace VoxelGrid;
 
 namespace BSP = BlockStateProperties;
-
-void AVoxelWorld::PlayClickSound(const FIntVector& Pos, EBlockType Type, bool bOn)
-{
-	// LeverBlock.playSound: glasnoca 0.3, visina 0.6 kad se ukljuci i 0.5 kad se iskljuci;
-	// ButtonBlock.playSound: 1 i 1 (glasnocu i visinu gumba daje sounds.json)
-	if (BehaviorByType[(uint16)Type] == EBlockBehavior::Lever)
-	{
-		PlayUseSound(Pos, Type, bOn, 0.3f, bOn ? 0.6f : 0.5f);
-	}
-	else
-	{
-		PlayUseSound(Pos, Type, bOn, 1.f, 1.f);
-	}
-}
 
 void AVoxelWorld::PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn, float Volume, float Pitch)
 {
@@ -83,74 +71,10 @@ bool AVoxelWorld::UseBlockAt(FIntVector Pos, FVector LookDirection)
 		return false;
 	}
 
-	const uint16 State = GetBlockStateAt(Pos);
-	const bool bPowered = Def->GetOptionalValue(State, BSP::Powered).Get(false);
-	switch (Def->Behavior)
-	{
-	case EBlockBehavior::CaveVines:
-	case EBlockBehavior::CaveVinesPlant:
-		// CaveVinesBlock i CaveVinesPlantBlock.useWithoutItem -> CaveVines.use: bobice se uberu, bez njih klik ide dalje
-		return HarvestCaveVines(Pos);
-
-	case EBlockBehavior::Lever:
-		// LeverBlock.useWithoutItem: svaki klik prebaci polugu
-		SetBlockStateAt(Pos, Def->SetValue(State, BSP::Powered, !bPowered));
-		PlayClickSound(Pos, Type, !bPowered);
-		return true;
-
-	case EBlockBehavior::Button:
-		// ButtonBlock.useWithoutItem: pritisnut gumb klik potrosi, ali ne radi nista;
-		// inace se pritisne i sam vrati nakon PressTicks tickova
-		if (!bPowered)
-		{
-			SetBlockStateAt(Pos, Def->SetValue(State, BSP::Powered, true));
-			ScheduleBlockTick(Pos, Def->PressTicks);
-			PlayClickSound(Pos, Type, true);
-		}
-		return true;
-
-	case EBlockBehavior::Door:
-	case EBlockBehavior::Trapdoor:
-	{
-		// DoorBlock/TrapDoorBlock.useWithoutItem: zeljezna se ne otvaraju rukom (klik ide dalje);
-		// druga polovica vrata kopira stanje u UpdateConnections (updateShape)
-		if (!Def->bOpenByHand)
-		{
-			return false;
-		}
-		const bool bOpen = !Def->GetValue(State, BSP::Open);
-		SetBlockStateAt(Pos, Def->SetValue(State, BSP::Open, bOpen));
-		NotifyNeighborsChanged(Pos);
-		// playSound: glasnoca 1, visina nextFloat * 0.1 + 0.9
-		PlayUseSound(Pos, Type, bOpen, 1.f, FMath::FRand() * 0.1f + 0.9f);
-		return true;
-	}
-
-	case EBlockBehavior::FenceGate:
-	{
-		// FenceGateBlock.useWithoutItem: otvorena se zatvore; zatvorena se otvore od igraca,
-		// a ako gledaju prema njemu, okrenu se na njegovu stranu
-		uint16 NewState = State;
-		const bool bWasOpen = Def->GetValue(State, BSP::Open);
-		if (!bWasOpen)
-		{
-			const FIntVector Look = FMath::Abs(LookDirection.X) >= FMath::Abs(LookDirection.Y)
-				? FIntVector(LookDirection.X >= 0. ? 1 : -1, 0, 0) : FIntVector(0, LookDirection.Y >= 0. ? 1 : -1, 0);
-			if (Def->GetFacing(State) == Look * -1)
-			{
-				NewState = Def->SetValue(NewState, BSP::Facing, Look);
-			}
-		}
-		NewState = Def->SetValue(NewState, BSP::Open, !bWasOpen);
-		SetBlockStateAt(Pos, NewState);
-		NotifyNeighborsChanged(Pos);
-		PlayUseSound(Pos, Type, !bWasOpen, 1.f, FMath::FRand() * 0.1f + 0.9f);
-		return true;
-	}
-
-	default:
-		return false;
-	}
+	// BlockBehaviour.useWithoutItem (poluga, gumb, vrata, bobice vrijeze)
+	FBlockUseContext Context;
+	Context.LookDirection = LookDirection;
+	return Def->GetBehavior().UseWithoutItem(*this, Pos, GetBlockStateAt(Pos), Context);
 }
 
 bool AVoxelWorld::UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector ClickedFace, FVector LookDirection)
@@ -219,12 +143,23 @@ bool AVoxelWorld::UseItemOnBlock(FIntVector Pos, EItemType Item, FIntVector Clic
 	return true;
 }
 
-void AVoxelWorld::ReleaseButton(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State)
+void AVoxelWorld::PopResource(const FIntVector& Pos, EItemType Item, int32 Count)
 {
-	// ButtonBlock.tick: pritisnut gumb se vraca
-	if (Def.GetValue(State, BSP::Powered))
+	const float Jitter = BlockSize * 0.25f;
+	for (int32 Index = 0; Index < Count; Index++)
 	{
-		SetBlockStateAt(Pos, Def.SetValue(State, BSP::Powered, false));
-		PlayClickSound(Pos, Def.BlockType, false);
+		AItemDrop::SpawnItemDrop(this, Item, GridToWorld(Pos.X, Pos.Y, Pos.Z)
+			+ FVector(FMath::FRandRange(-Jitter, Jitter), FMath::FRandRange(-Jitter, Jitter), FMath::FRandRange(-Jitter, Jitter)));
+	}
+}
+
+void AVoxelWorld::PlayLocalSoundAt(const FIntVector& Pos, FName Event)
+{
+	float Volume = 1.f;
+	float Pitch = 1.f;
+	if (USoundBase* Sound = Registry ? Registry->GetEventSound(Event, Volume, Pitch) : nullptr)
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), Volume, Pitch, 0.f,
+			Registry->GetBlockSoundAttenuation());
 	}
 }

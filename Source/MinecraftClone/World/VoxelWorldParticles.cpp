@@ -6,6 +6,7 @@
 // Dio AVoxelWorld-a.
 
 #include "VoxelWorld.h"
+#include "BlockBehavior.h"
 #include "BlockRegistry.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -169,7 +170,7 @@ FVector AVoxelWorld::RandomParticleVelocity(const FVector& InitialVelocity)
 	return Velocity;
 }
 
-void AVoxelWorld::SpawnBlockParticle(int32 Kind, const FVector& Position, const FVector& InitialVelocity)
+void AVoxelWorld::AddParticle(int32 Kind, const FVector& Position, const FVector& InitialVelocity)
 {
 	FBlockParticle Particle;
 	if (Kind == SporeFallParticleKind)
@@ -267,84 +268,7 @@ void AVoxelWorld::SpawnBlockParticle(int32 Kind, const FVector& Position, const 
 bool AVoxelWorld::AnimateBlock(const FIntVector& Pos)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	const EBlockBehavior Behavior = BehaviorByType[(uint16)Type];
-	if (Behavior == EBlockBehavior::SporeBlossom || Behavior == EBlockBehavior::HangingMoss)
-	{
-		return AnimateFlatPlant(Pos, Type);
-	}
-	if (Behavior == EBlockBehavior::Furnace)
-	{
-		// FurnaceBlock.animateTick: samo dok gori. Dim i plamen nastaju na prednjoj
-		// stranici: 0.52 bloka od sredine prema naprijed, do 0.3 bloka lijevo ili
-		// desno i do 6 piksela iznad dna celije. U svakom desetom pozivu pucketa.
-		const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-		const uint16 State = GetBlockStateAt(Pos);
-		if (!Def || !Def->GetValue(State, BlockStateProperties::Lit))
-		{
-			return false;
-		}
-		if (Def->FurnaceRecipeType != ECookingRecipeType::Smelting)
-		{
-			// BlastFurnaceBlock.animateTick: samo dim na prednjoj stranici, do 9 piksela iznad dna celije.
-			// SmokerBlock.animateTick: dim nad sredinom, 1.1 bloka iznad dna. Oba u svakom desetom pozivu sviraju svoj zvuk.
-			const bool bBlast = Def->FurnaceRecipeType == ECookingRecipeType::Blasting;
-			float Volume = 1.f;
-			float Pitch = 1.f;
-			USoundBase* Sound = ParticleRandom.FRand() < 0.1f
-				? Registry->GetEventSound(bBlast ? TEXT("block.blastfurnace.fire_crackle") : TEXT("block.smoker.smoke"), Volume, Pitch)
-				: nullptr;
-			if (Sound)
-			{
-				UGameplayStatics::PlaySoundAtLocation(this, Sound, GridToWorld(Pos.X, Pos.Y, Pos.Z), Volume, Pitch, 0.f,
-					Registry->GetBlockSoundAttenuation());
-			}
-			if (!bBlast)
-			{
-				SpawnBlockParticle(1, FVector(Pos.X, Pos.Y, Pos.Z - 0.5 + 1.1));
-				return true;
-			}
-			const FIntVector Facing = Def->GetFacing(State);
-			const double Sideways = ParticleRandom.FRand() * 0.6 - 0.3;
-			const double Up = ParticleRandom.FRand() * 9.0 / 16.0;
-			SpawnBlockParticle(1, FVector(
-				Pos.X + (Facing.X != 0 ? Facing.X * 0.52 : Sideways),
-				Pos.Y + (Facing.Y != 0 ? Facing.Y * 0.52 : Sideways),
-				Pos.Z - 0.5 + Up));
-			return true;
-		}
-		if (ParticleRandom.FRand() < 0.1f)
-		{
-			PlayFurnaceCrackle(GridToWorld(Pos.X, Pos.Y, Pos.Z));
-		}
-		const FIntVector Facing = Def->GetFacing(State);
-		const double Sideways = ParticleRandom.FRand() * 0.6 - 0.3;
-		const double Up = ParticleRandom.FRand() * 6.0 / 16.0;
-		const FVector Position(
-			Pos.X + (Facing.X != 0 ? Facing.X * 0.52 : Sideways),
-			Pos.Y + (Facing.Y != 0 ? Facing.Y * 0.52 : Sideways),
-			Pos.Z - 0.5 + Up);
-		SpawnBlockParticle(1, Position);
-		SpawnBlockParticle(0, Position);
-		return true;
-	}
-	if (Behavior != EBlockBehavior::Torch && Behavior != EBlockBehavior::WallTorch)
-	{
-		return false;
-	}
-
-	// TorchBlock.animateTick: sredina celije, 0.7 bloka iznad dna (srediste celije je nasa pozicija, pa +0.2).
-	// WallTorchBlock.animateTick: jos 0.22 gore i 0.27 prema zidu. Plamen je flameParticle baklje (bakrena: copper_fire_flame).
-	FVector Position(Pos.X, Pos.Y, Pos.Z + 0.2);
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (Behavior == EBlockBehavior::WallTorch)
-	{
-		const FIntVector Facing = Def ? Def->GetFacing(GetBlockStateAt(Pos)) : FIntVector::ZeroValue;
-		Position += FVector(-0.27 * Facing.X, -0.27 * Facing.Y, 0.22);
-	}
-
-	SpawnBlockParticle(1, Position);
-	SpawnBlockParticle(Def && Def->FlameParticle == TEXT("copper_fire_flame") ? CopperFlameParticleKind : 0, Position);
-	return true;
+	return BlockBehaviorByType[(uint16)Type]->AnimateTick(*this, Pos, GetBlockStateAt(Pos), ParticleRandom);
 }
 
 int32 AVoxelWorld::AnimateTickAround(const FIntVector& Center)

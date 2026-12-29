@@ -203,6 +203,9 @@ public:
 	/** Tegla s biljkom za blok biljke (FlowerPotBlock.POTTED_BY_CONTENT); Air = biljka ne ide u teglu */
 	EBlockType GetPottedBlock(EBlockType Plant) const;
 
+	/** WeatheringCopper.getAge: stupanj oksidacije bakrenog bloka (s voskom po inacici bez voska); -1 = nije bakar */
+	int32 GetCopperAge(EBlockType Type) const;
+
 	/** Tablica plijena stvorenja po Minecraftovom id-u bez "minecraft:" ("entities/pig", "entities/sheep/white"); nullptr = nema je */
 	const FLootTable* GetEntityLootTable(const FString& TableId) const;
 

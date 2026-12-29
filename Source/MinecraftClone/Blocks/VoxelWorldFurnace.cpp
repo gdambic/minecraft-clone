@@ -282,8 +282,9 @@ void AVoxelWorld::RemoveBlockEntityAt(const FIntVector& Pos, bool bDropContents)
 	}
 }
 
-void AVoxelWorld::PlayFurnaceCrackle(const FVector& WorldLocation)
+void AVoxelWorld::PlayFurnaceCrackle(const FIntVector& Pos)
 {
+	const FVector WorldLocation = GridToWorld(Pos.X, Pos.Y, Pos.Z);
 	if (!bFurnaceCrackleLoaded)
 	{
 		bFurnaceCrackleLoaded = true;

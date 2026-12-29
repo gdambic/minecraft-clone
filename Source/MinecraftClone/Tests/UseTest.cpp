@@ -6,6 +6,7 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BlockRegistry.h"
+#include "FaceAttachedBlock.h"
 #include "FirstPersonCharacter.h"
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
@@ -95,7 +96,8 @@ float FUseTest::Run(const TArray<FString>& Args)
 		const bool bPlaced = World->PlaceItemAt(Pos, EItemType::StoneButton, Up, LookDown);
 		Built.Add(Pos);
 		const FBlockDefinition* ButtonDef = Registry->GetBlockDefinition(EBlockType::StoneButton);
-		const int32 PressTicks = ButtonDef ? ButtonDef->PressTicks : 0;
+		const int32 PressTicks = ButtonDef && ButtonDef->Behavior == EBlockBehavior::Button
+			? static_cast<const FButtonBlock&>(ButtonDef->GetBehavior()).GetPressTicks() : 0;
 
 		const bool bUsed = World->UseBlockAt(Pos);
 		const FString Pressed = Property(Pos, TEXT("powered"));

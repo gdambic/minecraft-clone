@@ -413,8 +413,8 @@ void AVoxelWorld::ServerTickSpawner(const FIntVector& Pos, FSpawnerData& Spawner
 		{
 			const FVector Position(Pos.X + (ParticleRandom.GetFraction() - 0.5) * 2.0, Pos.Y + (ParticleRandom.GetFraction() - 0.5) * 2.0,
 				Pos.Z + (ParticleRandom.GetFraction() - 0.5) * 2.0);
-			SpawnBlockParticle(SmokeParticleKind, Position);
-			SpawnBlockParticle(0, Position);
+			AddParticle(SmokeParticleKind, Position);
+			AddParticle(0, Position);
 		}
 		// Mob.spawnAnim
 		SpawnPoofParticles(Feet, *Egg);
@@ -441,8 +441,8 @@ void AVoxelWorld::ClientTickSpawner(const FIntVector& Pos, FSpawnerData& Spawner
 	// Dim i plamen na nasumicnom mjestu unutar celije
 	const FVector Position(Pos.X - 0.5 + ParticleRandom.GetFraction(), Pos.Y - 0.5 + ParticleRandom.GetFraction(),
 		Pos.Z - 0.5 + ParticleRandom.GetFraction());
-	SpawnBlockParticle(SmokeParticleKind, Position);
-	SpawnBlockParticle(0, Position);
+	AddParticle(SmokeParticleKind, Position);
+	AddParticle(0, Position);
 	if (Spawner.ClientSpawnDelay > 0)
 	{
 		Spawner.ClientSpawnDelay--;

@@ -1,6 +1,6 @@
 // Zvono (Docs/PLAN_AllBlocks.md, korak 9, dio 9e): BellBlock, BellBlockEntity, BellRenderer i BellModel, prepisano iz
-// bytecodea 1.21.11. Postavljanje je u PlaceItemInCell, oslonac u CanBlockSurvive; ovdje su zvonjava (onHit, isProperHit,
-// attemptToRing), ljuljanje tijela (clientTick, setupAnim) i prijelaz izmedu jednog i dva zida (updateShape); test je u Tests/BellTest.cpp.
+// bytecodea 1.21.11. Postavljanje, oslonac i prijelaz izmedu jednog i dva zida su u BellBlock.cpp; ovdje su zvonjava
+// (onHit, isProperHit, attemptToRing) i ljuljanje tijela (clientTick, setupAnim); test je u Tests/BellTest.cpp.
 // Signal (redstone), prepad (raideri) i projektili ne postoje u igri. Okvir je model bloka, a tijelo je u modelu stanja
 // shaking=false; dok se ljulja, blok je u stanju shaking=true (nije Minecraftovo) i tijelo crta ABlockPartActor.
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
@@ -258,33 +258,4 @@ void AVoxelWorld::StopBellsInChunk(const FIntPoint& Coord)
 		}
 		It.RemoveCurrent();
 	}
-}
-
-uint16 AVoxelWorld::GetBellConnectedState(const FBlockDefinition& Def, const FIntVector& Pos, uint16 State) const
-{
-	// BellBlock.updateShape za susjede na osi facing. Zvono na dva zida: susjed u smjeru direction kojem stranica direction
-	// (ne ona prema zvonu, kao u jaru) nije cvrsta -> jedan zid, facing suprotno od direction. Zvono na jednom zidu: susjed
-	// nasuprot zidu sa cvrstom stranicom facing -> dva zida
-	const EBellAttachType Attachment = Def.GetValue(State, BSP::BellAttachment);
-	const FIntVector Facing = Def.GetFacing(State);
-	if (Facing == FIntVector::ZeroValue)
-	{
-		return State;
-	}
-	if (Attachment == EBellAttachType::DoubleWall)
-	{
-		for (const FIntVector& Direction : { Facing, Facing * -1 })
-		{
-			if (!IsFaceSturdy(Pos + Direction, Direction))
-			{
-				const uint16 Single = Def.SetValue(State, BSP::BellAttachment, EBellAttachType::SingleWall);
-				return Def.SetValue(Single, BSP::Facing, Direction * -1);
-			}
-		}
-	}
-	else if (Attachment == EBellAttachType::SingleWall && IsFaceSturdy(Pos - Facing, Facing))
-	{
-		return Def.SetValue(State, BSP::BellAttachment, EBellAttachType::DoubleWall);
-	}
-	return State;
 }

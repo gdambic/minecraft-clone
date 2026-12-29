@@ -6,6 +6,7 @@
 
 #if !UE_BUILD_SHIPPING
 
+#include "BlockBehavior.h"
 #include "BlockRegistry.h"
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
@@ -47,6 +48,7 @@ float FAmethystTest::Run(const TArray<FString>& Args)
 		return 0.f;
 	}
 
+	const FBlockBehavior& BuddingBehavior = Registry->GetBlockDefinition(EBlockType::BuddingAmethyst)->GetBehavior();
 	const UEnum* BlockEnum = StaticEnum<EBlockType>();
 	const auto Describe = [World, this, BlockEnum](const FIntVector& Pos)
 	{
@@ -284,7 +286,7 @@ float FAmethystTest::Run(const TArray<FString>& Args)
 		bool bFacingOk = true;
 		for (int32 Trial = 0; Trial < Trials; Trial++)
 		{
-			World->TickBuddingAmethyst(Center);
+			BuddingBehavior.RandomTick(*World, Center, 0, World->BlockTickRandom);
 			for (int32 Side = 0; Side < 6; Side++)
 			{
 				const FIntVector Pos = Center + AmethystDirections[Side];
@@ -329,7 +331,7 @@ float FAmethystTest::Run(const TArray<FString>& Args)
 		Sequence.Add(Last);
 		for (int32 Tick = 0; Tick < 1000; Tick++)
 		{
-			World->TickBuddingAmethyst(Center);
+			BuddingBehavior.RandomTick(*World, Center, 0, World->BlockTickRandom);
 			const FString Now = Describe(Watched);
 			if (Now != Last)
 			{

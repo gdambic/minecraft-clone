@@ -8,6 +8,7 @@
 
 #include "BlockMiningComponent.h"
 #include "BlockRegistry.h"
+#include "MultifaceBlock.h"
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
@@ -357,7 +358,7 @@ float FFlatPlantTest::Run(const TArray<FString>& Args)
 						if (HasFace(At, FaceTable[Face]))
 						{
 							FacesAfter++;
-							Bad += World->CanMultifaceAttach(At, FaceTable[Face].Direction) ? 0 : 1;
+							Bad += FMultifaceBlock::CanAttachTo(*World, At, FaceTable[Face].Direction) ? 0 : 1;
 						}
 					}
 					Spread += At != Center ? 1 : 0;
@@ -427,7 +428,7 @@ float FFlatPlantTest::Run(const TArray<FString>& Args)
 		for (int32 Trial = 0; Trial < Trials; Trial++)
 		{
 			Reset();
-			World->TickVine(Pos, NorthVine);
+			Def(EBlockType::Vine)->GetBehavior().RandomTick(*World, Pos, NorthVine, World->BlockTickRandom);
 			const bool bDown = World->GetBlockTypeAt(Pos - Up) == EBlockType::Vine;
 			const bool bSide = World->GetBlockTypeAt(Pos + East) == EBlockType::Vine || World->GetBlockTypeAt(Pos + West) == EBlockType::Vine;
 			const bool bUp = Property(Pos, TEXT("up")) == TEXT("true");
@@ -447,7 +448,7 @@ float FFlatPlantTest::Run(const TArray<FString>& Args)
 		for (int32 Trial = 0; Trial < 2400; Trial++)
 		{
 			Reset();
-			World->TickVine(Pos, NorthVine);
+			Def(EBlockType::Vine)->GetBehavior().RandomTick(*World, Pos, NorthVine, World->BlockTickRandom);
 			CrowdedSide += World->GetBlockTypeAt(Pos + East) == EBlockType::Vine || World->GetBlockTypeAt(Pos + West) == EBlockType::Vine ? 1 : 0;
 			CrowdedDown += World->GetBlockTypeAt(Pos - Up) == EBlockType::Vine ? 1 : 0;
 		}
@@ -605,18 +606,18 @@ float FFlatPlantTest::Run(const TArray<FString>& Args)
 		Set(Moss, EBlockType::PaleHangingMoss);
 		Set(Moss + East * 2 + Up, EBlockType::Stone);
 		Set(Moss + East * 2, EBlockType::PaleHangingMoss);
-		World->PaleMossIdleSounds = 0;
+		World->EventSoundsPlayed = 0;
 		for (int32 Animate = 0; Animate < 20000; Animate++)
 		{
 			World->AnimateBlock(Moss);
 		}
-		const int32 UnderLog = World->PaleMossIdleSounds;
-		World->PaleMossIdleSounds = 0;
+		const int32 UnderLog = World->EventSoundsPlayed;
+		World->EventSoundsPlayed = 0;
 		for (int32 Animate = 0; Animate < 20000; Animate++)
 		{
 			World->AnimateBlock(Moss + East * 2);
 		}
-		const int32 UnderStone = World->PaleMossIdleSounds;
+		const int32 UnderStone = World->EventSoundsPlayed;
 		ClearAll();
 		Check(bAnimated && Falls == 1 && Airs == 14 && bFallInCell && AirLifetimeMin >= 500 && AirLifetimeMax <= 1000 && Ticks > 0 && Ticks < Lifetime
 			&& Limited == SporeAirLimit && FMath::Abs(UnderLog - 40) < 20 && UnderStone == 0,

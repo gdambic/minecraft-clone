@@ -1,4 +1,15 @@
 #include "BlockStateCache.h"
+#include "BlockBehavior.h"
+
+namespace
+{
+	/** Ponasanje vrste bez definicije (zrak, tablice prije registryja): osnova bez ikakvih pravila */
+	const FBlockBehavior& GetDefaultBehavior()
+	{
+		static const TSharedRef<FBlockBehavior> Default = FBlockBehavior::Create(EBlockBehavior::None, nullptr);
+		return *Default;
+	}
+}
 
 FBlockStateCache::FBlockStateCache()
 {
@@ -9,6 +20,7 @@ FBlockStateCache::FBlockStateCache()
 		Emission[Type] = 0;
 		bStateTransform[Type] = false;
 		Behavior[Type] = EBlockBehavior::None;
+		Behaviors[Type] = &GetDefaultBehavior();
 		bRandomTicks[Type] = false;
 	}
 }
@@ -34,6 +46,7 @@ void FBlockStateCache::Build(const TMap<EBlockType, FBlockDefinition>& Definitio
 		}
 		StateModel[TypeIndex] = Def.StateModel;
 		Behavior[TypeIndex] = Def.Behavior;
+		Behaviors[TypeIndex] = &Def.GetBehavior();
 		bRandomTicks[TypeIndex] = Def.bRandomTicks;
 		bAnyRandomTicks |= Def.bRandomTicks;
 	}

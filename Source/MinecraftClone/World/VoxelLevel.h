@@ -7,8 +7,25 @@
 #include "CoreMinimal.h"
 #include "BlockType.h"
 #include "ItemType.h"
+#include "Math/RandomStream.h"
 
 struct FBlockEntity;
+class UBlockRegistry;
+
+/**
+ * Vrste cestica blokova (AddParticle): plamen, dim (i oblak prasine ukrasne posude, iste slicice), iskra kostanog
+ * brasna, spora koja pada, spora u zraku (cvijet spora) i nota gramofona
+ */
+constexpr int32 NumBlockParticleKinds = 8;
+constexpr int32 FlameParticleKind = 0;
+constexpr int32 SmokeParticleKind = 1;
+constexpr int32 SporeFallParticleKind = 3;
+constexpr int32 SporeAirParticleKind = 4;
+constexpr int32 NoteParticleKind = 5;
+/** Vosak i struganje bakra (GlowParticle, slicica glow) */
+constexpr int32 GlowParticleKind = 6;
+/** Plamen bakrene baklje (copper_fire_flame): gibanje kao plamen (vrsta 0), druga slicica */
+constexpr int32 CopperFlameParticleKind = 7;
 
 /** Citanje svijeta (LevelReader): vrsta, stanje i svjetlo celije */
 class IVoxelLevelReader
@@ -27,6 +44,36 @@ public:
 
 	/** Z najviseg cvrstog generiranog bloka stupca (X,Y) */
 	virtual int32 GetGroundHeightAt(int32 X, int32 Y) const = 0;
+
+	/** Je li stranica Face bloka na poziciji cvrst oslonac (BlockState.isFaceSturdy); zrak i lisce nisu */
+	virtual bool IsFaceSturdy(FIntVector GridPosition, FIntVector Face) const = 0;
+
+	/** Block.canSupportCenter: drzi li sredina gornje (bTop) ili donje stranice bloka na poziciji baklju ili fenjer */
+	virtual bool CanSupportCenter(const FIntVector& GridPosition, bool bTop) const = 0;
+
+	/** Registar blokova i predmeta; nullptr izvan igre */
+	virtual UBlockRegistry* GetRegistry() const = 0;
+
+	/** Block.isFaceFull(getCollisionShape, Face): kolizija bloka na Pos pokriva cijelu stranicu Face */
+	virtual bool IsCollisionFaceFull(const FIntVector& Pos, const FIntVector& Face) const = 0;
+
+	/** Block.isCollisionShapeFullBlock: kolizija bloka na Pos je puna kocka */
+	virtual bool IsCollisionFullBlock(const FIntVector& Pos) const = 0;
+
+	/** Level.getGameTime: tickova od pocetka igre */
+	virtual int64 GetGameTime() const = 0;
+
+	/** LevelAccessor.getRandom: slucajnost tickova svijeta */
+	virtual FRandomStream& GetRandom() const = 0;
+
+	/** Je li spremnik na Pos otvoren (ContainerOpenersCounter: barem jedan igrac ga drzi otvorenim) */
+	virtual bool IsContainerOpen(const FIntVector& Pos) const = 0;
+
+	/** Level.getDayTime: doba dana u tickovima (24000 po danu) */
+	virtual int64 GetDayTime() const = 0;
+
+	/** BlockState.canBeReplaced(context): predmet Item postavljen na Pos zauzme mjesto bloka koji je ondje (trava) */
+	virtual bool IsReplaceableFor(const FIntVector& Pos, EItemType Item, bool bSecondaryUse = false) const = 0;
 };
 
 /** Pisanje svijeta (LevelAccessor): promjena bloka i stanja, odgodeni tick, sadrzaj bloka */
@@ -50,4 +97,31 @@ public:
 
 	/** Sadrzaj bloka (BlockEntity); nullptr ako ga vrsta nema ili chunk nije ucitan */
 	virtual FBlockEntity* GetBlockEntity(FIntVector GridPosition, bool bCreate = true) = 0;
+
+	/** Promjena bloka na Pos javlja se susjedima: koji ne moze opstati se razbije, ostali dobiju updateShape */
+	virtual void NotifyNeighborsChanged(const FIntVector& Pos) = 0;
+
+	/** Minecraftov zvucni dogadaj (Generated/SoundEvents.json) u sredini bloka; Volume i Pitch mnoze sounds.json */
+	virtual void PlayEventSoundAt(const FIntVector& Pos, FName Event, float Volume = 1.f, float Pitch = 1.f) = 0;
+
+	/** Level.playLocalSound bloka (animateTick): dogadaj s prigusenjem zvukova blokova, bez brojaca testova */
+	virtual void PlayLocalSoundAt(const FIntVector& Pos, FName Event) = 0;
+
+	/** Pucketanje upaljene peci (zvukovi iz Import Furnace) */
+	virtual void PlayFurnaceCrackle(const FIntVector& Pos) = 0;
+
+	/** FallingBlockEntity.fall: blok na Pos postane entitet koji pada, a celija zrak */
+	virtual void StartFalling(const FIntVector& Pos) = 0;
+
+	/** Block.popResource: Count komada predmeta ispadne na mjestu bloka */
+	virtual void PopResource(const FIntVector& Pos, EItemType Item, int32 Count) = 0;
+
+	/** Zvuk desnog klika bloka (otvaranje ili ukljucivanje kad je bOn) iz Generated/BlockUseSounds.json */
+	virtual void PlayUseSound(const FIntVector& Pos, EBlockType Type, bool bOn, float Volume, float Pitch) = 0;
+
+	/** Broj zivih cestica vrste Kind (ParticleLimit) */
+	virtual int32 GetParticleCount(int32 Kind) const = 0;
+
+	/** Cestica (Level.addParticle) na poziciji u blokovima; Velocity je Minecraftov xa, ya, za */
+	virtual void AddParticle(int32 Kind, const FVector& Position, const FVector& Velocity = FVector::ZeroVector) = 0;
 };

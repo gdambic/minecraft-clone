@@ -6,6 +6,7 @@
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "ContainerBlock.h"
 #include "BlockModel.h"
 #include "BlockPartActor.h"
 #include "BlockRegistry.h"
@@ -22,152 +23,6 @@ namespace
 	/** ChestLidController.tickLid: poklopac se po ticku pomakne za 0.1 prema otvorenom ili zatvorenom */
 	constexpr float GLidStep = 0.1f;
 
-	/** ChestBlock.getConnectedDirection: lijeva polovica ima par u smjeru kazaljke od facing, desna obrnuto */
-	FIntVector ChestConnectedDirection(const FBlockDefinition& Def, uint16 State)
-	{
-		const FIntVector Facing = Def.GetFacing(State);
-		return Def.GetValue(State, BSP::ChestType) == EChestType::Left ? ClockWise(Facing) : CounterClockWise(Facing);
-	}
-}
-
-uint16 AVoxelWorld::GetChestPlacementState(const FBlockDefinition& Def, EBlockType Type, const FIntVector& Pos,
-	const FIntVector& Horizontal, const FIntVector& ClickedFace, bool bSecondaryUse) const
-{
-	// ChestBlock.candidatePartnerFacing: jednostruka skrinja iste vrste na At daje svoj smjer
-	const auto CandidatePartnerFacing = [this, &Def, Type](const FIntVector& At)
-	{
-		if (!ChestCanConnectTo(Type, GetBlockTypeAt(At)))
-		{
-			return FIntVector::ZeroValue;
-		}
-		const uint16 Other = GetBlockStateAt(At);
-		return Def.GetValue(Other, BSP::ChestType) == EChestType::Single ? Def.GetFacing(Other) : FIntVector::ZeroValue;
-	};
-
-	FIntVector Facing = Horizontal * -1;
-	EChestType ChestType = EChestType::Single;
-	// Shift i klik na bocnu stranicu jednostruke skrinje: nova se spoji s njom ako ona ne gleda duz kliknute osi
-	const bool bHorizontalFace = ClickedFace.Z == 0 && ClickedFace != FIntVector::ZeroValue;
-	if (bHorizontalFace && bSecondaryUse)
-	{
-		const FIntVector Partner = CandidatePartnerFacing(Pos - ClickedFace);
-		if (Partner != FIntVector::ZeroValue && (Partner.X == 0) != (ClickedFace.X == 0))
-		{
-			Facing = Partner;
-			ChestType = CounterClockWise(Facing) == ClickedFace * -1 ? EChestType::Right : EChestType::Left;
-		}
-	}
-	// ChestBlock.getChestType: bez Shifta se spoji s jednostrukom skrinjom istog smjera lijevo ili desno
-	if (ChestType == EChestType::Single && !bSecondaryUse)
-	{
-		if (Facing == CandidatePartnerFacing(Pos + ClockWise(Facing)))
-		{
-			ChestType = EChestType::Left;
-		}
-		else if (Facing == CandidatePartnerFacing(Pos + CounterClockWise(Facing)))
-		{
-			ChestType = EChestType::Right;
-		}
-	}
-	const uint16 State = Def.SetValue(0, BSP::Facing, Facing);
-	return Def.SetValue(State, BSP::ChestType, ChestType);
-}
-
-uint16 AVoxelWorld::GetChestConnectedState(const FBlockDefinition& Def, EBlockType Type, const FIntVector& Pos, uint16 State) const
-{
-	// ChestBlock.updateShape: polovica ciji par vise nije skrinja postaje jednostruka; jednostruka postaje
-	// suprotna polovica susjedne skrinje istog smjera koja je u paru prema njoj
-	const EChestType ChestType = Def.GetValue(State, BSP::ChestType);
-	if (ChestType != EChestType::Single)
-	{
-		return ChestCanConnectTo(Type, GetBlockTypeAt(Pos + ChestConnectedDirection(Def, State)))
-			? State : Def.SetValue(State, BSP::ChestType, EChestType::Single);
-	}
-	const FIntVector Facing = Def.GetFacing(State);
-	for (const FIntVector& Side : { FIntVector(0, -1, 0), FIntVector(1, 0, 0), FIntVector(0, 1, 0), FIntVector(-1, 0, 0) })
-	{
-		if (!ChestCanConnectTo(Type, GetBlockTypeAt(Pos + Side)))
-		{
-			continue;
-		}
-		const uint16 Other = GetBlockStateAt(Pos + Side);
-		const EChestType OtherType = Def.GetValue(Other, BSP::ChestType);
-		if (OtherType != EChestType::Single && Def.GetFacing(Other) == Facing && ChestConnectedDirection(Def, Other) == Side * -1)
-		{
-			return Def.SetValue(State, BSP::ChestType, OtherType == EChestType::Left ? EChestType::Right : EChestType::Left);
-		}
-	}
-	return State;
-}
-
-bool AVoxelWorld::ChestCanConnectTo(EBlockType Type, EBlockType Other) const
-{
-	if (Type == Other)
-	{
-		return true;
-	}
-	return Registry && BehaviorByType[(uint16)Other] == EBlockBehavior::Chest && Registry->HasBlockTag(Type, TEXT("copper_chests"))
-		&& Registry->HasBlockTag(Other, TEXT("copper_chests"));
-}
-
-EBlockType AVoxelWorld::ResolveCopperChestPlacement(const FBlockDefinition& Def, const FIntVector& Pos, uint16& InOutState) const
-{
-	// getLeastOxidizedChestOfConnectedBlocks: druga polovica je bakrena skrinja; ako vosak ima samo jedna, obje se
-	// gledaju bez voska (unwaxBlock); pobjeduje manje oksidirana, a nova pri jednakom stupnju zadrzi svoju vrstu
-	if (!Registry || Def.GetValue(InOutState, BSP::ChestType) == EChestType::Single || !Registry->HasBlockTag(Def.BlockType, TEXT("copper_chests")))
-	{
-		return Def.BlockType;
-	}
-	const EBlockType PartnerType = GetBlockTypeAt(Pos + ChestConnectedDirection(Def, InOutState));
-	const FBlockDefinition* Partner = Registry->GetBlockDefinition(PartnerType);
-	if (!Partner || !Registry->HasBlockTag(PartnerType, TEXT("copper_chests")))
-	{
-		return Def.BlockType;
-	}
-	EBlockType Mine = Def.BlockType;
-	EBlockType Theirs = PartnerType;
-	const bool bMineWaxed = Def.UnwaxedBlock != EBlockType::Air;
-	if (bMineWaxed != (Partner->UnwaxedBlock != EBlockType::Air))
-	{
-		Mine = bMineWaxed ? Def.UnwaxedBlock : Mine;
-		Theirs = bMineWaxed ? Theirs : Partner->UnwaxedBlock;
-	}
-	const EBlockType Result = GetCopperAge(Mine) <= GetCopperAge(Theirs) ? Mine : Theirs;
-	const FBlockDefinition* ResultDef = Registry->GetBlockDefinition(Result);
-	if (!ResultDef)
-	{
-		return Def.BlockType;
-	}
-	InOutState = ResultDef->WithPropertiesOf(Def, InOutState);
-	return Result;
-}
-
-void AVoxelWorld::SyncChestPartner(const FIntVector& Pos)
-{
-	const EBlockType Type = GetBlockTypeAt(Pos);
-	const FBlockDefinition* Def = Registry && BehaviorByType[(uint16)Type] == EBlockBehavior::Chest ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (!Def)
-	{
-		return;
-	}
-	const uint16 State = GetBlockStateAt(Pos);
-	if (Def->GetValue(State, BSP::ChestType) == EChestType::Single)
-	{
-		return;
-	}
-	const FIntVector Other = Pos + ChestConnectedDirection(*Def, State);
-	const EBlockType OtherType = GetBlockTypeAt(Other);
-	const FBlockDefinition* OtherDef = OtherType != Type && ChestCanConnectTo(Type, OtherType) ? Registry->GetBlockDefinition(OtherType) : nullptr;
-	if (!OtherDef)
-	{
-		return;
-	}
-	// Sadrzaj ostaje (shouldChangedStateKeepBlockEntity: nova vrsta je u oznaci copper_chests)
-	if (FBlockEntity* Entity = BlockEntities.Find(Other))
-	{
-		Entity->Type = Type;
-	}
-	SetBlockType(Other.X, Other.Y, Other.Z, Type, Def->WithPropertiesOf(*OtherDef, GetBlockStateAt(Other)));
 }
 
 bool AVoxelWorld::GetContainerPositions(const FIntVector& Pos, TArray<FIntVector>& OutPositions) const
@@ -202,10 +57,10 @@ bool AVoxelWorld::GetContainerPositions(const FIntVector& Pos, TArray<FIntVector
 	const EChestType ChestType = Def->GetValue(State, BSP::ChestType);
 	if (ChestType != EChestType::Single)
 	{
-		const FIntVector Other = Pos + ChestConnectedDirection(*Def, State);
+		const FIntVector Other = Pos + FChestBlock::GetConnectedDirection(*Def, State);
 		const uint16 OtherState = GetBlockStateAt(Other);
 		const EChestType OtherType = Def->GetValue(OtherState, BSP::ChestType);
-		if (ChestCanConnectTo(Type, GetBlockTypeAt(Other)) && OtherType != EChestType::Single && OtherType != ChestType
+		if (FChestBlock::CanConnectTo(*this, Type, GetBlockTypeAt(Other)) && OtherType != EChestType::Single && OtherType != ChestType
 			&& Def->GetFacing(OtherState) == Def->GetFacing(State))
 		{
 			if (IsBlocked(Other))
@@ -242,7 +97,7 @@ void AVoxelWorld::StartOpenContainer(const TArray<FIntVector>& Positions)
 			const EChestType ChestType = Def->GetValue(State, BSP::ChestType);
 			if (ChestType != EChestType::Left)
 			{
-				const FVector Offset = ChestType == EChestType::Right ? FVector(ChestConnectedDirection(*Def, State)) * (BlockSize * 0.5f) : FVector::ZeroVector;
+				const FVector Offset = ChestType == EChestType::Right ? FVector(FChestBlock::GetConnectedDirection(*Def, State)) * (BlockSize * 0.5f) : FVector::ZeroVector;
 				PlayUseSoundAt(GridToWorld(Pos.X, Pos.Y, Pos.Z) + Offset, Type, true, 0.5f, Pitch);
 			}
 		}
@@ -282,7 +137,7 @@ void AVoxelWorld::StopOpenContainer(const TArray<FIntVector>& Positions)
 			const EChestType ChestType = Def->GetValue(State, BSP::ChestType);
 			if (ChestType != EChestType::Left)
 			{
-				const FVector Offset = ChestType == EChestType::Right ? FVector(ChestConnectedDirection(*Def, State)) * (BlockSize * 0.5f) : FVector::ZeroVector;
+				const FVector Offset = ChestType == EChestType::Right ? FVector(FChestBlock::GetConnectedDirection(*Def, State)) * (BlockSize * 0.5f) : FVector::ZeroVector;
 				PlayUseSoundAt(GridToWorld(Pos.X, Pos.Y, Pos.Z) + Offset, Type, false, 0.5f, Pitch);
 			}
 		}
@@ -422,7 +277,7 @@ void AVoxelWorld::UpdateChestLidVisuals(float Partial)
 		float Open = LerpOpenness(Pair.Key);
 		if (Def->GetValue(State, BSP::ChestType) != EChestType::Single)
 		{
-			Open = FMath::Max(Open, LerpOpenness(Pair.Key + ChestConnectedDirection(*Def, State)));
+			Open = FMath::Max(Open, LerpOpenness(Pair.Key + FChestBlock::GetConnectedDirection(*Def, State)));
 		}
 		// ChestRenderer.submit: 1 - (1 - o)^3; ChestModel.setupAnim: poklopac i brava xRot = -o * pi/2
 		Open = 1.f - (1.f - Open) * (1.f - Open) * (1.f - Open);

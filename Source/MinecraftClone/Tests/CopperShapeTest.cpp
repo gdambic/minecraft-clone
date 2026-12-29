@@ -6,6 +6,8 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BlockRegistry.h"
+#include "DoorBlock.h"
+#include "TorchBlock.h"
 #include "CraftingRecipeRegistry.h"
 #include "FirstPersonCharacter.h"
 #include "MinecraftClone.h"
@@ -84,7 +86,8 @@ float FCopperShapeTest::Run(const TArray<FString>& Args)
 		const FBlockDefinition* Torch = Def(EBlockType::CopperTorch);
 		const FBlockDefinition* WallTorch = Def(EBlockType::CopperWallTorch);
 		if (!Torch || !WallTorch || Torch->Behavior != EBlockBehavior::Torch || WallTorch->Behavior != EBlockBehavior::WallTorch
-			|| Torch->GetStateLightLevel(0) != 14 || Torch->FlameParticle != TEXT("copper_fire_flame") || WallTorch->FlameParticle != TEXT("copper_fire_flame"))
+			|| Torch->GetStateLightLevel(0) != 14 || static_cast<const FTorchBlock&>(Torch->GetBehavior()).GetFlameParticle() != TEXT("copper_fire_flame")
+			|| static_cast<const FTorchBlock&>(WallTorch->GetBehavior()).GetFlameParticle() != TEXT("copper_fire_flame"))
 		{
 			Wrong.Add(TEXT("CopperTorch"));
 		}
@@ -93,7 +96,8 @@ float FCopperShapeTest::Run(const TArray<FString>& Args)
 		{
 			Wrong.Add(TEXT("predmeti CopperTorch, CopperNugget"));
 		}
-		if (!Def(EBlockType::CopperDoor)->bOpenByHand || !Def(EBlockType::WaxedOxidizedCopperTrapdoor)->bOpenByHand)
+		if (!static_cast<const FDoorBlock&>(Def(EBlockType::CopperDoor)->GetBehavior()).CanOpenByHand()
+			|| !static_cast<const FTrapDoorBlock&>(Def(EBlockType::WaxedOxidizedCopperTrapdoor)->GetBehavior()).CanOpenByHand())
 		{
 			Wrong.Add(TEXT("bakrena vrata se otvaraju rukom"));
 		}

@@ -7,6 +7,7 @@
 #if !UE_BUILD_SHIPPING
 
 #include "BlockRegistry.h"
+#include "LeavesBlock.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
 #include "ItemDrop.h"
@@ -141,12 +142,12 @@ float FLeafTest::Run(const TArray<FString>& Args)
 					}
 					Leaves++;
 					const int32 Stored = Def->GetValue(World->GetBlockStateAt(Pos), BSP::Distance);
-					Decaying += World->IsLeafDecaying(Type, World->GetBlockStateAt(Pos)) ? 1 : 0;
-					if (Stored != World->ComputeLeafDistance(Pos))
+					Decaying += static_cast<const FLeavesBlock&>(Def->GetBehavior()).IsDecaying(World->GetBlockStateAt(Pos)) ? 1 : 0;
+					if (Stored != FLeavesBlock::ComputeDistance(*World, Pos))
 					{
 						if (Wrong++ == 0)
 						{
-							FirstWrong = FString::Printf(TEXT(", prvo %s: %d umjesto %d"), *Pos.ToString(), Stored, World->ComputeLeafDistance(Pos));
+							FirstWrong = FString::Printf(TEXT(", prvo %s: %d umjesto %d"), *Pos.ToString(), Stored, FLeavesBlock::ComputeDistance(*World, Pos));
 						}
 					}
 				}

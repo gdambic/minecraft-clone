@@ -4,6 +4,7 @@
 // getAnalogOutputSignal) cekaju redstone. Dio AVoxelWorld-a izdvojen u zasebnu datoteku; test je u Tests/CompostTest.cpp.
 
 #include "VoxelWorld.h"
+#include "ContainerBlock.h"
 #include "BlockRegistry.h"
 #include "InventoryComponent.h"
 #include "ItemDrop.h"
@@ -135,7 +136,7 @@ void AVoxelWorld::PlayComposterFill(const FIntVector& Pos, bool bSuccess)
 		const double X = Pos.X - 0.5 + 0.1875 + 0.625 * ParticleRandom.FRand();
 		const double Z = Pos.Z - 0.5 + Height + ParticleRandom.FRand() * (1.0 - Height);
 		const double Y = Pos.Y - 0.5 + 0.1875 + 0.625 * ParticleRandom.FRand();
-		SpawnBlockParticle(2, FVector(X, Y, Z), FVector(VX, VZ, VUp));
+		AddParticle(2, FVector(X, Y, Z), FVector(VX, VZ, VUp));
 		BlockParticles[2].Last().Lifetime = 3 + ParticleRandom.RandRange(0, 4);
 	}
 }
@@ -151,34 +152,3 @@ void AVoxelWorld::ExtractComposterProduce(const FIntVector& Pos, const FBlockDef
 	PlayEventSoundAt(Pos, TEXT("block.composter.empty"));
 }
 
-void AVoxelWorld::TickComposter(const FIntVector& Pos, const FBlockDefinition& Def, uint16 State)
-{
-	// ComposterBlock.tick: razina 7 prelazi u sljedecu (cycle), uz block.composter.ready
-	if (ComposterLevel(Def, State) == GComposterFullLevel)
-	{
-		SetBlockStateAt(Pos, Def.SetValue(State, BSP::Level, GComposterReadyLevel));
-		PlayEventSoundAt(Pos, TEXT("block.composter.ready"));
-	}
-}
-
-void AVoxelWorld::TickPottedEyeblossom(const FIntVector& Pos, EBlockType Type)
-{
-	// FlowerPotBlock.randomTick: tegla s oko-cvijetom koja ne odgovara dobu dana postane suprotna (opposite) i svira
-	// dugi zvuk nove vrste (Type.transform().longSwitchSound); vala prema susjedima nema
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (!Def || (Def->PottedPlant != EBlockType::OpenEyeblossom && Def->PottedPlant != EBlockType::ClosedEyeblossom))
-	{
-		return;
-	}
-	const bool bOpen = Def->PottedPlant == EBlockType::OpenEyeblossom;
-	if (IsEyeblossomOpenTime() == bOpen)
-	{
-		return;
-	}
-	const EBlockType Opposite = Registry->GetPottedBlock(bOpen ? EBlockType::ClosedEyeblossom : EBlockType::OpenEyeblossom);
-	if (Opposite != EBlockType::Air)
-	{
-		SetBlockType(Pos.X, Pos.Y, Pos.Z, Opposite);
-		PlayEventSoundAt(Pos, bOpen ? TEXT("block.eyeblossom.close_long") : TEXT("block.eyeblossom.open_long"));
-	}
-}

@@ -16,6 +16,7 @@
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "ContainerBlock.h"
 #include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;

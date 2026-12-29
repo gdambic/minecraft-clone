@@ -1,0 +1,333 @@
+#include "ContainerBlock.h"
+#include "BlockEntity.h"
+#include "BlockRegistry.h"
+#include "VegetationBlock.h"
+
+using BlockFacing::ClockWise;
+using BlockFacing::CounterClockWise;
+namespace BSP = BlockStateProperties;
+
+namespace
+{
+	/** ComposterBlock: razina 7 je puna, 8 spremna za vadenje */
+	constexpr int32 GComposterFullLevel = 7;
+	constexpr int32 GComposterReadyLevel = 8;
+
+	/** Dim i plamen na prednjoj stranici: 0.52 bloka od sredine prema naprijed, do 0.3 bloka lijevo ili desno */
+	FVector FrontFacePosition(const FIntVector& Pos, const FIntVector& Facing, FRandomStream& Random, double MaxUp)
+	{
+		const double Sideways = Random.FRand() * 0.6 - 0.3;
+		const double Up = Random.FRand() * MaxUp;
+		return FVector(
+			Pos.X + (Facing.X != 0 ? Facing.X * 0.52 : Sideways),
+			Pos.Y + (Facing.Y != 0 ? Facing.Y * 0.52 : Sideways),
+			Pos.Z - 0.5 + Up);
+	}
+}
+
+// === PEC ===
+
+TOptional<uint16> FFurnaceBlock::GetStateForPlacement(const FBlockPlaceContext& Context) const
+{
+	// AbstractFurnaceBlock.getStateForPlacement: prednja stranica gleda suprotno od vodoravnog smjera u kojem igrac
+	// gleda, dakle prema njemu
+	return GetDefinition().SetValue(0, BSP::Facing, Context.HorizontalDirection * -1);
+}
+
+bool FFurnaceBlock::AnimateTick(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FRandomStream& Random) const
+{
+	// FurnaceBlock.animateTick: samo dok gori. Dim i plamen nastaju na prednjoj stranici, do 6 piksela iznad dna
+	// celije. U svakom desetom pozivu pucketa.
+	const FBlockDefinition& Def = GetDefinition();
+	if (!Def.GetValue(State, BSP::Lit))
+	{
+		return false;
+	}
+	const FIntVector Facing = Def.GetFacing(State);
+	if (Def.FurnaceRecipeType != ECookingRecipeType::Smelting)
+	{
+		// BlastFurnaceBlock.animateTick: samo dim na prednjoj stranici, do 9 piksela iznad dna celije.
+		// SmokerBlock.animateTick: dim nad sredinom, 1.1 bloka iznad dna. Oba u svakom desetom pozivu sviraju svoj zvuk.
+		const bool bBlast = Def.FurnaceRecipeType == ECookingRecipeType::Blasting;
+		if (Random.FRand() < 0.1f)
+		{
+			Level.PlayLocalSoundAt(Pos, bBlast ? TEXT("block.blastfurnace.fire_crackle") : TEXT("block.smoker.smoke"));
+		}
+		if (!bBlast)
+		{
+			Level.AddParticle(SmokeParticleKind, FVector(Pos.X, Pos.Y, Pos.Z - 0.5 + 1.1));
+			return true;
+		}
+		Level.AddParticle(SmokeParticleKind, FrontFacePosition(Pos, Facing, Random, 9.0 / 16.0));
+		return true;
+	}
+	if (Random.FRand() < 0.1f)
+	{
+		Level.PlayFurnaceCrackle(Pos);
+	}
+	const FVector Position = FrontFacePosition(Pos, Facing, Random, 6.0 / 16.0);
+	Level.AddParticle(SmokeParticleKind, Position);
+	Level.AddParticle(FlameParticleKind, Position);
+	return true;
+}
+
+// === SKRINJA ===
+
+TOptional<FBlockCellState> FChestBlock::GetBlockForPlacement(const FBlockPlaceContext& Context) const
+{
+	// ChestBlock.getStateForPlacement; uz bakrenu skrinju nova polovica postane manje oksidirana od dvije, a druga
+	// polovica zatim isti blok (SetPlacedBy)
+	uint16 State = GetPlacementState(Context);
+	const EBlockType Type = ResolveCopperPlacement(Context.Level, Context.Pos, State);
+	return FBlockCellState{ Type, State };
+}
+
+void FChestBlock::SetPlacedBy(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State) const
+{
+	SyncPartner(Level, Pos);
+}
+
+FBlockCellState FChestBlock::UpdateShape(const IVoxelLevelReader& Level, const FIntVector& Pos, uint16 State) const
+{
+	// ChestBlock.updateShape: polovica ciji par vise nije skrinja postaje jednostruka; jednostruka postaje
+	// suprotna polovica susjedne skrinje istog smjera koja je u paru prema njoj
+	const FBlockDefinition& Def = GetDefinition();
+	const EBlockType Type = Def.BlockType;
+	const EChestType ChestType = Def.GetValue(State, BSP::ChestType);
+	if (ChestType != EChestType::Single)
+	{
+		return { Type, CanConnectTo(Level, Type, Level.GetBlockTypeAt(Pos + GetConnectedDirection(Def, State)))
+			? State : Def.SetValue(State, BSP::ChestType, EChestType::Single) };
+	}
+	const FIntVector Facing = Def.GetFacing(State);
+	for (const FIntVector& Side : { FIntVector(0, -1, 0), FIntVector(1, 0, 0), FIntVector(0, 1, 0), FIntVector(-1, 0, 0) })
+	{
+		if (!CanConnectTo(Level, Type, Level.GetBlockTypeAt(Pos + Side)))
+		{
+			continue;
+		}
+		const uint16 Other = Level.GetBlockStateAt(Pos + Side);
+		const EChestType OtherType = Def.GetValue(Other, BSP::ChestType);
+		if (OtherType != EChestType::Single && Def.GetFacing(Other) == Facing && GetConnectedDirection(Def, Other) == Side * -1)
+		{
+			return { Type, Def.SetValue(State, BSP::ChestType, OtherType == EChestType::Left ? EChestType::Right : EChestType::Left) };
+		}
+	}
+	return { Type, State };
+}
+
+bool FChestBlock::CanChangeOverTime(const IVoxelLevelReader& Level, const FIntVector& Pos, uint16 State) const
+{
+	return GetDefinition().GetValue(State, BSP::ChestType) != EChestType::Right && !Level.IsContainerOpen(Pos);
+}
+
+bool FChestBlock::CanConnectTo(const IVoxelLevelReader& Level, EBlockType Type, EBlockType Other)
+{
+	if (Type == Other)
+	{
+		return true;
+	}
+	const UBlockRegistry* Registry = Level.GetRegistry();
+	const FBlockDefinition* OtherDef = Registry && Other != EBlockType::Air ? Registry->GetBlockDefinition(Other) : nullptr;
+	return OtherDef && OtherDef->Behavior == EBlockBehavior::Chest && Registry->HasBlockTag(Type, TEXT("copper_chests"))
+		&& Registry->HasBlockTag(Other, TEXT("copper_chests"));
+}
+
+FIntVector FChestBlock::GetConnectedDirection(const FBlockDefinition& Def, uint16 State)
+{
+	const FIntVector Facing = Def.GetFacing(State);
+	return Def.GetValue(State, BSP::ChestType) == EChestType::Left ? ClockWise(Facing) : CounterClockWise(Facing);
+}
+
+void FChestBlock::SyncPartner(IVoxelLevelAccessor& Level, const FIntVector& Pos)
+{
+	const UBlockRegistry* Registry = Level.GetRegistry();
+	const EBlockType Type = Level.GetBlockTypeAt(Pos);
+	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
+	if (!Def || Def->Behavior != EBlockBehavior::Chest)
+	{
+		return;
+	}
+	const uint16 State = Level.GetBlockStateAt(Pos);
+	if (Def->GetValue(State, BSP::ChestType) == EChestType::Single)
+	{
+		return;
+	}
+	const FIntVector Other = Pos + GetConnectedDirection(*Def, State);
+	const EBlockType OtherType = Level.GetBlockTypeAt(Other);
+	const FBlockDefinition* OtherDef = OtherType != Type && CanConnectTo(Level, Type, OtherType) ? Registry->GetBlockDefinition(OtherType) : nullptr;
+	if (!OtherDef)
+	{
+		return;
+	}
+	// Sadrzaj ostaje (shouldChangedStateKeepBlockEntity: nova vrsta je u oznaci copper_chests)
+	if (FBlockEntity* Entity = Level.GetBlockEntity(Other, /*bCreate=*/false))
+	{
+		Entity->Type = Type;
+	}
+	Level.SetBlockType(Other.X, Other.Y, Other.Z, Type, Def->WithPropertiesOf(*OtherDef, Level.GetBlockStateAt(Other)));
+}
+
+uint16 FChestBlock::GetPlacementState(const FBlockPlaceContext& Context) const
+{
+	const FBlockDefinition& Def = GetDefinition();
+	const EBlockType Type = Def.BlockType;
+	const IVoxelLevelReader& Level = Context.Level;
+	const FIntVector& Pos = Context.Pos;
+	const FIntVector& ClickedFace = Context.ClickedFace;
+	const bool bSecondaryUse = Context.bSecondaryUse;
+
+	// ChestBlock.candidatePartnerFacing: jednostruka skrinja iste vrste na At daje svoj smjer
+	const auto CandidatePartnerFacing = [&Level, &Def, Type](const FIntVector& At)
+	{
+		if (!CanConnectTo(Level, Type, Level.GetBlockTypeAt(At)))
+		{
+			return FIntVector::ZeroValue;
+		}
+		const uint16 Other = Level.GetBlockStateAt(At);
+		return Def.GetValue(Other, BSP::ChestType) == EChestType::Single ? Def.GetFacing(Other) : FIntVector::ZeroValue;
+	};
+
+	FIntVector Facing = Context.HorizontalDirection * -1;
+	EChestType ChestType = EChestType::Single;
+	// Shift i klik na bocnu stranicu jednostruke skrinje: nova se spoji s njom ako ona ne gleda duz kliknute osi
+	const bool bHorizontalFace = ClickedFace.Z == 0 && ClickedFace != FIntVector::ZeroValue;
+	if (bHorizontalFace && bSecondaryUse)
+	{
+		const FIntVector Partner = CandidatePartnerFacing(Pos - ClickedFace);
+		if (Partner != FIntVector::ZeroValue && (Partner.X == 0) != (ClickedFace.X == 0))
+		{
+			Facing = Partner;
+			ChestType = CounterClockWise(Facing) == ClickedFace * -1 ? EChestType::Right : EChestType::Left;
+		}
+	}
+	// ChestBlock.getChestType: bez Shifta se spoji s jednostrukom skrinjom istog smjera lijevo ili desno
+	if (ChestType == EChestType::Single && !bSecondaryUse)
+	{
+		if (Facing == CandidatePartnerFacing(Pos + ClockWise(Facing)))
+		{
+			ChestType = EChestType::Left;
+		}
+		else if (Facing == CandidatePartnerFacing(Pos + CounterClockWise(Facing)))
+		{
+			ChestType = EChestType::Right;
+		}
+	}
+	const uint16 State = Def.SetValue(0, BSP::Facing, Facing);
+	return Def.SetValue(State, BSP::ChestType, ChestType);
+}
+
+EBlockType FChestBlock::ResolveCopperPlacement(const IVoxelLevelReader& Level, const FIntVector& Pos, uint16& InOutState) const
+{
+	// getLeastOxidizedChestOfConnectedBlocks: druga polovica je bakrena skrinja; ako vosak ima samo jedna, obje se
+	// gledaju bez voska (unwaxBlock); pobjeduje manje oksidirana, a nova pri jednakom stupnju zadrzi svoju vrstu
+	const FBlockDefinition& Def = GetDefinition();
+	const UBlockRegistry* Registry = Level.GetRegistry();
+	if (!Registry || Def.GetValue(InOutState, BSP::ChestType) == EChestType::Single || !Registry->HasBlockTag(Def.BlockType, TEXT("copper_chests")))
+	{
+		return Def.BlockType;
+	}
+	const EBlockType PartnerType = Level.GetBlockTypeAt(Pos + GetConnectedDirection(Def, InOutState));
+	const FBlockDefinition* Partner = Registry->GetBlockDefinition(PartnerType);
+	if (!Partner || !Registry->HasBlockTag(PartnerType, TEXT("copper_chests")))
+	{
+		return Def.BlockType;
+	}
+	EBlockType Mine = Def.BlockType;
+	EBlockType Theirs = PartnerType;
+	const bool bMineWaxed = Def.UnwaxedBlock != EBlockType::Air;
+	if (bMineWaxed != (Partner->UnwaxedBlock != EBlockType::Air))
+	{
+		Mine = bMineWaxed ? Def.UnwaxedBlock : Mine;
+		Theirs = bMineWaxed ? Theirs : Partner->UnwaxedBlock;
+	}
+	const EBlockType Result = Registry->GetCopperAge(Mine) <= Registry->GetCopperAge(Theirs) ? Mine : Theirs;
+	const FBlockDefinition* ResultDef = Registry->GetBlockDefinition(Result);
+	if (!ResultDef)
+	{
+		return Def.BlockType;
+	}
+	InOutState = ResultDef->WithPropertiesOf(Def, InOutState);
+	return Result;
+}
+
+// === BACVA, POLICA, POSUDA ===
+
+TOptional<uint16> FBarrelBlock::GetStateForPlacement(const FBlockPlaceContext& Context) const
+{
+	// BarrelBlock.getStateForPlacement: facing = getNearestLookingDirection().getOpposite(), svih sest smjerova
+	const FIntVector Directions[6] = {
+		FIntVector(1, 0, 0), FIntVector(-1, 0, 0), FIntVector(0, 1, 0), FIntVector(0, -1, 0), FIntVector(0, 0, 1), FIntVector(0, 0, -1)
+	};
+	FIntVector Nearest = Directions[0];
+	for (const FIntVector& Direction : Directions)
+	{
+		if ((FVector(Direction) | Context.LookDirection) > (FVector(Nearest) | Context.LookDirection))
+		{
+			Nearest = Direction;
+		}
+	}
+	return GetDefinition().SetValue(0, BSP::Facing, Nearest * -1);
+}
+
+TOptional<uint16> FShelfBlock::GetStateForPlacement(const FBlockPlaceContext& Context) const
+{
+	// ShelfBlock.getStateForPlacement: facing = getHorizontalDirection().getOpposite(); powered = hasNeighborSignal,
+	// a struje u igri nema
+	return GetDefinition().SetValue(0, BSP::Facing, Context.HorizontalDirection * -1);
+}
+
+TOptional<uint16> FDecoratedPotBlock::GetStateForPlacement(const FBlockPlaceContext& Context) const
+{
+	// DecoratedPotBlock.getStateForPlacement: facing = getHorizontalDirection (bez okretanja), cracked = false
+	return GetDefinition().SetValue(0, BSP::Facing, Context.HorizontalDirection);
+}
+
+// === KOMPOSTISTE, TEGLA, STVARATELJ ===
+
+void FComposterBlock::OnPlace(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State) const
+{
+	// ComposterBlock.onPlace: postavljeno puno kompostiste (razina 7) postaje spremno za 20 tickova
+	if (GetDefinition().GetValue(State, BSP::Level) == GComposterFullLevel)
+	{
+		Level.ScheduleBlockTick(Pos, ComposterReadyTicks);
+	}
+}
+
+void FComposterBlock::Tick(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State) const
+{
+	// ComposterBlock.tick: razina 7 prelazi u sljedecu (cycle), uz block.composter.ready
+	if (GetDefinition().GetOptionalValue(State, BSP::Level).Get(0) == GComposterFullLevel)
+	{
+		Level.SetBlockStateAt(Pos, GetDefinition().SetValue(State, BSP::Level, GComposterReadyLevel));
+		Level.PlayEventSoundAt(Pos, TEXT("block.composter.ready"));
+	}
+}
+
+void FFlowerPotBlock::RandomTick(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FRandomStream& Random) const
+{
+	// FlowerPotBlock.randomTick: tegla s oko-cvijetom koja ne odgovara dobu dana postane suprotna (opposite) i svira
+	// dugi zvuk nove vrste (Type.transform().longSwitchSound); vala prema susjedima nema
+	const EBlockType Plant = GetDefinition().PottedPlant;
+	if (Plant != EBlockType::OpenEyeblossom && Plant != EBlockType::ClosedEyeblossom)
+	{
+		return;
+	}
+	const bool bOpen = Plant == EBlockType::OpenEyeblossom;
+	if (FEyeblossomBlock::IsOpenTime(Level.GetDayTime()) == bOpen)
+	{
+		return;
+	}
+	const EBlockType Opposite = Level.GetRegistry()->GetPottedBlock(bOpen ? EBlockType::ClosedEyeblossom : EBlockType::OpenEyeblossom);
+	if (Opposite != EBlockType::Air)
+	{
+		Level.SetBlockType(Pos.X, Pos.Y, Pos.Z, Opposite);
+		Level.PlayEventSoundAt(Pos, bOpen ? TEXT("block.eyeblossom.close_long") : TEXT("block.eyeblossom.open_long"));
+	}
+}
+
+void FSpawnerBlock::OnPlace(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State) const
+{
+	// SpawnerBlock je BaseEntityBlock: sadrzaj (i s njim kasnjenje) nastaje kad se blok postavi, pa tece od tada
+	Level.GetBlockEntity(Pos);
+}

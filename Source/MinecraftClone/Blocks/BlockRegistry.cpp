@@ -1,5 +1,6 @@
 #include "BlockRegistry.h"
 #include "LootTable.h"
+#include "BlockBehavior.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Engine/Texture2D.h"
@@ -75,7 +76,6 @@ namespace
 		Entry->TryGetBoolField(TEXT("blocksLight"), Def.bBlocksLight);
 		Entry->TryGetBoolField(TEXT("sturdy"), Def.bSturdy);
 		Entry->TryGetBoolField(TEXT("randomTicks"), Def.bRandomTicks);
-		Entry->TryGetNumberField(TEXT("pressTicks"), Def.PressTicks);
 		Entry->TryGetNumberField(TEXT("friction"), Def.Friction);
 		Entry->TryGetNumberField(TEXT("containerSize"), Def.ContainerSize);
 		FString RecipeType;
@@ -109,7 +109,6 @@ namespace
 			(*SignJson)->TryGetStringField(TEXT("guiTexture"), Sign.GuiTexture);
 		}
 		Entry->TryGetBoolField(TEXT("supportsCenter"), Def.bSupportsCenter);
-		Entry->TryGetBoolField(TEXT("openByHand"), Def.bOpenByHand);
 		FString Stripped;
 		if (Entry->TryGetStringField(TEXT("strippedBlock"), Stripped))
 		{
@@ -129,11 +128,6 @@ namespace
 				const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Next);
 				Def.WeatheringNext = Value == INDEX_NONE ? EBlockType::Air : (EBlockType)Value;
 			}
-		}
-		FString Flame;
-		if (Entry->TryGetStringField(TEXT("flameParticle"), Flame))
-		{
-			Def.FlameParticle = FName(*Flame);
 		}
 		FString Waxed;
 		if (Entry->TryGetStringField(TEXT("waxedBlock"), Waxed))
@@ -865,6 +859,16 @@ void UBlockRegistry::Initialize(FSubsystemCollectionBase& Collection)
 		}
 	}
 
+	// Ponasanje dobiva svoju definiciju tek sada, kad se definicije vise ne sele (fallback blok dobiva osnovu)
+	for (TPair<EBlockType, FBlockDefinition>& Pair : BlockDefinitions)
+	{
+		if (!Pair.Value.BlockBehavior.IsValid())
+		{
+			Pair.Value.BlockBehavior = FBlockBehavior::Create(Pair.Value.Behavior, nullptr);
+		}
+		Pair.Value.BlockBehavior->Bind(Pair.Value);
+	}
+
 	StateCache = MakeUnique<FBlockStateCache>();
 	StateCache->Build(BlockDefinitions);
 
@@ -942,6 +946,7 @@ void UBlockRegistry::LoadBlocksFromJson()
 		// bool propertyja); JSON koristi citljiviji "requiresTool" pa se boolovi
 		// i slozena polja ucitavaju rucno.
 		ReadBlockExtras(*EntryObject, Def);
+		Def.BlockBehavior = FBlockBehavior::Create(Def.Behavior, *EntryObject);
 
 		if (Def.Mesh.IsNull())
 		{
@@ -1759,4 +1764,14 @@ UBlockRegistry* UBlockRegistry::Get(const UObject* WorldContextObject)
 	}
 
 	return GameInstance->GetSubsystem<UBlockRegistry>();
+}
+
+int32 UBlockRegistry::GetCopperAge(EBlockType Type) const
+{
+	const FBlockDefinition* Def = GetBlockDefinition(Type);
+	if (Def && Def->WeatheringAge < 0 && Def->UnwaxedBlock != EBlockType::Air)
+	{
+		Def = GetBlockDefinition(Def->UnwaxedBlock);
+	}
+	return Def ? Def->WeatheringAge : -1;
 }

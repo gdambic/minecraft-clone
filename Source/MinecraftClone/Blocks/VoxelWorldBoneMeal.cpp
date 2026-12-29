@@ -6,6 +6,8 @@
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku; test je u Tests/BoneMealTest.cpp.
 
 #include "VoxelWorld.h"
+#include "HangingPlantBlock.h"
+#include "MultifaceBlock.h"
 #include "BlockRegistry.h"
 #include "CaveGenerator.h"
 #include "InventoryComponent.h"
@@ -156,7 +158,7 @@ bool AVoxelWorld::IsValidBoneMealTarget(const FIntVector& Pos, EBlockType Type, 
 			{
 				FIntVector Target;
 				int32 TargetFace = INDEX_NONE;
-				if (GetMultifaceSpreadTarget(*Def, Pos, State, Start, Spread, Target, TargetFace))
+				if (static_cast<const FMultifaceBlock&>(Def->GetBehavior()).GetSpreadTarget(*this, Pos, State, Start, Spread, Target, TargetFace))
 				{
 					return true;
 				}
@@ -166,11 +168,11 @@ bool AVoxelWorld::IsValidBoneMealTarget(const FIntVector& Pos, EBlockType Type, 
 
 	case EBoneMealType::HangingMoss:
 		// HangingMossBlock: ispod vrha niza je zrak
-		return GetBlockTypeAt(GetHangingMossTip(Pos) - Up) == EBlockType::Air;
+		return GetBlockTypeAt(FHangingMossBlock::GetTip(*this, Pos) - Up) == EBlockType::Air;
 
 	case EBoneMealType::MossyCarpet:
 		// MossyCarpetBlock: tepih s dnom na koji stane tepih sa svim stranicama koje mogu nastati
-		return Def->GetValue(State, BSP::Bottom) && GetMossyCarpetTopper(*Def, Pos, []() { return true; }) >= 0;
+		return Def->GetValue(State, BSP::Bottom) && static_cast<const FMossyCarpetBlock&>(Def->GetBehavior()).GetTopper(*this, Pos, []() { return true; }).IsSet();
 
 	case EBoneMealType::Cocoa:
 	case EBoneMealType::CaveVines:
@@ -290,14 +292,14 @@ void AVoxelWorld::PerformBoneMeal(const FIntVector& Pos, EBlockType Type, uint16
 
 	case EBoneMealType::Multiface:
 		// GlowLichenBlock.performBonemeal
-		SpreadMultifaceRandomly(*Def, Pos, State);
+		static_cast<const FMultifaceBlock&>(Def->GetBehavior()).SpreadRandomly(*this, Pos, State, BoneMealRandom);
 		break;
 
 	case EBoneMealType::HangingMoss:
 	{
 		// HangingMossBlock.performBonemeal: ispod vrha nova mahovina s tip=true (setBlockAndUpdate), stari vrh
 		// to vise nije (updateShape)
-		const FIntVector Below = GetHangingMossTip(Pos) - Up;
+		const FIntVector Below = FHangingMossBlock::GetTip(*this, Pos) - Up;
 		if (GetBlockTypeAt(Below) == EBlockType::Air)
 		{
 			SetBlockType(Below.X, Below.Y, Below.Z, Type, Def->SetValue(0, BSP::Tip, true));
@@ -308,10 +310,10 @@ void AVoxelWorld::PerformBoneMeal(const FIntVector& Pos, EBlockType Type, uint16
 	case EBoneMealType::MossyCarpet:
 	{
 		// MossyCarpetBlock.performBonemeal: tepih iznad sa svim stranicama koje mogu nastati
-		const int32 Topper = GetMossyCarpetTopper(*Def, Pos, []() { return true; });
-		if (Topper >= 0)
+		const TOptional<uint16> Topper = static_cast<const FMossyCarpetBlock&>(Def->GetBehavior()).GetTopper(*this, Pos, []() { return true; });
+		if (Topper.IsSet())
 		{
-			SetBlockType(Pos.X, Pos.Y, Pos.Z + 1, Type, (uint16)Topper);
+			SetBlockType(Pos.X, Pos.Y, Pos.Z + 1, Type, Topper.GetValue());
 		}
 		break;
 	}
@@ -431,13 +433,14 @@ bool AVoxelWorld::PlaceFeatureBlock(const FIntVector& Pos, EBlockType Type, uint
 	{
 		// MossyCarpetBlock.placeAt: tepih sa stranicama, na njemu tepih sa stranicama po 50 %, pa stranice tepiha
 		// ispod jos jednom (iznad je sada tepih bez dna)
-		const uint16 Placed = GetFacesUpdatedState(*Def, Pos, State, /*bCreateSides=*/true);
+		const FMossyCarpetBlock& Carpet = static_cast<const FMossyCarpetBlock&>(Def->GetBehavior());
+		const uint16 Placed = Carpet.GetUpdatedState(*this, Pos, State, /*bCreateSides=*/true);
 		SetBlockType(Pos.X, Pos.Y, Pos.Z, Type, Placed);
-		const int32 Topper = GetMossyCarpetTopper(*Def, Pos, [this]() { return BoneMealRandom.RandHelper(2) != 0; });
-		if (Topper >= 0)
+		const TOptional<uint16> Topper = Carpet.GetTopper(*this, Pos, [this]() { return BoneMealRandom.RandHelper(2) != 0; });
+		if (Topper.IsSet())
 		{
-			SetBlockType(Pos.X, Pos.Y, Pos.Z + 1, Type, (uint16)Topper);
-			SetBlockStateAt(Pos, GetFacesUpdatedState(*Def, Pos, Placed, /*bCreateSides=*/true));
+			SetBlockType(Pos.X, Pos.Y, Pos.Z + 1, Type, Topper.GetValue());
+			SetBlockStateAt(Pos, Carpet.GetUpdatedState(*this, Pos, Placed, /*bCreateSides=*/true));
 		}
 		return true;
 	}
@@ -656,6 +659,6 @@ void AVoxelWorld::SpawnBoneMealParticles(const FIntVector& Pos, EBlockType Type,
 				continue;
 			}
 		}
-		SpawnBlockParticle(2, At, FVector(VX, VZ, VUp));
+		AddParticle(2, At, FVector(VX, VZ, VUp));
 	}
 }
