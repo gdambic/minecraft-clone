@@ -5,7 +5,6 @@
 
 #if !UE_BUILD_SHIPPING
 
-#include "Block.h"
 #include "BlockRegistry.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -123,20 +122,13 @@ float FModelTest::Run(const TArray<FString>& Args)
 			bPlacedMesh && bTopMesh ? TEXT("odgovara modelu") : TEXT("NE odgovara modelu"),
 			FVector::Dist(Location, World->GridToWorld(SlabPos.X, SlabPos.Y, SlabPos.Z))));
 
-	// 3. Fokusirani blok (actor) nosi mesh svog stanja i mijenja ga sa stanjem
-	ABlock* Promoted = World->PromoteToActor(SlabPos);
-	const bool bPromotedMesh = Promoted && Promoted->MeshComponent
-		&& Promoted->MeshComponent->GetStaticMesh() == World->GetModelMesh(Slab, SlabDef->GetStateModel(Top));
-	const bool bNoInstanceWhilePromoted = !World->HasBlockInstance(SlabPos);
+	// 3. Dvostruka ploca: instanca seli u set modela dvostruke
 	World->SetBlockStateAt(SlabPos, Double);
-	const bool bDoubleMesh = Promoted && Promoted->MeshComponent
-		&& Promoted->MeshComponent->GetStaticMesh() == World->GetModelMesh(Slab, SlabDef->GetStateModel(Double));
-	World->DemoteToInstance(SlabPos);
 	const int32 ModelDouble = InstanceModel(SlabPos, Mesh, Location);
-	Check(bPromotedMesh && bNoInstanceWhilePromoted && bDoubleMesh && ModelDouble == SlabDef->GetStateModel(Double),
-		FString::Printf(TEXT("fokusirana ploca: mesh gornje %s, bez instance dok je actor %s, mesh dvostruke %s, nakon fokusa u setu modela %d (%d)"),
-			bPromotedMesh ? TEXT("da") : TEXT("NE"), bNoInstanceWhilePromoted ? TEXT("da") : TEXT("NE"),
-			bDoubleMesh ? TEXT("da") : TEXT("NE"), ModelDouble, SlabDef->GetStateModel(Double)));
+	const bool bDoubleMesh = Mesh && Mesh == World->GetModelMesh(Slab, SlabDef->GetStateModel(Double));
+	Check(bDoubleMesh && ModelDouble == SlabDef->GetStateModel(Double),
+		FString::Printf(TEXT("dvostruka ploca: u setu modela %d (%d), mesh %s"),
+			ModelDouble, SlabDef->GetStateModel(Double), bDoubleMesh ? TEXT("odgovara modelu") : TEXT("NE odgovara modelu")));
 
 	// 4. Ograda: 16 stanja, 16 slozenih modela; precka ide na stranu koju svojstvo imenuje
 	const EBlockType Fence = EBlockType::OakFence;

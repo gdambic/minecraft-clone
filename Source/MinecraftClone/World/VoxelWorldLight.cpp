@@ -4,7 +4,6 @@
 #include "VoxelWorld.h"
 #include "BlockLightEngine.h"
 #include "VoxelChunkRenderer.h"
-#include "Block.h"
 #include "BlockRegistry.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -90,21 +89,6 @@ void AVoxelWorld::RefreshBlockLightVisual(const FIntVector& Pos)
 	const EBlockType Type = GetBlockTypeAt(Pos);
 	if (Type == EBlockType::Air)
 	{
-		return;
-	}
-
-	// Promovirani actor: svjetlo ide kroz parametre njegove instance materijala
-	if (ABlock* Actor = Blocks.FindRef(Pos))
-	{
-		float Lights[6];
-		UMaterialInstanceDynamic* MID = Actor->MeshComponent
-			? Cast<UMaterialInstanceDynamic>(Actor->MeshComponent->GetMaterial(0)) : nullptr;
-		if (MID)
-		{
-			ComputeFaceLights(Pos, Type, Lights);
-			MID->SetVectorParameterValue(TEXT("LightFallbackPos"), FLinearColor(Lights[0], Lights[1], Lights[2]));
-			MID->SetVectorParameterValue(TEXT("LightFallbackNeg"), FLinearColor(Lights[3], Lights[4], Lights[5]));
-		}
 		return;
 	}
 

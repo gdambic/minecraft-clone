@@ -320,7 +320,7 @@ void UVoxelChunkRenderer::BuildDeepSection(const FVoxelChunk& Chunk, FChunkRende
 				const FIntVector Local(LocalX, LocalY, Z);
 				const EBlockType Type = Chunk.Blocks[LocalIndex(Local)];
 				// Promovirani actor vec predstavlja svoj blok (instanca i actor nikad zajedno)
-				if (Type != EBlockType::Air && (!World.IsFullCube(Type) || IsBlockExposedInChunk(Chunk, Local)) && !World.Blocks.Contains(Origin + Local))
+				if (Type != EBlockType::Air && (!World.IsFullCube(Type) || IsBlockExposedInChunk(Chunk, Local)))
 				{
 					AddExposed(Type, Local);
 				}

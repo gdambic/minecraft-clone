@@ -1,5 +1,5 @@
 // Ljestve i penjanje (Docs/PLAN_AllBlocks.md, korak 4e). Pravila penjanja su u
-// UVoxelCharacterMovement i AFirstPersonCharacter::UpdateClimbing (LivingEntity.onClimbable,
+// UVoxelCharacterMovement (nacin kretanja Climbing, UpdateClimbing; LivingEntity.onClimbable,
 // handleOnClimbable, travel); test je u Tests/ClimbTest.cpp. Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"

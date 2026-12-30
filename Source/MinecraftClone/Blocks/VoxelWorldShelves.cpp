@@ -6,7 +6,6 @@
 #include "VoxelChunkRenderer.h"
 #include "BlockParticleComponent.h"
 #include "GameClockSubsystem.h"
-#include "Block.h"
 #include "BlockRegistry.h"
 #include "MinecraftClone.h"
 #include "ShelfItemsActor.h"
@@ -145,11 +144,6 @@ void AVoxelWorld::AddDustPlumeParticle(const FVector& Position)
 
 void AVoxelWorld::SetBlockVisualTransform(const FIntVector& Pos, const FTransform& Transform)
 {
-	if (ABlock* Actor = Blocks.FindRef(Pos))
-	{
-		Actor->SetActorTransform(Transform);
-		return;
-	}
 	Renderer->SetInstanceTransform(Pos, Transform);
 }
 

@@ -90,7 +90,7 @@ void FCrackTest::MineBelowPlayer(EItemType Item)
 	Log(FString::Printf(TEXT("test: %s na %s, item %s"),
 		*UEnum::GetValueAsString(Type), *Pos.ToString(), *UEnum::GetValueAsString(Item)));
 
-	// Kopanje ide sinkrono unutar jednog poziva, pa ga UpdateBlockLookAt
+	// Kopanje ide sinkrono unutar jednog poziva, pa ga Pick komponente interakcije
 	// characterovog Ticka ne moze prekinuti promjenom cilja
 	Mining->bLogStages = true;
 	Mining->StopMining();

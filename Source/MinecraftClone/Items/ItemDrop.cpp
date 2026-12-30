@@ -10,7 +10,6 @@
 #include "FirstPersonCharacter.h"
 #include "InventoryComponent.h"
 #include "Engine/Engine.h"
-#include "Block.h"
 #include "VoxelWorld.h"
 #include "VoxelChunk.h"
 #include "BlockType.h"
@@ -219,47 +218,21 @@ void AItemDrop::Tick(float DeltaTime)
 
 		if (bHit)
 		{
-			// Provjeri je li udarili u Block koji nije Air
-			ABlock* HitBlock = Cast<ABlock>(HitResult.GetActor());
-			if (HitBlock && HitBlock->BlockType != EBlockType::Air)
+			// Blok ili druga povrsina: drop lebdi iznad tocke pogotka
+			float SurfaceZ = HitResult.ImpactPoint.Z;
+			if (CurrentLocation.Z <= SurfaceZ + HoverHeight)
 			{
-				// Vrh bloka: kocka je centrirana na pivotu actora
-				float BlockTopZ = HitBlock->GetActorLocation().Z + VoxelConstants::BlockSize * 0.5f;
-
-				// Ako smo blizu vrha bloka, stani tako da dno mesha lebdi iznad njega
-				if (CurrentLocation.Z <= BlockTopZ + HoverHeight)
-				{
-					SetActorLocation(FVector(CurrentLocation.X, CurrentLocation.Y, BlockTopZ + HoverHeight));
-					bIsGrounded = true;
-					VerticalVelocity = 0.0f;
-					UE_LOG(LogVoxelInventory, Log, TEXT("ItemDrop: %s sletio na %s (blok)"),
-						*StaticEnum<EItemType>()->GetNameStringByValue((int64)ItemType),
-						*GetActorLocation().ToCompactString());
-				}
-				else
-				{
-					// Još nismo stigli do bloka, nastavi padati
-					SetActorLocation(NewLocation);
-				}
+				SetActorLocation(FVector(CurrentLocation.X, CurrentLocation.Y, SurfaceZ + HoverHeight));
+				bIsGrounded = true;
+				VerticalVelocity = 0.0f;
+				UE_LOG(LogVoxelInventory, Log, TEXT("ItemDrop: %s sletio na %s (povrsina: %s)"),
+					*StaticEnum<EItemType>()->GetNameStringByValue((int64)ItemType),
+					*GetActorLocation().ToCompactString(),
+					*GetNameSafe(HitResult.GetComponent()));
 			}
 			else
 			{
-				// Nije ABlock ili je Air - fallback za pod svijeta i druge površine
-				float SurfaceZ = HitResult.ImpactPoint.Z;
-				if (CurrentLocation.Z <= SurfaceZ + HoverHeight)
-				{
-					SetActorLocation(FVector(CurrentLocation.X, CurrentLocation.Y, SurfaceZ + HoverHeight));
-					bIsGrounded = true;
-					VerticalVelocity = 0.0f;
-					UE_LOG(LogVoxelInventory, Log, TEXT("ItemDrop: %s sletio na %s (povrsina: %s)"),
-						*StaticEnum<EItemType>()->GetNameStringByValue((int64)ItemType),
-						*GetActorLocation().ToCompactString(),
-						*GetNameSafe(HitResult.GetComponent()));
-				}
-				else
-				{
-					SetActorLocation(NewLocation);
-				}
+				SetActorLocation(NewLocation);
 			}
 		}
 		else

@@ -8,7 +8,6 @@
 #include "VoxelWorld.h"
 #include "BlockLightEngine.h"
 #include "CavePlantBlock.h"
-#include "Block.h"
 #include "BlockRegistry.h"
 #include "Components/CapsuleComponent.h"
 #include "EngineUtils.h"
@@ -263,11 +262,6 @@ void AVoxelWorld::PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDe
 			SetBlockData(Upper, EBlockType::Air, /*bMarkModified=*/true);
 			LightEngine->UpdateForBlockChange(Upper, EBlockType::Air);
 			RemoveBlockInstance(Upper);
-			if (ABlock* Actor = Blocks.FindRef(Upper))
-			{
-				Blocks.Remove(Upper);
-				Actor->Destroy();
-			}
 		}
 		PlaceBigDripleafWithRandomHeight(Lower, Facing);
 		break;

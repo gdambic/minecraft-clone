@@ -7,7 +7,7 @@
 #if !UE_BUILD_SHIPPING
 
 #include "FirstPersonCharacter.h"
-#include "GameFramework/CharacterMovementComponent.h"
+#include "VoxelCharacterMovement.h"
 #include "MinecraftClone.h"
 #include "VoxelWorld.h"
 #include "VoxelChunkRenderer.h"
@@ -202,9 +202,9 @@ float FFlyTest::Run(const TArray<FString>& Args)
 			{
 				return;
 			}
-			const UCharacterMovementComponent* M = P->GetCharacterMovement();
-			Log(FString::Printf(TEXT("t=%5.2f mod=%-9s let=%-2s vXY=%6.0f vZ=%6.0f Z=%6.0f"),
-				T, *StaticEnum<EMovementMode>()->GetNameStringByValue(M->MovementMode).RightChop(5),
+			const UVoxelCharacterMovement* M = P->GetVoxelMovement();
+			Log(FString::Printf(TEXT("t=%5.2f mod=%-14s let=%-2s vXY=%6.0f vZ=%6.0f Z=%6.0f"),
+				T, *M->GetMovementModeName(),
 				P->IsCreativeFlying() ? TEXT("da") : TEXT("ne"), M->Velocity.Size2D(), M->Velocity.Z, P->GetActorLocation().Z));
 		});
 	}

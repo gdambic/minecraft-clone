@@ -14,7 +14,7 @@ class UAudioComponent;
  *
  * Komponenta odlucuje (koliko je blok iskopan i kad puca), a pukotine crta
  * UBlockCrackComponent na svijetu. Vrijednosti bloka cita iz UBlockRegistry
- * preko tipa na grid poziciji, pa kopanje ne treba promovirani ABlock actor.
+ * preko tipa na grid poziciji.
  * Kad dode multiplayer, ova komponenta se izvodi na serveru, a klijenti
  * samo dobivaju fazu pukotine.
  */

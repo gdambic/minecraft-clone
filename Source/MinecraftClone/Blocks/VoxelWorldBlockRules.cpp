@@ -8,7 +8,6 @@
 #include "VoxelChunkRenderer.h"
 #include "BlockBehavior.h"
 #include "GroundBlock.h"
-#include "Block.h"
 #include "BlockRegistry.h"
 #include "BlockSoundLibrary.h"
 #include "ItemDrop.h"
@@ -239,23 +238,14 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 	}
 	const EBlockType OldType = GetBlockTypeAt(GridPosition);
 	const uint16 OldState = GetBlockStateAt(GridPosition);
-	ABlock* OldActor = Blocks.FindRef(GridPosition);
 	SetBlockData(GridPosition, EBlockType::Air, /*bMarkModified=*/true);
 	RemoveBlockInstance(GridPosition);
 	if (PlaceItemInCell(GridPosition, Item, ClickedFace, LookDirection, HitLocation, bSecondaryUse, bReplacingClicked, /*bMerging=*/false))
 	{
-		if (OldActor && Blocks.FindRef(GridPosition) == OldActor)
-		{
-			Blocks.Remove(GridPosition);
-			OldActor->Destroy();
-		}
 		return true;
 	}
 	SetBlockData(GridPosition, OldType, /*bMarkModified=*/true, OldState);
-	if (!OldActor)
-	{
-		AddBlockInstance(GridPosition, OldType);
-	}
+	AddBlockInstance(GridPosition, OldType);
 	return false;
 }
 

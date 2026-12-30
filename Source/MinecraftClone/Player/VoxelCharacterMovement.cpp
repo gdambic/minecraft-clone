@@ -5,6 +5,13 @@
 #include "VoxelWorld.h"
 #include "BlockRegistry.h"
 #include "VoxelConstants.h"
+#include "MinecraftClone.h"
+
+/** voxel.fly.allow - smije li igrac letjeti (kasnije ga postavlja creative/survival) */
+static TAutoConsoleVariable<int32> CVarFlyAllow(
+	TEXT("voxel.fly.allow"),
+	1,
+	TEXT("1 = dvostruki skok ukljucuje let (Docs/PLAN_Flying.md), 0 = let zabranjen i ugasen."));
 
 namespace
 {
@@ -138,16 +145,146 @@ bool UVoxelCharacterMovement::IsInCobweb() const
 	return false;
 }
 
-void UVoxelCharacterMovement::SetCreativeFlyInput(bool bUp, bool bDown, bool bSprint)
+void UVoxelCharacterMovement::SetSprinting(bool bSprint)
 {
-	bFlyUp = bUp;
-	bFlyDown = bDown;
-	bFlySprint = bSprint;
+	if (bSprint == bSprinting)
+	{
+		return;
+	}
+	if (bSprint)
+	{
+		BaseWalkSpeed = MaxWalkSpeed;
+		MaxWalkSpeed = BaseWalkSpeed * SprintSpeedMultiplier;
+	}
+	else
+	{
+		MaxWalkSpeed = BaseWalkSpeed;
+	}
+	bSprinting = bSprint;
+}
+
+bool UVoxelCharacterMovement::CanToggleCreativeFlying() const
+{
+	return CVarFlyAllow.GetValueOnGameThread() != 0 && !IsSwimming();
+}
+
+void UVoxelCharacterMovement::SetCreativeFlying(bool bFly)
+{
+	if (bFly == IsCreativeFlying() || (bFly && !CanToggleCreativeFlying()))
+	{
+		return;
+	}
+
+	if (bFly)
+	{
+		// Vanilla na tlu odgurne lika skokom da se odvoji od poda
+		const bool bOnGround = IsMovingOnGround();
+		SetMovementMode(MOVE_Custom, (uint8)EVoxelMovementMode::CreativeFlying);
+		if (bOnGround)
+		{
+			Velocity.Z = JumpZVelocity;
+		}
+	}
+	else
+	{
+		SetMovementMode(MOVE_Falling);
+	}
+}
+
+FString UVoxelCharacterMovement::GetMovementModeName() const
+{
+	if (MovementMode == MOVE_Custom)
+	{
+		return StaticEnum<EVoxelMovementMode>()->GetNameStringByValue(CustomMovementMode);
+	}
+	return StaticEnum<EMovementMode>()->GetNameStringByValue(MovementMode).RightChop(5);
+}
+
+float UVoxelCharacterMovement::GetMaxSpeed() const
+{
+	if (IsCreativeFlying())
+	{
+		return CreativeFlySpeed * (bSprinting ? CreativeFlySprintMultiplier : 1.f);
+	}
+	if (IsClimbing())
+	{
+		return ClimbMaxSpeed;
+	}
+	return Super::GetMaxSpeed();
+}
+
+void UVoxelCharacterMovement::UpdateCharacterStateBeforeMovement(float DeltaSeconds)
+{
+	Super::UpdateCharacterStateBeforeMovement(DeltaSeconds);
+	if (IsCreativeFlying() && CVarFlyAllow.GetValueOnGameThread() == 0)
+	{
+		SetCreativeFlying(false);
+	}
+	UpdateClimbing();
+}
+
+void UVoxelCharacterMovement::OnMovementModeChanged(EMovementMode PreviousMovementMode, uint8 PreviousCustomMode)
+{
+	Super::OnMovementModeChanged(PreviousMovementMode, PreviousCustomMode);
+
+	if (bIsPlayer)
+	{
+		// Bez inputa CalcVelocity u vodi koci dvaput: kocenjem (BrakingFrictionFactor
+		// 2 * 0.5 * FluidFriction) i trenjem fluida (0.5 * FluidFriction). Izmjereno
+		// tonjenje bilo je 54 UU/s umjesto 160. Minecraft koci isto s inputom i bez,
+		// pa u vodi ostaje samo trenje fluida; na kopnu vrijedi default 2.
+		BrakingFrictionFactor = IsSwimming() ? 0.0f : 2.0f;
+	}
+
+	// Let pocinje dvostrukim skokom, a zavrsava slijetanjem, ulaskom u more (PhysicsVolumeChanged) ili ugasenim letom
+	const bool bWasFlying = PreviousMovementMode == MOVE_Custom && PreviousCustomMode == (uint8)EVoxelMovementMode::CreativeFlying;
+	if (bWasFlying != IsCreativeFlying())
+	{
+		UE_LOG(LogVoxelPlayer, Log, TEXT("[FLY] let %s (mod=%s, Z=%.0f)"), IsCreativeFlying() ? TEXT("UKLJUCEN") : TEXT("iskljucen"),
+			*GetMovementModeName(), UpdatedComponent ? UpdatedComponent->GetComponentLocation().Z : 0.0);
+	}
+}
+
+void UVoxelCharacterMovement::UpdateClimbing()
+{
+	AVoxelWorld* World = UVoxelWorldSubsystem::GetVoxelWorld(this);
+	if (!bIsPlayer || !World || !CharacterOwner || IsCreativeFlying() || IsSwimming())
+	{
+		return;
+	}
+
+	// Celija stopala (Entity.getInBlockState)
+	const FVector Feet = UpdatedComponent->GetComponentLocation()
+		- FVector(0.f, 0.f, CharacterOwner->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - 1.f);
+	FIntVector Facing = FIntVector::ZeroValue;
+	const bool bClimbable = World->IsClimbableAtWorld(Feet, &Facing);
+	bClimbingScaffolding = World->GetBlockTypeAt(World->WorldToGridPublic(Feet)) == EBlockType::Scaffolding;
+
+	if (!bClimbable)
+	{
+		if (IsClimbing())
+		{
+			SetMovementMode(MOVE_Falling);
+		}
+		return;
+	}
+	if (IsClimbing())
+	{
+		return;
+	}
+
+	// Na tlu se penjanje pocinje skokom ili guranjem prema zidu na kojem su ljestve; u zraku odmah
+	const FVector Input = GetCurrentAcceleration().GetSafeNormal2D();
+	const bool bTowardWall = (Input | FVector(Facing) * -1.f) > 0.5f;
+	if (!IsMovingOnGround() || bJumpInput || bTowardWall)
+	{
+		SetMovementMode(MOVE_Custom, (uint8)EVoxelMovementMode::Climbing);
+	}
 }
 
 void UVoxelCharacterMovement::CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration)
 {
-	if (MovementMode == MOVE_Flying && bClimbing && !bCreativeFlying && !HasAnimRootMotion())
+	if (IsClimbing() && !HasAnimRootMotion())
 	{
 		// Vodoravno kao hod, svaka os ogranicena na +-0.15 bloka/tick (Mth.clamp po x i z)
 		const float MaxAccel = FMath::Max(GetMaxAcceleration(), KINDA_SMALL_NUMBER);
@@ -155,7 +292,7 @@ void UVoxelCharacterMovement::CalcVelocity(float DeltaTime, float Friction, bool
 		Velocity.X = FMath::Clamp(Input.X * MaxWalkSpeed, -ClimbMaxSpeed, ClimbMaxSpeed);
 		Velocity.Y = FMath::Clamp(Input.Y * MaxWalkSpeed, -ClimbMaxSpeed, ClimbMaxSpeed);
 		// Guranje u zid ili skok: dizanje; inace gravitacija do -0.15 bloka/tick; Shift drzi na mjestu
-		if (bFlyUp || bHorizontalCollision)
+		if (bJumpInput || bHorizontalCollision)
 		{
 			Velocity.Z = ClimbUpSpeed;
 		}
@@ -163,7 +300,7 @@ void UVoxelCharacterMovement::CalcVelocity(float DeltaTime, float Friction, bool
 		{
 			Velocity.Z = FMath::Max(Velocity.Z + GetGravityZ() * DeltaTime, -ClimbMaxSpeed);
 			// isSuppressingSlidingDownLadder ne vrijedi u skeli: uz Shift se kroz nju spusta
-			if (bFlyDown && !bClimbingScaffolding)
+			if (bDescendInput && !bClimbingScaffolding)
 			{
 				Velocity.Z = FMath::Max(Velocity.Z, 0.f);
 			}
@@ -178,7 +315,7 @@ void UVoxelCharacterMovement::CalcVelocity(float DeltaTime, float Friction, bool
 		const FBlockDefinition* Under = bGround ? GetBlockUnder(CurrentFloor.HitResult) : nullptr;
 		const float BlockFriction = Under ? Under->Friction : DefaultFriction;
 		// SlimeBlock.stepOn ne vrijedi uz Shift (isSteppingCarefully)
-		const bool bSlimeStep = Under && Under->Behavior == EBlockBehavior::Slime && !bFlyDown;
+		const bool bSlimeStep = Under && Under->Behavior == EBlockBehavior::Slime && !bDescendInput;
 		if (IsInCobweb())
 		{
 			// Brzina se svaki tick ponisti: pomak je ubrzanje jednog ticka (na tlu A, u zraku flyingSpeed) puta 0.25
@@ -200,7 +337,7 @@ void UVoxelCharacterMovement::CalcVelocity(float DeltaTime, float Friction, bool
 			return;
 		}
 	}
-	if (MovementMode != MOVE_Flying || !bCreativeFlying || bRootMotion)
+	if (!IsCreativeFlying() || bRootMotion)
 	{
 		Super::CalcVelocity(DeltaTime, Friction, bFluid, BrakingDeceleration);
 		return;
@@ -209,11 +346,11 @@ void UVoxelCharacterMovement::CalcVelocity(float DeltaTime, float Friction, bool
 	// Acceleration je input skaliran na MaxAcceleration; vodoravni dio je WASD
 	const float MaxAccel = FMath::Max(GetMaxAcceleration(), KINDA_SMALL_NUMBER);
 	const FVector Input = (FVector(Acceleration.X, Acceleration.Y, 0.f) / MaxAccel).GetClampedToMaxSize(1.f);
-	const float Speed = CreativeFlySpeed * (bFlySprint ? CreativeFlySprintMultiplier : 1.f);
+	const float Speed = CreativeFlySpeed * (bSprinting ? CreativeFlySprintMultiplier : 1.f);
 	const FVector TargetXY = Input * Speed;
 
 	// Skok i Shift zajedno se ponistavaju (LocalPlayer.aiStep)
-	const float VerticalInput = (bFlyUp ? 1.f : 0.f) - (bFlyDown ? 1.f : 0.f);
+	const float VerticalInput = (bJumpInput ? 1.f : 0.f) - (bDescendInput ? 1.f : 0.f);
 	const float TargetZ = VerticalInput * CreativeFlyVerticalSpeed;
 
 	const float Ticks = DeltaTime * VoxelConstants::TicksPerSecond;
@@ -239,14 +376,14 @@ float UVoxelCharacterMovement::GetScaffoldingFloor(const FVector& CapsuleLocatio
 {
 	const ACharacter* Character = CharacterOwner;
 	const AVoxelWorld* VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(this);
-	if (!bStandsOnScaffolding || !VoxelWorld || !Character || bCreativeFlying)
+	if (!bIsPlayer || !VoxelWorld || !Character || IsCreativeFlying())
 	{
 		return -MAX_flt;
 	}
 	const UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
 	const FVector Feet = CapsuleLocation - FVector(0.f, 0.f, Capsule->GetScaledCapsuleHalfHeight());
 	// Entity.isDescending igraca je Shift (isShiftKeyDown)
-	return VoxelWorld->FindScaffoldingFloorZ(Feet, Capsule->GetScaledCapsuleRadius(), bFlyDown, MinZ);
+	return VoxelWorld->FindScaffoldingFloorZ(Feet, Capsule->GetScaledCapsuleRadius(), bDescendInput, MinZ);
 }
 
 void UVoxelCharacterMovement::FindFloor(const FVector& CapsuleLocation, FFindFloorResult& OutFloorResult, bool bCanUseCachedLocation,
@@ -308,51 +445,66 @@ void UVoxelCharacterMovement::PhysFalling(float DeltaTime, int32 Iterations)
 	SetMovementMode(MOVE_Walking);
 }
 
-void UVoxelCharacterMovement::PhysFlying(float DeltaTime, int32 Iterations)
+void UVoxelCharacterMovement::PhysCustom(float DeltaTime, int32 Iterations)
+{
+	switch ((EVoxelMovementMode)CustomMovementMode)
+	{
+	case EVoxelMovementMode::CreativeFlying:
+		PhysCreativeFlying(DeltaTime, Iterations);
+		break;
+	case EVoxelMovementMode::Climbing:
+		PhysClimbing(DeltaTime, Iterations);
+		break;
+	default:
+		Super::PhysCustom(DeltaTime, Iterations);
+		break;
+	}
+}
+
+void UVoxelCharacterMovement::PhysCreativeFlying(float DeltaTime, int32 Iterations)
 {
 	bFlyMovingDown = false;
-	const FVector Before = UpdatedComponent->GetComponentLocation();
-	Super::PhysFlying(DeltaTime, Iterations);
-	// Super nakon pomaka postavi Velocity na stvarni pomak; trazenu je zapamtio CalcVelocity
-	const FVector WantedVelocity = ClimbWantedVelocity;
+	// Pomak, sudari i korak uz rub kao UE let; brzinu daje CalcVelocity
+	PhysFlying(DeltaTime, Iterations);
 
-	if (bClimbing && !bCreativeFlying)
-	{
-		// Entity.move: horizontalCollision kad pomak po x ili z nije jednak trazenom
-		const FVector Moved = UpdatedComponent->GetComponentLocation() - Before;
-		const auto Blocked = [DeltaTime](double Want, double Done)
-		{
-			return FMath::Abs(Want * DeltaTime) > 0.01 && FMath::Abs(Done) < FMath::Abs(Want * DeltaTime) - 0.01;
-		};
-		bHorizontalCollision = Blocked(WantedVelocity.X, Moved.X) || Blocked(WantedVelocity.Y, Moved.Y);
-
-		// Spustanje na pod zavrsi penjanje
-		if (WantedVelocity.Z < 0.f && MovementMode == MOVE_Flying)
-		{
-			FFindFloorResult Floor;
-			FindFloor(UpdatedComponent->GetComponentLocation(), Floor, false);
-			if (Floor.IsWalkableFloor() && Floor.FloorDist <= MAX_FLOOR_DIST)
-			{
-				bClimbing = false;
-				SetMovementMode(MOVE_Walking);
-			}
-		}
-		return;
-	}
-
-	// PhysFlying ne trazi tlo. Vanilla gasi let kad je lik onGround, a to
-	// postane samo pomakom prema dolje koji udari u pod - let tik iznad tla
-	// ili udarac glavom u strop ne prekida let.
-	if (!bCreativeFlying || !bFlyMovingDown || MovementMode != MOVE_Flying)
+	// Let ne trazi tlo. Vanilla gasi let kad je lik onGround, a to postane samo pomakom prema dolje
+	// koji udari u pod - let tik iznad tla ili udarac glavom u strop ne prekida let.
+	if (!bFlyMovingDown || !IsCreativeFlying())
 	{
 		return;
 	}
-
 	FFindFloorResult Floor;
 	FindFloor(UpdatedComponent->GetComponentLocation(), Floor, false);
 	if (Floor.IsWalkableFloor() && Floor.FloorDist <= MAX_FLOOR_DIST)
 	{
 		SetMovementMode(MOVE_Walking);
+	}
+}
+
+void UVoxelCharacterMovement::PhysClimbing(float DeltaTime, int32 Iterations)
+{
+	const FVector Before = UpdatedComponent->GetComponentLocation();
+	PhysFlying(DeltaTime, Iterations);
+	// PhysFlying nakon pomaka postavi Velocity na stvarni pomak; trazenu je zapamtio CalcVelocity
+	const FVector WantedVelocity = ClimbWantedVelocity;
+
+	// Entity.move: horizontalCollision kad pomak po x ili z nije jednak trazenom
+	const FVector Moved = UpdatedComponent->GetComponentLocation() - Before;
+	const auto Blocked = [DeltaTime](double Want, double Done)
+	{
+		return FMath::Abs(Want * DeltaTime) > 0.01 && FMath::Abs(Done) < FMath::Abs(Want * DeltaTime) - 0.01;
+	};
+	bHorizontalCollision = Blocked(WantedVelocity.X, Moved.X) || Blocked(WantedVelocity.Y, Moved.Y);
+
+	// Spustanje na pod zavrsi penjanje
+	if (WantedVelocity.Z < 0.f && IsClimbing())
+	{
+		FFindFloorResult Floor;
+		FindFloor(UpdatedComponent->GetComponentLocation(), Floor, false);
+		if (Floor.IsWalkableFloor() && Floor.FloorDist <= MAX_FLOOR_DIST)
+		{
+			SetMovementMode(MOVE_Walking);
+		}
 	}
 }
 
@@ -364,7 +516,7 @@ void UVoxelCharacterMovement::ProcessLanded(const FHitResult& Hit, float Remaini
 
 	// SlimeBlock.updateEntityMovementAfterFallOn: bez Shifta (isSuppressingBounce) okomita brzina se obrne. Igra nema
 	// Minecraftov otpor zraka, pa lik dobije brzinu koja ga digne na visinu koju bi Minecraft dao za isti pad.
-	if (!Under || Under->Behavior != EBlockBehavior::Slime || bFlyDown || Impact.Z >= 0.f || !CharacterOwner)
+	if (!Under || Under->Behavior != EBlockBehavior::Slime || bDescendInput || Impact.Z >= 0.f || !CharacterOwner)
 	{
 		return;
 	}

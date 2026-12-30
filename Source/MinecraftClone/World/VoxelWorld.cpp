@@ -5,7 +5,6 @@
 #include "BlockTickScheduler.h"
 #include "MinecraftCloneSettings.h"
 #include "VoxelInstancedMesh.h"
-#include "Block.h"
 #include "ItemDrop.h"
 #include "ChunkGenerator.h"
 #include "LootTable.h"
@@ -873,19 +872,6 @@ void AVoxelWorld::UnloadChunk(const FIntPoint& Coord)
 		return;
 	}
 
-	// Promovirani actor u chunku koji nestaje - unisti bez dropa (fokus je ionako daleko)
-	for (auto It = Blocks.CreateIterator(); It; ++It)
-	{
-		if (GridToChunk(It.Key()) == Coord)
-		{
-			if (It.Value())
-			{
-				It.Value()->Destroy();
-			}
-			It.RemoveCurrent();
-		}
-	}
-
 	if (CrackComponent)
 	{
 		CrackComponent->ClearCracksInChunk(Coord);
@@ -1233,104 +1219,6 @@ FBox AVoxelWorld::GetBlockOutlineBox(EBlockType Type, uint16 State)
 	return FBox(FVector(-Half), FVector(Half));
 }
 
-ABlock* AVoxelWorld::PromoteToActor(FIntVector Pos)
-{
-	if (ABlock* Existing = Blocks.FindRef(Pos))
-	{
-		return Existing;
-	}
-
-	const EBlockType Type = GetBlockTypeAt(Pos);
-	if (Type == EBlockType::Air)
-	{
-		return nullptr;
-	}
-
-	if (!Registry)
-	{
-		return nullptr;
-	}
-
-	const FBlockDefinition* BlockDefinition = Registry->GetBlockDefinition(Type);
-	if (!BlockDefinition)
-	{
-		UE_LOG(LogVoxelWorld, Warning, TEXT("BlockRegistry: No definition for block type %d"), (int32)Type);
-		return nullptr;
-	}
-
-	// Gotovi pointeri iz cachea - bez TryLoad-a po bloku
-	const FBlockAssets& BlockAssets = GetBlockAssets(Type, *BlockDefinition);
-
-	FVector WorldPos = GridToWorld(Pos.X, Pos.Y, Pos.Z);
-
-	FActorSpawnParameters SpawnParams;
-	SpawnParams.Owner = this;
-	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-
-	// Spawn generički ABlock i inicijaliziraj iz registry-a; zakret i pomak dolaze iz stanja bloka
-	const FTransform StateTransform = BlockDefinition->GetStateTransform(GetBlockStateAt(Pos), BlockSize);
-	ABlock* NewBlock = GetWorld()->SpawnActor<ABlock>(ABlock::StaticClass(),
-		WorldPos + StateTransform.GetLocation() + GetBlockOffset(*BlockDefinition, Pos), StateTransform.Rotator(), SpawnParams);
-
-	if (NewBlock)
-	{
-		// Invarijanta: instanca i actor nikad istovremeno - ukloni instancu
-		// tek nakon uspjesnog spawna (neuspjeh ne smije "izbrisati" vizual)
-		RemoveBlockInstance(Pos);
-
-		// Actor nije ISM instanca pa custom data za njega ne postoji - tint i
-		// svjetlo blokova idu kroz parametre (TintFallback, LightFallbackPos/Neg).
-		// Na ISM putu su parametri neutralni, ovdje custom data pada na default.
-		UMaterialInterface* Material = BlockAssets.Material;
-		if (Material)
-		{
-			UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(Material, NewBlock);
-			if (BlockDefinition->BiomeTint != EBiomeTintType::None)
-			{
-				MID->SetVectorParameterValue(TEXT("TintFallback"), GetBiomeTintAt(Pos, BlockDefinition->BiomeTint));
-			}
-			MID->SetScalarParameterValue(TEXT("VariantFallback"), GetVariant(Type, GetBlockStateAt(Pos)));
-			Material = MID;
-		}
-
-		NewBlock->SetGridPosition(Pos);
-		NewBlock->InitializeFromRegistry(Type, *BlockDefinition,
-			GetModelMesh(Type, GetVisualKey(Type, GetBlockStateAt(Pos)).Model), Material);
-
-		// Blok bez kolizije: igrac prolazi, pogada ga samo zraka nisana
-		if (IsModelPassable(*BlockDefinition, GetVisualKey(Type, GetBlockStateAt(Pos)).Model) && NewBlock->MeshComponent)
-		{
-			NewBlock->MeshComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
-			NewBlock->MeshComponent->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
-			NewBlock->MeshComponent->SetCanEverAffectNavigation(false);
-		}
-
-		Blocks.Add(Pos, NewBlock);
-		RefreshBlockLightVisual(Pos);
-	}
-
-	return NewBlock;
-}
-
-void AVoxelWorld::DemoteToInstance(FIntVector Pos)
-{
-	ABlock* Actor = Blocks.FindRef(Pos);
-	if (!Actor)
-	{
-		return;
-	}
-
-	Blocks.Remove(Pos);
-	Actor->Destroy();
-
-	// Blok jos postoji u podacima -> vrati instancu (fokus je samo otisao dalje)
-	const EBlockType Type = GetBlockTypeAt(Pos);
-	if (Type != EBlockType::Air)
-	{
-		AddBlockInstance(Pos, Type);
-	}
-}
-
 // === ISM INSTANCE ===
 
 void AVoxelWorld::AddBlockInstance(FIntVector Pos, EBlockType Type)
@@ -1346,7 +1234,7 @@ void AVoxelWorld::RemoveBlockInstance(FIntVector Pos)
 void AVoxelWorld::EnsureBlockVisual(FIntVector Pos)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	if (Type == EBlockType::Air || Blocks.Contains(Pos))
+	if (Type == EBlockType::Air)
 	{
 		return;
 	}
@@ -1357,13 +1245,6 @@ void AVoxelWorld::EnsureBlockVisual(FIntVector Pos)
 
 bool AVoxelWorld::ResolveHitToGrid(const FHitResult& Hit, FIntVector& OutPos, EBlockType& OutType) const
 {
-	// Promovirani actor
-	if (const ABlock* Block = Cast<ABlock>(Hit.GetActor()))
-	{
-		OutPos = Block->GridPosition;
-		OutType = Block->BlockType;
-		return true;
-	}
 	return Renderer->ResolveHit(Hit, OutPos, OutType);
 }
 
@@ -1516,26 +1397,13 @@ void AVoxelWorld::NotifyBlockDestroyed(FIntVector GridPosition, EBlockType Destr
 		CrackComponent->ClearCracksAt(GridPosition);
 	}
 
-	// Vizual je bio ili instanca (npr. leaf decay) ili promovirani actor (kopanje)
 	RemoveBlockInstance(GridPosition);
-	if (ABlock* Actor = Blocks.FindRef(GridPosition))
-	{
-		Blocks.Remove(GridPosition);
-		Actor->Destroy();
-	}
 
 	// Susjedi su mozda upravo postali izlozeni -> lazy instanca
 	EnsureNeighborVisuals(GridPosition);
 
 	// Baklja koja se oslanjala na ovaj blok otpada
 	NotifyNeighborsChanged(GridPosition);
-}
-
-ABlock* AVoxelWorld::GetBlock(int32 X, int32 Y, int32 Z)
-{
-	FIntVector GridPos(X, Y, Z);
-	ABlock** FoundBlock = Blocks.Find(GridPos);
-	return FoundBlock ? *FoundBlock : nullptr;
 }
 
 int32 AVoxelWorld::GetTerrainHeightAt(int32 X, int32 Y) const
@@ -1614,19 +1482,6 @@ void AVoxelWorld::SetBlockType(int32 X, int32 Y, int32 Z, EBlockType NewType, ui
 
 void AVoxelWorld::UpdateBlockVisual(const FIntVector& Pos, EBlockType Type)
 {
-	if (ABlock* Actor = Blocks.FindRef(Pos))
-	{
-		// Promovirani blok (fokus) mora dobiti mesh, materijal i koliziju nove vrste:
-		// actor se gradi iznova kao pri fokusiranju (lik u sljedecem frameu fokusira novi)
-		Blocks.Remove(Pos);
-		Actor->Destroy();
-		if (Type != EBlockType::Air)
-		{
-			PromoteToActor(Pos);
-			return;
-		}
-	}
-
 	// Tip se mozda promijenio -> instanca mora u drugi set
 	RemoveBlockInstance(Pos);
 	if (Type == EBlockType::Air)
@@ -1666,37 +1521,8 @@ bool AVoxelWorld::SetBlockStateAt(FIntVector GridPosition, uint16 NewState)
 	}
 	LightEngine->UpdateForBlockChange(GridPosition, Type, NewState);
 
-	// Izgled: promovirani actor dobiva zakret i inacicu kroz parametar, instanca se stvara iznova
-	if (ABlock* Actor = Blocks.FindRef(GridPosition))
-	{
-		const FTransform StateTransform = GetBlockInstanceTransform(GridPosition, Type, NewState);
-		Actor->SetActorLocationAndRotation(StateTransform.GetLocation(), StateTransform.GetRotation());
-		// Stanje s drugim modelom (gornja ploca, ograda s novim spojem)
-		UStaticMesh* StateMesh = GetModelMesh(Type, GetVisualKey(Type, NewState).Model);
-		if (Actor->MeshComponent && StateMesh && Actor->MeshComponent->GetStaticMesh() != StateMesh)
-		{
-			Actor->MeshComponent->SetStaticMesh(StateMesh);
-			// Vrata ograde se otvore dok su u fokusu: prolaznost prati model stanja
-			const FBlockDefinition* StateDef = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-			if (StateDef && IsModelPassable(*StateDef, GetVisualKey(Type, NewState).Model))
-			{
-				Actor->MeshComponent->SetCollisionResponseToAllChannels(ECR_Ignore);
-				Actor->MeshComponent->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
-			}
-			else
-			{
-				Actor->MeshComponent->SetCollisionResponseToAllChannels(ECR_Block);
-			}
-		}
-		UMaterialInstanceDynamic* MID = Actor->MeshComponent
-			? Cast<UMaterialInstanceDynamic>(Actor->MeshComponent->GetMaterial(0)) : nullptr;
-		if (MID)
-		{
-			MID->SetScalarParameterValue(TEXT("VariantFallback"), GetVariant(Type, NewState));
-		}
-		RefreshBlockLightVisual(GridPosition);
-	}
-	else if (HasBlockInstance(GridPosition))
+	// Izgled: instanca se stvara iznova (zakret, model i inacica stanja)
+	if (HasBlockInstance(GridPosition))
 	{
 		RemoveBlockInstance(GridPosition);
 		AddBlockInstance(GridPosition, Type);
@@ -2211,20 +2037,6 @@ FBox AVoxelWorld::GetModelShape(const FBlockDefinition& Def, int32 ModelIndex) c
 	}
 	const float Half = BlockSize * 0.5f;
 	return FBox(FVector(-Half), FVector(Half));
-}
-
-const FBlockAssets& AVoxelWorld::GetBlockAssets(EBlockType Type, const FBlockDefinition& BlockDefinition)
-{
-	if (const FBlockAssets* Cached = BlockAssetCache.Find(Type))
-	{
-		return *Cached;
-	}
-
-	// Lazy fallback - npr. ako se blok postavlja prije nego je GenerateWorld izgradio cache
-	FBlockAssets Assets;
-	Assets.Mesh = Cast<UStaticMesh>(BlockDefinition.Mesh.TryLoad());
-	Assets.Material = Cast<UMaterialInterface>(BlockDefinition.Material.TryLoad());
-	return BlockAssetCache.Add(Type, Assets);
 }
 
 // === ENEMIES ===

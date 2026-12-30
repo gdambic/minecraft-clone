@@ -6,11 +6,9 @@
 
 #if !UE_BUILD_SHIPPING
 
-#include "Block.h"
 #include "BlockRegistry.h"
 #include "CraftingRecipeRegistry.h"
 #include "FirstPersonCharacter.h"
-#include "Materials/MaterialInstanceDynamic.h"
 #include "MinecraftClone.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
@@ -224,19 +222,6 @@ float FCubeTest::Run(const TArray<FString>& Args)
 		const FString Axis = Stripped ? BSP::GetValueName(BSP::Axis, Stripped->GetValue(World->GetBlockStateAt(Pos), BSP::Axis)) : FString();
 		const bool bStrippedType = World->GetBlockTypeAt(Pos) == EBlockType::StrippedOakLog;
 		const bool bAgain = ItemUseOn(Pos, EItemType::StoneAxe);
-		World->DestroyBlockAt(Pos, false);
-
-		// Fokusirani blok (actor): oguljeno deblo odmah ima materijal oguljenog debla
-		World->PlaceBlockAt(Pos, EBlockType::OakLog);
-		World->PromoteToActor(Pos);
-		ItemUseOn(Pos, EItemType::StoneAxe);
-		const ABlock* Focused = World->GetBlock(Pos.X, Pos.Y, Pos.Z);
-		const UMaterialInterface* FocusedMaterial = Focused && Focused->MeshComponent ? Focused->MeshComponent->GetMaterial(0) : nullptr;
-		const UMaterialInstanceDynamic* FocusedMID = Cast<UMaterialInstanceDynamic>(FocusedMaterial);
-		const FString FocusedName = FocusedMID && FocusedMID->Parent ? FocusedMID->Parent->GetName() : GetNameSafe(FocusedMaterial);
-		Check(Focused && Focused->BlockType == EBlockType::StrippedOakLog && FocusedName == TEXT("MI_StrippedOakLog"),
-			FString::Printf(TEXT("guljenje fokusiranog bloka: actor %s, materijal %s (MI_StrippedOakLog)"),
-				Focused ? TEXT("postoji") : TEXT("NEMA"), *FocusedName));
 		World->DestroyBlockAt(Pos, false);
 
 		World->PlaceBlockAt(Pos, EBlockType::CherryWood);

@@ -7,7 +7,6 @@
 
 #if !UE_BUILD_SHIPPING
 
-#include "Block.h"
 #include "BlockMiningComponent.h"
 #include "BlockRegistry.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -298,17 +297,7 @@ float FTorchTest::Run(const TArray<FString>& Args)
 
 	VerifyLight(TEXT("s dvije baklje"));
 
-	// 6a. Fokus: baklja postaje actor zakrenut prema stanju, pa se vraca u instancu
-	ABlock* Promoted = World->PromoteToActor(WallTorchPos);
-	const float PromotedYaw = Promoted ? FRotator::ClampAxis(Promoted->GetActorRotation().Yaw) : -1.f;
-	const bool bInstanceWhilePromoted = World->HasBlockInstance(WallTorchPos);
-	World->DemoteToInstance(WallTorchPos);
-	Check(Promoted && FMath::IsNearlyEqual(PromotedYaw, 180.f, 0.1f) && !bInstanceWhilePromoted && World->HasBlockInstance(WallTorchPos),
-		FString::Printf(TEXT("fokus: actor %s, zakret %.0f (180), nakon fokusa %s"),
-			Promoted ? TEXT("stvoren") : TEXT("NIJE stvoren"), PromotedYaw,
-			World->HasBlockInstance(WallTorchPos) ? TEXT("opet instanca") : TEXT("NEMA instance")));
-
-	// 6b. Unload i ponovno ucitavanje chunka: stanje bloka, svjetlo i vizuali se vracaju
+	// 6. Unload i ponovno ucitavanje chunka: stanje bloka, svjetlo i vizuali se vracaju
 	const FIntPoint TorchChunk = GridToChunk(WallTorchPos);
 	World->UnloadChunk(TorchChunk);
 	const bool bGoneWhileUnloaded = World->GetBlockTypeAt(WallTorchPos) == EBlockType::Air;

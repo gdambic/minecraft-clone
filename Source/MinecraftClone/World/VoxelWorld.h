@@ -14,7 +14,6 @@
 #include "VoxelLevel.h"
 #include "VoxelWorld.generated.h"
 
-class ABlock;
 class UBlockRegistry;
 class FBlockBehavior;
 struct FBlockReplaceContext;
@@ -69,7 +68,7 @@ struct FMobSpawnEntry
 
 /**
  * Voxel svijet organiziran u chunkove (Docs/PLAN_Chunks.md).
- * Teren = ISM instance po chunku; ABlock actor postoji samo za fokusirani blok.
+ * Teren = ISM instance po chunku.
  * Izvor istine je Blocks array pojedinog chunka - jedini javni put do njega
  * je GetBlockTypeAt / SetBlockType / PlaceBlockAt / DestroyBlockAt.
  */
@@ -295,15 +294,7 @@ public:
 	TArray<FMobSpawnEntry> MobSpawns;
 
 	/**
-	 * Vraca ABlock actor na poziciji - postoji SAMO za trenutno promovirani
-	 * (fokusirani) blok. Za tip bloka na proizvoljnoj poziciji koristiti
-	 * GetBlockTypeAt.
-	 */
-	UFUNCTION(BlueprintCallable, Category = "World")
-	ABlock* GetBlock(int32 X, int32 Y, int32 Z);
-
-	/**
-	 * Prevedi hit (ISM instanca ili promovirani ABlock) u grid poziciju i tip.
+	 * Prevedi hit (ISM instanca) u grid poziciju i tip.
 	 * Vraca false ako hit nije blok ovog svijeta.
 	 */
 	bool ResolveHitToGrid(const FHitResult& Hit, FIntVector& OutPos, EBlockType& OutType) const;
@@ -316,16 +307,6 @@ public:
 	 * prema stanju bloka.
 	 */
 	FBox GetBlockOutlineBox(EBlockType Type, uint16 State = 0);
-
-	/**
-	 * Ukloni instancu i spawnaj ABlock actor za fokusirani blok. Vraca
-	 * postojeci actor ako je pozicija vec promovirana.
-	 * Invarijanta: za jednu poziciju postoji ILI instanca ILI actor, nikad oboje.
-	 */
-	ABlock* PromoteToActor(FIntVector Pos);
-
-	/** Unisti promovirani actor (bez dropa) i vrati instancu. Poziva se kad fokus ode s bloka. */
-	void DemoteToInstance(FIntVector Pos);
 
 	/**
 	 * Unisti blok na poziciji bez promoviranja u actor; ispadne ono sto kaze
@@ -796,10 +777,6 @@ private:
 
 	/** Razine svjetla blokova u chunkovima (Minecraftov BlockLightEngine) */
 	TPimplPtr<FBlockLightEngine> LightEngine;
-
-	/** Promovirani actori - u praksi najvise 1 (blok koji igrac gleda). */
-	UPROPERTY()
-	TMap<FIntVector, ABlock*> Blocks;
 
 	/** Crta pukotine blokova koji se kopaju */
 	UPROPERTY()
@@ -1364,9 +1341,6 @@ private:
 
 	/** Je li BuildBlockAssetCache vec uspjesno odradjen */
 	bool bAssetCacheReady = false;
-
-	/** Dohvati razrijesene assete za tip bloka (lazy fallback ako cache jos nije izgraden) */
-	const FBlockAssets& GetBlockAssets(EBlockType Type, const FBlockDefinition& BlockDefinition);
 
 	/** Cache razrijesenih asseta po tipu bloka - puni ga BuildBlockAssetCache() */
 	UPROPERTY()

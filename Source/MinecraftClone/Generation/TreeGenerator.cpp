@@ -1,6 +1,5 @@
 #include "TreeGenerator.h"
 #include "VoxelWorld.h"
-#include "Block.h"
 #include "MinecraftClone.h"
 
 void FTreeGenerator::GenerateTree(AVoxelWorld* World, FIntVector BasePosition, ETreeType TreeType)

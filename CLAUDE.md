@@ -130,7 +130,7 @@ test na kraju ispiše `[PERF] vizuali u streamingu` (prosjek ms i instanci po ch
 
 Baklje provjerava `voxel.torchtest`: nad igračem sagradi mali poligon, postavi baklju na
 pod i na zid, pokuša na strop i na lišće, provjeri razine svjetla (i protiv neovisnog
-izračuna), prolaznost, fokus, ponovno učitavanje chunka, otpadanje i recept;
+izračuna), prolaznost, ponovno učitavanje chunka, otpadanje i recept;
 `[TORCH] ... -> OK` po provjeri i `[TORCH] test GOTOVO: neuspjelih provjera 0 -> OK` =
 prolaz. `voxel.light.intensity` (1.0) namješta jačinu svjetla blokova. Proces se nakon
 testa sam ugasi.
@@ -176,7 +176,7 @@ bez imena ispiše nacrte. Proces se nakon testa sam ugasi.
 
 Modele po stanju provjerava `voxel.modeltest`: ploču s tri modela (donja, gornja, dvostruka)
 i ogradu složenu iz dijelova, obris svakog stanja, selidbu instance pri promjeni stanja,
-fokusirani blok i ponovno učitavanje chunka; `[MODEL] test GOTOVO: neuspjelih provjera 0 -> OK`
+dvostruku ploču i ponovno učitavanje chunka; `[MODEL] test GOTOVO: neuspjelih provjera 0 -> OK`
 = prolaz. Proces se nakon testa sam ugasi.
 
 Tickove blokova provjerava `voxel.ticktest`: odgođeni tick, pad šljunka (s pet blokova 17
@@ -410,11 +410,12 @@ proces se nakon testova sam ugasi da se log flusha.
 | `AFirstPersonPlayerController` | Mapiranje unosa i prozori: `IMenuOpener` (`OpenMenu`, `OpenTextEdit` za znak, `CloseMenu`, `ToggleInventory`), registar ekrana po `EMenuType` (`RegisterScreen`), zatvaranje kad `StillValid` padne ili igrač ode predaleko |
 | `UFurnaceScreenWidget` | Prozor peći; bez WBP-a, stablo widgeta slaže u C++-u; ekrani samo prikazuju menu i šalju mu klikove |
 | `BlockModel` | Model bloka koji nije kocka: Minecraftov JSON modela iz `Blocks.json` -> static mesh u memoriji (`BlockModel.h`) |
-| `ABlock` | Prikaz fokusiranog bloka: actor koji privremeno zamijeni ISM instancu bloka pod nišanom (`PromoteToActor`/`DemoteToInstance`) |
 | `IHurtable` / `FDamageSource` | Šteta po Minecraftovom `DamageSource` (`Combat/DamageSource.h`): vrsta (player_attack, mob_attack, arrow, generic), uzrok i izravni entitet; `Hurt(Source, iznos)` imaju stvorenja i igrač (igrača zombi još ne udara, BACKLOG 0j) |
 | `AItemDrop` | Physics-enabled dropped items with auto-pickup |
 | `UInventoryComponent` | 36 polja igrača (27 glavnih + 9 traka); polja prozora i predmet u ruci su u menuu |
-| `AFirstPersonCharacter` | Player with camera, input handling, block raycast |
+| `AFirstPersonCharacter` | Lik igrača: kamera, unos i povezivanje komponenti |
+| `UBlockInteractionComponent` | Interakcija igrača (Minecraftovi `GameRenderer.pick`, `startAttack`, `startUseItem`): blok pod nišanom kao podatak (`FBlockHitResult`, blok ostaje ISM instanca), obris, cilj kopanja, udarac stvorenja, desni klik na blok i predmet u ruci; doseg 4.5 bloka |
+| `UVoxelCharacterMovement` | Kretanje lika: let i penjanje su vlastiti načini kretanja (`MOVE_Custom`, `EVoxelMovementMode`) s prijelazima u komponenti, sprint, unos skoka i Shifta, trenje blokova, sluz, paučina, pod skele |
 | `FTreeGenerator` | Static utility for procedural Oak/Birch tree generation |
 
 ### Key Enums
@@ -446,7 +447,7 @@ proces se nakon testova sam ugasi da se log flusha.
 ```
 
 ### Block Interaction Flow
-1. Character raycasts from camera (500 units = 5 blocks range)
+1. `UBlockInteractionComponent` raycasts from camera (450 units = 4.5 blocks, Minecraftov block_interaction_range)
 2. LMB: Destroy block → spawns AItemDrop → auto-pickup adds to inventory
 3. RMB: Place block from inventory at adjacent grid position
 4. Scroll: Cycle through inventory items
@@ -514,15 +515,14 @@ Configured in `MinecraftClone.Build.cs`:
 
 ```cpp
 // VoxelWorld (beskonačan svijet: chunkovi 16×16×256 streamaju se oko igrača,
-// generacija na worker threadu; teren = ISM instance PO CHUNKU; ABlock actor
-// postoji samo za fokusirani blok; izmjene prežive unload u RAM-u, ne restart.
+// generacija na worker threadu; teren = ISM instance PO CHUNKU, i za blok pod
+// nisanom; izmjene prežive unload u RAM-u, ne restart.
 // Streaming properties: VisualRadius (6), ChunkApplyBudgetMs (3 ms po frameu), BootstrapRadius.
 // Vizuali i kolizija blokova ispod povrsine (spilje) postoje SAMO u kocki od
 // UndergroundVisualRadius (2) odsjecaka po 16 blokova oko igraca; povrsina je sve do
 // SurfaceVisualDepth (8) blokova ispod najnize tocke stupca i 4 susjeda.
 // Vidi Docs/PLAN_Chunks.md.)
 EBlockType GetBlockTypeAt(FIntVector GridPosition);   // tip na poziciji (izvor istine)
-ABlock* GetBlock(int32 X, int32 Y, int32 Z);          // SAMO promovirani (fokusirani) blok
 void SetBlockType(int32 X, int32 Y, int32 Z, EBlockType Type);
 bool PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint8 State = 0);
 // Celija = vrsta bloka + stanje (Minecraft block state) + razina svjetla blokova.
@@ -566,8 +566,6 @@ int32 GetTerrainHeightAt(int32 X, int32 Y);           // povrsina PRIJE spilja (
 int32 GetGroundHeightAt(int32 X, int32 Y);            // najvisi cvrsti blok - za postavljanje igraca/mobova
 bool IsCaveCellAt(FIntVector GridPosition);           // je li generirana celija izdubljena spiljom
 bool ResolveHitToGrid(const FHitResult& Hit, FIntVector& OutPos, EBlockType& OutType);
-ABlock* PromoteToActor(FIntVector Pos);               // instanca -> actor (fokus)
-void DemoteToInstance(FIntVector Pos);                // actor -> instanca (fokus otisao)
 void DestroyBlockAt(FIntVector Pos);                  // unisti + drop, bez actora (vidi bDropItems dolje)
 FBox GetBlockOutlineBox(EBlockType Type);             // oblik obruba (mesh bounds)
 
@@ -581,7 +579,7 @@ void UBlockOutlineComponent::SetOutlineBox(const FBox& LocalBox);
 // Zvukovi blokova (sound grupa po materijalu; Docs/PLAN_BlockSounds.md).
 // Blok u Blocks.json navodi "soundGroup", BlockSounds.json mapira grupu na
 // sampleove u Content/Audio/Blocks. Zvuk NE ovisi o alatu - alat mijenja samo
-// broj ponavljanja prije loma. Hit svira ABlock::AddDestroyProgress svakih
+// broj ponavljanja prije loma. Hit svira UBlockMiningComponent svakih
 // 0.2 s, break AVoxelWorld::NotifyBlockDestroyed, place PlaceBlockAt.
 static void UBlockSoundLibrary::PlayBlockSound(const UObject* Ctx, EBlockType Type,
                                                EBlockSoundEvent Event, const FVector& Location);
@@ -614,7 +612,7 @@ float FItemDefinition::GetAttackDamage() const;   // attack_damage igraca (1) s 
 // Letenje (Docs/PLAN_Flying.md): dvostruki Space pali/gasi let, Space gore,
 // Shift dolje, Ctrl sprint (i na tlu). UVoxelCharacterMovement u letu racuna
 // vanilla brzinu i gasi let pri dodiru tla; ulazak u more prekida let.
-void AFirstPersonCharacter::SetCreativeFlying(bool bFly);   // voxel.fly.allow
+void AFirstPersonCharacter::SetCreativeFlying(bool bFly);   // voxel.fly.allow; isto UVoxelCharacterMovement::SetCreativeFlying
 bool AFirstPersonCharacter::IsCreativeFlying() const;
 
 // Knockback (vanilla formula, jacina u blokovima/tick; Docs/PLAN_Knockback.md)

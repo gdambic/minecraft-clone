@@ -12,13 +12,11 @@ class UCameraComponent;
 class UStaticMeshComponent;
 class UProceduralMeshComponent;
 class UInputAction;
-class ABlock;
-class AVoxelWorld;
 class UInventoryComponent;
-class ACreatureBase;
 class UFirstPersonArmComponent;
 class UBlockOutlineComponent;
 class UBlockMiningComponent;
+class UBlockInteractionComponent;
 class UMaceComponent;
 class UBowComponent;
 class UVoxelCharacterMovement;
@@ -38,7 +36,8 @@ enum class ESimulatedInput : uint8
 };
 
 /**
- * A basic first person character (without visible arms)
+ * Lik igraca: kamera, unos i povezivanje komponenti. Ciljanje bloka, obris, napad i desni klik su u
+ * UBlockInteractionComponent, kopanje u UBlockMiningComponent, let, penjanje i sprint u UVoxelCharacterMovement.
  */
 UCLASS(abstract)
 class MINECRAFTCLONE_API AFirstPersonCharacter : public ACharacter, public IHurtable
@@ -82,6 +81,10 @@ class MINECRAFTCLONE_API AFirstPersonCharacter : public ACharacter, public IHurt
 	/** Kopanje bloka u koji igrac gleda: progres, alat, zvuk i pukotine */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
 	UBlockMiningComponent* MiningComponent;
+
+	/** Blok pod nisanom, obris, napad i desni klik */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
+	UBlockInteractionComponent* InteractionComponent;
 
 	/** Mace: kugla na lancu koja se vrti, baca i vraca (Terraria flail) */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components", meta = (AllowPrivateAccess = "true"))
@@ -151,16 +154,12 @@ public:
 
 	virtual void Tick(float DeltaTime) override;
 
-	/** U vodi iskljucuje dodatno kocenje bez inputa (vidi .cpp) */
-	virtual void OnMovementModeChanged(EMovementMode PrevMovementMode, uint8 PreviousCustomMode = 0) override;
-
-	/** Doseg za interakciju s blokovima (u UE units) - postavlja se u BP */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block Interaction")
-	float BlockInteractionRange;
-
 	/** Index trenutno selektiranog itema u listi */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Inventory")
 	int32 SelectedItemIndex;
+
+	/** Polje inventara odabranog predmeta (traka je u poljima 27-35) */
+	int32 GetSelectedSlotIndex() const { return UInventoryComponent::HotbarStartIndex + SelectedItemIndex; }
 
 	/** Vraća trenutno selektirani tip itema */
 	UFUNCTION(Category = "Inventory")
@@ -185,71 +184,42 @@ public:
 	/** Testovi: pritisni ili pusti tipku kao da je igrac drzi */
 	void SimulateInput(ESimulatedInput Input, bool bPressed);
 
+	/** Kretanje lika (let, penjanje, sprint, unos skoka i Shifta) */
+	UVoxelCharacterMovement* GetVoxelMovement() const;
+
 	/** Leti li igrac (Minecraft let, Docs/PLAN_Flying.md) */
 	UFUNCTION(BlueprintCallable, Category = "Movement")
-	bool IsCreativeFlying() const { return bIsFlying; }
-
-	/** Komponenta kopanja (snimka performansi cita kopa li lik) */
-	UBlockMiningComponent* GetMiningComponent() const { return MiningComponent; }
-
-	/** Luk (Docs/PLAN_Bow.md) */
-	UBowComponent* GetBowComponent() const { return BowComponent; }
+	bool IsCreativeFlying() const;
 
 	/** Ukljuci/iskljuci let; ukljucivanje trazi voxel.fly.allow 1 i da igrac ne pliva */
 	void SetCreativeFlying(bool bFly);
 
+	/** Trci li igrac (uvjet za sprint-hit knockback) */
+	bool IsSprinting() const;
+
+	/** Prekini sprint (sprint-hit, napinjanje luka) */
+	void StopSprint();
+
+	/** Drzi li igrac Shift (Minecraftov isSecondaryUseActive: predmet u ruci preskace desni klik bloka) */
+	bool IsSecondaryUseActive() const;
+
+	/** Komponenta kopanja (snimka performansi cita kopa li lik) */
+	UBlockMiningComponent* GetMiningComponent() const { return MiningComponent; }
+
+	/** Blok pod nisanom, napad i desni klik */
+	UBlockInteractionComponent* GetInteractionComponent() const { return InteractionComponent; }
+
+	/** Obrub bloka pod nisanom */
+	UBlockOutlineComponent* GetBlockOutlineComponent() const { return BlockOutlineComponent; }
+
+	/** Ruka: zamah i zvuk pogotka */
+	UFirstPersonArmComponent* GetFirstPersonArmComponent() const { return FirstPersonArmComponent; }
+
+	/** Luk (Docs/PLAN_Bow.md) */
+	UBowComponent* GetBowComponent() const { return BowComponent; }
+
 protected:
 	virtual void BeginPlay() override;
-
-	/** Blok u koji igrač trenutno gleda */
-	UPROPERTY(BlueprintReadOnly, Category = "Block Interaction")
-	ABlock* CurrentlyLookedAtBlock;
-
-	/** Normala pogođene plohe */
-	UPROPERTY(BlueprintReadOnly, Category = "Block Interaction")
-	FVector CurrentHitNormal;
-
-	/** Tocka pogotka zrake nisana na bloku (svijet); ploca po njoj bira gornju ili donju polovicu */
-	FVector CurrentHitLocation = FVector::ZeroVector;
-
-	/** Referenca na VoxelWorld (pronađe se automatski) */
-	UPROPERTY(BlueprintReadOnly, Category = "Block Interaction")
-	AVoxelWorld* VoxelWorld;
-
-	/** Registar blokova i predmeta: dohvaca se jednom, u BeginPlay */
-	UPROPERTY(Transient)
-	TObjectPtr<class UBlockRegistry> Registry;
-
-
-	// === MELEE COMBAT ===
-
-	/** Range for melee attacks (3 blocks = 300 UU) */
-	UPROPERTY(EditDefaultsOnly, Category = "Combat")
-	float MeleeRange = 300.0f;
-
-	/** Time of last attack for cooldown tracking */
-	float LastAttackTime = 0.0f;
-
-	// === SPRINT ===
-
-	/** Mnozitelj brzine hoda tijekom sprinta (vanilla 1.3x) */
-	UPROPERTY(EditDefaultsOnly, Category = "Movement")
-	float SprintSpeedMultiplier = 1.3f;
-
-	/** Trci li igrac (uvjet za sprint-hit knockback) */
-	UPROPERTY(BlueprintReadOnly, Category = "Movement")
-	bool bIsSprinting = false;
-
-	/** Drzi li se tipka skoka - u vodi znaci plivanje prema gore (Tick), u letu dizanje */
-	bool bJumpHeld = false;
-
-	// === LETENJE (Docs/PLAN_Flying.md) ===
-
-	/** Leti li igrac; ukljucuje se dvostrukim skokom, gasi dvostrukim skokom, tlom ili vodom */
-	bool bIsFlying = false;
-
-	/** Drzi li se Shift - u letu spustanje (kasnije sneak na tlu) */
-	bool bDescendHeld = false;
 
 	/** Vrijeme prvog pritiska skoka koji jos ceka drugi (vanilla prozor 7 tickova) */
 	double LastJumpPressTime = -1.0;
@@ -267,73 +237,17 @@ protected:
 	void StartDescend();
 	void StopDescend();
 
-	/** Penjanje (LivingEntity.onClimbable): na ljestvama kretanje racuna UVoxelCharacterMovement */
-	void UpdateClimbing();
-
-	/** Posalji skok/Shift/sprint komponenti kretanja (racuna brzinu leta) */
-	void SyncFlyInput();
-
 	/** Glatko FOV prema x1.1 u letu (vanilla: pola razlike po ticku) */
 	void UpdateFlyFieldOfView(float DeltaTime);
 
-	/** MaxWalkSpeed prije sprinta - vraca se na njega pri prekidu */
-	float BaseWalkSpeed = 0.0f;
-
 	void StartSprint();
-	void StopSprint();
 
-	/** Perform raycast to find creature in melee range */
-	ACreatureBase* MeleeTrace() const;
-
-	/** Execute melee attack on target creature */
-	void PerformMeleeAttack();
-
-	/**
-	 * Steta i trajanje punjenja udarca predmetom u ruci (Player.getAttackStrengthDelay: 20 / attack_speed tickova);
-	 * prazna ruka ima osnovne atribute igraca
-	 */
-	void GetEquippedAttack(float& OutDamage, float& OutCooldown) const;
-
-	/** Calculate damage multiplier based on cooldown progress (Minecraft formula) */
-	float CalculateDamageMultiplier(float CooldownProgress) const;
-
-	/** Raycast za detekciju bloka */
-	void UpdateBlockLookAt();
-
-	/**
-	 * Grid pozicija na kojoj stoji obrub. Vodi se po poziciji, a ne po ABlock
-	 * pointeru, pa obrub ne ovisi o tome je li promocija u actor uspjela.
-	 * Sentinel OutlineHiddenPos znaci da je obrub ugasen.
-	 */
-	static const FIntVector OutlineHiddenPos;
-	FIntVector OutlineGridPos = OutlineHiddenPos;
-
-	/** Premjesti obrub na blok i upali ga; no-op ako je vec tamo. */
-	void ShowBlockOutline(FIntVector GridPos, EBlockType Type);
-
-	/** Ugasi obrub (pogled ne drzi nijedan blok). */
-	void HideBlockOutline();
-
-	/** Attack input handlers */
+	/** Lijeva tipka: komponenta interakcije */
 	void StartAttack();
 	void StopAttack();
 
-	/** Desni klik (Minecraft.startUseItem): klik na blok pod nisanom, a kad ga nista ne potrosi Item.use (luk) */
-	void StartUseItem();
-
-	/**
-	 * Desni klik na blok pod nisanom (ServerPlayerGameMode.useItemOn): prozor bloka, useItemOn i useWithoutItem bloka,
-	 * pa Item.useOn predmeta u ruci. true = klik je potrosen
-	 */
-	bool UseItemOnFocusedBlock();
-
-	/** Desna tipka: StartUseItem */
+	/** Desna tipka: komponenta interakcije */
 	void OnInteractPressed();
-
-	/** Predmet koji je preuzeo lijevu tipku (buzdovan); None = napad je kopanje ili udarac */
-	EItemType AttackingItem = EItemType::None;
-
-	/** Pustena desna tipka: luk ispali strijelu */
 	void OnInteractReleased();
 
 	/** Scroll inventory selection */
@@ -392,6 +306,10 @@ public:
 	UProceduralMeshComponent* GetHeldSpriteMeshComponent() const { return HeldSpriteMeshComponent; }
 
 private:
+	/** Registar blokova i predmeta: dohvaca se jednom, u BeginPlay */
+	UPROPERTY(Transient)
+	TObjectPtr<class UBlockRegistry> Registry;
+
 	/** Vrijeme zadnjeg pogotka (prozor nepovredivosti) */
 	float LastHurtTime = -1000.0f;
 };

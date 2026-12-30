@@ -5,7 +5,6 @@
 
 #if !UE_BUILD_SHIPPING
 
-#include "Block.h"
 #include "BlockRegistry.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "CraftingRecipeRegistry.h"
@@ -341,10 +340,6 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		// DecoratedPotRenderer: POSITIVE se nagne (oko x i z), nakon 7 tickova posuda je opet uspravna
 		const auto VisualTransform = [World, &Pos]()
 		{
-			if (const ABlock* Actor = World->Blocks.FindRef(Pos))
-			{
-				return Actor->GetActorTransform();
-			}
 			FTransform Result;
 			if (FChunkRenderData* Chunk = World->Renderer->FindChunkData(GridToChunk(Pos)))
 			{

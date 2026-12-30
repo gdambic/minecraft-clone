@@ -146,7 +146,7 @@ void FDeepTest::CheckInCave()
 			for (int32 X = Cave.X - Reach; X <= Cave.X + Reach; X++)
 			{
 				const FIntVector Pos(X, Y, Z);
-				if (World->GetBlockTypeAt(Pos) != EBlockType::Air && World->IsBlockExposed(Pos) && !World->Blocks.Contains(Pos))
+				if (World->GetBlockTypeAt(Pos) != EBlockType::Air && World->IsBlockExposed(Pos))
 				{
 					Exposed++;
 					Missing += World->HasBlockInstance(Pos) ? 0 : 1;

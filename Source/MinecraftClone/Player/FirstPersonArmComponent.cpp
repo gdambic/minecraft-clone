@@ -361,8 +361,9 @@ void UFirstPersonArmComponent::UpdateBobbing(float DeltaTime)
 	FVector Velocity = OwnerCharacter->GetVelocity();
 	float Speed = Velocity.Size2D();  // Horizontal speed only
 
-	// U letu nema koraka - ruka se ne njise (inace bi se tresla kao pri trcanju)
-	if (OwnerCharacter->GetCharacterMovement() && OwnerCharacter->GetCharacterMovement()->IsFlying())
+	// U letu i na penjalici (MOVE_Custom) nema koraka - ruka se ne njise (inace bi se tresla kao pri trcanju)
+	const UCharacterMovementComponent* Move = OwnerCharacter->GetCharacterMovement();
+	if (Move && (Move->IsFlying() || Move->MovementMode == MOVE_Custom))
 	{
 		Speed = 0.0f;
 	}

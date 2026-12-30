@@ -4,11 +4,22 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "VoxelCharacterMovement.generated.h"
 
+/** Nacini kretanja koje UE nema (MOVE_Custom): Minecraftov let i penjanje */
+UENUM()
+enum class EVoxelMovementMode : uint8
+{
+	None,
+	/** Let kao u Minecraft creativeu (Docs/PLAN_Flying.md) */
+	CreativeFlying,
+	/** Penjalica: ljestve, povijusa, skela (LivingEntity.onClimbable) */
+	Climbing
+};
+
 /**
- * Kretanje igraca s Minecraft letom (Docs/PLAN_Flying.md). Dok je let
- * ukljucen (SetCreativeFlying), MOVE_Flying racuna brzinu po vanilla formuli
- * umjesto UE ubrzanja/kocenja, a dodir tla pri spustanju prebaci lika u hod.
- * Bez ukljucenog leta (npr. swimtest lebdi s MOVE_Flying) vrijedi UE default.
+ * Kretanje lika po Minecraftu. Let i penjanje su vlastiti nacini kretanja (MOVE_Custom) i komponenta sama
+ * odlucuje o prijelazima: let ukljucuje lik (dvostruki skok), a gasi ga dodir tla pri spustanju, ulazak u more i
+ * voxel.fly.allow 0; penjanje pocinje i zavrsava po celiji stopala. Brzinu leta racuna po vanilla formuli umjesto UE
+ * ubrzanja i kocenja. Uz to drzi unos koji Minecraft cita u LocalPlayer.aiStep (skok, Shift, sprint).
  *
  * Imaju ga i stvorenja (ACreatureBase): blokovi koji mijenjaju kretanje vrijede za svakog lika
  * (Docs/PLAN_AllBlocks.md, dio 9d). Hod po bloku s trenjem razlicitim od 0.6 i po sluzi ide po
@@ -36,14 +47,35 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Character Movement: Flying")
 	float CreativeFlyVerticalSpeed = 750.0f;
 
-	/** Ukljuci/iskljuci Minecraft let (stanje leta drzi lik; ovo samo bira formulu) */
-	void SetCreativeFlying(bool bFlying) { bCreativeFlying = bFlying; }
-	bool IsCreativeFlying() const { return bCreativeFlying; }
+	/** Mnozitelj brzine hoda tijekom sprinta (vanilla 1.3x) */
+	UPROPERTY(EditAnywhere, Category = "Character Movement: Sprint")
+	float SprintSpeedMultiplier = 1.3f;
 
-	/** Input koji vanilla cita u LocalPlayer.aiStep: skok, Shift, sprint */
-	void SetCreativeFlyInput(bool bUp, bool bDown, bool bSprint);
+	/** Pravila samo za igraca: pod skele, penjanje, kocenje u vodi (stvorenja ih nemaju) */
+	void SetIsPlayer(bool bPlayer) { bIsPlayer = bPlayer; }
 
-	virtual void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration) override;
+	// === UNOS (LocalPlayer.aiStep) ===
+
+	/** Drzi li se skok: u letu dizanje, na penjalici penjanje, u vodi plivanje prema gore (lik) */
+	void SetJumpInput(bool bHeld) { bJumpInput = bHeld; }
+	bool IsJumpHeld() const { return bJumpInput; }
+
+	/** Drzi li se Shift (isShiftKeyDown): u letu spustanje, na penjalici drzanje, na sluzi bez odskoka */
+	void SetDescendInput(bool bHeld) { bDescendInput = bHeld; }
+	bool IsDescendHeld() const { return bDescendInput; }
+
+	/** LivingEntity.setSprinting: brzina hoda x1.3, u letu x2 */
+	void SetSprinting(bool bSprint);
+	bool IsSprinting() const { return bSprinting; }
+
+	// === LET (Docs/PLAN_Flying.md) ===
+
+	/** Smije li igrac sada prebaciti let (voxel.fly.allow 1 i ne pliva) */
+	bool CanToggleCreativeFlying() const;
+
+	/** Ukljuci/iskljuci let; ukljucivanje trazi CanToggleCreativeFlying, s tla lika odgurne skokom */
+	void SetCreativeFlying(bool bFly);
+	bool IsCreativeFlying() const { return IsVoxelMode(EVoxelMovementMode::CreativeFlying); }
 
 	// === PENJANJE (LivingEntity.handleOnClimbable, provjereno u bytecodeu) ===
 
@@ -55,15 +87,16 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Character Movement: Climbing")
 	float ClimbUpSpeed = 235.2f;
 
-	/** Lik je na penjalici (odlucuje lik po celiji stopala); kretanje tada ide kroz MOVE_Flying */
-	void SetClimbing(bool bClimb) { bClimbing = bClimb; }
-
-	/** Penjalica je skela: Shift na njoj ne drzi lika na mjestu (handleOnClimbable) */
-	void SetClimbingScaffolding(bool bScaffolding) { bClimbingScaffolding = bScaffolding; }
-	bool IsClimbing() const { return bClimbing; }
+	bool IsClimbing() const { return IsVoxelMode(EVoxelMovementMode::Climbing); }
 
 	/** Je li zadnji pomak na penjalici udario vodoravno (Minecraftov horizontalCollision) */
 	bool HadHorizontalCollision() const { return bHorizontalCollision; }
+
+	/** Ime nacina kretanja za log (vlastiti nacini po imenu, ne "Custom") */
+	FString GetMovementModeName() const;
+
+	virtual void CalcVelocity(float DeltaTime, float Friction, bool bFluid, float BrakingDeceleration) override;
+	virtual float GetMaxSpeed() const override;
 
 	/**
 	 * Pod skele (ScaffoldingBlock.getCollisionShape po liku): skela nema kolizije u svijetu, pa pod
@@ -71,9 +104,6 @@ public:
 	 */
 	virtual void FindFloor(const FVector& CapsuleLocation, FFindFloorResult& OutFloorResult, bool bCanUseCachedLocation,
 		const FHitResult* DownwardSweepResult = nullptr) const override;
-
-	/** Pod skele vrijedi samo za igraca (ScaffoldingBlock.getCollisionShape trazi igraca); stvorenja prolaze kroz skelu */
-	void SetStandsOnScaffolding(bool bStands) { bStandsOnScaffolding = bStands; }
 
 	/** Doskok na sluz: Super, pa odbijanje na visinu koju bi Minecraft dao za isti pad */
 	virtual void ProcessLanded(const FHitResult& Hit, float RemainingTime, int32 Iterations) override;
@@ -104,12 +134,32 @@ public:
 protected:
 	virtual void OnRegister() override;
 
-	virtual void PhysFlying(float DeltaTime, int32 Iterations) override;
+	/** Prijelazi prije pomaka: let zabranjen konzolom, pocetak i kraj penjanja */
+	virtual void UpdateCharacterStateBeforeMovement(float DeltaSeconds) override;
+
+	/** U vodi iskljucuje dodatno kocenje bez inputa; kraj leta ide u log */
+	virtual void OnMovementModeChanged(EMovementMode PreviousMovementMode, uint8 PreviousCustomMode) override;
+
+	virtual void PhysCustom(float DeltaTime, int32 Iterations) override;
 
 	/** Pad kroz vrh skele (stopala prijedu vrh) bez Shifta zavrsi na vrhu, kao sudar s njim */
 	virtual void PhysFalling(float DeltaTime, int32 Iterations) override;
 
 private:
+	bool IsVoxelMode(EVoxelMovementMode Mode) const
+	{
+		return MovementMode == MOVE_Custom && CustomMovementMode == (uint8)Mode;
+	}
+
+	/** Let: pomak kao UE let (s brzinom iz CalcVelocity), a dodir tla pri spustanju je slijetanje */
+	void PhysCreativeFlying(float DeltaTime, int32 Iterations);
+
+	/** Penjalica: pomak kao UE let, horizontalCollision za penjanje uz zid, spustanje na pod je kraj penjanja */
+	void PhysClimbing(float DeltaTime, int32 Iterations);
+
+	/** LivingEntity.onClimbable po celiji stopala: pocetak (skok, guranje prema zidu, u zraku) i kraj penjanja */
+	void UpdateClimbing();
+
 	/** Pod skele ispod stopala na CapsuleLocation, ili -MAX_flt */
 	float GetScaffoldingFloor(const FVector& CapsuleLocation, float MinZ) const;
 
@@ -119,7 +169,7 @@ private:
 	/** Smjer i jacina kretanja (0-1): input igraca ili trazena brzina AI-ja (RequestDirectMove) */
 	FVector GetMoveInput() const;
 
-	bool bStandsOnScaffolding = false;
+	bool bIsPlayer = false;
 
 	/** Zadnja okomita brzina u paucini: veca dolazna brzina je nov poticaj (skok) */
 	mutable float WebLastVelocityZ = 0.f;
@@ -128,16 +178,19 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<class UBlockRegistry> Registry;
 
-	bool bCreativeFlying = false;
-	bool bClimbing = false;
+	bool bJumpInput = false;
+	bool bDescendInput = false;
+	bool bSprinting = false;
+
+	/** MaxWalkSpeed prije sprinta - vraca se na njega pri prekidu */
+	float BaseWalkSpeed = 0.f;
+
+	/** Penjalica je skela: Shift na njoj ne drzi lika na mjestu (handleOnClimbable) */
 	bool bClimbingScaffolding = false;
 	bool bHorizontalCollision = false;
 
-	/** Brzina koju je CalcVelocity zadao na penjalici (Super::PhysFlying je zamijeni stvarnim pomakom) */
+	/** Brzina koju je CalcVelocity zadao na penjalici (PhysFlying je zamijeni stvarnim pomakom) */
 	FVector ClimbWantedVelocity = FVector::ZeroVector;
-	bool bFlyUp = false;
-	bool bFlyDown = false;
-	bool bFlySprint = false;
 
 	/** Je li ovaj frame lik u letu htio prema dolje - samo tada dodir tla znaci slijetanje */
 	bool bFlyMovingDown = false;

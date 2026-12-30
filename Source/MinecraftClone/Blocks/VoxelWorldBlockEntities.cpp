@@ -5,7 +5,6 @@
 #include "VoxelWorld.h"
 #include "BlockEntityRenderers.h"
 #include "MinecraftCloneSettings.h"
-#include "Block.h"
 #include "GameClockSubsystem.h"
 #include "SpawnerDisplayActor.h"
 #include "BlockBehavior.h"

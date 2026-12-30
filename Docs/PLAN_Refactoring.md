@@ -438,7 +438,20 @@ blokova koja još nisu prešla u ponašanja (koštano brašno, špiljske biljke,
 postaju vlastiti načini kretanja (`MOVE_Custom`) u `UVoxelCharacterMovement`, uključujući odluku o prijelazu. Za
 fokusirani blok najprije provjeravamo treba li promocija u actor još ičemu (navigacija, kolizija, testovi
 `modeltest` i `torchtest` koji je zovu); ako ne treba, fokus postaje podatak (položaj, vrsta, stranica), a `ABlock` i
-promocija nestaju. Na liku ostaju kamera, unos i povezivanje komponenti.
+promocija nestaju. Na liku ostaju kamera, unos i povezivanje komponenti. Pri izvedbi: promocija nije trebala ničemu
+(actor je nosio isti mesh, materijal i koliziju kao instanca, nijedan asset ne koristi klasu), pa su `ABlock`,
+`PromoteToActor`, `DemoteToInstance`, `GetBlock` i mapa promoviranih actora obrisani; provjere fokusa u `modeltest`,
+`torchtest` i `cubetest` su uklonjene (`modeltest` umjesto toga provjerava instancu dvostruke ploče). Komponenta
+interakcije je `UBlockInteractionComponent` u `Player/` (Minecraftovi `GameRenderer.pick`, `startAttack`, `startUseItem`):
+blok pod nišanom drži kao `FBlockHitResult`, pomiče obris i cilj kopanja, a uz desni klik preuzela je i lijevu tipku
+(buzdovan, udarac stvorenja, početak kopanja), jer Minecraft oboje odlučuje po istom pogotku. Doseg je svojstvo
+komponente s Minecraftovih 4.5 bloka, koliko je BP lika ionako postavljao. Tick komponente zove lik, da redoslijed s
+kopanjem ostane isti. Let i penjanje su `MOVE_Custom` s `EVoxelMovementMode` (`CreativeFlying`, `Climbing`); `PhysCustom`
+pomak radi UE-ovim `PhysFlying`, a brzinu daje `CalcVelocity` kao prije. Komponenta kretanja sama odlučuje o prijelazima
+(`UpdateCharacterStateBeforeMovement`: zabranjen let, početak i kraj penjanja; slijetanje i ulazak u more mijenjaju način)
+i drži unos skoka, Shifta i sprint (`SetSprinting`, brzina x1.3), pa lik nema zastavica leta, penjanja i sprinta.
+Pravila samo za igrača (pod skele, penjanje, kočenje u vodi) uključuje `SetIsPlayer`. Log i `flytest` ime vlastitog
+načina pišu po imenu (`GetMovementModeName`).
 
 ## Radni popis za korak 1
 

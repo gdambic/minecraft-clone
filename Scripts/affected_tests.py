@@ -59,7 +59,7 @@ SHARED = [
     (['Zombie.*', 'EnemyBase.*', 'EnemyAIController.*', 'BTService_*', 'BTTask_*', 'CreatureBase.*', 'MobBase.*', 'Sheep.*',
       'MobAIController.*', 'VoxelNavigation.*', 'HeadLookComponent.*', 'Pig.*', 'ZombieAnimInstance.*'], CREATURES),
     (['FirstPersonCharacter.*', 'VoxelCharacterMovement.*', 'FirstPersonArmComponent.*', 'FirstPersonCameraManager.*',
-      'FirstPersonGameMode.*'], PLAYER),
+      'FirstPersonGameMode.*', 'BlockInteractionComponent.*'], PLAYER),
     (['FirstPersonPlayerController.*'], PLAYER + ['chesttest', 'stonecuttertest', 'signtexttest']),
     (['VoxelWaterVolume.*'], ['swimtest', 'mobwatertest', 'flytest']),
     (['ItemMeshExtruder.*'], ['pickuptest', 'pickaxetest', 'tooltest', 'bowtest']),

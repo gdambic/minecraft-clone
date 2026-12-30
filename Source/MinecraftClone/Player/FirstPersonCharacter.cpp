@@ -9,31 +9,18 @@
 #include "InputActionValue.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "MinecraftClone.h"
-#include "Block.h"
 #include "BlockOutlineComponent.h"
 #include "BlockMiningComponent.h"
+#include "BlockInteractionComponent.h"
 #include "BlockRegistry.h"
-#include "VoxelWorld.h"
 #include "InventoryComponent.h"
 #include "FirstPersonPlayerController.h"
-#include "Blueprint/UserWidget.h"
-#include "CreatureBase.h"
-#include "MobBase.h"
-#include "CombatLibrary.h"
 #include "InputCoreTypes.h"
 #include "FirstPersonArmComponent.h"
 #include "ItemDrop.h"
 #include "MaceComponent.h"
 #include "BowComponent.h"
-#include "ItemBehavior.h"
 #include "VoxelCharacterMovement.h"
-#include "VoxelConstants.h"
-
-/** voxel.fly.allow - smije li igrac letjeti (kasnije ga postavlja creative/survival) */
-static TAutoConsoleVariable<int32> CVarFlyAllow(
-	TEXT("voxel.fly.allow"),
-	1,
-	TEXT("1 = dvostruki skok ukljucuje let (Docs/PLAN_Flying.md), 0 = let zabranjen i ugasen."));
 
 AFirstPersonCharacter::AFirstPersonCharacter(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer.SetDefaultSubobjectClass<UVoxelCharacterMovement>(ACharacter::CharacterMovementComponentName))
@@ -41,11 +28,6 @@ AFirstPersonCharacter::AFirstPersonCharacter(const FObjectInitializer& ObjectIni
 	// Enable Tick
 	PrimaryActorTick.bCanEverTick = true;
 
-	// Default block interaction range (5 blocks = 500 units)
-	BlockInteractionRange = 500.0f;
-	CurrentlyLookedAtBlock = nullptr;
-	VoxelWorld = nullptr;
-	CurrentHitNormal = FVector::ZeroVector;
 	SelectedItemIndex = 0;
 
 	// Set size for collision capsule
@@ -64,8 +46,8 @@ AFirstPersonCharacter::AFirstPersonCharacter(const FObjectInitializer& ObjectIni
 	// Configure character movement
 	if (UVoxelCharacterMovement* VoxelMove = Cast<UVoxelCharacterMovement>(GetCharacterMovement()))
 	{
-		// Pod skele drzi samo igraca (ScaffoldingBlock.getCollisionShape)
-		VoxelMove->SetStandsOnScaffolding(true);
+		// Pod skele (ScaffoldingBlock.getCollisionShape), penjanje i kocenje u vodi vrijede za igraca
+		VoxelMove->SetIsPlayer(true);
 	}
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 	GetCharacterMovement()->AirControl = 0.5f;
@@ -111,6 +93,8 @@ AFirstPersonCharacter::AFirstPersonCharacter(const FObjectInitializer& ObjectIni
 	BlockOutlineComponent->SetUsingAbsoluteScale(true);
 
 	MiningComponent = CreateDefaultSubobject<UBlockMiningComponent>(TEXT("BlockMining"));
+
+	InteractionComponent = CreateDefaultSubobject<UBlockInteractionComponent>(TEXT("BlockInteraction"));
 
 	MaceComponent = CreateDefaultSubobject<UMaceComponent>(TEXT("Mace"));
 
@@ -224,54 +208,58 @@ void AFirstPersonCharacter::DoMove(float Right, float Forward)
 	}
 }
 
+UVoxelCharacterMovement* AFirstPersonCharacter::GetVoxelMovement() const
+{
+	return Cast<UVoxelCharacterMovement>(GetCharacterMovement());
+}
+
 void AFirstPersonCharacter::StartSprint()
 {
 	// UseEffects luka: canSprint = false dok se napinje
-	if (bIsSprinting || (BowComponent && BowComponent->IsUsing()))
+	UVoxelCharacterMovement* Move = GetVoxelMovement();
+	if (Move && !(BowComponent && BowComponent->IsUsing()))
 	{
-		return;
+		Move->SetSprinting(true);
 	}
-
-	UCharacterMovementComponent* MoveComp = GetCharacterMovement();
-	if (!MoveComp)
-	{
-		return;
-	}
-
-	BaseWalkSpeed = MoveComp->MaxWalkSpeed;
-	MoveComp->MaxWalkSpeed = BaseWalkSpeed * SprintSpeedMultiplier;
-	bIsSprinting = true;
-	SyncFlyInput();
 }
 
 void AFirstPersonCharacter::StopSprint()
 {
-	if (!bIsSprinting)
+	if (UVoxelCharacterMovement* Move = GetVoxelMovement())
 	{
-		return;
+		Move->SetSprinting(false);
 	}
+}
 
-	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
-	{
-		MoveComp->MaxWalkSpeed = BaseWalkSpeed;
-	}
-	bIsSprinting = false;
-	SyncFlyInput();
+bool AFirstPersonCharacter::IsSprinting() const
+{
+	const UVoxelCharacterMovement* Move = GetVoxelMovement();
+	return Move && Move->IsSprinting();
+}
+
+bool AFirstPersonCharacter::IsSecondaryUseActive() const
+{
+	const UVoxelCharacterMovement* Move = GetVoxelMovement();
+	return Move && Move->IsDescendHeld();
 }
 
 void AFirstPersonCharacter::DoJumpStart()
 {
-	bJumpHeld = true;
-	SyncFlyInput();
+	UVoxelCharacterMovement* Move = GetVoxelMovement();
+	if (!Move)
+	{
+		return;
+	}
+	Move->SetJumpInput(true);
 
 	// Vanilla: prvi pritisak pokrene prozor od 7 tickova, drugi unutar njega
 	// prebaci let. U vodi se pritisci ne broje (plivanje gore).
-	const bool bCanToggle = CVarFlyAllow.GetValueOnGameThread() != 0 && !GetCharacterMovement()->IsSwimming();
+	const bool bCanToggle = Move->CanToggleCreativeFlying();
 	const double Now = GetWorld()->GetTimeSeconds();
 	if (bCanToggle && LastJumpPressTime >= 0.0 && Now - LastJumpPressTime <= FlyToggleWindow)
 	{
 		LastJumpPressTime = -1.0;
-		SetCreativeFlying(!bIsFlying);
+		Move->SetCreativeFlying(!Move->IsCreativeFlying());
 		return;
 	}
 	LastJumpPressTime = bCanToggle ? Now : -1.0;
@@ -280,28 +268,26 @@ void AFirstPersonCharacter::DoJumpStart()
 
 void AFirstPersonCharacter::DoJumpEnd()
 {
-	bJumpHeld = false;
-	SyncFlyInput();
+	if (UVoxelCharacterMovement* Move = GetVoxelMovement())
+	{
+		Move->SetJumpInput(false);
+	}
 	StopJumping();
 }
 
 void AFirstPersonCharacter::StartDescend()
 {
-	bDescendHeld = true;
-	SyncFlyInput();
+	if (UVoxelCharacterMovement* Move = GetVoxelMovement())
+	{
+		Move->SetDescendInput(true);
+	}
 }
 
 void AFirstPersonCharacter::StopDescend()
 {
-	bDescendHeld = false;
-	SyncFlyInput();
-}
-
-void AFirstPersonCharacter::SyncFlyInput()
-{
-	if (UVoxelCharacterMovement* Move = Cast<UVoxelCharacterMovement>(GetCharacterMovement()))
+	if (UVoxelCharacterMovement* Move = GetVoxelMovement())
 	{
-		Move->SetCreativeFlyInput(bJumpHeld, bDescendHeld, bIsSprinting);
+		Move->SetDescendInput(false);
 	}
 }
 
@@ -327,44 +313,18 @@ void AFirstPersonCharacter::SimulateInput(ESimulatedInput Input, bool bPressed)
 	}
 }
 
+bool AFirstPersonCharacter::IsCreativeFlying() const
+{
+	const UVoxelCharacterMovement* Move = GetVoxelMovement();
+	return Move && Move->IsCreativeFlying();
+}
+
 void AFirstPersonCharacter::SetCreativeFlying(bool bFly)
 {
-	UCharacterMovementComponent* Move = GetCharacterMovement();
-	UVoxelCharacterMovement* VoxelMove = Cast<UVoxelCharacterMovement>(Move);
-	if (!VoxelMove || bFly == bIsFlying)
+	if (UVoxelCharacterMovement* Move = GetVoxelMovement())
 	{
-		return;
+		Move->SetCreativeFlying(bFly);
 	}
-	if (bFly && (CVarFlyAllow.GetValueOnGameThread() == 0 || Move->IsSwimming()))
-	{
-		return;
-	}
-
-	if (bFly)
-	{
-		// Vanilla na tlu odgurne lika skokom da se odvoji od poda
-		const bool bOnGround = Move->IsMovingOnGround();
-		bIsFlying = true;
-		VoxelMove->SetCreativeFlying(true);
-		SyncFlyInput();
-		Move->SetMovementMode(MOVE_Flying);
-		if (bOnGround)
-		{
-			Move->Velocity.Z = Move->JumpZVelocity;
-		}
-	}
-	else
-	{
-		// Gasi i OnMovementModeChanged kad lik sleti ili upadne u vodu
-		bIsFlying = false;
-		VoxelMove->SetCreativeFlying(false);
-		if (Move->MovementMode == MOVE_Flying)
-		{
-			Move->SetMovementMode(MOVE_Falling);
-		}
-	}
-	UE_LOG(LogVoxelPlayer, Log, TEXT("[FLY] let %s (mod=%s, Z=%.0f)"), bIsFlying ? TEXT("UKLJUCEN") : TEXT("iskljucen"),
-		*StaticEnum<EMovementMode>()->GetNameStringByValue(Move->MovementMode).RightChop(5), GetActorLocation().Z);
 }
 
 void AFirstPersonCharacter::UpdateFlyFieldOfView(float DeltaTime)
@@ -376,15 +336,14 @@ void AFirstPersonCharacter::UpdateFlyFieldOfView(float DeltaTime)
 	// AbstractClientPlayer.getFieldOfViewModifier: x1.1 u letu; GameRenderer
 	// mu se primice za pola razlike po ticku
 	// Luk koji se napinje suzava vidno polje (isti getFieldOfViewModifier)
-	const float Target = (bIsFlying ? 1.1f : 1.0f) * (BowComponent ? BowComponent->GetFieldOfViewModifier() : 1.f);
+	const float Target = (IsCreativeFlying() ? 1.1f : 1.0f) * (BowComponent ? BowComponent->GetFieldOfViewModifier() : 1.f);
 	FieldOfViewModifier = Target + (FieldOfViewModifier - Target) * FMath::Pow(0.5f, DeltaTime * 20.0f);
 	FirstPersonCameraComponent->SetFieldOfView(BaseFieldOfView * FieldOfViewModifier);
 }
 
 void AFirstPersonCharacter::BeginPlay()
 {
-	// Pronađi VoxelWorld PRIJE Super::BeginPlay() jer Blueprint BeginPlay ovisi o njemu
-	VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(this);
+	AVoxelWorld* VoxelWorld = UVoxelWorldSubsystem::GetVoxelWorld(this);
 	Registry = UBlockRegistry::Get(this);
 	if (!VoxelWorld)
 	{
@@ -462,57 +421,27 @@ void AFirstPersonCharacter::SpawnStartingItemDrops()
 	AItemDrop::SpawnItemDrop(this, EItemType::WoodenPickaxe, GetActorLocation() + GetActorRightVector() * 400.0f);
 }
 
-void AFirstPersonCharacter::OnMovementModeChanged(EMovementMode PrevMovementMode, uint8 PreviousCustomMode)
-{
-	Super::OnMovementModeChanged(PrevMovementMode, PreviousCustomMode);
-
-	// Bez inputa CalcVelocity u vodi koci dvaput: kocenjem (BrakingFrictionFactor
-	// 2 * 0.5 * FluidFriction) i trenjem fluida (0.5 * FluidFriction). Izmjereno
-	// tonjenje bilo je 54 UU/s umjesto 160. Minecraft koci isto s inputom i bez,
-	// pa u vodi ostaje samo trenje fluida; na kopnu vrijedi default 2.
-	UCharacterMovementComponent* Move = GetCharacterMovement();
-	Move->BrakingFrictionFactor = Move->IsSwimming() ? 0.0f : 2.0f;
-
-	// Let zavrsava kad komponenta sleti na tlo ili UE prebaci lika u plivanje
-	// (PhysicsVolumeChanged pri ulasku u more)
-	if (bIsFlying && Move->MovementMode != MOVE_Flying)
-	{
-		SetCreativeFlying(false);
-	}
-}
-
 void AFirstPersonCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	UpdateBlockLookAt();
 
-	if (bIsFlying && CVarFlyAllow.GetValueOnGameThread() == 0)
+	// Blok pod nisanom, obris i kopanje
+	if (InteractionComponent)
 	{
-		SetCreativeFlying(false);
+		InteractionComponent->TickInteraction(DeltaTime);
 	}
+
 	UpdateFlyFieldOfView(DeltaTime);
 	if (!TestMoveInput.IsZero())
 	{
 		DoMove(TestMoveInput.X, TestMoveInput.Y);
 	}
 
-	UpdateClimbing();
-
 	// U vodi skok ne radi (CanJump trazi tlo), pa drzanje skoka pliva prema gore
-	if (bJumpHeld && GetCharacterMovement()->IsSwimming())
+	const UVoxelCharacterMovement* Move = GetVoxelMovement();
+	if (Move && Move->IsJumpHeld() && Move->IsSwimming())
 	{
 		AddMovementInput(FVector::UpVector, 1.f);
-	}
-
-	// Kopanje: komponenta zna cilj (UpdateBlockLookAt) i drzi li se tipka
-	// (StartAttack/StopAttack); promjena itema u ruci resetira progres.
-	if (MiningComponent && MiningComponent->TickMining(DeltaTime, GetSelectedItemType()))
-	{
-		// Promovirani actor je unisten zajedno s blokom
-		CurrentlyLookedAtBlock = nullptr;
-
-		// Blok je nestao pod obrubom - ugasi ga do sljedeceg raycasta
-		HideBlockOutline();
 	}
 
 	if (MaceComponent)
@@ -524,7 +453,7 @@ void AFirstPersonCharacter::Tick(float DeltaTime)
 	{
 		BowComponent->TickBow(GetSelectedItemType());
 		// Sprint koji je trajao prije napinjanja prestaje (LocalPlayer.aiStep: canSprint je false)
-		if (BowComponent->IsUsing() && bIsSprinting)
+		if (BowComponent->IsUsing() && IsSprinting())
 		{
 			StopSprint();
 		}
@@ -533,287 +462,34 @@ void AFirstPersonCharacter::Tick(float DeltaTime)
 
 void AFirstPersonCharacter::OnInteractPressed()
 {
-	StartUseItem();
+	if (InteractionComponent)
+	{
+		InteractionComponent->StartUseItem();
+	}
 }
 
 void AFirstPersonCharacter::OnInteractReleased()
 {
-	if (BowComponent && BowComponent->IsUsing())
+	if (InteractionComponent)
 	{
-		BowComponent->ReleaseUsing();
+		InteractionComponent->ReleaseUsingItem();
 	}
-}
-
-void AFirstPersonCharacter::UpdateClimbing()
-{
-	UVoxelCharacterMovement* Move = Cast<UVoxelCharacterMovement>(GetCharacterMovement());
-	if (!Move || !VoxelWorld || bIsFlying || Move->IsSwimming())
-	{
-		return;
-	}
-
-	// Celija stopala (Entity.getInBlockState)
-	const FVector Feet = GetActorLocation() - FVector(0.f, 0.f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - 1.f);
-	FIntVector Facing = FIntVector::ZeroValue;
-	const bool bClimbable = VoxelWorld->IsClimbableAtWorld(Feet, &Facing);
-	Move->SetClimbingScaffolding(VoxelWorld->GetBlockTypeAt(VoxelWorld->WorldToGridPublic(Feet)) == EBlockType::Scaffolding);
-
-	if (!bClimbable)
-	{
-		if (Move->IsClimbing())
-		{
-			Move->SetClimbing(false);
-			if (Move->MovementMode == MOVE_Flying)
-			{
-				Move->SetMovementMode(MOVE_Falling);
-			}
-		}
-		return;
-	}
-	if (Move->IsClimbing())
-	{
-		return;
-	}
-
-	// Na tlu se penjanje pocinje skokom ili guranjem prema zidu na kojem su ljestve; u zraku odmah
-	const FVector Input = Move->GetCurrentAcceleration().GetSafeNormal2D();
-	const bool bTowardWall = (Input | FVector(Facing) * -1.f) > 0.5f;
-	if (!Move->IsMovingOnGround() || bJumpHeld || bTowardWall)
-	{
-		Move->SetClimbing(true);
-		Move->SetMovementMode(MOVE_Flying);
-	}
-}
-
-void AFirstPersonCharacter::UpdateBlockLookAt()
-{
-	if (!FirstPersonCameraComponent)
-	{
-		return;
-	}
-
-	FVector Start = FirstPersonCameraComponent->GetComponentLocation();
-	FVector End = Start + (FirstPersonCameraComponent->GetForwardVector() * BlockInteractionRange);
-
-	FHitResult HitResult;
-	FCollisionQueryParams QueryParams;
-	QueryParams.AddIgnoredActor(this);
-
-	bool bHit = GetWorld()->LineTraceSingleByChannel(HitResult, Start, End, ECC_Visibility, QueryParams);
-
-	ABlock* HitBlock = nullptr;
-	bool bHasTarget = false;
-	if (bHit)
-	{
-		CurrentHitNormal = HitResult.ImpactNormal;
-		CurrentHitLocation = HitResult.ImpactPoint;
-
-		// Svijet su ISM instance + najvise jedan promovirani ABlock (fokus).
-		// Hit se prevede u grid poziciju, a fokusirani blok se promovira u
-		// actor koji preuzima kopanje.
-		FIntVector HitGridPos;
-		EBlockType HitType;
-		if (VoxelWorld && VoxelWorld->ResolveHitToGrid(HitResult, HitGridPos, HitType))
-		{
-			bHasTarget = true;
-			ShowBlockOutline(HitGridPos, HitType);
-			if (MiningComponent)
-			{
-				MiningComponent->SetTarget(HitGridPos);
-			}
-			HitBlock = VoxelWorld->PromoteToActor(HitGridPos);
-		}
-	}
-	else
-	{
-		CurrentHitNormal = FVector::ZeroVector;
-	}
-
-	if (!bHasTarget)
-	{
-		HideBlockOutline();
-		if (MiningComponent)
-		{
-			MiningComponent->ClearTarget();
-		}
-	}
-
-	// Ako gledamo u novi blok
-	if (HitBlock != CurrentlyLookedAtBlock)
-	{
-		// Stari fokus natrag u instancu (progres kopanja je vec resetirao
-		// SetTarget). IsValid: actor je mogao nestati izvana (npr. leaf decay).
-		if (IsValid(CurrentlyLookedAtBlock) && VoxelWorld)
-		{
-			VoxelWorld->DemoteToInstance(CurrentlyLookedAtBlock->GridPosition);
-		}
-
-		CurrentlyLookedAtBlock = HitBlock;
-	}
-}
-
-const FIntVector AFirstPersonCharacter::OutlineHiddenPos(MIN_int32, MIN_int32, MIN_int32);
-
-void AFirstPersonCharacter::ShowBlockOutline(FIntVector GridPos, EBlockType Type)
-{
-	if (!BlockOutlineComponent || !VoxelWorld || GridPos == OutlineGridPos)
-	{
-		return;
-	}
-
-	OutlineGridPos = GridPos;
-	BlockOutlineComponent->SetOutlineBox(VoxelWorld->GetBlockOutlineBox(Type, VoxelWorld->GetBlockStateAt(GridPos)));
-	// Obris cvijeta prati nasumicni pomak modela (getShape s getOffset), obris trave ne
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	BlockOutlineComponent->SetWorldLocation(VoxelWorld->GridToWorld(GridPos.X, GridPos.Y, GridPos.Z)
-		+ (Def && Def->bShapeOffset ? VoxelWorld->GetBlockOffset(*Def, GridPos) : FVector::ZeroVector));
-	BlockOutlineComponent->SetVisibility(true);
-}
-
-void AFirstPersonCharacter::HideBlockOutline()
-{
-	if (!BlockOutlineComponent || OutlineGridPos == OutlineHiddenPos)
-	{
-		return;
-	}
-
-	OutlineGridPos = OutlineHiddenPos;
-	BlockOutlineComponent->SetVisibility(false);
 }
 
 void AFirstPersonCharacter::StartAttack()
 {
-	// Predmet koji napada sam (buzdovan, Terraria noMelee) preuzima lijevu tipku: ne kopa i ne udara melee
-	const EItemType Held = GetSelectedItemType();
-	const FItemDefinition* HeldDef = Registry && Held != EItemType::None ? Registry->GetItemDefinition(Held) : nullptr;
-	if (HeldDef && HeldDef->GetBehavior().StartAttack(*this))
+	if (InteractionComponent)
 	{
-		AttackingItem = Held;
-		return;
-	}
-
-	// Always play swing animation on attack input
-	if (FirstPersonArmComponent)
-	{
-		float Damage = 0.f;
-		float Cooldown = 0.f;
-		GetEquippedAttack(Damage, Cooldown);
-		FirstPersonArmComponent->PlaySwingAnimation(Cooldown * 0.6f);
-	}
-
-	// PRIORITY 1: Attack creature if in range
-	if (MeleeTrace() != nullptr)
-	{
-		PerformMeleeAttack();
-		return;
-	}
-
-	// PRIORITY 2: Block destruction
-	if (MiningComponent)
-	{
-		MiningComponent->StartMining();
+		InteractionComponent->StartAttack();
 	}
 }
 
 void AFirstPersonCharacter::StopAttack()
 {
-	// Napad predmeta zavrsava predmet koji ga je poceo, i kad je u ruci vec drugi
-	const FItemDefinition* AttackingDef = Registry && AttackingItem != EItemType::None ? Registry->GetItemDefinition(AttackingItem) : nullptr;
-	if (AttackingDef)
+	if (InteractionComponent)
 	{
-		AttackingDef->GetBehavior().StopAttack(*this);
+		InteractionComponent->StopAttack();
 	}
-	AttackingItem = EItemType::None;
-
-	// Pustena tipka resetira progres i brise pukotinu
-	if (MiningComponent)
-	{
-		MiningComponent->StopMining();
-	}
-}
-
-void AFirstPersonCharacter::StartUseItem()
-{
-	if (!VoxelWorld || !InventoryComponent)
-	{
-		return;
-	}
-	// Minecraft.startUseItem: najprije klik na blok pod nisanom (useItemOn), pa Item.use u zrak (luk)
-	if (IsValid(CurrentlyLookedAtBlock) && UseItemOnFocusedBlock())
-	{
-		return;
-	}
-	const int32 HeldIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
-	FInventorySlot Held = InventoryComponent->GetSlot(HeldIndex);
-	const FItemDefinition* HeldDef = Registry && !Held.IsEmpty() ? Registry->GetItemDefinition(Held.ItemType) : nullptr;
-	if (HeldDef)
-	{
-		HeldDef->GetBehavior().Use(*this, Held);
-	}
-}
-
-bool AFirstPersonCharacter::UseItemOnFocusedBlock()
-{
-	// Blok pod nisanom (useItemOn, pa useWithoutItem): prozor bloka (radni stol, pec, skrinja, rezac kamena), znak,
-	// polica, gramofon, posuda, kompostiste, tegla, bundeva, zvono, poluga, gumb, vrata. Igrac koji drzi Shift i
-	// predmet preskace blok (isSecondaryUseActive)
-	const int32 HeldIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
-	FInventorySlot Held = InventoryComponent->GetSlot(HeldIndex);
-	const auto StoreHeld = [this, HeldIndex](const FInventorySlot& Slot)
-	{
-		const FInventorySlot Old = InventoryComponent->GetSlot(HeldIndex);
-		if (Old.ItemType != Slot.ItemType || Old.Quantity != Slot.Quantity)
-		{
-			InventoryComponent->SetSlot(HeldIndex, Slot.ItemType, Slot.Quantity);
-		}
-	};
-	if (!(bDescendHeld && !Held.IsEmpty()))
-	{
-		FBlockUseContext BlockContext;
-		BlockContext.LookDirection = FirstPersonCameraComponent ? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector();
-		BlockContext.HitLocation = (CurrentHitLocation - VoxelWorld->GetActorLocation()) / AVoxelWorld::BlockSize;
-		BlockContext.HitNormal = CurrentHitNormal;
-		BlockContext.Player = this;
-		BlockContext.MenuOpener = Cast<AFirstPersonPlayerController>(GetController());
-		const bool bUsed = VoxelWorld->UseBlock(CurrentlyLookedAtBlock->GridPosition, Held, BlockContext);
-		StoreHeld(Held);
-		if (bUsed)
-		{
-			return true;
-		}
-	}
-
-	// Item.useOn: ponasanje predmeta u ruci (sjekira, lopata, kostano brasno, sace, jaje, postavljanje bloka)
-	const FItemDefinition* ItemDef = Registry && !Held.IsEmpty() ? Registry->GetItemDefinition(Held.ItemType) : nullptr;
-	if (!ItemDef)
-	{
-		return false;
-	}
-	FItemUseOnContext Context;
-	Context.ClickedPos = CurrentlyLookedAtBlock->GridPosition;
-	Context.ClickedFace = FIntVector(FMath::RoundToInt(CurrentHitNormal.X), FMath::RoundToInt(CurrentHitNormal.Y), FMath::RoundToInt(CurrentHitNormal.Z));
-	Context.ClickLocation = (CurrentHitLocation - VoxelWorld->GetActorLocation()) / AVoxelWorld::BlockSize;
-	Context.LookDirection = FirstPersonCameraComponent ? FirstPersonCameraComponent->GetForwardVector() : GetActorForwardVector();
-	Context.bSecondaryUse = bDescendHeld;
-	Context.Player = this;
-	const EItemType UsedItem = Held.ItemType;
-	// Kliknuta trava se zamijeni (BlockPlaceContext), pa predmet zavrsi na njenom mjestu
-	const FIntVector PlacedPos = VoxelWorld->GetPlacePosition(Context.ClickedPos, Context.ClickedFace, UsedItem);
-	const EBlockUseResult Result = ItemDef->GetBehavior().UseOn(*VoxelWorld, Context, Held);
-	if (Result == EBlockUseResult::Pass)
-	{
-		return false;
-	}
-	StoreHeld(Held);
-	// SignItem.updateCustomBlockEntityTag: postavljen znak odmah otvara upis prednje strane
-	if (Result == EBlockUseResult::Success && Registry->CanItemBePlaced(UsedItem) && VoxelWorld->GetSignData(PlacedPos))
-	{
-		if (AFirstPersonPlayerController* PC = Cast<AFirstPersonPlayerController>(GetController()))
-		{
-			PC->OpenTextEdit(PlacedPos, true);
-		}
-	}
-	return true;
 }
 
 void AFirstPersonCharacter::ScrollInventory(const FInputActionValue& Value)
@@ -859,7 +535,7 @@ void AFirstPersonCharacter::ScrollInventory(const FInputActionValue& Value)
 void AFirstPersonCharacter::OnInventorySlotChanged(int32 SlotIndex, FInventorySlot NewSlot)
 {
 	if (FirstPersonArmComponent &&
-		SlotIndex == UInventoryComponent::HotbarStartIndex + SelectedItemIndex)
+		SlotIndex == GetSelectedSlotIndex())
 	{
 		FirstPersonArmComponent->SetHeldItem(NewSlot.ItemType);
 	}
@@ -869,11 +545,7 @@ EItemType AFirstPersonCharacter::GetSelectedItemType() const
 {
 	if (!InventoryComponent) return EItemType::None;
 
-	// SelectedItemIndex je 0-8, mapira na hotbar slotove 27-35
-	int32 HotbarSlotIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
-	FInventorySlot Slot = InventoryComponent->GetSlot(HotbarSlotIndex);
-
-	return Slot.ItemType;
+	return InventoryComponent->GetSlot(GetSelectedSlotIndex()).ItemType;
 }
 
 EBlockType AFirstPersonCharacter::GetSelectedBlockType() const
@@ -890,152 +562,4 @@ void AFirstPersonCharacter::ToggleInventory()
 	{
 		PC->ToggleInventory();
 	}
-}
-
-// === MELEE COMBAT ===
-
-ACreatureBase* AFirstPersonCharacter::MeleeTrace() const
-{
-	if (!FirstPersonCameraComponent)
-	{
-		return nullptr;
-	}
-
-	FVector Start = FirstPersonCameraComponent->GetComponentLocation();
-	FVector End = Start + FirstPersonCameraComponent->GetForwardVector() * MeleeRange;
-
-	FHitResult HitResult;
-	FCollisionQueryParams Params;
-	Params.AddIgnoredActor(this);
-
-	// Trace on Pawn channel to find creatures
-	if (GetWorld()->LineTraceSingleByChannel(HitResult, Start, End, ECC_Pawn, Params))
-	{
-		return Cast<ACreatureBase>(HitResult.GetActor());
-	}
-
-	return nullptr;
-}
-
-void AFirstPersonCharacter::GetEquippedAttack(float& OutDamage, float& OutCooldown) const
-{
-	const EItemType Held = GetSelectedItemType();
-	const FItemDefinition* Def = Registry && Held != EItemType::None ? Registry->GetItemDefinition(Held) : nullptr;
-	OutDamage = Def ? Def->GetAttackDamage() : (float)ItemAttributes::PlayerBaseAttackDamage;
-	const float AttackSpeed = Def ? Def->GetAttackSpeed() : (float)ItemAttributes::PlayerBaseAttackSpeed;
-	OutCooldown = AttackSpeed > 0.f ? 1.f / AttackSpeed : 0.25f;
-}
-
-float AFirstPersonCharacter::CalculateDamageMultiplier(float CooldownProgress) const
-{
-	// Minecraft formula: 0.2 + (progress^2) * 0.8
-	// At 0% progress: 0.2 (20% damage)
-	// At 50% progress: 0.4 (40% damage)
-	// At 100% progress: 1.0 (100% damage)
-	float ClampedProgress = FMath::Clamp(CooldownProgress, 0.0f, 1.0f);
-	return 0.2f + FMath::Square(ClampedProgress) * 0.8f;
-}
-
-void AFirstPersonCharacter::PerformMeleeAttack()
-{
-	const float CurrentTime = GetWorld()->GetTimeSeconds();
-
-	float Damage = 0.f;
-	float Cooldown = 0.f;
-	GetEquippedAttack(Damage, Cooldown);
-
-	// Calculate time since last attack
-	const float TimeSinceAttack = CurrentTime - LastAttackTime;
-
-	// Cooldown check - prevent attack if not ready
-	if (TimeSinceAttack < Cooldown)
-	{
-		return;
-	}
-
-	// Find target
-	ACreatureBase* Target = MeleeTrace();
-	if (!Target)
-	{
-		// Update time even on miss (shorter cooldown on miss like Minecraft)
-		LastAttackTime = CurrentTime;
-		return;
-	}
-
-	// Update attack time (i promasaj i pogodak resetiraju cooldown)
-	LastAttackTime = CurrentTime;
-
-	// Vanilla: pogodak unutar prozora nepovredivosti (0.5 s) ne radi nista -
-	// ni stetu ni knockback
-	if (!Target->CanBeHurt())
-	{
-		return;
-	}
-
-	// Calculate damage multiplier based on cooldown progress
-	const float CooldownProgress = FMath::Clamp(TimeSinceAttack / Cooldown, 0.0f, 1.0f);
-	const float DamageMultiplier = CalculateDamageMultiplier(CooldownProgress);
-
-	// Calculate final damage
-	const float FinalDamage = Damage * DamageMultiplier;
-
-	// Apply damage
-	const bool bKilled = Target->Hurt(FDamageSource::PlayerAttack(this), FinalDamage);
-
-	// Play hit sound on successful hit
-	if (FirstPersonArmComponent)
-	{
-		FirstPersonArmComponent->PlayHitSound();
-	}
-
-	// Knockback: osnovnih 0.4 bloka/tick + 0.5 za sprint-hit (vanilla zahtijeva
-	// napunjen cooldown >= 84.8%); oruzje ga ne mijenja.
-	const bool bSprintHit = bIsSprinting
-		&& CooldownProgress >= UCombatLibrary::SprintAttackChargeThreshold;
-
-	float KnockbackStrength = UCombatLibrary::BaseKnockbackStrength;
-	if (bSprintHit)
-	{
-		KnockbackStrength += UCombatLibrary::SprintKnockbackBonus;
-	}
-
-	// Smjer je yaw pogleda (vanilla sprint-knockback smjer), a ne razlika
-	// pozicija - inace odbacivanje skrene kad je mob postrance u kapsuli
-	FVector KnockbackDir = GetControlRotation().Vector();
-	KnockbackDir.Z = 0.0f;
-	if (!KnockbackDir.Normalize())
-	{
-		KnockbackDir = UCombatLibrary::HorizontalDirection(this, Target);
-	}
-
-	if (!bKilled)
-	{
-		Target->ReceiveKnockback(KnockbackDir, KnockbackStrength);
-	}
-
-	// Vanilla: sprint-hit napadacu pojede zalet i prekine sprint
-	if (bSprintHit)
-	{
-		if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
-		{
-			MoveComp->Velocity.X *= UCombatLibrary::SprintAttackSelfSlowdown;
-			MoveComp->Velocity.Y *= UCombatLibrary::SprintAttackSelfSlowdown;
-		}
-		StopSprint();
-	}
-
-	// Notify passive mobs to trigger flee behavior
-	if (AMobBase* Mob = Cast<AMobBase>(Target))
-	{
-		Mob->OnDamageTaken(this);
-	}
-
-	UE_LOG(LogMinecraftClone, Log,
-		TEXT("Melee hit %s for %.1f damage (item: %s, multiplier: %.2f, knockback: %.2f b/t%s)"),
-		*Target->GetName(),
-		FinalDamage,
-		*StaticEnum<EItemType>()->GetNameStringByValue((int64)GetSelectedItemType()),
-		DamageMultiplier,
-		KnockbackStrength,
-		bSprintHit ? TEXT(", sprint") : TEXT(""));
 }
