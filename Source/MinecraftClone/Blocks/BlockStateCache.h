@@ -36,4 +36,11 @@ struct MINECRAFTCLONE_API FBlockStateCache
 
 	/** Indeks modela po stanju, samo za vrste s vise modela (ploca, ograda); prazno = model 0 */
 	TArray<uint16> StateModel[VoxelGrid::MaxBlockTypes];
+
+	/** Razina svjetla koju daje blok vrste Type u stanju State */
+	uint8 GetEmission(EBlockType Type, uint16 State) const
+	{
+		const TArray<uint8>& ByState = StateEmission[(uint16)Type];
+		return ByState.IsValidIndex(State) ? ByState[State] : Emission[(uint16)Type];
+	}
 };

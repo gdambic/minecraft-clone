@@ -3,6 +3,7 @@
 // geode (10d). Pravila povrsine su u FChunkGenerator. Headless run se nakon testa sam ugasi.
 
 #include "VoxelTest.h"
+#include "VoxelChunkMap.h"
 
 #if !UE_BUILD_SHIPPING
 
@@ -57,7 +58,7 @@ float FWorldGenTest::Run(const TArray<FString>& Args)
 		return (int32)INDEX_NONE;
 	};
 
-	const FChunkGenParams& Params = World->CachedGenParams;
+	const FChunkGenParams& Params = World->ChunkMap->GetGenParams();
 	const int32 Desert = FindBiome(TEXT("Desert"));
 	Check(Desert != INDEX_NONE && Params.CoastBiome != INDEX_NONE && BlockRegistry->GetBiome(Params.CoastBiome).Name == TEXT("Beach"),
 		FString::Printf(TEXT("biomi: pustinja %d, obala %d (placement coast)"), Desert, Params.CoastBiome));
@@ -391,7 +392,7 @@ void FWorldGenTest::CheckVegetation()
 	// --- Dio 10c: biljke na povrsini (FVegetationGenerator, Vegetation.json) ---
 	AVoxelWorld* World = VoxelWorld.Get();
 	UBlockRegistry* BlockRegistry = Registry.Get();
-	const FChunkGenParams& Params = World->CachedGenParams;
+	const FChunkGenParams& Params = World->ChunkMap->GetGenParams();
 	if (!Params.Vegetation || Params.Vegetation->Features.IsEmpty())
 	{
 		Check(false, TEXT("biljke: Vegetation.json nije ucitan"));
@@ -647,7 +648,7 @@ void FWorldGenTest::CheckGeodes()
 	// --- Dio 10d: ametistne geode (FUndergroundGenerator::PlaceGeode, "geodes" u Underground.json) ---
 	AVoxelWorld* World = VoxelWorld.Get();
 	UBlockRegistry* BlockRegistry = Registry.Get();
-	const FChunkGenParams& Params = World->CachedGenParams;
+	const FChunkGenParams& Params = World->ChunkMap->GetGenParams();
 	if (!Params.Underground || Params.Underground->Geodes.IsEmpty())
 	{
 		Check(false, TEXT("geode: Underground.json nema \"geodes\""));

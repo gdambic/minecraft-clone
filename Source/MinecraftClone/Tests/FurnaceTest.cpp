@@ -17,6 +17,8 @@
 #include "ItemDrop.h"
 #include "MinecraftClone.h"
 #include "VoxelWorld.h"
+#include "VoxelChunkRenderer.h"
+#include "BlockParticleComponent.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -151,11 +153,11 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 	};
 	const auto InstanceFloat = [World](const FIntVector& Pos, EBlockType Type, int32 FloatIndex)
 	{
-		const FVoxelChunk* Chunk = World->FindChunk(GridToChunk(Pos));
+		const FChunkRenderData* Chunk = World->Renderer->FindChunkData(GridToChunk(Pos));
 		const FChunkInstanceSet* Set = Chunk ? Chunk->InstanceSets.Find(Type) : nullptr;
 		const int32* Index = Set && Set->Component ? Set->GridToInstance.Find(Pos) : nullptr;
-		return Index && Set->Component->PerInstanceSMCustomData.IsValidIndex(*Index * AVoxelWorld::NumBlockCustomFloats + FloatIndex)
-			? Set->Component->PerInstanceSMCustomData[*Index * AVoxelWorld::NumBlockCustomFloats + FloatIndex] : -1.f;
+		return Index && Set->Component->PerInstanceSMCustomData.IsValidIndex(*Index * UVoxelChunkRenderer::NumBlockCustomFloats + FloatIndex)
+			? Set->Component->PerInstanceSMCustomData[*Index * UVoxelChunkRenderer::NumBlockCustomFloats + FloatIndex] : -1.f;
 	};
 
 	// 4. Postavljanje: prednja stranica gleda prema igracu (suprotno od smjera pogleda)
@@ -218,10 +220,10 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 	Step(1);
 	Check(Data->IsLit() && Data->LitTimeRemaining == 1600 && Data->Slots[1].IsEmpty() && Data->CookingTimer == 1
 		&& Describe(Pos) == TEXT("Furnace facing=west lit=true") && World->GetBlockLightAt(Pos) == 13 && World->GetBlockLightAt(Front) == 12
-		&& InstanceFloat(Pos, EBlockType::Furnace, AVoxelWorld::VariantCustomFloat) == 1.f,
+		&& InstanceFloat(Pos, EBlockType::Furnace, UVoxelChunkRenderer::VariantCustomFloat) == 1.f,
 		FString::Printf(TEXT("paljenje: gori jos %d (1600), goriva u polju %d (0), napredak %d (1), %s, svjetlo peci %d (13) i ispred nje %d (12), izgled %.0f (1)"),
 			Data->LitTimeRemaining, Data->Slots[1].Quantity, Data->CookingTimer, *Describe(Pos), World->GetBlockLightAt(Pos), World->GetBlockLightAt(Front),
-			InstanceFloat(Pos, EBlockType::Furnace, AVoxelWorld::VariantCustomFloat)));
+			InstanceFloat(Pos, EBlockType::Furnace, UVoxelChunkRenderer::VariantCustomFloat)));
 
 	// Pec gleda na zapad, pa je njezina prednja stranica (-Y u prostoru instance) okrenuta celiji s razinom 12
 	const float LitFrontFace = InstanceFloat(Pos, EBlockType::Furnace, 3 + 4);   // -Y u prostoru instance = prednja stranica
@@ -230,19 +232,19 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 
 	// Dim i plamen: po jedna cestica svake vrste na prednjoj (zapadnoj) stranici, do 6 piksela iznad dna celije
 	{
-		const int32 FlamesBefore = World->BlockParticles[0].Num();
-		const int32 SmokeBefore = World->BlockParticles[1].Num();
+		const int32 FlamesBefore = World->Particles->GetParticles(0).Num();
+		const int32 SmokeBefore = World->Particles->GetParticles(1).Num();
 		const bool bAnimated = World->AnimateBlock(Pos);
-		const int32 NewFlames = World->BlockParticles[0].Num() - FlamesBefore;
-		const int32 NewSmoke = World->BlockParticles[1].Num() - SmokeBefore;
-		const FVector Where = NewSmoke == 1 ? World->BlockParticles[1].Last().Position : FVector::ZeroVector;
+		const int32 NewFlames = World->Particles->GetParticles(0).Num() - FlamesBefore;
+		const int32 NewSmoke = World->Particles->GetParticles(1).Num() - SmokeBefore;
+		const FVector Where = NewSmoke == 1 ? World->Particles->GetParticles(1).Last().Position : FVector::ZeroVector;
 		const bool bPlace = FMath::IsNearlyEqual(Where.X, Pos.X - 0.52, 0.001) && FMath::Abs(Where.Y - Pos.Y) <= 0.3001
 			&& Where.Z >= Pos.Z - 0.5001 && Where.Z <= Pos.Z - 0.5 + 0.3751;
 		Check(bAnimated && NewFlames == 1 && NewSmoke == 1 && bPlace,
 			FString::Printf(TEXT("cestice dok gori: plamena %d (1), dima %d (1), dim na X %.2f (%.2f), Y %+.2f od sredine (do 0.30), %.2f iznad dna (0 do 0.375)"),
 				NewFlames, NewSmoke, Where.X, Pos.X - 0.52, Where.Y - Pos.Y, Where.Z - (Pos.Z - 0.5)));
-		World->BlockParticles[0].SetNum(FlamesBefore);
-		World->BlockParticles[1].SetNum(SmokeBefore);
+		World->Particles->GetParticles(0).SetNum(FlamesBefore);
+		World->Particles->GetParticles(1).SetNum(SmokeBefore);
 	}
 
 	Step(198);
@@ -265,10 +267,10 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 	Step(1);
 	const bool bAnimatedUnlit = World->AnimateBlock(Pos);
 	Check(bLitAt1600 && !Data->IsLit() && Describe(Pos) == TEXT("Furnace facing=west lit=false") && World->GetBlockLightAt(Pos) == 0
-		&& World->GetBlockLightAt(Front) == 0 && InstanceFloat(Pos, EBlockType::Furnace, AVoxelWorld::VariantCustomFloat) == 0.f && !bAnimatedUnlit,
+		&& World->GetBlockLightAt(Front) == 0 && InstanceFloat(Pos, EBlockType::Furnace, UVoxelChunkRenderer::VariantCustomFloat) == 0.f && !bAnimatedUnlit,
 		FString::Printf(TEXT("dogorijevanje: u 1600. ticku %s, u 1601. %s, %s, svjetlo %d i %d (0 i 0), izgled %.0f (0)"),
 			bLitAt1600 ? TEXT("gori") : TEXT("NE gori"), Data->IsLit() ? TEXT("GORI") : TEXT("ugasena"), *Describe(Pos),
-			World->GetBlockLightAt(Pos), World->GetBlockLightAt(Front), InstanceFloat(Pos, EBlockType::Furnace, AVoxelWorld::VariantCustomFloat)));
+			World->GetBlockLightAt(Pos), World->GetBlockLightAt(Front), InstanceFloat(Pos, EBlockType::Furnace, UVoxelChunkRenderer::VariantCustomFloat)));
 
 	// 7. Jedan ugljen istali tocno osam predmeta
 	Fill(EItemType::RawCopper, 10, EItemType::Coal, 1, None, 0);

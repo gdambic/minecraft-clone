@@ -6,6 +6,7 @@
 // je u Tests/CavePlantTest.cpp.
 
 #include "VoxelWorld.h"
+#include "BlockLightEngine.h"
 #include "CavePlantBlock.h"
 #include "Block.h"
 #include "BlockRegistry.h"
@@ -260,7 +261,7 @@ void AVoxelWorld::PerformCavePlantBoneMeal(const FIntVector& Pos, const FBlockDe
 		if (GetBlockTypeAt(Upper) == Def.BlockType)
 		{
 			SetBlockData(Upper, EBlockType::Air, /*bMarkModified=*/true);
-			UpdateLightForBlockChange(Upper, EBlockType::Air);
+			LightEngine->UpdateForBlockChange(Upper, EBlockType::Air);
 			RemoveBlockInstance(Upper);
 			if (ABlock* Actor = Blocks.FindRef(Upper))
 			{

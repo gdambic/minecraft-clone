@@ -417,7 +417,22 @@ zombi još ne udara i nema smrti (korisnik izabrao; BACKLOG 0j).
 vlasništvu svijeta: pohrana chunkova i izmjena, streaming, vizuali (ISM, odsječci podzemlja, ploha mora), svjetlo
 blokova, čestice i snimač performansi. Prikaz chunka seli iz `FVoxelChunk` u sustav vizuala, pa chunk drži samo
 podatke. `AVoxelWorld` ostaje fasada s općim javnim API-jem, a `SetBlockType` postaje kratak koordinator. Zaglavlje
-fasade uključuje samo ono što API treba, pa izmjena u jednom sustavu više ne prevodi 55 datoteka.
+fasade uključuje samo ono što API treba, pa izmjena u jednom sustavu više ne prevodi 55 datoteka. Pri izvedbi: svijet
+drži devet sustava. Pohrana je `FVoxelChunkMap` (Minecraftov `ChunkMap`: učitani chunkovi, sačuvani izmijenjeni podaci,
+parametri generacije i generacija na workeru), streaming je `FVoxelChunkStreamer` (popisi chunkova za unload, za podatke
+i za vizuale po udaljenosti, uz `[PERF]` statistiku izgradnje), svjetlo je `FBlockLightEngine` nad pohranom, a odgođeni
+tickovi `FBlockTickScheduler` (Minecraftov `LevelTicks`, s tickovima neučitanih chunkova). Ti su sustavi obične C++
+klase iza `TPimplPtr`, pa zaglavlje svijeta njihova zaglavlja ne uključuje. Prikaz chunkova je `UVoxelChunkRenderer`
+(ISM instance površine i odsječaka podzemlja po chunku u `FChunkRenderData`, veza pogođene komponente s ćelijom), more je
+`UVoxelWaterComponent` (ploha i navigacija mora po chunku, pogled ispod vode, kutija za plivanje; svojstva vode prešla su
+sa svijeta na komponentu), čestice su `UBlockParticleComponent` (Minecraftov `ParticleEngine`; odluka koji blok ispušta
+čestice ostala je u svijetu kao `animateTick`), a prikaz sadržaja blokova `UBlockEntityRenderDispatcher` s rendererom po
+vrsti (`FSignRenderer`, `FShelfRenderer`, `FSpawnerRenderer`, `FChestRenderer`, `FBellRenderer`, `FDecoratedPotRenderer`).
+Komponente čuvaju UObjecte, a renderer chunkova i rendereri sadržaja čitaju unutrašnjost svijeta kao prijatelji.
+`FVoxelChunk` drži samo podatke. `UnloadChunk` i `SetBlockType` su kratki koordinatori; `SetBlockType` redom zove
+sadržaj bloka, podatke, svjetlo, tick postavljanja, prikaz (`UpdateBlockVisual`) i susjede. Ostaju u svijetu: pravila
+blokova koja još nisu prešla u ponašanja (koštano brašno, špiljske biljke, stvaratelj, gramofon, znak), dijagnostika
+(`[BIOME]`, soak) i snimač performansi kao datoteke `AVoxelWorld`.
 
 **Korak 13: lik.** Ciljanje bloka, obris, postavljanje i desni klik prelaze u komponentu interakcije. Let i penjanje
 postaju vlastiti načini kretanja (`MOVE_Custom`) u `UVoxelCharacterMovement`, uključujući odluku o prijelazu. Za

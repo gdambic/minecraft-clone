@@ -2,6 +2,7 @@
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku da VoxelWorld.cpp ne raste.
 
 #include "VoxelWorld.h"
+#include "VoxelChunkMap.h"
 #include "VoxelWorldSubsystem.h"
 #include "ChunkGenerator.h"
 #include "Async/ParallelFor.h"
@@ -144,7 +145,7 @@ FString AVoxelWorld::SaveSlice(TCHAR Axis, int32 Level)
 			ChunkBlocks[Index] = &Loaded->Blocks;
 		}
 	}
-	const FChunkGenParams& Params = CachedGenParams;
+	const FChunkGenParams& Params = ChunkMap->GetGenParams();
 	ParallelFor(ChunkBlocks.Num(), [&](int32 Index)
 	{
 		if (!ChunkBlocks[Index])

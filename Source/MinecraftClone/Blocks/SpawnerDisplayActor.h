@@ -13,7 +13,7 @@ class UBlockLightReceiverComponent;
  * TrialSpawnerRenderer.extractSpawnerData): mesh stvorenja bez logike, umanjen na 0.53125 / najveca
  * dimenzija (kad je veca od 1), nagnut 30 stupnjeva unatrag i zakrenut oko okomite osi za spin * 10.
  * Actor stoji u sredistu celije stvaratelja, pa mu svjetlo baklji daje UBlockLightReceiverComponent
- * iz te celije (lightCoords stvaratelja). Stvara ga i brise AVoxelWorld::UpdateSpawnerDisplay, a vrti UpdateBlockEntityDisplays.
+ * iz te celije (lightCoords stvaratelja). Stvara ga, brise i vrti FSpawnerRenderer (BlockEntityRenderers.h).
  */
 UCLASS(NotBlueprintable)
 class MINECRAFTCLONE_API ASpawnerDisplayActor : public AActor

@@ -3,6 +3,7 @@
 // testa sam ugasi.
 
 #include "VoxelTest.h"
+#include "BlockTickScheduler.h"
 
 #if !UE_BUILD_SHIPPING
 
@@ -83,9 +84,9 @@ float FTickTest::Run(const TArray<FString>& Args)
 		World->PlaceBlockAt(Floor, EBlockType::Stone);
 		const FIntVector Start = Floor + FIntVector(0, 0, 1 + Height);
 		const FIntVector Landing = Floor + FIntVector(0, 0, 1);
-		const int64 RunBefore = World->ScheduledTicksRun;
+		const int64 RunBefore = World->BlockTicks->GetRunCount();
 		World->PlaceBlockAt(Start, EBlockType::Gravel);
-		const int32 Pending = World->ScheduledTicks.Num();
+		const int32 Pending = World->BlockTicks->Num();
 
 		World->GetClock()->StepServerTick();
 		const bool bStillThere = World->GetBlockTypeAt(Start) == EBlockType::Gravel && World->FallingBlocks.Num() == 0;
@@ -99,7 +100,7 @@ float FTickTest::Run(const TArray<FString>& Args)
 			FallTicks++;
 		}
 		const int32 Expected = ExpectedFallTicks(Height);
-		Check(Pending >= 1 && bStillThere && bFalling && World->ScheduledTicksRun - RunBefore >= 1,
+		Check(Pending >= 1 && bStillThere && bFalling && World->BlockTicks->GetRunCount() - RunBefore >= 1,
 			FString::Printf(TEXT("odgodeni tick: zatrazenih %d, nakon 1. ticka blok %s, nakon 2. ticka %s"),
 				Pending, bStillThere ? TEXT("stoji") : TEXT("NE stoji"), bFalling ? TEXT("pada") : TEXT("NE pada")));
 		Check(World->GetBlockTypeAt(Landing) == EBlockType::Gravel && FallTicks == Expected && World->FallingBlocks.Num() == 0,
@@ -126,7 +127,7 @@ float FTickTest::Run(const TArray<FString>& Args)
 		const bool bRests = World->GetBlockTypeAt(Support + FIntVector(0, 0, 3)) == EBlockType::Gravel && World->FallingBlocks.Num() == 0;
 
 		World->SetBlockType(Support.X, Support.Y, Support.Z, EBlockType::Air);
-		for (int32 i = 0; i < 200 && (World->FallingBlocks.Num() > 0 || World->ScheduledTicks.Num() > 0 || i < 5); i++)
+		for (int32 i = 0; i < 200 && (World->FallingBlocks.Num() > 0 || World->BlockTicks->Num() > 0 || i < 5); i++)
 		{
 			World->GetClock()->StepServerTick();
 		}
@@ -177,22 +178,22 @@ float FTickTest::Run(const TArray<FString>& Args)
 		{
 			World->GetClock()->StepServerTick();
 		}
-		const int32 PendingBefore = World->ScheduledTicks.Num();
+		const int32 PendingBefore = World->BlockTicks->Num();
 		World->ScheduleBlockTick(Pos, 5);
 		World->ScheduleBlockTick(Pos, 5);
 		World->ScheduleBlockTick(Pos, 9);
-		const int32 Added = World->ScheduledTicks.Num() - PendingBefore;
+		const int32 Added = World->BlockTicks->Num() - PendingBefore;
 
-		const int64 SkippedBefore = World->ScheduledTicksSkipped;
-		const int64 RunBefore = World->ScheduledTicksRun;
+		const int64 SkippedBefore = World->BlockTicks->GetSkippedCount();
+		const int64 RunBefore = World->BlockTicks->GetRunCount();
 		World->SetBlockType(Pos.X, Pos.Y, Pos.Z, EBlockType::Stone);
 		for (int32 i = 0; i < 6; i++)
 		{
 			World->GetClock()->StepServerTick();
 		}
-		Check(Added == 1 && World->ScheduledTicksSkipped - SkippedBefore == 1 && World->ScheduledTicksRun == RunBefore && World->GetBlockTypeAt(Pos) == EBlockType::Stone,
+		Check(Added == 1 && World->BlockTicks->GetSkippedCount() - SkippedBefore == 1 && World->BlockTicks->GetRunCount() == RunBefore && World->GetBlockTypeAt(Pos) == EBlockType::Stone,
 			FString::Printf(TEXT("tri zahtjeva za isti blok: u redu %d (1); blok zamijenjen prije roka: preskocenih %d (1), izvrsenih %d (0)"),
-				Added, (int32)(World->ScheduledTicksSkipped - SkippedBefore), (int32)(World->ScheduledTicksRun - RunBefore)));
+				Added, (int32)(World->BlockTicks->GetSkippedCount() - SkippedBefore), (int32)(World->BlockTicks->GetRunCount() - RunBefore)));
 		World->DestroyBlockAt(Pos, false);
 		World->DestroyBlockAt(Floor, false);
 	}
@@ -206,19 +207,19 @@ float FTickTest::Run(const TArray<FString>& Args)
 		World->PlaceBlockAt(Start, EBlockType::Gravel);
 		const FIntPoint Coord = GridToChunk(Start);
 		World->UnloadChunk(Coord);
-		const bool bStashed = World->StashedBlockTicks.Contains(Coord);
+		const bool bStashed = World->BlockTicks->HasStashed(Coord);
 		for (int32 i = 0; i < 10; i++)
 		{
 			World->GetClock()->StepServerTick();
 		}
-		const bool bWaited = World->FallingBlocks.Num() == 0 && World->StashedBlockTicks.Contains(Coord);
+		const bool bWaited = World->FallingBlocks.Num() == 0 && World->BlockTicks->HasStashed(Coord);
 		World->ApplyChunkVisuals(World->LoadChunkData(Coord));
 		const bool bBack = World->GetBlockTypeAt(Start) == EBlockType::Gravel;
 		for (int32 i = 0; i < 200 && World->GetBlockTypeAt(Landing) != EBlockType::Gravel; i++)
 		{
 			World->GetClock()->StepServerTick();
 		}
-		Check(bStashed && bWaited && bBack && World->GetBlockTypeAt(Landing) == EBlockType::Gravel && !World->StashedBlockTicks.Contains(Coord),
+		Check(bStashed && bWaited && bBack && World->GetBlockTypeAt(Landing) == EBlockType::Gravel && !World->BlockTicks->HasStashed(Coord),
 			FString::Printf(TEXT("chunk izvan memorije: tick %s, dok ga nema %s, nakon povratka blok %s i %s"),
 				bStashed ? TEXT("spremljen") : TEXT("NIJE spremljen"), bWaited ? TEXT("ceka") : TEXT("NE ceka"),
 				bBack ? TEXT("na mjestu") : TEXT("NESTAO"), World->GetBlockTypeAt(Landing) == EBlockType::Gravel ? TEXT("pao") : TEXT("NIJE pao")));

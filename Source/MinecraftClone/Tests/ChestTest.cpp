@@ -19,6 +19,7 @@
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "BlockEntityRenderers.h"
 #include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
@@ -63,7 +64,7 @@ float FChestTest::Run(const TArray<FString>& Args)
 			World->GetClock()->StepServerTick();
 		}
 		World->UpdateBlockEntityDisplays();
-		World->UpdateChestLidVisuals(0.f);
+		World->BlockEntityRenderers->GetChests().Animate(0.f);
 	};
 
 	const FBlockDefinition* ChestDef = Registry->GetBlockDefinition(EBlockType::Chest);
@@ -198,19 +199,19 @@ float FChestTest::Run(const TArray<FString>& Args)
 		Ticks(1);
 		const float AfterOne = World->GetChestLidOpenness(A);
 		const FString StateOne = Describe(A);
-		ABlockPartActor* LidActor = World->GetChestLidActor(A);
+		ABlockPartActor* LidActor = World->BlockEntityRenderers->GetChests().GetActor(A);
 		Ticks(9);
 		const float AfterTen = World->GetChestLidOpenness(A);
 		// Prednji gornji brid poklopca je kod otvorenog poklopca iznad sarke za skoro cijelu duzinu poklopca (14 piksela)
-		LidActor = World->GetChestLidActor(A);
+		LidActor = World->BlockEntityRenderers->GetChests().GetActor(A);
 		const FBox LidBox = LidActor && LidActor->GetPartComponent() ? LidActor->GetPartComponent()->Bounds.GetBox() : FBox(ForceInit);
 		const float HingeZ = World->GridToWorld(A.X, A.Y, A.Z).Z + (ChestDef->ChestLidPivot.Y - 8.f) / 16.f * VoxelConstants::BlockSize;
 		const float RaisedPixels = (LidBox.Max.Z - HingeZ) / VoxelConstants::BlockSize * 16.f;
 		const FVector Middle = (World->GridToWorld(A.X, A.Y, A.Z) + World->GridToWorld(B.X, B.Y, B.Z)) * 0.5;
 		Check(FMath::IsNearlyEqual(AfterOne, 0.1f) && FMath::IsNearlyEqual(AfterTen, 1.f) && StateOne == TEXT("south right open")
-			&& World->GetChestLidActor(B) != nullptr,
+			&& World->BlockEntityRenderers->GetChests().GetActor(B) != nullptr,
 			FString::Printf(TEXT("otvaranje: nakon 1 ticka %.2f (0.10) i stanje %s, nakon 10 %.2f (1.00), actor lijeve polovice %s"),
-				AfterOne, *StateOne, AfterTen, World->GetChestLidActor(B) ? TEXT("da") : TEXT("ne")));
+				AfterOne, *StateOne, AfterTen, World->BlockEntityRenderers->GetChests().GetActor(B) ? TEXT("da") : TEXT("ne")));
 		Check(RaisedPixels > 13.f && RaisedPixels < 16.f, FString::Printf(TEXT("otvoren poklopac seze %.1f piksela iznad sarke (~15)"), RaisedPixels));
 		Check(OpenSounds == 1 && FVector::Dist(SoundAt, Middle) < 1., FString::Printf(TEXT("zvuk otvaranja dvostruke: %d (1), %.0f od sredine (0)"),
 			OpenSounds, FVector::Dist(SoundAt, Middle)));
@@ -221,10 +222,10 @@ float FChestTest::Run(const TArray<FString>& Args)
 		Ticks(5);
 		const float Half = World->GetChestLidOpenness(A);
 		Ticks(6);
-		Check(FMath::IsNearlyEqual(Half, 0.5f, 1e-4f) && Describe(A) == TEXT("south right closed") && !World->GetChestLidActor(A) && !World->GetChestLidActor(B)
+		Check(FMath::IsNearlyEqual(Half, 0.5f, 1e-4f) && Describe(A) == TEXT("south right closed") && !World->BlockEntityRenderers->GetChests().GetActor(A) && !World->BlockEntityRenderers->GetChests().GetActor(B)
 			&& CloseSounds == 1,
 			FString::Printf(TEXT("zatvaranje: nakon 5 tickova %.2f (0.50), nakon 11 %s bez actora %s, zvukova %d (1)"), Half, *Describe(A),
-				!World->GetChestLidActor(A) ? TEXT("da") : TEXT("ne"), CloseSounds));
+				!World->BlockEntityRenderers->GetChests().GetActor(A) ? TEXT("da") : TEXT("ne"), CloseSounds));
 		Clear();
 	}
 

@@ -6,6 +6,7 @@
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku; test je u Tests/BoneMealTest.cpp.
 
 #include "VoxelWorld.h"
+#include "BlockParticleComponent.h"
 #include "HangingPlantBlock.h"
 #include "MultifaceBlock.h"
 #include "BlockRegistry.h"
@@ -609,6 +610,7 @@ bool AVoxelWorld::IsCollisionFullBlock(const FIntVector& Pos) const
 
 void AVoxelWorld::SpawnBoneMealParticles(const FIntVector& Pos, EBlockType Type, uint16 State, int32 Count)
 {
+	FRandomStream& ParticleRandom = Particles->GetRandom();
 	// BoneMealItem.addGrowthParticles: NEIGHBOR_SPREADER (travnati blok) iznad bloka 3 * Count iskri u
 	// kvadru 6 x 1 x 6, samo nad blokom koji nije zrak; GROWER (ostali) Count iskri u celiji, do vrha
 	// obrisa (spawnParticleInBlock). getParticlePos: travnati blok iznad, lisce mangrove i korijen ispod.
@@ -624,13 +626,13 @@ void AVoxelWorld::SpawnBoneMealParticles(const FIntVector& Pos, EBlockType Type,
 	double Spread = 3.0;
 	double Height = 1.0;
 	bool bAllowInAir = false;
-	int32 Particles = Count * 3;
+	int32 ParticleCount = Count * 3;
 	if (!bSpreader)
 	{
 		// spawnParticleInBlock: visina je 1 nad zrakom, inace vrh obrisa bloka (Minecraftov getShape.max(Y))
 		Spread = 0.5;
 		bAllowInAir = true;
-		Particles = Count;
+		ParticleCount = Count;
 		const EBlockType CellType = GetBlockTypeAt(Cell);
 		if (CellType != EBlockType::Air)
 		{
@@ -641,7 +643,7 @@ void AVoxelWorld::SpawnBoneMealParticles(const FIntVector& Pos, EBlockType Type,
 
 	// ParticleUtils.spawnParticles: brzina nextGaussian * 0.02 po osi; x i z od kuta celije + 0.5 - spread
 	// do + 0.5 + spread, y od dna celije do + height. Minecraftov kut celije je nase srediste - 0.5.
-	for (int32 Index = 0; Index < Particles; Index++)
+	for (int32 Index = 0; Index < ParticleCount; Index++)
 	{
 		const double VX = NextGaussian(ParticleRandom) * 0.02;
 		const double VUp = NextGaussian(ParticleRandom) * 0.02;

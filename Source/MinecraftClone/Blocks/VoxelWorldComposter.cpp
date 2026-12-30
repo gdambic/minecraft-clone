@@ -4,6 +4,7 @@
 // getAnalogOutputSignal) cekaju redstone. Dio AVoxelWorld-a izdvojen u zasebnu datoteku; test je u Tests/CompostTest.cpp.
 
 #include "VoxelWorld.h"
+#include "BlockParticleComponent.h"
 #include "ContainerBlock.h"
 #include "BlockRegistry.h"
 #include "InventoryComponent.h"
@@ -66,6 +67,7 @@ void AVoxelWorld::GiveItemToPlayer(AActor* Player, EItemType Item, const FIntVec
 
 void AVoxelWorld::PlayComposterFill(const FIntVector& Pos, bool bSuccess)
 {
+	FRandomStream& ParticleRandom = Particles->GetRandom();
 	PlayEventSoundAt(Pos, bSuccess ? TEXT("block.composter.fill_success") : TEXT("block.composter.fill"));
 
 	// Visina sadrzaja: SHAPES[razina] u sredini celije je dno do clamp(1 + razina * 2, 2, 16) piksela (spremno kao 7),
@@ -84,7 +86,7 @@ void AVoxelWorld::PlayComposterFill(const FIntVector& Pos, bool bSuccess)
 		const double Z = Pos.Z - 0.5 + Height + ParticleRandom.FRand() * (1.0 - Height);
 		const double Y = Pos.Y - 0.5 + 0.1875 + 0.625 * ParticleRandom.FRand();
 		AddParticle(2, FVector(X, Y, Z), FVector(VX, VZ, VUp));
-		BlockParticles[2].Last().Lifetime = 3 + ParticleRandom.RandRange(0, 4);
+		Particles->GetParticles(2).Last().Lifetime = 3 + ParticleRandom.RandRange(0, 4);
 	}
 }
 

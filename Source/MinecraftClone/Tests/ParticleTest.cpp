@@ -10,6 +10,7 @@
 #include "Materials/MaterialInterface.h"
 #include "MinecraftClone.h"
 #include "VoxelWorld.h"
+#include "BlockParticleComponent.h"
 
 using namespace VoxelGrid;
 
@@ -36,8 +37,7 @@ float FParticleTest::Run(const TArray<FString>& Args)
 		return 0.f;
 	}
 
-	TArray<FBlockParticle>* BlockParticles = World->BlockParticles;
-	TObjectPtr<UInstancedStaticMeshComponent>* ParticleComponents = World->ParticleComponents;
+	UBlockParticleComponent* Particles = World->Particles;
 
 	// Poligon visoko nad igracem: kamen, na njemu stojeca baklja, na njegovom boku zidna, nad stojecom strop
 	const FIntVector PlayerGrid = World->WorldToGrid(Character->GetActorLocation());
@@ -52,9 +52,9 @@ float FParticleTest::Run(const TArray<FString>& Args)
 	Check(bPlaced && World->GetBlockTypeAt(Standing) == EBlockType::Torch && World->GetBlockTypeAt(Hanging) == EBlockType::WallTorch,
 		TEXT("poligon: stojeca i zidna baklja postavljene"));
 
-	World->EnsureParticleComponents();
-	BlockParticles[0].Reset();
-	BlockParticles[1].Reset();
+	World->Particles->EnsureComponents();
+	Particles->GetParticles(0).Reset();
+	Particles->GetParticles(1).Reset();
 
 	// 1. Mjesto nastanka: stojeca 0.2 bloka iznad sredista celije; zidna jos 0.22 gore i 0.27 prema zidu.
 	// Plamen se od tog mjesta pomakne najvise 0.05 po osi, dim nimalo.
@@ -66,13 +66,13 @@ float FParticleTest::Run(const TArray<FString>& Args)
 	{
 		for (const TPair<FIntVector, FVector>& Case : { TPair<FIntVector, FVector>(Standing, ExpectedStanding), TPair<FIntVector, FVector>(Hanging, ExpectedHanging) })
 		{
-			BlockParticles[0].Reset();
-			BlockParticles[1].Reset();
+			Particles->GetParticles(0).Reset();
+			Particles->GetParticles(1).Reset();
 			World->AnimateBlock(Case.Key);
-			if (BlockParticles[0].Num() == 1 && BlockParticles[1].Num() == 1)
+			if (Particles->GetParticles(0).Num() == 1 && Particles->GetParticles(1).Num() == 1)
 			{
-				WorstFlame = FMath::Max(WorstFlame, (BlockParticles[0][0].Position - Case.Value).GetAbsMax());
-				WorstSmoke = FMath::Max(WorstSmoke, (BlockParticles[1][0].Position - Case.Value).GetAbsMax());
+				WorstFlame = FMath::Max(WorstFlame, (Particles->GetParticles(0)[0].Position - Case.Value).GetAbsMax());
+				WorstSmoke = FMath::Max(WorstSmoke, (Particles->GetParticles(1)[0].Position - Case.Value).GetAbsMax());
 			}
 			else
 			{
@@ -85,19 +85,19 @@ float FParticleTest::Run(const TArray<FString>& Args)
 			WorstFlame, WorstSmoke));
 
 	// 2. Trajanje i gibanje: 400 parova cestica stojece baklje, simulacija dok sve ne nestanu
-	BlockParticles[0].Reset();
-	BlockParticles[1].Reset();
+	Particles->GetParticles(0).Reset();
+	Particles->GetParticles(1).Reset();
 	for (int32 Round = 0; Round < 400; Round++)
 	{
 		World->AnimateBlock(Standing);
 	}
 	int32 MinFlameLife = MAX_int32, MaxFlameLife = 0, MinSmokeLife = MAX_int32, MaxSmokeLife = 0;
-	for (const FBlockParticle& Particle : BlockParticles[0])
+	for (const FBlockParticle& Particle : Particles->GetParticles(0))
 	{
 		MinFlameLife = FMath::Min(MinFlameLife, Particle.Lifetime);
 		MaxFlameLife = FMath::Max(MaxFlameLife, Particle.Lifetime);
 	}
-	for (const FBlockParticle& Particle : BlockParticles[1])
+	for (const FBlockParticle& Particle : Particles->GetParticles(1))
 	{
 		MinSmokeLife = FMath::Min(MinSmokeLife, Particle.Lifetime);
 		MaxSmokeLife = FMath::Max(MaxSmokeLife, Particle.Lifetime);
@@ -105,15 +105,15 @@ float FParticleTest::Run(const TArray<FString>& Args)
 	double FlameDrift = 0.0;
 	double SmokeTop = -1e9;
 	int32 Ticks = 0;
-	while (BlockParticles[0].Num() + BlockParticles[1].Num() > 0 && Ticks < 200)
+	while (Particles->GetParticles(0).Num() + Particles->GetParticles(1).Num() > 0 && Ticks < 200)
 	{
 		World->StepBlockParticles();
 		Ticks++;
-		for (const FBlockParticle& Particle : BlockParticles[0])
+		for (const FBlockParticle& Particle : Particles->GetParticles(0))
 		{
 			FlameDrift = FMath::Max(FlameDrift, (Particle.Position - ExpectedStanding).Size());
 		}
-		for (const FBlockParticle& Particle : BlockParticles[1])
+		for (const FBlockParticle& Particle : Particles->GetParticles(1))
 		{
 			SmokeTop = FMath::Max(SmokeTop, Particle.Position.Z);
 		}
@@ -128,16 +128,16 @@ float FParticleTest::Run(const TArray<FString>& Args)
 			FlameDrift, SmokeTop, ExpectedStanding.Z + 0.5, Ceiling.Z - 0.5));
 
 	// 3. Ucestalost: baklja u celiji oko koje se uzorkuje dolazi na red 667 * (1/16^3 + 1/32^3) = 0.183 puta po ticku
-	BlockParticles[0].Reset();
-	BlockParticles[1].Reset();
+	Particles->GetParticles(0).Reset();
+	Particles->GetParticles(1).Reset();
 	World->DestroyBlockAt(Hanging, /*bDropItems=*/false);
 	constexpr int32 SampleTicks = 2000;
 	int32 Animated = 0;
 	for (int32 Tick = 0; Tick < SampleTicks; Tick++)
 	{
 		Animated += World->AnimateTickAround(Standing);
-		BlockParticles[0].Reset();
-		BlockParticles[1].Reset();
+		Particles->GetParticles(0).Reset();
+		Particles->GetParticles(1).Reset();
 	}
 	const double PerTick = (double)Animated / SampleTicks;
 	Check(PerTick > 0.14 && PerTick < 0.23,
@@ -145,21 +145,21 @@ float FParticleTest::Run(const TArray<FString>& Args)
 
 	// 4. Vizuali: broj instanci prati broj cestica
 	World->AnimateBlock(Standing);
-	World->UpdateBlockParticleVisuals(0.5f);
-	const int32 FlameInstances = ParticleComponents[0] ? ParticleComponents[0]->GetInstanceCount() : -1;
-	const int32 SmokeInstances = ParticleComponents[1] ? ParticleComponents[1]->GetInstanceCount() : -1;
-	BlockParticles[0].Reset();
-	BlockParticles[1].Reset();
-	World->UpdateBlockParticleVisuals(0.f);
-	const int32 InstancesAfter = (ParticleComponents[0] ? ParticleComponents[0]->GetInstanceCount() : -1)
-		+ (ParticleComponents[1] ? ParticleComponents[1]->GetInstanceCount() : -1);
+	World->Particles->UpdateVisuals(0.5f);
+	const int32 FlameInstances = Particles->GetInstances(0) ? Particles->GetInstances(0)->GetInstanceCount() : -1;
+	const int32 SmokeInstances = Particles->GetInstances(1) ? Particles->GetInstances(1)->GetInstanceCount() : -1;
+	Particles->GetParticles(0).Reset();
+	Particles->GetParticles(1).Reset();
+	World->Particles->UpdateVisuals(0.f);
+	const int32 InstancesAfter = (Particles->GetInstances(0) ? Particles->GetInstances(0)->GetInstanceCount() : -1)
+		+ (Particles->GetInstances(1) ? Particles->GetInstances(1)->GetInstanceCount() : -1);
 	Check(FlameInstances == 1 && SmokeInstances == 1 && InstancesAfter == 0
-		&& ParticleComponents[0]->GetMaterial(0) && ParticleComponents[0]->GetMaterial(0)->GetName() == TEXT("MI_ParticleFlame")
-		&& ParticleComponents[1]->GetMaterial(0) && ParticleComponents[1]->GetMaterial(0)->GetName() == TEXT("MI_ParticleSmoke"),
+		&& Particles->GetInstances(0)->GetMaterial(0) && Particles->GetInstances(0)->GetMaterial(0)->GetName() == TEXT("MI_ParticleFlame")
+		&& Particles->GetInstances(1)->GetMaterial(0) && Particles->GetInstances(1)->GetMaterial(0)->GetName() == TEXT("MI_ParticleSmoke"),
 		FString::Printf(TEXT("vizuali: instanci plamena %d (1), dima %d (1), nakon brisanja %d (0), materijali %s i %s"),
 			FlameInstances, SmokeInstances, InstancesAfter,
-			ParticleComponents[0] && ParticleComponents[0]->GetMaterial(0) ? *ParticleComponents[0]->GetMaterial(0)->GetName() : TEXT("NEMA"),
-			ParticleComponents[1] && ParticleComponents[1]->GetMaterial(0) ? *ParticleComponents[1]->GetMaterial(0)->GetName() : TEXT("NEMA")));
+			Particles->GetInstances(0) && Particles->GetInstances(0)->GetMaterial(0) ? *Particles->GetInstances(0)->GetMaterial(0)->GetName() : TEXT("NEMA"),
+			Particles->GetInstances(1) && Particles->GetInstances(1)->GetMaterial(0) ? *Particles->GetInstances(1)->GetMaterial(0)->GetName() : TEXT("NEMA")));
 
 	// Poligon se uklanja da ne ostane u svijetu
 	World->DestroyBlockAt(Standing, /*bDropItems=*/false);

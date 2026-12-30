@@ -3,6 +3,7 @@
 // testa sam ugasi.
 
 #include "VoxelTest.h"
+#include "BlockTickScheduler.h"
 
 #if !UE_BUILD_SHIPPING
 
@@ -17,6 +18,7 @@
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "BlockParticleComponent.h"
 #include "ContainerBlock.h"
 #include "GameClockSubsystem.h"
 
@@ -165,20 +167,20 @@ float FCompostTest::Run(const TArray<FString>& Args)
 		int32 Consumed = 0;
 		EItemType Returned = EItemType::None;
 		const int32 SoundsBefore = World->EventSoundsPlayed;
-		const int32 ParticlesBefore = World->BlockParticles[2].Num();
+		const int32 ParticlesBefore = World->Particles->GetParticles(2).Num();
 		const bool bFirst = World->UseBlockWithItem(Pos, EItemType::OakLeaves, Consumed, Returned);
 		int32 MinLife = 100, MaxLife = 0;
 		double MinUp = 10.0;
-		for (int32 Index = ParticlesBefore; Index < World->BlockParticles[2].Num(); Index++)
+		for (int32 Index = ParticlesBefore; Index < World->Particles->GetParticles(2).Num(); Index++)
 		{
-			MinLife = FMath::Min(MinLife, World->BlockParticles[2][Index].Lifetime);
-			MaxLife = FMath::Max(MaxLife, World->BlockParticles[2][Index].Lifetime);
-			MinUp = FMath::Min(MinUp, World->BlockParticles[2][Index].Position.Z - (Pos.Z - 0.5));
+			MinLife = FMath::Min(MinLife, World->Particles->GetParticles(2)[Index].Lifetime);
+			MaxLife = FMath::Max(MaxLife, World->Particles->GetParticles(2)[Index].Lifetime);
+			MinUp = FMath::Min(MinUp, World->Particles->GetParticles(2)[Index].Position.Z - (Pos.Z - 0.5));
 		}
-		Check(bFirst && Consumed == 1 && Level(Pos) == 1 && World->EventSoundsPlayed == SoundsBefore + 1 && World->BlockParticles[2].Num() - ParticlesBefore == 10
+		Check(bFirst && Consumed == 1 && Level(Pos) == 1 && World->EventSoundsPlayed == SoundsBefore + 1 && World->Particles->GetParticles(2).Num() - ParticlesBefore == 10
 			&& MinLife >= 3 && MaxLife <= 7 && MinUp >= 3.0 / 16.0 + 0.03125 - 1e-6,
 			FString::Printf(TEXT("prazno + lisce (0.3): razina %d (1), potroseno %d, zvukova %d, iskri %d (10), trajanje %d-%d (3-7), najniza %.3f iznad dna (>= 0.219)"),
-				Level(Pos), Consumed, World->EventSoundsPlayed - SoundsBefore, World->BlockParticles[2].Num() - ParticlesBefore, MinLife, MaxLife, MinUp));
+				Level(Pos), Consumed, World->EventSoundsPlayed - SoundsBefore, World->Particles->GetParticles(2).Num() - ParticlesBefore, MinLife, MaxLife, MinUp));
 
 		// Ne kompostira se: zemlja i prazna ruka idu dalje (postavljanje), razina ostaje
 		const bool bDirt = World->UseBlockWithItem(Pos, EItemType::Dirt, Consumed, Returned);
@@ -357,7 +359,7 @@ float FCompostTest::Run(const TArray<FString>& Args)
 		World->RunRandomBlockTick(Pos, EBlockType::PottedClosedEyeblossom, 0);
 		const bool bOpened = World->GetBlockTypeAt(Pos) == EBlockType::PottedOpenEyeblossom;
 		const bool bNeighborWaits = World->GetBlockTypeAt(Pos + East) == EBlockType::PottedClosedEyeblossom
-			&& !World->ScheduledTickKeys.Contains(AVoxelWorld::FScheduledTickKey{ Pos + East, EBlockType::PottedClosedEyeblossom });
+			&& !World->BlockTicks->IsScheduled(Pos + East, EBlockType::PottedClosedEyeblossom);
 		World->GetClock()->SetDayTime(1000);
 		World->RunRandomBlockTick(Pos, EBlockType::PottedOpenEyeblossom, 0);
 		const bool bClosed = World->GetBlockTypeAt(Pos) == EBlockType::PottedClosedEyeblossom;

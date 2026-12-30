@@ -14,6 +14,7 @@
 #include "SignTextActor.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "BlockEntityRenderers.h"
 
 using namespace VoxelGrid;
 
@@ -113,13 +114,13 @@ float FSignTextTest::Run(const TArray<FString>& Args)
 	World->SetSignText(Pos, false, { TEXT("W"), TEXT(""), TEXT(""), TEXT("") });
 	World->UpdateBlockEntityDisplays();
 	{
-		const ASignTextActor* Actor = World->GetSignTextActor(Pos);
+		const ASignTextActor* Actor = World->BlockEntityRenderers->GetSigns().GetActor(Pos);
 		const FSignBlockEntity* Sign = World->GetSignData(Pos, false);
 		TArray<FBlockModelQuad> Front, Back;
 		if (OakSign && Sign)
 		{
-			World->BuildSignTextQuads(*OakSign, World->GetBlockStateAt(Pos), Sign->Front, true, Front);
-			World->BuildSignTextQuads(*OakSign, World->GetBlockStateAt(Pos), Sign->Back, false, Back);
+			FSignRenderer::BuildTextQuads(*OakSign, World->GetBlockStateAt(Pos), Sign->Front, true, Front);
+			FSignRenderer::BuildTextQuads(*OakSign, World->GetBlockStateAt(Pos), Sign->Back, false, Back);
 		}
 		FBox FrontBox(ForceInit), HelloBox(ForceInit);
 		for (int32 Index = 0; Index < Front.Num(); Index++)
@@ -157,7 +158,7 @@ float FSignTextTest::Run(const TArray<FString>& Args)
 		const FSignBlockEntity* Sign = World->GetSignData(Pos, false);
 		const FColor Dark = Sign ? Sign->Front.GetRenderColor() : FColor::Black;
 		World->UpdateBlockEntityDisplays();
-		const ASignTextActor* Actor = World->GetSignTextActor(Pos);
+		const ASignTextActor* Actor = World->BlockEntityRenderers->GetSigns().GetActor(Pos);
 		Check(bFrontFromNorth && !bFrontFromSouth && First == ESignUse::Applied && Again == ESignUse::OpenEditor && OnEmptyBack == ESignUse::OpenEditor
 			&& Sign && Sign->Front.Color == 0xFF0000 && Sign->Back.Color == 0 && Dark == FColor(102, 0, 0) && Actor && Actor->GlyphCount == 7,
 			FString::Printf(TEXT("strana: sa sjevera %s (prednja), s juga %s (straznja); crvena boja %s, ponovno %s, plava na praznu straznju %s; boja 0x%06X, tamna (%d,%d,%d) (102,0,0); slova nakon brisanja straznje %d (7)"),
@@ -178,15 +179,15 @@ float FSignTextTest::Run(const TArray<FString>& Args)
 		TArray<FBlockModelQuad> Quads;
 		if (Def && World->GetSignData(Hanging, false))
 		{
-			World->BuildSignTextQuads(*Def, World->GetBlockStateAt(Hanging), World->GetSignData(Hanging, false)->Front, true, Quads);
+			FSignRenderer::BuildTextQuads(*Def, World->GetBlockStateAt(Hanging), World->GetSignData(Hanging, false)->Front, true, Quads);
 		}
 		const float Step = Quads.Num() == 2 ? Quads[0].Positions[0].Y - Quads[1].Positions[0].Y : 0.f;
 		const float Offset = Quads.Num() > 0 ? FMath::Abs(Quads[0].Positions[0].Z - 8.f) : 0.f;
 		World->UpdateBlockEntityDisplays();
-		const bool bHadActor = World->GetSignTextActor(Hanging) != nullptr;
+		const bool bHadActor = World->BlockEntityRenderers->GetSigns().GetActor(Hanging) != nullptr;
 		World->DestroyBlockAt(Hanging, false);
 		World->UpdateBlockEntityDisplays();
-		const bool bActorGone = World->GetSignTextActor(Hanging) == nullptr && !World->BlockEntities.Contains(Hanging);
+		const bool bActorGone = World->BlockEntityRenderers->GetSigns().GetActor(Hanging) == nullptr && !World->BlockEntities.Contains(Hanging);
 		const float ExpectedStep = 9.f * 16.f * 0.0140625f;
 		Check(Def && Def->Sign.LineHeight == 9 && Def->Sign.MaxWidth == 60 && FMath::IsNearlyEqual(Step, ExpectedStep, 0.01f)
 			&& FMath::IsNearlyEqual(Offset, 16.f * 0.073f, 0.01f) && bHadActor && bActorGone,

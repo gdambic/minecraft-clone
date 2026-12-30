@@ -18,6 +18,7 @@
 #include "Sound/SoundBase.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "BlockParticleComponent.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -92,13 +93,10 @@ float FBoneMealTest::Run(const TArray<FString>& Args)
 		}
 		return Result;
 	};
-	World->EnsureParticleComponents();
+	World->Particles->EnsureComponents();
 	const auto ResetParticles = [World]()
 	{
-		for (TArray<FBlockParticle>& Particles : World->BlockParticles)
-		{
-			Particles.Reset();
-		}
+		World->Particles->Reset();
 	};
 	World->BoneMealRandom.Initialize(6203);
 
@@ -217,13 +215,13 @@ float FBoneMealTest::Run(const TArray<FString>& Args)
 		ResetParticles();
 		const bool bGrass = World->ApplyBoneMeal(Pos + Up);
 		int32 Outside = 0;
-		for (const FBlockParticle& Particle : World->BlockParticles[2])
+		for (const FBlockParticle& Particle : World->Particles->GetParticles(2))
 		{
 			const FVector Local = Particle.Position - FVector(Pos + Up);
 			// Obris niske trave iz dumpa: [2, 0, 2, 14, 13, 14]
 			Outside += FMath::Abs(Local.X) > 0.5 || FMath::Abs(Local.Y) > 0.5 || Local.Z < -0.5 || Local.Z > -0.5 + 13.0 / 16.0 + 1e-6 ? 1 : 0;
 		}
-		const int32 GrowerParticles = World->BlockParticles[2].Num();
+		const int32 GrowerParticles = World->Particles->GetParticles(2).Num();
 		const FString Grass = BlockName(World->GetBlockTypeAt(Pos + Up)) + TEXT(" ") + Property(Pos + Up, TEXT("half")) + TEXT("/")
 			+ BlockName(World->GetBlockTypeAt(Pos + Up * 2)) + TEXT(" ") + Property(Pos + Up * 2, TEXT("half"));
 		const bool bFern = World->ApplyBoneMeal(Pos + East * 2 + Up);
@@ -299,12 +297,12 @@ float FBoneMealTest::Run(const TArray<FString>& Args)
 		const bool bHung = World->ApplyBoneMeal(Leaves);
 		const FIntVector Hanging = Leaves - Up;
 		int32 Outside = 0;
-		for (const FBlockParticle& Particle : World->BlockParticles[2])
+		for (const FBlockParticle& Particle : World->Particles->GetParticles(2))
 		{
 			const FVector Local = Particle.Position - FVector(Hanging);
 			Outside += FMath::Abs(Local.X) > 0.5 || FMath::Abs(Local.Y) > 0.5 || FMath::Abs(Local.Z) > 0.5 ? 1 : 0;
 		}
-		const int32 LeafParticles = World->BlockParticles[2].Num();
+		const int32 LeafParticles = World->Particles->GetParticles(2).Num();
 		const FString Start = BlockName(World->GetBlockTypeAt(Hanging)) + TEXT(" hanging=") + Property(Hanging, TEXT("hanging")) + TEXT(" age=") + Property(Hanging, TEXT("age"));
 		int32 Grown = 0;
 		while (Grown < 6 && World->ApplyBoneMeal(Hanging))
@@ -352,14 +350,14 @@ float FBoneMealTest::Run(const TArray<FString>& Args)
 		ResetParticles();
 		const bool bUsed = World->ApplyBoneMeal(Center);
 		int32 Outside = 0;
-		for (const FBlockParticle& Particle : World->BlockParticles[2])
+		for (const FBlockParticle& Particle : World->Particles->GetParticles(2))
 		{
 			const FVector Local = Particle.Position - FVector(Center + Up);
 			Outside += FMath::Abs(Local.X) > 3.0 || FMath::Abs(Local.Y) > 3.0 || Local.Z < -0.5 || Local.Z > 0.5 ? 1 : 0;
 		}
-		const int32 SpreaderParticles = World->BlockParticles[2].Num();
+		const int32 SpreaderParticles = World->Particles->GetParticles(2).Num();
 		int32 MinLife = MAX_int32, MaxLife = 0;
-		for (const FBlockParticle& Particle : World->BlockParticles[2])
+		for (const FBlockParticle& Particle : World->Particles->GetParticles(2))
 		{
 			MinLife = FMath::Min(MinLife, Particle.Lifetime);
 			MaxLife = FMath::Max(MaxLife, Particle.Lifetime);
@@ -529,15 +527,15 @@ float FBoneMealTest::Run(const TArray<FString>& Args)
 	{
 		ResetParticles();
 		World->AddParticle(2, FVector(Base), FVector::ZeroVector);
-		const FVector Before = World->BlockParticles[2][0].Velocity;
+		const FVector Before = World->Particles->GetParticles(2)[0].Velocity;
 		World->StepBlockParticles();
-		const FVector After = World->BlockParticles[2][0].Velocity;
-		World->UpdateBlockParticleVisuals(0.f);
-		UInstancedStaticMeshComponent* ISM = World->ParticleComponents[2];
+		const FVector After = World->Particles->GetParticles(2)[0].Velocity;
+		World->Particles->UpdateVisuals(0.f);
+		UInstancedStaticMeshComponent* ISM = World->Particles->GetInstances(2);
 		const int32 Instances = ISM ? ISM->GetInstanceCount() : -1;
 		const FString Material = ISM && ISM->GetMaterial(0) ? ISM->GetMaterial(0)->GetName() : FString(TEXT("NEMA"));
 		ResetParticles();
-		World->UpdateBlockParticleVisuals(0.f);
+		World->Particles->UpdateVisuals(0.f);
 		const int32 InstancesAfter = ISM ? ISM->GetInstanceCount() : -1;
 		Check(Instances == 1 && InstancesAfter == 0 && Material == TEXT("MI_ParticleGlint") && After.Equals(Before * 0.99, 1e-9)
 			&& Before.Size() < 0.01,

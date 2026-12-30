@@ -3,6 +3,7 @@
 // Headless run se nakon testa sam ugasi.
 
 #include "VoxelTest.h"
+#include "VoxelChunkMap.h"
 
 #if !UE_BUILD_SHIPPING
 
@@ -17,6 +18,7 @@
 #include "ItemDrop.h"
 #include "MinecraftClone.h"
 #include "VoxelWorld.h"
+#include "VoxelChunkRenderer.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -112,18 +114,23 @@ float FTorchTest::Run(const TArray<FString>& Args)
 	{
 		int32 Instances = 0;
 		int32 BlackTint = 0;
-		for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& ChunkPair : World->Chunks)
+		for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& ChunkPair : *World->ChunkMap)
 		{
-			for (const TPair<FBlockVisualKey, FChunkInstanceSet>& SetPair : ChunkPair.Value->InstanceSets)
+			const FChunkRenderData* Render = World->Renderer->FindChunkData(ChunkPair.Key);
+			if (!Render)
+			{
+				continue;
+			}
+			for (const TPair<FBlockVisualKey, FChunkInstanceSet>& SetPair : Render->InstanceSets)
 			{
 				const UInstancedStaticMeshComponent* Component = SetPair.Value.Component;
-				if (!Component || Component->NumCustomDataFloats != AVoxelWorld::NumBlockCustomFloats)
+				if (!Component || Component->NumCustomDataFloats != UVoxelChunkRenderer::NumBlockCustomFloats)
 				{
 					continue;
 				}
 				for (int32 Index = 0; Index < SetPair.Value.InstanceToGrid.Num(); Index++)
 				{
-					const float* Tint = &Component->PerInstanceSMCustomData[Index * AVoxelWorld::NumBlockCustomFloats];
+					const float* Tint = &Component->PerInstanceSMCustomData[Index * UVoxelChunkRenderer::NumBlockCustomFloats];
 					Instances++;
 					BlackTint += Tint[0] <= 0.f && Tint[1] <= 0.f && Tint[2] <= 0.f ? 1 : 0;
 				}
@@ -175,7 +182,7 @@ float FTorchTest::Run(const TArray<FString>& Args)
 				for (int32 DX = -Reach; DX <= Reach; DX++)
 				{
 					const FIntVector Cell = Base + FIntVector(DX, DY, DZ);
-					if (const uint8 Emission = World->EmissionByType[(uint16)World->GetBlockTypeAt(Cell)])
+					if (const uint8 Emission = World->StateCache->Emission[(uint16)World->GetBlockTypeAt(Cell)])
 					{
 						Expected[IndexOf(Cell)] = Emission;
 						Queue.Add(Cell);
@@ -191,7 +198,7 @@ float FTorchTest::Run(const TArray<FString>& Args)
 			{
 				const FIntVector Next = Cell + Direction;
 				const int32 Index = IndexOf(Next);
-				if (Index != INDEX_NONE && IsValidZ(Next.Z) && !World->bBlocksLightByType[(uint16)World->GetBlockTypeAt(Next)] && Expected[Index] < Level - 1)
+				if (Index != INDEX_NONE && IsValidZ(Next.Z) && !World->StateCache->bBlocksLight[(uint16)World->GetBlockTypeAt(Next)] && Expected[Index] < Level - 1)
 				{
 					Expected[Index] = (uint8)(Level - 1);
 					Queue.Add(Next);
@@ -239,13 +246,13 @@ float FTorchTest::Run(const TArray<FString>& Args)
 
 	// 3. Vizuali: baklja i blok ispod nje imaju instancu; gornja stranica bloka nosi svjetlinu razine 14
 	float TopFaceLight = -1.f;
-	if (const FVoxelChunk* Chunk = World->FindChunk(GridToChunk(Base)))
+	if (const FChunkRenderData* Chunk = World->Renderer->FindChunkData(GridToChunk(Base)))
 	{
 		const FChunkInstanceSet* Set = Chunk->InstanceSets.Find(EBlockType::Stone);
 		const int32* Index = Set && Set->Component ? Set->GridToInstance.Find(Base) : nullptr;
-		if (Index && Set->Component->PerInstanceSMCustomData.IsValidIndex(*Index * AVoxelWorld::NumBlockCustomFloats + 5))
+		if (Index && Set->Component->PerInstanceSMCustomData.IsValidIndex(*Index * UVoxelChunkRenderer::NumBlockCustomFloats + 5))
 		{
-			TopFaceLight = Set->Component->PerInstanceSMCustomData[*Index * AVoxelWorld::NumBlockCustomFloats + 5];
+			TopFaceLight = Set->Component->PerInstanceSMCustomData[*Index * UVoxelChunkRenderer::NumBlockCustomFloats + 5];
 		}
 	}
 	Check(World->HasBlockInstance(FloorTorch) && World->HasBlockInstance(Base) && FMath::IsNearlyEqual(TopFaceLight, 1.1667f, 0.001f),

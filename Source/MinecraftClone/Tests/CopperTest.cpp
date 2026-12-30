@@ -10,6 +10,7 @@
 #include "FirstPersonCharacter.h"
 #include "MinecraftClone.h"
 #include "VoxelWorld.h"
+#include "BlockParticleComponent.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -237,12 +238,12 @@ float FCopperTest::Run(const TArray<FString>& Args)
 	//    neoksidirani bez voska i krampa ne rade nista
 	{
 		const FIntVector Pos = Base;
-		const int32 ParticlesBefore = World->BlockParticles[GlowParticleKind].Num();
+		const int32 ParticlesBefore = World->Particles->GetParticles(GlowParticleKind).Num();
 		Set(Pos, EBlockType::OxidizedCopper);
 		const bool bScrape = ItemUseOn(Pos, EItemType::StoneAxe);
 		const FString AfterScrape = Name(World->GetBlockTypeAt(Pos));
 		const FName ScrapeSound = World->LastEventSound;
-		const int32 ScrapeParticles = World->BlockParticles[GlowParticleKind].Num() - ParticlesBefore;
+		const int32 ScrapeParticles = World->Particles->GetParticles(GlowParticleKind).Num() - ParticlesBefore;
 		Set(Pos, EBlockType::WaxedWeatheredCopperGrate);
 		const bool bWaxOff = ItemUseOn(Pos, EItemType::DiamondAxe);
 		const FString AfterWaxOff = Name(World->GetBlockTypeAt(Pos));
@@ -265,12 +266,12 @@ float FCopperTest::Run(const TArray<FString>& Args)
 	{
 		const FIntVector Pos = Base;
 		Set(Pos, EBlockType::WeatheredCutCopperSlab, Def(EBlockType::WeatheredCutCopperSlab)->SetValue(0, BSP::SlabType, ESlabType::Double));
-		const int32 ParticlesBefore = World->BlockParticles[GlowParticleKind].Num();
+		const int32 ParticlesBefore = World->Particles->GetParticles(GlowParticleKind).Num();
 		const bool bWax = ItemUseOn(Pos, EItemType::Honeycomb);
 		const FBlockDefinition* Now = Def(World->GetBlockTypeAt(Pos));
 		const FString After = Name(World->GetBlockTypeAt(Pos)) + TEXT(" ") + (Now ? Now->GetValueName(World->GetBlockStateAt(Pos), BSP::SlabType) : FString());
 		const FName Sound = World->LastEventSound;
-		const int32 Particles = World->BlockParticles[GlowParticleKind].Num() - ParticlesBefore;
+		const int32 Particles = World->Particles->GetParticles(GlowParticleKind).Num() - ParticlesBefore;
 		const bool bAgain = ItemUseOn(Pos, EItemType::Honeycomb);
 		Set(Pos + FIntVector(0, 0, 1), EBlockType::Stone);
 		const bool bStone = ItemUseOn(Pos + FIntVector(0, 0, 1), EItemType::Honeycomb);
@@ -283,7 +284,7 @@ float FCopperTest::Run(const TArray<FString>& Args)
 
 	// 8. Cestice: polozaj 0.55 od sredista po normali stranice, brzina samo uz stranicu, trajanje 10..39 tickova
 	{
-		TArray<FBlockParticle>& Glow = World->BlockParticles[GlowParticleKind];
+		TArray<FBlockParticle>& Glow = World->Particles->GetParticles(GlowParticleKind);
 		const int32 Start = Glow.Num();
 		const FIntVector Pos = Base;
 		World->SpawnCopperParticles(Pos, ECopperParticle::WaxOff);

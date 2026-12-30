@@ -3,6 +3,7 @@
 // broj blokova svakog tipa te slaganje upita za tocku s generacijom chunka. Headless run se nakon testa sam ugasi.
 
 #include "VoxelTest.h"
+#include "VoxelChunkMap.h"
 
 #if !UE_BUILD_SHIPPING
 
@@ -33,7 +34,7 @@ float FCaveTest::Run(const TArray<FString>& Args)
 	AVoxelWorld* World = VoxelWorld.Get();
 	const AFirstPersonCharacter* P = Player.Get();
 	const FIntPoint CenterChunk = P ? GridToChunk(World->WorldToGrid(P->GetActorLocation())) : World->SpawnCenterChunk;
-	const FChunkGenParams& Params = World->CachedGenParams;
+	const FChunkGenParams& Params = World->ChunkMap->GetGenParams();
 
 	constexpr int32 Radius = 4;
 	constexpr int32 Side = 2 * Radius + 1;

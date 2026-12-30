@@ -16,6 +16,7 @@
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "BlockEntityRenderers.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -280,8 +281,8 @@ float FBellTest::Run(const TArray<FString>& Args)
 		const auto Shaking = [World, Bell](const FIntVector& Pos) { return BSP::GetValueName(BSP::Shaking, Bell->GetValue(World->GetBlockStateAt(Pos), BSP::Shaking)); };
 		const auto Lip = [World](const FIntVector& Pos)
 		{
-			World->UpdateBellVisuals(0.f);
-			const ABlockPartActor* Actor = World->GetBellBodyActor(Pos);
+			World->BlockEntityRenderers->GetBells().Animate(0.f);
+			const ABlockPartActor* Actor = World->BlockEntityRenderers->GetBells().GetActor(Pos);
 			return Actor ? Actor->GetActorQuat().RotateVector(FVector(0., 0., -1.)) : FVector::ZeroVector;
 		};
 		const auto Expected = [](float Ticks) { return FMath::Sin(Ticks / UE_PI) / (4.f + Ticks / 3.f); };
@@ -306,7 +307,7 @@ float FBellTest::Run(const TArray<FString>& Args)
 		};
 
 		Ring(FloorBell, Hit(FloorBell, East, 0.5), East);
-		const ABlockPartActor* Body = World->GetBellBodyActor(FloorBell);
+		const ABlockPartActor* Body = World->BlockEntityRenderers->GetBells().GetActor(FloorBell);
 		const bool bBody = Body && Body->GetPartComponent()->GetStaticMesh() != nullptr;
 		const FString StateAtHit = Shaking(FloorBell);
 		const FVector BodyOffset = Body ? Body->GetActorLocation() - World->GridToWorld(FloorBell.X, FloorBell.Y, FloorBell.Z) : FVector::ZeroVector;
@@ -333,7 +334,7 @@ float FBellTest::Run(const TArray<FString>& Args)
 		const FString At49 = Shaking(FloorBell);
 		TickBell(FloorBell);
 		const FString At50 = Shaking(FloorBell);
-		const bool bGone = World->GetBellBodyActor(FloorBell) == nullptr && !SwingOf(FloorBell);
+		const bool bGone = World->BlockEntityRenderers->GetBells().GetActor(FloorBell) == nullptr && !SwingOf(FloorBell);
 		Check(bBody && StateAtHit == TEXT("true") && BodyOffset.Equals(FVector(0., 0., 25.), 0.01) && bEastSwing && TicksAfterRing == 0
 			&& bNorthSwing && At49 == TEXT("true") && At50 == TEXT("false") && bGone,
 			FString::Printf(TEXT("ljuljanje: tijelo %s, shaking %s (true), tocka %s (0 0 25), rub s istoka t=5 %s (X %.4f), novi udarac ticks %d (0), rub sa sjevera t=3 %s (Y %.4f), t=49 %s, t=50 %s, actor %s"),
@@ -346,8 +347,8 @@ float FBellTest::Run(const TArray<FString>& Args)
 		World->DestroyBlockAt(FloorBell, /*bDropItems=*/true);
 		TickBell(FloorBell);
 		const FString Drops = NewDrops();
-		Check(World->GetBellBodyActor(FloorBell) == nullptr && !SwingOf(FloorBell) && Drops == TEXT("Bell"),
-			FString::Printf(TEXT("lom dok se ljulja: actor %s, drop %s (Bell)"), World->GetBellBodyActor(FloorBell) ? TEXT("OSTAO") : TEXT("uklonjen"), *Drops));
+		Check(World->BlockEntityRenderers->GetBells().GetActor(FloorBell) == nullptr && !SwingOf(FloorBell) && Drops == TEXT("Bell"),
+			FString::Printf(TEXT("lom dok se ljulja: actor %s, drop %s (Bell)"), World->BlockEntityRenderers->GetBells().GetActor(FloorBell) ? TEXT("OSTAO") : TEXT("uklonjen"), *Drops));
 	}
 	ClearAll();
 	NewDrops();

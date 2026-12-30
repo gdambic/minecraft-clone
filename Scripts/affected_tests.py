@@ -90,8 +90,17 @@ SHARED = [
     (['BlockSoundLibrary.*', 'BlockOutlineComponent.*', 'BlockCrackComponent.*'], ['cracktest', 'doortest']),
     (['VoxelPerfRecorder.*', 'VoxelWorldPerfRecorder.cpp'], ['soak']),
     (['MinecraftFont.*', 'VoxelWorldSignText.cpp'], ['signtexttest', 'signtest']),
+    # Sustavi izdvojeni iz AVoxelWorld (Docs/PLAN_Refactoring.md, korak 12)
+    (['BlockParticleComponent.*'], ['particletest', 'furnacetest', 'blasttest', 'spawnertest', 'bonemealtest', 'flatplanttest',
+      'composttest', 'coppertest', 'coppershapetest', 'shelftest', 'plantblocktest']),
+    (['VoxelChunkMap.*', 'VoxelChunkStreamer.*'], ['soak', 'flytest', 'deeptest', 'ticktest', 'worldtest', 'cavetest']),
+    (['BlockLightEngine.*'], ['torchtest', 'entitylighttest', 'lanterntest', 'furnacetest', 'deeptest', 'cubetest', 'caveplanttest']),
+    (['BlockTickScheduler.*'], ['ticktest', 'composttest', 'caveplanttest', 'flatplanttest', 'groundtest', 'scaffoldtest']),
+    (['VoxelWaterComponent.*'], ['soak', 'swimtest', 'mobwatertest', 'flytest', 'bowtest', 'spawnertest']),
+    (['VoxelChunkRenderer.*'], ['soak', 'deeptest', 'torchtest', 'modeltest', 'furnacetest', 'shelftest', 'flytest',
+      'entitylighttest', 'buildtest', 'usetest', 'cracktest']),
+    (['BlockEntityRenderers.*'], ['signtexttest', 'shelftest', 'spawnertest', 'chesttest', 'belltest', 'furnacetest']),
     # Datoteke cije su testove preselili u Tests/ (Docs/PLAN_Refactoring.md, korak 2)
-    (['VoxelWorldBell.cpp'], ['belltest']),
     (['VoxelWorldPlants.cpp'], ['leaftest', 'planttest']),
     (['VoxelWorldBoneMeal.cpp'], ['bonemealtest']),
     (['VoxelWorldCavePlants.cpp'], ['caveplanttest']),

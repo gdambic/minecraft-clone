@@ -1,9 +1,11 @@
 // Tickovi blokova po Minecraftu (Docs/PLAN_AllBlocks.md, korak 2): odgodeni
-// tick (LevelTicks), nasumicni tick (ServerLevel.tickChunk) i blokovi koji
+// tick (red je FBlockTickScheduler), nasumicni tick (ServerLevel.tickChunk) i blokovi koji
 // padaju (FallingBlock). Test je u Tests/TickTest.cpp. Dio AVoxelWorld-a
 // izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "VoxelChunkMap.h"
+#include "BlockTickScheduler.h"
 #include "BlockBehavior.h"
 #include "BlockRegistry.h"
 #include "Engine/World.h"
@@ -81,9 +83,6 @@ void AVoxelWorld::RegisterGameTicks()
 
 void AVoxelWorld::UpdateBlockTickVisuals(float Partial)
 {
-	UpdateChestLidVisuals(Partial);
-	UpdateBellVisuals(Partial);
-	UpdatePotWobbles(Partial);
 	for (AFallingBlock* Falling : FallingBlocks)
 	{
 		if (Falling)
@@ -114,46 +113,24 @@ void AVoxelWorld::StepFallingBlocks()
 void AVoxelWorld::ScheduleBlockTick(const FIntVector& Pos, int32 DelayTicks)
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
-	if (Type == EBlockType::Air)
+	if (Type != EBlockType::Air)
 	{
-		return;
+		BlockTicks->Schedule(Pos, Type, GetGameTime() + FMath::Max(DelayTicks, 1));
 	}
-
-	// LevelTicks: isti blok na istom mjestu ceka najvise jedan tick
-	const FScheduledTickKey Key{ Pos, Type };
-	if (ScheduledTickKeys.Contains(Key))
-	{
-		return;
-	}
-	ScheduledTickKeys.Add(Key);
-
-	FScheduledBlockTick Tick;
-	Tick.Pos = Pos;
-	Tick.Type = Type;
-	Tick.DueTick = GetGameTime() + FMath::Max(DelayTicks, 1);
-	Tick.Order = NextScheduledTickOrder++;
-	ScheduledTicks.HeapPush(Tick);
 }
 
 void AVoxelWorld::RunDueScheduledTicks()
 {
-	// Tickovi dospjeli u ovom ticku izvrsavaju se redom kojim su zatrazeni. Tick
-	// zatrazen tijekom izvrsavanja dospijeva najranije u sljedecem ticku.
-	while (ScheduledTicks.Num() > 0 && ScheduledTicks.HeapTop().DueTick <= GetGameTime())
+	BlockTicks->RunDue(GetGameTime(), [this](const FIntVector& Pos, EBlockType Type)
 	{
-		FScheduledBlockTick Tick;
-		ScheduledTicks.HeapPop(Tick, EAllowShrinking::No);
-		ScheduledTickKeys.Remove(FScheduledTickKey{ Tick.Pos, Tick.Type });
-
 		// ServerLevel.tickBlock: tick vrijedi samo ako je na mjestu jos uvijek ista vrsta bloka
-		if (GetBlockTypeAt(Tick.Pos) != Tick.Type)
+		if (GetBlockTypeAt(Pos) != Type)
 		{
-			ScheduledTicksSkipped++;
-			continue;
+			return false;
 		}
-		ScheduledTicksRun++;
-		RunScheduledBlockTick(Tick.Pos, Tick.Type, GetBlockStateAt(Tick.Pos));
-	}
+		RunScheduledBlockTick(Pos, Type, GetBlockStateAt(Pos));
+		return true;
+	});
 }
 
 void AVoxelWorld::RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, uint16 State)
@@ -161,58 +138,22 @@ void AVoxelWorld::RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, 
 	BlockBehaviorByType[(uint16)Type]->Tick(*this, Pos, State);
 }
 
-void AVoxelWorld::StashBlockTicksOfChunk(const FIntPoint& Coord)
-{
-	// Tickovi chunka koji izlazi iz memorije cekaju s preostalim vremenom, kao sto
-	// ih Minecraft sprema uz chunk
-	TArray<FScheduledBlockTick> Kept;
-	TArray<FScheduledBlockTick>* Stash = nullptr;
-	for (const FScheduledBlockTick& Tick : ScheduledTicks)
-	{
-		if (GridToChunk(Tick.Pos) != Coord)
-		{
-			Kept.Add(Tick);
-			continue;
-		}
-		if (!Stash)
-		{
-			Stash = &StashedBlockTicks.FindOrAdd(Coord);
-		}
-		FScheduledBlockTick Waiting = Tick;
-		Waiting.DueTick = FMath::Max<int64>(Tick.DueTick - GetGameTime(), 1);   // preostalo tickova
-		Stash->Add(Waiting);
-		ScheduledTickKeys.Remove(FScheduledTickKey{ Tick.Pos, Tick.Type });
-	}
-	if (Stash)
-	{
-		ScheduledTicks = MoveTemp(Kept);
-		ScheduledTicks.Heapify();
-	}
-}
-
 void AVoxelWorld::RestoreStashedBlockTicks()
 {
-	if (StashedBlockTicks.Num() == 0)
-	{
-		return;
-	}
-	for (auto It = StashedBlockTicks.CreateIterator(); It; ++It)
-	{
-		const FVoxelChunk* Chunk = FindChunk(It.Key());
-		if (!Chunk || Chunk->State != EChunkState::Applied)
+	BlockTicks->RestoreStashed(
+		[this](const FIntPoint& Coord)
 		{
-			continue;
-		}
-		for (const FScheduledBlockTick& Waiting : It.Value())
+			const FVoxelChunk* Chunk = FindChunk(Coord);
+			return Chunk && Chunk->State == EChunkState::Applied;
+		},
+		[this](const FIntVector& Pos, EBlockType Type, int32 Remaining)
 		{
 			// Vrsta bloka se provjerava pri izvrsenju; chunk koji se vratio iz formule nema sto ticka
-			if (GetBlockTypeAt(Waiting.Pos) == Waiting.Type)
+			if (GetBlockTypeAt(Pos) == Type)
 			{
-				ScheduleBlockTick(Waiting.Pos, (int32)Waiting.DueTick);
+				ScheduleBlockTick(Pos, Remaining);
 			}
-		}
-		It.RemoveCurrent();
-	}
+		});
 }
 
 // === BLOKOVI KOJI PADAJU ===
@@ -328,7 +269,7 @@ void AVoxelWorld::RunRandomTicks()
 	{
 		return;
 	}
-	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : Chunks)
+	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : *ChunkMap)
 	{
 		if (Pair.Value && Pair.Value->State == EChunkState::Applied)
 		{

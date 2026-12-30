@@ -14,6 +14,7 @@
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "VoxelChunkRenderer.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -52,7 +53,7 @@ float FModelTest::Run(const TArray<FString>& Args)
 	const auto InstanceModel = [World](const FIntVector& Pos, UStaticMesh*& OutMesh, FVector& OutLocation)
 	{
 		OutMesh = nullptr;
-		const FVoxelChunk* Chunk = World->FindChunk(GridToChunk(Pos));
+		const FChunkRenderData* Chunk = World->Renderer->FindChunkData(GridToChunk(Pos));
 		if (!Chunk)
 		{
 			return (int32)INDEX_NONE;

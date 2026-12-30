@@ -1,0 +1,389 @@
+// Cestice blokova po Minecraftu (Docs/PLAN_Torches.md): gibanje cestica klase Particle, RisingParticle, FlameParticle,
+// BaseAshSmokeParticle, SuspendedTownParticle, DripParticle i SuspendedParticle (procitano iz 1.21.11 jara).
+
+#include "BlockParticleComponent.h"
+#include "MinecraftCloneSettings.h"
+#include "Camera/PlayerCameraManager.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInterface.h"
+#include "MeshDescription.h"
+#include "StaticMeshAttributes.h"
+#include "VoxelConstants.h"
+#include "MinecraftClone.h"
+
+namespace
+{
+	/** Broj slicica dima (particles/smoke.json: generic_7 ... generic_0) */
+	constexpr int32 SmokeFrames = 8;
+
+	/** Custom data cestice: slicica, pa RGB boja */
+	constexpr int32 NumParticleCustomFloats = 4;
+
+	const TCHAR* GParticleComponentNames[NumBlockParticleKinds] = {
+		TEXT("ISM_ParticleFlame"), TEXT("ISM_ParticleSmoke"), TEXT("ISM_ParticleGlint"), TEXT("ISM_ParticleSporeFall"), TEXT("ISM_ParticleSporeAir"),
+		TEXT("ISM_ParticleNote"), TEXT("ISM_ParticleGlow"), TEXT("ISM_ParticleCopperFlame")
+	};
+
+	/**
+	 * Boja spore (SporeBlossomFallProvider i SporeBlossomAirProvider: setColor 0.32, 0.5, 0.22). Minecraft je mnozi
+	 * u prikaznom prostoru, a nas materijal u linearnom, pa se pretvara kao boja dima.
+	 */
+	FLinearColor SporeColor()
+	{
+		return FLinearColor(FMath::Pow(0.32f, 2.2f), FMath::Pow(0.5f, 2.2f), FMath::Pow(0.22f, 2.2f));
+	}
+
+	/**
+	 * Kvadrat 1x1 u ravnini YZ: Y = desno, Z = gore, U raste udesno, V prema
+	 * dolje. Instanca zakrenuta kao kamera (X naprijed, Y desno, Z gore) zato
+	 * stoji uspravno i licem prema kameri.
+	 */
+	UStaticMesh* BuildParticleQuad(UObject* Outer)
+	{
+		FMeshDescription MeshDescription;
+		FStaticMeshAttributes Attributes(MeshDescription);
+		Attributes.Register();
+
+		const FName SlotName(TEXT("Particle"));
+		const FPolygonGroupID Group = MeshDescription.CreatePolygonGroup();
+		Attributes.GetPolygonGroupMaterialSlotNames()[Group] = SlotName;
+
+		const FVector3f Corners[4] = {
+			FVector3f(0.f, -0.5f, 0.5f), FVector3f(0.f, 0.5f, 0.5f), FVector3f(0.f, 0.5f, -0.5f), FVector3f(0.f, -0.5f, -0.5f)
+		};
+		const FVector2f CornerUVs[4] = { FVector2f(0.f, 0.f), FVector2f(1.f, 0.f), FVector2f(1.f, 1.f), FVector2f(0.f, 1.f) };
+		FVertexInstanceID Instances[4];
+		for (int32 Corner = 0; Corner < 4; Corner++)
+		{
+			const FVertexID Vertex = MeshDescription.CreateVertex();
+			Attributes.GetVertexPositions()[Vertex] = Corners[Corner];
+			Instances[Corner] = MeshDescription.CreateVertexInstance(Vertex);
+			Attributes.GetVertexInstanceNormals()[Instances[Corner]] = FVector3f(-1.f, 0.f, 0.f);
+			Attributes.GetVertexInstanceTangents()[Instances[Corner]] = FVector3f(0.f, 1.f, 0.f);
+			Attributes.GetVertexInstanceBinormalSigns()[Instances[Corner]] = 1.f;
+			Attributes.GetVertexInstanceColors()[Instances[Corner]] = FVector4f(1.f, 1.f, 1.f, 1.f);
+			Attributes.GetVertexInstanceUVs().Set(Instances[Corner], 0, CornerUVs[Corner]);
+		}
+		MeshDescription.CreateTriangle(Group, { Instances[0], Instances[3], Instances[2] });
+		MeshDescription.CreateTriangle(Group, { Instances[0], Instances[2], Instances[1] });
+
+		UStaticMesh* Mesh = NewObject<UStaticMesh>(Outer, MakeUniqueObjectName(Outer, UStaticMesh::StaticClass(), TEXT("SM_BlockParticleQuad")), RF_Transient);
+		Mesh->GetStaticMaterials().Add(FStaticMaterial(nullptr, SlotName, SlotName));
+
+		UStaticMesh::FBuildMeshDescriptionsParams Params;
+		Params.bFastBuild = true;
+		Params.bAllowCpuAccess = true;
+		Params.bMarkPackageDirty = false;
+		Params.bCommitMeshDescription = false;
+		TArray<const FMeshDescription*> Descriptions;
+		Descriptions.Add(&MeshDescription);
+		Mesh->BuildFromMeshDescriptions(Descriptions, Params);
+		return Mesh;
+	}
+}
+
+UBlockParticleComponent::UBlockParticleComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false;
+}
+
+int32 UBlockParticleComponent::GetTotalCount() const
+{
+	int32 Total = 0;
+	for (const TArray<FBlockParticle>& List : ParticlesByKind)
+	{
+		Total += List.Num();
+	}
+	return Total;
+}
+
+void UBlockParticleComponent::Reset()
+{
+	for (TArray<FBlockParticle>& List : ParticlesByKind)
+	{
+		List.Reset();
+	}
+}
+
+void UBlockParticleComponent::AddParticle(int32 Kind, const FVector& Position, const FVector& InitialVelocity)
+{
+	FBlockParticle Particle;
+	if (Kind == SporeFallParticleKind)
+	{
+		// SporeBlossomFallProvider: DripParticle.FallingParticle bez pocetne brzine (Particle(level, x, y, z)),
+		// velicina kao SingleQuadParticle, trajanje 64 / randomBetween(0.1, 0.9) tickova, gravitacija 0.005
+		Particle.QuadSize = 0.1f * (Random.FRand() * 0.5f + 0.5f) * 2.f;
+		Particle.Position = Position;
+		Particle.PreviousPosition = Position;
+		Particle.Lifetime = (int32)(64.f / (0.1f + Random.FRand() * 0.8f));
+		Particle.Gravity = 0.005f;
+		Particle.Friction = 0.98f;
+		Particle.bCollides = true;
+		Particle.Color = SporeColor();
+		ParticlesByKind[Kind].Add(Particle);
+		return;
+	}
+
+	// NoteParticle(level, x, y, z, xa): pocetna brzina je nula, a xa (visina tona 0..1) zadaje boju
+	FVector Velocity = RandomVelocity(Kind == NoteParticleKind ? FVector::ZeroVector : InitialVelocity);
+
+	// SingleQuadParticle: quadSize = 0.1 * (r * 0.5 + 0.5) * 2
+	Particle.QuadSize = 0.1f * (Random.FRand() * 0.5f + 0.5f) * 2.f;
+	Particle.Position = Position;
+
+	if (Kind == 0 || Kind == CopperFlameParticleKind)
+	{
+		// RisingParticle: brzina na stotinku, pomak mjesta do 0.05 po osi, trajanje 8 / (r * 0.8 + 0.2) + 4 ticka
+		Velocity *= 0.01;
+		Particle.Position += FVector(
+			(Random.FRand() - Random.FRand()) * 0.05f,
+			(Random.FRand() - Random.FRand()) * 0.05f,
+			(Random.FRand() - Random.FRand()) * 0.05f);
+		Particle.Lifetime = (int32)(8.0 / (Random.FRand() * 0.8 + 0.2)) + 4;
+		Particle.Gravity = 0.f;
+		Particle.bCollides = false;
+		Particle.Color = FLinearColor::White;
+	}
+	else if (Kind == SporeAirParticleKind)
+	{
+		// SporeBlossomAirProvider: SuspendedParticle (y - 0.125, velicina * (r * 0.6 + 0.6), bez sudara, trenje 1),
+		// trajanje 500 do 1000 tickova, gravitacija 0.01
+		Particle.Position.Z -= 0.125;
+		Particle.QuadSize *= Random.FRand() * 0.6f + 0.6f;
+		Particle.Lifetime = Random.RandRange(500, 1000);
+		Particle.Gravity = 0.01f;
+		Particle.Friction = 1.f;
+		Particle.bCollides = false;
+		Particle.Color = SporeColor();
+	}
+	else if (Kind == NoteParticleKind)
+	{
+		// NoteParticle: brzina na stotinku i 0.2 prema gore, trenje 0.66, ubrzanje kad je put gore zatvoren,
+		// velicina * 1.5, trajanje 6 tickova. Boja po visini tona: max(0, sin((pitch + k / 3) * 2pi) * 0.65 + 0.35);
+		// Minecraft mnozi u prikaznom prostoru, nas materijal u linearnom
+		Velocity *= 0.01;
+		Velocity.Z += 0.2;
+		Particle.QuadSize *= 1.5f;
+		Particle.Lifetime = 6;
+		Particle.Gravity = 0.f;
+		Particle.Friction = 0.66f;
+		Particle.bCollides = true;
+		const float NotePitch = (float)InitialVelocity.X;
+		const auto Channel = [NotePitch](float Third)
+		{
+			return FMath::Pow(FMath::Max(0.f, FMath::Sin((NotePitch + Third) * UE_TWO_PI) * 0.65f + 0.35f), 2.2f);
+		};
+		Particle.Color = FLinearColor(Channel(0.f), Channel(1.f / 3.f), Channel(2.f / 3.f));
+	}
+	else if (Kind == 2)
+	{
+		// SuspendedTownParticle (HAPPY_VILLAGER): brzina na 0.02, velicina * (r * 0.6 + 0.5),
+		// trajanje 20 / (r * 0.8 + 0.2) tickova, bez gravitacije i bez sudara (move samo pomakne
+		// kutiju), brzina se po ticku mnozi s 0.99; HappyVillagerProvider boju postavi na bijelu
+		Velocity *= 0.02;
+		Particle.QuadSize *= Random.FRand() * 0.6f + 0.5f;
+		Particle.Lifetime = (int32)(20.0 / (Random.FRand() * 0.8 + 0.2));
+		Particle.Gravity = 0.f;
+		Particle.Friction = 0.99f;
+		Particle.bCollides = false;
+		Particle.Color = FLinearColor::White;
+	}
+	else
+	{
+		// SmokeParticle -> BaseAshSmokeParticle(0.1, 0.1, 0.1, ..., scale 1, boja do 0.3, trajanje 8, gravitacija -0.1)
+		Velocity *= 0.1;
+		// Minecraft boju (siva do 0.3) mnozi u prikaznom prostoru, a nas materijal u
+		// linearnom; bez pretvorbe bi dim bio svijetlosiv umjesto gotovo crn
+		const float Grey = FMath::Pow(Random.FRand() * 0.3f, 2.2f);
+		Particle.Color = FLinearColor(Grey, Grey, Grey);
+		Particle.QuadSize *= 0.75f;
+		Particle.Lifetime = FMath::Max((int32)(8.0 / (Random.FRand() * 0.8 + 0.2)), 1);
+		Particle.Gravity = -0.1f;
+		Particle.bCollides = true;
+	}
+
+	Particle.Velocity = Velocity;
+	Particle.PreviousPosition = Particle.Position;
+	ParticlesByKind[Kind].Add(Particle);
+}
+
+void UBlockParticleComponent::StepTick(TFunctionRef<bool(const FIntVector&)> IsBlockingCell)
+{
+	for (int32 Kind = 0; Kind < NumBlockParticleKinds; Kind++)
+	{
+		TArray<FBlockParticle>& Particles = ParticlesByKind[Kind];
+		for (int32 Index = Particles.Num() - 1; Index >= 0; Index--)
+		{
+			FBlockParticle& Particle = Particles[Index];
+
+			// Particle.tick; DripParticle.tick broji trajanje unatrag prije pomaka (preMoveUpdate) i gravitaciju
+			// oduzima cijelu
+			Particle.PreviousPosition = Particle.Position;
+			if (Particle.Age++ >= Particle.Lifetime)
+			{
+				Particles.RemoveAtSwap(Index);
+				continue;
+			}
+			Particle.Gravity *= Particle.GravityDecay;
+			Particle.Friction *= Particle.FrictionDecay;
+			Particle.Velocity.Z -= (Kind == SporeFallParticleKind ? 1.0 : 0.04) * Particle.Gravity;
+
+			// Particle.move: os po os; puna kocka zaustavlja cesticu koja ima fiziku (dim)
+			bool bVerticalBlocked = false;
+			for (int32 Axis = 0; Axis < 3; Axis++)
+			{
+				FVector Next = Particle.Position;
+				Next[Axis] += Particle.Velocity[Axis];
+				const FIntVector Cell(FMath::FloorToInt(Next.X + 0.5), FMath::FloorToInt(Next.Y + 0.5), FMath::FloorToInt(Next.Z + 0.5));
+				if (Particle.bCollides && IsBlockingCell(Cell))
+				{
+					if (Axis == 2)
+					{
+						bVerticalBlocked = true;
+					}
+					else
+					{
+						Particle.Velocity[Axis] = 0.0;
+					}
+					continue;
+				}
+				Particle.Position = Next;
+			}
+
+			// DripParticle.FallingParticle.postMoveUpdate: spora na tlu nestaje
+			if (Kind == SporeFallParticleKind && bVerticalBlocked && Particle.Velocity.Z < 0.0)
+			{
+				Particles.RemoveAtSwap(Index);
+				continue;
+			}
+
+			// speedUpWhenYMotionIsBlocked: dim se pod stropom razlijeva u stranu
+			if (Kind != SporeFallParticleKind && Particle.bCollides && bVerticalBlocked)
+			{
+				Particle.Velocity.X *= 1.1;
+				Particle.Velocity.Y *= 1.1;
+			}
+			Particle.Velocity *= Particle.Friction;
+		}
+	}
+}
+
+void UBlockParticleComponent::UpdateVisuals(float PartialTick)
+{
+	const APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(this, 0);
+	const FQuat CameraRotation = Camera ? Camera->GetCameraRotation().Quaternion() : FQuat::Identity;
+	const FVector WorldOrigin = GetOwner()->GetActorLocation();
+
+	for (int32 Kind = 0; Kind < NumBlockParticleKinds; Kind++)
+	{
+		UInstancedStaticMeshComponent* ISM = Components[Kind];
+		const TArray<FBlockParticle>& Particles = ParticlesByKind[Kind];
+		if (!ISM)
+		{
+			continue;
+		}
+
+		// Broj instanci prati broj cestica; koja instanca crta koju cesticu nije bitno
+		while (ISM->GetInstanceCount() > Particles.Num())
+		{
+			ISM->RemoveInstance(ISM->GetInstanceCount() - 1);
+		}
+		if (ISM->GetInstanceCount() < Particles.Num())
+		{
+			TArray<FTransform> NewInstances;
+			NewInstances.Init(FTransform::Identity, Particles.Num() - ISM->GetInstanceCount());
+			ISM->AddInstances(NewInstances, /*bShouldReturnIndices=*/false, /*bWorldSpace=*/true);
+		}
+		if (Particles.Num() == 0)
+		{
+			continue;
+		}
+
+		TArray<FTransform> Transforms;
+		TArray<float> Custom;
+		Transforms.Reserve(Particles.Num());
+		Custom.Reserve(Particles.Num() * NumParticleCustomFloats);
+		for (const FBlockParticle& Particle : Particles)
+		{
+			const float Progress = FMath::Clamp((Particle.Age + PartialTick) / FMath::Max(Particle.Lifetime, 1), 0.f, 1.f);
+
+			// FlameParticle.getQuadSize: smanjuje se na pola; BaseAshSmokeParticle: naraste u prvoj 1/32 trajanja.
+			// SingleQuadParticle crta kvadrat od -size do +size, pa je stranica dvostruka.
+			// SuspendedTownParticle ne mijenja velicinu
+			const float Size = Kind == 0 || Kind == CopperFlameParticleKind ? Particle.QuadSize * (1.f - Progress * Progress * 0.5f)
+				: (Kind == 1 && Particle.bGrowIn) || Kind == NoteParticleKind ? Particle.QuadSize * FMath::Clamp(Progress * 32.f, 0.f, 1.f)
+				: Particle.QuadSize;
+			const FVector Position = FMath::Lerp(Particle.PreviousPosition, Particle.Position, (double)PartialTick);
+			Transforms.Emplace(CameraRotation, WorldOrigin + Position * VoxelConstants::BlockSize, FVector(2.f * Size * VoxelConstants::BlockSize));
+
+			// SpriteSet.get(age, lifetime): slicica = age * (broj - 1) / lifetime
+			const int32 Frame = Kind != 1 ? 0 : FMath::Min(Particle.Age * (SmokeFrames - 1) / FMath::Max(Particle.Lifetime, 1), SmokeFrames - 1);
+			Custom.Add((float)Frame);
+			Custom.Add(Particle.Color.R);
+			Custom.Add(Particle.Color.G);
+			Custom.Add(Particle.Color.B);
+		}
+		ISM->BatchUpdateInstancesTransforms(0, Transforms, /*bWorldSpace=*/true, /*bMarkRenderStateDirty=*/true);
+		ISM->SetCustomData(0, Particles.Num() - 1, Custom);
+	}
+}
+
+FVector UBlockParticleComponent::RandomVelocity(const FVector& InitialVelocity)
+{
+	// Particle(level, x, y, z, xa, ya, za): zadana brzina plus nasumican smjer, pa duljina
+	// (r + r + 1) * 0.15 * 0.4 i 0.1 prema gore
+	FVector Velocity(
+		InitialVelocity.X + (Random.FRand() * 2.f - 1.f) * 0.4f,
+		InitialVelocity.Y + (Random.FRand() * 2.f - 1.f) * 0.4f,
+		InitialVelocity.Z + (Random.FRand() * 2.f - 1.f) * 0.4f);
+	const double Speed = (Random.FRand() + Random.FRand() + 1.f) * 0.15f;
+	const double Length = FMath::Max(Velocity.Size(), UE_DOUBLE_SMALL_NUMBER);
+	Velocity = Velocity / Length * Speed * 0.4;
+	Velocity.Z += 0.1;
+	return Velocity;
+}
+
+void UBlockParticleComponent::EnsureComponents()
+{
+	USceneComponent* Root = GetOwner() ? GetOwner()->GetRootComponent() : nullptr;
+	if (Components[NumBlockParticleKinds - 1] || !Root)
+	{
+		return;
+	}
+
+	if (!QuadMesh)
+	{
+		QuadMesh = BuildParticleQuad(this);
+	}
+	for (int32 Kind = 0; Kind < NumBlockParticleKinds; Kind++)
+	{
+		if (Components[Kind])
+		{
+			continue;
+		}
+		const TArray<TSoftObjectPtr<UMaterialInterface>>& Materials = GetDefault<UMinecraftCloneSettings>()->ParticleMaterials;
+		UMaterialInterface* Material = Materials.IsValidIndex(Kind) ? Materials[Kind].LoadSynchronous() : nullptr;
+		if (!Material)
+		{
+			UE_LOG(LogVoxelWorld, Error, TEXT("VoxelWorld: nema materijala cestice %d (%s) - pokreni Tools > MinecraftClone > Import Torch"),
+				Kind, Materials.IsValidIndex(Kind) ? *Materials[Kind].ToString() : TEXT("nije u postavkama"));
+		}
+
+		UInstancedStaticMeshComponent* ISM = NewObject<UInstancedStaticMeshComponent>(GetOwner(), GParticleComponentNames[Kind]);
+		ISM->SetStaticMesh(QuadMesh);
+		if (Material)
+		{
+			ISM->SetMaterial(0, Material);
+		}
+		ISM->SetMobility(EComponentMobility::Movable);
+		ISM->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		ISM->SetCanEverAffectNavigation(false);
+		ISM->SetCastShadow(false);
+		ISM->SetNumCustomDataFloats(NumParticleCustomFloats);
+		ISM->SetupAttachment(Root);
+		ISM->RegisterComponent();
+		Components[Kind] = ISM;
+	}
+}

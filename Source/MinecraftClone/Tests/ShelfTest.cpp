@@ -18,6 +18,9 @@
 #include "ContainerBlock.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "BlockEntityRenderers.h"
+#include "VoxelChunkRenderer.h"
+#include "BlockParticleComponent.h"
 #include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
@@ -228,7 +231,7 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		Held = MakeSlot(EItemType::Torch, 3);
 		World->UseItemOn(Pos, Hit(0.1, 0.5), Front, Held);
 		World->UpdateBlockEntityDisplays();
-		AShelfItemsActor* Actor = World->ShelfItemActors.FindRef(Pos);
+		AShelfItemsActor* Actor = World->BlockEntityRenderers->GetShelves().GetActor(Pos);
 		FVector StoneCenter = FVector::ZeroVector, TorchCenter = FVector::ZeroVector;
 		const bool bStone = Actor && Actor->GetSlotWorldCenter(1, StoneCenter);
 		const bool bTorch = Actor && Actor->GetSlotWorldCenter(0, TorchCenter);
@@ -244,9 +247,9 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		World->DestroyBlockAt(Pos, true, EItemType::None, true);
 		World->UpdateBlockEntityDisplays();
 		const FString Dropped = DropsText(NewDrops());
-		Check(Dropped == TEXT("Stone x5, Torch x3, OakShelf x1") && !World->ShelfItemActors.Contains(Pos),
+		Check(Dropped == TEXT("Stone x5, Torch x3, OakShelf x1") && !World->BlockEntityRenderers->GetShelves().GetActor(Pos),
 			FString::Printf(TEXT("lom police: ispalo %s (Stone x5, Torch x3, OakShelf x1), prikaz %s"), *Dropped,
-				World->ShelfItemActors.Contains(Pos) ? TEXT("ostao") : TEXT("nestao")));
+				World->BlockEntityRenderers->GetShelves().GetActor(Pos) ? TEXT("ostao") : TEXT("nestao")));
 	}
 
 	// 3. Gramofon: ploca ulazi i svira (has_record, "Now Playing"), nota svakih 20 tickova, kraj nakon trajanja + 20 tickova
@@ -273,21 +276,21 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		}
 
 		// JukeboxSongPlayer.tick: nota u tickovima 0, 20, ... 3560 (179), 1.2 bloka iznad dna; 3580 tickova jos svira, 3581. stane
-		World->BlockParticles[NoteParticleKind].Reset();
+		World->Particles->GetParticles(NoteParticleKind).Reset();
 		for (int32 Tick = 0; Tick < 3580; Tick++)
 		{
 			World->TickBlockEntities();
 		}
 		const bool bStillPlaying = Entity->bSongPlaying;
-		const int32 Notes = World->BlockParticles[NoteParticleKind].Num();
-		const FBlockParticle FirstNote = Notes > 0 ? World->BlockParticles[NoteParticleKind][0] : FBlockParticle();
+		const int32 Notes = World->Particles->GetParticles(NoteParticleKind).Num();
+		const FBlockParticle FirstNote = Notes > 0 ? World->Particles->GetParticles(NoteParticleKind)[0] : FBlockParticle();
 		World->TickBlockEntities();
 		Check(bStillPlaying && !Entity->bSongPlaying && Notes == 179 && Property(Pos, TEXT("has_record")) == TEXT("true")
 			&& FMath::IsNearlyEqual(FirstNote.Position.Z, Pos.Z + 0.7, 0.01) && FirstNote.Lifetime == 6 && FMath::IsNearlyEqual(FirstNote.Friction, 0.66f),
 			FString::Printf(TEXT("nakon 3580 tickova svira %s, nakon 3581 %s; nota %d (179), prva %.2f iznad sredine (0.70), traje %d (6); ploca ostaje (has_record %s)"),
 				bStillPlaying ? TEXT("da") : TEXT("ne"), Entity->bSongPlaying ? TEXT("da") : TEXT("ne"), Notes, FirstNote.Position.Z - Pos.Z,
 				FirstNote.Lifetime, *Property(Pos, TEXT("has_record"))));
-		World->BlockParticles[NoteParticleKind].Reset();
+		World->Particles->GetParticles(NoteParticleKind).Reset();
 
 		// useWithoutItem: klik s plocom unutra je izbaci iznad bloka, i kad igrac drzi drugu plocu
 		Held = MakeSlot(EItemType::MusicDiscCat, 1);
@@ -317,11 +320,11 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		const FVector Center = World->GridToWorld(Pos.X, Pos.Y, Pos.Z);
 		const FVector Side(0., 1., 0.);
 		FInventorySlot Held = MakeSlot(EItemType::Dirt, 64);
-		const int32 DustBefore = World->BlockParticles[SmokeParticleKind].Num();
+		const int32 DustBefore = World->Particles->GetParticles(SmokeParticleKind).Num();
 		const bool bFirst = World->UseItemOn(Pos, Center, Side, Held);
 		FDecoratedPotBlockEntity* Entity = CastBlockEntity<FDecoratedPotBlockEntity>(World->GetBlockEntity(Pos, false));
-		const int32 Dust = World->BlockParticles[SmokeParticleKind].Num() - DustBefore;
-		const FBlockParticle Plume = Dust > 0 ? World->BlockParticles[SmokeParticleKind].Last() : FBlockParticle();
+		const int32 Dust = World->Particles->GetParticles(SmokeParticleKind).Num() - DustBefore;
+		const FBlockParticle Plume = Dust > 0 ? World->Particles->GetParticles(SmokeParticleKind).Last() : FBlockParticle();
 		Check(Property(Pos, TEXT("facing")) == TEXT("north") && bFirst && SlotText(Held) == TEXT("Dirt x63") && Entity && SlotText(Entity->Slots[0]) == TEXT("Dirt x1")
 			&& World->LastEventSound == FName(TEXT("block.decorated_pot.insert")) && FMath::IsNearlyEqual(World->LastEventSoundPitch, 0.7f + 0.5f / 64.f, 0.0001f)
 			&& Dust == 7 && FMath::IsNearlyEqual(Plume.Position.Z, Pos.Z + 0.7, 0.01) && !Plume.bCollides && Plume.Lifetime >= 7 && Plume.Lifetime <= 35
@@ -343,7 +346,7 @@ float FShelfTest::Run(const TArray<FString>& Args)
 				return Actor->GetActorTransform();
 			}
 			FTransform Result;
-			if (FVoxelChunk* Chunk = World->FindChunk(GridToChunk(Pos)))
+			if (FChunkRenderData* Chunk = World->Renderer->FindChunkData(GridToChunk(Pos)))
 			{
 				for (TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Chunk->InstanceSets)
 				{
@@ -357,15 +360,15 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		};
 		const FTransform Upright = World->GetBlockInstanceTransform(Pos, EBlockType::DecoratedPot, World->GetBlockStateAt(Pos));
 		World->UpdateBlockEntityDisplays();
-		World->UpdatePotWobbles(0.75f);
+		World->BlockEntityRenderers->GetPots().Animate(0.75f);
 		const float Tilted = FMath::RadiansToDegrees(VisualTransform().GetRotation().AngularDistance(Upright.GetRotation()));
 		for (int32 Tick = 0; Tick < 8; Tick++)
 		{
 			World->GetClock()->StepServerTick();
 		}
-		World->UpdatePotWobbles(0.f);
+		World->BlockEntityRenderers->GetPots().Animate(0.f);
 		const float After = FMath::RadiansToDegrees(VisualTransform().GetRotation().AngularDistance(Upright.GetRotation()));
-		Check(Tilted > 0.3f && Tilted < 3.f && After < 0.001f && !World->WobblingPots.Contains(Pos),
+		Check(Tilted > 0.3f && Tilted < 3.f && After < 0.001f && !World->BlockEntityRenderers->GetPots().IsWobbling(Pos),
 			FString::Printf(TEXT("ljuljanje POSITIVE u 0.75 ticka: nagib %.2f stupnja (0.3-3), nakon 8 tickova %.3f (0)"), Tilted, After));
 
 		// Druga vrsta i prazna ruka: useWithoutItem, zvuk neuspjeha i ljuljanje NEGATIVE (oko okomite osi)
@@ -374,7 +377,7 @@ float FShelfTest::Run(const TArray<FString>& Args)
 		const FName FailSound = World->LastEventSound;
 		const int32 Style = Entity->WobbleStyle;
 		World->UpdateBlockEntityDisplays();
-		World->UpdatePotWobbles(0.5f);
+		World->BlockEntityRenderers->GetPots().Animate(0.5f);
 		const float Twisted = FMath::RadiansToDegrees(VisualTransform().GetRotation().AngularDistance(Upright.GetRotation()));
 		FInventorySlot Hand;
 		const bool bHand = World->UseItemOn(Pos, Center, Side, Hand);

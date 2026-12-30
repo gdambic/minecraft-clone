@@ -19,6 +19,7 @@
 #include "Sound/SoundBase.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "BlockParticleComponent.h"
 #include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
@@ -563,26 +564,23 @@ float FFlatPlantTest::Run(const TArray<FString>& Args)
 		Set(Spore + Up, EBlockType::Stone);
 		Set(Spore, EBlockType::SporeBlossom);
 		Set(Spore - Up * 3, EBlockType::Stone);
-		World->EnsureParticleComponents();
-		for (TArray<FBlockParticle>& List : World->BlockParticles)
-		{
-			List.Reset();
-		}
-		World->ParticleRandom.Initialize(5);
+		World->Particles->EnsureComponents();
+		World->Particles->Reset();
+		World->Particles->GetRandom().Initialize(5);
 		const bool bAnimated = World->AnimateBlock(Spore);
-		const int32 Falls = World->BlockParticles[SporeFallParticleKind].Num();
-		const int32 Airs = World->BlockParticles[SporeAirParticleKind].Num();
-		const FVector FallAt = Falls ? World->BlockParticles[SporeFallParticleKind][0].Position : FVector::ZeroVector;
+		const int32 Falls = World->Particles->GetParticles(SporeFallParticleKind).Num();
+		const int32 Airs = World->Particles->GetParticles(SporeAirParticleKind).Num();
+		const FVector FallAt = Falls ? World->Particles->GetParticles(SporeFallParticleKind)[0].Position : FVector::ZeroVector;
 		const bool bFallInCell = FMath::Abs(FallAt.X - Spore.X) <= 0.5 && FMath::Abs(FallAt.Y - Spore.Y) <= 0.5 && FMath::IsNearlyEqual(FallAt.Z, Spore.Z + 0.2, 1e-3);
 		int32 AirLifetimeMin = MAX_int32, AirLifetimeMax = 0;
-		for (const FBlockParticle& Particle : World->BlockParticles[SporeAirParticleKind])
+		for (const FBlockParticle& Particle : World->Particles->GetParticles(SporeAirParticleKind))
 		{
 			AirLifetimeMin = FMath::Min(AirLifetimeMin, Particle.Lifetime);
 			AirLifetimeMax = FMath::Max(AirLifetimeMax, Particle.Lifetime);
 		}
 		// Spora koja pada stigne do kamena tri bloka nize i nestane prije kraja trajanja
 		int32 Ticks = 0;
-		while (World->BlockParticles[SporeFallParticleKind].Num() > 0 && Ticks < 2000)
+		while (World->Particles->GetParticles(SporeFallParticleKind).Num() > 0 && Ticks < 2000)
 		{
 			World->StepBlockParticles();
 			Ticks++;
@@ -593,11 +591,8 @@ float FFlatPlantTest::Run(const TArray<FString>& Args)
 		{
 			World->AnimateBlock(Spore);
 		}
-		const int32 Limited = World->BlockParticles[SporeAirParticleKind].Num();
-		for (TArray<FBlockParticle>& List : World->BlockParticles)
-		{
-			List.Reset();
-		}
+		const int32 Limited = World->Particles->GetParticles(SporeAirParticleKind).Num();
+		World->Particles->Reset();
 		ClearAll();
 
 		// Zvuk mahovine: pod deblom blijedog hrasta da, pod kamenom ne

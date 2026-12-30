@@ -3,12 +3,14 @@
 // povrsinu i provjeri da su odsjecci oko spilje uklonjeni. Headless run se nakon testa sam ugasi.
 
 #include "VoxelTest.h"
+#include "VoxelChunkMap.h"
 
 #if !UE_BUILD_SHIPPING
 
 #include "FirstPersonCharacter.h"
 #include "MinecraftClone.h"
 #include "VoxelWorld.h"
+#include "VoxelChunkRenderer.h"
 
 using namespace VoxelGrid;
 
@@ -42,11 +44,11 @@ void FDeepTest::CountSections(int32& OutBuilt, int32& OutInstances) const
 {
 	OutBuilt = 0;
 	OutInstances = 0;
-	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : VoxelWorld->Chunks)
+	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : *VoxelWorld->ChunkMap)
 	{
-		OutBuilt += FMath::CountBits(Pair.Value->DeepBuiltMask);
-		OutInstances += AVoxelWorld::CountChunkInstances(*Pair.Value, false, true);
+		OutInstances += VoxelWorld->Renderer->CountInstances(Pair.Key, false, true);
 	}
+	OutBuilt = VoxelWorld->Renderer->CountDeepSections();
 }
 
 float FDeepTest::Run(const TArray<FString>& Args)
@@ -64,10 +66,11 @@ float FDeepTest::Run(const TArray<FString>& Args)
 	// Najblize mjesto u spilji: dvije prazne celije nad cvrstom, barem 30
 	// blokova ispod praga podzemlja (trazi se u ucitanim chunkovima oko igraca)
 	int64 BestDistSq = TNumericLimits<int64>::Max();
-	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : World->Chunks)
+	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : *World->ChunkMap)
 	{
 		const FVoxelChunk& Chunk = *Pair.Value;
-		if (ChunkDistance(Chunk.Coord, StartChunk) > 4 || Chunk.DeepThreshold.Num() != ColumnsPerChunk)
+		const FChunkRenderData* Render = World->Renderer->FindChunkData(Chunk.Coord);
+		if (ChunkDistance(Chunk.Coord, StartChunk) > 4 || !Render || Render->DeepThreshold.Num() != ColumnsPerChunk)
 		{
 			continue;
 		}
@@ -82,7 +85,7 @@ float FDeepTest::Run(const TArray<FString>& Args)
 				{
 					continue;
 				}
-				for (int32 Z = Chunk.DeepThreshold[ColumnIndex(LocalX, LocalY)] - 30; Z > WorldMinZ + 8; Z--)
+				for (int32 Z = Render->DeepThreshold[ColumnIndex(LocalX, LocalY)] - 30; Z > WorldMinZ + 8; Z--)
 				{
 					if (Chunk.GetBlock(FIntVector(LocalX, LocalY, Z)) == EBlockType::Air
 						&& Chunk.GetBlock(FIntVector(LocalX, LocalY, Z + 1)) == EBlockType::Air
@@ -157,11 +160,12 @@ void FDeepTest::CheckInCave()
 	const FIntPoint PlayerChunk = GridToChunk(PlayerGrid);
 	const int32 PlayerSection = SectionIndex(FMath::Clamp(PlayerGrid.Z, WorldMinZ, WorldMaxZ));
 	int32 FarBuilt = 0;
-	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : World->Chunks)
+	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : *World->ChunkMap)
 	{
-		for (int32 Section = 0; Section < SectionsPerChunk; Section++)
+		const FChunkRenderData* Render = World->Renderer->FindChunkData(Pair.Key);
+		for (int32 Section = 0; Section < SectionsPerChunk && Render; Section++)
 		{
-			if ((Pair.Value->DeepBuiltMask & (1u << Section))
+			if ((Render->DeepBuiltMask & (1u << Section))
 				&& FMath::Max(ChunkDistance(Pair.Key, PlayerChunk), FMath::Abs(Section - PlayerSection)) > World->UndergroundVisualRadius + 1)
 			{
 				FarBuilt++;
@@ -190,7 +194,7 @@ void FDeepTest::CheckOnSurface()
 	{
 		return;
 	}
-	const FVoxelChunk* CaveChunk = World->FindChunk(GridToChunk(Cave));
+	const FChunkRenderData* CaveChunk = World->Renderer->FindChunkData(GridToChunk(Cave));
 	const bool bCaveSectionBuilt = CaveChunk && (CaveChunk->DeepBuiltMask & (1u << SectionIndex(Cave.Z)));
 	const int32 PlayerZ = World->WorldToGrid(P->GetActorLocation()).Z;
 	int32 Built = 0;

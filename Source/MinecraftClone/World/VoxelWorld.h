@@ -1,15 +1,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Containers/Queue.h"
 #include "GameFramework/Actor.h"
+#include "Templates/PimplPtr.h"
 #include "BlockType.h"
 #include "BlockDefinition.h"
 #include "BlockStateCache.h"
 #include "VoxelChunk.h"
-#include "ChunkGenerator.h"
 #include "BlockEntity.h"
-#include "LootTable.h"
 #include "Math/RandomStream.h"
 #include "VoxelPerfRecorder.h"
 #include "VoxelConstants.h"
@@ -27,6 +25,7 @@ class AMobBase;
 class UInstancedStaticMeshComponent;
 class ANavMeshBoundsVolume;
 class UBlockCrackComponent;
+class UBlockParticleComponent;
 class AFallingBlock;
 class ASignTextActor;
 class ABlockPartActor;
@@ -42,33 +41,16 @@ class UMaterialParameterCollection;
 class UStaticMesh;
 class UPostProcessComponent;
 class USoundBase;
-class AVoxelWaterVolume;
+class UVoxelWaterComponent;
+class UVoxelChunkRenderer;
+class FVoxelChunkMap;
+struct FChunkGenParams;
+struct FLootDrop;
+class FVoxelChunkStreamer;
+class FBlockLightEngine;
+class FBlockTickScheduler;
+class UBlockEntityRenderDispatcher;
 struct FHitResult;
-
-/**
- * Cestica bloka (plamen ili dim baklje, iskra kostanog brasna), u Minecraftovim jedinicama: pozicija
- * i brzina u blokovima (srediste celije je cijeli broj), vrijeme u tickovima.
- */
-struct FBlockParticle
-{
-	FVector Position = FVector::ZeroVector;
-	FVector PreviousPosition = FVector::ZeroVector;
-	FVector Velocity = FVector::ZeroVector;
-	int32 Age = 0;
-	int32 Lifetime = 1;
-	float QuadSize = 0.1f;
-	float Gravity = 0.f;
-	/** Brzina se po ticku mnozi s ovim (plamen i dim 0.96, SuspendedTownParticle.tick 0.99) */
-	float Friction = 0.96f;
-	/** Gravitacija i trenje se po ticku mnoze s ovim (DustPlumeParticle.tick 0.88 i 0.92); ostale cestice 1 */
-	float GravityDecay = 1.f;
-	float FrictionDecay = 1.f;
-	bool bCollides = false;
-	/** BaseAshSmokeParticle.getQuadSize: dim naraste u prvoj 1/32 trajanja; oblak stvorenja (ExplodeParticle) ne */
-	bool bGrowIn = true;
-	FLinearColor Color = FLinearColor::White;
-};
-
 
 /** Jedan unos u spawn listi pasivnih mobova: koja klasa i koliko komada. */
 USTRUCT(BlueprintType)
@@ -143,24 +125,6 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World|Streaming", meta = (ClampMin = "1", ClampMax = "64"))
 	int32 SurfaceVisualDepth;
 
-	// === WATER (Docs/PLAN_Water.md) ===
-
-	/** Materijal plohe mora: MI_Water (instanca M_Water) iz Scripts/build_water_material.py. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World|Water")
-	TSoftObjectPtr<UMaterialInterface> WaterMaterial;
-
-	/** Broj kvadrata mreze vode po rubu bloka - valovi (faza 2) pomicu tocke, pa ih treba vise od jedne po bloku. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World|Water", meta = (ClampMin = "1", ClampMax = "8"))
-	int32 WaterSubdivisions;
-
-	/** Visina povrsine vode unutar bloka na razini mora (0 = dno bloka, 1 = vrh); Minecraft 14/16. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World|Water", meta = (ClampMin = "0.0", ClampMax = "1.0"))
-	float WaterSurfaceHeight;
-
-	/** Post-process ispod vode: MI_Underwater (instanca M_Underwater) iz Scripts/build_water_material.py. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World|Water")
-	TSoftObjectPtr<UMaterialInterface> UnderwaterMaterial;
-
 	virtual void PostInitializeComponents() override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -177,12 +141,6 @@ public:
 	 * pa nakon smirivanja izmjeri render thread, GPU i instance ([PERFPROBE] u logu) i ugasi igru.
 	 */
 	void RunPerfProbe(const FIntVector& Target, float Yaw, float Pitch, int32 DeepRadius, float SettleSeconds, float MeasureSeconds);
-
-	/** Chunkovi s podacima - prsten sire od vizuala da je exposure na rubu vizualnog ringa uvijek tocan. */
-	int32 GetDataRadius() const { return VisualRadius + 1; }
-
-	/** Histereza: unload tek dva prstena iza vizuala da setnja po granici chunka ne treperi load/unload. */
-	int32 GetUnloadRadius() const { return VisualRadius + 2; }
 
 	// === TERRAIN (noise) ===
 
@@ -404,9 +362,6 @@ public:
 
 	// === ZVONO (VoxelWorldBell.cpp, Docs/PLAN_AllBlocks.md, dio 9e) ===
 
-	/** Tijelo zvona koje se ljulja (actor) ili nullptr; za testove */
-	ABlockPartActor* GetBellBodyActor(const FIntVector& Pos) const;
-
 	/**
 	 * Nasumicni pomak modela biljke na Pos u jedinicama svijeta (Minecraftov OffsetType, lambde u
 	 * BlockBehaviour.Properties.offsetType): Mth.getSeed(x, 0, z), pa obje polovice visoke trave imaju isti.
@@ -487,7 +442,7 @@ public:
 	/** LevelAccessor.getRandom: slucajnost tickova blokova (BlockTickRandom) */
 	virtual FRandomStream& GetRandom() const override { return const_cast<FRandomStream&>(BlockTickRandom); }
 	virtual FRandomStream& GetSpawnerRandom() const override { return const_cast<FRandomStream&>(SpawnerRandom); }
-	virtual FRandomStream& GetParticleRandom() const override { return const_cast<FRandomStream&>(ParticleRandom); }
+	virtual FRandomStream& GetParticleRandom() const override;
 	virtual FRandomStream& GetComposterRandom() const override { return const_cast<FRandomStream&>(ComposterRandom); }
 	virtual const UCraftingRecipeRegistry* GetRecipes() const override;
 
@@ -550,7 +505,7 @@ public:
 
 	/**
 	 * Visina površine na stupcu (X,Y) PRIJE špilja - FChunkGenerator::GetTerrainHeight
-	 * nad CachedGenParams. Jeftina; za more i pretrage kopna. Valjana nakon GenerateWorld.
+	 * nad parametrima generacije (ChunkMap.GetGenParams). Jeftina; za more i pretrage kopna. Valjana nakon GenerateWorld.
 	 */
 	UFUNCTION(BlueprintPure, Category = "World")
 	int32 GetTerrainHeightAt(int32 X, int32 Y) const;
@@ -672,15 +627,6 @@ public:
 	/** Upisi retke na stranu znaka (iz prozora za upis; SignBlockEntity.updateSignText) */
 	bool SetSignText(const FIntVector& Pos, bool bFront, const TArray<FString>& Lines);
 
-	/** Actor koji crta tekst znaka na Pos (nullptr ako ga nema); za testove */
-	ASignTextActor* GetSignTextActor(const FIntVector& Pos) const;
-
-	/**
-	 * Cetverokuti teksta strane znaka u celiji (Minecraftovi pikseli, kao FBlockModelQuad),
-	 * po AbstractSignRenderer.renderSignText. Retci su centrirani, boja je getDarkColor.
-	 */
-	void BuildSignTextQuads(const FBlockDefinition& Def, uint16 State, const FSignText& Text, bool bFront, TArray<FBlockModelQuad>& Out) const;
-
 	// === SPREMNICI (VoxelWorldContainers.cpp, Docs/PLAN_AllBlocks.md, dio 7a) ===
 
 	/**
@@ -700,9 +646,6 @@ public:
 
 	/** Otvorenost poklopca skrinje na Pos u zadnjem ticku, 0..1 (ChestLidController); za testove */
 	float GetChestLidOpenness(const FIntVector& Pos) const;
-
-	/** Actor podignutog poklopca skrinje na Pos (nullptr dok je zatvoren); za testove */
-	ABlockPartActor* GetChestLidActor(const FIntVector& Pos) const;
 
 	// === KOMPOSTISTE I TEGLE (VoxelWorldComposter.cpp, Docs/PLAN_AllBlocks.md, dio 7d) ===
 
@@ -834,6 +777,8 @@ private:
 	friend class FStonecutterTest;
 	friend class FSwimTest;
 	friend class FTickTest;
+	friend class UVoxelChunkRenderer;
+	friend class FBlockEntityRenderer;
 	friend class FTorchTest;
 	friend class FUseTest;
 	friend class FWorldGenTest;
@@ -841,21 +786,16 @@ private:
 	// === CHUNKS (izvor istine) ===
 
 	/**
-	 * Svi ucitani chunkovi. TUniquePtr da FVoxelChunk* ostane stabilan kroz
-	 * rehash mape (bookkeeping i petlje smiju drzati pointer unutar framea).
-	 * ISM komponente unutar chunka od GC-a cuva OwnedComponents actora.
+	 * Ucitani chunkovi, sacuvani izmijenjeni podaci i generacija (Minecraftov ChunkMap). FVoxelChunk* ostaje
+	 * stabilan kroz rehash; ISM komponente unutar chunka od GC-a cuva OwnedComponents actora.
 	 */
-	TMap<FIntPoint, TUniquePtr<FVoxelChunk>> Chunks;
+	TPimplPtr<FVoxelChunkMap> ChunkMap;
 
-	/**
-	 * "Samo memorija" perzistencija (plan 3.1): unload IZMIJENJENOG chunka
-	 * spremi njegov Blocks array ovdje; reload ga vraca umjesto regeneracije.
-	 * Neizmijenjeni chunkovi se bacaju u cijelosti (formula ih vraca identicne).
-	 */
-	TMap<FIntPoint, FRetainedChunkData> RetainedModifiedChunks;
+	/** Koji chunkovi izlaze iz memorije, kojima trebaju podaci i koji su na redu za vizuale; [PERF] izgradnje vizuala */
+	TPimplPtr<FVoxelChunkStreamer> Streamer;
 
-	/** Hit komponenta -> (chunk, tip) za ResolveHitToGrid. Unosi zive tocno koliko i komponente. */
-	TMap<const UPrimitiveComponent*, TPair<FIntPoint, FBlockVisualKey>> ComponentToChunk;
+	/** Razine svjetla blokova u chunkovima (Minecraftov BlockLightEngine) */
+	TPimplPtr<FBlockLightEngine> LightEngine;
 
 	/** Promovirani actori - u praksi najvise 1 (blok koji igrac gleda). */
 	UPROPERTY()
@@ -864,6 +804,22 @@ private:
 	/** Crta pukotine blokova koji se kopaju */
 	UPROPERTY()
 	TObjectPtr<UBlockCrackComponent> CrackComponent;
+
+	/** Cestice blokova (Minecraftov ParticleEngine) */
+	UPROPERTY()
+	TObjectPtr<UBlockParticleComponent> Particles;
+
+	/** Prikaz sadrzaja blokova (Minecraftov BlockEntityRenderDispatcher): znak, polica, stvaratelj, skrinja, zvono, posuda */
+	UPROPERTY()
+	TObjectPtr<UBlockEntityRenderDispatcher> BlockEntityRenderers;
+
+	/** Prikaz chunkova: ISM instance povrsine i podzemlja */
+	UPROPERTY()
+	TObjectPtr<UVoxelChunkRenderer> Renderer;
+
+	/** More: ploha, navigacija mora, pogled ispod vode i kutija za plivanje (Docs/PLAN_Water.md) */
+	UPROPERTY(VisibleAnywhere, Category = "World|Water")
+	TObjectPtr<UVoxelWaterComponent> Water;
 
 	FVoxelChunk* FindChunk(const FIntPoint& Coord);
 	const FVoxelChunk* FindChunk(const FIntPoint& Coord) const;
@@ -880,99 +836,17 @@ private:
 	FChunkGenParams MakeChunkGenParams() const;
 
 	/**
-	 * Izgradi ISM instance izlozenih blokova POVRSINE chunka (podaci moraju
-	 * postojati, i susjedni) i izracuna DeepThreshold. Podzemlje grade
-	 * BuildDeepSection pozivi iz UpdateDeepVisuals.
+	 * Izgradi vizuale povrsine chunka (UVoxelChunkRenderer) i plohu mora; podaci moraju postojati, i susjedni.
+	 * Podzemlje se gradi blizu igraca (UVoxelChunkRenderer::UpdateDeepSections).
 	 */
 	void ApplyChunkVisuals(FVoxelChunk& Chunk);
-
-	/** Izgradi vizuale podzemlja jednog odsjecka chunka (chunk mora imati vizuale povrsine). */
-	void BuildDeepSection(FVoxelChunk& Chunk, int32 Section);
-
-	/** Ukloni vizuale podzemlja jednog odsjecka (unisti njegove ISM komponente). */
-	void RemoveDeepSection(FVoxelChunk& Chunk, int32 Section);
-
-	/**
-	 * Odrzava vizuale podzemlja oko igraca: uklanja odsjecke izvan
-	 * UndergroundVisualRadius + 1 i gradi one unutar radijusa, najblize prve,
-	 * dok ne istekne BudgetEnd. MaxDistance ogranicava prolaz na najblize
-	 * odsjecke (prioritet ispred vizuala povrsine).
-	 */
-	void UpdateDeepVisuals(const FIntVector& PlayerGrid, double BudgetEnd, int32 MaxDistance);
-
-	/** Pripada li blok vizualima podzemlja (ispod DeepThreshold svog stupca). */
-	bool IsDeepVisualCell(const FVoxelChunk& Chunk, const FIntVector& Pos) const;
 
 	/** Ima li blok na poziciji ISM instancu (povrsinsku ili podzemnu). */
 	bool HasBlockInstance(FIntVector Pos) const;
 
-	/** Broj ISM instanci chunka: povrsina + podzemlje. */
-	static int32 CountChunkInstances(const FVoxelChunk& Chunk, bool bSurface, bool bDeep);
 
-	/** Statistika vizuala podzemlja od starta ([PERF] u soak sazetku). */
-	int32 DeepSectionBuildCount = 0;
-	double DeepSectionBuildMsTotal = 0.0;
-	double DeepSectionBuildMsMax = 0.0;
-	int32 DeepSectionRemoveCount = 0;
-
-	/**
-	 * Izgradi plohu mora chunka: mreza na razini mora samo nad stupcima koje
-	 * FChunkGenerator::IsSeaWater proglasi morem. Vertex color R = 1 na tockama
-	 * uz kopno (materijal tamo stisava valove, faza 2).
-	 */
-	void BuildChunkWater(FVoxelChunk& Chunk);
-
-	/**
-	 * Stupce mora chunka (IsSea(CX, CY), lokalno 0..ChunkSize-1) pokrij sto manje
-	 * pravokutnika i za svaki postavi kutiju - dinamicku prepreku s
-	 * UNavArea_Water od dna mora do plohe. Mobovi s UNavFilter_NoWater tamo ne idu.
-	 */
-	void BuildChunkWaterNav(FVoxelChunk& Chunk, TFunctionRef<bool(int32, int32)> IsSea);
-
-	/** [WATER] dijagnostika bootstrap podrucja: stupci s vodom iz mesha vs. iz podataka chunka. */
-	void LogWaterDiagnostics() const;
-
-	/** Ucitani WaterMaterial (jednom, u BuildBlockAssetCache) - nullptr = default materijal + Error u logu. */
-	UPROPERTY(Transient)
-	TObjectPtr<UMaterialInterface> WaterMaterialLoaded = nullptr;
-
-	/** Z plohe mora u svijetu (prije valova) - isto kao u BuildChunkWater. */
+	/** Z plohe mora u svijetu (prije valova) */
 	float GetWaterSurfaceZ() const;
-
-	/** Stvori unbound post-process s MI_Underwater (iskljucen dok kamera nije blizu vode). */
-	void SetupUnderwater();
-
-	/**
-	 * Svaki frame: ukljuci post-process kad je kamera nad stupcem mora i ispod
-	 * najviseg vrha vala, i prepisi valove iz MI_Water u njega (stimanje MI_Water
-	 * se tako vidi i ispod vode). Crtu vode piksel po piksel radi materijal.
-	 */
-	void UpdateUnderwater();
-
-	UPROPERTY(Transient)
-	TObjectPtr<UPostProcessComponent> UnderwaterPostProcess = nullptr;
-
-	UPROPERTY(Transient)
-	TObjectPtr<UMaterialInstanceDynamic> UnderwaterMID = nullptr;
-
-	bool bUnderwaterActive = false;
-
-	/** Kutija vode oko igraca (faza 4) - ukljucena samo kad je ispod igraca more. */
-	void UpdateWaterVolume();
-
-	UPROPERTY(Transient)
-	TObjectPtr<AVoxelWaterVolume> WaterVolume = nullptr;
-
-	/** Zadnje logirano stanje plivanja igraca ([WATER] igrac PLIVA). */
-	bool bPlayerSwimming = false;
-
-	/** [WATER] svakih 10 s: koliko stvorenja je u moru (faza 5, mobovi izbjegavaju vodu) */
-	void LogCreaturesInSea(float DeltaSeconds);
-	float CreatureSeaLogTimer = 0.f;
-
-	/** Ukupno vrijeme i broj izgradnji plohe mora od starta ([WATER] u logu). */
-	double WaterBuildMsTotal = 0.0;
-	int32 WaterBuildCount = 0;
 
 	// === STREAMING ===
 
@@ -982,22 +856,13 @@ private:
 	/** Izgradi vizuale chunkova u VisualRadius kojima su podaci gotovi, unutar ChunkApplyBudgetMs (svaki frame). */
 	void ApplyPendingChunkVisuals();
 
-	/** Broj izgradenih vizuala od zadnjeg streaming loga ("+N vizuala") */
-	int32 AppliedVisualsSinceLog = 0;
-
 	/** SINKRONO ucitaj podatke chunka: vrati sacuvane izmijenjene (pobjeduju!) ili generiraj iz seeda. Za bootstrap i retained. */
 	FVoxelChunk& LoadChunkData(const FIntPoint& Coord);
-
-	/** ASYNC: kreiraj chunk u stanju Generating i posalji generaciju na worker thread (plan 3.4). */
-	void RequestChunkDataAsync(const FIntPoint& Coord);
 
 	/** Preuzmi gotove worker rezultate (pocetak streaming ticka). Zastarjeli (unload pa novi zahtjev) se bacaju. */
 	void DrainCompletedChunkData();
 
-	/** Imaju li sva 4 bocna susjeda podatke - uvjet za vizuale (exposure na rubu treba prave podatke, ne Air). */
-	bool AreNeighborsDataReady(const FIntPoint& Coord) const;
-
-	/** Unisti vizuale i promovirane actore chunka; izmijenjene podatke spremi u RetainedModifiedChunks. */
+	/** Unisti vizuale i promovirane actore chunka; izmijenjene podatke sacuva ChunkMap. */
 	void UnloadChunk(const FIntPoint& Coord);
 
 	/** Despawnaj mobove ciji je chunk izvan unload radijusa (MC-ov 128-blok princip preko chunkova). */
@@ -1014,9 +879,6 @@ private:
 	 * pogleda, na najvisem bloku pod tlocrtom. False ako nema igraca ili mjesta.
 	 */
 	bool FindStructureOrigin(const FIntVector& Size, FIntVector& OutOrigin) const;
-
-	/** Snapshot parametara generacije - gradi se JEDNOM nakon seed offseta (GenerateWorld). */
-	FChunkGenParams CachedGenParams;
 
 	FTimerHandle StreamingTimerHandle;
 
@@ -1058,15 +920,6 @@ private:
 
 	/** 1 s nakon hopa: vrati igraca na povrsinu (teren se async generirao ispod njega dok je padao). */
 	void SoakSnapPlayerToGround();
-
-	/**
-	 * Red gotovih worker rezultata (MPSC: workeri pisu, game thread cita).
-	 * TSharedPtr da task u letu ostane valjan i ako actor umre prije njega.
-	 */
-	TSharedPtr<TQueue<FCompletedChunkData, EQueueMode::Mpsc>, ESPMode::ThreadSafe> CompletedChunkQueue;
-
-	/** Brojac async zahtjeva - za odbacivanje zastarjelih rezultata. */
-	uint64 NextGenRequestId = 1;
 
 	/**
 	 * Recastov default AgentMaxStepHeight (35uu) je manji od BlockSize (100uu),
@@ -1112,17 +965,6 @@ private:
 	/** Je li igrac nakon starta postavljen na povrsinu (planina moze prekriti PlayerStart). */
 	bool bPlayerPlacedOnSurface = false;
 
-	/** Najsporija izgradnja vizuala jednog chunka od starta ([PERF] u soak sazetku). */
-	double MaxChunkApplyMs = 0.0;
-	FIntPoint MaxChunkApplyCoord = FIntPoint::ZeroValue;
-	int32 MaxChunkApplyInstances = 0;
-
-	/** Statistika izgradnje vizuala u streamingu: broj, zbroj ms i instanci, broj sporijih od SlowChunkApplyMs. */
-	static constexpr double SlowChunkApplyMs = 8.0;
-	int32 ChunkApplyCount = 0;
-	double ChunkApplyMsTotal = 0.0;
-	int64 ChunkApplyInstancesTotal = 0;
-	int32 ChunkApplySlowCount = 0;
 
 	/** Najblizi stupac bioma Biome oko ishodista (pretraga ±1024, korak 8); false = nema ga ili Biome < 0. */
 	bool FindNearestBiomeColumn(int32 Biome, FIntPoint& OutColumn) const;
@@ -1147,11 +989,6 @@ private:
 
 	// === SVOJSTVA VRSTA BLOKOVA (Docs/PLAN_Torches.md) ===
 
-	/**
-	 * Vrijednosti po vrsti i stanju koje citaju vruce petlje (izlozenost, svjetlo, vizuali, tickovi).
-	 * Pripadaju registryju (FBlockStateCache); dok ga svijet ne dohvati u BuildBlockAssetCache,
-	 * vrijede zadane. Pokazivaci ispod su precaci na nizove tablice, postavlja ih BindStateCache.
-	 */
 	/** Registar blokova i predmeta: dohvaca se jednom, u PostInitializeComponents; nullptr izvan igre (editor) */
 	UPROPERTY(Transient)
 	TObjectPtr<UBlockRegistry> Registry;
@@ -1160,18 +997,20 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UGameClockSubsystem> Clock;
 
+	/**
+	 * Vrijednosti po vrsti i stanju koje citaju vruce petlje (izlozenost, svjetlo, vizuali, tickovi).
+	 * Pripadaju registryju (FBlockStateCache); dok ga svijet ne dohvati u BuildBlockAssetCache,
+	 * vrijede zadane. Pokazivaci ispod su precaci na nizove tablice, postavlja ih BindStateCache.
+	 */
 	const FBlockStateCache* StateCache = &FBlockStateCache::GetDefault();
 	void BindStateCache(const FBlockStateCache& Cache);
 
 	const bool* bFullCubeByType = StateCache->bFullCube;                // puna kocka: sakriva stranice susjeda (JSON "fullCube")
-	const bool* bBlocksLightByType = StateCache->bBlocksLight;          // ne propusta svjetlo blokova
-	const uint8* EmissionByType = StateCache->Emission;                 // razina svjetla koju blok daje
 	const bool* bStateTransformByType = StateCache->bStateTransform;    // stanje bloka zakrece model
 	const EBlockBehavior* BehaviorByType = StateCache->Behavior;
 	const FBlockBehavior* const* BlockBehaviorByType = StateCache->Behaviors;  // ponasanje vrste (BlockBehavior.h)
 
 	/** Po stanju, samo za vrste kojima se to mijenja sa stanjem (pec); prazno = vrijedi tablica po vrsti */
-	const TArray<uint8>* StateEmissionByType = StateCache->StateEmission;
 	const TArray<float>* StateVariantByType = StateCache->StateVariant;
 	const TArray<FQuat>* StateRotationByType = StateCache->StateRotation;   // zakret modela po stanju (yaw i x iz "variants")
 
@@ -1196,11 +1035,7 @@ private:
 	UStaticMesh* GetModelMesh(EBlockType Type, int32 ModelIndex);
 
 	/** Razina svjetla koju daje blok vrste Type u stanju State */
-	uint8 GetEmission(EBlockType Type, uint16 State) const
-	{
-		const TArray<uint8>& ByState = StateEmissionByType[(uint16)Type];
-		return ByState.IsValidIndex(State) ? ByState[State] : EmissionByType[(uint16)Type];
-	}
+	uint8 GetEmission(EBlockType Type, uint16 State) const { return StateCache->GetEmission(Type, State); }
 
 	uint8 GetEmissionAt(const FIntVector& Pos) const { return GetEmission(GetBlockTypeAt(Pos), GetBlockStateAt(Pos)); }
 
@@ -1224,30 +1059,6 @@ private:
 
 	// === SVJETLO BLOKOVA ===
 
-	/**
-	 * Broj custom data floatova po instanci: 3 tint + 6 svjetlina stranica
-	 * (+X +Y +Z -X -Y -Z, u prostoru instance) + inacica izgleda.
-	 */
-	static constexpr int32 NumBlockCustomFloats = 10;
-	static constexpr int32 VariantCustomFloat = 9;
-
-	void SetBlockLightAt(const FIntVector& Pos, uint8 Level);
-
-	/** Sirenje svjetla iz celija u Queue (Minecraftov flood fill: susjed dobiva razinu manju za 1). */
-	void PropagateLight(TArray<FIntVector>& Queue);
-
-	/** Ugasi svjetlo celije i svega sto je iz nje dobilo svjetlo; celije s drugim izvorom idu u OutRelight. */
-	void RemoveLight(const FIntVector& Pos, TArray<FIntVector>& OutRelight);
-
-	/** Preracunaj svjetlo nakon sto je blok na Pos zamijenjen blokom NewType u stanju NewState. */
-	void UpdateLightForBlockChange(const FIntVector& Pos, EBlockType NewType, uint16 NewState = 0);
-
-	/** Svjetlo tek ucitanog chunka: iz izvora u njemu i iz svjetla na rubu susjednih chunkova. */
-	void InitChunkLight(FVoxelChunk& Chunk);
-
-	/** Ima li chunk ili neki od 4 susjeda ikakvo svjetlo - inace su svjetline stranica nule. */
-	bool ChunkMayHaveLight(const FVoxelChunk& Chunk) const;
-
 	/** Svjetlina 6 stranica bloka (red kao custom data); blok koji nije puna kocka svijetli razinom svoje celije. */
 	void ComputeFaceLights(const FIntVector& Pos, EBlockType Type, float* OutSix) const;
 
@@ -1260,7 +1071,6 @@ private:
 	/** Prenesi voxel.light.intensity u MPC_BlockLight kad se promijeni. */
 	void UpdateLightIntensity();
 
-	TSet<FIntVector> DirtyLightCells;
 
 	// === CESTICE BLOKOVA (VoxelWorldParticles.cpp) ===
 
@@ -1269,6 +1079,9 @@ private:
 
 	/** Svaki frame: instance cestica izmedu dva ticka (Partial 0..1) */
 	void UpdateBlockParticles(float Partial);
+
+	/** Jedan tick gibanja i starenja svih cestica; puna kocka zaustavlja cesticu s fizikom */
+	void StepBlockParticles();
 
 	/** ClientLevel.animateTick: nasumicne celije oko Center; vraca koliko ih je ispustilo cestice. */
 	int32 AnimateTickAround(const FIntVector& Center);
@@ -1281,12 +1094,6 @@ private:
 	/** Sadrzaj blokova po polozaju. Prezivi unload chunka; pec u neucitanom chunku miruje. */
 	TMap<FIntVector, TUniquePtr<FBlockEntity>> BlockEntities;
 
-	/**
-	 * Polozaji ciji se prikaz sadrzaja (tekst znaka, predmeti na polici, stvorenje u kavezu) mora uskladiti: sadrzaj
-	 * je javio promjenu (BlockEntityChanged), blok na polozaju se promijenio ili je chunk dobio ili izgubio vizuale
-	 */
-	TSet<FIntVector> DirtyBlockEntityDisplays;
-
 	/** Uskladi prikaz sadrzaja na oznacenim polozajima i zavrti stvorenja u kavezima (svaki frame) */
 	void UpdateBlockEntityDisplays();
 
@@ -1296,66 +1103,10 @@ private:
 	/** Chunk izlazi iz memorije: sadrzaj u njemu dobije setRemoved (zvuk stane) i prikaz mu nestane */
 	void UnloadBlockEntitiesInChunk(const FIntPoint& Coord);
 
-	/** Actori teksta na znakovima: postoje za znak s tekstom dok mu je chunk vidljiv */
-	UPROPERTY(Transient)
-	TMap<FIntVector, TObjectPtr<ASignTextActor>> SignTextActors;
-
-	/** Tekst znaka na Pos (AbstractSignRenderer): actor nastane, gradi se iznova ili nestane */
-	void UpdateSignText(const FIntVector& Pos);
-
 	/** Je li spremnik otvoren (sucelje IVoxelLevelReader; kroz njega ga pitaju ponasanja blokova) */
 	virtual bool IsContainerOpen(const FIntVector& Pos) const override;
 
-	/** Actori podignutih poklopaca skrinja (ChestRenderer); stanje lid=open bloka ih prati */
-	TMap<FIntVector, TWeakObjectPtr<ABlockPartActor>> ChestLidActors;
-
-	/** Meshevi poklopca po vrsti skrinje i vrsti (single, left, right), u prostoru sarke */
-	UPROPERTY(Transient)
-	TMap<FName, TObjectPtr<UStaticMesh>> ChestLidMeshes;
-
-	/** Poklopac skrinje na Pos: actor postoji dok je podignut (stanje lid=open) i chunk ima vizuale */
-	void UpdateChestLid(const FIntVector& Pos);
-
-	/** Actori tijela zvona koja se ljuljaju (BellRenderer); stanje shaking=true bloka ih prati */
-	TMap<FIntVector, TWeakObjectPtr<ABlockPartActor>> BellBodyActors;
-
-	/** Mesh tijela zvona po vrsti bloka, u prostoru tocke ljuljanja */
-	UPROPERTY(Transient)
-	TMap<EBlockType, TObjectPtr<UStaticMesh>> BellBodyMeshes;
-
-	/** Tijelo zvona na Pos: actor s meshom tijela postoji dok se zvono ljulja i chunk ima vizuale */
-	void UpdateBellBody(const FIntVector& Pos);
-
-	/** BellModel.setupAnim: zakret tijela izmedu dva ticka (Partial 0..1), svaki frame */
-	void UpdateBellVisuals(float Partial);
-
-	/** Zakret poklopaca izmedu dva ticka (Partial 0..1), svaki frame */
-	void UpdateChestLidVisuals(float Partial);
-
 	// === TICKOVI BLOKOVA ===
-
-	struct FScheduledBlockTick
-	{
-		FIntVector Pos = FIntVector::ZeroValue;
-		EBlockType Type = EBlockType::Air;
-		int64 DueTick = 0;
-		int64 Order = 0;
-
-		/** Prvo raniji rok, pa redoslijed kojim su zatrazeni */
-		bool operator<(const FScheduledBlockTick& Other) const
-		{
-			return DueTick != Other.DueTick ? DueTick < Other.DueTick : Order < Other.Order;
-		}
-	};
-
-	struct FScheduledTickKey
-	{
-		FIntVector Pos;
-		EBlockType Type;
-
-		bool operator==(const FScheduledTickKey& Other) const { return Pos == Other.Pos && Type == Other.Type; }
-		friend uint32 GetTypeHash(const FScheduledTickKey& Key) { return HashCombine(GetTypeHash(Key.Pos), (uint32)Key.Type); }
-	};
 
 	/** Prijavi tickove svijeta u faze sata (ServerLevel.tick) */
 	void RegisterGameTicks();
@@ -1369,8 +1120,7 @@ private:
 	void RunDueScheduledTicks();
 	void RunScheduledBlockTick(const FIntVector& Pos, EBlockType Type, uint16 State);
 
-	/** Tickovi chunka koji izlazi iz memorije cekaju njegov povratak */
-	void StashBlockTicksOfChunk(const FIntPoint& Coord);
+	/** Tickovi chunka koji se vratio u memoriju opet cekaju u redu */
 	void RestoreStashedBlockTicks();
 
 	void RunRandomTicks();
@@ -1473,20 +1223,8 @@ private:
 	/** Slucajnost kompostista (Minecraftov level.random); test ga postavlja za ponovljive brojke */
 	FRandomStream ComposterRandom;
 
-	/** Posuda na Pos se pocela ljuljati (DecoratedPotBlockEntity.wobble): ide u WobblingPots */
-	void UpdatePotWobble(const FIntVector& Pos);
-
-	/** DecoratedPotRenderer: zakret posude koja se ljulja, izmedu tickova (Partial 0..1) */
-	void UpdatePotWobbles(float Partial);
-
 	/** Transform vizuala bloka (instanca ili fokusirani actor) mimo stanja; posuda koja se ljulja */
 	void SetBlockVisualTransform(const FIntVector& Pos, const FTransform& Transform);
-
-	/** Predmeti na polici na Pos (ShelfRenderer): actor postoji dok polica s predmetom ima vizuale */
-	void UpdateShelfItems(const FIntVector& Pos);
-
-	/** Stvorenje u kavezu na Pos (SpawnerRenderer): actor postoji dok stvaratelj s vrstom ima vizuale */
-	void UpdateSpawnerDisplay(const FIntVector& Pos);
 
 	/**
 	 * Kolizijske kutije bloka na Pos u blokovima, u koordinatama mreze (celija X ide od X - 0.5 do X + 0.5);
@@ -1519,8 +1257,6 @@ private:
 	/** Oblak prasine iz ukrasne posude (DustPlumeParticle) */
 	virtual void AddDustPlumeParticle(const FVector& Position) override;
 
-	/** Particle(level, x, y, z, xa, ya, za): pocetna brzina cestice s nasumicnim smjerom, u blokovima po ticku */
-	FVector RandomParticleVelocity(const FVector& InitialVelocity);
 
 
 	/** Zvuk pjesme po gramofonu dok svira */
@@ -1530,14 +1266,6 @@ private:
 	/** LINEAR pad zvuka pjesme do 64 blokova (SimpleSoundInstance.forJukeboxSong, glasnoca 4 * 16) */
 	UPROPERTY(Transient)
 	TObjectPtr<USoundAttenuation> JukeboxAttenuation;
-
-	/** Predmeti na polici po polozaju police */
-	UPROPERTY(Transient)
-	TMap<FIntVector, TObjectPtr<AShelfItemsActor>> ShelfItemActors;
-
-	/** Stvorenje u kavezu po polozaju stvaratelja */
-	UPROPERTY(Transient)
-	TMap<FIntVector, TObjectPtr<ASpawnerDisplayActor>> SpawnerDisplays;
 
 	/** Minecraftov level.random za stvaratelje (polozaj, kasnjenje, pravila svjetla); test ga postavlja za ponovljive brojke */
 	FRandomStream SpawnerRandom;
@@ -1551,9 +1279,6 @@ private:
 	 */
 	FVector LastCreatureSpawnFeet = FVector::ZeroVector;
 
-
-	/** Posude koje se ljuljaju */
-	TSet<FIntVector> WobblingPots;
 
 	/** Gui.overlayMessageString i overlayMessageTime za "Now Playing" */
 	FString NowPlayingText;
@@ -1570,17 +1295,8 @@ private:
 	/** Obris modela u lokalnom prostoru bloka, bez zakreta stanja: vlastiti obris modela, obris bloka, kutija oko modela ili cijela celija */
 	FBox GetModelShape(const FBlockDefinition& Def, int32 ModelIndex) const;
 
-	/** Hrpa po roku */
-	TArray<FScheduledBlockTick> ScheduledTicks;
-	TSet<FScheduledTickKey> ScheduledTickKeys;
-	int64 NextScheduledTickOrder = 0;
-
-	/** Tickovi neucitanih chunkova; DueTick je ovdje preostali broj tickova */
-	TMap<FIntPoint, TArray<FScheduledBlockTick>> StashedBlockTicks;
-
-	/** Brojaci za voxel.ticktest */
-	int64 ScheduledTicksRun = 0;
-	int64 ScheduledTicksSkipped = 0;
+	/** Odgodeni tickovi blokova (Minecraftov LevelTicks) */
+	TPimplPtr<FBlockTickScheduler> BlockTicks;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AFallingBlock>> FallingBlocks;
@@ -1610,26 +1326,7 @@ private:
 	virtual void PlayJukeboxSong(const FIntVector& Pos, EItemType Record) override;
 	virtual void StopJukeboxSong(const FIntVector& Pos) override;
 	virtual void BlockEntityChanged(const FIntVector& Pos) override;
-	virtual int32 GetParticleCount(int32 Kind) const override { return BlockParticles[Kind].Num(); }
-
-	/** Jedan tick gibanja i starenja svih cestica. */
-	void StepBlockParticles();
-
-	/** Postavi instance cestica licem prema kameri; PartialTick 0..1 izgladuje gibanje izmedu tickova. */
-	void UpdateBlockParticleVisuals(float PartialTick);
-
-	void EnsureParticleComponents();
-
-	/** 0 = plamen, 1 = dim, 2 = iskra kostanog brasna (HAPPY_VILLAGER) */
-	TArray<FBlockParticle> BlockParticles[NumBlockParticleKinds];
-
-	UPROPERTY(Transient)
-	TObjectPtr<UInstancedStaticMeshComponent> ParticleComponents[8];  // NumBlockParticleKinds (UHT trazi broj)
-
-	UPROPERTY(Transient)
-	TObjectPtr<UStaticMesh> ParticleQuadMesh = nullptr;
-
-	FRandomStream ParticleRandom;
+	virtual int32 GetParticleCount(int32 Kind) const override;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialParameterCollection> BlockLightCollection = nullptr;
@@ -1639,33 +1336,19 @@ private:
 	/** Ima li blok barem jednu izloženu (vidljivu) stranu. Dno svijeta (Z<WorldMinZ) se tretira kao čvrsto. */
 	bool IsBlockExposed(FIntVector Pos) const;
 
-	/**
-	 * Isto sto IsBlockExposed, ali susjede unutar chunka cita izravno iz
-	 * Chunk.Blocks (bez lookupa u mapi chunkova) - vruca petlja ApplyChunkVisuals
-	 * prolazi svaki cvrsti blok chunka. Samo susjedi preko ruba chunka idu
-	 * kroz GetBlockTypeAt.
-	 */
-	bool IsBlockExposedInChunk(const FVoxelChunk& Chunk, const FIntVector& Local) const;
-
-	// === ISM INSTANCE (vizuali) ===
-
-	/**
-	 * Dohvati/kreiraj instance set tipa i modela u chunku (lazy: ISM komponenta
-	 * nastaje kad chunk prvi put dobije takav blok). nullptr ako tip nema mesh.
-	 */
-	FChunkInstanceSet* EnsureChunkInstanceSet(FVoxelChunk& Chunk, FBlockVisualKey Key, int32 DeepSection = INDEX_NONE);
+	// === ISM INSTANCE (vizuali, UVoxelChunkRenderer) ===
 
 	/** Dodaj instancu za poziciju (no-op ako vec postoji, chunk nije ucitan ili tip nema mesh). */
 	void AddBlockInstance(FIntVector Pos, EBlockType Type);
-
-	/** Batch dodavanje instanci jednog tipa i modela u jedan chunk (jedan AddInstances poziv) - za generaciju. */
-	void AddChunkInstancesBatch(FVoxelChunk& Chunk, FBlockVisualKey Key, const TArray<FIntVector>& Positions, int32 DeepSection = INDEX_NONE);
 
 	/** Ukloni instancu za poziciju (no-op ako ne postoji). Odrzava swap bookkeeping. */
 	void RemoveBlockInstance(FIntVector Pos);
 
 	/** Osiguraj vizual (instancu) za blok iz podataka ako nema ni instance ni actora. */
 	void EnsureBlockVisual(FIntVector Pos);
+
+	/** Prikaz celije nakon promjene vrste: promovirani actor se gradi iznova, instanca ide u set nove vrste */
+	void UpdateBlockVisual(const FIntVector& Pos, EBlockType Type);
 
 	// === [PERF] DIJAGNOSTIKA ===
 
@@ -1675,7 +1358,7 @@ private:
 	 * Megascans materijala) od skalirajućeg (spawn po bloku).
 	 * Rezultate sprema u BlockAssetCache pa se TryLoad NE poziva po bloku.
 	 * Idempotentno (bAssetCacheReady). ISM komponente se NE kreiraju ovdje
-	 * nego lazy po chunku (EnsureChunkInstanceSet).
+	 * nego lazy po chunku (UVoxelChunkRenderer).
 	 */
 	void BuildBlockAssetCache();
 

@@ -6,6 +6,7 @@
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "BlockParticleComponent.h"
 #include "CopperBlock.h"
 #include "BlockRegistry.h"
 
@@ -35,6 +36,7 @@ void AVoxelWorld::ChangeCopperBlock(const FIntVector& Pos, const FBlockDefinitio
 
 void AVoxelWorld::SpawnCopperParticles(const FIntVector& Pos, ECopperParticle Kind)
 {
+	FRandomStream& ParticleRandom = Particles->GetRandom();
 	// ParticleUtils.spawnParticlesOnBlockFaces: na svakoj od sest stranica UniformInt(3, 5) cestica. spawnParticleOnFace:
 	// srediste + 0.55 po normali stranice, po ostalim osima nasumicno -0.5..0.5; brzina (getRandomSpeedRanges, tri
 	// vrijednosti -0.5..0.5) samo po osima stranice
@@ -68,11 +70,12 @@ void AVoxelWorld::SpawnCopperParticles(const FIntVector& Pos, ECopperParticle Ki
 
 void AVoxelWorld::SpawnGlowParticle(ECopperParticle Kind, const FVector& Position, const FVector& Speed)
 {
+	FRandomStream& ParticleRandom = Particles->GetRandom();
 	// GlowParticle: SingleQuadParticle s trenjem 0.96, velicinom * 0.75, bez sudara; Particle(level, x, y, z, 0, 0, 0)
 	// izvuce nasumicnu brzinu koju provider zamijeni (setParticleSpeed). Vosak: vodoravno * 0.01 / 2, okomito * 0.01;
 	// struganje sve * 0.01. Trajanje 10 + nextInt(30) tickova. Boja po vrsti, struganje jedna od dvije.
-	EnsureParticleComponents();
-	RandomParticleVelocity(FVector::ZeroVector);
+	Particles->EnsureComponents();
+	Particles->RandomVelocity(FVector::ZeroVector);
 	FBlockParticle Particle;
 	Particle.QuadSize = 0.1f * (ParticleRandom.FRand() * 0.5f + 0.5f) * 2.f * 0.75f;
 	Particle.Position = Position;
@@ -91,5 +94,5 @@ void AVoxelWorld::SpawnGlowParticle(ECopperParticle Kind, const FVector& Positio
 		Particle.Velocity = FVector(Speed.X * 0.01 / 2.0, Speed.Y * 0.01 / 2.0, Speed.Z * 0.01);
 	}
 	Particle.Lifetime = 10 + ParticleRandom.RandHelper(30);
-	BlockParticles[GlowParticleKind].Add(Particle);
+	Particles->Add(GlowParticleKind, Particle);
 }

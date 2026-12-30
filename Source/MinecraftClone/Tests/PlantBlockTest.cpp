@@ -15,6 +15,7 @@
 #include "MinecraftClone.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "BlockParticleComponent.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -345,17 +346,14 @@ float FPlantBlockTest::Run(const TArray<FString>& Args)
 		const auto RunTrials = [&](EBlockType MossType, EBlockType Ground, int32 Trials, TMap<EBlockType, int32>& Plants, int32& Columns, int32& Outside, int32& Particles)
 		{
 			Columns = Outside = Particles = 0;
-			World->EnsureParticleComponents();
+			World->Particles->EnsureComponents();
 			for (int32 Trial = 0; Trial < Trials; Trial++)
 			{
 				Floor(Ground);
 				Set(Center, MossType);
-				for (TArray<FBlockParticle>& List : World->BlockParticles)
-				{
-					List.Reset();
-				}
+				World->Particles->Reset();
 				World->ApplyBoneMeal(Center);
-				Particles += World->BlockParticles[2].Num();
+				Particles += World->Particles->GetParticles(2).Num();
 				for (int32 X = -4; X <= 4; X++)
 				{
 					for (int32 Y = -4; Y <= 4; Y++)

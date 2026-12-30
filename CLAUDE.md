@@ -381,7 +381,13 @@ proces se nakon testova sam ugasi da se log flusha.
 
 | Class | Purpose |
 |-------|---------|
-| `AVoxelWorld` | World manager: chunk streaming (beskonačan svijet), per-chunk ISM vizuali, async generacija |
+| `AVoxelWorld` | Fasada svijeta (opći API: `GetBlockTypeAt`, `SetBlockType`, `PlaceBlockAt`...) i koordinator sustava ispod; `SetBlockType` i `UnloadChunk` redom zovu sustave |
+| `FVoxelChunkMap` / `FVoxelChunkStreamer` | Pohrana chunkova (Minecraftov ChunkMap: učitani, sačuvani izmijenjeni, generacija na workeru) i odluke streaminga po udaljenosti od igrača (`World/`) |
+| `FBlockLightEngine` / `FBlockTickScheduler` | Svjetlo blokova nad pohranom (BlockLightEngine) i odgođeni tickovi blokova (LevelTicks); svijet ih drži iza `TPimplPtr` |
+| `UVoxelChunkRenderer` | Prikaz chunkova: ISM instance površine i odsječaka podzemlja po chunku (`FChunkRenderData`), pogodak -> ćelija (`ResolveHit`) |
+| `UVoxelWaterComponent` | More: ploha i navigacija mora po chunku, pogled ispod vode, kutija za plivanje, `[WATER]` dijagnostika |
+| `UBlockParticleComponent` | Čestice blokova (Minecraftov ParticleEngine): gibanje i prikaz; koji blok ih ispušta odlučuje `animateTick` svijeta |
+| `UBlockEntityRenderDispatcher` | Prikaz sadržaja blokova (`Blocks/BlockEntityRenderers.h`): renderer po vrsti (znak, polica, stvaratelj, škrinja, zvono, posuda) |
 | `UVoxelWorldSubsystem` | Pristup svijetu: `UVoxelWorldSubsystem::GetVoxelWorld(this)` umjesto pretrage actora; `GetLevel` daje isti svijet kroz sučelje `IVoxelLevelAccessor`/`IVoxelLevelReader` (`VoxelLevel.h`, Minecraftovi LevelAccessor i LevelReader). Registar svijet dohvati jednom (`GetRegistry()`) |
 | `UBlockRegistry` | Podaci igre iz `Content/Data` (GameInstanceSubsystem): učita ih u kataloge `FBlockCatalog`, `FItemCatalog`, `FSoundCatalog`, `FBiomeCatalog`, `FLootTableCatalog` i `FEntityTypeCatalog` i fasada je nad njima (`GetBlockDefinition`, `GetItemDefinition`, `GetEntityType`...; cijeli katalog `GetBlocks()`, `GetItems()`...), sve po const referenci |
 | `UItemRenderCache` | Prikaz predmeta (GameInstanceSubsystem): ikona, materijal bloka za ruku, materijal slike, ekstrudirani meshevi, slike napinjanja i strijele u letu; svaki asset se učita jednom |

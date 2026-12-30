@@ -3,6 +3,7 @@
 // SignBlockEntity, DyeItem i AbstractSignRenderer. Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "VoxelChunkRenderer.h"
 #include "MinecraftCloneSettings.h"
 #include "BlockModel.h"
 #include "BlockRegistry.h"
@@ -15,18 +16,6 @@
 #include "MinecraftClone.h"
 
 using namespace VoxelGrid;
-
-namespace
-{
-	/** Zakret oko Minecraftove osi y (gore), desno pravilo kao Axis.YP.rotationDegrees */
-	FVector3f RotateMcY(const FVector3f& V, float Degrees)
-	{
-		const float Rad = FMath::DegreesToRadians(Degrees);
-		const float C = FMath::Cos(Rad);
-		const float S = FMath::Sin(Rad);
-		return FVector3f(V.X * C + V.Z * S, V.Y, -V.X * S + V.Z * C);
-	}
-}
 
 FSignBlockEntity* AVoxelWorld::GetSignData(const FIntVector& Pos, bool bCreate)
 {
@@ -109,114 +98,3 @@ bool AVoxelWorld::SetSignText(const FIntVector& Pos, bool bFront, const TArray<F
 	return true;
 }
 
-ASignTextActor* AVoxelWorld::GetSignTextActor(const FIntVector& Pos) const
-{
-	const TObjectPtr<ASignTextActor>* Actor = SignTextActors.Find(Pos);
-	return Actor && IsValid(*Actor) ? Actor->Get() : nullptr;
-}
-
-void AVoxelWorld::BuildSignTextQuads(const FBlockDefinition& Def, uint16 State, const FSignText& Text, bool bFront, TArray<FBlockModelQuad>& Out) const
-{
-	// AbstractSignRenderer.renderSignText: translateSign (pomak, zakret -getYRotationDegrees,
-	// pomak), za straznju stranu pola kruga, pa translate(TEXT_OFFSET) i scale(s, -s, s).
-	// Redak i: x = -sirina / 2, y = i * visina retka - 4 * visina retka / 2 (cijeli brojevi).
-	const FSignTextParams& Params = Def.Sign;
-	const float Yaw = Def.GetStateBakedYaw(State);
-	const float S = Params.TextScale;
-	const auto ToCell = [&](float X, float Y)
-	{
-		FVector3f P = FVector3f(X * S, -Y * S, 0.f) + Params.TextOffset;
-		if (!bFront)
-		{
-			P = RotateMcY(P, 180.f);
-		}
-		P = RotateMcY(P + Params.RenderOffset, -Yaw) + Params.RenderOrigin;
-		return P * 16.f;
-	};
-	const FVector3f Normal = RotateMcY(RotateMcY(FVector3f(0.f, 0.f, 1.f), bFront ? 0.f : 180.f), -Yaw);
-
-	const FMinecraftFont& Font = FMinecraftFont::Get();
-	const FColor Color = Text.GetRenderColor();
-	const int32 Half = 4 * Params.LineHeight / 2;
-	for (int32 Line = 0; Line < FSignText::NumLines; Line++)
-	{
-		const FString& String = Text.Lines[Line];
-		float Pen = (float)(-Font.GetWidth(String) / 2);
-		const float Y = (float)(Line * Params.LineHeight - Half);
-		for (const TCHAR Char : String)
-		{
-			if (const FMinecraftGlyph* Glyph = Font.FindGlyph(Char))
-			{
-				FBlockModelQuad Quad;
-				Quad.Positions[0] = ToCell(Pen, Y + Glyph->Top);
-				Quad.Positions[1] = ToCell(Pen + Glyph->Right, Y + Glyph->Top);
-				Quad.Positions[2] = ToCell(Pen + Glyph->Right, Y + Glyph->Bottom);
-				Quad.Positions[3] = ToCell(Pen, Y + Glyph->Bottom);
-				Quad.UVs[0] = Glyph->UV;
-				Quad.UVs[1] = Glyph->UV + FVector2f(Glyph->CellSize.X, 0.f);
-				Quad.UVs[2] = Glyph->UV + Glyph->CellSize;
-				Quad.UVs[3] = Glyph->UV + FVector2f(0.f, Glyph->CellSize.Y);
-				Quad.Normal = Normal;
-				Quad.Color = Color;
-				Out.Add(Quad);
-			}
-			Pen += Font.GetAdvance(Char);
-		}
-	}
-}
-
-void AVoxelWorld::UpdateSignText(const FIntVector& Pos)
-{
-	const TUniquePtr<FBlockEntity>* Found = BlockEntities.Find(Pos);
-	const FSignBlockEntity* Entity = Found ? CastBlockEntity<FSignBlockEntity>(Found->Get()) : nullptr;
-	const FVoxelChunk* Chunk = FindChunk(GridToChunk(Pos));
-	const bool bShow = Registry && Chunk && Chunk->bVisualsBuilt && Entity && Entity->Type == GetBlockTypeAt(Pos)
-		&& (Entity->Front.HasMessage() || Entity->Back.HasMessage());
-	TObjectPtr<ASignTextActor>* Existing = SignTextActors.Find(Pos);
-	ASignTextActor* Actor = Existing && IsValid(*Existing) ? Existing->Get() : nullptr;
-	if (!bShow)
-	{
-		if (Actor)
-		{
-			Actor->Destroy();
-		}
-		SignTextActors.Remove(Pos);
-		return;
-	}
-	if (!Actor)
-	{
-		FActorSpawnParameters Params;
-		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		Actor = GetWorld()->SpawnActor<ASignTextActor>(ASignTextActor::StaticClass(), FTransform(GridToWorld(Pos.X, Pos.Y, Pos.Z)), Params);
-		if (!Actor)
-		{
-			return;
-		}
-		SignTextActors.Add(Pos, Actor);
-	}
-
-	const uint16 State = GetBlockStateAt(Pos);
-	const FBlockDefinition* Def = Registry->GetBlockDefinition(Entity->Type);
-	FBlockModel Model;
-	Model.TextureSize = FMinecraftFont::Get().GetAtlasSize();
-	if (Def && Def->Sign.bValid)
-	{
-		BuildSignTextQuads(*Def, State, Entity->Front, true, Model.Quads);
-		BuildSignTextQuads(*Def, State, Entity->Back, false, Model.Quads);
-	}
-	static TWeakObjectPtr<UMaterialInterface> Material;
-	if (!Material.IsValid())
-	{
-		Material = GetDefault<UMinecraftCloneSettings>()->SignTextMaterial.LoadSynchronous();
-		if (!Material.IsValid())
-		{
-			UE_LOG(LogVoxelBlocks, Error, TEXT("SignText: nema %s - pokreni Tools > MinecraftClone > Import Block Textures"),
-				*GetDefault<UMinecraftCloneSettings>()->SignTextMaterial.ToString());
-		}
-	}
-	UStaticMesh* Mesh = Model.Quads.Num() > 0
-		? BlockModel::BuildStaticMesh(Actor, TEXT("SignText"), Model, Material.Get(), FBox(FVector(-1.f), FVector(1.f)), BlockSize)
-		: nullptr;
-	Actor->SetTextMesh(Mesh);
-	Actor->GlyphCount = Model.Quads.Num();
-}

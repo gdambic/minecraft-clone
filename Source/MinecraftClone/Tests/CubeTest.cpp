@@ -17,6 +17,7 @@
 #include "Serialization/JsonSerializer.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "LootTable.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;

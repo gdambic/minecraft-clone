@@ -10,6 +10,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "MinecraftClone.h"
 #include "VoxelWorld.h"
+#include "VoxelChunkRenderer.h"
 
 using namespace VoxelGrid;
 
@@ -110,15 +111,13 @@ float FFlyTest::Run(const TArray<FString>& Args)
 			}
 			const int32 VisualRadius = World->VisualRadius;
 			const FIntPoint Center = GridToChunk(World->WorldToGrid(P->GetActorLocation()));
-			const FVoxelChunk* Under = World->FindChunk(Center);
-			const bool bUnderBuilt = Under && Under->bVisualsBuilt;
+			const bool bUnderBuilt = World->Renderer->HasVisuals(Center);
 			int32 Unbuilt = 0;
 			for (int32 DY = -VisualRadius; DY <= VisualRadius; ++DY)
 			{
 				for (int32 DX = -VisualRadius; DX <= VisualRadius; ++DX)
 				{
-					const FVoxelChunk* C = World->FindChunk(Center + FIntPoint(DX, DY));
-					Unbuilt += (C && C->bVisualsBuilt) ? 0 : 1;
+					Unbuilt += World->Renderer->HasVisuals(Center + FIntPoint(DX, DY)) ? 0 : 1;
 				}
 			}
 			StreamSamples++;

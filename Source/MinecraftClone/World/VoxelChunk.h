@@ -5,7 +5,6 @@
 #include "BiomeDefinition.h"
 
 class UInstancedStaticMeshComponent;
-class UProceduralMeshComponent;
 
 /**
  * Konstante i koordinatni helperi chunk sustava (vidi Docs/PLAN_Chunks.md).
@@ -174,7 +173,7 @@ struct FChunkInstanceSet
 	TArray<FIntVector> InstanceToGrid;
 };
 
-/** Podaci izmijenjenog chunka sacuvani pri unloadu (AVoxelWorld::RetainedModifiedChunks). */
+/** Podaci izmijenjenog chunka sacuvani pri unloadu (FVoxelChunkMap). */
 struct FRetainedChunkData
 {
 	TArray<EBlockType> Blocks;
@@ -203,8 +202,8 @@ struct FCompletedChunkData
 };
 
 /**
- * Jedan chunk: izvor istine (Blocks) + vizuali (InstanceSets).
- * Zivi u AVoxelWorld::Chunks; nikad ne postoji bez unosa u toj mapi.
+ * Jedan chunk: podaci (vrste, stanja, svjetlo, biomi). Prikaz je u UVoxelChunkRenderer (FChunkRenderData).
+ * Zivi u FVoxelChunkMap; nikad ne postoji bez unosa u njoj.
  */
 struct FVoxelChunk
 {
@@ -234,36 +233,6 @@ struct FVoxelChunk
 	 */
 	TArray<uint8> Biomes;
 
-	/**
-	 * Vizuali povrsine - ISM set SAMO za tipove prisutne u chunku (lazy
-	 * kreiranje). Sadrze izlozene blokove na ili iznad DeepThreshold stupca.
-	 */
-	TMap<FBlockVisualKey, FChunkInstanceSet> InstanceSets;
-
-	/**
-	 * Vizuali podzemlja po odsjeccima visine (SectionsPerChunk elemenata, prazno
-	 * dok nijedan nije izgraden): izlozeni blokovi ISPOD DeepThreshold stupca.
-	 * Odsjecak se gradi tek kad mu se igrac priblizi i uklanja kad se udalji,
-	 * jer se spilja daleko od igraca ne moze ni vidjeti ni dotaknuti.
-	 */
-	TArray<TMap<FBlockVisualKey, FChunkInstanceSet>> DeepSets;
-
-	/** Bit po odsjecku: jesu li njegovi vizuali podzemlja izgradeni. */
-	uint32 DeepBuiltMask = 0;
-
-	/**
-	 * Po stupcu (ColumnIndex): Z ispod kojeg je blok "podzemlje" = najniza
-	 * povrsina stupca i njegova 4 susjeda umanjena za SurfaceVisualDepth.
-	 * Racuna se pri izgradnji vizuala povrsine; prazno prije toga.
-	 */
-	TArray<int16> DeepThreshold;
-
-	/** Ploha mora nad stupcima s vodom (Docs/PLAN_Water.md); nullptr = chunk nema mora. Zivi kao InstanceSets. */
-	TObjectPtr<UProceduralMeshComponent> WaterMesh = nullptr;
-
-	/** Kutije koje stupce mora upisu u navmesh kao UNavArea_Water (faza 5). Zive kao WaterMesh. */
-	TArray<TObjectPtr<class UBoxComponent>> WaterNavBoxes;
-
 	/** Je li igrac mijenjao chunk - odreduje cuva li se sadrzaj pri unloadu (plan 3.1). */
 	bool bModified = false;
 
@@ -274,9 +243,6 @@ struct FVoxelChunk
 	 */
 	uint32 RandomTickMask = 0;
 	bool bRandomTickMaskValid = false;
-
-	/** Jesu li instance izgradene (chunk je u visual ringu). */
-	bool bVisualsBuilt = false;
 
 	/**
 	 * Redni broj async zahtjeva generacije (plan, rizik 6): rezultat s workera

@@ -3,6 +3,8 @@
 // SpawnerBlockEntity.cpp. Procitano iz bytecodea 1.21.11.
 
 #include "VoxelWorld.h"
+#include "VoxelChunkRenderer.h"
+#include "BlockParticleComponent.h"
 #include "GameClockSubsystem.h"
 #include "BlockRegistry.h"
 #include "CreatureBase.h"
@@ -204,6 +206,7 @@ bool AVoxelWorld::SpawnCreature(FName Entity, const FVector& Feet, float McYaw)
 
 void AVoxelWorld::PlaySpawnerSpawnEffects(const FIntVector& Pos, const FVector& Feet, FName Entity)
 {
+	FRandomStream& ParticleRandom = Particles->GetRandom();
 	SpawnerSpawnedCount++;
 	// levelEvent 2004: 20 dima i plamena u kocki 2 x 2 x 2 oko sredine stvaratelja
 	for (int32 Index = 0; Index < GSpawnerSpawnParticles; Index++)
@@ -224,6 +227,7 @@ void AVoxelWorld::PlaySpawnerSpawnEffects(const FIntVector& Pos, const FVector& 
 
 void AVoxelWorld::SpawnPoofParticles(const FVector& Feet, const FEntityTypeDefinition& Type)
 {
+	FRandomStream& ParticleRandom = Particles->GetRandom();
 	// LivingEntity.makePoofParticles: brzina nextGaussian * 0.02, mjesto getRandomX(1), getRandomY, getRandomZ(1)
 	// umanjeno za brzinu * 10
 	for (int32 Index = 0; Index < GPoofParticles; Index++)
@@ -239,6 +243,7 @@ void AVoxelWorld::SpawnPoofParticles(const FVector& Feet, const FEntityTypeDefin
 
 void AVoxelWorld::SpawnPoofParticle(const FVector& Position, const FVector& Velocity)
 {
+	FRandomStream& ParticleRandom = Particles->GetRandom();
 	// ExplodeParticle: gravitacija -0.1, trenje 0.9, brzina + (r * 2 - 1) * 0.05, siva r * 0.3 + 0.7, velicina
 	// 0.1 * (r * r * 6 + 1), trajanje 16 / (r * 0.8 + 0.2) + 2, slicice dima po starosti (poof.json = smoke.json)
 	FBlockParticle Particle;
@@ -254,41 +259,6 @@ void AVoxelWorld::SpawnPoofParticle(const FVector& Position, const FVector& Velo
 	Particle.bGrowIn = false;
 	Particle.Position = Position;
 	Particle.PreviousPosition = Position;
-	BlockParticles[SmokeParticleKind].Add(Particle);
+	Particles->Add(SmokeParticleKind, Particle);
 }
 
-void AVoxelWorld::UpdateSpawnerDisplay(const FIntVector& Pos)
-{
-	const TUniquePtr<FBlockEntity>* Found = BlockEntities.Find(Pos);
-	const FSpawnerBlockEntity* Entity = Found ? CastBlockEntity<FSpawnerBlockEntity>(Found->Get()) : nullptr;
-	const FVoxelChunk* Chunk = FindChunk(GridToChunk(Pos));
-	const FEntityTypeDefinition* Type = Entity && !Entity->Spawner.Entity.IsNone() ? GetEntityType(Entity->Spawner.Entity) : nullptr;
-	const TSubclassOf<ACreatureBase> Class = Type ? GetCreatureClass(Entity->Spawner.Entity) : nullptr;
-	const bool bShow = Chunk && Chunk->bVisualsBuilt && Entity && Entity->Type == GetBlockTypeAt(Pos) && Class;
-	TObjectPtr<ASpawnerDisplayActor>* Existing = SpawnerDisplays.Find(Pos);
-	ASpawnerDisplayActor* Actor = Existing && IsValid(*Existing) ? Existing->Get() : nullptr;
-	if (!bShow)
-	{
-		if (Actor)
-		{
-			Actor->Destroy();
-		}
-		SpawnerDisplays.Remove(Pos);
-		return;
-	}
-	if (!Actor)
-	{
-		FActorSpawnParameters Params;
-		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		Actor = GetWorld()->SpawnActor<ASpawnerDisplayActor>(ASpawnerDisplayActor::StaticClass(), FTransform(GridToWorld(Pos.X, Pos.Y, Pos.Z)), Params);
-		if (!Actor)
-		{
-			return;
-		}
-		SpawnerDisplays.Add(Pos, Actor);
-	}
-	if (Actor->GetEntity() != Entity->Spawner.Entity)
-	{
-		Actor->SetCreature(Entity->Spawner.Entity, Class, Type->Width, Type->Height, BlockSize);
-	}
-}

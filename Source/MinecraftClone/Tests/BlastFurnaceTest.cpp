@@ -21,6 +21,7 @@
 #include "Pig.h"
 #include "Sheep.h"
 #include "VoxelWorld.h"
+#include "BlockParticleComponent.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -311,22 +312,22 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 		Step(BlastPos, *Blast, 1);
 		Fill(SmokerPos, *Smoker, EItemType::Porkchop, 1, EItemType::Coal, 1);
 		Step(SmokerPos, *Smoker, 1);
-		const int32 FlamesBefore = World->BlockParticles[0].Num();
-		const int32 SmokeBefore = World->BlockParticles[1].Num();
+		const int32 FlamesBefore = World->Particles->GetParticles(0).Num();
+		const int32 SmokeBefore = World->Particles->GetParticles(1).Num();
 		bool bBlastPlace = true;
 		for (int32 i = 0; i < 20; i++)
 		{
 			World->AnimateBlock(BlastPos);
-			const FVector Where = World->BlockParticles[1].Last().Position;
+			const FVector Where = World->Particles->GetParticles(1).Last().Position;
 			bBlastPlace &= FMath::IsNearlyEqual(Where.X, BlastPos.X - 0.52, 0.001) && FMath::Abs(Where.Y - BlastPos.Y) <= 0.3001
 				&& Where.Z >= BlastPos.Z - 0.5001 && Where.Z <= BlastPos.Z - 0.5 + 9.0 / 16.0 + 0.0001;
 		}
-		const int32 BlastFlames = World->BlockParticles[0].Num() - FlamesBefore;
-		const int32 BlastSmoke = World->BlockParticles[1].Num() - SmokeBefore;
+		const int32 BlastFlames = World->Particles->GetParticles(0).Num() - FlamesBefore;
+		const int32 BlastSmoke = World->Particles->GetParticles(1).Num() - SmokeBefore;
 		const bool bSmokerAnimated = World->AnimateBlock(SmokerPos);
-		const FVector SmokerWhere = World->BlockParticles[1].Last().Position;
+		const FVector SmokerWhere = World->Particles->GetParticles(1).Last().Position;
 		const bool bSmokerPlace = SmokerWhere.Equals(FVector(SmokerPos.X, SmokerPos.Y, SmokerPos.Z + 0.6), 0.001);
-		const int32 SmokerFlames = World->BlockParticles[0].Num() - FlamesBefore - BlastFlames;
+		const int32 SmokerFlames = World->Particles->GetParticles(0).Num() - FlamesBefore - BlastFlames;
 		float Volume = 0.f, Pitch = 0.f;
 		const bool bSounds = Registry->GetEventSound(TEXT("block.blastfurnace.fire_crackle"), Volume, Pitch) != nullptr
 			&& Registry->GetEventSound(TEXT("block.smoker.smoke"), Volume, Pitch) != nullptr;
@@ -334,8 +335,8 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 			FString::Printf(TEXT("cestice: visoka pec u 20 poziva plamena %d (0), dima %d (20) %s; dimilica dim na %.2f iznad sredine celije (0.60), plamena %d (0); zvukovi %s"),
 				BlastFlames, BlastSmoke, bBlastPlace ? TEXT("na prednjoj stranici") : TEXT("NA KRIVOM MJESTU"), SmokerWhere.Z - SmokerPos.Z,
 				SmokerFlames, bSounds ? TEXT("postoje") : TEXT("NEDOSTAJU (Import Block Sounds)")));
-		World->BlockParticles[0].SetNum(FlamesBefore);
-		World->BlockParticles[1].SetNum(SmokeBefore);
+		World->Particles->GetParticles(0).SetNum(FlamesBefore);
+		World->Particles->GetParticles(1).SetNum(SmokeBefore);
 	}
 
 	// 9. Tablice plijena stvorenja (20000 izvlacenja s istim sjemenom): svinja 1-3 svinjetine, ovca 1-2 ovcetine i vuna svoje boje

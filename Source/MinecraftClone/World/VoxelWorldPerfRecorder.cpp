@@ -2,6 +2,10 @@
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "ChunkGenerator.h"
+#include "VoxelChunkMap.h"
+#include "VoxelChunkRenderer.h"
+#include "VoxelWaterComponent.h"
 #include "VoxelWorldSubsystem.h"
 #include "BlockMiningComponent.h"
 #include "CreatureBase.h"
@@ -55,18 +59,18 @@ void AVoxelWorld::RecordPerfFrame(float DeltaSeconds)
 		const UBlockMiningComponent* Mining = FirstPerson ? FirstPerson->GetMiningComponent() : nullptr;
 		Perf.Flags = (FirstPerson && FirstPerson->IsCreativeFlying() ? (uint8)EPerfFlag::Flying : 0)
 			| (Movement && Movement->IsFalling() ? (uint8)EPerfFlag::Falling : 0)
-			| (bPlayerSwimming ? (uint8)EPerfFlag::Swimming : 0)
-			| (bUnderwaterActive ? (uint8)EPerfFlag::CameraUnderwater : 0)
+			| (Water->IsPlayerSwimming() ? (uint8)EPerfFlag::Swimming : 0)
+			| (Water->IsCameraUnderwater() ? (uint8)EPerfFlag::CameraUnderwater : 0)
 			| (Mining && Mining->IsMining() ? (uint8)EPerfFlag::Mining : 0);
 	}
 
 	// Chunkovi: ucitani, u generaciji, s podacima koji cekaju vizuale
-	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : Chunks)
+	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : *ChunkMap)
 	{
 		const FVoxelChunk& Chunk = *Pair.Value;
 		Perf.ChunksLoaded++;
 		Perf.ChunksGenerating += Chunk.State == EChunkState::Generating ? 1 : 0;
-		Perf.ChunksAwaitingVisuals += Chunk.State == EChunkState::DataReady && !Chunk.bVisualsBuilt ? 1 : 0;
+		Perf.ChunksAwaitingVisuals += Chunk.State == EChunkState::DataReady && !Renderer->HasVisuals(Chunk.Coord) ? 1 : 0;
 	}
 
 	// Jednom u sekundi: instance svih chunkova, stvorenja i dropovi
@@ -75,9 +79,9 @@ void AVoxelWorld::RecordPerfFrame(float DeltaSeconds)
 	{
 		PerfSlowSampleTimer = 0.f;
 		Perf.Instances = 0;
-		for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : Chunks)
+		for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : *ChunkMap)
 		{
-			Perf.Instances += CountChunkInstances(*Pair.Value, true, true);
+			Perf.Instances += Renderer->CountInstances(Pair.Key, true, true);
 		}
 		Perf.Creatures = 0;
 		for (TActorIterator<ACreatureBase> It(GetWorld()); It; ++It)
@@ -124,7 +128,7 @@ void AVoxelWorld::RunPerfProbe(const FIntVector& Target, float Yaw, float Pitch,
 	GetWorldTimerManager().SetTimer(MoveHandle, FTimerDelegate::CreateWeakLambda(this, [this, Target, Yaw, Pitch, SettleSeconds, MeasureSeconds]()
 		{
 			// Najbliza celija zraka (spilja ili iznad terena) s dvije slobodne celije, da igrac lebdi, a ne stoji u kamenu
-			const FChunkGenParams& Params = CachedGenParams;
+			const FChunkGenParams& Params = ChunkMap->GetGenParams();
 			const auto IsOpen = [&Params](const FIntVector& P)
 			{
 				return P.Z > FChunkGenerator::GetTerrainHeight(Params, P.X, P.Y) || FChunkGenerator::IsCaveCell(Params, P.X, P.Y, P.Z);

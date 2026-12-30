@@ -3,6 +3,7 @@
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "BlockEntityRenderers.h"
 #include "MinecraftCloneSettings.h"
 #include "Block.h"
 #include "GameClockSubsystem.h"
@@ -99,7 +100,7 @@ int32 AVoxelWorld::TickBlockEntities()
 		TUniquePtr<FBlockEntity> Orphan;
 		BlockEntities.RemoveAndCopyValue(Pos, Orphan);
 		Orphan->SetRemoved(*this, Pos);
-		DirtyBlockEntityDisplays.Add(Pos);
+		BlockEntityRenderers->MarkDirty(Pos);
 	}
 	return Ticked;
 }
@@ -117,12 +118,12 @@ void AVoxelWorld::RemoveBlockEntityAt(const FIntVector& Pos, bool bDropContents)
 		Data->PreRemoveSideEffects(*this, Pos);
 	}
 	Data->SetRemoved(*this, Pos);
-	DirtyBlockEntityDisplays.Add(Pos);
+	BlockEntityRenderers->MarkDirty(Pos);
 }
 
 void AVoxelWorld::BlockEntityChanged(const FIntVector& Pos)
 {
-	DirtyBlockEntityDisplays.Add(Pos);
+	BlockEntityRenderers->MarkDirty(Pos);
 }
 
 void AVoxelWorld::MarkBlockEntityDisplaysInChunk(const FIntPoint& Coord)
@@ -131,7 +132,7 @@ void AVoxelWorld::MarkBlockEntityDisplaysInChunk(const FIntPoint& Coord)
 	{
 		if (GridToChunk(Pair.Key) == Coord)
 		{
-			DirtyBlockEntityDisplays.Add(Pair.Key);
+			BlockEntityRenderers->MarkDirty(Pair.Key);
 		}
 	}
 }
@@ -147,7 +148,7 @@ void AVoxelWorld::UnloadBlockEntitiesInChunk(const FIntPoint& Coord)
 			continue;
 		}
 		Pair.Value->SetRemoved(*this, Pair.Key);
-		DirtyBlockEntityDisplays.Add(Pair.Key);
+		BlockEntityRenderers->MarkDirty(Pair.Key);
 		// Stanja koja prate prikaz (podignut poklopac, ljuljanje; nisu Minecraftova) vrate se bez animacije, samo u
 		// podacima chunka koji odlazi
 		const EBlockType Type = GetBlockTypeAt(Pair.Key);
@@ -169,35 +170,6 @@ void AVoxelWorld::UnloadBlockEntitiesInChunk(const FIntPoint& Coord)
 		if (State != Before)
 		{
 			SetBlockData(Pair.Key, Type, /*bMarkModified=*/true, State);
-		}
-	}
-}
-
-void AVoxelWorld::UpdateBlockEntityDisplays()
-{
-	if (DirtyBlockEntityDisplays.Num() > 0)
-	{
-		const TArray<FIntVector> Dirty = DirtyBlockEntityDisplays.Array();
-		DirtyBlockEntityDisplays.Reset();
-		for (const FIntVector& Pos : Dirty)
-		{
-			UpdateSignText(Pos);
-			UpdateShelfItems(Pos);
-			UpdateSpawnerDisplay(Pos);
-			UpdateChestLid(Pos);
-			UpdateBellBody(Pos);
-			UpdatePotWobble(Pos);
-		}
-	}
-	// SpawnerRenderState.spin = lerp(partial, oSpin, spin) * 10
-	const double Partial = Clock ? Clock->GetPartialTick() : 0.f;
-	for (const TPair<FIntVector, TObjectPtr<ASpawnerDisplayActor>>& Pair : SpawnerDisplays)
-	{
-		const TUniquePtr<FBlockEntity>* Found = BlockEntities.Find(Pair.Key);
-		const FSpawnerBlockEntity* Entity = Found ? CastBlockEntity<FSpawnerBlockEntity>(Found->Get()) : nullptr;
-		if (Entity && IsValid(Pair.Value))
-		{
-			Pair.Value->SetSpinDegrees((float)(FMath::Lerp(Entity->Spawner.OSpin, Entity->Spawner.Spin, Partial) * 10.0));
 		}
 	}
 }
@@ -233,4 +205,9 @@ void AVoxelWorld::PlayFurnaceCrackle(const FIntVector& Pos)
 	USoundBase* Sound = FurnaceCrackleSounds[FMath::RandHelper(FurnaceCrackleSounds.Num())];
 	UGameplayStatics::PlaySoundAtLocation(this, Sound, WorldLocation, 1.0f, 1.0f, 0.0f,
 		Registry ? Registry->GetBlockSoundAttenuation() : nullptr);
+}
+
+void AVoxelWorld::UpdateBlockEntityDisplays()
+{
+	BlockEntityRenderers->Update(Clock ? Clock->GetPartialTick() : 0.f);
 }

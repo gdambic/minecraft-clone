@@ -12,6 +12,7 @@
 #include "FirstPersonCharacter.h"
 #include "MinecraftClone.h"
 #include "VoxelWorld.h"
+#include "BlockParticleComponent.h"
 
 using namespace VoxelGrid;
 namespace BSP = BlockStateProperties;
@@ -276,14 +277,14 @@ float FCopperShapeTest::Run(const TArray<FString>& Args)
 		const FString Placed = Name(World->GetBlockTypeAt(Floor + Up)) + TEXT(", ") + Name(World->GetBlockTypeAt(Wall + FIntVector(-1, 0, 0))) + TEXT(" ")
 			+ Property(Wall + FIntVector(-1, 0, 0), TEXT("facing"));
 		const int32 Light = World->GetBlockLightAt(Floor + Up);
-		const int32 FlameBefore = World->BlockParticles[0].Num();
-		const int32 CopperBefore = World->BlockParticles[CopperFlameParticleKind].Num();
-		const int32 SmokeBefore = World->BlockParticles[SmokeParticleKind].Num();
+		const int32 FlameBefore = World->Particles->GetParticles(0).Num();
+		const int32 CopperBefore = World->Particles->GetParticles(CopperFlameParticleKind).Num();
+		const int32 SmokeBefore = World->Particles->GetParticles(SmokeParticleKind).Num();
 		World->AnimateBlock(Floor + Up);
 		World->AnimateBlock(Wall + FIntVector(-1, 0, 0));
-		const int32 Flames = World->BlockParticles[0].Num() - FlameBefore;
-		const int32 CopperFlames = World->BlockParticles[CopperFlameParticleKind].Num() - CopperBefore;
-		const int32 Smoke = World->BlockParticles[SmokeParticleKind].Num() - SmokeBefore;
+		const int32 Flames = World->Particles->GetParticles(0).Num() - FlameBefore;
+		const int32 CopperFlames = World->Particles->GetParticles(CopperFlameParticleKind).Num() - CopperBefore;
+		const int32 Smoke = World->Particles->GetParticles(SmokeParticleKind).Num() - SmokeBefore;
 		ClearAll();
 		Check(bFloor && bWall && Placed == TEXT("CopperTorch, CopperWallTorch west") && Light == 14 && Flames == 0 && CopperFlames == 2 && Smoke == 2,
 			FString::Printf(TEXT("baklja: %s (CopperTorch, CopperWallTorch west), svjetlo %d (14), zeleni plamen %d (2), obicni %d (0), dim %d (2)"),

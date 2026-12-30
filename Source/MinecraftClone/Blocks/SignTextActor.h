@@ -12,7 +12,7 @@ class UBlockLightReceiverComponent;
  * Tekst jednog znaka u svijetu (Docs/PLAN_AllBlocks.md, dio 4f2): mesh slova obje strane u
  * materijalu M_SignText. Stoji u sredistu celije znaka, pa mu svjetlo baklji daje
  * UBlockLightReceiverComponent iz te celije, kao Minecraftov packedLight znaka.
- * Stvara ga i brise AVoxelWorld::UpdateSignText.
+ * Stvara ga i brise FSignRenderer (BlockEntityRenderers.h).
  */
 UCLASS(NotBlueprintable)
 class MINECRAFTCLONE_API ASignTextActor : public AActor

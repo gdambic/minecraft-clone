@@ -17,6 +17,9 @@
 #include "SpawnerDisplayActor.h"
 #include "VoxelConstants.h"
 #include "VoxelWorld.h"
+#include "LootTable.h"
+#include "BlockEntityRenderers.h"
+#include "BlockParticleComponent.h"
 #include "GameClockSubsystem.h"
 
 using namespace VoxelGrid;
@@ -66,7 +69,7 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		const FBox Box = World->GetCharacterBox(Character);
 		return FVector(Box.GetCenter().X, Box.GetCenter().Y, Box.Min.Z);
 	};
-	const auto Particles = [World](int32 Kind) { return World->BlockParticles[Kind].Num(); };
+	const auto Particles = [World](int32 Kind) { return World->Particles->GetParticles(Kind).Num(); };
 	// Ovce i zombi koje svijet stvori na startu nisu dio testa
 	for (const TSubclassOf<ACreatureBase>& Class : { SheepClass, ZombieCreature })
 	{
@@ -76,7 +79,7 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		}
 	}
 	World->SpawnerRandom.Initialize(7);
-	World->ParticleRandom.Initialize(11);
+	World->Particles->GetRandom().Initialize(11);
 
 	// 1. Podaci iz jara: cvrstoca 5 (kopanje 7.5 s), krampa, ne sakriva susjede, svjetlo prolazi, bez plijena; jaja
 	{
@@ -149,10 +152,10 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 		World->UpdateBlockEntityDisplays();
 		Check(World->SpawnerSpawnedCount == SpawnedBefore && Entity->Spawner.SpawnDelay >= 200 && Entity->Spawner.SpawnDelay < 800
-			&& Particles(SmokeParticleKind) == SmokeBefore && !World->SpawnerDisplays.Contains(S),
+			&& Particles(SmokeParticleKind) == SmokeBefore && !World->BlockEntityRenderers->GetSpawners().GetActor(S),
 			FString::Printf(TEXT("prazan nakon 21 ticka: stvoreno %d (0), kasnjenje %d (200-799), novih cestica %d (0), prikaz %s (nema)"),
 				World->SpawnerSpawnedCount - SpawnedBefore, Entity->Spawner.SpawnDelay, Particles(SmokeParticleKind) - SmokeBefore,
-				World->SpawnerDisplays.Contains(S) ? TEXT("ima") : TEXT("nema")));
+				World->BlockEntityRenderers->GetSpawners().GetActor(S) ? TEXT("ima") : TEXT("nema")));
 	}
 
 	// 3. Jaje zombija na stvaratelju zada vrstu i potrosi se; kasnjenje se ne mijenja. Kamen nije jaje.
@@ -281,7 +284,7 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 		}
 		Entity = CastBlockEntity<FSpawnerBlockEntity>(World->GetBlockEntity(S, false));
 		World->UpdateBlockEntityDisplays();
-		const ASpawnerDisplayActor* Display = World->SpawnerDisplays.FindRef(S);
+		const ASpawnerDisplayActor* Display = World->BlockEntityRenderers->GetSpawners().GetActor(S);
 		const float Partial = World->GetClock()->GetPartialTick();
 		const float ExpectedDegrees = (float)(FMath::Lerp(Entity->Spawner.OSpin, Entity->Spawner.Spin, (double)Partial) * 10.0);
 		Check(FMath::IsNearlyEqual(Entity->Spawner.Spin, Expected, 1e-3) && Entity->Spawner.ClientSpawnDelay == 290
@@ -343,7 +346,7 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 			Where += FString::Printf(TEXT(" (%d, %d) svjetlo %d"), Cell.X - S.X, Cell.Y - S.Y, Light);
 		}
 		World->UpdateBlockEntityDisplays();
-		const ASpawnerDisplayActor* Display = World->SpawnerDisplays.FindRef(S);
+		const ASpawnerDisplayActor* Display = World->BlockEntityRenderers->GetSpawners().GetActor(S);
 		Check(bConsume && bRulesOk,
 			FString::Printf(TEXT("ovca uz baklju: nakon %d tickova %d ovaca, sve na travi i uz svjetlo > 8:%s"), Ticks, Creatures(SheepClass).Num(), *Where));
 		Check(Display && Display->GetEntity() == FName(TEXT("sheep")) && Display->GetMeshName() == TEXT("SKM_Sheep")
@@ -415,9 +418,9 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 			NewDrops += Seen.Contains(*It) ? 0 : 1;
 		}
 		World->UpdateBlockEntityDisplays();
-		Check(World->GetBlockTypeAt(S) == EBlockType::Air && NewDrops == 0 && !World->GetBlockEntity(S, false) && !World->SpawnerDisplays.Contains(S),
+		Check(World->GetBlockTypeAt(S) == EBlockType::Air && NewDrops == 0 && !World->GetBlockEntity(S, false) && !World->BlockEntityRenderers->GetSpawners().GetActor(S),
 			FString::Printf(TEXT("lom: ispalo %d (0), sadrzaj %s, prikaz %s"), NewDrops, World->GetBlockEntity(S, false) ? TEXT("ostao") : TEXT("nestao"),
-				World->SpawnerDisplays.Contains(S) ? TEXT("ostao") : TEXT("nestao")));
+				World->BlockEntityRenderers->GetSpawners().GetActor(S) ? TEXT("ostao") : TEXT("nestao")));
 	}
 
 	Finish();

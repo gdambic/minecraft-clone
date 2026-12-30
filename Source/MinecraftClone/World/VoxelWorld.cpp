@@ -1,9 +1,14 @@
 #include "VoxelWorld.h"
+#include "VoxelChunkStreamer.h"
+#include "BlockLightEngine.h"
+#include "VoxelChunkMap.h"
+#include "BlockTickScheduler.h"
 #include "MinecraftCloneSettings.h"
 #include "VoxelInstancedMesh.h"
 #include "Block.h"
 #include "ItemDrop.h"
 #include "ChunkGenerator.h"
+#include "LootTable.h"
 #include "UndergroundConfig.h"
 #include "TimerManager.h"
 #include "Zombie.h"
@@ -11,6 +16,7 @@
 #include "BlockRegistry.h"
 #include "BlockSoundLibrary.h"
 #include "BlockCrackComponent.h"
+#include "BlockParticleComponent.h"
 #include "AI/NavigationSystemBase.h"
 #include "NavigationSystem.h"
 #include "NavMesh/RecastNavMesh.h"
@@ -28,7 +34,9 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Components/PostProcessComponent.h"
 #include "Camera/PlayerCameraManager.h"
-#include "VoxelWaterVolume.h"
+#include "VoxelWaterComponent.h"
+#include "VoxelChunkRenderer.h"
+#include "BlockEntityRenderers.h"
 #include "VoxelNavigation.h"
 #include "VoxelWorldSubsystem.h"
 #include "GameClockSubsystem.h"
@@ -85,10 +93,6 @@ AVoxelWorld::AVoxelWorld()
 	UndergroundVisualRadius = 2;
 	SurfaceVisualDepth = 8;
 
-	WaterMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Water/MI_Water.MI_Water")));
-	WaterSubdivisions = 2;
-	WaterSurfaceHeight = 0.875f;
-	UnderwaterMaterial = TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Water/MI_Underwater.MI_Underwater")));
 	// More je na Z=0: kopno iznad, oceani ispod (Docs/PLAN_Oceans.md); kopanje
 	// ide u minus do WorldMinZ (-128), zrak za stabla/gradnju do WorldMaxZ (127).
 	SeaLevel = 0;
@@ -128,9 +132,16 @@ AVoxelWorld::AVoxelWorld()
 	TreeAttemptsPerChunk = 1;
 	TreeChancePerChunk = 0.25f;
 
-	CompletedChunkQueue = MakeShared<TQueue<FCompletedChunkData, EQueueMode::Mpsc>, ESPMode::ThreadSafe>();
-
 	CrackComponent = CreateDefaultSubobject<UBlockCrackComponent>(TEXT("BlockCracks"));
+	Particles = CreateDefaultSubobject<UBlockParticleComponent>(TEXT("BlockParticles"));
+	Water = CreateDefaultSubobject<UVoxelWaterComponent>(TEXT("Water"));
+
+	ChunkMap = MakePimpl<FVoxelChunkMap>();
+	Streamer = MakePimpl<FVoxelChunkStreamer>();
+	LightEngine = MakePimpl<FBlockLightEngine>(*ChunkMap);
+	BlockTicks = MakePimpl<FBlockTickScheduler>();
+	Renderer = CreateDefaultSubobject<UVoxelChunkRenderer>(TEXT("ChunkRenderer"));
+	BlockEntityRenderers = CreateDefaultSubobject<UBlockEntityRenderDispatcher>(TEXT("BlockEntityRenderers"));
 }
 
 void AVoxelWorld::PostInitializeComponents()
@@ -151,8 +162,9 @@ void AVoxelWorld::BeginPlay()
 	{
 		PerfRecorder.Start();
 	}
+	Streamer->VisualRadius = VisualRadius;
 	GenerateWorld();
-	SetupUnderwater();
+	Water->SetupUnderwater();
 	RegisterGameTicks();
 }
 
@@ -200,137 +212,42 @@ void AVoxelWorld::Tick(float DeltaSeconds)
 	}
 	{
 		FScopedPerfMs Timer(Perf.WaterMs);
-		UpdateWaterVolume();
-		UpdateUnderwater();
+		Water->UpdateFrame(DeltaSeconds);
 	}
-	LogCreaturesInSea(DeltaSeconds);
 	Perf.WorldTickMs += (float)((FPlatformTime::Seconds() - TickStart) * 1000.0);
 	RecordPerfFrame(DeltaSeconds);
 }
 
-void AVoxelWorld::LogCreaturesInSea(float DeltaSeconds)
+bool AVoxelWorld::GetSeaSurfaceAt(const FVector& WorldLocation, float& OutSurfaceZ) const
 {
-	CreatureSeaLogTimer += DeltaSeconds;
-	if (CreatureSeaLogTimer < 10.f)
-	{
-		return;
-	}
-	CreatureSeaLogTimer = 0.f;
-
-	int32 Total = 0;
-	int32 InSea = 0;
-	FString Names;
-	for (TActorIterator<ACreatureBase> It(GetWorld()); It; ++It)
-	{
-		Total++;
-		// U moru = nad stupcem mora sa stopalima ispod plohe (ne rub obale)
-		float SurfaceZ = 0.f;
-		if (GetSeaSurfaceAt(It->GetActorLocation(), SurfaceZ)
-			&& It->GetActorLocation().Z - It->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() < SurfaceZ)
-		{
-			InSea++;
-			const FIntVector Grid = WorldToGrid(It->GetActorLocation());
-			Names += FString::Printf(TEXT(" %s(%d,%d,%d)"), *It->GetName(), Grid.X, Grid.Y, Grid.Z);
-		}
-	}
-	UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] stvorenja u moru: %d od %d%s"), InSea, Total, *Names);
+	return Water->GetSeaSurfaceAt(WorldLocation, OutSurfaceZ);
 }
 
-void AVoxelWorld::UpdateWaterVolume()
+float AVoxelWorld::GetWaterSurfaceZ() const
 {
-	APawn* Player = UGameplayStatics::GetPlayerPawn(this, 0);
-	if (!Player)
-	{
-		return;
-	}
-	if (!WaterVolume)
-	{
-		FActorSpawnParameters Params;
-		Params.Owner = this;
-		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		WaterVolume = GetWorld()->SpawnActor<AVoxelWaterVolume>(Params);
-		if (!WaterVolume)
-		{
-			return;
-		}
-	}
-
-	// Ista odluka kao za plohu: je li stupac ispod sredine igraca more
-	const FVector PlayerPos = Player->GetActorLocation();
-	const FVector Rel = (PlayerPos - GetActorLocation()) / BlockSize;
-	const int32 X = FMath::RoundToInt(Rel.X);
-	const int32 Y = FMath::RoundToInt(Rel.Y);
-	const bool bSea = FChunkGenerator::IsSeaWater(CachedGenParams, X, Y, SeaLevel);
-
-	// Vrh na povrsini vode, dno na dnu svijeta; 3 bloka sirine
-	const float SurfaceZ = GetWaterSurfaceZ();
-	const float BottomZ = GetActorLocation().Z + (VoxelGrid::WorldMinZ - 0.5f) * BlockSize;
-	const bool bChanged = bSea != WaterVolume->IsWaterActive();
-	WaterVolume->SetWaterBox(FVector(PlayerPos.X, PlayerPos.Y, SurfaceZ), 1.5f * BlockSize, SurfaceZ - BottomZ, bSea);
-
-	// Lik volumen provjerava samo kad se sam pomakne; kad se pomakne ili upali
-	// kutija, a igrac stoji (npr. teleport na dno), ne bi je nasao. Zato
-	// provjera svaki frame dok je kutija ukljucena i na iskljucenju.
-	if (bSea || bChanged)
-	{
-		Player->GetRootComponent()->UpdatePhysicsVolume(true);
-	}
-	if (bChanged)
-	{
-		UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] kutija vode %s: stupac (%d,%d), igrac Z=%.1f, povrsina Z=%.1f"),
-			bSea ? TEXT("UKLJUCENA") : TEXT("iskljucena"), X, Y, PlayerPos.Z, SurfaceZ);
-	}
-
-	const ACharacter* PlayerCharacter = Cast<ACharacter>(Player);
-	const bool bSwimming = PlayerCharacter && PlayerCharacter->GetCharacterMovement()->IsSwimming();
-	if (bSwimming != bPlayerSwimming)
-	{
-		bPlayerSwimming = bSwimming;
-		// vZ ~520 pri izlasku = skok na obalu (OutofWaterZ)
-		UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] igrac %s: sredina %.1f od povrsine, vZ=%.0f"),
-			bSwimming ? TEXT("PLIVA") : TEXT("vise ne pliva"), PlayerPos.Z - SurfaceZ,
-			PlayerCharacter ? PlayerCharacter->GetCharacterMovement()->Velocity.Z : 0.f);
-	}
+	return Water->GetSurfaceZ();
 }
 
 // === CHUNKS ===
 
 FVoxelChunk* AVoxelWorld::FindChunk(const FIntPoint& Coord)
 {
-	const TUniquePtr<FVoxelChunk>* Found = Chunks.Find(Coord);
-	return Found ? Found->Get() : nullptr;
+	return ChunkMap->Find(Coord);
 }
 
 const FVoxelChunk* AVoxelWorld::FindChunk(const FIntPoint& Coord) const
 {
-	const TUniquePtr<FVoxelChunk>* Found = Chunks.Find(Coord);
-	return Found ? Found->Get() : nullptr;
+	return ChunkMap->Find(Coord);
 }
 
 EBlockType AVoxelWorld::GetBlockTypeAt(FIntVector GridPosition) const
 {
-	if (!IsValidZ(GridPosition.Z))
-	{
-		return EBlockType::Air;
-	}
-
-	const FVoxelChunk* Chunk = FindChunk(GridToChunk(GridPosition));
-	if (!Chunk || Chunk->State == EChunkState::Generating)
-	{
-		return EBlockType::Air;
-	}
-
-	return Chunk->GetBlock(GridToLocal(GridPosition));
+	return ChunkMap->GetBlockType(GridPosition);
 }
 
 uint16 AVoxelWorld::GetBlockStateAt(FIntVector GridPosition) const
 {
-	const FVoxelChunk* Chunk = IsValidZ(GridPosition.Z) ? FindChunk(GridToChunk(GridPosition)) : nullptr;
-	if (!Chunk || Chunk->State == EChunkState::Generating)
-	{
-		return 0;
-	}
-	return Chunk->GetState(GridToLocal(GridPosition));
+	return ChunkMap->GetState(GridPosition);
 }
 
 bool AVoxelWorld::SetBlockData(const FIntVector& GridPos, EBlockType Type, bool bMarkModified, uint16 State)
@@ -353,7 +270,7 @@ bool AVoxelWorld::SetBlockData(const FIntVector& GridPos, EBlockType Type, bool 
 	// Prikaz sadrzaja ovisi o vrsti i stanju bloka (smjer police, zakret znaka, lom)
 	if (BlockEntities.Contains(GridPos))
 	{
-		DirtyBlockEntityDisplays.Add(GridPos);
+		BlockEntityRenderers->MarkDirty(GridPos);
 	}
 	if (bMarkModified)
 	{
@@ -625,7 +542,7 @@ void AVoxelWorld::GenerateWorld()
 	// === [PERF] Početak mjerenja - vidi Docs/PLAN_UbrzanjePokretanja.md, sekcija 2 ===
 	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] ================================================"));
 	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] GenerateWorld  seed=%d, SeaLevel=%d, amplituda +/-%d, WorldHeight=%d, VisualRadius=%d (data %d, unload %d)"),
-		WorldSeed, SeaLevel, HeightAmplitude, WorldHeight, VisualRadius, GetDataRadius(), GetUnloadRadius());
+		WorldSeed, SeaLevel, HeightAmplitude, WorldHeight, VisualRadius, Streamer->GetDataRadius(), Streamer->GetUnloadRadius());
 
 	const double T0 = FPlatformTime::Seconds();
 
@@ -657,7 +574,8 @@ void AVoxelWorld::GenerateWorld()
 	SurfaceSecondaryOffsetY = NoiseSeedStream.FRandRange(-100000.f, 100000.f);
 
 	// Snapshot parametara NAKON postavljanja offseta - streaming ga koristi do kraja igre
-	CachedGenParams = MakeChunkGenParams();
+	ChunkMap->SetGenParams(MakeChunkGenParams());
+	Water->Init(*ChunkMap, SeaLevel);
 	LogBiomeDiagnostics();
 
 	// --- Faza 2: bootstrap spawn podrucja (sinkrono - igrac ne smije propasti) ---
@@ -726,7 +644,7 @@ void AVoxelWorld::GenerateWorld()
 
 	const double T2 = FPlatformTime::Seconds();
 	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] 2/4 Podaci     %8.1f ms   %d chunkova (bootstrap oko chunka (%d,%d))"),
-		(T2 - T1) * 1000.0, Chunks.Num(), SpawnCenterChunk.X, SpawnCenterChunk.Y);
+		(T2 - T1) * 1000.0, ChunkMap->Num(), SpawnCenterChunk.X, SpawnCenterChunk.Y);
 
 	// --- Faza 3: vizuali bootstrap podrucja ---
 	for (int32 DY = -BootstrapRadius; DY <= BootstrapRadius; DY++)
@@ -742,13 +660,13 @@ void AVoxelWorld::GenerateWorld()
 
 	const double T3 = FPlatformTime::Seconds();
 	int32 TotalInstances = 0;
-	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : Chunks)
+	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : *ChunkMap)
 	{
-		TotalInstances += CountChunkInstances(*Pair.Value, true, true);
+		TotalInstances += Renderer->CountInstances(Pair.Key, true, true);
 	}
 	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] 3/4 Vizuali    %8.1f ms   %6d instanci"),
 		(T3 - T2) * 1000.0, TotalInstances);
-	LogWaterDiagnostics();
+	Water->LogDiagnostics([this](const FIntPoint& Coord) { return Renderer->HasVisuals(Coord); });
 
 	// Drugi ispis: dio stupaca sad cita biom spremljen u ucitanim chunkovima - CRC mora ostati isti
 	LogBiomeDiagnostics();
@@ -766,7 +684,7 @@ void AVoxelWorld::GenerateWorld()
 	const double TotalMs = (T4 - T0) * 1000.0;
 	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] ------------------------------------------------"));
 	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] UKUPNO        %8.1f ms   (%d chunkova, %d instanci; ostatak puni streaming)"),
-		TotalMs, Chunks.Num(), TotalInstances);
+		TotalMs, ChunkMap->Num(), TotalInstances);
 	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF]   fiksni (assets)      %8.1f ms  (%.0f%%)"),
 		AssetMs, TotalMs > 0.0 ? AssetMs / TotalMs * 100.0 : 0.0);
 	UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] ================================================"));
@@ -835,7 +753,7 @@ void AVoxelWorld::SoakTestHop()
 	}
 
 	// Stanje oko prethodnog hopa (12 s je dovoljno da se vizuali izgrade)
-	LogWaterDiagnostics();
+	Water->LogDiagnostics([this](const FIntPoint& Coord) { return Renderer->HasVisuals(Coord); });
 
 	SoakHop++;
 
@@ -847,15 +765,17 @@ void AVoxelWorld::SoakTestHop()
 			bRetainedOk ? TEXT("OK") : TEXT("FAIL"),
 			SoakDigPos.X, SoakDigPos.Y, SoakDigPos.Z, bRetainedOk ? TEXT("Air") : TEXT("regeneriran!"));
 		UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] najsporiji vizual chunka u streamingu: %.2f ms, chunk (%d,%d), %d instanci (budzet %.1f ms)"),
-			MaxChunkApplyMs, MaxChunkApplyCoord.X, MaxChunkApplyCoord.Y, MaxChunkApplyInstances, ChunkApplyBudgetMs);
+			Streamer->MaxApplyMs, Streamer->MaxApplyCoord.X, Streamer->MaxApplyCoord.Y, Streamer->MaxApplyInstances, ChunkApplyBudgetMs);
 		UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] vizuali u streamingu: %d chunkova, prosjek %.2f ms i %d instanci po chunku, sporijih od %.0f ms: %d"),
-			ChunkApplyCount, ChunkApplyCount > 0 ? ChunkApplyMsTotal / ChunkApplyCount : 0.0,
-			ChunkApplyCount > 0 ? (int32)(ChunkApplyInstancesTotal / ChunkApplyCount) : 0, SlowChunkApplyMs, ChunkApplySlowCount);
+			Streamer->ApplyCount, Streamer->ApplyCount > 0 ? Streamer->ApplyMsTotal / Streamer->ApplyCount : 0.0,
+			Streamer->ApplyCount > 0 ? (int32)(Streamer->ApplyInstancesTotal / Streamer->ApplyCount) : 0, FVoxelChunkStreamer::SlowApplyMs,
+			Streamer->ApplySlowCount);
 		UE_LOG(LogVoxelWorld, Warning, TEXT("[PERF] vizuali podzemlja: izgradeno %d odsjecaka (prosjek %.2f ms, najsporiji %.2f ms), uklonjeno %d"),
-			DeepSectionBuildCount, DeepSectionBuildCount > 0 ? DeepSectionBuildMsTotal / DeepSectionBuildCount : 0.0,
-			DeepSectionBuildMsMax, DeepSectionRemoveCount);
+			Renderer->DeepSectionBuildCount,
+			Renderer->DeepSectionBuildCount > 0 ? Renderer->DeepSectionBuildMsTotal / Renderer->DeepSectionBuildCount : 0.0,
+			Renderer->DeepSectionBuildMsMax, Renderer->DeepSectionRemoveCount);
 		UE_LOG(LogVoxelWorld, Warning, TEXT("[SOAK] GOTOVO: rehash OK=%d, FAIL=%d, hashirano %d chunkova, ucitano %d, zadrzano %d"),
-			SoakRehashOk, SoakRehashFail, SoakChunkHashes.Num(), Chunks.Num(), RetainedModifiedChunks.Num());
+			SoakRehashOk, SoakRehashFail, SoakChunkHashes.Num(), ChunkMap->Num(), ChunkMap->NumRetained());
 		GetWorld()->GetTimerManager().ClearTimer(SoakTimerHandle);
 		return;
 	}
@@ -874,7 +794,7 @@ void AVoxelWorld::SoakTestHop()
 	case 4:
 	{
 		FIntPoint Peak;
-		if (FindNearestBiomeColumn(CachedGenParams.PeakBiome, Peak))
+		if (FindNearestBiomeColumn(ChunkMap->GetGenParams().PeakBiome, Peak))
 		{
 			GX = Peak.X;
 			GY = Peak.Y;
@@ -888,7 +808,7 @@ void AVoxelWorld::SoakTestHop()
 	Player->SetActorLocation(GridToWorld(GX, GY, GZ) + FVector(50.f, 50.f, 0.f),
 		false, nullptr, ETeleportType::TeleportPhysics);
 	UE_LOG(LogVoxelWorld, Warning, TEXT("[SOAK] hop %d -> grid (%d,%d,%d), ucitano %d chunkova"),
-		SoakHop, GX, GY, GZ, Chunks.Num());
+		SoakHop, GX, GY, GZ, ChunkMap->Num());
 
 	// Teren se async generira ispod igraca koji vec pada - za 1 s ga vrati na povrsinu
 	GetWorld()->GetTimerManager().SetTimer(
@@ -925,112 +845,24 @@ FIntVector AVoxelWorld::WorldToGrid(const FVector& WorldPos) const
 
 FVoxelChunk& AVoxelWorld::LoadChunkData(const FIntPoint& Coord)
 {
-	if (FVoxelChunk* Existing = FindChunk(Coord))
+	bool bCreated = false;
+	FVoxelChunk& Chunk = ChunkMap->LoadSync(Coord, bCreated);
+	if (bCreated)
 	{
-		return *Existing;
+		SoakVerifyChunkData(Chunk);
+		LightEngine->InitChunk(Chunk);
 	}
-
-	TUniquePtr<FVoxelChunk> Chunk = MakeUnique<FVoxelChunk>(Coord);
-
-	// Sacuvani izmijenjeni podaci POBJEDUJU regeneraciju (plan, rizik 6)
-	if (FRetainedChunkData* Retained = RetainedModifiedChunks.Find(Coord))
-	{
-		Chunk->Blocks = MoveTemp(Retained->Blocks);
-		Chunk->States = MoveTemp(Retained->States);
-		Chunk->Biomes = FChunkGenerator::GenerateChunkBiomes(CachedGenParams, Coord);
-		Chunk->bModified = true;
-		RetainedModifiedChunks.Remove(Coord);
-	}
-	else
-	{
-		TArray<uint16> States;
-		Chunk->Blocks = FChunkGenerator::GenerateChunkData(CachedGenParams, Coord, Chunk->Biomes, &States);
-		if (States.Num() == BlocksPerChunk)
-		{
-			Chunk->States = MoveTemp(States);
-		}
-	}
-
-	Chunk->State = EChunkState::DataReady;
-	FVoxelChunk& Added = *Chunks.Add(Coord, MoveTemp(Chunk));
-	SoakVerifyChunkData(Added);
-	InitChunkLight(Added);
-	return Added;
-}
-
-void AVoxelWorld::RequestChunkDataAsync(const FIntPoint& Coord)
-{
-	if (Chunks.Contains(Coord))
-	{
-		return;
-	}
-
-	TUniquePtr<FVoxelChunk> NewChunk = MakeUnique<FVoxelChunk>(Coord);
-	NewChunk->State = EChunkState::Generating;
-	NewChunk->GenRequestId = NextGenRequestId++;
-	const uint64 RequestId = NewChunk->GenRequestId;
-	Chunks.Add(Coord, MoveTemp(NewChunk));
-
-	// Worker dobiva KOPIJU parametara i shared pointer na queue - ne dira
-	// actor ni UObjecte, pa mu ni smrt svijeta usred rada ne smeta (plan 3.4)
-	const FChunkGenParams Params = CachedGenParams;
-	TSharedPtr<TQueue<FCompletedChunkData, EQueueMode::Mpsc>, ESPMode::ThreadSafe> Queue = CompletedChunkQueue;
-
-	UE::Tasks::Launch(UE_SOURCE_LOCATION, [Params, Coord, RequestId, Queue]()
-	{
-		FCompletedChunkData Done;
-		Done.Coord = Coord;
-		Done.RequestId = RequestId;
-
-		const double Start = FPlatformTime::Seconds();
-		Done.Blocks = FChunkGenerator::GenerateChunkData(Params, Coord, Done.Biomes, &Done.States);
-		Done.GenMs = (FPlatformTime::Seconds() - Start) * 1000.0;
-
-		Queue->Enqueue(MoveTemp(Done));
-	});
+	return Chunk;
 }
 
 void AVoxelWorld::DrainCompletedChunkData()
 {
-	FCompletedChunkData Done;
-	while (CompletedChunkQueue->Dequeue(Done))
+	ChunkMap->DrainCompleted([this](FVoxelChunk& Chunk, double GenMs)
 	{
-		FVoxelChunk* Chunk = FindChunk(Done.Coord);
-		if (!Chunk || Chunk->State != EChunkState::Generating || Chunk->GenRequestId != Done.RequestId)
-		{
-			// Zastarjeli rezultat: chunk unloadan (i mozda ponovno zatrazen) dok
-			// je worker radio - id se ne poklapa, rezultat se baca (plan, rizik 6)
-			continue;
-		}
-
-		Chunk->Blocks = MoveTemp(Done.Blocks);
-		Chunk->Biomes = MoveTemp(Done.Biomes);
-		if (Done.States.Num() == BlocksPerChunk)
-		{
-			Chunk->States = MoveTemp(Done.States);
-		}
-		Chunk->State = EChunkState::DataReady;
-		SoakVerifyChunkData(*Chunk);
-		InitChunkLight(*Chunk);
-		UE_LOG(LogVoxelWorld, Verbose, TEXT("[PERF] Chunk (%d,%d) gen=%.2fms (worker)"),
-			Done.Coord.X, Done.Coord.Y, Done.GenMs);
-	}
-}
-
-bool AVoxelWorld::AreNeighborsDataReady(const FIntPoint& Coord) const
-{
-	static const FIntPoint Sides[4] = {
-		FIntPoint(1, 0), FIntPoint(-1, 0), FIntPoint(0, 1), FIntPoint(0, -1)
-	};
-	for (const FIntPoint& Offset : Sides)
-	{
-		const FVoxelChunk* Neighbor = FindChunk(Coord + Offset);
-		if (!Neighbor || Neighbor->State == EChunkState::Generating)
-		{
-			return false;
-		}
-	}
-	return true;
+		SoakVerifyChunkData(Chunk);
+		LightEngine->InitChunk(Chunk);
+		UE_LOG(LogVoxelWorld, Verbose, TEXT("[PERF] Chunk (%d,%d) gen=%.2fms (worker)"), Chunk.Coord.X, Chunk.Coord.Y, GenMs);
+	});
 }
 
 void AVoxelWorld::UnloadChunk(const FIntPoint& Coord)
@@ -1060,46 +892,13 @@ void AVoxelWorld::UnloadChunk(const FIntPoint& Coord)
 	}
 	UnloadBlockEntitiesInChunk(Coord);
 
-	if (Chunk->WaterMesh)
-	{
-		Chunk->WaterMesh->DestroyComponent();
-		Chunk->WaterMesh = nullptr;
-	}
-	for (UBoxComponent* Box : Chunk->WaterNavBoxes)
-	{
-		if (Box)
-		{
-			Box->DestroyComponent();
-		}
-	}
-	Chunk->WaterNavBoxes.Reset();
+	Water->RemoveChunk(Coord);
 
-	// ISM komponente + ComponentToChunk unosi zive tocno koliko i chunk
-	for (TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Chunk->InstanceSets)
-	{
-		if (Pair.Value.Component)
-		{
-			ComponentToChunk.Remove(Pair.Value.Component);
-			Pair.Value.Component->DestroyComponent();
-		}
-	}
-	for (int32 Section = 0; Section < Chunk->DeepSets.Num(); Section++)
-	{
-		RemoveDeepSection(*Chunk, Section);
-	}
+	Renderer->RemoveChunk(Coord);
 
-	StashBlockTicksOfChunk(Coord);
+	BlockTicks->StashChunk(Coord, GetGameTime());
 
-	// "Samo memorija" perzistencija: izmijenjeni chunk ostavlja podatke,
-	// neizmijenjeni se baca u cijelosti (formula ga vraca identicnog)
-	if (Chunk->bModified)
-	{
-		FRetainedChunkData& Retained = RetainedModifiedChunks.Add(Coord);
-		Retained.Blocks = MoveTemp(Chunk->Blocks);
-		Retained.States = MoveTemp(Chunk->States);
-	}
-
-	Chunks.Remove(Coord);
+	ChunkMap->Unload(Coord);
 }
 
 void AVoxelWorld::UpdateStreaming()
@@ -1139,20 +938,13 @@ void AVoxelWorld::UpdateStreaming()
 	DrainCompletedChunkData();
 
 	// 1. Unload svega iza histereze
-	int32 Unloaded = 0;
 	TArray<FIntPoint> ToUnload;
-	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : Chunks)
-	{
-		if (ChunkDistance(Pair.Key, PlayerChunk) > GetUnloadRadius())
-		{
-			ToUnload.Add(Pair.Key);
-		}
-	}
+	Streamer->CollectUnload(*ChunkMap, PlayerChunk, ToUnload);
 	for (const FIntPoint& Coord : ToUnload)
 	{
 		UnloadChunk(Coord);
-		Unloaded++;
 	}
+	const int32 Unloaded = ToUnload.Num();
 
 	// 2. Mobovi bez tla ispod sebe bi propali kroz svijet
 	DespawnFarCreatures(PlayerChunk);
@@ -1166,36 +958,29 @@ void AVoxelWorld::UpdateStreaming()
 	// 4. Data ring: zahtjevi za sve chunkove unutar DataRadius. Generacija ide
 	// na worker (plan 3.4); iznimka su sacuvani izmijenjeni chunkovi - njihov
 	// povratak je samo premjestanje arraya pa ide sinkrono.
-	const int32 DataRadius = GetDataRadius();
-	for (int32 DY = -DataRadius; DY <= DataRadius; DY++)
+	TArray<FIntPoint> Missing;
+	Streamer->CollectMissingData(*ChunkMap, PlayerChunk, Missing);
+	for (const FIntPoint& Coord : Missing)
 	{
-		for (int32 DX = -DataRadius; DX <= DataRadius; DX++)
+		if (ChunkMap->IsRetained(Coord))
 		{
-			const FIntPoint Coord = PlayerChunk + FIntPoint(DX, DY);
-			if (Chunks.Contains(Coord))
-			{
-				continue;
-			}
-			if (RetainedModifiedChunks.Contains(Coord))
-			{
-				LoadChunkData(Coord);
-			}
-			else
-			{
-				RequestChunkDataAsync(Coord);
-			}
+			LoadChunkData(Coord);
+		}
+		else
+		{
+			ChunkMap->RequestAsync(Coord);
 		}
 	}
 
 	// 5. Visual ring gradi Tick svaki frame (ApplyPendingChunkVisuals): uz
 	// samo ovaj timer stizalo je ~8 chunkova/s, a sprint-let treba ~18/s
-	const int32 Applied = AppliedVisualsSinceLog;
-	AppliedVisualsSinceLog = 0;
+	const int32 Applied = Streamer->AppliedSinceLog;
+	Streamer->AppliedSinceLog = 0;
 
 	if (Unloaded > 0 || Applied > 0)
 	{
 		UE_LOG(LogVoxelWorld, Log, TEXT("VoxelWorld streaming: igrac u chunku (%d,%d), +%d vizuala, -%d unload, %d ucitano (%d zadrzano)"),
-			PlayerChunk.X, PlayerChunk.Y, Applied, Unloaded, Chunks.Num(), RetainedModifiedChunks.Num());
+			PlayerChunk.X, PlayerChunk.Y, Applied, Unloaded, ChunkMap->Num(), ChunkMap->NumRetained());
 	}
 
 	LastPlayerChunk = PlayerChunk;
@@ -1215,52 +1000,27 @@ void AVoxelWorld::ApplyPendingChunkVisuals()
 
 	// Podzemlje tik uz igraca ide prvo: bez njega bi igrac koji ulazi u spilju
 	// propao kroz zidove koji jos nemaju koliziju
-	UpdateDeepVisuals(PlayerGrid, BudgetEnd, 1);
+	Renderer->UpdateDeepSections(PlayerGrid, BudgetEnd, 1);
 
 	// Izgradnja instanci je skupa (~4 ms/chunk) pa ide s vremenskim budzetom
 	// po frameu, najblizi chunkovi prvi. Uvjet su podaci sva 4 bocna susjeda -
 	// inace bi exposure na rubu vidio Air i ostavio trajno visak instanci na granici.
-	TArray<FVoxelChunk*> PendingVisuals;
-	for (int32 DY = -VisualRadius; DY <= VisualRadius; DY++)
-	{
-		for (int32 DX = -VisualRadius; DX <= VisualRadius; DX++)
-		{
-			const FIntPoint Coord = PlayerChunk + FIntPoint(DX, DY);
-			FVoxelChunk* Chunk = FindChunk(Coord);
-			if (Chunk && !Chunk->bVisualsBuilt && Chunk->State == EChunkState::DataReady
-				&& AreNeighborsDataReady(Coord))
-			{
-				PendingVisuals.Add(Chunk);
-			}
-		}
-	}
-	PendingVisuals.Sort([&PlayerChunk](const FVoxelChunk& A, const FVoxelChunk& B)
-	{
-		return ChunkDistance(A.Coord, PlayerChunk) < ChunkDistance(B.Coord, PlayerChunk);
-	});
+	TArray<FIntPoint> PendingVisuals;
+	Streamer->CollectPendingVisuals(*ChunkMap, [this](const FIntPoint& Coord) { return Renderer->HasVisuals(Coord); },
+		PlayerChunk, PendingVisuals);
 
-	for (FVoxelChunk* Chunk : PendingVisuals)
+	for (const FIntPoint& Coord : PendingVisuals)
 	{
 		const double ApplyStart = FPlatformTime::Seconds();
-		ApplyChunkVisuals(*Chunk);
+		ApplyChunkVisuals(*FindChunk(Coord));
 		const double ApplyMs = (FPlatformTime::Seconds() - ApplyStart) * 1000.0;
-		const int32 ChunkInstances = CountChunkInstances(*Chunk, true, false);
-		ChunkApplyCount++;
-		ChunkApplyMsTotal += ApplyMs;
-		ChunkApplyInstancesTotal += ChunkInstances;
-		ChunkApplySlowCount += ApplyMs > SlowChunkApplyMs ? 1 : 0;
-		if (ApplyMs > MaxChunkApplyMs)
-		{
-			MaxChunkApplyMs = ApplyMs;
-			MaxChunkApplyCoord = Chunk->Coord;
-			MaxChunkApplyInstances = ChunkInstances;
-		}
-		AppliedVisualsSinceLog++;
+		const int32 ChunkInstances = Renderer->CountInstances(Coord, true, false);
+		Streamer->RecordApply(Coord, ApplyMs, ChunkInstances);
 		if (PerfRecorder.IsRecording())
 		{
 			PerfRecorder.Current().ChunksApplied++;
 			PerfRecorder.AddEvent(TEXT("vizual"), FString::Printf(TEXT("chunk (%d,%d) %.2f ms %d instanci"),
-				Chunk->Coord.X, Chunk->Coord.Y, ApplyMs, ChunkInstances));
+				Coord.X, Coord.Y, ApplyMs, ChunkInstances));
 		}
 		if (FPlatformTime::Seconds() >= BudgetEnd)
 		{
@@ -1269,210 +1029,12 @@ void AVoxelWorld::ApplyPendingChunkVisuals()
 	}
 
 	// Ostatak podzemlja u radijusu, ako je od budzeta ista ostalo
-	UpdateDeepVisuals(PlayerGrid, BudgetEnd, UndergroundVisualRadius);
-}
-
-int32 AVoxelWorld::CountChunkInstances(const FVoxelChunk& Chunk, bool bSurface, bool bDeep)
-{
-	int32 Count = 0;
-	if (bSurface)
-	{
-		for (const TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Chunk.InstanceSets)
-		{
-			Count += Pair.Value.InstanceToGrid.Num();
-		}
-	}
-	if (bDeep)
-	{
-		for (const TMap<FBlockVisualKey, FChunkInstanceSet>& Sets : Chunk.DeepSets)
-		{
-			for (const TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Sets)
-			{
-				Count += Pair.Value.InstanceToGrid.Num();
-			}
-		}
-	}
-	return Count;
-}
-
-bool AVoxelWorld::IsDeepVisualCell(const FVoxelChunk& Chunk, const FIntVector& Pos) const
-{
-	if (Chunk.DeepThreshold.Num() != ColumnsPerChunk)
-	{
-		return false;
-	}
-	const FIntVector Local = GridToLocal(Pos);
-	return Pos.Z < Chunk.DeepThreshold[ColumnIndex(Local.X, Local.Y)];
+	Renderer->UpdateDeepSections(PlayerGrid, BudgetEnd, UndergroundVisualRadius);
 }
 
 bool AVoxelWorld::HasBlockInstance(FIntVector Pos) const
 {
-	const FVoxelChunk* Chunk = FindChunk(GridToChunk(Pos));
-	if (!Chunk || !IsValidZ(Pos.Z))
-	{
-		return false;
-	}
-	for (const TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Chunk->InstanceSets)
-	{
-		if (Pair.Value.GridToInstance.Contains(Pos))
-		{
-			return true;
-		}
-	}
-	const int32 Section = SectionIndex(Pos.Z);
-	if (Chunk->DeepSets.IsValidIndex(Section))
-	{
-		for (const TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Chunk->DeepSets[Section])
-		{
-			if (Pair.Value.GridToInstance.Contains(Pos))
-			{
-				return true;
-			}
-		}
-	}
-	return false;
-}
-
-void AVoxelWorld::UpdateDeepVisuals(const FIntVector& PlayerGrid, double BudgetEnd, int32 MaxDistance)
-{
-	const FIntPoint PlayerChunk = GridToChunk(PlayerGrid);
-	const int32 PlayerSection = SectionIndex(FMath::Clamp(PlayerGrid.Z, WorldMinZ, WorldMaxZ));
-	const int32 Radius = FMath::Min(UndergroundVisualRadius, VisualRadius);
-
-	// 1. Uklanjanje: odsjecak dalji od Radius + 1 (histereza kao kod unloada chunkova)
-	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : Chunks)
-	{
-		FVoxelChunk& Chunk = *Pair.Value;
-		if (Chunk.DeepBuiltMask == 0)
-		{
-			continue;
-		}
-		const int32 ChunkDist = ChunkDistance(Chunk.Coord, PlayerChunk);
-		for (int32 Section = 0; Section < SectionsPerChunk; Section++)
-		{
-			if ((Chunk.DeepBuiltMask & (1u << Section))
-				&& FMath::Max(ChunkDist, FMath::Abs(Section - PlayerSection)) > Radius + 1)
-			{
-				RemoveDeepSection(Chunk, Section);
-				DeepSectionRemoveCount++;
-			}
-		}
-	}
-
-	// 2. Izgradnja: prsten po prsten od igraca, dok ima budzeta
-	for (int32 Distance = 0; Distance <= FMath::Min(MaxDistance, Radius); Distance++)
-	{
-		for (int32 DY = -Distance; DY <= Distance; DY++)
-		{
-			for (int32 DX = -Distance; DX <= Distance; DX++)
-			{
-				const FIntPoint Coord = PlayerChunk + FIntPoint(DX, DY);
-				FVoxelChunk* Chunk = FindChunk(Coord);
-				if (!Chunk || !Chunk->bVisualsBuilt || !AreNeighborsDataReady(Coord))
-				{
-					continue;
-				}
-				const int32 ChunkDist = FMath::Max(FMath::Abs(DX), FMath::Abs(DY));
-				for (int32 DS = -Distance; DS <= Distance; DS++)
-				{
-					// Samo ljuska kocke - unutrasnjost su obradili manji Distance
-					const int32 Section = PlayerSection + DS;
-					if (FMath::Max(ChunkDist, FMath::Abs(DS)) != Distance || Section < 0 || Section >= SectionsPerChunk
-						|| (Chunk->DeepBuiltMask & (1u << Section)))
-					{
-						continue;
-					}
-					if (FPlatformTime::Seconds() >= BudgetEnd)
-					{
-						return;
-					}
-					const double Start = FPlatformTime::Seconds();
-					BuildDeepSection(*Chunk, Section);
-					const double Ms = (FPlatformTime::Seconds() - Start) * 1000.0;
-					DeepSectionBuildCount++;
-					PerfRecorder.Current().DeepSectionsBuilt++;
-					DeepSectionBuildMsTotal += Ms;
-					DeepSectionBuildMsMax = FMath::Max(DeepSectionBuildMsMax, Ms);
-				}
-			}
-		}
-	}
-}
-
-void AVoxelWorld::BuildDeepSection(FVoxelChunk& Chunk, int32 Section)
-{
-	if (Chunk.DeepThreshold.Num() != ColumnsPerChunk || Section < 0 || Section >= SectionsPerChunk)
-	{
-		return;
-	}
-	Chunk.DeepBuiltMask |= 1u << Section;
-
-	const FIntVector Origin = ChunkOrigin(Chunk.Coord);
-	const int32 MinZ = WorldMinZ + (Section << SectionSizeLog2);
-	const int32 MaxZ = MinZ + (1 << SectionSizeLog2) - 1;
-	TMap<FBlockVisualKey, TArray<FIntVector>> ExposedByType;
-
-	// Susjedne celije stupca su najcesce iste vrste, pa se popis te vrste pamti
-	// umjesto da se za svaki blok trazi u mapi. Vrsta s vise modela ide po stanju.
-	EBlockType LastType = EBlockType::Air;
-	TArray<FIntVector>* LastList = nullptr;
-	const auto AddExposed = [this, &Chunk, &Origin, &ExposedByType, &LastType, &LastList](EBlockType Type, const FIntVector& Local)
-	{
-		if (StateModelByType[(uint16)Type].Num() > 0)
-		{
-			ExposedByType.FindOrAdd(GetVisualKey(Type, Chunk.GetState(Local))).Add(Origin + Local);
-			LastList = nullptr;
-			return;
-		}
-		if (Type != LastType || !LastList)
-		{
-			LastList = &ExposedByType.FindOrAdd(FBlockVisualKey(Type));
-			LastType = Type;
-		}
-		LastList->Add(Origin + Local);
-	};
-
-	for (int32 LocalY = 0; LocalY < ChunkSize; LocalY++)
-	{
-		for (int32 LocalX = 0; LocalX < ChunkSize; LocalX++)
-		{
-			// Podzemlje je samo ispod praga stupca
-			const int32 Top = FMath::Min(MaxZ, Chunk.DeepThreshold[ColumnIndex(LocalX, LocalY)] - 1);
-			for (int32 Z = MinZ; Z <= Top; Z++)
-			{
-				const FIntVector Local(LocalX, LocalY, Z);
-				const EBlockType Type = Chunk.Blocks[LocalIndex(Local)];
-				// Promovirani actor vec predstavlja svoj blok (instanca i actor nikad zajedno)
-				if (Type != EBlockType::Air && (!IsFullCube(Type) || IsBlockExposedInChunk(Chunk, Local)) && !Blocks.Contains(Origin + Local))
-				{
-					AddExposed(Type, Local);
-				}
-			}
-		}
-	}
-
-	for (const TPair<FBlockVisualKey, TArray<FIntVector>>& Pair : ExposedByType)
-	{
-		AddChunkInstancesBatch(Chunk, Pair.Key, Pair.Value, Section);
-	}
-}
-
-void AVoxelWorld::RemoveDeepSection(FVoxelChunk& Chunk, int32 Section)
-{
-	Chunk.DeepBuiltMask &= ~(1u << Section);
-	if (!Chunk.DeepSets.IsValidIndex(Section))
-	{
-		return;
-	}
-	for (TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Chunk.DeepSets[Section])
-	{
-		if (Pair.Value.Component)
-		{
-			ComponentToChunk.Remove(Pair.Value.Component);
-			Pair.Value.Component->DestroyComponent();
-		}
-	}
-	Chunk.DeepSets[Section].Reset();
+	return Renderer->HasInstance(Pos);
 }
 
 void AVoxelWorld::DespawnFarCreatures(const FIntPoint& PlayerChunk)
@@ -1482,7 +1044,7 @@ void AVoxelWorld::DespawnFarCreatures(const FIntPoint& PlayerChunk)
 	{
 		// Igracev pawn nije ACreatureBase pa ovdje prolaze samo mobovi
 		const FIntPoint CreatureChunk = GridToChunk(WorldToGrid(It->GetActorLocation()));
-		if (ChunkDistance(CreatureChunk, PlayerChunk) > GetUnloadRadius())
+		if (ChunkDistance(CreatureChunk, PlayerChunk) > Streamer->GetUnloadRadius())
 		{
 			It->Destroy();
 			Despawned++;
@@ -1547,284 +1109,17 @@ void AVoxelWorld::ApplyChunkVisuals(FVoxelChunk& Chunk)
 		UE_LOG(LogVoxelWorld, Error, TEXT("ApplyChunkVisuals: chunk (%d,%d) jos nema podatke"), Chunk.Coord.X, Chunk.Coord.Y);
 		return;
 	}
-	if (Chunk.bVisualsBuilt)
+	if (Renderer->HasVisuals(Chunk.Coord))
 	{
 		Chunk.State = EChunkState::Applied;
 		return;
 	}
 
-	const FIntVector Origin = ChunkOrigin(Chunk.Coord);
+	Renderer->BuildChunk(Chunk);
+	Water->BuildChunk(Chunk);
 
-	// Prag podzemlja po stupcu: najniza povrsina stupca i 4 susjeda (blok
-	// litice je bocno izlozen zraku nad nizim susjedom) umanjena za
-	// SurfaceVisualDepth. Sve na pragu i iznad gradi se ovdje, sve ispod tek
-	// kad se igrac priblizi (UpdateDeepVisuals).
-	constexpr int32 HeightsSize = ChunkSize + 2;
-	int32 Heights[HeightsSize * HeightsSize];
-	for (int32 HY = 0; HY < HeightsSize; HY++)
-	{
-		for (int32 HX = 0; HX < HeightsSize; HX++)
-		{
-			Heights[HY * HeightsSize + HX] = GetTerrainHeightAt(Origin.X + HX - 1, Origin.Y + HY - 1);
-		}
-	}
-	Chunk.DeepThreshold.SetNumUninitialized(ColumnsPerChunk);
-	for (int32 LocalY = 0; LocalY < ChunkSize; LocalY++)
-	{
-		for (int32 LocalX = 0; LocalX < ChunkSize; LocalX++)
-		{
-			const int32 Center = (LocalY + 1) * HeightsSize + LocalX + 1;
-			const int32 MinHeight = FMath::Min3(Heights[Center],
-				FMath::Min(Heights[Center - 1], Heights[Center + 1]),
-				FMath::Min(Heights[Center - HeightsSize], Heights[Center + HeightsSize]));
-			Chunk.DeepThreshold[ColumnIndex(LocalX, LocalY)] =
-				(int16)FMath::Clamp(MinHeight - SurfaceVisualDepth, WorldMinZ, WorldMaxZ + 1);
-		}
-	}
-
-	// ISM instance SAMO za izlozene blokove (zakopani ostaju samo podaci).
-	// Batch AddInstances po tipu - jedan poziv umjesto tisuca.
-	TMap<FBlockVisualKey, TArray<FIntVector>> ExposedByType;
-
-	// Susjedne celije stupca su najcesce iste vrste, pa se popis te vrste pamti
-	// umjesto da se za svaki blok trazi u mapi. Vrsta s vise modela ide po stanju.
-	EBlockType LastType = EBlockType::Air;
-	TArray<FIntVector>* LastList = nullptr;
-	const auto AddExposed = [this, &Chunk, &Origin, &ExposedByType, &LastType, &LastList](EBlockType Type, const FIntVector& Local)
-	{
-		if (StateModelByType[(uint16)Type].Num() > 0)
-		{
-			ExposedByType.FindOrAdd(GetVisualKey(Type, Chunk.GetState(Local))).Add(Origin + Local);
-			LastList = nullptr;
-			return;
-		}
-		if (Type != LastType || !LastList)
-		{
-			LastList = &ExposedByType.FindOrAdd(FBlockVisualKey(Type));
-			LastType = Type;
-		}
-		LastList->Add(Origin + Local);
-	};
-
-	for (int32 LocalY = 0; LocalY < ChunkSize; LocalY++)
-	{
-		for (int32 LocalX = 0; LocalX < ChunkSize; LocalX++)
-		{
-			for (int32 Z = Chunk.DeepThreshold[ColumnIndex(LocalX, LocalY)]; Z <= WorldMaxZ; Z++)
-			{
-				const EBlockType Type = Chunk.Blocks[LocalIndex(FIntVector(LocalX, LocalY, Z))];
-				if (Type == EBlockType::Air)
-				{
-					continue;
-				}
-				if (!IsFullCube(Type) || IsBlockExposedInChunk(Chunk, FIntVector(LocalX, LocalY, Z)))
-				{
-					AddExposed(Type, FIntVector(LocalX, LocalY, Z));
-				}
-			}
-		}
-	}
-
-	for (const TPair<FBlockVisualKey, TArray<FIntVector>>& Pair : ExposedByType)
-	{
-		AddChunkInstancesBatch(Chunk, Pair.Key, Pair.Value);
-	}
-
-	BuildChunkWater(Chunk);
-
-	Chunk.bVisualsBuilt = true;
 	Chunk.State = EChunkState::Applied;
 	MarkBlockEntityDisplaysInChunk(Chunk.Coord);
-}
-
-void AVoxelWorld::BuildChunkWaterNav(FVoxelChunk& Chunk, TFunctionRef<bool(int32, int32)> IsSea)
-{
-	const FIntVector Origin = ChunkOrigin(Chunk.Coord);
-	const float SurfaceZ = GetWaterSurfaceZ();
-	TArray<bool> Covered;
-	Covered.Init(false, ChunkSize * ChunkSize);
-	auto Free = [&](int32 CX, int32 CY) { return IsSea(CX, CY) && !Covered[CY * ChunkSize + CX]; };
-
-	// Pohlepno: od prvog nepokrivenog stupca najsiri red, pa dolje dok cijeli red pase
-	for (int32 Y0 = 0; Y0 < ChunkSize; Y0++)
-	{
-		for (int32 X0 = 0; X0 < ChunkSize; X0++)
-		{
-			if (!Free(X0, Y0))
-			{
-				continue;
-			}
-			int32 X1 = X0;
-			while (X1 + 1 < ChunkSize && Free(X1 + 1, Y0))
-			{
-				X1++;
-			}
-			int32 Y1 = Y0;
-			for (bool bRowFits = true; bRowFits && Y1 + 1 < ChunkSize; )
-			{
-				for (int32 X = X0; X <= X1 && bRowFits; X++)
-				{
-					bRowFits = Free(X, Y1 + 1);
-				}
-				Y1 += bRowFits ? 1 : 0;
-			}
-
-			int32 MinFloor = SeaLevel;
-			for (int32 Y = Y0; Y <= Y1; Y++)
-			{
-				for (int32 X = X0; X <= X1; X++)
-				{
-					Covered[Y * ChunkSize + X] = true;
-					MinFloor = FMath::Min(MinFloor, GetTerrainHeightAt(Origin.X + X, Origin.Y + Y));
-				}
-			}
-
-			// Od pola bloka ispod vrha najnizeg dna (navmesh lezi na vrhu bloka) do plohe
-			const FVector Base = GetActorLocation();
-			const float BottomZ = Base.Z + MinFloor * BlockSize;
-			const FVector Center(Base.X + (Origin.X + (X0 + X1) * 0.5f) * BlockSize,
-				Base.Y + (Origin.Y + (Y0 + Y1) * 0.5f) * BlockSize, (BottomZ + SurfaceZ) * 0.5f);
-			const FVector Extent((X1 - X0 + 1) * BlockSize * 0.5f, (Y1 - Y0 + 1) * BlockSize * 0.5f, (SurfaceZ - BottomZ) * 0.5f);
-
-			UBoxComponent* Box = NewObject<UBoxComponent>(this, MakeUniqueObjectName(this, UBoxComponent::StaticClass(),
-				FName(*FString::Printf(TEXT("WaterNav_%d_%d"), Chunk.Coord.X, Chunk.Coord.Y))));
-			Box->SetMobility(EComponentMobility::Movable);
-			Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			Box->SetGenerateOverlapEvents(false);
-			// Dinamicka prepreka: ne izvozi geometriju, samo upise podrucje u navmesh
-			Box->bDynamicObstacle = true;
-			Box->SetAreaClassOverride(UNavArea_Water::StaticClass());
-			Box->SetCanEverAffectNavigation(true);
-			Box->SetBoxExtent(Extent, false);
-			Box->SetupAttachment(GetRootComponent());
-			Box->SetWorldLocation(Center);
-			Box->RegisterComponent();
-			Chunk.WaterNavBoxes.Add(Box);
-		}
-	}
-}
-
-void AVoxelWorld::BuildChunkWater(FVoxelChunk& Chunk)
-{
-	const double Start = FPlatformTime::Seconds();
-	const FIntVector Origin = ChunkOrigin(Chunk.Coord);
-
-	// More po stupcu za chunk + rub od jednog stupca oko njega: rubne tocke
-	// mreze trebaju znati je li susjedni stupac (i u susjednom chunku) kopno.
-	// IsSeaWater je formula, pa susjed ne mora biti ucitan.
-	constexpr int32 Span = ChunkSize + 2;
-	TArray<bool> Sea;
-	Sea.SetNumUninitialized(Span * Span);
-	int32 SeaColumns = 0;
-	for (int32 CY = -1; CY <= ChunkSize; CY++)
-	{
-		for (int32 CX = -1; CX <= ChunkSize; CX++)
-		{
-			const bool bSea = FChunkGenerator::IsSeaWater(CachedGenParams, Origin.X + CX, Origin.Y + CY, SeaLevel);
-			Sea[(CY + 1) * Span + (CX + 1)] = bSea;
-			const bool bInside = CX >= 0 && CX < ChunkSize && CY >= 0 && CY < ChunkSize;
-			SeaColumns += bInside && bSea ? 1 : 0;
-		}
-	}
-	if (SeaColumns == 0)
-	{
-		return;
-	}
-	auto IsSea = [&Sea](int32 CX, int32 CY) { return Sea[(CY + 1) * Span + (CX + 1)]; };
-	BuildChunkWaterNav(Chunk, IsSea);
-
-	// Zajednicka mreza tocaka za cijeli chunk (susjedni kvadrati dijele tocke),
-	// tocka nastaje tek kad je koristi neki kvadrat nad morem
-	const int32 Sub = FMath::Clamp(WaterSubdivisions, 1, 8);
-	const int32 Res = ChunkSize * Sub + 1;
-	const float Step = BlockSize / Sub;
-	// GridToWorld je sredina bloka: stupac X pokriva X*BlockSize +- BlockSize/2
-	const FVector Corner((Origin.X - 0.5f) * BlockSize, (Origin.Y - 0.5f) * BlockSize,
-		(SeaLevel - 0.5f + WaterSurfaceHeight) * BlockSize);
-
-	TArray<int32> VertexIndex;
-	VertexIndex.Init(INDEX_NONE, Res * Res);
-	TArray<FVector> Vertices;
-	TArray<FVector> Normals;
-	TArray<FVector2D> UV0;
-	TArray<FLinearColor> Colors;
-	TArray<FProcMeshTangent> Tangents;
-	TArray<int32> Triangles;
-	Triangles.Reserve(SeaColumns * Sub * Sub * 6);
-
-	auto GetVertex = [&](int32 I, int32 J) -> int32
-	{
-		int32& Index = VertexIndex[J * Res + I];
-		if (Index != INDEX_NONE)
-		{
-			return Index;
-		}
-		Index = Vertices.Add(Corner + FVector(I * Step, J * Step, 0.f));
-		Normals.Add(FVector::UpVector);
-		Tangents.Add(FProcMeshTangent(1.f, 0.f, 0.f));
-		// UV u blokovima svijeta - normal mapa (faza 2) se ponavlja bez savova preko chunkova
-		UV0.Add(FVector2D(Origin.X - 0.5f + (float)I / Sub, Origin.Y - 0.5f + (float)J / Sub));
-
-		// Tocka na granici stupaca dodiruje dva ili cetiri stupca; obala je
-		// ako je bilo koji od njih kopno
-		const int32 MinCX = I % Sub == 0 ? I / Sub - 1 : I / Sub;
-		const int32 MinCY = J % Sub == 0 ? J / Sub - 1 : J / Sub;
-		bool bShore = false;
-		for (int32 CY = MinCY; CY <= J / Sub && !bShore; CY++)
-		{
-			for (int32 CX = MinCX; CX <= I / Sub && !bShore; CX++)
-			{
-				bShore = !IsSea(CX, CY);
-			}
-		}
-		Colors.Add(FLinearColor(bShore ? 1.f : 0.f, 0.f, 0.f, 1.f));
-		return Index;
-	};
-
-	for (int32 CY = 0; CY < ChunkSize; CY++)
-	{
-		for (int32 CX = 0; CX < ChunkSize; CX++)
-		{
-			if (!IsSea(CX, CY))
-			{
-				continue;
-			}
-			for (int32 B = 0; B < Sub; B++)
-			{
-				for (int32 A = 0; A < Sub; A++)
-				{
-					const int32 I = CX * Sub + A;
-					const int32 J = CY * Sub + B;
-					const int32 V00 = GetVertex(I, J);
-					const int32 V10 = GetVertex(I + 1, J);
-					const int32 V01 = GetVertex(I, J + 1);
-					const int32 V11 = GetVertex(I + 1, J + 1);
-					// Redoslijed kao UKismetProceduralMeshLibrary::CreateGridMeshWelded (ploha prema gore)
-					Triangles.Append({ V00, V01, V10, V10, V01, V11 });
-				}
-			}
-		}
-	}
-
-	const FString BaseName = FString::Printf(TEXT("Water_%d_%d"), Chunk.Coord.X, Chunk.Coord.Y);
-	UProceduralMeshComponent* Mesh = NewObject<UProceduralMeshComponent>(
-		this, MakeUniqueObjectName(this, UProceduralMeshComponent::StaticClass(), FName(*BaseName)));
-	Mesh->SetMobility(GetRootComponent()->Mobility);
-	// Voda ne smije blokirati raycast kopanja ni navigaciju, a sjenu ne baca
-	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Mesh->SetCanEverAffectNavigation(false);
-	Mesh->SetCastShadow(false);
-	Mesh->SetupAttachment(GetRootComponent());
-	Mesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UV0, Colors, Tangents, /*bCreateCollision=*/false);
-	if (WaterMaterialLoaded)
-	{
-		Mesh->SetMaterial(0, WaterMaterialLoaded);
-	}
-	Mesh->RegisterComponent();
-	Chunk.WaterMesh = Mesh;
-
-	WaterBuildMsTotal += (FPlatformTime::Seconds() - Start) * 1000.0;
-	WaterBuildCount++;
 }
 
 bool AVoxelWorld::FindNearestSeaColumn(const FIntPoint& Center, int32 MinDepth, FIntPoint& OutColumn) const
@@ -1845,157 +1140,6 @@ bool AVoxelWorld::FindNearestSeaColumn(const FIntPoint& Center, int32 MinDepth, 
 		}
 	}
 	return BestDistSq != TNumericLimits<int64>::Max();
-}
-
-bool AVoxelWorld::GetSeaSurfaceAt(const FVector& WorldLocation, float& OutSurfaceZ) const
-{
-	const FVector Rel = (WorldLocation - GetActorLocation()) / BlockSize;
-	OutSurfaceZ = GetWaterSurfaceZ();
-	return FChunkGenerator::IsSeaWater(CachedGenParams, FMath::RoundToInt(Rel.X), FMath::RoundToInt(Rel.Y), SeaLevel);
-}
-
-float AVoxelWorld::GetWaterSurfaceZ() const
-{
-	return GetActorLocation().Z + (SeaLevel - 0.5f + WaterSurfaceHeight) * BlockSize;
-}
-
-void AVoxelWorld::SetupUnderwater()
-{
-	UMaterialInterface* Material = UnderwaterMaterial.LoadSynchronous();
-	if (!Material)
-	{
-		UE_LOG(LogVoxelWorld, Error, TEXT("VoxelWorld: materijal ispod vode %s ne postoji - pokreni Tools > MinecraftClone > Build Water Material"),
-			*UnderwaterMaterial.ToString());
-		return;
-	}
-	UnderwaterMID = UMaterialInstanceDynamic::Create(Material, this);
-	UnderwaterPostProcess = NewObject<UPostProcessComponent>(this, TEXT("UnderwaterPostProcess"));
-	// Bez shape roditelja je volumen unbound - vrijedi gdje god je kamera
-	UnderwaterPostProcess->bUnbound = true;
-	UnderwaterPostProcess->bEnabled = false;
-	UnderwaterPostProcess->Settings.AddBlendable(UnderwaterMID, 1.f);
-	UnderwaterPostProcess->SetupAttachment(GetRootComponent());
-	UnderwaterPostProcess->RegisterComponent();
-}
-
-void AVoxelWorld::UpdateUnderwater()
-{
-	const APlayerCameraManager* CameraManager = UGameplayStatics::GetPlayerCameraManager(this, 0);
-	if (!UnderwaterPostProcess || !CameraManager)
-	{
-		return;
-	}
-
-	// Valovi iz MI_Water: isti parametri pomicu plohu i crtu vode na ekranu
-	static const FName WaveNames[] = { TEXT("Wave0"), TEXT("Wave1"), TEXT("Wave2"), TEXT("Wave3") };
-	FLinearColor Waves[UE_ARRAY_COUNT(WaveNames)];
-	float MaxCrest = 0.f;
-	for (int32 i = 0; i < UE_ARRAY_COUNT(WaveNames); i++)
-	{
-		Waves[i] = FLinearColor::Black;
-		if (WaterMaterialLoaded)
-		{
-			WaterMaterialLoaded->GetVectorParameterValue(FHashedMaterialParameterInfo(WaveNames[i]), Waves[i]);
-		}
-		MaxCrest += FMath::Abs(Waves[i].A);
-	}
-
-	// Ukljuci se dok kamera moze biti ispod vrha vala nad stupcem mora; near
-	// plane je ispred kamere, pa se i on racuna kao dio kamere
-	const FVector CameraPos = CameraManager->GetCameraLocation();
-	const FVector Rel = (CameraPos - GetActorLocation()) / BlockSize;
-	const int32 X = FMath::RoundToInt(Rel.X);
-	const int32 Y = FMath::RoundToInt(Rel.Y);
-	const float SurfaceZ = GetWaterSurfaceZ();
-	const float NearDist = GNearClippingPlane;
-	const bool bActive = FChunkGenerator::IsSeaWater(CachedGenParams, X, Y, SeaLevel)
-		&& CameraPos.Z < SurfaceZ + MaxCrest + NearDist;
-
-	if (bActive != bUnderwaterActive)
-	{
-		bUnderwaterActive = bActive;
-		UnderwaterPostProcess->bEnabled = bActive;
-		UE_LOG(LogVoxelWorld, Log, TEXT("[WATER] pogled ispod vode %s: stupac (%d,%d), kamera Z=%.1f, ploha Z=%.1f, vrh vala +%.1f"),
-			bActive ? TEXT("UKLJUCEN") : TEXT("iskljucen"), X, Y, CameraPos.Z, SurfaceZ, MaxCrest);
-	}
-	if (!bActive)
-	{
-		return;
-	}
-
-	for (int32 i = 0; i < UE_ARRAY_COUNT(WaveNames); i++)
-	{
-		UnderwaterMID->SetVectorParameterValue(WaveNames[i], Waves[i]);
-	}
-	float WaveSpeed = 1.f;
-	if (WaterMaterialLoaded)
-	{
-		WaterMaterialLoaded->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("WaveSpeed")), WaveSpeed);
-	}
-	UnderwaterMID->SetScalarParameterValue(TEXT("WaveSpeed"), WaveSpeed);
-	UnderwaterMID->SetScalarParameterValue(TEXT("SurfaceZ"), SurfaceZ);
-	UnderwaterMID->SetScalarParameterValue(TEXT("NearDist"), NearDist);
-}
-
-void AVoxelWorld::LogWaterDiagnostics() const
-{
-	// Neovisna provjera mesha: stupac ima more ako je u PODACIMA chunka najvisi
-	// blok ispod razine mora (stabla u moru ne rastu), a celija na razini mora
-	// nije izdubljena spiljom (okno ulaza koje se spusta ispod mora nije more).
-	// Izmijenjeni chunkovi se preskacu - njihovi podaci vise nisu generirani teren.
-	int32 MeshChunks = 0;
-	int32 MeshQuads = 0;
-	int32 MeshVertices = 0;
-	int32 DataColumns = 0;
-	int32 CheckedChunks = 0;
-	const int32 Sub = FMath::Clamp(WaterSubdivisions, 1, 8);
-	for (const TPair<FIntPoint, TUniquePtr<FVoxelChunk>>& Pair : Chunks)
-	{
-		const FVoxelChunk* Chunk = Pair.Value.Get();
-		if (!Chunk->bVisualsBuilt || Chunk->bModified)
-		{
-			continue;
-		}
-		CheckedChunks++;
-		if (Chunk->WaterMesh)
-		{
-			MeshChunks++;
-			if (const FProcMeshSection* Section = Chunk->WaterMesh->GetProcMeshSection(0))
-			{
-				MeshQuads += Section->ProcIndexBuffer.Num() / 6;
-				MeshVertices += Section->ProcVertexBuffer.Num();
-			}
-		}
-		for (int32 LocalY = 0; LocalY < ChunkSize; LocalY++)
-		{
-			for (int32 LocalX = 0; LocalX < ChunkSize; LocalX++)
-			{
-				int32 Top = WorldMinZ - 1;
-				for (int32 Z = WorldMaxZ; Z >= WorldMinZ; Z--)
-				{
-					if (Chunk->Blocks[LocalIndex(FIntVector(LocalX, LocalY, Z))] != EBlockType::Air)
-					{
-						Top = Z;
-						break;
-					}
-				}
-				if (Top < SeaLevel)
-				{
-					const FIntVector Origin = ChunkOrigin(Chunk->Coord);
-					DataColumns += IsCaveCellAt(FIntVector(Origin.X + LocalX, Origin.Y + LocalY, SeaLevel)) ? 0 : 1;
-				}
-			}
-		}
-	}
-
-	const int32 MeshColumns = MeshQuads / (Sub * Sub);
-	UE_LOG(LogVoxelWorld, Warning, TEXT("[WATER] %d chunkova s vizualima: ploha u %d chunkova, %d stupaca (%d kvadrata, %d tocaka) | iz podataka %d stupaca -> %s"),
-		CheckedChunks, MeshChunks, MeshColumns, MeshQuads, MeshVertices,
-		DataColumns, MeshColumns == DataColumns ? TEXT("OK") : TEXT("RAZLIKA"));
-	UE_LOG(LogVoxelWorld, Warning, TEXT("[WATER] povrsina na Z=%.1f UU, materijal %s | izgradeno %d ploha, prosjek %.3f ms"),
-		GetActorLocation().Z + (SeaLevel - 0.5f + WaterSurfaceHeight) * BlockSize,
-		WaterMaterialLoaded ? *WaterMaterialLoaded->GetName() : TEXT("NEMA (default)"),
-		WaterBuildCount, WaterBuildCount > 0 ? WaterBuildMsTotal / WaterBuildCount : 0.0);
 }
 
 void AVoxelWorld::EnsureNavMeshStepHeight() const
@@ -2050,42 +1194,6 @@ bool AVoxelWorld::IsBlockExposed(FIntVector Pos) const
 
 		// Blok koji nije puna kocka (zrak, baklja) ne sakriva stranicu
 		if (!IsFullCube(GetBlockTypeAt(N)))
-		{
-			return true;
-		}
-	}
-
-	return false;
-}
-
-bool AVoxelWorld::IsBlockExposedInChunk(const FVoxelChunk& Chunk, const FIntVector& Local) const
-{
-	static const FIntVector Neighbors[6] = {
-		FIntVector(0, 0, 1), FIntVector(0, 0, -1),
-		FIntVector(1, 0, 0), FIntVector(-1, 0, 0),
-		FIntVector(0, 1, 0), FIntVector(0, -1, 0)
-	};
-
-	for (const FIntVector& Offset : Neighbors)
-	{
-		const FIntVector N = Local + Offset;
-
-		// Ista pravila kao IsBlockExposed: dno svijeta je cvrsto, iznad
-		// stropa je zrak (GetBlockTypeAt vraca Air za nevaljani Z)
-		if (N.Z < WorldMinZ)
-		{
-			continue;
-		}
-		if (N.Z > WorldMaxZ)
-		{
-			return true;
-		}
-
-		const bool bInsideChunk = N.X >= 0 && N.X < ChunkSize && N.Y >= 0 && N.Y < ChunkSize;
-		const EBlockType NeighborType = bInsideChunk
-			? Chunk.Blocks[LocalIndex(N)]
-			: GetBlockTypeAt(ChunkOrigin(Chunk.Coord) + N);
-		if (!IsFullCube(NeighborType))
 		{
 			return true;
 		}
@@ -2225,247 +1333,14 @@ void AVoxelWorld::DemoteToInstance(FIntVector Pos)
 
 // === ISM INSTANCE ===
 
-FChunkInstanceSet* AVoxelWorld::EnsureChunkInstanceSet(FVoxelChunk& Chunk, FBlockVisualKey Key, int32 DeepSection)
-{
-	const EBlockType Type = Key.Type;
-
-	// Povrsina ima jedan set po tipu i modelu, podzemlje jedan po tipu, modelu i odsjecku
-	if (DeepSection != INDEX_NONE && Chunk.DeepSets.Num() != SectionsPerChunk)
-	{
-		Chunk.DeepSets.SetNum(SectionsPerChunk);
-	}
-	TMap<FBlockVisualKey, FChunkInstanceSet>& Sets = DeepSection != INDEX_NONE ? Chunk.DeepSets[DeepSection] : Chunk.InstanceSets;
-
-	if (FChunkInstanceSet* Existing = Sets.Find(Key))
-	{
-		// Component == nullptr je cache-irani negativni rezultat (tip bez mesha)
-		return Existing->Component ? Existing : nullptr;
-	}
-
-	BuildBlockAssetCache();
-
-	const FBlockAssets* Assets = BlockAssetCache.Find(Type);
-	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(Type) : nullptr;
-	UStaticMesh* Mesh = Assets && Def ? GetModelMesh(Type, Key.Model) : nullptr;
-	if (!Mesh)
-	{
-		UE_LOG(LogVoxelWorld, Error, TEXT("EnsureChunkInstanceSet: tip %d (model %d) nema mesh/definiciju - bez vizuala"), (int32)Type, (int32)Key.Model);
-		Sets.Add(Key);   // marker da ne pokusavamo ponovno
-		return nullptr;
-	}
-
-	// Lazy kreiranje: ISM komponenta nastaje kad chunk prvi put dobije blok
-	// ovog tipa. MakeUniqueObjectName jer ime unistene komponente ostaje
-	// zauzeto do GC-a (unload pa brzi reload istog chunka).
-	const FString BaseName = FString::Printf(TEXT("ISM_%s%s_%d_%d%s"),
-		*StaticEnum<EBlockType>()->GetNameStringByValue((int64)Type),
-		Key.Model != 0 ? *FString::Printf(TEXT("_M%d"), (int32)Key.Model) : TEXT(""), Chunk.Coord.X, Chunk.Coord.Y,
-		DeepSection != INDEX_NONE ? *FString::Printf(TEXT("_S%d"), DeepSection) : TEXT(""));
-	UVoxelInstancedMesh* ISM = NewObject<UVoxelInstancedMesh>(
-		this, MakeUniqueObjectName(this, UVoxelInstancedMesh::StaticClass(), FName(*BaseName)));
-	ISM->SetStaticMesh(Mesh);
-	if (Assets->Material)
-	{
-		ISM->SetMaterial(0, Assets->Material);
-	}
-	ISM->SetMobility(GetRootComponent()->Mobility);
-	ISM->SetCollisionProfileName(TEXT("BlockAll"));
-	ISM->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-	ISM->SetCanEverAffectNavigation(true);
-	if (IsModelPassable(*Def, Key.Model))
-	{
-		// Blok bez kolizije (baklja, otvorena vrata ograde): igrac, mobovi i dropovi
-		// prolaze, pogada ga samo zraka nisana (ECC_Visibility), a navmesh ga ne vidi
-		ISM->SetCollisionResponseToAllChannels(ECR_Ignore);
-		ISM->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
-		ISM->SetCanEverAffectNavigation(false);
-	}
-	// RemoveInstance u 5.6 po defaultu radi order-preserving RemoveAt;
-	// bookkeeping u RemoveBlockInstance racuna na RemoveAtSwap semantiku
-	ISM->SetRemoveSwap();
-
-	// Custom data po instanci: RGB tint bioma (0-2) i svjetlina 6 stranica od
-	// svjetla blokova (3-8) i inacica izgleda (9). Mora se postaviti PRIJE prve AddInstance. Engine
-	// pri RemoveAtSwap sam premjesta i custom data (InstancedStaticMesh.cpp:3827).
-	ISM->SetNumCustomDataFloats(NumBlockCustomFloats);
-
-	ISM->SetupAttachment(GetRootComponent());
-	ISM->RegisterComponent();
-
-	FChunkInstanceSet& NewSet = Sets.Add(Key);
-	NewSet.Component = ISM;
-	NewSet.BiomeTint = Def->BiomeTint;
-	ComponentToChunk.Add(ISM, TPair<FIntPoint, FBlockVisualKey>(Chunk.Coord, Key));
-	return &NewSet;
-}
-
 void AVoxelWorld::AddBlockInstance(FIntVector Pos, EBlockType Type)
 {
-	FVoxelChunk* Chunk = FindChunk(GridToChunk(Pos));
-	if (!Chunk)
-	{
-		return;
-	}
-
-	// Blok podzemlja dobiva instancu samo ako je njegov odsjecak izgraden;
-	// inace ce ga pokupiti BuildDeepSection kad se igrac priblizi
-	int32 DeepSection = INDEX_NONE;
-	if (IsValidZ(Pos.Z) && IsDeepVisualCell(*Chunk, Pos))
-	{
-		DeepSection = SectionIndex(Pos.Z);
-		if (!(Chunk->DeepBuiltMask & (1u << DeepSection)))
-		{
-			return;
-		}
-	}
-
-	FChunkInstanceSet* Set = EnsureChunkInstanceSet(*Chunk, GetVisualKey(Type, Chunk->GetState(GridToLocal(Pos))), DeepSection);
-	if (!Set || Set->GridToInstance.Contains(Pos))
-	{
-		return;
-	}
-
-	if (UVoxelInstancedMesh* VoxelMesh = Cast<UVoxelInstancedMesh>(Set->Component))
-	{
-		VoxelMesh->RefreshNavigationBounds();
-	}
-	const int32 Index = Set->Component->AddInstance(
-		GetBlockInstanceTransform(Pos, Type, Chunk->GetState(GridToLocal(Pos))), /*bWorldSpace=*/true);
-
-	// AddInstance appenda na kraj pa indeks mora pratiti nas paralelni niz
-	if (Index != Set->InstanceToGrid.Num())
-	{
-		UE_LOG(LogVoxelWorld, Error, TEXT("AddBlockInstance: index desync (%d != %d) za tip %d"),
-			Index, Set->InstanceToGrid.Num(), (int32)Type);
-	}
-
-	// RGB tint bioma (bez njega bi custom data ostao 0 = crna trava) i svjetlina stranica
-	const FLinearColor Tint = GetBiomeTintAt(Pos, Set->BiomeTint);
-	float Custom[NumBlockCustomFloats] = { Tint.R, Tint.G, Tint.B };
-	ComputeFaceLights(Pos, Type, Custom + 3);
-	Custom[VariantCustomFloat] = GetVariant(Type, Chunk->GetState(GridToLocal(Pos)));
-	Set->Component->SetCustomData(Index, MakeArrayView(Custom, NumBlockCustomFloats));
-
-	Set->GridToInstance.Add(Pos, Index);
-	Set->InstanceToGrid.Add(Pos);
-}
-
-void AVoxelWorld::AddChunkInstancesBatch(FVoxelChunk& Chunk, FBlockVisualKey Key, const TArray<FIntVector>& Positions, int32 DeepSection)
-{
-	if (Positions.Num() == 0)
-	{
-		return;
-	}
-
-	const EBlockType Type = Key.Type;
-	FChunkInstanceSet* Set = EnsureChunkInstanceSet(Chunk, Key, DeepSection);
-	if (!Set)
-	{
-		return;
-	}
-
-	TArray<FTransform> Transforms;
-	Transforms.Reserve(Positions.Num());
-	const bool bStateTransform = bStateTransformByType[(uint16)Type];
-	for (const FIntVector& Pos : Positions)
-	{
-		Transforms.Add(bStateTransform
-			? GetBlockInstanceTransform(Pos, Type, Chunk.GetState(GridToLocal(Pos)))
-			: FTransform(GridToWorld(Pos.X, Pos.Y, Pos.Z)));
-	}
-
-	// Indeksi batcha su kontinuirani: AddInstances appenda na kraj
-	const int32 StartIndex = Set->InstanceToGrid.Num();
-
-	Set->Component->AddInstances(Transforms, /*bShouldReturnIndices=*/false, /*bWorldSpace=*/true);
-
-	for (const FIntVector& Pos : Positions)
-	{
-		Set->GridToInstance.Add(Pos, Set->InstanceToGrid.Num());
-		Set->InstanceToGrid.Add(Pos);
-	}
-
-	// Custom data za cijeli batch (tint bioma + svjetlina stranica) - range
-	// overload je jedan memcpy, a delta tracker (CustomDataChanged) sam gura
-	// promjenu na GPU krajem framea. Tint se upisuje UVIJEK, i blokovima bez
-	// tinta (bijelo): AddInstances custom data puni nulama, a materijal gornju
-	// stranicu mnozi tintom, pa bi nula dala crnu plohu.
-	const bool bWithLight = ChunkMayHaveLight(Chunk);
-	const bool bWithVariant = StateVariantByType[(uint16)Type].Num() > 0;
-	{
-		TArray<float> Custom;
-		Custom.SetNumZeroed(Positions.Num() * NumBlockCustomFloats);
-		float* Out = Custom.GetData();
-		for (const FIntVector& Pos : Positions)
-		{
-			const FLinearColor Tint = GetBiomeTintAt(Pos, Set->BiomeTint);
-			Out[0] = Tint.R;
-			Out[1] = Tint.G;
-			Out[2] = Tint.B;
-			if (bWithLight)
-			{
-				ComputeFaceLights(Pos, Type, Out + 3);
-			}
-			if (bWithVariant)
-			{
-				Out[VariantCustomFloat] = GetVariant(Type, Chunk.GetState(GridToLocal(Pos)));
-			}
-			Out += NumBlockCustomFloats;
-		}
-		Set->Component->SetCustomData(StartIndex, StartIndex + Positions.Num() - 1, Custom);
-	}
-
-	// Engine registrira komponentu u nav octree kod PRVE instance, s bounds
-	// izracunatim od te jedne instance - batch nakon toga NE re-registrira
-	// element, pa bi navmesh builder svugdje osim oko prve instance "vidio"
-	// prazninu. Osvjezi bounds pa ponovno registriraj element s punim opsegom.
-	Set->Component->UpdateBounds();
-	FNavigationSystem::UpdateComponentData(*Set->Component);
+	Renderer->AddInstance(Pos, Type);
 }
 
 void AVoxelWorld::RemoveBlockInstance(FIntVector Pos)
 {
-	FVoxelChunk* Chunk = FindChunk(GridToChunk(Pos));
-	if (!Chunk)
-	{
-		return;
-	}
-
-	const auto RemoveFrom = [&Pos](TMap<FBlockVisualKey, FChunkInstanceSet>& Sets)
-	{
-		for (TPair<FBlockVisualKey, FChunkInstanceSet>& Pair : Sets)
-		{
-			FChunkInstanceSet& Set = Pair.Value;
-			const int32* Found = Set.GridToInstance.Find(Pos);
-			if (!Found || !Set.Component)
-			{
-				continue;
-			}
-
-			const int32 Removed = *Found;
-			const int32 Last = Set.InstanceToGrid.Num() - 1;
-
-			// Komponenta ima SetRemoveSwap(): zadnja instanca preuzima indeks Removed
-			Set.Component->RemoveInstance(Removed);
-
-			if (Removed != Last)
-			{
-				const FIntVector MovedPos = Set.InstanceToGrid[Last];
-				Set.InstanceToGrid[Removed] = MovedPos;
-				Set.GridToInstance[MovedPos] = Removed;
-			}
-			Set.InstanceToGrid.RemoveAt(Last);
-			Set.GridToInstance.Remove(Pos);
-			return true;
-		}
-		return false;
-	};
-
-	// Povrsinski setovi, pa odsjecak podzemlja na visini bloka
-	if (!RemoveFrom(Chunk->InstanceSets) && IsValidZ(Pos.Z) && Chunk->DeepSets.IsValidIndex(SectionIndex(Pos.Z)))
-	{
-		RemoveFrom(Chunk->DeepSets[SectionIndex(Pos.Z)]);
-	}
+	Renderer->RemoveInstance(Pos);
 }
 
 void AVoxelWorld::EnsureBlockVisual(FIntVector Pos)
@@ -2489,43 +1364,7 @@ bool AVoxelWorld::ResolveHitToGrid(const FHitResult& Hit, FIntVector& OutPos, EB
 		OutType = Block->BlockType;
 		return true;
 	}
-
-	// ISM instanca: Hit.Item je indeks instance u pogodenoj komponenti
-	const TPair<FIntPoint, FBlockVisualKey>* Key = ComponentToChunk.Find(Hit.GetComponent());
-	if (!Key)
-	{
-		return false;
-	}
-
-	const FVoxelChunk* Chunk = FindChunk(Key->Key);
-	if (!Chunk)
-	{
-		return false;
-	}
-
-	// Pogodena komponenta je ili povrsinski set tipa ili set nekog odsjecka podzemlja
-	const FChunkInstanceSet* Set = Chunk->InstanceSets.Find(Key->Value);
-	if (!Set || Set->Component.Get() != Hit.GetComponent())
-	{
-		Set = nullptr;
-		for (const TMap<FBlockVisualKey, FChunkInstanceSet>& Sets : Chunk->DeepSets)
-		{
-			const FChunkInstanceSet* DeepSet = Sets.Find(Key->Value);
-			if (DeepSet && DeepSet->Component.Get() == Hit.GetComponent())
-			{
-				Set = DeepSet;
-				break;
-			}
-		}
-	}
-	if (!Set || !Set->InstanceToGrid.IsValidIndex(Hit.Item))
-	{
-		return false;
-	}
-
-	OutPos = Set->InstanceToGrid[Hit.Item];
-	OutType = Key->Value.Type;
-	return true;
+	return Renderer->ResolveHit(Hit, OutPos, OutType);
 }
 
 void AVoxelWorld::DestroyBlockAt(FIntVector Pos, bool bDropItems, EItemType Tool, bool bByEntity)
@@ -2669,7 +1508,7 @@ void AVoxelWorld::NotifyBlockDestroyed(FIntVector GridPosition, EBlockType Destr
 	RemoveBlockEntityAt(GridPosition, /*bDropContents=*/true);
 
 	SetBlockData(GridPosition, EBlockType::Air, /*bMarkModified=*/true);
-	UpdateLightForBlockChange(GridPosition, EBlockType::Air);
+	LightEngine->UpdateForBlockChange(GridPosition, EBlockType::Air);
 
 	// Pukotina ne smije ostati u zraku, ni kad blok srusi netko drugi
 	if (CrackComponent)
@@ -2701,17 +1540,17 @@ ABlock* AVoxelWorld::GetBlock(int32 X, int32 Y, int32 Z)
 
 int32 AVoxelWorld::GetTerrainHeightAt(int32 X, int32 Y) const
 {
-	return FChunkGenerator::GetTerrainHeight(CachedGenParams, X, Y);
+	return FChunkGenerator::GetTerrainHeight(ChunkMap->GetGenParams(), X, Y);
 }
 
 int32 AVoxelWorld::GetGroundHeightAt(int32 X, int32 Y) const
 {
-	return FChunkGenerator::GetGroundHeight(CachedGenParams, X, Y);
+	return FChunkGenerator::GetGroundHeight(ChunkMap->GetGenParams(), X, Y);
 }
 
 bool AVoxelWorld::IsCaveCellAt(FIntVector GridPosition) const
 {
-	return FChunkGenerator::IsCaveCell(CachedGenParams, GridPosition.X, GridPosition.Y, GridPosition.Z);
+	return FChunkGenerator::IsCaveCell(ChunkMap->GetGenParams(), GridPosition.X, GridPosition.Y, GridPosition.Z);
 }
 
 int32 AVoxelWorld::GetBiomeIndexAt(int32 X, int32 Y) const
@@ -2722,7 +1561,7 @@ int32 AVoxelWorld::GetBiomeIndexAt(int32 X, int32 Y) const
 	{
 		return Chunk->Biomes[ColumnIndex(X & ChunkSizeMask, Y & ChunkSizeMask)];
 	}
-	return FChunkGenerator::GetBiomeIndex(CachedGenParams, X, Y);
+	return FChunkGenerator::GetBiomeIndex(ChunkMap->GetGenParams(), X, Y);
 }
 
 FBiomeDefinition AVoxelWorld::GetBiomeAt(int32 X, int32 Y) const
@@ -2747,57 +1586,64 @@ FLinearColor AVoxelWorld::GetBiomeTintAt(FIntVector Pos, EBiomeTintType TintType
 
 void AVoxelWorld::SetBlockType(int32 X, int32 Y, int32 Z, EBlockType NewType, uint16 NewState)
 {
-	FIntVector GridPos(X, Y, Z);
-
-	if (NewType == EBlockType::Air)
+	const FIntVector GridPos(X, Y, Z);
+	const bool bRemoving = NewType == EBlockType::Air;
+	if (bRemoving)
 	{
-		// Air = prazna celija - ukloni podatke i vizual
+		NewState = 0;
+	}
+
+	// Redoslijed kao Level.setBlock: sadrzaj bloka, podaci, svjetlo, tick postavljanja, prikaz, susjedi. Uklanjanje
+	// ide do kraja i kad podaci nisu upisani (chunk nije primijenjen), da ne ostane prikaz bloka kojeg nema.
+	if (bRemoving)
+	{
 		RemoveBlockEntityAt(GridPos, /*bDropContents=*/false);
-		SetBlockData(GridPos, EBlockType::Air, /*bMarkModified=*/true);
-		UpdateLightForBlockChange(GridPos, EBlockType::Air);
-		RemoveBlockInstance(GridPos);
-		if (ABlock* Actor = Blocks.FindRef(GridPos))
-		{
-			Blocks.Remove(GridPos);
-			Actor->Destroy();
-		}
-		// Susjedi su mozda upravo postali izlozeni (kao u NotifyBlockDestroyed): bez
-		// instance nemaju ni koliziju, pa bi igrac propao kroz tlo ispod uklonjenog bloka
-		EnsureNeighborVisuals(GridPos);
-		NotifyNeighborsChanged(GridPos);
-		return;
 	}
-
-	if (!SetBlockData(GridPos, NewType, /*bMarkModified=*/true, NewState))
+	if (!SetBlockData(GridPos, NewType, /*bMarkModified=*/true, NewState) && !bRemoving)
 	{
 		return;
 	}
-	UpdateLightForBlockChange(GridPos, NewType, NewState);
+	LightEngine->UpdateForBlockChange(GridPos, NewType, NewState);
+	if (!bRemoving)
+	{
+		OnBlockPlacedForTicks(GridPos, NewType);
+	}
+	UpdateBlockVisual(GridPos, NewType);
+	NotifyNeighborsChanged(GridPos);
+}
 
-	OnBlockPlacedForTicks(GridPos, NewType);
-
-	if (ABlock* Actor = Blocks.FindRef(GridPos))
+void AVoxelWorld::UpdateBlockVisual(const FIntVector& Pos, EBlockType Type)
+{
+	if (ABlock* Actor = Blocks.FindRef(Pos))
 	{
 		// Promovirani blok (fokus) mora dobiti mesh, materijal i koliziju nove vrste:
 		// actor se gradi iznova kao pri fokusiranju (lik u sljedecem frameu fokusira novi)
-		Blocks.Remove(GridPos);
+		Blocks.Remove(Pos);
 		Actor->Destroy();
-		PromoteToActor(GridPos);
-		NotifyNeighborsChanged(GridPos);
-		return;
+		if (Type != EBlockType::Air)
+		{
+			PromoteToActor(Pos);
+			return;
+		}
 	}
 
 	// Tip se mozda promijenio -> instanca mora u drugi set
-	RemoveBlockInstance(GridPos);
-	if (!IsFullCube(NewType) || IsBlockExposed(GridPos))
+	RemoveBlockInstance(Pos);
+	if (Type == EBlockType::Air)
 	{
-		AddBlockInstance(GridPos, NewType);
+		// Susjedi su mozda upravo postali izlozeni (kao u NotifyBlockDestroyed): bez
+		// instance nemaju ni koliziju, pa bi igrac propao kroz tlo ispod uklonjenog bloka
+		EnsureNeighborVisuals(Pos);
+		return;
 	}
-	if (!IsFullCube(NewType))
+	if (!IsFullCube(Type) || IsBlockExposed(Pos))
 	{
-		EnsureNeighborVisuals(GridPos);
+		AddBlockInstance(Pos, Type);
 	}
-	NotifyNeighborsChanged(GridPos);
+	if (!IsFullCube(Type))
+	{
+		EnsureNeighborVisuals(Pos);
+	}
 }
 
 FVector AVoxelWorld::GridToWorld(int32 X, int32 Y, int32 Z)
@@ -2818,7 +1664,7 @@ bool AVoxelWorld::SetBlockStateAt(FIntVector GridPosition, uint16 NewState)
 	{
 		StateChangeProbe(GridPosition, NewState);
 	}
-	UpdateLightForBlockChange(GridPosition, Type, NewState);
+	LightEngine->UpdateForBlockChange(GridPosition, Type, NewState);
 
 	// Izgled: promovirani actor dobiva zakret i inacicu kroz parametar, instanca se stvara iznova
 	if (ABlock* Actor = Blocks.FindRef(GridPosition))
@@ -2901,7 +1747,7 @@ bool AVoxelWorld::PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint16 
 
 	Chunk->SetBlock(GridToLocal(GridPosition), Type, State);
 	Chunk->bModified = true;
-	UpdateLightForBlockChange(GridPosition, Type, State);
+	LightEngine->UpdateForBlockChange(GridPosition, Type, State);
 
 	// Postavljeni blok je po definiciji izlozen - odmah dodaj instancu
 	AddBlockInstance(GridPosition, Type);
@@ -2974,7 +1820,7 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 		{
 			TArray<uint8> ChunkBiomes;
 			const TArray<EBlockType> ChunkBlocks =
-				FChunkGenerator::GenerateChunkData(CachedGenParams, FIntPoint(CX, CY), ChunkBiomes);
+				FChunkGenerator::GenerateChunkData(ChunkMap->GetGenParams(), FIntPoint(CX, CY), ChunkBiomes);
 			TerrainCrc = FCrc::MemCrc32(ChunkBlocks.GetData(), ChunkBlocks.Num() * sizeof(EBlockType), TerrainCrc);
 
 			const FIntVector Origin = ChunkOrigin(FIntPoint(CX, CY));
@@ -2982,7 +1828,7 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 			{
 				for (int32 LocalX = 0; LocalX < ChunkSize; LocalX++)
 				{
-					const int32 Formula = FChunkGenerator::GetBiomeIndex(CachedGenParams, Origin.X + LocalX, Origin.Y + LocalY);
+					const int32 Formula = FChunkGenerator::GetBiomeIndex(ChunkMap->GetGenParams(), Origin.X + LocalX, Origin.Y + LocalY);
 					BiomeMismatches += ChunkBiomes[ColumnIndex(LocalX, LocalY)] != Formula ? 1 : 0;
 				}
 			}
@@ -3020,26 +1866,26 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 		for (int32 X = -WideHalf; X < WideHalf; X += WideStep)
 		{
 			WideSamples++;
-			const int32 Biome = FChunkGenerator::GetBiomeIndex(CachedGenParams, X, Y);
+			const int32 Biome = FChunkGenerator::GetBiomeIndex(ChunkMap->GetGenParams(), X, Y);
 			if (!WidePerBiome.IsValidIndex(Biome))
 			{
 				WidePerBiome.SetNumZeroed(Biome + 1);
 			}
 			WidePerBiome[Biome]++;
-			LiftedSamples += FChunkGenerator::GetMountainLift(CachedGenParams, X, Y) > 0.f ? 1 : 0;
+			LiftedSamples += FChunkGenerator::GetMountainLift(ChunkMap->GetGenParams(), X, Y) > 0.f ? 1 : 0;
 			const int32 Height = GetTerrainHeightAt(X, Y);
-			ContinentSamples.Add(FChunkGenerator::GetContinentalness(CachedGenParams, X, Y));
-			if (FChunkGenerator::IsSeaWater(CachedGenParams, X, Y, SeaLevel))
+			ContinentSamples.Add(FChunkGenerator::GetContinentalness(ChunkMap->GetGenParams(), X, Y));
+			if (FChunkGenerator::IsSeaWater(ChunkMap->GetGenParams(), X, Y, SeaLevel))
 			{
 				UnderwaterSamples++;
-				LandBiomeUnderwater += Biome != CachedGenParams.OceanBiome && Biome != CachedGenParams.CoastBiome ? 1 : 0;
+				LandBiomeUnderwater += Biome != ChunkMap->GetGenParams().OceanBiome && Biome != ChunkMap->GetGenParams().CoastBiome ? 1 : 0;
 				DeepestFloor = FMath::Min(DeepestFloor, Height);
 			}
-			if (Biome == CachedGenParams.PeakBiome)
+			if (Biome == ChunkMap->GetGenParams().PeakBiome)
 			{
-				const FBiomeGenData& Surface = FChunkGenerator::GetBiomeGenData(CachedGenParams, Biome);
+				const FBiomeGenData& Surface = FChunkGenerator::GetBiomeGenData(ChunkMap->GetGenParams(), Biome);
 				const EBlockType Top = FChunkGenerator::GetColumnBlock(Surface,
-					FChunkGenerator::IsStripeColumn(CachedGenParams, X, Y), Height, Height);
+					FChunkGenerator::IsStripeColumn(ChunkMap->GetGenParams(), X, Y), Height, Height);
 				PeakTopBlocks.FindOrAdd(Top)++;
 			}
 			if (Height > Highest.Z)
@@ -3093,12 +1939,12 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 	{
 		for (int32 CX = -WideHalf / ChunkSize; CX < WideHalf / ChunkSize; CX++)
 		{
-			FChunkGenerator::GetTreeCandidates(CachedGenParams, FIntPoint(CX, CY), Trees);
+			FChunkGenerator::GetTreeCandidates(ChunkMap->GetGenParams(), FIntPoint(CX, CY), Trees);
 		}
 	}
 	for (const FTreeCandidate& Tree : Trees)
 	{
-		const int32 Biome = FChunkGenerator::GetBiomeIndex(CachedGenParams, Tree.Base.X, Tree.Base.Y);
+		const int32 Biome = FChunkGenerator::GetBiomeIndex(ChunkMap->GetGenParams(), Tree.Base.X, Tree.Base.Y);
 		if (TreesPerBiome.IsValidIndex(Biome))
 		{
 			TreesPerBiome[Biome]++;
@@ -3113,7 +1959,7 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 	UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] stabla u %dx%d:%s"), WideHalf * 2, WideHalf * 2, *TreeCounts);
 
 	FIntPoint Ocean;
-	if (FindNearestBiomeColumn(CachedGenParams.OceanBiome, Ocean))
+	if (FindNearestBiomeColumn(ChunkMap->GetGenParams().OceanBiome, Ocean))
 	{
 		UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] najblizi ocean od (0,0): (%d,%d) dno Z=%d, udaljenost %.0f blokova -> voxel.tp %d %d"),
 			Ocean.X, Ocean.Y, GetTerrainHeightAt(Ocean.X, Ocean.Y), FVector2D(Ocean).Size(), Ocean.X, Ocean.Y);
@@ -3124,14 +1970,14 @@ void AVoxelWorld::LogBiomeDiagnostics() const
 	}
 
 	FIntPoint Coast;
-	if (FindNearestBiomeColumn(CachedGenParams.CoastBiome, Coast))
+	if (FindNearestBiomeColumn(ChunkMap->GetGenParams().CoastBiome, Coast))
 	{
 		UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] najbliza obala od (0,0): (%d,%d) Z=%d, udaljenost %.0f blokova -> voxel.tp %d %d"),
 			Coast.X, Coast.Y, GetTerrainHeightAt(Coast.X, Coast.Y), FVector2D(Coast).Size(), Coast.X, Coast.Y);
 	}
 
 	FIntPoint Peak;
-	if (FindNearestBiomeColumn(CachedGenParams.PeakBiome, Peak))
+	if (FindNearestBiomeColumn(ChunkMap->GetGenParams().PeakBiome, Peak))
 	{
 		UE_LOG(LogVoxelWorld, Warning, TEXT("[BIOME] najblizi vrh od (0,0): (%d,%d) Z=%d, udaljenost %.0f blokova -> voxel.tp %d %d"),
 			Peak.X, Peak.Y, GetTerrainHeightAt(Peak.X, Peak.Y), FVector2D(Peak).Size(), Peak.X, Peak.Y);
@@ -3157,7 +2003,7 @@ bool AVoxelWorld::FindNearestBiomeColumn(int32 Biome, FIntPoint& OutColumn) cons
 		for (int32 X = -SearchHalf; X <= SearchHalf; X += Step)
 		{
 			const int64 DistSq = (int64)X * X + (int64)Y * Y;
-			if (DistSq < BestDistSq && FChunkGenerator::GetBiomeIndex(CachedGenParams, X, Y) == Biome)
+			if (DistSq < BestDistSq && FChunkGenerator::GetBiomeIndex(ChunkMap->GetGenParams(), X, Y) == Biome)
 			{
 				BestDistSq = DistSq;
 				OutColumn = FIntPoint(X, Y);
@@ -3195,7 +2041,7 @@ bool AVoxelWorld::IsLandColumn(int32 X, int32 Y) const
 bool AVoxelWorld::IsOpenGroundColumn(int32 X, int32 Y) const
 {
 	const int32 Height = GetTerrainHeightAt(X, Y);
-	return Height >= SeaLevel && !FChunkGenerator::IsCaveCell(CachedGenParams, X, Y, Height);
+	return Height >= SeaLevel && !FChunkGenerator::IsCaveCell(ChunkMap->GetGenParams(), X, Y, Height);
 }
 
 // === [PERF] DIJAGNOSTIKA ===
@@ -3203,13 +2049,11 @@ bool AVoxelWorld::IsOpenGroundColumn(int32 X, int32 Y) const
 void AVoxelWorld::BindStateCache(const FBlockStateCache& Cache)
 {
 	StateCache = &Cache;
+	LightEngine->BindStateCache(Cache);
 	bFullCubeByType = Cache.bFullCube;
-	bBlocksLightByType = Cache.bBlocksLight;
-	EmissionByType = Cache.Emission;
 	bStateTransformByType = Cache.bStateTransform;
 	BehaviorByType = Cache.Behavior;
 	BlockBehaviorByType = Cache.Behaviors;
-	StateEmissionByType = Cache.StateEmission;
 	StateVariantByType = Cache.StateVariant;
 	StateRotationByType = Cache.StateRotation;
 	StateModelByType = Cache.StateModel;
@@ -3293,12 +2137,7 @@ void AVoxelWorld::BuildBlockAssetCache()
 		UE_LOG(LogVoxelWorld, Error, TEXT("VoxelWorld: nema MPC_BlockLight - pokreni Tools > MinecraftClone > Build Block Materials"));
 	}
 
-	WaterMaterialLoaded = WaterMaterial.LoadSynchronous();
-	if (!WaterMaterialLoaded)
-	{
-		UE_LOG(LogVoxelWorld, Error, TEXT("VoxelWorld: materijal vode %s ne postoji - pokreni Tools > MinecraftClone > Build Water Material"),
-			*WaterMaterial.ToString());
-	}
+	Water->LoadMaterial();
 
 	bAssetCacheReady = true;
 

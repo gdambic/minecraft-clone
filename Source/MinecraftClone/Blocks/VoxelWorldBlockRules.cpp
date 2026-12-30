@@ -5,6 +5,7 @@
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "VoxelChunkRenderer.h"
 #include "BlockBehavior.h"
 #include "GroundBlock.h"
 #include "Block.h"
@@ -29,8 +30,7 @@ namespace
 void AVoxelWorld::SpawnShowcaseItems()
 {
 	// Showcase je u chunku (0,0); bez njegovih vizuala dropovi ne bi imali na sto pasti
-	const FVoxelChunk* Showcase = FindChunk(FIntPoint::ZeroValue);
-	if (!Showcase || !Showcase->bVisualsBuilt)
+	if (!Renderer->HasVisuals(FIntPoint::ZeroValue))
 	{
 		return;
 	}
