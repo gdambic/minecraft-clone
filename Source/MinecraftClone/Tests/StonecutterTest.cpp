@@ -10,6 +10,8 @@
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
 #include "InventoryComponent.h"
+#include "StonecutterMenu.h"
+#include "FirstPersonPlayerController.h"
 #include "ItemDrop.h"
 #include "LootTable.h"
 #include "MinecraftClone.h"
@@ -65,14 +67,14 @@ float FStonecutterTest::Run(const TArray<FString>& Args)
 		}
 		return FString::Join(Out, TEXT(", "));
 	};
-	const int32 Input = UInventoryComponent::StonecutterInputIndex;
-	const int32 Result = UInventoryComponent::StonecutterResultIndex;
+	const int32 Input = FStonecutterMenu::StonecutterInputIndex;
+	const int32 Result = FStonecutterMenu::StonecutterResultIndex;
 
 	// 1. Podaci iz jara: StonecutterBlock (cvrstoca 3.5, krampa), cetiri smjera, obris 9 piksela, recept
 	{
 		const FBox Outline = World->GetBlockOutlineBox(EBlockType::Stonecutter, 0);
 		const float Pixels = Outline.GetSize().Z / VoxelConstants::BlockSize * 16.f;
-		Check(Def->Behavior == EBlockBehavior::Facing && Def->Interaction == EBlockInteraction::Stonecutter && Def->GetNumStates() == 4
+		Check(Def->Behavior == EBlockBehavior::Stonecutter && Def->GetNumStates() == 4
 			&& FMath::IsNearlyEqual(Def->TimeToDestroy, 5.25f) && Def->bRequiresTool && !Def->bFullCube && Def->ContainerSize == 0
 			&& Def->BiomeTint == EBiomeTintType::None && FMath::IsNearlyEqual(Pixels, 9.f, 0.01f),
 			FString::Printf(TEXT("rezac: stanja %d (4), kopanje %.2f s (5.25), trazi alat %s, polja %d (0), obris visok %.2f piksela (9), boja bioma %s"),
@@ -131,117 +133,118 @@ float FStonecutterTest::Run(const TArray<FString>& Args)
 			Inventory->SetSlot(Index, EItemType::None, 0);
 		}
 	};
-	const auto Drop = [Inventory]()
+	// Prozor otvoren bez lika (polja, recept, klik); dio 6 otvara pravi prozor kroz lik
+	const TSharedRef<FStonecutterMenu> Menu = MakeShared<FStonecutterMenu>(*Inventory, Pos);
+	const auto Drop = [&Menu]()
 	{
-		if (Inventory->IsHoldingItem())
+		if (Menu->IsHoldingItem())
 		{
-			Inventory->ReturnHeldItem();
+			Menu->ReturnHeldItem();
 		}
 	};
 
 	// 4. Polja: odabir recepta, uzimanje rezultata trosi jedan predmet ulaza, zvuk jednom po ticku
 	{
-		Inventory->OpenStonecutter(World, Pos);
-		Inventory->SetSlot(Input, EItemType::Stone, 10);
-		const int32 SelectedBefore = Inventory->GetSelectedStonecutterRecipe();
-		const bool bFirst = Inventory->SelectStonecutterRecipe(5);
-		const bool bAgain = Inventory->SelectStonecutterRecipe(5);
-		const FString Shown = Describe(Inventory->GetSlot(Result));
-		Check(Inventory->GetOpenContainerSlotCount() == 2 && SelectedBefore == -1 && bFirst && !bAgain && Shown == TEXT("StoneSlab x2"),
+		Menu->SetSlot(Input, EItemType::Stone, 10);
+		const int32 SelectedBefore = Menu->GetSelectedRecipe();
+		const bool bFirst = Menu->ClickMenuButton(5);
+		const bool bAgain = Menu->ClickMenuButton(5);
+		const FString Shown = Describe(Menu->GetSlot(Result));
+		Check(Menu->GetContainerSlotCount() == 2 && SelectedBefore == -1 && bFirst && !bAgain && Shown == TEXT("StoneSlab x2"),
 			FString::Printf(TEXT("ulaz 10 kamena, odabir recepta 5: rezultat %s (StoneSlab x2), ponovni odabir %s"), *Shown,
 				bAgain ? TEXT("DA") : TEXT("ne")));
 
 		const int32 SoundsBefore = World->EventSoundsPlayed;
-		Inventory->PickUpItem(Result);
-		const FString Held1 = Describe(Inventory->GetHeldItem());
-		const FString In1 = Describe(Inventory->GetSlot(Input));
-		Inventory->PlaceItem(Result);
-		const FString Held2 = Describe(Inventory->GetHeldItem());
+		Menu->PickUpItem(Result);
+		const FString Held1 = Describe(Menu->GetHeldItem());
+		const FString In1 = Describe(Menu->GetSlot(Input));
+		Menu->PlaceItem(Result);
+		const FString Held2 = Describe(Menu->GetHeldItem());
 		const int32 SameTickSounds = World->EventSoundsPlayed - SoundsBefore;
 		World->GetClock()->StepServerTick();
-		Inventory->PlaceOne(Result);
-		const FString Held3 = Describe(Inventory->GetHeldItem());
+		Menu->PlaceOne(Result);
+		const FString Held3 = Describe(Menu->GetHeldItem());
 		Check(Held1 == TEXT("StoneSlab x2") && In1 == TEXT("Stone x9") && Held2 == TEXT("StoneSlab x4") && Held3 == TEXT("StoneSlab x6")
-			&& Describe(Inventory->GetSlot(Input)) == TEXT("Stone x7") && Describe(Inventory->GetSlot(Result)) == TEXT("StoneSlab x2")
+			&& Describe(Menu->GetSlot(Input)) == TEXT("Stone x7") && Describe(Menu->GetSlot(Result)) == TEXT("StoneSlab x2")
 			&& SameTickSounds == 1 && World->EventSoundsPlayed - SoundsBefore == 2,
 			FString::Printf(TEXT("uzimanje: ruka %s, %s, %s (2, 4, 6), ulaz %s (7), zvukova u istom ticku %d (1), nakon ticka %d (2)"),
-				*Held1, *Held2, *Held3, *Describe(Inventory->GetSlot(Input)), SameTickSounds, World->EventSoundsPlayed - SoundsBefore));
+				*Held1, *Held2, *Held3, *Describe(Menu->GetSlot(Input)), SameTickSounds, World->EventSoundsPlayed - SoundsBefore));
 
 		// Puna ruka druge vrste ne uzima; dvostruki klik ne skuplja iz rezultata
 		Drop();
-		Inventory->SetSlot(0, EItemType::Dirt, 1);
-		Inventory->PickUpItem(0);
-		const bool bOther = Inventory->PlaceItem(Result);
+		Menu->SetSlot(0, EItemType::Dirt, 1);
+		Menu->PickUpItem(0);
+		const bool bOther = Menu->PlaceItem(Result);
 		Drop();
-		Inventory->SetSlot(0, EItemType::None, 0);
-		Inventory->SetSlot(1, EItemType::StoneSlab, 1);
-		Inventory->PickUpItem(1);
-		const int32 Collected = Inventory->CollectAll();
-		Check(!bOther && Collected == 6 && Describe(Inventory->GetSlot(Result)) == TEXT("StoneSlab x2") && Describe(Inventory->GetSlot(Input)) == TEXT("Stone x7"),
+		Menu->SetSlot(0, EItemType::None, 0);
+		Menu->SetSlot(1, EItemType::StoneSlab, 1);
+		Menu->PickUpItem(1);
+		const int32 Collected = Menu->CollectAll();
+		Check(!bOther && Collected == 6 && Describe(Menu->GetSlot(Result)) == TEXT("StoneSlab x2") && Describe(Menu->GetSlot(Input)) == TEXT("Stone x7"),
 			FString::Printf(TEXT("ruka sa zemljom uzela %s; dvostruki klik skupio %d (6 iz inventara, 0 iz rezultata), rezultat %s"),
-				bOther ? TEXT("DA") : TEXT("ne"), Collected, *Describe(Inventory->GetSlot(Result))));
+				bOther ? TEXT("DA") : TEXT("ne"), Collected, *Describe(Menu->GetSlot(Result))));
 		Drop();
 		ClearInventory();
 
 		// Desni klik praznom rukom uzme polovicu, rezanje svejedno trosi jedan kamen, a rezultat se postavi iznova
-		Inventory->PickUpHalf(Result);
-		Check(Describe(Inventory->GetHeldItem()) == TEXT("StoneSlab x1") && Describe(Inventory->GetSlot(Input)) == TEXT("Stone x6")
-			&& Describe(Inventory->GetSlot(Result)) == TEXT("StoneSlab x2"),
-			FString::Printf(TEXT("desni klik: ruka %s (1), ulaz %s (6), rezultat %s (2)"), *Describe(Inventory->GetHeldItem()),
-				*Describe(Inventory->GetSlot(Input)), *Describe(Inventory->GetSlot(Result))));
+		Menu->PickUpHalf(Result);
+		Check(Describe(Menu->GetHeldItem()) == TEXT("StoneSlab x1") && Describe(Menu->GetSlot(Input)) == TEXT("Stone x6")
+			&& Describe(Menu->GetSlot(Result)) == TEXT("StoneSlab x2"),
+			FString::Printf(TEXT("desni klik: ruka %s (1), ulaz %s (6), rezultat %s (2)"), *Describe(Menu->GetHeldItem()),
+				*Describe(Menu->GetSlot(Input)), *Describe(Menu->GetSlot(Result))));
 		Drop();
 		ClearInventory();
 
 		// Druga vrsta u ulazu brise odabir i rezultat; dodavanje iste vrste ih ne dira
-		Inventory->SetSlot(Input, EItemType::Stone, 7);
-		const int32 KeptSelection = Inventory->GetSelectedStonecutterRecipe();
-		Inventory->SetSlot(Input, EItemType::Cobblestone, 7);
-		Check(KeptSelection == 5 && Inventory->GetSelectedStonecutterRecipe() == -1 && Inventory->GetSlot(Result).IsEmpty(),
+		Menu->SetSlot(Input, EItemType::Stone, 7);
+		const int32 KeptSelection = Menu->GetSelectedRecipe();
+		Menu->SetSlot(Input, EItemType::Cobblestone, 7);
+		Check(KeptSelection == 5 && Menu->GetSelectedRecipe() == -1 && Menu->GetSlot(Result).IsEmpty(),
 			FString::Printf(TEXT("ulaz 6 -> 7 kamena: odabir %d (5); kaldrma: odabir %d (-1), rezultat %s"),
-				KeptSelection, Inventory->GetSelectedStonecutterRecipe(), *Describe(Inventory->GetSlot(Result))));
-		Inventory->SetSlot(Input, EItemType::None, 0);
+				KeptSelection, Menu->GetSelectedRecipe(), *Describe(Menu->GetSlot(Result))));
+		Menu->SetSlot(Input, EItemType::None, 0);
 	}
 
 	// 5. Shift+klik po StonecutterMenu.quickMoveStack
 	{
 		// Rezultat: reze cijeli ulaz u inventar od kraja (zadnje polje hotbara prvo)
-		Inventory->SetSlot(Input, EItemType::Stone, 7);
-		Inventory->SelectStonecutterRecipe(5);
-		Inventory->QuickMove(Result);
-		const FString Last = Describe(Inventory->GetSlot(UInventoryComponent::TotalSlots - 1));
-		Check(Last == TEXT("StoneSlab x14") && Inventory->GetSlot(Input).IsEmpty() && Inventory->GetSlot(Result).IsEmpty()
-			&& Inventory->GetSelectedStonecutterRecipe() == -1,
+		Menu->SetSlot(Input, EItemType::Stone, 7);
+		Menu->ClickMenuButton(5);
+		Menu->QuickMove(Result);
+		const FString Last = Describe(Menu->GetSlot(UInventoryComponent::TotalSlots - 1));
+		Check(Last == TEXT("StoneSlab x14") && Menu->GetSlot(Input).IsEmpty() && Menu->GetSlot(Result).IsEmpty()
+			&& Menu->GetSelectedRecipe() == -1,
 			FString::Printf(TEXT("Shift+klik na rezultat: zadnje polje hotbara %s (StoneSlab x14), ulaz %s, odabir %d (-1)"), *Last,
-				*Describe(Inventory->GetSlot(Input)), Inventory->GetSelectedStonecutterRecipe()));
+				*Describe(Menu->GetSlot(Input)), Menu->GetSelectedRecipe()));
 		ClearInventory();
 
 		// Inventar: kamen ide u ulaz, zemlja iz glavnog dijela u hotbar; ulaz natrag u inventar od pocetka
-		Inventory->SetSlot(3, EItemType::Stone, 5);
-		Inventory->SetSlot(4, EItemType::Dirt, 5);
-		Inventory->QuickMove(3);
-		Inventory->QuickMove(4);
-		const FString InputNow = Describe(Inventory->GetSlot(Input));
-		const FString Hotbar = Describe(Inventory->GetSlot(UInventoryComponent::HotbarStartIndex));
-		Inventory->QuickMove(Input);
-		Check(InputNow == TEXT("Stone x5") && Hotbar == TEXT("Dirt x5") && Describe(Inventory->GetSlot(0)) == TEXT("Stone x5"),
+		Menu->SetSlot(3, EItemType::Stone, 5);
+		Menu->SetSlot(4, EItemType::Dirt, 5);
+		Menu->QuickMove(3);
+		Menu->QuickMove(4);
+		const FString InputNow = Describe(Menu->GetSlot(Input));
+		const FString Hotbar = Describe(Menu->GetSlot(UInventoryComponent::HotbarStartIndex));
+		Menu->QuickMove(Input);
+		Check(InputNow == TEXT("Stone x5") && Hotbar == TEXT("Dirt x5") && Describe(Menu->GetSlot(0)) == TEXT("Stone x5"),
 			FString::Printf(TEXT("Shift+klik iz inventara: ulaz %s (Stone x5), zemlja u hotbar %s; iz ulaza u polje 0 %s"),
-				*InputNow, *Hotbar, *Describe(Inventory->GetSlot(0))));
+				*InputNow, *Hotbar, *Describe(Menu->GetSlot(0))));
 		ClearInventory();
 
 		// Pun inventar: ostatak rezultata koji ne stane padne kraj igraca, pa rezanje staje
 		for (int32 Index = 0; Index < UInventoryComponent::TotalSlots; Index++)
 		{
-			Inventory->SetSlot(Index, EItemType::Dirt, 64);
+			Menu->SetSlot(Index, EItemType::Dirt, 64);
 		}
-		Inventory->SetSlot(UInventoryComponent::TotalSlots - 1, EItemType::StoneSlab, 63);
-		Inventory->SetSlot(Input, EItemType::Stone, 3);
-		Inventory->SelectStonecutterRecipe(5);
+		Menu->SetSlot(UInventoryComponent::TotalSlots - 1, EItemType::StoneSlab, 63);
+		Menu->SetSlot(Input, EItemType::Stone, 3);
+		Menu->ClickMenuButton(5);
 		TSet<AItemDrop*> Seen;
 		for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 		{
 			Seen.Add(*It);
 		}
-		Inventory->QuickMove(Result);
+		Menu->QuickMove(Result);
 		int32 Dropped = 0;
 		for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 		{
@@ -251,16 +254,16 @@ float FStonecutterTest::Run(const TArray<FString>& Args)
 				It->Destroy();
 			}
 		}
-		Check(Describe(Inventory->GetSlot(UInventoryComponent::TotalSlots - 1)) == TEXT("StoneSlab x64") && Dropped == 1
-			&& Describe(Inventory->GetSlot(Input)) == TEXT("Stone x2"),
+		Check(Describe(Menu->GetSlot(UInventoryComponent::TotalSlots - 1)) == TEXT("StoneSlab x64") && Dropped == 1
+			&& Describe(Menu->GetSlot(Input)) == TEXT("Stone x2"),
 			FString::Printf(TEXT("pun inventar: hrpa %s (64), palo %d (1), ulaz %s (Stone x2)"),
-				*Describe(Inventory->GetSlot(UInventoryComponent::TotalSlots - 1)), Dropped, *Describe(Inventory->GetSlot(Input))));
+				*Describe(Menu->GetSlot(UInventoryComponent::TotalSlots - 1)), Dropped, *Describe(Menu->GetSlot(Input))));
 		ClearInventory();
 
 		// Zatvaranje: rezultat nestaje, ulaz se vraca u inventar
-		Inventory->CloseContainer();
+		Menu->Removed();
 		Check(Inventory->GetItemCount(EItemType::Stone) == 2 && Inventory->GetItemCount(EItemType::StoneSlab) == 0
-			&& !Inventory->IsValidSlotIndex(Input) && !Inventory->IsStonecutterOpen(),
+			&& !Inventory->IsValidSlotIndex(Input),
 			FString::Printf(TEXT("zatvaranje: kamena u inventaru %d (2), ploca %d (0), polja %s"), Inventory->GetItemCount(EItemType::Stone),
 				Inventory->GetItemCount(EItemType::StoneSlab), Inventory->IsValidSlotIndex(Input) ? TEXT("JOS VRIJEDE") : TEXT("ne vrijede")));
 		ClearInventory();
@@ -268,29 +271,32 @@ float FStonecutterTest::Run(const TArray<FString>& Args)
 
 	// 6. Prozor: klik na gumb recepta (StonecutterScreen.mouseClicked), kotacic i klizac
 	{
-		const bool bOpened = Player->OpenStonecutterAt(Pos);
-		UStonecutterScreenWidget* Screen = Cast<UStonecutterScreenWidget>(Player->GetStonecutterScreen());
-		Check(bOpened && Player->GetOpenScreen() == EOpenScreen::Stonecutter && Inventory->IsStonecutterOpen() && Screen != nullptr,
-			FString::Printf(TEXT("desni klik: prozor %s, polja %s"), Player->GetOpenScreen() == EOpenScreen::Stonecutter ? TEXT("otvoren") : TEXT("NIJE otvoren"),
-				Inventory->IsStonecutterOpen() ? TEXT("otvorena") : TEXT("NISU otvorena")));
-		if (Screen)
+		AFirstPersonPlayerController* Controller = GetPlayerController();
+		const bool bOpened = PlayerUseBlock(Pos);
+		UStonecutterScreenWidget* Screen = Controller ? Cast<UStonecutterScreenWidget>(Controller->GetScreen(EMenuType::Stonecutter)) : nullptr;
+		FStonecutterMenu* Cutter = Controller ? CastMenu<FStonecutterMenu>(Controller->GetMenu()) : nullptr;
+		const bool bVisible = Screen && Screen->IsVisible() && Screen->GetMenu() == Cutter;
+		Check(bOpened && Cutter != nullptr && bVisible,
+			FString::Printf(TEXT("desni klik: prozor %s, polja %s"), bVisible ? TEXT("otvoren") : TEXT("NIJE otvoren"),
+				Cutter != nullptr ? TEXT("otvorena") : TEXT("NISU otvorena")));
+		if (Screen && Cutter)
 		{
-			Inventory->SetSlot(Input, EItemType::CobbledDeepslate, 64);
+			Cutter->SetSlot(Input, EItemType::CobbledDeepslate, 64);
 			const int32 Sounds = Screen->GetSelectSoundsPlayed();
 			// Drugi gumb prvog reda: x 52 + 16, y 14 (pogodak od 14 + red * 18)
 			const bool bHit = Screen->ClickAt(FVector2D(52. + 16. + 8., 14. + 1.));
-			const int32 AfterFirst = Inventory->GetSelectedStonecutterRecipe();
+			const int32 AfterFirst = Cutter->GetSelectedRecipe();
 			Screen->ClickAt(FVector2D(52. + 16. + 8., 14. + 1.));
 			const int32 ClickSounds = Screen->GetSelectSoundsPlayed() - Sounds;
-			Check(bHit && AfterFirst == 1 && ClickSounds == 1 && Describe(Inventory->GetSlot(Result)) == TEXT("CobbledDeepslateSlab x2"),
+			Check(bHit && AfterFirst == 1 && ClickSounds == 1 && Describe(Cutter->GetSlot(Result)) == TEXT("CobbledDeepslateSlab x2"),
 				FString::Printf(TEXT("klik na drugi gumb: recept %d (1), rezultat %s, klikova koji sviraju %d (1)"), AfterFirst,
-					*Describe(Inventory->GetSlot(Result)), ClickSounds));
+					*Describe(Cutter->GetSlot(Result)), ClickSounds));
 
 			// 16 recepata: jedan red izvan prozora; kotacic dolje pomakne na red 1, prvi gumb je tada recept 4
 			Screen->Scroll(-1.f);
 			const int32 Start = Screen->GetStartIndex();
 			Screen->ClickAt(FVector2D(52. + 8., 14. + 8.));
-			const int32 Picked = Inventory->GetSelectedStonecutterRecipe();
+			const int32 Picked = Cutter->GetSelectedRecipe();
 			Screen->Scroll(1.f);
 			const int32 Back = Screen->GetStartIndex();
 			// Vucenje klizaca: klik u stazu (119..131, 9..63) pa mis na dno
@@ -302,8 +308,11 @@ float FStonecutterTest::Run(const TArray<FString>& Args)
 				FString::Printf(TEXT("kotacic: prvi vidljivi %d (4), odabran %d (4), natrag %d (0); klizac na dnu %d (4), polozaj %.2f (1)"),
 					Start, Picked, Back, Dragged, Offset));
 		}
-		Player->CloseCurrentScreen();
-		Check(Player->GetOpenScreen() == EOpenScreen::None && Inventory->GetItemCount(EItemType::CobbledDeepslate) == 64,
+		if (Controller)
+		{
+			Controller->CloseMenu();
+		}
+		Check(Controller && !Controller->IsScreenOpen() && Inventory->GetItemCount(EItemType::CobbledDeepslate) == 64,
 			FString::Printf(TEXT("zatvaranje prozora: kaldrme u inventaru %d (64)"), Inventory->GetItemCount(EItemType::CobbledDeepslate)));
 		ClearInventory();
 	}

@@ -1,6 +1,9 @@
 #include "ContainerBlock.h"
 #include "BlockEntity.h"
 #include "BlockRegistry.h"
+#include "ChestMenu.h"
+#include "FurnaceMenu.h"
+#include "MinecraftClone.h"
 #include "VegetationBlock.h"
 
 using BlockFacing::ClockWise;
@@ -9,8 +12,6 @@ namespace BSP = BlockStateProperties;
 
 namespace
 {
-	/** ComposterBlock: razina 7 je puna, 8 spremna za vadenje */
-	constexpr int32 GComposterFullLevel = 7;
 	constexpr int32 GComposterReadyLevel = 8;
 
 	/** Dim i plamen na prednjoj stranici: 0.52 bloka od sredine prema naprijed, do 0.3 bloka lijevo ili desno */
@@ -26,6 +27,47 @@ namespace
 }
 
 // === PEC ===
+
+bool FFurnaceBlock::UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const
+{
+	if (UInventoryComponent* Inventory = Context.MenuOpener ? Context.MenuOpener->GetMenuInventory() : nullptr)
+	{
+		const TSharedRef<FFurnaceMenu> Menu = MakeShared<FFurnaceMenu>(*Inventory, Pos);
+		Menu->SetTitle(GetDefinition().DisplayName);
+		Context.MenuOpener->OpenMenu(Menu);
+		UE_LOG(LogMinecraftClone, Log, TEXT("Interact: Furnace na (%d,%d,%d)"), Pos.X, Pos.Y, Pos.Z);
+	}
+	return true;
+}
+
+bool ContainerBlock::OpenContainerMenu(IVoxelLevelAccessor& Level, const FIntVector& Pos, const FBlockDefinition& Def, const FBlockUseContext& Context)
+{
+	TArray<FIntVector> Positions;
+	if (!Level.GetContainerPositions(Pos, Positions))
+	{
+		UE_LOG(LogMinecraftClone, Log, TEXT("Interact: skrinja na (%d,%d,%d) je blokirana"), Pos.X, Pos.Y, Pos.Z);
+		return true;
+	}
+	if (UInventoryComponent* Inventory = Context.MenuOpener ? Context.MenuOpener->GetMenuInventory() : nullptr)
+	{
+		const TSharedRef<FChestMenu> Menu = MakeShared<FChestMenu>(*Inventory, Positions);
+		// container.chestDouble, container.chest, container.barrel (en_us)
+		Menu->SetTitle(Positions.Num() > 1 ? FText::FromString(TEXT("Large Chest")) : Def.DisplayName);
+		Context.MenuOpener->OpenMenu(Menu);
+		UE_LOG(LogMinecraftClone, Log, TEXT("Interact: spremnik na (%d,%d,%d), polja %d"), Pos.X, Pos.Y, Pos.Z, Menu->GetContainerSlotCount());
+	}
+	return true;
+}
+
+bool FChestBlock::UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const
+{
+	return ContainerBlock::OpenContainerMenu(Level, Pos, GetDefinition(), Context);
+}
+
+bool FBarrelBlock::UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const
+{
+	return ContainerBlock::OpenContainerMenu(Level, Pos, GetDefinition(), Context);
+}
 
 TOptional<uint16> FFurnaceBlock::GetStateForPlacement(const FBlockPlaceContext& Context) const
 {
@@ -288,7 +330,7 @@ TOptional<uint16> FDecoratedPotBlock::GetStateForPlacement(const FBlockPlaceCont
 void FComposterBlock::OnPlace(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State) const
 {
 	// ComposterBlock.onPlace: postavljeno puno kompostiste (razina 7) postaje spremno za 20 tickova
-	if (GetDefinition().GetValue(State, BSP::Level) == GComposterFullLevel)
+	if (GetDefinition().GetValue(State, BSP::Level) == ComposterFullLevel)
 	{
 		Level.ScheduleBlockTick(Pos, ComposterReadyTicks);
 	}
@@ -297,7 +339,7 @@ void FComposterBlock::OnPlace(IVoxelLevelAccessor& Level, const FIntVector& Pos,
 void FComposterBlock::Tick(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State) const
 {
 	// ComposterBlock.tick: razina 7 prelazi u sljedecu (cycle), uz block.composter.ready
-	if (GetDefinition().GetOptionalValue(State, BSP::Level).Get(0) == GComposterFullLevel)
+	if (GetDefinition().GetOptionalValue(State, BSP::Level).Get(0) == ComposterFullLevel)
 	{
 		Level.SetBlockStateAt(Pos, GetDefinition().SetValue(State, BSP::Level, GComposterReadyLevel));
 		Level.PlayEventSoundAt(Pos, TEXT("block.composter.ready"));
@@ -311,7 +353,7 @@ EBlockUseResult FComposterBlock::UseItemOn(IVoxelLevelAccessor& Level, const FIn
 	const float Chance = InOutHeld.IsEmpty() ? -1.f : Level.GetRegistry()->GetCompostChance(InOutHeld.ItemType);
 	if (Fill < GComposterReadyLevel && Chance >= 0.f)
 	{
-		if (Fill < GComposterFullLevel)
+		if (Fill < ComposterFullLevel)
 		{
 			// levelEvent 1500 (handleFill): zvuk punjenja i deset iskri
 			Level.PlayComposterFill(Pos, AddItem(Level, Pos, GetDefinition(), State, Chance));
@@ -347,7 +389,7 @@ bool FComposterBlock::AddItem(IVoxelLevelAccessor& Level, const FIntVector& Pos,
 	}
 	const int32 NewFill = Fill + 1;
 	Level.SetBlockStateAt(Pos, Def.SetValue(State, BSP::Level, NewFill));
-	if (NewFill == GComposterFullLevel)
+	if (NewFill == ComposterFullLevel)
 	{
 		Level.ScheduleBlockTick(Pos, ComposterReadyTicks);
 	}

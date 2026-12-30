@@ -7,6 +7,7 @@
 #include "BlockEntity.h"
 #include "BlockDefinition.h"
 #include "VoxelLevel.h"
+#include "EntityType.h"
 
 namespace
 {
@@ -66,8 +67,8 @@ void FSpawnerData::ServerTick(IVoxelLevelAccessor& Level, const FIntVector& Pos,
 	}
 
 	bool bSpawned = false;
-	const FSpawnEggDefinition* Egg = Entity.IsNone() ? nullptr : Level.FindSpawnEgg(Entity);
-	const bool bHasClass = Egg && Level.HasCreatureClass(Entity);
+	const FEntityTypeDefinition* Type = Entity.IsNone() ? nullptr : Level.GetEntityType(Entity);
+	const bool bHasClass = Type && Level.HasCreatureClass(Entity);
 	for (int32 Attempt = 0; Attempt < SpawnCount; Attempt++)
 	{
 		// EntityType.by: prazan stvaratelj (ili vrsta koju igra nema) samo dobije novo kasnjenje
@@ -87,7 +88,7 @@ void FSpawnerData::ServerTick(IVoxelLevelAccessor& Level, const FIntVector& Pos,
 		const double DX = (X1 - X2) * SpawnRange;
 		const double DZ = (Z1 - Z2) * SpawnRange;
 		const FVector Feet(Pos.X + DX, Pos.Y + DZ, Pos.Z - 0.5 + DY);
-		const FBox Box = SpawnBox(Feet, Egg->Width, Egg->Height);
+		const FBox Box = SpawnBox(Feet, Type->Width, Type->Height);
 		if (!Level.NoCollision(Box))
 		{
 			continue;
@@ -97,7 +98,7 @@ void FSpawnerData::ServerTick(IVoxelLevelAccessor& Level, const FIntVector& Pos,
 		const int32 Light = Level.GetBlockLightAt(Cell);
 
 		// SpawnPlacements.checkSpawnRules (razlog SPAWNER ne preskace pravila svjetla)
-		if (Egg->bFriendly)
+		if (Type->bFriendly)
 		{
 			// Animal.checkAnimalSpawnRules: ispod je oznaka animals_spawnable_on (travnati blok) i svjetlo vece od 8
 			if (Level.GetBlockTypeAt(Cell - FIntVector(0, 0, 1)) != EBlockType::Grass || Light <= GAnimalMinBrightness)
@@ -131,7 +132,7 @@ void FSpawnerData::ServerTick(IVoxelLevelAccessor& Level, const FIntVector& Pos,
 
 		// Mob.checkSpawnRules (PathfinderMob: getWalkTargetValue >= 0): ovca na travi 10, inace svjetlo - 0.5;
 		// zombi (Monster) 0.5 - svjetlo
-		const float Walk = Egg->bFriendly
+		const float Walk = Type->bFriendly
 			? (Level.GetBlockTypeAt(Cell - FIntVector(0, 0, 1)) == EBlockType::Grass ? 10.f : LightMagicValue(Light) - 0.5f)
 			: 0.5f - LightMagicValue(Light);
 		if (Walk < 0.f)
@@ -167,7 +168,7 @@ void FSpawnerData::ClientTick(IVoxelLevelAccessor& Level, const FIntVector& Pos,
 		return;
 	}
 	// Bez stvorenja za prikaz (prazan stvaratelj) nema ni cestica ni vrtnje
-	if (Entity.IsNone() || !Level.FindSpawnEgg(Entity) || !Level.HasCreatureClass(Entity))
+	if (Entity.IsNone() || !Level.GetEntityType(Entity) || !Level.HasCreatureClass(Entity))
 	{
 		return;
 	}

@@ -117,7 +117,7 @@
     "soundGroup": "Wood",
     "displayName": "Crafting Table",
     "material": "/Game/Blocks/Materials/MI_CraftingTable.MI_CraftingTable",
-    "interaction": "CraftingTable"
+    "behavior": "CraftingTable"
   },
   {
     "blockType": "Calcite",
@@ -450,7 +450,6 @@
     "displayName": "Furnace",
     "material": "/Game/Blocks/Materials/MI_Furnace.MI_Furnace",
     "frontFace": true,
-    "interaction": "Furnace",
     "behavior": "Furnace",
     "properties": {
       "facing": ["north", "south", "west", "east"],

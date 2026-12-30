@@ -5,6 +5,7 @@
 #include "BlockType.h"
 #include "ItemType.h"
 #include "InventoryComponent.h"
+#include "DamageSource.h"
 #include "FirstPersonCharacter.generated.h"
 
 class UCameraComponent;
@@ -14,8 +15,6 @@ class UInputAction;
 class ABlock;
 class AVoxelWorld;
 class UInventoryComponent;
-class UInventoryScreenWidget;
-class USignEditScreenWidget;
 class ACreatureBase;
 class UFirstPersonArmComponent;
 class UBlockOutlineComponent;
@@ -27,22 +26,6 @@ struct FInputActionValue;
 
 /** Delegate koji se broadcasta kada se promijeni odabrani item */
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSelectedItemChanged, int32, NewIndex, EItemType, NewItemType);
-
-/** Delegate koji se broadcasta kada se otvori/zatvori neki inventory UI ekran */
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnInventoryToggled, bool, bIsOpen);
-
-/** Koji je UI ekran trenutno otvoren (tocno jedan moze biti otvoren) */
-UENUM(BlueprintType)
-enum class EOpenScreen : uint8
-{
-	None,
-	Inventory,
-	CraftingTable,
-	Furnace,
-	SignEdit,     // prozor za upis teksta na znak (USignEditScreenWidget, nije ekran inventara)
-	Container,    // skrinja ili bacva (UContainerScreenWidget)
-	Stonecutter   // rezac kamena (UStonecutterScreenWidget)
-};
 
 /** Tipka koju test drzi umjesto igraca (SimulateInput) */
 enum class ESimulatedInput : uint8
@@ -58,7 +41,7 @@ enum class ESimulatedInput : uint8
  * A basic first person character (without visible arms)
  */
 UCLASS(abstract)
-class MINECRAFTCLONE_API AFirstPersonCharacter : public ACharacter
+class MINECRAFTCLONE_API AFirstPersonCharacter : public ACharacter, public IHurtable
 {
 	GENERATED_BODY()
 
@@ -152,6 +135,20 @@ public:
 	/** Zamjenjuje movement komponentu s UVoxelCharacterMovement (Minecraft let) */
 	AFirstPersonCharacter(const FObjectInitializer& ObjectInitializer);
 
+	/** Zdravlje igraca (Player: max_health 20). Jos ga nista ne skida i nema smrti ni ponovnog radanja (Docs/BACKLOG.md) */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Health")
+	float MaxHealth = 20.0f;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Health")
+	float Health = 20.0f;
+
+	/** Nepovredivost nakon pogotka (LivingEntity.invulnerableTime 20, steta prolazi nakon 10 tickova = 0.5 s) */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Health")
+	float HurtImmunityTime = 0.5f;
+
+	/** LivingEntity.hurtServer: skine zdravlje, ali ne ispod nule; smrti jos nema, pa vraca false */
+	virtual bool Hurt(const FDamageSource& Source, float Amount) override;
+
 	virtual void Tick(float DeltaTime) override;
 
 	/** U vodi iskljucuje dodatno kocenje bez inputa (vidi .cpp) */
@@ -177,55 +174,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Inventory")
 	FOnSelectedItemChanged OnSelectedItemChanged;
 
-	/** Event koji se poziva kada se otvori/zatvori inventory UI (bilo koji ekran) */
-	UPROPERTY(BlueprintAssignable, Category = "UI")
-	FOnInventoryToggled OnInventoryToggled;
-
-	/** Je li neki UI ekran trenutno otvoren (sinkroniziran s CurrentOpenScreen, radi BP kompatibilnosti) */
-	UPROPERTY(BlueprintReadWrite, Category = "UI")
-	bool bIsInventoryOpen = false;
-
-	/**
-	 * Klase ekrana - postavljaju se u BP_FirstPersonCharacter Class Defaults.
-	 * Ekrane kreira i vidljivoscu upravlja C++ (OpenScreen/CloseCurrentScreen);
-	 * BP vise ne radi CreateWidget za njih.
-	 */
-	UPROPERTY(EditDefaultsOnly, Category = "UI")
-	TSubclassOf<UInventoryScreenWidget> InventoryScreenClass;
-
-	UPROPERTY(EditDefaultsOnly, Category = "UI")
-	TSubclassOf<UInventoryScreenWidget> CraftingTableScreenClass;
-
-	/** Trenutno otvoreni UI ekran */
-	UPROPERTY(BlueprintReadOnly, Category = "UI")
-	EOpenScreen CurrentOpenScreen = EOpenScreen::None;
-
-	/** Toggle inventory prikaz (E tipka): otvara inventar ili zatvara trenutno otvoreni ekran */
+	/** E: otvara inventar ili zatvara otvoreni prozor (prozore vodi kontroler) */
 	UFUNCTION(BlueprintCallable, Category = "UI")
 	void ToggleInventory();
-
-	/** Otvori zadani ekran (zatvara prethodni ako je neki otvoren) */
-	UFUNCTION(BlueprintCallable, Category = "UI")
-	void OpenScreen(EOpenScreen Screen);
-
-	/** Zatvori trenutno otvoreni ekran (vraca held item i crafting grid u inventar) */
-	UFUNCTION(BlueprintCallable, Category = "UI")
-	void CloseCurrentScreen();
-
-	/** Trenutno otvoreni ekran */
-	EOpenScreen GetOpenScreen() const { return CurrentOpenScreen; }
-
-	/**
-	 * Desni klik na skrinju ili bacvu na Pos (ChestBlock/BarrelBlock.useWithoutItem): otvori prozor
-	 * spremnika. Blokirana skrinja ne otvara nista, ali klik je potrosen. False ako na Pos nije spremnik.
-	 */
-	bool OpenContainerAt(const FIntVector& Pos);
-
-	/** Desni klik na rezac kamena na Pos (StonecutterBlock.useWithoutItem): otvori njegov prozor. False ako na Pos nije rezac. */
-	bool OpenStonecutterAt(const FIntVector& Pos);
-
-	/** Prozor rezaca kamena (za testove) */
-	UInventoryScreenWidget* GetStonecutterScreen() const { return StonecutterScreen; }
 
 	/** Vraća InventoryComponent */
 	UFUNCTION(BlueprintCallable, Category = "Inventory")
@@ -385,58 +336,6 @@ protected:
 	/** Pustena desna tipka: luk ispali strijelu */
 	void OnInteractReleased();
 
-	/** Pokusaj interakciju s fokusiranim blokom (desni klik). Vraca true ako je interakcija potrosila input. */
-	bool TryInteractWithFocusedBlock();
-
-	/** Zajednicki kursor/IMC/input-mode setup za otvaranje/zatvaranje ekrana */
-	void ApplyScreenInputMode(bool bUIMode);
-
-	/** Auto-close provjere dok je blok ekran otvoren (stol unisten / igrac predaleko) */
-	void TickOpenScreenSafety();
-
-	/** Grid pozicija bloka (radni stol ili pec) nad kojim je ekran otvoren */
-	FIntVector OpenCraftingTablePos = FIntVector::ZeroValue;
-
-	/** Instance ekrana (kreirane u BeginPlay iz *ScreenClass, skrivene dok se ne otvore) */
-	UPROPERTY()
-	TObjectPtr<UInventoryScreenWidget> InventoryScreen;
-
-	UPROPERTY()
-	TObjectPtr<UInventoryScreenWidget> CraftingTableScreen;
-
-	/** Prozor peci nema WBP: UFurnaceScreenWidget se slaze u C++-u */
-	UPROPERTY()
-	TObjectPtr<UInventoryScreenWidget> FurnaceScreen;
-
-	/** Prozor skrinje i bacve (UContainerScreenWidget, takoder bez WBP-a) */
-	UPROPERTY()
-	TObjectPtr<UInventoryScreenWidget> ContainerScreen;
-
-	/** Prozor rezaca kamena (UStonecutterScreenWidget, bez WBP-a) */
-	UPROPERTY()
-	TObjectPtr<UInventoryScreenWidget> StonecutterScreen;
-
-	/** Blokovi otvorenog spremnika i njihova vrsta (za zatvaranje i provjeru da jos postoje) */
-	TArray<FIntVector> OpenContainerPositions;
-	EBlockType OpenContainerType = EBlockType::Air;
-
-	/** Prozor za upis teksta na znak; stvara se pri otvaranju, brise pri zatvaranju */
-	UPROPERTY()
-	TObjectPtr<USignEditScreenWidget> SignEditScreen;
-
-	/** Otvori prozor za upis teksta na stranu znaka na Pos (SignBlock.openTextEdit) */
-	void OpenSignEditor(const FIntVector& Pos, bool bFront);
-
-	/** Kreiraj i pripremi instancu ekrana (CreateWidget + AddToViewport + Init) */
-	UInventoryScreenWidget* CreateScreen(TSubclassOf<UInventoryScreenWidget> ScreenClass);
-
-	/** Widget trenutno otvorenog ekrana (nullptr ako nista nije otvoreno) */
-	UInventoryScreenWidget* GetScreenWidget(EOpenScreen Screen) const;
-
-	/** Udaljenost od stola nakon koje se blok ekran automatski zatvara */
-	UPROPERTY(EditAnywhere, Category = "Block Interaction")
-	float ScreenAutoCloseDistance = 500.0f;
-
 	/** Scroll inventory selection */
 	void ScrollInventory(const FInputActionValue& Value);
 
@@ -491,4 +390,8 @@ public:
 	UStaticMeshComponent* GetArmMeshComponent() const { return ArmMeshComponent; }
 	UStaticMeshComponent* GetHeldItemMeshComponent() const { return HeldItemMeshComponent; }
 	UProceduralMeshComponent* GetHeldSpriteMeshComponent() const { return HeldSpriteMeshComponent; }
+
+private:
+	/** Vrijeme zadnjeg pogotka (prozor nepovredivosti) */
+	float LastHurtTime = -1000.0f;
 };

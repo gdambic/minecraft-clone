@@ -1,5 +1,6 @@
 #include "BlockBehavior.h"
 #include "BlockRegistry.h"
+#include "CraftingTableBlock.h"
 #include "AmethystBlock.h"
 #include "BellBlock.h"
 #include "CavePlantBlock.h"
@@ -95,6 +96,8 @@ TSharedRef<FBlockBehavior> FBlockBehavior::Create(EBlockBehavior Behavior, const
 	case EBlockBehavior::AmethystCluster:   return MakeShared<FAmethystClusterBlock>();
 	case EBlockBehavior::BuddingAmethyst:   return MakeShared<FBuddingAmethystBlock>();
 	case EBlockBehavior::Pumpkin:           return MakeShared<FPumpkinBlock>();
+	case EBlockBehavior::CraftingTable:     return MakeShared<FCraftingTableBlock>();
+	case EBlockBehavior::Stonecutter:       return MakeShared<FStonecutterBlock>();
 	case EBlockBehavior::Bell:              return MakeShared<FBellBlock>();
 	case EBlockBehavior::StandingSign:      return MakeShared<FStandingSignBlock>();
 	case EBlockBehavior::WallSign:          return MakeShared<FWallSignBlock>();

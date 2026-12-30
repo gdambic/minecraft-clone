@@ -3,6 +3,8 @@
 
 APig::APig()
 {
+	EntityTypeId = TEXT("pig");
+
 	// Minecraft-accurate values
 	MaxHealth = 10.0f;        // 5 hearts
 	WalkSpeed = 150.0f;       // Slightly faster than sheep

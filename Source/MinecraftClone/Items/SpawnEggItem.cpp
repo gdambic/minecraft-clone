@@ -1,13 +1,8 @@
 #include "SpawnEggItem.h"
 #include "BlockRegistry.h"
 #include "ItemStack.h"
+#include "VoxelConstants.h"
 #include "MinecraftClone.h"
-
-namespace
-{
-	/** Level.noCollision i AABB.intersects: dodir ploha nije sudar */
-	constexpr double GTouchEpsilon = 1e-7;
-}
 
 EBlockUseResult FSpawnEggItem::UseOn(IVoxelLevelAccessor& Level, const FItemUseOnContext& Context, FInventorySlot& Held) const
 {
@@ -39,7 +34,8 @@ EBlockUseResult FSpawnEggItem::UseOn(IVoxelLevelAccessor& Level, const FItemUseO
 	Level.GetCellCollisionBoxes(Clicked, ClickedBoxes);
 	const FIntVector Target = ClickedBoxes.Num() == 0 ? Clicked : Clicked + Context.ClickedFace;
 	const bool bOffsetYMore = Target != Clicked && Context.ClickedFace == FIntVector(0, 0, 1);
-	if (!Level.HasCreatureClass(Egg.Entity))
+	const FEntityTypeDefinition* Type = Level.GetRegistry()->GetEntityType(Egg.Entity);
+	if (!Type || !Level.HasCreatureClass(Egg.Entity))
 	{
 		return EBlockUseResult::Fail;
 	}
@@ -47,8 +43,8 @@ EBlockUseResult FSpawnEggItem::UseOn(IVoxelLevelAccessor& Level, const FItemUseO
 	// EntityType.create + getYOffset: kutija stvorenja od vrha celije spusti se do kolizije u celiji (i onoj ispod
 	// kad je kliknuta gornja stranica), najvise 1 (2) bloka; stopala su na dnu celije + 1 + pomak
 	const FVector StartFeet(Target.X, Target.Y, Target.Z + 0.5);
-	const FBox Start(FVector(StartFeet.X - Egg.Width * 0.5, StartFeet.Y - Egg.Width * 0.5, StartFeet.Z),
-		FVector(StartFeet.X + Egg.Width * 0.5, StartFeet.Y + Egg.Width * 0.5, StartFeet.Z + Egg.Height));
+	const FBox Start(FVector(StartFeet.X - Type->Width * 0.5, StartFeet.Y - Type->Width * 0.5, StartFeet.Z),
+		FVector(StartFeet.X + Type->Width * 0.5, StartFeet.Y + Type->Width * 0.5, StartFeet.Z + Type->Height));
 	double Move = bOffsetYMore ? -2.0 : -1.0;
 	TArray<FBox> Boxes;
 	Level.GetCellCollisionBoxes(Target, Boxes);
@@ -58,9 +54,9 @@ EBlockUseResult FSpawnEggItem::UseOn(IVoxelLevelAccessor& Level, const FItemUseO
 	}
 	for (const FBox& Box : Boxes)
 	{
-		const bool bOverlapsXY = Box.Min.X < Start.Max.X - GTouchEpsilon && Box.Max.X > Start.Min.X + GTouchEpsilon
-			&& Box.Min.Y < Start.Max.Y - GTouchEpsilon && Box.Max.Y > Start.Min.Y + GTouchEpsilon;
-		if (bOverlapsXY && Box.Max.Z <= Start.Min.Z + GTouchEpsilon)
+		const bool bOverlapsXY = Box.Min.X < Start.Max.X - VoxelConstants::TouchEpsilon && Box.Max.X > Start.Min.X + VoxelConstants::TouchEpsilon
+			&& Box.Min.Y < Start.Max.Y - VoxelConstants::TouchEpsilon && Box.Max.Y > Start.Min.Y + VoxelConstants::TouchEpsilon;
+		if (bOverlapsXY && Box.Max.Z <= Start.Min.Z + VoxelConstants::TouchEpsilon)
 		{
 			Move = FMath::Max(Move, Box.Max.Z - Start.Min.Z);
 		}

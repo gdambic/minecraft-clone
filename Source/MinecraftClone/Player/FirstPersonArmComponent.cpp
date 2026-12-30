@@ -1,4 +1,6 @@
 #include "FirstPersonArmComponent.h"
+#include "MinecraftCloneSettings.h"
+#include "ItemRenderCache.h"
 #include "FirstPersonCharacter.h"
 #include "BlockRegistry.h"
 #include "ItemMeshExtruder.h"
@@ -115,7 +117,7 @@ void UFirstPersonArmComponent::SetupArmMesh()
 	// Set material if available. Bez zadanog materijala ruka dobiva M_EntityColor:
 	// Unrealov materijal kocke ne moze primiti svjetlo baklje.
 	UMaterialInterface* Material = ArmMaterial ? ArmMaterial
-		: LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Blocks/Materials/M_EntityColor.M_EntityColor"));
+		: UMinecraftCloneSettings::Load(GetDefault<UMinecraftCloneSettings>()->EntityColorMaterial);
 	if (Material)
 	{
 		ArmMesh->SetMaterial(0, Material);
@@ -170,9 +172,9 @@ void UFirstPersonArmComponent::SetupHeldSpriteMesh()
 	HeldSpriteMesh->ClearAllMeshSections();
 	BuiltSpriteMeshItem = EItemType::None;
 
-	if (UBlockRegistry* Registry = UBlockRegistry::Get(this))
+	if (UItemRenderCache* RenderCache = UItemRenderCache::Get(this))
 	{
-		if (UMaterialInterface* SpriteMaterial = Registry->GetItemSpriteMaterial())
+		if (UMaterialInterface* SpriteMaterial = RenderCache->GetItemSpriteMaterial())
 		{
 			HeldSpriteMID = UMaterialInstanceDynamic::Create(SpriteMaterial, this);
 		}
@@ -186,8 +188,8 @@ void UFirstPersonArmComponent::BuildHeldSpriteMesh(EItemType ItemType, UTexture2
 		return;
 	}
 
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	const FItemExtrudedMeshData* MeshData = Registry ? Registry->GetItemExtrudedMesh(ItemType) : nullptr;
+	UItemRenderCache* RenderCache = UItemRenderCache::Get(this);
+	const FItemExtrudedMeshData* MeshData = RenderCache ? RenderCache->GetItemExtrudedMesh(ItemType) : nullptr;
 
 	// Ekstruzija nije uspjela (kriv format teksture...): flat quad ploca u
 	// istoj orijentaciji - Masked materijal i dalje reze prozirne piksele
@@ -445,9 +447,10 @@ void UFirstPersonArmComponent::SetHeldItem(EItemType ItemType)
 	}
 
 	UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	UItemRenderCache* RenderCache = UItemRenderCache::Get(this);
 
 	// 1) Placeable blok: kocka s materijalom terena - izgleda tocno kao blok u svijetu
-	UMaterialInterface* BlockMaterial = Registry ? Registry->GetBlockMaterialForItem(ItemType) : nullptr;
+	UMaterialInterface* BlockMaterial = RenderCache ? RenderCache->GetBlockMaterialForItem(ItemType) : nullptr;
 	if (BlockMaterial)
 	{
 		ArmMesh->SetVisibility(true);
@@ -460,7 +463,7 @@ void UFirstPersonArmComponent::SetHeldItem(EItemType ItemType)
 
 	// 2) Item sa "sprite" prikazom (mac, alat...): ekstrudirani 3D mesh iz
 	// teksture (Minecraft stil), flat quad ako ekstruzija nije uspjela
-	UTexture2D* SpriteTexture = Registry ? Registry->GetItemIconTexture(ItemType) : nullptr;
+	UTexture2D* SpriteTexture = RenderCache ? RenderCache->GetItemIconTexture(ItemType) : nullptr;
 	if (SpriteTexture && HeldSpriteMID)
 	{
 		ArmMesh->SetVisibility(false);
@@ -470,12 +473,12 @@ void UFirstPersonArmComponent::SetHeldItem(EItemType ItemType)
 		const int32 Pose = Registry->GetItemDefinition(ItemType) && Registry->GetItemDefinition(ItemType)->BowPower > 0.f ? UsePose : -1;
 		if (BuiltSpriteMeshItem != ItemType || BuiltSpriteMeshPose != Pose)
 		{
-			UTexture2D* PoseTexture = Pose >= 0 ? Registry->GetItemPoseTexture(ItemType, Pose) : nullptr;
+			UTexture2D* PoseTexture = Pose >= 0 ? RenderCache->GetItemPoseTexture(ItemType, Pose) : nullptr;
 			BuildHeldSpriteMesh(ItemType, PoseTexture ? PoseTexture : SpriteTexture);
 			if (PoseTexture)
 			{
 				// BuildHeldSpriteMesh je slozio mesh slike predmeta; slika napinjanja ima svoj obris
-				const FItemExtrudedMeshData* PoseMesh = Registry->GetItemPoseExtrudedMesh(ItemType, Pose);
+				const FItemExtrudedMeshData* PoseMesh = RenderCache->GetItemPoseExtrudedMesh(ItemType, Pose);
 				const FItemExtrudedMeshData FlatQuad = PoseMesh ? FItemExtrudedMeshData() : FItemMeshExtruder::BuildFlatQuad();
 				const FItemExtrudedMeshData& Data = PoseMesh ? *PoseMesh : FlatQuad;
 				HeldSpriteMesh->ClearAllMeshSections();

@@ -2,13 +2,9 @@
 #include "LootTable.h"
 #include "BlockBehavior.h"
 #include "ItemBehavior.h"
+#include "CreatureBase.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
-#include "Engine/Texture2D.h"
-#include "Sound/SoundBase.h"
-#include "Sound/SoundAttenuation.h"
-#include "Materials/MaterialInterface.h"
-#include "Materials/MaterialInstanceDynamic.h"
 #include "Kismet/GameplayStatics.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -22,9 +18,6 @@ namespace
 {
 	// Zajednicki defaulti - JSON ih navodi samo kad odstupa
 	const TCHAR* GDefaultBlockMeshPath = TEXT("/Engine/BasicShapes/Cube.Cube");
-
-	/** Attenuation za zvukove blokova (radi ga Scripts/import_block_sounds.py) */
-	const TCHAR* GBlockSoundAttenuationPath = TEXT("/Game/Audio/SA_BlockSounds.SA_BlockSounds");
 
 	/**
 	 * JSON pise citljivu putanju paketa ("/Game/Audio/Blocks/Stone/Hit_1"), a
@@ -835,34 +828,35 @@ void UBlockRegistry::Initialize(FSubsystemCollectionBase& Collection)
 	LoadLootTablesFromJson();
 	LoadUseSoundsFromJson();
 	LoadCompostablesFromJson();
+	LoadEntityTypesFromJson();
 
 	// Fallback nakon oba loadera - rupa u JSON-u ne smije znaciti rupu u igri
 	RegisterFallbackBlocks();
 	RegisterFallbackItems();
 
 	// FlowerPotBlock: svaka tegla s biljkom upise se pod svoju biljku (POTTED_BY_CONTENT)
-	for (const TPair<EBlockType, FBlockDefinition>& Pair : BlockDefinitions)
+	for (const TPair<EBlockType, FBlockDefinition>& Pair : Blocks.Definitions)
 	{
 		if (Pair.Value.PottedPlant != EBlockType::Air)
 		{
-			PottedByContent.Add(Pair.Value.PottedPlant, Pair.Key);
+			Blocks.PottedByContent.Add(Pair.Value.PottedPlant, Pair.Key);
 		}
 	}
 	// WeatheringCopper.PREVIOUS_BY_BLOCK i HoneycombItem.WAX_OFF_BY_BLOCK su obrnute tablice NEXT_BY_BLOCK i WAXABLES
-	for (TPair<EBlockType, FBlockDefinition>& Pair : BlockDefinitions)
+	for (TPair<EBlockType, FBlockDefinition>& Pair : Blocks.Definitions)
 	{
-		if (FBlockDefinition* Next = Pair.Value.WeatheringNext != EBlockType::Air ? BlockDefinitions.Find(Pair.Value.WeatheringNext) : nullptr)
+		if (FBlockDefinition* Next = Pair.Value.WeatheringNext != EBlockType::Air ? Blocks.Definitions.Find(Pair.Value.WeatheringNext) : nullptr)
 		{
 			Next->WeatheringPrevious = Pair.Key;
 		}
-		if (FBlockDefinition* Waxed = Pair.Value.WaxedBlock != EBlockType::Air ? BlockDefinitions.Find(Pair.Value.WaxedBlock) : nullptr)
+		if (FBlockDefinition* Waxed = Pair.Value.WaxedBlock != EBlockType::Air ? Blocks.Definitions.Find(Pair.Value.WaxedBlock) : nullptr)
 		{
 			Waxed->UnwaxedBlock = Pair.Key;
 		}
 	}
 
 	// Ponasanje dobiva svoju definiciju tek sada, kad se definicije vise ne sele (fallback blok dobiva osnovu)
-	for (TPair<EBlockType, FBlockDefinition>& Pair : BlockDefinitions)
+	for (TPair<EBlockType, FBlockDefinition>& Pair : Blocks.Definitions)
 	{
 		if (!Pair.Value.BlockBehavior.IsValid())
 		{
@@ -872,16 +866,16 @@ void UBlockRegistry::Initialize(FSubsystemCollectionBase& Collection)
 	}
 
 	// Ponasanje predmeta: po imenu iz podataka, inace BlockItem za predmet koji postavlja blok
-	for (TPair<EItemType, FItemDefinition>& Pair : ItemDefinitions)
+	for (TPair<EItemType, FItemDefinition>& Pair : Items.Definitions)
 	{
 		Pair.Value.ItemBehavior = FItemBehavior::Create(Pair.Value.BehaviorName, CanItemBePlaced(Pair.Key));
 	}
 
 	StateCache = MakeUnique<FBlockStateCache>();
-	StateCache->Build(BlockDefinitions);
+	StateCache->Build(Blocks.Definitions);
 
 	UE_LOG(LogVoxelData, Log, TEXT("BlockRegistry: Initialized with %d blocks, %d items, %d biomes, %d sound grupa and %d tablica plijena"),
-		BlockDefinitions.Num(), ItemDefinitions.Num(), BiomeDefinitions.Num(), BlockSoundSets.Num(), LootTables.Num());
+		Blocks.Definitions.Num(), Items.Definitions.Num(), Biomes.Biomes.Num(), Sounds.BlockSoundSets.Num(), LootTables.GetBlockTableCount());
 }
 
 void UBlockRegistry::RegisterBlock(const FBlockDefinition& Definition)
@@ -891,17 +885,17 @@ void UBlockRegistry::RegisterBlock(const FBlockDefinition& Definition)
 		return;
 	}
 
-	BlockDefinitions.Add(Definition.BlockType, Definition);
+	Blocks.Definitions.Add(Definition.BlockType, Definition);
 
 	// Dodaj u cache mape
 	if (Definition.DropItemType != EItemType::None)
 	{
-		BlockToItemMap.Add(Definition.BlockType, Definition.DropItemType);
+		Blocks.BlockToItem.Add(Definition.BlockType, Definition.DropItemType);
 	}
 
 	if (Definition.PlaceableFromItem != EItemType::None)
 	{
-		ItemToBlockMap.Add(Definition.PlaceableFromItem, Definition.BlockType);
+		Blocks.ItemToBlock.Add(Definition.PlaceableFromItem, Definition.BlockType);
 	}
 }
 
@@ -912,7 +906,7 @@ void UBlockRegistry::RegisterItem(const FItemDefinition& Definition)
 		return;
 	}
 
-	ItemDefinitions.Add(Definition.ItemType, Definition);
+	Items.Definitions.Add(Definition.ItemType, Definition);
 }
 
 void UBlockRegistry::LoadBlocksFromJson()
@@ -944,7 +938,7 @@ void UBlockRegistry::LoadBlocksFromJson()
 			continue;
 		}
 
-		if (BlockDefinitions.Contains(Def.BlockType))
+		if (Blocks.Definitions.Contains(Def.BlockType))
 		{
 			UE_LOG(LogVoxelData, Warning, TEXT("BlockRegistry: Blocks.json unos #%d duplicira blok '%s' - gazim prethodni"),
 				Index, *StaticEnum<EBlockType>()->GetNameStringByValue((int64)Def.BlockType));
@@ -991,7 +985,7 @@ void UBlockRegistry::LoadItemsFromJson()
 			continue;
 		}
 
-		if (ItemDefinitions.Contains(Def.ItemType))
+		if (Items.Definitions.Contains(Def.ItemType))
 		{
 			UE_LOG(LogVoxelData, Warning, TEXT("BlockRegistry: Items.json unos #%d duplicira item '%s' - gazim prethodni"),
 				Index, *StaticEnum<EItemType>()->GetNameStringByValue((int64)Def.ItemType));
@@ -1002,11 +996,6 @@ void UBlockRegistry::LoadItemsFromJson()
 			Def.Mesh = FSoftObjectPath(GDefaultBlockMeshPath);
 		}
 
-		const TSharedPtr<FJsonObject>* SpawnEgg = nullptr;
-		if ((*EntryObject)->TryGetObjectField(TEXT("spawnEgg"), SpawnEgg))
-		{
-			(*SpawnEgg)->TryGetBoolField(TEXT("friendly"), Def.SpawnEgg.bFriendly);
-		}
 		(*EntryObject)->TryGetBoolField(TEXT("showcase"), Def.bShowcase);
 
 		RegisterItem(Def);
@@ -1051,79 +1040,8 @@ void UBlockRegistry::LoadBlockSoundsFromJson()
 		ReadSoundPaths(*EntryObject, TEXT("break"), Set.BreakSounds);
 		ReadSoundPaths(*EntryObject, TEXT("place"), Set.PlaceSounds);
 
-		BlockSoundSets.Add((EBlockSoundGroup)GroupValue, Set);
+		Sounds.BlockSoundSets.Add((EBlockSoundGroup)GroupValue, Set);
 	}
-}
-
-EBlockSoundGroup UBlockRegistry::GetBlockSoundGroup(EBlockType BlockType) const
-{
-	const FBlockDefinition* Def = GetBlockDefinition(BlockType);
-	const EBlockSoundGroup Group = Def ? Def->SoundGroup : EBlockSoundGroup::None;
-
-	// Blok bez grupe (ili s grupom koje nema u JSON-u) zvuci kao kamen -
-	// radije kriv zvuk nego tisina, ista logika kao sivi fallback blok.
-	return BlockSoundSets.Contains(Group) ? Group : EBlockSoundGroup::Stone;
-}
-
-USoundBase* UBlockRegistry::GetRandomBlockSound(EBlockType BlockType, EBlockSoundEvent Event, EBlockSoundGroup GroupOverride)
-{
-	// Zvuk po stanju (razbijena ukrasna posuda): grupa stanja umjesto grupe bloka
-	const EBlockSoundGroup Group = GroupOverride != EBlockSoundGroup::None && BlockSoundSets.Contains(GroupOverride)
-		? GroupOverride : GetBlockSoundGroup(BlockType);
-
-	const FBlockDefinition* Def = GetBlockDefinition(BlockType);
-	if ((!Def || (Def->SoundGroup != Group && Group != GroupOverride)) && !ReportedSoundFallbacks.Contains(BlockType))
-	{
-		ReportedSoundFallbacks.Add(BlockType);
-		UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: blok '%s' nema sound grupu - koristim Stone"),
-			*StaticEnum<EBlockType>()->GetNameStringByValue((int64)BlockType));
-	}
-
-	const FBlockSoundSet* Set = BlockSoundSets.Find(Group);
-	if (!Set)
-	{
-		return nullptr;
-	}
-
-	const TArray<FSoftObjectPath>& Paths = Set->GetSounds(Event);
-	if (Paths.Num() == 0)
-	{
-		return nullptr;
-	}
-
-	const FSoftObjectPath& Path = Paths[FMath::RandRange(0, Paths.Num() - 1)];
-	const FName CacheKey(*Path.ToString());
-	if (const TObjectPtr<USoundBase>* Cached = BlockSoundCache.Find(CacheKey))
-	{
-		return *Cached;
-	}
-
-	USoundBase* Sound = Cast<USoundBase>(Path.TryLoad());
-	if (!Sound)
-	{
-		UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: zvuk ne postoji na %s"), *Path.ToString());
-	}
-
-	BlockSoundCache.Add(CacheKey, Sound);
-	return Sound;
-}
-
-USoundAttenuation* UBlockRegistry::GetBlockSoundAttenuation()
-{
-	if (!bBlockSoundAttenuationLoaded)
-	{
-		bBlockSoundAttenuationLoaded = true;
-		BlockSoundAttenuation = Cast<USoundAttenuation>(
-			FSoftObjectPath(GBlockSoundAttenuationPath).TryLoad());
-
-		if (!BlockSoundAttenuation)
-		{
-			UE_LOG(LogVoxelData, Warning, TEXT("BlockRegistry: nema %s - zvukovi blokova bit ce bez prostornog pada"),
-				GBlockSoundAttenuationPath);
-		}
-	}
-
-	return BlockSoundAttenuation;
 }
 
 void UBlockRegistry::LoadBiomesFromJson()
@@ -1149,18 +1067,18 @@ void UBlockRegistry::LoadBiomesFromJson()
 				continue;
 			}
 
-			BiomeDefinitions.Add(Def);
+			Biomes.Biomes.Add(Def);
 		}
 	}
 
 	// Lista nikad nije prazna: bijeli fallback biom = danasnji izgled bez tinta
-	if (BiomeDefinitions.IsEmpty())
+	if (Biomes.Biomes.IsEmpty())
 	{
 		UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: nijedan biom nije ucitan - koristim fallback (bijeli tint, bez bioma)"));
 		FBiomeDefinition Fallback;
 		Fallback.Name = TEXT("Fallback");
 		Fallback.DisplayName = FText::FromString(TEXT("Fallback"));
-		BiomeDefinitions.Add(Fallback);
+		Biomes.Biomes.Add(Fallback);
 	}
 }
 
@@ -1192,7 +1110,7 @@ void UBlockRegistry::LoadLootTablesFromJson()
 
 		// Ono sto igra ne zna (predmet, alat, uvjet) ne daje nista; ispis jednom po tablici
 		TArray<FString> Problems;
-		LootTables.Add(Block, FLootTable::Parse(*Json, Problems, &ItemTags, FindBlock));
+		LootTables.BlockTables.Add(Block, FLootTable::Parse(*Json, Problems, &Items.Tags, FindBlock));
 		if (Problems.Num() > 0)
 		{
 			UE_LOG(LogVoxelData, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *BlockId, *FString::Join(Problems, TEXT(", ")));
@@ -1214,7 +1132,7 @@ void UBlockRegistry::LoadLootTablesFromJson()
 			continue;
 		}
 		TArray<FString> Problems;
-		HarvestLootTables.Add(FPaths::GetBaseFilename(File), FLootTable::Parse(*Json, Problems, &ItemTags, FindBlock));
+		LootTables.HarvestTables.Add(FPaths::GetBaseFilename(File), FLootTable::Parse(*Json, Problems, &Items.Tags, FindBlock));
 	}
 
 	// Tablice stvorenja (Entities/<put>.json -> "entities/<put>", npr. entities/sheep/white), s podmapama
@@ -1235,10 +1153,58 @@ void UBlockRegistry::LoadLootTablesFromJson()
 			continue;
 		}
 		TArray<FString> Problems;
-		EntityLootTables.Add(TableId, FLootTable::Parse(*Json, Problems, &ItemTags, FindBlock));
+		LootTables.EntityTables.Add(TableId, FLootTable::Parse(*Json, Problems, &Items.Tags, FindBlock));
 		if (Problems.Num() > 0)
 		{
 			UE_LOG(LogVoxelData, Log, TEXT("[LOOT] tablica %s: igra jos nema %s"), *TableId, *FString::Join(Problems, TEXT(", ")));
+		}
+	}
+}
+
+void UBlockRegistry::LoadEntityTypesFromJson()
+{
+	// Podaci iz jara (Generated/Entities.json), pa rucno pisana klasa stvorenja u igri (Entities.json); kasniji unos
+	// iste vrste dopuni ili pregazi samo polja koja navodi
+	TArray<TSharedPtr<FJsonValue>> Entries;
+	if (FPaths::FileExists(FPaths::ProjectContentDir() / TEXT("Data") / TEXT("Generated") / TEXT("Entities.json")))
+	{
+		LoadJsonArrayFromContentData(TEXT("Generated/Entities.json"), Entries);
+	}
+	TArray<TSharedPtr<FJsonValue>> GameEntries;
+	if (LoadJsonArrayFromContentData(TEXT("Entities.json"), GameEntries))
+	{
+		Entries.Append(GameEntries);
+	}
+	for (const TSharedPtr<FJsonValue>& Value : Entries)
+	{
+		const TSharedPtr<FJsonObject>* Entry = nullptr;
+		FString Id;
+		if (!Value.IsValid() || !Value->TryGetObject(Entry) || !(*Entry)->TryGetStringField(TEXT("id"), Id))
+		{
+			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: Entities.json ima unos bez 'id' - preskacem"));
+			continue;
+		}
+		FEntityTypeDefinition& Type = EntityTypes.Types.FindOrAdd(FName(*Id));
+		Type.Id = FName(*Id);
+		FString Text;
+		if ((*Entry)->TryGetStringField(TEXT("class"), Text))
+		{
+			Type.Class = TSoftClassPtr<ACreatureBase>(FSoftObjectPath(Text + TEXT(".") + FPaths::GetBaseFilename(Text) + TEXT("_C")));
+		}
+		double Number = 0.0;
+		if ((*Entry)->TryGetNumberField(TEXT("width"), Number))
+		{
+			Type.Width = (float)Number;
+		}
+		if ((*Entry)->TryGetNumberField(TEXT("height"), Number))
+		{
+			Type.Height = (float)Number;
+		}
+		(*Entry)->TryGetBoolField(TEXT("friendly"), Type.bFriendly);
+		// EntityType.getDefaultLootTable
+		if (!(*Entry)->TryGetStringField(TEXT("lootTable"), Type.LootTable) && Type.LootTable.IsEmpty())
+		{
+			Type.LootTable = TEXT("entities/") + Id;
 		}
 	}
 }
@@ -1259,28 +1225,9 @@ void UBlockRegistry::LoadCompostablesFromJson()
 		const int64 Value = StaticEnum<EItemType>()->GetValueByNameString(Pair.Key);
 		if (Value != INDEX_NONE)
 		{
-			CompostChances.Add((EItemType)Value, (float)Pair.Value->AsNumber());
+			Items.CompostChances.Add((EItemType)Value, (float)Pair.Value->AsNumber());
 		}
 	}
-}
-
-float UBlockRegistry::GetCompostChance(EItemType Item) const
-{
-	// Object2FloatMap.defaultReturnValue(-1)
-	const float* Chance = CompostChances.Find(Item);
-	return Chance ? *Chance : -1.f;
-}
-
-EBlockType UBlockRegistry::GetPottedBlock(EBlockType Plant) const
-{
-	const EBlockType* Potted = PottedByContent.Find(Plant);
-	return Potted ? *Potted : EBlockType::Air;
-}
-
-const FLootTable* UBlockRegistry::GetEntityLootTable(const FString& TableId) const
-{
-	const TSharedPtr<FLootTable>* Table = EntityLootTables.Find(TableId);
-	return Table ? Table->Get() : nullptr;
 }
 
 void UBlockRegistry::LoadBlockTagsFromJson()
@@ -1296,7 +1243,7 @@ void UBlockRegistry::LoadBlockTagsFromJson()
 	}
 	for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Json->Values)
 	{
-		TSet<EBlockType>& Members = BlockTags.FindOrAdd(FName(*Pair.Key));
+		TSet<EBlockType>& Members = Blocks.Tags.FindOrAdd(FName(*Pair.Key));
 		for (const TSharedPtr<FJsonValue>& Name : Pair.Value->AsArray())
 		{
 			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Name->AsString());
@@ -1322,7 +1269,7 @@ void UBlockRegistry::LoadItemTagsFromJson()
 	}
 	for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Json->Values)
 	{
-		TArray<EItemType>& Members = ItemTags.FindOrAdd(Pair.Key);
+		TArray<EItemType>& Members = Items.Tags.FindOrAdd(Pair.Key);
 		for (const TSharedPtr<FJsonValue>& Name : Pair.Value->AsArray())
 		{
 			const int64 Value = StaticEnum<EItemType>()->GetValueByNameString(Name->AsString());
@@ -1348,7 +1295,7 @@ void UBlockRegistry::LoadItemComponentsFromJson()
 	for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Json->Values)
 	{
 		const int64 Value = StaticEnum<EItemType>()->GetValueByNameString(Pair.Key);
-		FItemDefinition* Def = Value != INDEX_NONE ? ItemDefinitions.Find((EItemType)Value) : nullptr;
+		FItemDefinition* Def = Value != INDEX_NONE ? Items.Definitions.Find((EItemType)Value) : nullptr;
 		const TSharedPtr<FJsonObject>* Components = nullptr;
 		if (!Def || !Pair.Value->TryGetObject(Components))
 		{
@@ -1398,7 +1345,7 @@ void UBlockRegistry::LoadUseSoundsFromJson()
 	{
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : Json->Values)
 		{
-			TArray<FSoundEventSample>& Samples = SoundEvents.FindOrAdd(FName(*Pair.Key));
+			TArray<FSoundCatalog::FSoundEventSample>& Samples = Sounds.SoundEvents.FindOrAdd(FName(*Pair.Key));
 			for (const TSharedPtr<FJsonValue>& Value : Pair.Value->AsArray())
 			{
 				const TSharedPtr<FJsonObject> Sample = Value->AsObject();
@@ -1416,47 +1363,11 @@ void UBlockRegistry::LoadUseSoundsFromJson()
 			const int64 Value = StaticEnum<EBlockType>()->GetValueByNameString(Pair.Key);
 			if (Value != INDEX_NONE)
 			{
-				const TSharedPtr<FJsonObject> Sounds = Pair.Value->AsObject();
-				UseSounds.Add((EBlockType)Value, TPair<FName, FName>(FName(*Sounds->GetStringField(TEXT("on"))), FName(*Sounds->GetStringField(TEXT("off")))));
+				const TSharedPtr<FJsonObject> Events = Pair.Value->AsObject();
+				Sounds.UseSounds.Add((EBlockType)Value, TPair<FName, FName>(FName(*Events->GetStringField(TEXT("on"))), FName(*Events->GetStringField(TEXT("off")))));
 			}
 		}
 	}
-}
-
-USoundBase* UBlockRegistry::GetUseSound(EBlockType BlockType, bool bOn, float& OutVolume, float& OutPitch)
-{
-	const TPair<FName, FName>* Events = UseSounds.Find(BlockType);
-	return Events ? GetEventSound(bOn ? Events->Key : Events->Value, OutVolume, OutPitch) : nullptr;
-}
-
-USoundBase* UBlockRegistry::GetEventSound(FName Event, float& OutVolume, float& OutPitch)
-{
-	const TArray<FSoundEventSample>* Samples = SoundEvents.Find(Event);
-	if (!Samples || Samples->Num() == 0)
-	{
-		return nullptr;
-	}
-	const FSoundEventSample& Sample = (*Samples)[FMath::RandRange(0, Samples->Num() - 1)];
-	OutVolume = Sample.Volume;
-	OutPitch = Sample.Pitch;
-	const FName CacheKey(*Sample.Asset.ToString());
-	if (const TObjectPtr<USoundBase>* Cached = BlockSoundCache.Find(CacheKey))
-	{
-		return *Cached;
-	}
-	USoundBase* Sound = Cast<USoundBase>(Sample.Asset.TryLoad());
-	if (!Sound)
-	{
-		UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: zvuk ne postoji na %s"), *Sample.Asset.ToString());
-	}
-	BlockSoundCache.Add(CacheKey, Sound);
-	return Sound;
-}
-
-bool UBlockRegistry::HasBlockTag(EBlockType BlockType, FName Tag) const
-{
-	const TSet<EBlockType>* Members = BlockTags.Find(Tag);
-	return Members && Members->Contains(BlockType);
 }
 
 bool UBlockRegistry::IsPlantOnGround(EBlockBehavior Behavior)
@@ -1471,18 +1382,6 @@ bool UBlockRegistry::PlantMayPlaceOn(const FBlockDefinition& Def, EBlockType Bel
 	return HasBlockTag(Below, GroundTag) || Def.PlaceOn.Contains(Below);
 }
 
-const FLootTable* UBlockRegistry::GetLootTable(EBlockType BlockType) const
-{
-	const TSharedPtr<FLootTable>* Table = LootTables.Find(BlockType);
-	return Table ? Table->Get() : nullptr;
-}
-
-const FLootTable* UBlockRegistry::GetHarvestLootTable(const FString& Name) const
-{
-	const TSharedPtr<FLootTable>* Table = HarvestLootTables.Find(Name);
-	return Table ? Table->Get() : nullptr;
-}
-
 void UBlockRegistry::RegisterFallbackBlocks()
 {
 	const UEnum* Enum = StaticEnum<EBlockType>();
@@ -1491,7 +1390,7 @@ void UBlockRegistry::RegisterFallbackBlocks()
 	for (int32 Index = 0; Index < Enum->NumEnums() - 1; ++Index)
 	{
 		const EBlockType Type = (EBlockType)Enum->GetValueByIndex(Index);
-		if (Type == EBlockType::Air || BlockDefinitions.Contains(Type))
+		if (Type == EBlockType::Air || Blocks.Definitions.Contains(Type))
 		{
 			continue;
 		}
@@ -1516,7 +1415,7 @@ void UBlockRegistry::RegisterFallbackItems()
 	for (int32 Index = 0; Index < Enum->NumEnums() - 1; ++Index)
 	{
 		const EItemType Type = (EItemType)Enum->GetValueByIndex(Index);
-		if (Type == EItemType::None || ItemDefinitions.Contains(Type))
+		if (Type == EItemType::None || Items.Definitions.Contains(Type))
 		{
 			continue;
 		}
@@ -1530,278 +1429,6 @@ void UBlockRegistry::RegisterFallbackItems()
 		Def.Mesh = FSoftObjectPath(GDefaultBlockMeshPath);
 		RegisterItem(Def);
 	}
-}
-
-// === Block API ===
-
-const FBlockDefinition* UBlockRegistry::GetBlockDefinition(EBlockType BlockType) const
-{
-	return BlockDefinitions.Find(BlockType);
-}
-
-FBlockDefinition UBlockRegistry::GetBlockDefinitionCopy(EBlockType BlockType) const
-{
-	const FBlockDefinition* Found = BlockDefinitions.Find(BlockType);
-	return Found ? *Found : FBlockDefinition();
-}
-
-const FBlockDefinition* UBlockRegistry::GetBlockForItem(EItemType ItemType) const
-{
-	const EBlockType* BlockType = ItemToBlockMap.Find(ItemType);
-	if (BlockType)
-	{
-		return GetBlockDefinition(*BlockType);
-	}
-	return nullptr;
-}
-
-EBlockType UBlockRegistry::GetBlockTypeForItem(EItemType ItemType) const
-{
-	const EBlockType* BlockType = ItemToBlockMap.Find(ItemType);
-	return BlockType ? *BlockType : EBlockType::Air;
-}
-
-TArray<FBlockDefinition> UBlockRegistry::GetAllBlockDefinitions() const
-{
-	TArray<FBlockDefinition> Result;
-	BlockDefinitions.GenerateValueArray(Result);
-	return Result;
-}
-
-// === Item API ===
-
-const FItemDefinition* UBlockRegistry::GetItemDefinition(EItemType ItemType) const
-{
-	return ItemDefinitions.Find(ItemType);
-}
-
-FItemDefinition UBlockRegistry::GetItemDefinitionCopy(EItemType ItemType) const
-{
-	const FItemDefinition* Found = ItemDefinitions.Find(ItemType);
-	return Found ? *Found : FItemDefinition();
-}
-
-EItemType UBlockRegistry::GetItemTypeForBlock(EBlockType BlockType) const
-{
-	const EItemType* ItemType = BlockToItemMap.Find(BlockType);
-	return ItemType ? *ItemType : EItemType::None;
-}
-
-bool UBlockRegistry::CanItemBePlaced(EItemType ItemType) const
-{
-	return ItemToBlockMap.Contains(ItemType);
-}
-
-TArray<FItemDefinition> UBlockRegistry::GetAllItemDefinitions() const
-{
-	TArray<FItemDefinition> Result;
-	ItemDefinitions.GenerateValueArray(Result);
-	return Result;
-}
-
-UTexture2D* UBlockRegistry::GetItemIconTexture(EItemType ItemType)
-{
-	if (const TObjectPtr<UTexture2D>* Cached = ItemIconCache.Find(ItemType))
-	{
-		return *Cached;
-	}
-
-	UTexture2D* Texture = nullptr;
-	FString Path;
-	if (const FItemDefinition* Def = GetItemDefinition(ItemType))
-	{
-		if (Def->Display.Type == TEXT("block") && !Def->Display.Block.IsEmpty())
-		{
-			// Generirana izometrijska kocka: /Game/Items/Generated/T_Item_<Block>
-			// (generira je Tools > MinecraftClone > Generate Items Sprites)
-			Path = FString::Printf(
-				TEXT("/Game/Items/Generated/T_Item_%s.T_Item_%s"),
-				*Def->Display.Block, *Def->Display.Block);
-		}
-		else if (Def->Display.Type == TEXT("sprite") && !Def->Display.Texture.IsEmpty())
-		{
-			// Rucno nacrtan sprite: /Game/Items/Textures/T_Item_<Texture>
-			Path = FString::Printf(
-				TEXT("/Game/Items/Textures/T_Item_%s.T_Item_%s"),
-				*Def->Display.Texture, *Def->Display.Texture);
-		}
-	}
-
-	if (!Path.IsEmpty())
-	{
-		Texture = Cast<UTexture2D>(FSoftObjectPath(Path).TryLoad());
-		if (!Texture)
-		{
-			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: ikona itema ne postoji na %s"), *Path);
-		}
-	}
-
-	ItemIconCache.Add(ItemType, Texture);
-	return Texture;
-}
-
-UMaterialInterface* UBlockRegistry::GetItemSpriteMaterial()
-{
-	if (!bItemSpriteMaterialLoaded)
-	{
-		bItemSpriteMaterialLoaded = true;
-		ItemSpriteMaterial = Cast<UMaterialInterface>(FSoftObjectPath(
-			TEXT("/Game/Items/Generated/Materials/M_ItemSprite.M_ItemSprite")).TryLoad());
-		if (!ItemSpriteMaterial)
-		{
-			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: M_ItemSprite ne postoji - pokreni Tools > MinecraftClone > Build Block Materials"));
-		}
-	}
-
-	return ItemSpriteMaterial;
-}
-
-const FItemExtrudedMeshData* UBlockRegistry::GetItemExtrudedMesh(EItemType ItemType)
-{
-	if (const TSharedPtr<FItemExtrudedMeshData>* Cached = ItemExtrudedMeshCache.Find(ItemType))
-	{
-		return Cached->Get();
-	}
-
-	TSharedPtr<FItemExtrudedMeshData> MeshData;
-	const FItemDefinition* Def = GetItemDefinition(ItemType);
-	if (Def && Def->Display.Type == TEXT("sprite"))
-	{
-		if (UTexture2D* Texture = GetItemIconTexture(ItemType))
-		{
-			FItemExtrudedMeshData Built = FItemMeshExtruder::Extrude(Texture);
-			if (Built.IsValid())
-			{
-				MeshData = MakeShared<FItemExtrudedMeshData>(MoveTemp(Built));
-			}
-			// Neuspjeh je vec logiran u Extrude(); nullptr u cacheu znaci
-			// da pozivatelji trajno padaju na flat quad
-		}
-	}
-
-	ItemExtrudedMeshCache.Add(ItemType, MeshData);
-	return MeshData.Get();
-}
-
-UTexture2D* UBlockRegistry::GetItemPoseTexture(EItemType ItemType, int32 Pose)
-{
-	const FIntPoint Key((int32)ItemType, Pose);
-	if (const TObjectPtr<UTexture2D>* Cached = ItemPoseTextureCache.Find(Key))
-	{
-		return *Cached;
-	}
-	UTexture2D* Texture = nullptr;
-	const FItemDefinition* Def = GetItemDefinition(ItemType);
-	if (Def && Def->Display.Type == TEXT("sprite") && !Def->Display.Texture.IsEmpty())
-	{
-		const FString Name = FString::Printf(TEXT("T_Item_%s_Pulling%d"), *Def->Display.Texture, Pose);
-		const FString Path = FString::Printf(TEXT("/Game/Items/Textures/%s.%s"), *Name, *Name);
-		Texture = Cast<UTexture2D>(FSoftObjectPath(Path).TryLoad());
-		if (!Texture)
-		{
-			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: slika napinjanja ne postoji na %s - Tools > MinecraftClone > Import Custom Textures"), *Path);
-		}
-	}
-	ItemPoseTextureCache.Add(Key, Texture);
-	return Texture;
-}
-
-const FItemExtrudedMeshData* UBlockRegistry::GetItemPoseExtrudedMesh(EItemType ItemType, int32 Pose)
-{
-	const FIntPoint Key((int32)ItemType, Pose);
-	if (const TSharedPtr<FItemExtrudedMeshData>* Cached = ItemPoseMeshCache.Find(Key))
-	{
-		return Cached->Get();
-	}
-	TSharedPtr<FItemExtrudedMeshData> MeshData;
-	if (UTexture2D* Texture = GetItemPoseTexture(ItemType, Pose))
-	{
-		FItemExtrudedMeshData Built = FItemMeshExtruder::Extrude(Texture);
-		if (Built.IsValid())
-		{
-			MeshData = MakeShared<FItemExtrudedMeshData>(MoveTemp(Built));
-		}
-	}
-	ItemPoseMeshCache.Add(Key, MeshData);
-	return MeshData.Get();
-}
-
-UTexture2D* UBlockRegistry::GetProjectileTexture(EItemType ItemType)
-{
-	if (const TObjectPtr<UTexture2D>* Cached = ProjectileTextureCache.Find(ItemType))
-	{
-		return *Cached;
-	}
-	UTexture2D* Texture = nullptr;
-	const FItemDefinition* Def = GetItemDefinition(ItemType);
-	if (Def && !Def->ProjectileTexture.IsEmpty())
-	{
-		const FString Path = FString::Printf(TEXT("/Game/Items/Textures/T_Projectile_%s.T_Projectile_%s"),
-			*Def->ProjectileTexture, *Def->ProjectileTexture);
-		Texture = Cast<UTexture2D>(FSoftObjectPath(Path).TryLoad());
-		if (!Texture)
-		{
-			UE_LOG(LogVoxelData, Error, TEXT("BlockRegistry: slika strijele u letu ne postoji na %s - Tools > MinecraftClone > Import Custom Textures"), *Path);
-		}
-	}
-	ProjectileTextureCache.Add(ItemType, Texture);
-	return Texture;
-}
-
-UMaterialInterface* UBlockRegistry::GetBlockMaterialForItem(EItemType ItemType)
-{
-	if (const TObjectPtr<UMaterialInterface>* Cached = ItemBlockMaterialCache.Find(ItemType))
-	{
-		return *Cached;
-	}
-
-	UMaterialInterface* Material = nullptr;
-	const FBlockDefinition* Def = GetBlockForItem(ItemType);
-	if (Def && Def->Material.IsValid())
-	{
-		Material = Cast<UMaterialInterface>(Def->Material.TryLoad());
-	}
-
-	// Blok s biome tintom: item u ruci nosi default tint (prvi biom u JSON-u),
-	// kao Minecraft - item je apstraktan, tek blok u svijetu ima biom
-	if (Material && Def->BiomeTint != EBiomeTintType::None)
-	{
-		UMaterialInstanceDynamic* TintedMID = UMaterialInstanceDynamic::Create(Material, this);
-		TintedMID->SetVectorParameterValue(TEXT("TintFallback"), GetDefaultBiomeTint(Def->BiomeTint));
-		Material = TintedMID;
-	}
-
-	ItemBlockMaterialCache.Add(ItemType, Material);
-	return Material;
-}
-
-// === Biome API ===
-
-const FBiomeDefinition& UBlockRegistry::GetBiome(int32 Index) const
-{
-	// BiomeDefinitions nikad nije prazan (fallback u LoadBiomesFromJson);
-	// indeks izvan raspona pada na prvi biom umjesto crasha
-	return BiomeDefinitions.IsValidIndex(Index) ? BiomeDefinitions[Index] : BiomeDefinitions[0];
-}
-
-FBiomeDefinition UBlockRegistry::GetBiomeCopy(int32 Index) const
-{
-	return GetBiome(Index);
-}
-
-int32 UBlockRegistry::GetBiomeCount() const
-{
-	return BiomeDefinitions.Num();
-}
-
-FLinearColor UBlockRegistry::GetDefaultBiomeTint(EBiomeTintType TintType) const
-{
-	FLinearColor Fixed;
-	if (GetFixedTint(TintType, Fixed))
-	{
-		return Fixed;
-	}
-	return GetBiome(0).GetTint(TintType);
 }
 
 // === Static Helper ===
@@ -1828,12 +1455,3 @@ UBlockRegistry* UBlockRegistry::Get(const UObject* WorldContextObject)
 	return GameInstance->GetSubsystem<UBlockRegistry>();
 }
 
-int32 UBlockRegistry::GetCopperAge(EBlockType Type) const
-{
-	const FBlockDefinition* Def = GetBlockDefinition(Type);
-	if (Def && Def->WeatheringAge < 0 && Def->UnwaxedBlock != EBlockType::Air)
-	{
-		Def = GetBlockDefinition(Def->UnwaxedBlock);
-	}
-	return Def ? Def->WeatheringAge : -1;
-}

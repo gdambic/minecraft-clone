@@ -2,6 +2,7 @@
 // chunk izvan memorije, ispadanje sadrzaja i izlozba ([FURNACE] u logu). Headless run se nakon testa sam ugasi.
 
 #include "VoxelTest.h"
+#include "ItemRenderCache.h"
 
 #if !UE_BUILD_SHIPPING
 
@@ -11,6 +12,7 @@
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
+#include "FurnaceMenu.h"
 #include "InventoryComponent.h"
 #include "ItemDrop.h"
 #include "MinecraftClone.h"
@@ -117,10 +119,10 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 		Check(Wrong == 0 && !World->CanSmeltItem(EItemType::Dirt) && !World->CanSmeltItem(EItemType::Coal),
 			FString::Printf(TEXT("recepti taljenja: provjereno %d, krivih %d (0)%s; zemlja i ugljen se ne tale"),
 				(int32)UE_ARRAY_COUNT(Cases), Wrong, *Detail));
-		Check(Registry->GetItemIconTexture(EItemType::Furnace) != nullptr && Registry->GetItemIconTexture(EItemType::Charcoal) != nullptr,
+		Check(UItemRenderCache::Get(World)->GetItemIconTexture(EItemType::Furnace) != nullptr && UItemRenderCache::Get(World)->GetItemIconTexture(EItemType::Charcoal) != nullptr,
 			FString::Printf(TEXT("ikone: pec %s, drveni ugljen %s"),
-				Registry->GetItemIconTexture(EItemType::Furnace) ? TEXT("postoji") : TEXT("NEDOSTAJE"),
-				Registry->GetItemIconTexture(EItemType::Charcoal) ? TEXT("postoji") : TEXT("NEDOSTAJE")));
+				UItemRenderCache::Get(World)->GetItemIconTexture(EItemType::Furnace) ? TEXT("postoji") : TEXT("NEDOSTAJE"),
+				UItemRenderCache::Get(World)->GetItemIconTexture(EItemType::Charcoal) ? TEXT("postoji") : TEXT("NEDOSTAJE")));
 	}
 
 	// Poligon visoko nad igracem: pod 3x3 od kamena
@@ -319,49 +321,49 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 		{
 			Inventory->SetSlot(Index, None, 0);
 		}
-		Inventory->OpenFurnace(World, Pos);
-		const int32 InputIndex = UInventoryComponent::FurnaceInputIndex;
-		const int32 FuelIndex = UInventoryComponent::FurnaceFuelIndex;
-		const int32 ResultIndex = UInventoryComponent::FurnaceResultIndex;
+		const TSharedRef<FFurnaceMenu> Menu = MakeShared<FFurnaceMenu>(*Inventory, Pos);
+		const int32 InputIndex = FFurnaceMenu::FurnaceInputIndex;
+		const int32 FuelIndex = FFurnaceMenu::FurnaceFuelIndex;
+		const int32 ResultIndex = FFurnaceMenu::FurnaceResultIndex;
 
 		// Uzimanje predmeta s ulaza vraca napredak na nulu, i kad se isti predmet vrati
-		const bool bPicked = Inventory->PickUpItem(InputIndex);
+		const bool bPicked = Menu->PickUpItem(InputIndex);
 		const int32 TimerAfterPick = Data->CookingTimer;
-		const bool bReturned = Inventory->PlaceItem(InputIndex);
+		const bool bReturned = Menu->PlaceItem(InputIndex);
 		Check(bPicked && bReturned && TimerAfterPick == 0 && Data->CookingTimer == 0 && Data->Slots[0].ItemType == EItemType::RawGold,
 			FString::Printf(TEXT("uzimanje predmeta s ulaza: napredak %d (0), nakon vracanja %d (0)"), TimerAfterPick, Data->CookingTimer));
 
 		// Zemlja ne ide u gorivo ni u rezultat; ugljen ide u gorivo
 		Data->Slots[1] = FInventorySlot();
-		Inventory->SetSlot(0, EItemType::Dirt, 5);
-		Inventory->PickUpItem(0);
-		const bool bDirtAsFuel = Inventory->PlaceItem(FuelIndex);
-		const bool bDirtAsResult = Inventory->PlaceItem(ResultIndex);
-		const bool bDirtOneAsFuel = Inventory->PlaceOne(FuelIndex);
-		Inventory->PlaceItem(0);
-		Inventory->SetSlot(1, EItemType::Coal, 3);
-		Inventory->PickUpItem(1);
-		const bool bCoalAsFuel = Inventory->PlaceItem(FuelIndex);
+		Menu->SetSlot(0, EItemType::Dirt, 5);
+		Menu->PickUpItem(0);
+		const bool bDirtAsFuel = Menu->PlaceItem(FuelIndex);
+		const bool bDirtAsResult = Menu->PlaceItem(ResultIndex);
+		const bool bDirtOneAsFuel = Menu->PlaceOne(FuelIndex);
+		Menu->PlaceItem(0);
+		Menu->SetSlot(1, EItemType::Coal, 3);
+		Menu->PickUpItem(1);
+		const bool bCoalAsFuel = Menu->PlaceItem(FuelIndex);
 		Check(!bDirtAsFuel && !bDirtAsResult && !bDirtOneAsFuel && bCoalAsFuel && Data->Slots[1].ItemType == EItemType::Coal && Data->Slots[1].Quantity == 3,
 			FString::Printf(TEXT("polja: zemlja u gorivo %s, zemlja u rezultat %s, ugljen u gorivo %s"),
 				bDirtAsFuel || bDirtOneAsFuel ? TEXT("PRIMLJENA") : TEXT("odbijena"), bDirtAsResult ? TEXT("PRIMLJENA") : TEXT("odbijena"),
 				bCoalAsFuel ? TEXT("primljen") : TEXT("ODBIJEN")));
 
 		// Shift+klik iz inventara: ruda na ulaz (ne ako je ondje druga vrsta), gorivo u gorivo, ostalo izmedu inventara i trake
-		Inventory->SetSlot(2, EItemType::RawIron, 4);
-		const bool bBlocked = Inventory->QuickMove(2);
+		Menu->SetSlot(2, EItemType::RawIron, 4);
+		const bool bBlocked = Menu->QuickMove(2);
 		Data->Slots[0] = FInventorySlot();
-		const bool bToInput = Inventory->QuickMove(2);
-		const bool bInputOk = Data->Slots[0].ItemType == EItemType::RawIron && Data->Slots[0].Quantity == 4 && Inventory->GetSlot(2).IsEmpty();
-		Inventory->SetSlot(3, EItemType::Stick, 2);
-		const bool bStickBlocked = Inventory->QuickMove(3);   // u gorivu je ugljen
-		Inventory->SetSlot(4, EItemType::Coal, 2);
-		const bool bToFuel = Inventory->QuickMove(4);
-		const bool bFuelOk = Data->Slots[1].Quantity == 5 && Inventory->GetSlot(4).IsEmpty();
-		Inventory->SetSlot(5, EItemType::OakLog, 2);
-		const bool bLogBlocked = Inventory->QuickMove(5);     // deblo se tali, a na ulazu je zeljezo: ne ide u gorivo
-		const bool bDirtMoved = Inventory->QuickMove(0);
-		const bool bDirtInHotbar = Inventory->GetItemCount(EItemType::Dirt) == 5 && Inventory->GetSlot(0).IsEmpty();
+		const bool bToInput = Menu->QuickMove(2);
+		const bool bInputOk = Data->Slots[0].ItemType == EItemType::RawIron && Data->Slots[0].Quantity == 4 && Menu->GetSlot(2).IsEmpty();
+		Menu->SetSlot(3, EItemType::Stick, 2);
+		const bool bStickBlocked = Menu->QuickMove(3);   // u gorivu je ugljen
+		Menu->SetSlot(4, EItemType::Coal, 2);
+		const bool bToFuel = Menu->QuickMove(4);
+		const bool bFuelOk = Data->Slots[1].Quantity == 5 && Menu->GetSlot(4).IsEmpty();
+		Menu->SetSlot(5, EItemType::OakLog, 2);
+		const bool bLogBlocked = Menu->QuickMove(5);     // deblo se tali, a na ulazu je zeljezo: ne ide u gorivo
+		const bool bDirtMoved = Menu->QuickMove(0);
+		const bool bDirtInHotbar = Inventory->GetItemCount(EItemType::Dirt) == 5 && Menu->GetSlot(0).IsEmpty();
 		Check(!bBlocked && bToInput && bInputOk && !bStickBlocked && bToFuel && bFuelOk && !bLogBlocked && bDirtMoved && bDirtInHotbar,
 			FString::Printf(TEXT("Shift+klik: ruda na zauzet ulaz %s, na prazan %s, stap uz ugljen %s, ugljen u gorivo %s (%d, ocekivano 5), deblo uz zeljezo %s, zemlja u traku %s"),
 				bBlocked ? TEXT("PREMJESTENA") : TEXT("ostaje"), bToInput && bInputOk ? TEXT("premjestena") : TEXT("NIJE"),
@@ -371,26 +373,26 @@ float FFurnaceTest::Run(const TArray<FString>& Args)
 		// Rezultat: Shift+klik ga salje u inventar; klik rukom s istim predmetom ga uzima u ruku
 		Data->Slots[2].ItemType = EItemType::IronIngot;
 		Data->Slots[2].Quantity = 5;
-		const bool bResultMoved = Inventory->QuickMove(ResultIndex);
+		const bool bResultMoved = Menu->QuickMove(ResultIndex);
 		const int32 IngotsInInventory = Inventory->GetItemCount(EItemType::IronIngot);
 		Data->Slots[2].ItemType = EItemType::IronIngot;
 		Data->Slots[2].Quantity = 2;
 		const int32 IngotSlot = Inventory->FindSlotWithItem(EItemType::IronIngot);
-		Inventory->PickUpItem(IngotSlot);
-		const bool bTopUp = Inventory->PlaceItem(ResultIndex);
-		const int32 HeldAfter = Inventory->GetHeldItem().Quantity;
-		Inventory->PlaceItem(IngotSlot);
+		Menu->PickUpItem(IngotSlot);
+		const bool bTopUp = Menu->PlaceItem(ResultIndex);
+		const int32 HeldAfter = Menu->GetHeldItem().Quantity;
+		Menu->PlaceItem(IngotSlot);
 		Check(bResultMoved && IngotsInInventory == 5 && bTopUp && HeldAfter == 7 && Data->Slots[2].IsEmpty(),
 			FString::Printf(TEXT("polje rezultata: Shift+klik premjestio %d (5) u inventar; klik s polugama u ruci daje %d u ruci (7)"),
 				IngotsInInventory, HeldAfter));
 
-		Inventory->CloseFurnace();
+		Menu->Removed();
 		for (int32 Index = 0; Index < UInventoryComponent::TotalSlots; Index++)
 		{
 			Inventory->SetSlot(Index, Saved[Index].ItemType, Saved[Index].Quantity);
 		}
-		Check(!Inventory->IsValidSlotIndex(UInventoryComponent::FurnaceInputIndex),
-			FString::Printf(TEXT("zatvoren prozor: polja peci %s"), Inventory->IsValidSlotIndex(UInventoryComponent::FurnaceInputIndex) ? TEXT("JOS VRIJEDE") : TEXT("vise ne vrijede")));
+		Check(!Inventory->IsValidSlotIndex(FFurnaceMenu::FurnaceInputIndex),
+			FString::Printf(TEXT("zatvoren prozor: polja peci %s"), Inventory->IsValidSlotIndex(FFurnaceMenu::FurnaceInputIndex) ? TEXT("JOS VRIJEDE") : TEXT("vise ne vrijede")));
 	}
 
 	// 12. Chunk s peci izlazi iz memorije i vraca se: pec miruje, pa nastavlja gdje je stala

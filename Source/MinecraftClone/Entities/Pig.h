@@ -25,6 +25,4 @@ public:
 	/** Glances at the player; the AnimBP reads its HeadLook* outputs */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Pig|HeadLook")
 	UHeadLookComponent* HeadLook;
-
-	virtual FString GetLootTableId() const override { return TEXT("entities/pig"); }
 };

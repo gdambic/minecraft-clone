@@ -1,4 +1,5 @@
 #include "VoxelTest.h"
+#include "FirstPersonPlayerController.h"
 
 #if !UE_BUILD_SHIPPING
 
@@ -89,6 +90,25 @@ bool FVoxelTest::BlockUseItemOn(const FIntVector& Pos, EItemType Item, const FIn
 	Held.ItemType = Item;
 	Held.Quantity = 1;
 	return Def->GetBehavior().UseItemOn(*VoxelWorld, Pos, VoxelWorld->GetBlockStateAt(Pos), Held, Context) == EBlockUseResult::Success;
+}
+
+AFirstPersonPlayerController* FVoxelTest::GetPlayerController() const
+{
+	return Player.IsValid() ? Cast<AFirstPersonPlayerController>(Player->GetController()) : nullptr;
+}
+
+bool FVoxelTest::PlayerUseBlock(const FIntVector& Pos)
+{
+	if (!VoxelWorld.IsValid() || !Player.IsValid())
+	{
+		return false;
+	}
+	FBlockUseContext Context;
+	Context.LookDirection = Player->GetActorForwardVector();
+	Context.Player = Player.Get();
+	Context.MenuOpener = GetPlayerController();
+	FInventorySlot Held;
+	return VoxelWorld->UseBlock(Pos, Held, Context);
 }
 
 void FVoxelTest::Finish() const

@@ -2,6 +2,7 @@
 // 5 s nakon starta, da svaka krampa lezi kao drop u izlozbi. Headless run se nakon testa sam ugasi.
 
 #include "VoxelTest.h"
+#include "ItemRenderCache.h"
 
 #if !UE_BUILD_SHIPPING
 
@@ -59,10 +60,10 @@ float FPickaxeTest::Run(const TArray<FString>& Args)
 		const FCraftingRecipe* Recipe = Recipes->FindMatchingRecipe(Grid, 3);
 		const FItemDefinition* ItemDef = BlockRegistry->GetItemDefinition(Case.Pickaxe);
 		Check(Recipe && Recipe->Result.ItemType == Case.Pickaxe && Recipe->Result.Count == 1 && ItemDef
-			&& BlockRegistry->GetItemIconTexture(Case.Pickaxe) != nullptr,
+			&& UItemRenderCache::Get(World)->GetItemIconTexture(Case.Pickaxe) != nullptr,
 			FString::Printf(TEXT("recept 3 x %s + 2 x Stick: %s (ocekivano %s), ikona %s"), *NameOf(Case.Material),
 				Recipe ? *NameOf(Recipe->Result.ItemType) : TEXT("NEMA recepta"), *NameOf(Case.Pickaxe),
-				BlockRegistry->GetItemIconTexture(Case.Pickaxe) ? TEXT("postoji") : TEXT("NEDOSTAJE")));
+				UItemRenderCache::Get(World)->GetItemIconTexture(Case.Pickaxe) ? TEXT("postoji") : TEXT("NEDOSTAJE")));
 	}
 
 	// Sto koja krampa moze pozeti (ostavlja drop) i koliko joj treba za Stone

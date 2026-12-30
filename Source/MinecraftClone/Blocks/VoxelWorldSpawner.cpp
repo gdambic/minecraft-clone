@@ -6,10 +6,7 @@
 #include "GameClockSubsystem.h"
 #include "BlockRegistry.h"
 #include "CreatureBase.h"
-#include "Pig.h"
-#include "Sheep.h"
 #include "SpawnerDisplayActor.h"
-#include "Zombie.h"
 #include "Components/CapsuleComponent.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
@@ -21,9 +18,6 @@ using namespace VoxelGrid;
 
 namespace
 {
-	/** Level.noCollision i AABB.intersects: dodir ploha nije sudar */
-	constexpr double GTouchEpsilon = 1e-7;
-
 	/** Minecraftov LevelEvent.PARTICLES_MOBBLOCK_SPAWN: 20 dima i plamena oko stvaratelja */
 	constexpr int32 GSpawnerSpawnParticles = 20;
 
@@ -32,9 +26,9 @@ namespace
 
 	bool StrictlyIntersects(const FBox& A, const FBox& B)
 	{
-		return A.Min.X < B.Max.X - GTouchEpsilon && A.Max.X > B.Min.X + GTouchEpsilon
-			&& A.Min.Y < B.Max.Y - GTouchEpsilon && A.Max.Y > B.Min.Y + GTouchEpsilon
-			&& A.Min.Z < B.Max.Z - GTouchEpsilon && A.Max.Z > B.Min.Z + GTouchEpsilon;
+		return A.Min.X < B.Max.X - VoxelConstants::TouchEpsilon && A.Max.X > B.Min.X + VoxelConstants::TouchEpsilon
+			&& A.Min.Y < B.Max.Y - VoxelConstants::TouchEpsilon && A.Max.Y > B.Min.Y + VoxelConstants::TouchEpsilon
+			&& A.Min.Z < B.Max.Z - VoxelConstants::TouchEpsilon && A.Max.Z > B.Min.Z + VoxelConstants::TouchEpsilon;
 	}
 
 	/** RandomSource.nextGaussian (Marsaglia polar, kao java.util.Random) */
@@ -54,41 +48,14 @@ namespace
 
 // === JAJE I VRSTE ===
 
-const FSpawnEggDefinition* AVoxelWorld::FindSpawnEgg(FName Entity) const
+const FEntityTypeDefinition* AVoxelWorld::GetEntityType(FName Entity) const
 {
-	if (!bSpawnEggCacheBuilt)
-	{
-		if (Registry)
-		{
-			bSpawnEggCacheBuilt = true;
-			for (const FItemDefinition& Def : Registry->GetAllItemDefinitions())
-			{
-				if (Def.SpawnEgg.IsValid())
-				{
-					SpawnEggCache.Add(Def.SpawnEgg.Entity, Def.SpawnEgg);
-				}
-			}
-		}
-	}
-	return SpawnEggCache.Find(Entity);
+	return Registry ? Registry->GetEntityType(Entity) : nullptr;
 }
 
 TSubclassOf<ACreatureBase> AVoxelWorld::GetCreatureClass(FName Entity) const
 {
-	if (Entity == FName(TEXT("zombie")))
-	{
-		return ZombieClass;
-	}
-	// Pasivna stvorenja iz MobSpawns (Blueprint s modelom); svinja jos nema BP_Pig
-	const UClass* Base = Entity == FName(TEXT("sheep")) ? ASheep::StaticClass() : Entity == FName(TEXT("pig")) ? APig::StaticClass() : nullptr;
-	for (const FMobSpawnEntry& Entry : MobSpawns)
-	{
-		if (Base && Entry.MobClass && Entry.MobClass->IsChildOf(Base))
-		{
-			return Entry.MobClass;
-		}
-	}
-	return nullptr;
+	return Registry ? Registry->GetEntityTypes().GetCreatureClass(Entity) : nullptr;
 }
 
 bool AVoxelWorld::HasCreatureClass(FName Entity) const
@@ -247,24 +214,24 @@ void AVoxelWorld::PlaySpawnerSpawnEffects(const FIntVector& Pos, const FVector& 
 		AddParticle(FlameParticleKind, Position);
 	}
 	// Mob.spawnAnim
-	if (const FSpawnEggDefinition* Egg = FindSpawnEgg(Entity))
+	if (const FEntityTypeDefinition* Type = GetEntityType(Entity))
 	{
-		SpawnPoofParticles(Feet, *Egg);
+		SpawnPoofParticles(Feet, *Type);
 	}
 }
 
 // === CESTICE I PRIKAZ ===
 
-void AVoxelWorld::SpawnPoofParticles(const FVector& Feet, const FSpawnEggDefinition& Egg)
+void AVoxelWorld::SpawnPoofParticles(const FVector& Feet, const FEntityTypeDefinition& Type)
 {
 	// LivingEntity.makePoofParticles: brzina nextGaussian * 0.02, mjesto getRandomX(1), getRandomY, getRandomZ(1)
 	// umanjeno za brzinu * 10
 	for (int32 Index = 0; Index < GPoofParticles; Index++)
 	{
 		const FVector Velocity(NextGaussian(ParticleRandom) * 0.02, NextGaussian(ParticleRandom) * 0.02, NextGaussian(ParticleRandom) * 0.02);
-		const double X = Feet.X + Egg.Width * (2.0 * ParticleRandom.GetFraction() - 1.0);
-		const double Z = Feet.Z + Egg.Height * ParticleRandom.GetFraction();
-		const double Y = Feet.Y + Egg.Width * (2.0 * ParticleRandom.GetFraction() - 1.0);
+		const double X = Feet.X + Type.Width * (2.0 * ParticleRandom.GetFraction() - 1.0);
+		const double Z = Feet.Z + Type.Height * ParticleRandom.GetFraction();
+		const double Y = Feet.Y + Type.Width * (2.0 * ParticleRandom.GetFraction() - 1.0);
 		// Minecraftov y (visina) je nasa os Z, a z nasa os Y
 		SpawnPoofParticle(FVector(X, Y, Z) - FVector(Velocity.X, Velocity.Z, Velocity.Y) * 10.0, FVector(Velocity.X, Velocity.Z, Velocity.Y));
 	}
@@ -295,8 +262,8 @@ void AVoxelWorld::UpdateSpawnerDisplay(const FIntVector& Pos)
 	const TUniquePtr<FBlockEntity>* Found = BlockEntities.Find(Pos);
 	const FSpawnerBlockEntity* Entity = Found ? CastBlockEntity<FSpawnerBlockEntity>(Found->Get()) : nullptr;
 	const FVoxelChunk* Chunk = FindChunk(GridToChunk(Pos));
-	const FSpawnEggDefinition* Egg = Entity && !Entity->Spawner.Entity.IsNone() ? FindSpawnEgg(Entity->Spawner.Entity) : nullptr;
-	const TSubclassOf<ACreatureBase> Class = Egg ? GetCreatureClass(Entity->Spawner.Entity) : nullptr;
+	const FEntityTypeDefinition* Type = Entity && !Entity->Spawner.Entity.IsNone() ? GetEntityType(Entity->Spawner.Entity) : nullptr;
+	const TSubclassOf<ACreatureBase> Class = Type ? GetCreatureClass(Entity->Spawner.Entity) : nullptr;
 	const bool bShow = Chunk && Chunk->bVisualsBuilt && Entity && Entity->Type == GetBlockTypeAt(Pos) && Class;
 	TObjectPtr<ASpawnerDisplayActor>* Existing = SpawnerDisplays.Find(Pos);
 	ASpawnerDisplayActor* Actor = Existing && IsValid(*Existing) ? Existing->Get() : nullptr;
@@ -322,6 +289,6 @@ void AVoxelWorld::UpdateSpawnerDisplay(const FIntVector& Pos)
 	}
 	if (Actor->GetEntity() != Entity->Spawner.Entity)
 	{
-		Actor->SetCreature(Entity->Spawner.Entity, Class, Egg->Width, Egg->Height, BlockSize);
+		Actor->SetCreature(Entity->Spawner.Entity, Class, Type->Width, Type->Height, BlockSize);
 	}
 }

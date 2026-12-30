@@ -87,13 +87,17 @@ float FSpawnerTest::Run(const TArray<FString>& Args)
 			FString::Printf(TEXT("stvaratelj: kopanje %.2f s (7.50), krampa %s, puna kocka %s (ne), zaustavlja svjetlo %s (ne), plijen dijamantnom krampom %d (0)"),
 				SpawnerDef->TimeToDestroy, Registry->HasBlockTag(SpawnerDef->BlockType, TEXT("mineable/pickaxe")) && SpawnerDef->bRequiresTool ? TEXT("da") : TEXT("ne"),
 				SpawnerDef->bFullCube ? TEXT("da") : TEXT("ne"), SpawnerDef->bBlocksLight ? TEXT("da") : TEXT("ne"), Drops.Num()));
-		const FSpawnEggDefinition& S = SheepEgg->SpawnEgg;
-		const FSpawnEggDefinition& Z = ZombieEgg->SpawnEgg;
-		Check(S.Entity == FName(TEXT("sheep")) && FMath::IsNearlyEqual(S.Width, 0.9f) && FMath::IsNearlyEqual(S.Height, 1.3f) && S.bFriendly
-			&& Z.Entity == FName(TEXT("zombie")) && FMath::IsNearlyEqual(Z.Width, 0.6f) && FMath::IsNearlyEqual(Z.Height, 1.95f) && !Z.bFriendly,
+		// Jaje nosi samo vrstu; dimenzije i kategorija su u vrsti stvorenja (EntityType)
+		const FName SheepId = SheepEgg->SpawnEgg.Entity;
+		const FName ZombieId = ZombieEgg->SpawnEgg.Entity;
+		const FEntityTypeDefinition Missing;
+		const FEntityTypeDefinition& S = Registry->GetEntityType(SheepId) ? *Registry->GetEntityType(SheepId) : Missing;
+		const FEntityTypeDefinition& Z = Registry->GetEntityType(ZombieId) ? *Registry->GetEntityType(ZombieId) : Missing;
+		Check(SheepId == FName(TEXT("sheep")) && FMath::IsNearlyEqual(S.Width, 0.9f) && FMath::IsNearlyEqual(S.Height, 1.3f) && S.bFriendly
+			&& ZombieId == FName(TEXT("zombie")) && FMath::IsNearlyEqual(Z.Width, 0.6f) && FMath::IsNearlyEqual(Z.Height, 1.95f) && !Z.bFriendly,
 			FString::Printf(TEXT("jaja: %s %.2f x %.2f %s (sheep 0.90 x 1.30 creature), %s %.2f x %.2f %s (zombie 0.60 x 1.95 monster)"),
-				*S.Entity.ToString(), S.Width, S.Height, S.bFriendly ? TEXT("prijateljsko") : TEXT("cudoviste"),
-				*Z.Entity.ToString(), Z.Width, Z.Height, Z.bFriendly ? TEXT("prijateljsko") : TEXT("cudoviste")));
+				*SheepId.ToString(), S.Width, S.Height, S.bFriendly ? TEXT("prijateljsko") : TEXT("cudoviste"),
+				*ZombieId.ToString(), Z.Width, Z.Height, Z.bFriendly ? TEXT("prijateljsko") : TEXT("cudoviste")));
 	}
 
 	// Poligon: zatvorena kamena soba nad igracem (unutra 9 x 9 x 3, bez svjetla), stvaratelj na sredini poda

@@ -3,6 +3,7 @@
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "MinecraftCloneSettings.h"
 #include "Block.h"
 #include "GameClockSubsystem.h"
 #include "SpawnerDisplayActor.h"
@@ -17,11 +18,6 @@
 #include "MinecraftClone.h"
 
 using namespace VoxelGrid;
-
-namespace
-{
-	constexpr int32 FurnaceCrackleCount = 5;
-}
 
 FBlockEntity* AVoxelWorld::GetBlockEntity(FIntVector GridPosition, bool bCreate)
 {
@@ -217,10 +213,9 @@ void AVoxelWorld::PlayFurnaceCrackle(const FIntVector& Pos)
 	if (!bFurnaceCrackleLoaded)
 	{
 		bFurnaceCrackleLoaded = true;
-		for (int32 Index = 1; Index <= FurnaceCrackleCount; Index++)
+		for (const TSoftObjectPtr<USoundBase>& Asset : GetDefault<UMinecraftCloneSettings>()->FurnaceCrackleSounds)
 		{
-			const FString Path = FString::Printf(TEXT("/Game/Audio/Blocks/Furnace/Fire_Crackle%d.Fire_Crackle%d"), Index, Index);
-			if (USoundBase* Sound = LoadObject<USoundBase>(nullptr, *Path))
+			if (USoundBase* Sound = Asset.LoadSynchronous())
 			{
 				FurnaceCrackleSounds.Add(Sound);
 			}

@@ -11,12 +11,17 @@
 /** ComposterBlock: puno kompostiste (razina 7) postaje spremno nakon 20 tickova (addItem, onPlace) */
 constexpr int32 ComposterReadyTicks = 20;
 
+/** ComposterBlock.MAX_LEVEL: puno kompostiste ceka ComposterReadyTicks da postane razina 8 */
+constexpr int32 ComposterFullLevel = 7;
+
 /** AbstractFurnaceBlock (pec, visoka pec, dimilica): gleda prema igracu; dok gori ispusta dim i plamen */
 class FFurnaceBlock : public FBlockBehavior
 {
 public:
 	virtual TUniquePtr<FBlockEntity> NewBlockEntity() const override { return MakeUnique<FFurnaceBlockEntity>(); }
 	virtual TOptional<uint16> GetStateForPlacement(const FBlockPlaceContext& Context) const override;
+	/** AbstractFurnaceBlock.useWithoutItem: prozor peci s imenom bloka (container.blast_furnace, container.smoker) */
+	virtual bool UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const override;
 	virtual bool AnimateTick(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FRandomStream& Random) const override;
 };
 
@@ -31,6 +36,7 @@ public:
 
 	/** WeatheringCopperChestBlock: oksidira lijeva ili jednostruka polovica dok skrinja nije otvorena; druga je slijedi */
 	virtual bool CanChangeOverTime(const IVoxelLevelReader& Level, const FIntVector& Pos, uint16 State) const override;
+	virtual bool UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const override;
 
 	/** Spajaju li se dvije vrste u dvostruku skrinju: ista vrsta ili dvije bakrene (oznaka copper_chests) */
 	static bool CanConnectTo(const IVoxelLevelReader& Level, EBlockType Type, EBlockType Other);
@@ -58,7 +64,17 @@ class FBarrelBlock : public FBlockBehavior
 public:
 	virtual TUniquePtr<FBlockEntity> NewBlockEntity() const override;
 	virtual TOptional<uint16> GetStateForPlacement(const FBlockPlaceContext& Context) const override;
+	virtual bool UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const override;
 };
+
+namespace ContainerBlock
+{
+	/**
+	 * ChestBlock i BarrelBlock.useWithoutItem: prozor spremnika (ChestMenu) nad blokovima iz GetContainerPositions.
+	 * Blokirana skrinja ne otvara nista, ali klik je potrosen.
+	 */
+	bool OpenContainerMenu(IVoxelLevelAccessor& Level, const FIntVector& Pos, const FBlockDefinition& Def, const FBlockUseContext& Context);
+}
 
 /** ShelfBlock: facing prema igracu (struje u igri nema) */
 class FShelfBlock : public FBlockBehavior

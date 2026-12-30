@@ -71,8 +71,9 @@ float FLeafTest::Run(const TArray<FString>& Args)
 		int32 LeafTypes = 0;
 		int32 Plants = 0;
 		TArray<FString> Bad;
-		for (const FBlockDefinition& Def : Registry->GetAllBlockDefinitions())
+		for (const TPair<EBlockType, FBlockDefinition>& BlockEntry : Registry->GetBlocks().GetAll())
 		{
+			const FBlockDefinition& Def = BlockEntry.Value;
 			if (Def.Behavior == EBlockBehavior::Leaves)
 			{
 				LeafTypes++;

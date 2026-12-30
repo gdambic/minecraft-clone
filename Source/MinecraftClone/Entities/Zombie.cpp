@@ -46,6 +46,8 @@ namespace
 
 AZombie::AZombie()
 {
+	EntityTypeId = TEXT("zombie");
+
 	// Set Minecraft zombie default values
 	MaxHealth = 20.0f;
 	CurrentHealth = 20.0f;
@@ -211,11 +213,7 @@ void AZombie::PerformAttack()
 		);
 	}
 
-	// TODO: In future, apply actual damage to player
-	// if (AFirstPersonCharacter* Player = ...)
-	// {
-	//     Player->TakeDamage(AttackDamage, ...);
-	// }
+	// Udarac jos ne skida zdravlje igracu (Docs/BACKLOG.md): bit ce Player->Hurt(FDamageSource::MobAttack(this), AttackDamage)
 }
 
 void AZombie::OnAttackAnimationEnd()
@@ -223,10 +221,10 @@ void AZombie::OnAttackAnimationEnd()
 	bIsAttacking = false;
 }
 
-bool AZombie::TakeDamage(float DamageAmount)
+bool AZombie::Hurt(const FDamageSource& Source, float Amount)
 {
 	const bool bCouldBeHurt = CanBeHurt();
-	const bool bKilled = Super::TakeDamage(DamageAmount);
+	const bool bKilled = Super::Hurt(Source, Amount);
 	if (bCouldBeHurt)
 	{
 		HurtTintEndTime = GetWorld()->GetTimeSeconds() + HurtTintSeconds;

@@ -1,11 +1,42 @@
 #include "SignBlock.h"
 #include "BlockRegistry.h"
+#include "ContainerMenu.h"
+#include "GameFramework/Actor.h"
+#include "MinecraftClone.h"
 
 namespace BSP = BlockStateProperties;
 
 int32 SignBlock::RotationSegment(float Degrees)
 {
 	return FMath::FloorToInt32(Degrees * (16.f / 360.f) + 0.5f) & 15;
+}
+
+EBlockUseResult FSignBlock::UseItemOn(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FInventorySlot& InOutHeld,
+	const FBlockUseContext& Context) const
+{
+	bool bFront = true;
+	const FVector PlayerLocation = Context.Player ? Context.Player->GetActorLocation() : FVector::ZeroVector;
+	if (!InOutHeld.IsEmpty() && Level.UseSignAt(Pos, InOutHeld.ItemType, PlayerLocation, bFront) == ESignUse::Applied)
+	{
+		InOutHeld.Shrink(1);
+		return EBlockUseResult::Success;
+	}
+	return EBlockUseResult::TryWithEmptyHand;
+}
+
+bool FSignBlock::UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const
+{
+	bool bFront = true;
+	const FVector PlayerLocation = Context.Player ? Context.Player->GetActorLocation() : FVector::ZeroVector;
+	if (Level.UseSignAt(Pos, EItemType::None, PlayerLocation, bFront) != ESignUse::OpenEditor)
+	{
+		return false;
+	}
+	if (Context.MenuOpener)
+	{
+		Context.MenuOpener->OpenTextEdit(Pos, bFront);
+	}
+	return true;
 }
 
 // === STOJECI ===

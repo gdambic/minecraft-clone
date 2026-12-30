@@ -11,6 +11,7 @@
 #include "VoxelLevel.h"
 
 class FJsonObject;
+class IMenuOpener;
 struct FRandomStream;
 
 /** BlockPlaceContext: sto getStateForPlacement zna o postavljanju */
@@ -98,6 +99,9 @@ struct FBlockUseContext
 
 	/** Igrac koji klika; nullptr u testovima (predmet koji blok vrati tada ispadne na blok) */
 	AActor* Player = nullptr;
+
+	/** Tko otvara prozor bloka (Player.openMenu); nullptr = klik bez igraca, prozor se ne otvara */
+	IMenuOpener* MenuOpener = nullptr;
 };
 
 /** InteractionResult desnog klika predmetom na blok */

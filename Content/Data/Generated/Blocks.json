@@ -33134,7 +33134,6 @@
       ]
     },
     "containerSize": 27,
-    "interaction": "Container",
     "model": {
       "elements": [
         {
@@ -58578,7 +58577,6 @@
       ]
     },
     "containerSize": 3,
-    "interaction": "Furnace",
     "recipeType": "blasting",
     "model": {
       "elements": [
@@ -79310,7 +79308,6 @@
       ]
     },
     "containerSize": 27,
-    "interaction": "Container",
     "model": {
       "textureSize": [
         192,
@@ -99833,7 +99830,6 @@
       ]
     },
     "containerSize": 27,
-    "interaction": "Container",
     "model": {
       "textureSize": [
         192,
@@ -145194,7 +145190,6 @@
       ]
     },
     "containerSize": 27,
-    "interaction": "Container",
     "model": {
       "textureSize": [
         192,
@@ -232796,7 +232791,6 @@
       ]
     },
     "containerSize": 27,
-    "interaction": "Container",
     "model": {
       "textureSize": [
         192,
@@ -316576,7 +316570,6 @@
       ]
     },
     "containerSize": 3,
-    "interaction": "Furnace",
     "recipeType": "smoking",
     "model": {
       "elements": [
@@ -341240,7 +341233,7 @@
     "soundGroup": "Stone",
     "displayName": "Stonecutter",
     "material": "/Game/Blocks/Materials/MI_Stonecutter.MI_Stonecutter",
-    "behavior": "Facing",
+    "behavior": "Stonecutter",
     "fullCube": false,
     "blocksLight": false,
     "sturdy": false,
@@ -341252,7 +341245,6 @@
         "east"
       ]
     },
-    "interaction": "Stonecutter",
     "model": {
       "elements": [
         {
@@ -357120,7 +357112,6 @@
       ]
     },
     "containerSize": 27,
-    "interaction": "Container",
     "model": {
       "textureSize": [
         192,
@@ -367060,7 +367051,6 @@
       ]
     },
     "containerSize": 27,
-    "interaction": "Container",
     "model": {
       "textureSize": [
         192,
@@ -377000,7 +376990,6 @@
       ]
     },
     "containerSize": 27,
-    "interaction": "Container",
     "model": {
       "textureSize": [
         192,
@@ -386940,7 +386929,6 @@
       ]
     },
     "containerSize": 27,
-    "interaction": "Container",
     "model": {
       "textureSize": [
         192,
@@ -396915,7 +396903,6 @@
       ]
     },
     "containerSize": 27,
-    "interaction": "Container",
     "model": {
       "textureSize": [
         192,

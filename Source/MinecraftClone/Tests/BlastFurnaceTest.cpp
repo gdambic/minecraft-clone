@@ -3,6 +3,7 @@
 // VoxelWorldParticles.cpp (dim i zvuk) i CreatureBase.cpp (tablica stvorenja pri smrti). Headless run se nakon testa sam ugasi.
 
 #include "VoxelTest.h"
+#include "ItemRenderCache.h"
 
 #if !UE_BUILD_SHIPPING
 
@@ -11,6 +12,7 @@
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
+#include "FurnaceMenu.h"
 #include "InventoryComponent.h"
 #include "ItemDrop.h"
 #include "LootTable.h"
@@ -58,12 +60,12 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 		const FBlockDefinition* Furnace = Registry->GetBlockDefinition(EBlockType::Furnace);
 		const auto Describe = [](const FBlockDefinition* Def)
 		{
-			return Def ? FString::Printf(TEXT("ponasanje %d, polja %d, prozor %d, recepti %d, puna kocka %d"), (int32)Def->Behavior,
-				Def->ContainerSize, (int32)Def->Interaction, (int32)Def->FurnaceRecipeType, Def->bFullCube ? 1 : 0) : FString(TEXT("NEMA"));
+			return Def ? FString::Printf(TEXT("ponasanje %d, polja %d, recepti %d, puna kocka %d"), (int32)Def->Behavior,
+				Def->ContainerSize, (int32)Def->FurnaceRecipeType, Def->bFullCube ? 1 : 0) : FString(TEXT("NEMA"));
 		};
 		const auto IsFurnace = [](const FBlockDefinition* Def, ECookingRecipeType Type)
 		{
-			return Def && Def->Behavior == EBlockBehavior::Furnace && Def->ContainerSize == 3 && Def->Interaction == EBlockInteraction::Furnace
+			return Def && Def->Behavior == EBlockBehavior::Furnace && Def->ContainerSize == 3
 				&& Def->FurnaceRecipeType == Type && Def->bFullCube;
 		};
 		Check(IsFurnace(Blast, ECookingRecipeType::Blasting) && IsFurnace(Smoker, ECookingRecipeType::Smoking) && IsFurnace(Furnace, ECookingRecipeType::Smelting),
@@ -74,7 +76,7 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 		FString Missing;
 		for (const EItemType Item : Icons)
 		{
-			if (!Registry->GetItemIconTexture(Item))
+			if (!UItemRenderCache::Get(World)->GetItemIconTexture(Item))
 			{
 				Missing += TEXT(" ") + NameOf(Item);
 			}
@@ -283,20 +285,20 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 			Inventory->SetSlot(Index, None, 0);
 		}
 		Fill(SmokerPos, *Smoker, None, 0, None, 0);
-		Inventory->OpenFurnace(World, SmokerPos);
+		const TSharedRef<FFurnaceMenu> Menu = MakeShared<FFurnaceMenu>(*Inventory, SmokerPos);
 		Inventory->SetSlot(0, EItemType::RawIron, 4);
-		Inventory->QuickMove(0);
+		Menu->QuickMove(0);
 		const bool bIronStayed = Smoker->Slots[0].IsEmpty() && Inventory->GetItemCount(EItemType::RawIron) == 4;
 		Inventory->SetSlot(1, EItemType::Mutton, 3);
-		const bool bMuttonMoved = Inventory->QuickMove(1);
+		const bool bMuttonMoved = Menu->QuickMove(1);
 		Inventory->SetSlot(2, EItemType::Coal, 2);
-		const bool bCoalMoved = Inventory->QuickMove(2);
+		const bool bCoalMoved = Menu->QuickMove(2);
 		Check(bIronStayed && bMuttonMoved && Smoker->Slots[0].ItemType == EItemType::Mutton && Smoker->Slots[0].Quantity == 3
 			&& bCoalMoved && Smoker->Slots[1].ItemType == EItemType::Coal && Smoker->Slots[1].Quantity == 2,
 			FString::Printf(TEXT("Shift+klik u dimilicu: sirovo zeljezo %s, ovcetina na ulaz %s (%d), ugljen u gorivo %s (%d)"),
 				bIronStayed ? TEXT("ostaje u inventaru") : TEXT("PREMJESTENO NA ULAZ"), bMuttonMoved ? TEXT("premjestena") : TEXT("NIJE"),
 				Smoker->Slots[0].Quantity, bCoalMoved ? TEXT("premjesten") : TEXT("NIJE"), Smoker->Slots[1].Quantity));
-		Inventory->CloseFurnace();
+		Menu->Removed();
 		for (int32 Index = 0; Index < UInventoryComponent::TotalSlots; Index++)
 		{
 			Inventory->SetSlot(Index, Saved[Index].ItemType, Saved[Index].Quantity);
@@ -443,7 +445,7 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 			{
 				Before.Add(*It);
 			}
-			const bool bDied = Mob->TakeDamage(1000.f);
+			const bool bDied = Mob->Hurt(FDamageSource::Generic(), 1000.f);
 			for (TActorIterator<AItemDrop> It(World->GetWorld()); It; ++It)
 			{
 				if (!Before.Contains(*It))

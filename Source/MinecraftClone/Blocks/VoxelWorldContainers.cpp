@@ -1,7 +1,7 @@
 // Spremnici (Docs/PLAN_AllBlocks.md, korak 7, dio 7a): skrinja (ChestBlock, ChestRenderer) i bacva (BarrelBlock).
 // Prepisano iz bytecodea 1.21.11. Ovdje su blokovi ciji se sadrzaj otvara (ChestBlock.combine), otvaranje i zatvaranje
 // (startOpen, stopOpen; zvuk, poklopac i svojstvo open su u BlockEntity.cpp) i poklopac skrinje u svijetu; test je u
-// Tests/ChestTest.cpp. Polja otvorenog spremnika su u UInventoryComponent, a prozor je UContainerScreenWidget.
+// Tests/ChestTest.cpp. Polja otvorenog spremnika vodi FChestMenu, a prozor je UContainerScreenWidget.
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"

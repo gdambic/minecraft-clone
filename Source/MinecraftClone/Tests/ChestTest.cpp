@@ -12,6 +12,8 @@
 #include "CraftingRecipeRegistry.h"
 #include "EngineUtils.h"
 #include "FirstPersonCharacter.h"
+#include "ChestMenu.h"
+#include "FirstPersonPlayerController.h"
 #include "InventoryComponent.h"
 #include "ItemDrop.h"
 #include "MinecraftClone.h"
@@ -75,7 +77,7 @@ float FChestTest::Run(const TArray<FString>& Args)
 	// 1. Podaci iz jara: 24 stanja skrinje (smjer, vrsta, poklopac), 27 polja, sjekira, cvrstoca 2.5
 	{
 		Check(ChestDef->Behavior == EBlockBehavior::Chest && ChestDef->GetNumStates() == 24 && ChestDef->ContainerSize == 27
-			&& ChestDef->Interaction == EBlockInteraction::Container && FMath::IsNearlyEqual(ChestDef->TimeToDestroy, 3.75f)
+			&& FMath::IsNearlyEqual(ChestDef->TimeToDestroy, 3.75f)
 			&& !ChestDef->bBlocksLight && ChestDef->ModelIndexByName.Contains(TEXT("left_lid")),
 			FString::Printf(TEXT("skrinja: stanja %d (24), polja %d (27), kopanje %.2f s (3.75), propusta svjetlo %s"),
 				ChestDef->GetNumStates(), ChestDef->ContainerSize, ChestDef->TimeToDestroy, ChestDef->bBlocksLight ? TEXT("ne") : TEXT("da")));
@@ -241,29 +243,29 @@ float FChestTest::Run(const TArray<FString>& Args)
 			Saved.Add(Inventory->GetSlot(Index));
 			Inventory->SetSlot(Index, EItemType::None, 0);
 		}
-		Inventory->OpenContainer(World, Positions);
-		const int32 Count = Inventory->GetOpenContainerSlotCount();
-		Inventory->SetSlot(UInventoryComponent::ContainerSlotStartIndex + 27, EItemType::Dirt, 5);
+		const TSharedRef<FChestMenu> Menu = MakeShared<FChestMenu>(*Inventory, Positions);
+		const int32 Count = Menu->GetContainerSlotCount();
+		Menu->SetSlot(FContainerMenu::ContainerSlotStartIndex + 27, EItemType::Dirt, 5);
 		const FContainerBlockEntity* LeftEntity = CastBlockEntity<FContainerBlockEntity>(World->GetBlockEntity(B, false));
 		const bool bSecondHalf = LeftEntity && LeftEntity->Slots[0].ItemType == EItemType::Dirt && LeftEntity->Slots[0].Quantity == 5;
 
 		// Iz inventara u skrinju: dopuna hrpe iste vrste, ostatak u prvo prazno polje
-		Inventory->SetSlot(0, EItemType::Dirt, 64);
-		Inventory->QuickMove(0);
-		const FInventorySlot First = Inventory->GetSlot(UInventoryComponent::ContainerSlotStartIndex);
-		const FInventorySlot Merged = Inventory->GetSlot(UInventoryComponent::ContainerSlotStartIndex + 27);
+		Menu->SetSlot(0, EItemType::Dirt, 64);
+		Menu->QuickMove(0);
+		const FInventorySlot First = Menu->GetSlot(FContainerMenu::ContainerSlotStartIndex);
+		const FInventorySlot Merged = Menu->GetSlot(FContainerMenu::ContainerSlotStartIndex + 27);
 		Check(Count == 54 && bSecondHalf && Merged.Quantity == 64 && First.ItemType == EItemType::Dirt && First.Quantity == 5
-			&& Inventory->GetSlot(0).IsEmpty(),
+			&& Menu->GetSlot(0).IsEmpty(),
 			FString::Printf(TEXT("dvostruka: polja %d (54), polje 27 u lijevoj polovici %s, Shift+klik 64 zemlje: polje 27 %d (64), polje 0 %d (5)"),
 				Count, bSecondHalf ? TEXT("da") : TEXT("ne"), Merged.Quantity, First.Quantity));
 
 		// Iz skrinje u inventar od kraja: zadnje polje hotbara prvo
-		Inventory->QuickMove(UInventoryComponent::ContainerSlotStartIndex);
-		const FInventorySlot LastHotbar = Inventory->GetSlot(UInventoryComponent::TotalSlots - 1);
-		Check(LastHotbar.ItemType == EItemType::Dirt && LastHotbar.Quantity == 5 && Inventory->GetSlot(UInventoryComponent::ContainerSlotStartIndex).IsEmpty(),
+		Menu->QuickMove(FContainerMenu::ContainerSlotStartIndex);
+		const FInventorySlot LastHotbar = Menu->GetSlot(UInventoryComponent::TotalSlots - 1);
+		Check(LastHotbar.ItemType == EItemType::Dirt && LastHotbar.Quantity == 5 && Menu->GetSlot(FContainerMenu::ContainerSlotStartIndex).IsEmpty(),
 			FString::Printf(TEXT("Shift+klik iz skrinje: zadnje polje hotbara %d zemlje (5)"), LastHotbar.Quantity));
-		Inventory->CloseContainer();
-		const bool bClosedInvalid = !Inventory->IsValidSlotIndex(UInventoryComponent::ContainerSlotStartIndex);
+		Menu->Removed();
+		const bool bClosedInvalid = !Inventory->IsValidSlotIndex(FContainerMenu::ContainerSlotStartIndex);
 		for (int32 Index = 0; Index < UInventoryComponent::TotalSlots; Index++)
 		{
 			Inventory->SetSlot(Index, Saved[Index].ItemType, Saved[Index].Quantity);
@@ -319,11 +321,16 @@ float FChestTest::Run(const TArray<FString>& Args)
 	{
 		const FIntVector A = Base;
 		Place(A, EItemType::Chest, Up, LookNorth);
-		const bool bOpened = Player->OpenContainerAt(A);
-		const bool bScreen = Player->GetOpenScreen() == EOpenScreen::Container && Inventory->GetOpenContainerSlotCount() == 27;
+		AFirstPersonPlayerController* Controller = GetPlayerController();
+		const bool bOpened = PlayerUseBlock(A);
+		const FContainerMenu* Menu = Controller ? Controller->GetMenu() : nullptr;
+		const bool bScreen = Menu && Menu->GetType() == EMenuType::Chest && Menu->GetContainerSlotCount() == 27;
 		Ticks(10);
 		const float Raised = World->GetChestLidOpenness(A);
-		Player->CloseCurrentScreen();
+		if (Controller)
+		{
+			Controller->CloseMenu();
+		}
 		Ticks(11);
 		Check(bOpened && bScreen && FMath::IsNearlyEqual(Raised, 1.f) && World->GetChestLidOpenness(A) == 0.f && Property(A, TEXT("lid")) == TEXT("closed"),
 			FString::Printf(TEXT("lik: prozor %s s 27 polja, poklopac %.2f (1.00), nakon zatvaranja %s"),

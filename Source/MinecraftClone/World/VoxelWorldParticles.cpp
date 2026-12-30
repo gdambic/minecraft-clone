@@ -6,6 +6,7 @@
 // Dio AVoxelWorld-a.
 
 #include "VoxelWorld.h"
+#include "MinecraftCloneSettings.h"
 #include "BlockBehavior.h"
 #include "BlockRegistry.h"
 #include "Camera/PlayerCameraManager.h"
@@ -32,17 +33,6 @@ namespace
 
 	/** Custom data cestice: slicica, pa RGB boja */
 	constexpr int32 NumParticleCustomFloats = 4;
-
-	const TCHAR* GParticleMaterialPaths[NumBlockParticleKinds] = {
-		TEXT("/Game/Blocks/Particles/MI_ParticleFlame.MI_ParticleFlame"),
-		TEXT("/Game/Blocks/Particles/MI_ParticleSmoke.MI_ParticleSmoke"),
-		TEXT("/Game/Blocks/Particles/MI_ParticleGlint.MI_ParticleGlint"),
-		TEXT("/Game/Blocks/Particles/MI_ParticleSpore.MI_ParticleSpore"),
-		TEXT("/Game/Blocks/Particles/MI_ParticleSpore.MI_ParticleSpore"),
-		TEXT("/Game/Blocks/Particles/MI_ParticleNote.MI_ParticleNote"),
-		TEXT("/Game/Blocks/Particles/MI_ParticleGlow.MI_ParticleGlow"),
-		TEXT("/Game/Blocks/Particles/MI_ParticleCopperFlame.MI_ParticleCopperFlame")
-	};
 
 	const TCHAR* GParticleComponentNames[NumBlockParticleKinds] = {
 		TEXT("ISM_ParticleFlame"), TEXT("ISM_ParticleSmoke"), TEXT("ISM_ParticleGlint"), TEXT("ISM_ParticleSporeFall"), TEXT("ISM_ParticleSporeAir"),
@@ -132,10 +122,12 @@ void AVoxelWorld::EnsureParticleComponents()
 		{
 			continue;
 		}
-		UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, GParticleMaterialPaths[Kind]);
+		const TArray<TSoftObjectPtr<UMaterialInterface>>& Materials = GetDefault<UMinecraftCloneSettings>()->ParticleMaterials;
+		UMaterialInterface* Material = Materials.IsValidIndex(Kind) ? Materials[Kind].LoadSynchronous() : nullptr;
 		if (!Material)
 		{
-			UE_LOG(LogVoxelWorld, Error, TEXT("VoxelWorld: nema %s - pokreni Tools > MinecraftClone > Import Torch"), GParticleMaterialPaths[Kind]);
+			UE_LOG(LogVoxelWorld, Error, TEXT("VoxelWorld: nema materijala cestice %d (%s) - pokreni Tools > MinecraftClone > Import Torch"),
+				Kind, Materials.IsValidIndex(Kind) ? *Materials[Kind].ToString() : TEXT("nije u postavkama"));
 		}
 
 		UInstancedStaticMeshComponent* ISM = NewObject<UInstancedStaticMeshComponent>(this, GParticleComponentNames[Kind]);

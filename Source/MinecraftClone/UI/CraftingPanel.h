@@ -8,7 +8,7 @@
 class UUniformGridPanel;
 class UHorizontalBox;
 class UInventorySlotWidget;
-class UInventoryComponent;
+class FContainerMenu;
 
 /**
  * Crafting dio ekrana: NxN input grid + output slot. GridSize se postavlja
@@ -46,8 +46,8 @@ public:
 	/** Kreira sve slot widgete (poziva ekran pri inicijalizaciji) */
 	void CreateSlots();
 
-	/** Osvjezi prikaz svih slotova iz inventara */
-	void Refresh(const UInventoryComponent* InventoryComp);
+	/** Osvjezi prikaz svih slotova iz menua otvorenog prozora */
+	void Refresh(const FContainerMenu& Menu);
 
 	/** Slot widget s danim inventory indexom (nullptr ako nije u ovom panelu) */
 	UInventorySlotWidget* FindSlotWidget(int32 SlotIndex) const;

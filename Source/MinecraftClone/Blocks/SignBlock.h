@@ -1,5 +1,5 @@
 // Znakovi po Minecraftovim StandingSignBlock, WallSignBlock, CeilingHangingSignBlock i WallHangingSignBlock
-// (Docs/PLAN_AllBlocks.md, dio 4f): oslonac i postavljanje. Tekst znaka je u VoxelWorldSignText.cpp. Testovi su
+// (Docs/PLAN_AllBlocks.md, dio 4f): oslonac, postavljanje i desni klik. Tekst znaka je u VoxelWorldSignText.cpp. Testovi su
 // Tests/SignTest.cpp i Tests/SignTextTest.cpp.
 
 #pragma once
@@ -20,6 +20,13 @@ class FSignBlock : public FBlockBehavior
 {
 public:
 	virtual TUniquePtr<FBlockEntity> NewBlockEntity() const override { return MakeUnique<FSignBlockEntity>(); }
+
+	/** SignBlock.useItemOn: boja na tekst strane okrenute igracu trosi jedan predmet; inace TRY_WITH_EMPTY_HAND */
+	virtual EBlockUseResult UseItemOn(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, FInventorySlot& InOutHeld,
+		const FBlockUseContext& Context) const override;
+
+	/** SignBlock.useWithoutItem: prozor za upis strane okrenute igracu (Player.openTextEdit); znak s voskom ne */
+	virtual bool UseWithoutItem(IVoxelLevelAccessor& Level, const FIntVector& Pos, uint16 State, const FBlockUseContext& Context) const override;
 };
 
 /** StandingSignBlock: rotation (16 smjerova) po pogledu, na cvrstoj tvari ispod sebe (isSolid) */

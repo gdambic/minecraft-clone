@@ -110,7 +110,7 @@ bool ACreatureBase::CanBeHurt() const
 		&& GetWorld()->GetTimeSeconds() - LastHurtTime >= HurtImmunityTime;
 }
 
-bool ACreatureBase::TakeDamage(float DamageAmount)
+bool ACreatureBase::Hurt(const FDamageSource& Source, float Amount)
 {
 	// Vanilla: pogodak unutar prozora nepovredivosti ne radi nista
 	if (!CanBeHurt())
@@ -119,7 +119,7 @@ bool ACreatureBase::TakeDamage(float DamageAmount)
 	}
 	LastHurtTime = GetWorld()->GetTimeSeconds();
 
-	CurrentHealth -= DamageAmount;
+	CurrentHealth -= Amount;
 
 	if (CurrentHealth <= 0.0f)
 	{
@@ -168,6 +168,13 @@ void ACreatureBase::EndKnockback()
 			Brain->ResumeLogic(TEXT("Knockback"));
 		}
 	}
+}
+
+FString ACreatureBase::GetLootTableId() const
+{
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FEntityTypeDefinition* Type = Registry ? Registry->GetEntityType(EntityTypeId) : nullptr;
+	return Type ? Type->LootTable : FString();
 }
 
 void ACreatureBase::GetLootDrops(TArray<FLootDrop>& OutDrops, FRandomStream& Random) const

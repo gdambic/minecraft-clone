@@ -1,4 +1,6 @@
 #include "StonecutterScreenWidget.h"
+#include "MinecraftCloneSettings.h"
+#include "ItemRenderCache.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/CanvasPanel.h"
@@ -14,17 +16,13 @@
 #include "Kismet/GameplayStatics.h"
 #include "BlockRegistry.h"
 #include "CraftingRecipe.h"
-#include "InventoryComponent.h"
+#include "StonecutterMenu.h"
 #include "InventorySlotWidget.h"
 #include "PlayerInventoryPanel.h"
 #include "MinecraftClone.h"
 
 namespace
 {
-	const TCHAR* GCutterSlotClassPath = TEXT("/Game/Blueprints/UI/WBP_InventorySlot.WBP_InventorySlot_C");
-	const TCHAR* GCutterPanelClassPath = TEXT("/Game/Blueprints/UI/WBP_PlayerInventoryPanel.WBP_PlayerInventoryPanel_C");
-	const TCHAR* GCutterTableClassPath = TEXT("/Game/Blueprints/UI/WBP_CraftingTable.WBP_CraftingTable_C");
-
 	/** Koliko nasih jedinica zauzima jedan Minecraftov piksel prozora (kao u prozoru peci) */
 	constexpr float CutterPixelScale = 78.f / 18.f;
 
@@ -79,16 +77,17 @@ bool UStonecutterScreenWidget::Initialize()
 
 void UStonecutterScreenWidget::BuildLayout()
 {
-	UClass* SlotClass = LoadClass<UInventorySlotWidget>(nullptr, GCutterSlotClassPath);
-	UClass* PanelClass = LoadClass<UPlayerInventoryPanel>(nullptr, GCutterPanelClassPath);
+	const UMinecraftCloneSettings* Settings = GetDefault<UMinecraftCloneSettings>();
+	UClass* SlotClass = UMinecraftCloneSettings::Load(Settings->InventorySlotWidgetClass);
+	UClass* PanelClass = UMinecraftCloneSettings::Load(Settings->PlayerInventoryPanelClass);
 	if (!SlotClass || !PanelClass)
 	{
-		UE_LOG(LogVoxelUI, Error, TEXT("StonecutterScreen: nema %s ili %s"), GCutterSlotClassPath, GCutterPanelClassPath);
+		UE_LOG(LogVoxelUI, Error, TEXT("StonecutterScreen: nema %s ili %s"), *Settings->InventorySlotWidgetClass.ToString(), *Settings->PlayerInventoryPanelClass.ToString());
 		return;
 	}
 	// Slot koji prati mis je isti kao na ekranu radnog stola (postavke su u njegovom WBP-u)
 	CursorSlotWidgetClass = SlotClass;
-	if (UClass* TableClass = LoadClass<UInventoryScreenWidget>(nullptr, GCutterTableClassPath))
+	if (UClass* TableClass = UMinecraftCloneSettings::Load(Settings->CraftingTableScreenClass))
 	{
 		const UInventoryScreenWidget* Table = GetDefault<UInventoryScreenWidget>(TableClass);
 		CursorSlotSize = Table->CursorSlotSize;
@@ -165,7 +164,7 @@ void UStonecutterScreenWidget::BuildLayout()
 	for (int32 Index = 0; Index < 2; Index++)
 	{
 		UInventorySlotWidget* SlotWidget = WidgetTree->ConstructWidget<UInventorySlotWidget>(SlotClass, SlotNames[Index]);
-		SlotWidget->SlotIndex = UInventoryComponent::StonecutterInputIndex + Index;
+		SlotWidget->SlotIndex = FStonecutterMenu::StonecutterInputIndex + Index;
 		SlotWidget->OnSlotInteracted.AddDynamic(this, &UStonecutterScreenWidget::HandleSlotInteracted);
 		if (UCanvasPanelSlot* CanvasSlot = Fields->AddChildToCanvas(SlotWidget))
 		{
@@ -191,9 +190,9 @@ bool UStonecutterScreenWidget::HasRecipes() const
 int32 UStonecutterScreenWidget::GetRecipeCount() const
 {
 	TArray<const FStonecutterRecipe*> Recipes;
-	if (InventoryComp)
+	if (const FStonecutterMenu* Cutter = CastMenu<FStonecutterMenu>(Menu.Get()))
 	{
-		InventoryComp->GetStonecutterRecipes(Recipes);
+		Cutter->GetRecipes(Recipes);
 	}
 	return Recipes.Num();
 }
@@ -216,7 +215,8 @@ FVector2D UStonecutterScreenWidget::ToWindowPixel(const FVector2D& ScreenPositio
 bool UStonecutterScreenWidget::ClickAt(const FVector2D& WindowPixel)
 {
 	bScrolling = false;
-	if (!InventoryComp || !HasRecipes())
+	FStonecutterMenu* Cutter = CastMenu<FStonecutterMenu>(Menu.Get());
+	if (!Cutter || !HasRecipes())
 	{
 		return false;
 	}
@@ -230,7 +230,7 @@ bool UStonecutterScreenWidget::ClickAt(const FVector2D& WindowPixel)
 		const double DY = WindowPixel.Y - (RecipesY + (Visible / RecipeColumns) * RecipeHeight);
 		if (DX >= 0. && DY >= 0. && DX < RecipeWidth && DY < RecipeHeight)
 		{
-			if (InventoryComp->SelectStonecutterRecipe(Index))
+			if (Cutter->ClickMenuButton(Index))
 			{
 				// SimpleSoundInstance.forUI: bez polozaja u svijetu
 				SelectSoundsPlayed++;
@@ -322,7 +322,7 @@ void UStonecutterScreenWidget::NativeTick(const FGeometry& MyGeometry, float InD
 
 void UStonecutterScreenWidget::RefreshExtraPanels()
 {
-	if (!InventoryComp)
+	if (!Menu)
 	{
 		return;
 	}
@@ -330,7 +330,7 @@ void UStonecutterScreenWidget::RefreshExtraPanels()
 	{
 		if (SlotWidget)
 		{
-			const FInventorySlot SlotData = InventoryComp->GetSlot(SlotWidget->SlotIndex);
+			const FInventorySlot SlotData = Menu->GetSlot(SlotWidget->SlotIndex);
 			if (SlotWidget->GetCurrentItemType() != SlotData.ItemType || SlotWidget->GetCurrentQuantity() != SlotData.Quantity)
 			{
 				SlotWidget->SetSlotData(SlotData.ItemType, SlotData.Quantity);
@@ -342,16 +342,16 @@ void UStonecutterScreenWidget::RefreshExtraPanels()
 
 UInventorySlotWidget* UStonecutterScreenWidget::FindExtraSlotWidget(int32 SlotIndex) const
 {
-	const int32 Index = SlotIndex - UInventoryComponent::StonecutterInputIndex;
+	const int32 Index = SlotIndex - FStonecutterMenu::StonecutterInputIndex;
 	return CutterSlotWidgets.IsValidIndex(Index) ? CutterSlotWidgets[Index] : nullptr;
 }
 
 void UStonecutterScreenWidget::UpdateRecipes()
 {
 	TArray<const FStonecutterRecipe*> Recipes;
-	if (InventoryComp)
+	if (const FStonecutterMenu* Cutter = CastMenu<FStonecutterMenu>(Menu.Get()))
 	{
-		InventoryComp->GetStonecutterRecipes(Recipes);
+		Cutter->GetRecipes(Recipes);
 	}
 
 	// containerChanged: bez recepata se klizac vraca na vrh
@@ -363,8 +363,9 @@ void UStonecutterScreenWidget::UpdateRecipes()
 
 	const bool bHasMouse = FSlateApplication::IsInitialized();
 	const FVector2D Mouse = bHasMouse ? ToWindowPixel(FSlateApplication::Get().GetCursorPos()) : FVector2D(-1.f, -1.f);
-	const int32 Selected = InventoryComp ? InventoryComp->GetSelectedStonecutterRecipe() : -1;
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const FStonecutterMenu* Cutter = CastMenu<FStonecutterMenu>(Menu.Get());
+	const int32 Selected = Cutter ? Cutter->GetSelectedRecipe() : -1;
+	UItemRenderCache* RenderCache = UItemRenderCache::Get(this);
 
 	for (int32 Visible = 0; Visible < ButtonImages.Num(); Visible++)
 	{
@@ -393,7 +394,7 @@ void UStonecutterScreenWidget::UpdateRecipes()
 		}
 		Button->SetVisibility(ESlateVisibility::HitTestInvisible);
 
-		UTexture2D* IconTexture = Registry ? Registry->GetItemIconTexture(Recipes[Index]->Result.ItemType) : nullptr;
+		UTexture2D* IconTexture = RenderCache ? RenderCache->GetItemIconTexture(Recipes[Index]->Result.ItemType) : nullptr;
 		if (IconTexture && Icon->GetBrush().GetResourceObject() != IconTexture)
 		{
 			Icon->SetBrushFromTexture(IconTexture);

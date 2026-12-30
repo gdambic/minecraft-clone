@@ -1,0 +1,13 @@
+[
+  {
+    "id": "pig"
+  },
+  {
+    "id": "sheep",
+    "class": "/Game/Blueprints/MOBS/BP_Sheep"
+  },
+  {
+    "id": "zombie",
+    "class": "/Game/Blueprints/Enemies/BP_Zombie"
+  }
+]

@@ -85,14 +85,6 @@ struct FMobSpawnEntry
 	int32 Count = 3;
 };
 
-/** Ishod desnog klika na znak (SignBlock.useItemOn i useWithoutItem) */
-enum class ESignUse : uint8
-{
-	Pass,        // klik nije za znak (nije znak, ili je tekst zakljucan voskom)
-	Applied,     // predmet je djelovao na tekst (boja); trosi se jedan
-	OpenEditor   // otvori prozor za upis za stranu bOutFront
-};
-
 /**
  * Voxel svijet organiziran u chunkove (Docs/PLAN_Chunks.md).
  * Teren = ISM instance po chunku; ABlock actor postoji samo za fokusirani blok.
@@ -337,10 +329,6 @@ public:
 	float TreeChancePerChunk;
 
 	// === ENEMIES ===
-
-	/** Blueprint klasa za zombija - postaviti BP_Zombie */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World|Enemies")
-	TSubclassOf<AZombie> ZombieClass;
 
 	// === MOBS (Passive) ===
 
@@ -676,7 +664,7 @@ public:
 	 * Desni klik na znak predmetom Item, s igracem na PlayerLocation (SignBlock.useItemOn, pa
 	 * useWithoutItem). bOutFront: strana okrenuta igracu (SignBlockEntity.isFacingFrontText).
 	 */
-	ESignUse UseSignAt(const FIntVector& Pos, EItemType Item, const FVector& PlayerLocation, bool& bOutFront);
+	virtual ESignUse UseSignAt(const FIntVector& Pos, EItemType Item, const FVector& PlayerLocation, bool& bOutFront) override;
 
 	/** SignBlockEntity.isFacingFrontText: je li igrac s prednje strane znaka */
 	bool IsFacingFrontText(const FIntVector& Pos, const FVector& PlayerLocation);
@@ -700,7 +688,7 @@ public:
 	 * jedan blok, dvostruka desna pa lijeva polovica (ChestBlock.combine), bacva jedan blok. False ako na
 	 * Pos nije spremnik ili je skrinja blokirana: iznad neke polovice je vodic redstonea (isChestBlockedAt).
 	 */
-	bool GetContainerPositions(const FIntVector& Pos, TArray<FIntVector>& OutPositions) const;
+	virtual bool GetContainerPositions(const FIntVector& Pos, TArray<FIntVector>& OutPositions) const override;
 
 	/**
 	 * Igrac otvara ili zatvara prozor spremnika (BaseContainerBlockEntity.startOpen, stopOpen preko
@@ -741,11 +729,10 @@ public:
 
 	// === STVARATELJ (VoxelWorldSpawner.cpp, Docs/PLAN_AllBlocks.md, dio 7f) ===
 
-	/** Klasa stvorenja za vrstu iz jaja (sheep -> BP_Sheep iz MobSpawns, zombie -> ZombieClass); nullptr = igra je nema */
+	/** Klasa stvorenja vrste iz registra (Content/Data/Entities.json); nullptr = igra je nema */
 	TSubclassOf<ACreatureBase> GetCreatureClass(FName Entity) const;
 
-	/** Podaci jaja za vrstu stvorenja (dimenzije, kategorija); nullptr = igra nema jaje te vrste */
-	virtual const FSpawnEggDefinition* FindSpawnEgg(FName Entity) const override;
+	virtual const FEntityTypeDefinition* GetEntityType(FName Entity) const override;
 
 	virtual bool HasCreatureClass(FName Entity) const override;
 
@@ -1521,7 +1508,7 @@ private:
 	ACreatureBase* SpawnCreatureAtFeet(TSubclassOf<ACreatureBase> Class, const FVector& Feet, float McYaw);
 
 	/** Mob.spawnAnim -> LivingEntity.makePoofParticles: 20 oblaka oko stvorenja (ExplodeParticle) */
-	void SpawnPoofParticles(const FVector& Feet, const FSpawnEggDefinition& Egg);
+	void SpawnPoofParticles(const FVector& Feet, const FEntityTypeDefinition& Type);
 
 	/** ExplodeParticle (POOF) na Position s brzinom Velocity (blokovi po ticku) */
 	void SpawnPoofParticle(const FVector& Position, const FVector& Velocity);
@@ -1564,9 +1551,6 @@ private:
 	 */
 	FVector LastCreatureSpawnFeet = FVector::ZeroVector;
 
-	/** Jaja po vrsti stvorenja, iz Items.json pri prvom upitu */
-	mutable TMap<FName, FSpawnEggDefinition> SpawnEggCache;
-	mutable bool bSpawnEggCacheBuilt = false;
 
 	/** Posude koje se ljuljaju */
 	TSet<FIntVector> WobblingPots;

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "DamageSource.h"
 #include "CreatureBase.generated.h"
 
 struct FLootContext;
@@ -15,12 +16,16 @@ class UNavigationInvokerComponent;
  * Provides shared stats, movement, and AI properties.
  */
 UCLASS(abstract)
-class MINECRAFTCLONE_API ACreatureBase : public ACharacter
+class MINECRAFTCLONE_API ACreatureBase : public ACharacter, public IHurtable
 {
 	GENERATED_BODY()
 
 public:
 	ACreatureBase();
+
+	/** Minecraftova vrsta stvorenja (EntityType) u UBlockRegistry: dimenzije, kategorija, tablica plijena */
+	UPROPERTY(VisibleDefaultsOnly, Category = "Creature")
+	FName EntityTypeId;
 
 	// ==================== Stats ====================
 
@@ -96,12 +101,11 @@ public:
 	 */
 	void GetLootDrops(TArray<FLootDrop>& OutDrops, FRandomStream& Random) const;
 
-	/** Id tablice plijena bez "minecraft:" ("entities/pig"); prazno = stvorenje ne ispusta nista */
-	virtual FString GetLootTableId() const { return FString(); }
+	/** Id tablice plijena vrste (EntityType.getDefaultLootTable, "entities/pig"); prazno = vrste nema u registru */
+	FString GetLootTableId() const;
 
-	/** Apply damage to creature, returns true if creature died */
-	UFUNCTION(BlueprintCallable, Category = "Creature|Stats")
-	virtual bool TakeDamage(float DamageAmount);
+	/** LivingEntity.hurtServer: skine zdravlje (osim u prozoru nepovredivosti); true = stvorenje je umrlo */
+	virtual bool Hurt(const FDamageSource& Source, float Amount) override;
 
 	/** Je li stvorenje van prozora nepovredivosti (vanilla: pogodak unutar njega ne radi nista) */
 	UFUNCTION(BlueprintCallable, Category = "Creature|Stats")

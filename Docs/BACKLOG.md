@@ -81,6 +81,15 @@ ovca iz mora izašla je već u 6. sekundi. Logovi su u `Saved/HeadlessTests/k4r*
 i `k5r*_mobwatertest.log`. Treba naći zašto ovca u moru ne nađe put na kopno i kojim putem
 kopnena dođe u more, iako filtar navigacije i cilj bijega isključuju vodu.
 
+## 0j. Zombi ne skida zdravlje igraču
+
+Od koraka 11 refaktoriranja igrač ima zdravlje (20) i prima štetu kroz istu metodu `Hurt(FDamageSource, iznos)`
+kao stvorenja, s prozorom nepovredivosti od 0.5 s. Nitko ga ipak još ne zove: udarac zombija u
+`AZombie::PerformAttack` samo ispiše "HIT!". Prije uključivanja trebaju srca u HUD-u, smrt i ponovno rađanje
+na spawnu (Minecraftov `ServerPlayer.die` i respawn), inače igrač ne vidi koliko mu je ostalo, a na nuli se
+ništa ne dogodi. Udarac je tada `Player->Hurt(FDamageSource::MobAttack(this), AttackDamage)`, uz knockback
+igrača po istoj formuli kao za stvorenja.
+
 ## 1. NavMeshBoundsVolume u leveli je divovski
 
 **Problem:** NavMeshBoundsVolume u `Lvl_ThirdPerson` je višestruko veći od

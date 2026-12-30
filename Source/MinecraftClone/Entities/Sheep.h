@@ -26,8 +26,6 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Sheep|HeadLook")
 	UHeadLookComponent* HeadLook;
 
-	virtual FString GetLootTableId() const override { return TEXT("entities/sheep"); }
-
 protected:
 	/** Ovce u igri su bijele i ne mogu se ostrici */
 	virtual void FillLootContext(FLootContext& Context) const override;

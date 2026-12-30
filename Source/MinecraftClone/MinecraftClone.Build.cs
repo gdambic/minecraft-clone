@@ -22,7 +22,8 @@ public class MinecraftClone : ModuleRules
 			"NavigationSystem",
 			"Json",
 			"JsonUtilities",
-			"ProceduralMeshComponent"
+			"ProceduralMeshComponent",
+			"DeveloperSettings"
 		});
 
 		// ImageCore: FImage za citanje piksela iz Texture->Source (ItemMeshExtruder)

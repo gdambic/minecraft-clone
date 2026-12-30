@@ -1,4 +1,6 @@
 #include "ArrowProjectile.h"
+#include "MinecraftCloneSettings.h"
+#include "ItemRenderCache.h"
 #include "VoxelWorld.h"
 #include "BlockRegistry.h"
 #include "BlockLightReceiverComponent.h"
@@ -20,8 +22,6 @@ int32 AArrowProjectile::LastDamageDealt = -1;
 
 namespace
 {
-	const TCHAR* GArrowPickupSoundPath = TEXT("/Game/Audio/Items/Pickup_Pop.Pickup_Pop");
-
 	/** Presjek duzine Start + t * Delta (t u [0, 1]) s kutijom; vraca najmanji t ili false */
 	bool SegmentBoxHit(const FVector& Start, const FVector& Delta, const FBox& Box, double& OutT)
 	{
@@ -172,9 +172,9 @@ void AArrowProjectile::BuildMesh()
 	}
 	Mesh->CreateMeshSection(0, Vertices, Triangles, Normals, UVs, TArray<FColor>(), TArray<FProcMeshTangent>(), false);
 
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	UMaterialInterface* Parent = Registry ? Registry->GetItemSpriteMaterial() : nullptr;
-	UTexture2D* Texture = Registry ? Registry->GetProjectileTexture(ArrowItem) : nullptr;
+	UItemRenderCache* RenderCache = UItemRenderCache::Get(this);
+	UMaterialInterface* Parent = RenderCache ? RenderCache->GetItemSpriteMaterial() : nullptr;
+	UTexture2D* Texture = RenderCache ? RenderCache->GetProjectileTexture(ArrowItem) : nullptr;
 	if (Parent && Texture)
 	{
 		UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(Parent, this);
@@ -417,7 +417,7 @@ void AArrowProjectile::OnHitCreature(ACreatureBase* Creature, const FVector& Hit
 	const FVector Location = World->GetActorLocation() + HitLocation * VoxelConstants::BlockSize;
 	if (bLastHitHurt)
 	{
-		const bool bKilled = Creature->TakeDamage((float)Damage);
+		const bool bKilled = Creature->Hurt(FDamageSource::Arrow(this, Shooter.Get()), (float)Damage);
 		LastDamageDealt = Damage;
 		// LivingEntity.hurtServer: odbacaj 0.4 u smjeru leta strijele (Projectile.calculateHorizontalHurtKnockbackDirection)
 		const FVector Direction = FVector(Velocity.X, Velocity.Y, 0.0).GetSafeNormal();
@@ -489,7 +489,7 @@ void AArrowProjectile::TryPickup()
 		return;
 	}
 	PickedUpCount++;
-	if (USoundBase* Sound = LoadObject<USoundBase>(nullptr, GArrowPickupSoundPath))
+	if (USoundBase* Sound = UMinecraftCloneSettings::Load(GetDefault<UMinecraftCloneSettings>()->PickupSound))
 	{
 		// ClientPacketListener.handleTakeItemEntity: ITEM_PICKUP, glasnoca 0.2, visina ((r1 - r2) * 0.7 + 1) * 2
 		UGameplayStatics::PlaySoundAtLocation(this, Sound, GetActorLocation(), 0.2f,

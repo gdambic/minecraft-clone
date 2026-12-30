@@ -15,20 +15,6 @@ class FBlockBehavior;
 class FItemBehavior;
 
 /**
- * Vrsta interakcije bloka na desni klik (JSON polje "interaction").
- * None = blok nije interaktivan, desni klik postavlja blok iz ruke.
- */
-UENUM(BlueprintType)
-enum class EBlockInteraction : uint8
-{
-	None,
-	CraftingTable,
-	Furnace,
-	Container,  // Skrinja i bacva: prozor s poljima sadrzaja bloka (ContainerScreen)
-	Stonecutter // Rezac kamena: prozor s receptima za predmet u ulazu (StonecutterScreen)
-};
-
-/**
  * Ponasanje bloka (JSON "behavior"): pravila postavljanja i opstanka koja u
  * Minecraftu nosi klasa bloka. None = obican blok bez uvjeta.
  */
@@ -102,7 +88,9 @@ enum class EBlockBehavior : uint8
 	Skull,              // SkullBlock (glava moba): rotation (16 smjerova) prema igracu; bez uvjeta opstanka
 	WallSkull,          // WallSkullBlock: facing od prvog vodoravnog susjeda koji nije zamjenjiv; ne otpada kad ga nestane
 	BuddingAmethyst,    // BuddingAmethystBlock: u nasumicnom ticku na susjednoj stranici nastane ili naraste pupoljak ametista
-	Pumpkin             // PumpkinBlock: skare je izrezbare u "shearsCarve" prema kliknutoj stranici
+	Pumpkin,            // PumpkinBlock: skare je izrezbare u "shearsCarve" prema kliknutoj stranici
+	CraftingTable,      // CraftingTableBlock: desni klik otvara prozor izrade 3x3 (CraftingMenu)
+	Stonecutter         // StonecutterBlock: facing suprotno od pogleda; desni klik otvara prozor rezaca (StonecutterMenu)
 };
 
 /**
@@ -313,10 +301,6 @@ struct MINECRAFTCLONE_API FBlockDefinition
 	/** Boja li se blok po biomu i kojim tintom (JSON "biomeTint": "grass"/"foliage") */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
 	EBiomeTintType BiomeTint = EBiomeTintType::None;
-
-	/** Interakcija na desni klik (None = blok nije interaktivan) */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
-	EBlockInteraction Interaction = EBlockInteraction::None;
 
 	// === Svojstva bloka po Minecraftu (Docs/PLAN_Torches.md) ===
 
@@ -789,28 +773,15 @@ struct MINECRAFTCLONE_API FJukeboxSongDefinition
 	int32 LengthInTicks() const { return FMath::CeilToInt(LengthInSeconds * 20.f); }
 };
 
-/**
- * Jaje za stvaranje (JSON "spawnEgg"; SpawnEggItem s komponentom ENTITY_DATA): vrsta stvorenja bez
- * "minecraft:" i njegove dimenzije u blokovima (EntityType.getWidth/getHeight), kojima stvaratelj
- * provjerava mjesto i broji stvorenja oko sebe. Friendly = MobCategory.isFriendly.
- */
+/** Jaje za stvaranje (JSON "spawnEgg"; SpawnEggItem s komponentom ENTITY_DATA): vrsta stvorenja bez "minecraft:" */
 USTRUCT()
 struct MINECRAFTCLONE_API FSpawnEggDefinition
 {
 	GENERATED_BODY()
 
-	/** Vrsta stvorenja (sheep, zombie); None = predmet nije jaje */
+	/** Vrsta stvorenja (sheep, zombie); None = predmet nije jaje. Dimenzije i kategorija su u UBlockRegistry::GetEntityType */
 	UPROPERTY()
 	FName Entity;
-
-	UPROPERTY()
-	float Width = 0.f;
-
-	UPROPERTY()
-	float Height = 0.f;
-
-	/** Cita ga BlockRegistry (JsonObjectToUStruct trazi "bFriendly") */
-	bool bFriendly = true;
 
 	bool IsValid() const { return !Entity.IsNone(); }
 };

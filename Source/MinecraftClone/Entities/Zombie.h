@@ -65,7 +65,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Animation")
 	void OnAttackAnimationEnd();
 
-	virtual bool TakeDamage(float DamageAmount) override;
+	virtual bool Hurt(const FDamageSource& Source, float Amount) override;
 	virtual void OnDeath() override;
 
 	// ==================== Stanje za AnimInstance ====================

@@ -1455,11 +1455,10 @@ def block_entry(jar, block_id, block, item_name, sound_group):
             entry.pop("lightLevel", None)
         if behavior == "Bamboo":
             entry["collision"] = {key: BAMBOO_COLLISION for key in state_collision(block, properties)}
-        # Skrinja i bacva (dio 7a): 27 polja, desni klik otvara prozor spremnika. Svjetlo prolazi kroz skrinju
+        # Skrinja i bacva (dio 7a): 27 polja, desni klik otvara prozor spremnika (ChestMenu). Svjetlo prolazi kroz skrinju
         # kao kroz zrak (lightBlock 1, kao lisce); bacva je puna neprozirna kocka.
         if behavior in ("Chest", "Barrel"):
             entry["containerSize"] = 27
-            entry["interaction"] = "Container"
         if behavior == "Chest":
             entry["blocksLight"] = state["lightBlock"] > 1
             entry["properties"]["lid"] = ["closed", "open"]
@@ -1495,14 +1494,14 @@ def block_entry(jar, block_id, block, item_name, sound_group):
         if behavior == "Furnace":
             entry["fullCube"] = True
             entry["containerSize"] = 3
-            entry["interaction"] = "Furnace"
             entry["recipeType"] = FURNACE_RECIPE_TYPES[base_class(block)]
         # Tegla (dio 7d): blok biljke koju drzi (FlowerPotBlock.potted); prazna tegla ga nema
         if behavior == "FlowerPot" and block["potted"] != "minecraft:air":
             entry["pottedPlant"] = camel(block["potted"])
-        # Rezac kamena (dio 7c): desni klik otvara StonecutterMenu; blok nema sadrzaj, ulaz se pri zatvaranju vraca igracu
+        # Rezac kamena (dio 7c): smjer kao glazirana terakota (Facing), a desni klik otvara StonecutterMenu (ponasanje
+        # Stonecutter); blok nema sadrzaj, ulaz se pri zatvaranju vraca igracu
         if base_class(block) == "StonecutterBlock":
-            entry["interaction"] = "Stonecutter"
+            entry["behavior"] = "Stonecutter"
         # Glave mobova (dio 9f): zidna se ne postavlja sama, predmet je nosi kao wallBlock (StandingAndWallBlockItem).
         # Svjetlo prolazi kao kroz zrak (lightBlock 0), a glava ne otpada kad nestane blok uz nju (nema canSurvive)
         if behavior in ("Skull", "WallSkull"):
@@ -1655,11 +1654,9 @@ def item_entry(jar, item_id, fuel, display_block=None):
                                 "comparatorOutput": song["comparator_output"],
                                 "description": jar.lang[song["description"]["translate"]],
                                 "nowPlaying": jar.lang["record.nowPlaying"]}
-    # Jaje za stvaranje (SpawnEggItem): vrsta stvorenja, dimenzije (EntityType.getWidth/getHeight) i je li prijateljsko
+    # Jaje za stvaranje (SpawnEggItem): samo vrsta stvorenja; dimenzije i kategorija su u Generated/Entities.json
     if "spawnEgg" in item:
-        egg = item["spawnEgg"]
-        entry["spawnEgg"] = {"entity": egg["entity"].split(":")[-1], "width": egg["width"], "height": egg["height"],
-                             "friendly": egg["friendly"]}
+        entry["spawnEgg"] = {"entity": item["spawnEgg"]["entity"].split(":")[-1]}
     if short in SHOWCASE_ITEMS:
         entry["showcase"] = True
     entry["displayName"] = jar.lang.get("block.minecraft." + short) or jar.lang.get("item.minecraft." + short, name)
@@ -1941,6 +1938,14 @@ def main():
     for name, override in GAME_ITEM_COMPONENTS.items():
         components[name] = dict(components.get(name, {}), **override)
     write_json(os.path.join(GENERATED_DIR, "ItemComponents.json"), dict(sorted(components.items())))
+    # Vrste stvorenja (EntityType) cija jaja igra ima: dimenzije (getWidth/getHeight) i MobCategory.isFriendly
+    entities = {}
+    for item_id, item in sorted(registry["items"].items()):
+        if camel(item_id) in known_items_now and "spawnEgg" in item:
+            egg = item["spawnEgg"]
+            entity = egg["entity"].split(":")[-1]
+            entities[entity] = {"id": entity, "width": egg["width"], "height": egg["height"], "friendly": egg["friendly"]}
+    write_json(os.path.join(GENERATED_DIR, "Entities.json"), [entities[e] for e in sorted(entities)])
     # ComposterBlock.COMPOSTABLES: vjerojatnost da predmet podigne razinu kompostista, za sve predmete igre
     game_items = hand_items | {e["itemType"] for e in items}
     write_json(os.path.join(GENERATED_DIR, "Compostables.json"),

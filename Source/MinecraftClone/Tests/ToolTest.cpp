@@ -2,6 +2,7 @@
 // kopanje rukom i, 5 s nakon starta, primjerci u izlozbi. Headless run se nakon testa sam ugasi.
 
 #include "VoxelTest.h"
+#include "ItemRenderCache.h"
 
 #if !UE_BUILD_SHIPPING
 
@@ -111,7 +112,7 @@ float FToolTest::Run(const TArray<FString>& Args)
 		const FAttack SwordWeapon = AttackOf(Case.Sword);
 		const float LogSeconds = Seconds(LogDef, Case.Axe);
 		const float DirtSeconds = Seconds(Dirt, Case.Shovel);
-		const bool bIcons = BlockRegistry->GetItemIconTexture(Case.Axe) && BlockRegistry->GetItemIconTexture(Case.Shovel) && BlockRegistry->GetItemIconTexture(Case.Sword);
+		const bool bIcons = UItemRenderCache::Get(World)->GetItemIconTexture(Case.Axe) && UItemRenderCache::Get(World)->GetItemIconTexture(Case.Shovel) && UItemRenderCache::Get(World)->GetItemIconTexture(Case.Sword);
 		const bool bNumbers = AxeWeapon.Damage == Case.AxeDamage && FMath::IsNearlyEqual(AxeWeapon.AttackSpeed, Case.AxeSpeed, 0.001f)
 			&& ShovelWeapon.Damage == Case.ShovelDamage && FMath::IsNearlyEqual(ShovelWeapon.AttackSpeed, 1.0f, 0.001f)
 			&& SwordWeapon.Damage == Case.SwordDamage && FMath::IsNearlyEqual(SwordWeapon.AttackSpeed, 1.6f, 0.001f);

@@ -1,4 +1,5 @@
 #include "SignEditScreenWidget.h"
+#include "MinecraftCloneSettings.h"
 #include "BlockRegistry.h"
 #include "Engine/Texture2D.h"
 #include "HAL/PlatformApplicationMisc.h"
@@ -12,10 +13,6 @@
 
 namespace
 {
-	const TCHAR* GFontAtlasPath = TEXT("/Game/UI/Signs/T_FontAtlas.T_FontAtlas");
-	const TCHAR* GButtonPath = TEXT("/Game/UI/Signs/T_Button.T_Button");
-	const TCHAR* GButtonHighlightedPath = TEXT("/Game/UI/Signs/T_ButtonHighlighted.T_ButtonHighlighted");
-
 	/** Natpis gumba (en_us.json gui.done) */
 	const TCHAR* GDoneLabel = TEXT("Done");
 
@@ -90,9 +87,10 @@ void USignEditScreenWidget::Open(AVoxelWorld* InWorld, const FIntVector& InPos, 
 	SignY = bHanging ? 125.f : 90.f;
 	TextScale = bHanging ? 1.f : 0.9765628f;
 
-	FontAtlas = LoadTexture(GFontAtlasPath);
-	ButtonTexture = LoadTexture(GButtonPath);
-	ButtonHighlightedTexture = LoadTexture(GButtonHighlightedPath);
+	const UMinecraftCloneSettings* Settings = GetDefault<UMinecraftCloneSettings>();
+	FontAtlas = UMinecraftCloneSettings::Load(Settings->SignFontAtlas);
+	ButtonTexture = UMinecraftCloneSettings::Load(Settings->SignButton);
+	ButtonHighlightedTexture = UMinecraftCloneSettings::Load(Settings->SignButtonHighlighted);
 	const FString BlockName = StaticEnum<EBlockType>()->GetNameStringByValue((int64)Type);
 	SignTexture = bHanging
 		? LoadTexture(FString::Printf(TEXT("/Game/UI/Signs/%s.%s"), *Def->Sign.GuiTexture, *Def->Sign.GuiTexture))

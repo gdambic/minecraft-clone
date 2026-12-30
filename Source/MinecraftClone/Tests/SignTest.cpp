@@ -97,8 +97,9 @@ float FSignTest::Run(const TArray<FString>& Args)
 	{
 		int32 Counts[4] = { 0, 0, 0, 0 };
 		TArray<FString> Broken;
-		for (const FBlockDefinition& Def : Registry->GetAllBlockDefinitions())
+		for (const TPair<EBlockType, FBlockDefinition>& BlockEntry : Registry->GetBlocks().GetAll())
 		{
+			const FBlockDefinition& Def = BlockEntry.Value;
 			const int32 Kind = Def.Behavior == EBlockBehavior::StandingSign ? 0 : Def.Behavior == EBlockBehavior::WallSign ? 1
 				: Def.Behavior == EBlockBehavior::CeilingHangingSign ? 2 : Def.Behavior == EBlockBehavior::WallHangingSign ? 3 : -1;
 			if (Kind < 0)

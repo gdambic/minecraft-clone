@@ -13,24 +13,6 @@ using BlockFacing::ClockWise;
 using BlockFacing::CounterClockWise;
 namespace BSP = BlockStateProperties;
 
-namespace
-{
-	struct FSide
-	{
-		FIntVector Direction;
-		/** WallBlock.TEST_SHAPES_WALL za tu stranu: x1, z1, x2, z2 u Minecraftovim pikselima */
-		float Test[4];
-	};
-
-	/** Minecraftov sjever je -z, kod nas -Y (BlockFacing) */
-	const FSide GSides[4] = {
-		{ FIntVector(0, -1, 0), { 7.f, 0.f, 9.f, 9.f } },
-		{ FIntVector(1, 0, 0), { 7.f, 7.f, 16.f, 9.f } },
-		{ FIntVector(0, 1, 0), { 7.f, 7.f, 9.f, 16.f } },
-		{ FIntVector(-1, 0, 0), { 0.f, 7.f, 9.f, 9.f } },
-	};
-}
-
 bool AVoxelWorld::IsClimbableAt(const FIntVector& Pos, FIntVector* OutFacing) const
 {
 	const EBlockType Type = GetBlockTypeAt(Pos);
@@ -48,11 +30,13 @@ bool AVoxelWorld::IsClimbableAt(const FIntVector& Pos, FIntVector* OutFacing) co
 			// Povijusa nema facing: zid je iza prve vodoravne stranice koju ima
 			if (Def->Behavior == EBlockBehavior::Vine)
 			{
-				for (const FSide& Side : GSides)
+				// Redom sjever, istok, jug, zapad (Minecraftov sjever je -z, kod nas -Y)
+				static const FIntVector Sides[4] = { FIntVector(0, -1, 0), FIntVector(1, 0, 0), FIntVector(0, 1, 0), FIntVector(-1, 0, 0) };
+				for (const FIntVector& Side : Sides)
 				{
-					if (Def->GetValue(State, *BSP::BySide(Side.Direction)))
+					if (Def->GetValue(State, *BSP::BySide(Side)))
 					{
-						*OutFacing = Side.Direction * -1;
+						*OutFacing = Side * -1;
 						break;
 					}
 				}

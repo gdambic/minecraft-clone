@@ -4,6 +4,8 @@
 
 ASheep::ASheep()
 {
+	EntityTypeId = TEXT("sheep");
+
 	// Minecraft-accurate values
 	MaxHealth = 8.0f;         // 4 hearts
 	WalkSpeed = 140.0f;       // Slower than most mobs

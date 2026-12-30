@@ -73,9 +73,9 @@ float FEntityLightTest::Run(const TArray<FString>& Args)
 
 	Subjects.Add({ TEXT("drop Coal (slicica)"), AItemDrop::SpawnItemDrop(World, EItemType::Coal, LocationOf(1, 0)) });
 	Subjects.Add({ TEXT("drop Dirt (blok)"), AItemDrop::SpawnItemDrop(World, EItemType::Dirt, LocationOf(-2, 0)) });
-	if (World->ZombieClass)
+	if (const TSubclassOf<ACreatureBase> ZombieClass = World->GetCreatureClass(TEXT("zombie")))
 	{
-		Subjects.Add({ TEXT("zombi"), World->GetWorld()->SpawnActor<AZombie>(World->ZombieClass, LocationOf(0, 3), FRotator::ZeroRotator, SpawnParams) });
+		Subjects.Add({ TEXT("zombi"), World->GetWorld()->SpawnActor<AZombie>(ZombieClass, LocationOf(0, 3), FRotator::ZeroRotator, SpawnParams) });
 	}
 	for (const FMobSpawnEntry& Entry : World->MobSpawns)
 	{

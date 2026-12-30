@@ -1,4 +1,5 @@
 #include "FurnaceScreenWidget.h"
+#include "MinecraftCloneSettings.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/CanvasPanel.h"
@@ -11,18 +12,13 @@
 #include "Components/VerticalBoxSlot.h"
 #include "Engine/Texture2D.h"
 #include "BlockEntity.h"
-#include "InventoryComponent.h"
+#include "FurnaceMenu.h"
 #include "InventorySlotWidget.h"
 #include "PlayerInventoryPanel.h"
 #include "MinecraftClone.h"
 
 namespace
 {
-	const TCHAR* GSlotWidgetClassPath = TEXT("/Game/Blueprints/UI/WBP_InventorySlot.WBP_InventorySlot_C");
-	const TCHAR* GInventoryPanelClassPath = TEXT("/Game/Blueprints/UI/WBP_PlayerInventoryPanel.WBP_PlayerInventoryPanel_C");
-
-	const TCHAR* GCraftingTableScreenClassPath = TEXT("/Game/Blueprints/UI/WBP_CraftingTable.WBP_CraftingTable_C");
-
 	/**
 	 * Mjerilo: koliko nasih jedinica zauzima jedan Minecraftov piksel prozora.
 	 * WBP_InventorySlot je sirok 78 (ikona 64 + rubovi), a Minecraftov slot 18 piksela.
@@ -84,16 +80,17 @@ void UFurnaceScreenWidget::SetTitle(const FText& Title)
 
 void UFurnaceScreenWidget::BuildLayout()
 {
-	UClass* SlotClass = LoadClass<UInventorySlotWidget>(nullptr, GSlotWidgetClassPath);
-	UClass* PanelClass = LoadClass<UPlayerInventoryPanel>(nullptr, GInventoryPanelClassPath);
+	const UMinecraftCloneSettings* Settings = GetDefault<UMinecraftCloneSettings>();
+	UClass* SlotClass = UMinecraftCloneSettings::Load(Settings->InventorySlotWidgetClass);
+	UClass* PanelClass = UMinecraftCloneSettings::Load(Settings->PlayerInventoryPanelClass);
 	if (!SlotClass || !PanelClass)
 	{
-		UE_LOG(LogVoxelUI, Error, TEXT("FurnaceScreen: nema %s ili %s"), GSlotWidgetClassPath, GInventoryPanelClassPath);
+		UE_LOG(LogVoxelUI, Error, TEXT("FurnaceScreen: nema %s ili %s"), *Settings->InventorySlotWidgetClass.ToString(), *Settings->PlayerInventoryPanelClass.ToString());
 		return;
 	}
 	// Slot koji prati mis je isti kao na ekranu radnog stola (postavke su u njegovom WBP-u)
 	CursorSlotWidgetClass = SlotClass;
-	if (UClass* TableClass = LoadClass<UInventoryScreenWidget>(nullptr, GCraftingTableScreenClassPath))
+	if (UClass* TableClass = UMinecraftCloneSettings::Load(Settings->CraftingTableScreenClass))
 	{
 		const UInventoryScreenWidget* Table = GetDefault<UInventoryScreenWidget>(TableClass);
 		CursorSlotSize = Table->CursorSlotSize;
@@ -172,7 +169,7 @@ void UFurnaceScreenWidget::BuildLayout()
 	for (int32 Index = 0; Index < FFurnaceBlockEntity::NumSlots; Index++)
 	{
 		UInventorySlotWidget* SlotWidget = WidgetTree->ConstructWidget<UInventorySlotWidget>(SlotClass, SlotNames[Index]);
-		SlotWidget->SlotIndex = UInventoryComponent::FurnaceSlotStartIndex + Index;
+		SlotWidget->SlotIndex = FFurnaceMenu::FurnaceSlotStartIndex + Index;
 		SlotWidget->OnSlotInteracted.AddDynamic(this, &UFurnaceScreenWidget::HandleSlotInteracted);
 		if (UCanvasPanelSlot* CanvasSlot = Fields->AddChildToCanvas(SlotWidget))
 		{
@@ -204,7 +201,7 @@ void UFurnaceScreenWidget::NativeTick(const FGeometry& MyGeometry, float InDelta
 
 void UFurnaceScreenWidget::RefreshExtraPanels()
 {
-	if (!InventoryComp)
+	if (!Menu)
 	{
 		return;
 	}
@@ -212,7 +209,7 @@ void UFurnaceScreenWidget::RefreshExtraPanels()
 	{
 		if (SlotWidget)
 		{
-			const FInventorySlot SlotData = InventoryComp->GetSlot(SlotWidget->SlotIndex);
+			const FInventorySlot SlotData = Menu->GetSlot(SlotWidget->SlotIndex);
 			if (SlotWidget->GetCurrentItemType() != SlotData.ItemType || SlotWidget->GetCurrentQuantity() != SlotData.Quantity)
 			{
 				SlotWidget->SetSlotData(SlotData.ItemType, SlotData.Quantity);
@@ -224,13 +221,14 @@ void UFurnaceScreenWidget::RefreshExtraPanels()
 
 UInventorySlotWidget* UFurnaceScreenWidget::FindExtraSlotWidget(int32 SlotIndex) const
 {
-	const int32 Index = SlotIndex - UInventoryComponent::FurnaceSlotStartIndex;
+	const int32 Index = SlotIndex - FFurnaceMenu::FurnaceSlotStartIndex;
 	return FurnaceSlotWidgets.IsValidIndex(Index) ? FurnaceSlotWidgets[Index] : nullptr;
 }
 
 void UFurnaceScreenWidget::UpdateProgress()
 {
-	const FFurnaceBlockEntity* Furnace = InventoryComp ? InventoryComp->GetOpenFurnace() : nullptr;
+	const FFurnaceMenu* FurnaceMenu = CastMenu<FFurnaceMenu>(Menu.Get());
+	const FFurnaceBlockEntity* Furnace = FurnaceMenu ? FurnaceMenu->GetFurnace() : nullptr;
 
 	// AbstractFurnaceScreen.renderBg: plamicak je visok ceil(udio * 13) + 1 piksela
 	// i crta se odozdo; strelica je siroka ceil(udio * 24) piksela, slijeva

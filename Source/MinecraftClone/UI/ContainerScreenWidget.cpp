@@ -1,4 +1,5 @@
 #include "ContainerScreenWidget.h"
+#include "MinecraftCloneSettings.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/CanvasPanel.h"
@@ -8,17 +9,13 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
-#include "InventoryComponent.h"
+#include "ContainerMenu.h"
 #include "InventorySlotWidget.h"
 #include "PlayerInventoryPanel.h"
 #include "MinecraftClone.h"
 
 namespace
 {
-	const TCHAR* GContainerSlotClassPath = TEXT("/Game/Blueprints/UI/WBP_InventorySlot.WBP_InventorySlot_C");
-	const TCHAR* GContainerPanelClassPath = TEXT("/Game/Blueprints/UI/WBP_PlayerInventoryPanel.WBP_PlayerInventoryPanel_C");
-	const TCHAR* GContainerTableClassPath = TEXT("/Game/Blueprints/UI/WBP_CraftingTable.WBP_CraftingTable_C");
-
 	/** Koliko nasih jedinica zauzima jedan Minecraftov piksel prozora (kao u prozoru peci) */
 	constexpr float ContainerPixelScale = 78.f / 18.f;
 
@@ -39,16 +36,17 @@ bool UContainerScreenWidget::Initialize()
 
 void UContainerScreenWidget::BuildLayout()
 {
-	UClass* SlotClass = LoadClass<UInventorySlotWidget>(nullptr, GContainerSlotClassPath);
-	UClass* PanelClass = LoadClass<UPlayerInventoryPanel>(nullptr, GContainerPanelClassPath);
+	const UMinecraftCloneSettings* Settings = GetDefault<UMinecraftCloneSettings>();
+	UClass* SlotClass = UMinecraftCloneSettings::Load(Settings->InventorySlotWidgetClass);
+	UClass* PanelClass = UMinecraftCloneSettings::Load(Settings->PlayerInventoryPanelClass);
 	if (!SlotClass || !PanelClass)
 	{
-		UE_LOG(LogVoxelUI, Error, TEXT("ContainerScreen: nema %s ili %s"), GContainerSlotClassPath, GContainerPanelClassPath);
+		UE_LOG(LogVoxelUI, Error, TEXT("ContainerScreen: nema %s ili %s"), *Settings->InventorySlotWidgetClass.ToString(), *Settings->PlayerInventoryPanelClass.ToString());
 		return;
 	}
 	// Slot koji prati mis je isti kao na ekranu radnog stola (postavke su u njegovom WBP-u)
 	CursorSlotWidgetClass = SlotClass;
-	if (UClass* TableClass = LoadClass<UInventoryScreenWidget>(nullptr, GContainerTableClassPath))
+	if (UClass* TableClass = UMinecraftCloneSettings::Load(Settings->CraftingTableScreenClass))
 	{
 		const UInventoryScreenWidget* Table = GetDefault<UInventoryScreenWidget>(TableClass);
 		CursorSlotSize = Table->CursorSlotSize;
@@ -91,11 +89,11 @@ void UContainerScreenWidget::BuildLayout()
 	UCanvasPanel* Fields = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("ContainerFields"));
 	SlotArea->SetContent(Fields);
 
-	for (int32 Index = 0; Index < UInventoryComponent::MaxContainerSlots; Index++)
+	for (int32 Index = 0; Index < FContainerMenu::MaxContainerSlots; Index++)
 	{
 		UInventorySlotWidget* SlotWidget = WidgetTree->ConstructWidget<UInventorySlotWidget>(SlotClass,
 			*FString::Printf(TEXT("ContainerSlot%d"), Index));
-		SlotWidget->SlotIndex = UInventoryComponent::ContainerSlotStartIndex + Index;
+		SlotWidget->SlotIndex = FContainerMenu::ContainerSlotStartIndex + Index;
 		SlotWidget->OnSlotInteracted.AddDynamic(this, &UContainerScreenWidget::HandleSlotInteracted);
 		if (UCanvasPanelSlot* CanvasSlot = Fields->AddChildToCanvas(SlotWidget))
 		{
@@ -123,11 +121,11 @@ void UContainerScreenWidget::SetTitle(const FText& Title)
 
 void UContainerScreenWidget::RefreshExtraPanels()
 {
-	if (!InventoryComp)
+	if (!Menu)
 	{
 		return;
 	}
-	const int32 Count = InventoryComp->GetOpenContainerSlotCount();
+	const int32 Count = Menu->GetContainerSlotCount();
 	const int32 Rows = FMath::DivideAndRoundUp(Count, ContainerColumns);
 	if (Rows != ShownRows && SlotArea)
 	{
@@ -147,7 +145,7 @@ void UContainerScreenWidget::RefreshExtraPanels()
 			continue;
 		}
 		SlotWidget->SetVisibility(ESlateVisibility::Visible);
-		const FInventorySlot SlotData = InventoryComp->GetSlot(SlotWidget->SlotIndex);
+		const FInventorySlot SlotData = Menu->GetSlot(SlotWidget->SlotIndex);
 		if (SlotWidget->GetCurrentItemType() != SlotData.ItemType || SlotWidget->GetCurrentQuantity() != SlotData.Quantity)
 		{
 			SlotWidget->SetSlotData(SlotData.ItemType, SlotData.Quantity);
@@ -157,6 +155,6 @@ void UContainerScreenWidget::RefreshExtraPanels()
 
 UInventorySlotWidget* UContainerScreenWidget::FindExtraSlotWidget(int32 SlotIndex) const
 {
-	const int32 Index = SlotIndex - UInventoryComponent::ContainerSlotStartIndex;
+	const int32 Index = SlotIndex - FContainerMenu::ContainerSlotStartIndex;
 	return ContainerSlotWidgets.IsValidIndex(Index) ? ContainerSlotWidgets[Index] : nullptr;
 }

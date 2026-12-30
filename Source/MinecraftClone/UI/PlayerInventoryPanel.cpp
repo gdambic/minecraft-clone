@@ -1,5 +1,6 @@
 #include "PlayerInventoryPanel.h"
 #include "InventorySlotWidget.h"
+#include "ContainerMenu.h"
 #include "InventoryComponent.h"
 #include "Components/UniformGridPanel.h"
 #include "Components/UniformGridSlot.h"
@@ -54,18 +55,13 @@ void UPlayerInventoryPanel::CreateSlots()
 	}
 }
 
-void UPlayerInventoryPanel::Refresh(const UInventoryComponent* InventoryComp)
+void UPlayerInventoryPanel::Refresh(const FContainerMenu& Menu)
 {
-	if (!InventoryComp)
-	{
-		return;
-	}
-
 	for (int32 i = 0; i < MainSlotWidgets.Num(); i++)
 	{
 		if (MainSlotWidgets[i])
 		{
-			const FInventorySlot SlotData = InventoryComp->GetSlot(i);
+			const FInventorySlot SlotData = Menu.GetSlot(i);
 			MainSlotWidgets[i]->SetSlotData(SlotData.ItemType, SlotData.Quantity);
 		}
 	}
@@ -74,7 +70,7 @@ void UPlayerInventoryPanel::Refresh(const UInventoryComponent* InventoryComp)
 	{
 		if (HotbarSlotWidgets[i])
 		{
-			const FInventorySlot SlotData = InventoryComp->GetSlot(UInventoryComponent::HotbarStartIndex + i);
+			const FInventorySlot SlotData = Menu.GetSlot(UInventoryComponent::HotbarStartIndex + i);
 			HotbarSlotWidgets[i]->SetSlotData(SlotData.ItemType, SlotData.Quantity);
 		}
 	}

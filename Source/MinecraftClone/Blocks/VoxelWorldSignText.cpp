@@ -3,6 +3,7 @@
 // SignBlockEntity, DyeItem i AbstractSignRenderer. Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "MinecraftCloneSettings.h"
 #include "BlockModel.h"
 #include "BlockRegistry.h"
 #include "Engine/StaticMesh.h"
@@ -17,8 +18,6 @@ using namespace VoxelGrid;
 
 namespace
 {
-	const TCHAR* GSignTextMaterialPath = TEXT("/Game/Blocks/Materials/M_SignText.M_SignText");
-
 	/** Zakret oko Minecraftove osi y (gore), desno pravilo kao Axis.YP.rotationDegrees */
 	FVector3f RotateMcY(const FVector3f& V, float Degrees)
 	{
@@ -208,10 +207,11 @@ void AVoxelWorld::UpdateSignText(const FIntVector& Pos)
 	static TWeakObjectPtr<UMaterialInterface> Material;
 	if (!Material.IsValid())
 	{
-		Material = LoadObject<UMaterialInterface>(nullptr, GSignTextMaterialPath);
+		Material = GetDefault<UMinecraftCloneSettings>()->SignTextMaterial.LoadSynchronous();
 		if (!Material.IsValid())
 		{
-			UE_LOG(LogVoxelBlocks, Error, TEXT("SignText: nema %s - pokreni Tools > MinecraftClone > Import Block Textures"), GSignTextMaterialPath);
+			UE_LOG(LogVoxelBlocks, Error, TEXT("SignText: nema %s - pokreni Tools > MinecraftClone > Import Block Textures"),
+				*GetDefault<UMinecraftCloneSettings>()->SignTextMaterial.ToString());
 		}
 	}
 	UStaticMesh* Mesh = Model.Quads.Num() > 0

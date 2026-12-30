@@ -11,7 +11,7 @@
 
 class AActor;
 struct FBlockEntity;
-struct FSpawnEggDefinition;
+struct FEntityTypeDefinition;
 class UBlockRegistry;
 class UCraftingRecipeRegistry;
 
@@ -31,6 +31,14 @@ constexpr int32 GlowParticleKind = 6;
 constexpr int32 CopperFlameParticleKind = 7;
 
 /** Cestice na stranicama bakrenog bloka (LevelEventHandler 3003, 3004, 3005: WAX_ON, WAX_OFF, SCRAPE) */
+/** Ishod desnog klika na znak (SignBlock.useItemOn i useWithoutItem) */
+enum class ESignUse : uint8
+{
+	Pass,        // klik nije za znak (nije znak, ili je tekst zakljucan voskom)
+	Applied,     // predmet je djelovao na tekst (boja); trosi se jedan
+	OpenEditor   // otvori prozor za upis za stranu bOutFront
+};
+
 enum class ECopperParticle : uint8
 {
 	WaxOn,
@@ -80,6 +88,12 @@ public:
 	/** Je li spremnik na Pos otvoren (ContainerOpenersCounter: barem jedan igrac ga drzi otvorenim) */
 	virtual bool IsContainerOpen(const FIntVector& Pos) const = 0;
 
+	/**
+	 * Blokovi spremnika na Pos redom kojim slijede njihova polja (ChestBlock.combine: dvostruka skrinja, prvo desna
+	 * polovica). False = nije spremnik ili je skrinja blokirana.
+	 */
+	virtual bool GetContainerPositions(const FIntVector& Pos, TArray<FIntVector>& OutPositions) const = 0;
+
 	/** Level.getDayTime: doba dana u tickovima (24000 po danu) */
 	virtual int64 GetDayTime() const = 0;
 
@@ -89,8 +103,8 @@ public:
 	/** Recepti izrade i taljenja (RecipeManager); nullptr izvan igre */
 	virtual const UCraftingRecipeRegistry* GetRecipes() const = 0;
 
-	/** Jaje za stvaranje vrste stvorenja (sirina, visina, pasivno); nullptr ako ga nema */
-	virtual const FSpawnEggDefinition* FindSpawnEgg(FName Entity) const = 0;
+	/** Vrsta stvorenja (EntityType: sirina, visina, pasivno); nullptr ako je igra ne poznaje */
+	virtual const FEntityTypeDefinition* GetEntityType(FName Entity) const = 0;
 
 	/** Ima li igra klasu stvorenja te vrste (EntityType.by) */
 	virtual bool HasCreatureClass(FName Entity) const = 0;
@@ -223,4 +237,10 @@ public:
 
 	virtual bool PlaceItem(const FIntVector& Clicked, const FIntVector& ClickedFace, EItemType Item, const FVector& LookDirection,
 		const TOptional<FVector>& ClickLocation, bool bSecondaryUse) = 0;
+
+	/**
+	 * Desni klik na znak na Pos s predmetom Item (None = prazna ruka) igraca na PlayerLocation: boja na tekst strane
+	 * okrenute igracu, ili prozor za upis te strane (bOutFront)
+	 */
+	virtual ESignUse UseSignAt(const FIntVector& Pos, EItemType Item, const FVector& PlayerLocation, bool& bOutFront) = 0;
 };

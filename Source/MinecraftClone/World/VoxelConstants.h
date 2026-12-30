@@ -17,4 +17,7 @@ namespace VoxelConstants
 	/** Minecraftov tick: 20 u sekundi */
 	inline constexpr float TicksPerSecond = 20.0f;
 	inline constexpr float TickSeconds = 1.0f / TicksPerSecond;
+
+	/** Level.noCollision i AABB.intersects: dodir ploha nije sudar (u blokovima) */
+	inline constexpr double TouchEpsilon = 1e-7;
 }

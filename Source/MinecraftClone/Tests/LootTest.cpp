@@ -199,8 +199,9 @@ float FLootTest::Run(const TArray<FString>& Args)
 	{
 		int32 Checked = 0;
 		int32 Bad = 0;
-		for (const FBlockDefinition& Def : BlockRegistry->GetAllBlockDefinitions())
+		for (const TPair<EBlockType, FBlockDefinition>& BlockEntry : BlockRegistry->GetBlocks().GetAll())
 		{
+			const FBlockDefinition& Def = BlockEntry.Value;
 			const FStats Stats = Roll(Def.BlockType, 0, EItemType::None, 200);
 			Checked++;
 			for (const TPair<EItemType, int32>& Pair : Stats.Times)

@@ -9,14 +9,13 @@ class UCanvasPanel;
 class UCraftingPanel;
 class UPlayerInventoryPanel;
 class UInventorySlotWidget;
-class UInventoryComponent;
-class AFirstPersonCharacter;
+class FContainerMenu;
 
 /**
- * Bazna klasa svih inventory UI ekrana. Ekran se u WBP-u SASTAVLJA od
- * ponovno iskoristivih panela (UCraftingPanel, UPlayerInventoryPanel...),
- * a ova klasa daje zajednicku logiku: cursor slot koji prati mis,
- * pickup/place na klik i osvjezavanje svih panela.
+ * Bazna klasa svih inventory UI ekrana (Minecraftov AbstractContainerScreen). Ekran se u WBP-u SASTAVLJA od
+ * ponovno iskoristivih panela (UCraftingPanel, UPlayerInventoryPanel...), a ova klasa daje zajednicko:
+ * cursor slot koji prati mis, prijevod klikova u radnje menua i osvjezavanje svih panela. Polja i pravila
+ * klika su u menuu otvorenog prozora (FContainerMenu); ekran ga samo prikazuje.
  *
  * Ekrani: WBP_FullInventory (CraftingPanel GridSize=2 + InventoryPanel),
  * WBP_CraftingTable (CraftingPanel GridSize=3 + InventoryPanel). Buduci
@@ -59,19 +58,22 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Screen")
 	void InitializeScreen();
 
-	/** Osvjezi sve panele i cursor slot iz inventara */
+	/** Osvjezi sve panele i cursor slot iz menua */
 	UFUNCTION(BlueprintCallable, Category = "Screen")
 	void RefreshAll();
 
-	/** Vraća referencu na inventory komponentu vlasnika */
-	UFUNCTION(BlueprintPure, Category = "Screen")
-	UInventoryComponent* GetInventoryComponent() const { return InventoryComp; }
+	/** Naslov prozora (ime bloka); ekran s WBP-om ima svoj */
+	virtual void SetTitle(const FText& Title) {}
+
+	/** Menu koji ekran prikazuje (nullptr dok je ekran zatvoren) */
+	void SetMenu(const TSharedPtr<FContainerMenu>& InMenu);
+	FContainerMenu* GetMenu() const { return Menu.Get(); }
 
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
-	/** Pickup/place/quick-move na klik slota, pa refresh - zajednicko svim ekranima */
+	/** Klik slota u radnju menua (klik, povlacenje, dvoklik, Shift+klik), pa refresh - zajednicko svim ekranima */
 	UFUNCTION()
 	void HandleSlotInteracted(int32 SlotIndex, EInventoryClickType ClickType);
 
@@ -84,8 +86,8 @@ protected:
 	/** Ekran s vlastitim poljima (pec) ovdje vraca widget polja s danim indexom */
 	virtual UInventorySlotWidget* FindExtraSlotWidget(int32 SlotIndex) const;
 
-	UPROPERTY(BlueprintReadOnly, Category = "Screen")
-	TObjectPtr<UInventoryComponent> InventoryComp;
+	/** Menu otvorenog prozora */
+	TSharedPtr<FContainerMenu> Menu;
 
 	UPROPERTY()
 	TObjectPtr<UInventorySlotWidget> CursorSlot;
@@ -93,30 +95,10 @@ protected:
 private:
 	bool bInitialized = false;
 
-	void ResolveInventoryComponent();
 	void CreateCursorSlot();
 
-	// ==================== Drag-split (Minecraft povlacenje s itemom u ruci) ====================
-	// Pritisak s itemom u ruci ne djeluje odmah: slotovi preko kojih mis prijede
-	// skupljaju se dok se tipka ne otpusti. Desna = po 1 u svaki, lijeva = stack
-	// ravnomjerno podijeljen. Samo jedan slot = obican klik na njega.
-
-	bool bDragActive = false;
-	bool bDragRight = false;
-	int32 DragPressSlot = -1;
-	TArray<int32> DragSlots;
-
-	/** Slot moze primiti drag: aktivan, nije output, prazan ili isti tip koji nije pun */
-	bool CanDragInto(int32 SlotIndex) const;
-
-	/** Koliko svaki drag slot dobiva (paralelno s DragSlots) i koliko ostaje u ruci */
-	void ComputeDragAmounts(TArray<int32>& OutAmounts, int32& OutRemaining) const;
-
-	/** Prikaz rasporeda u slotovima i cursor slotu dok tipka jos nije otpustena */
+	/** Prikaz rasporeda povlacenja u slotovima i cursor slotu dok tipka jos nije otpustena */
 	void ApplyDragPreview();
-
-	/** Tipka otpustena: rasporedi iteme (ili obican klik ako je slot samo jedan) */
-	void FinishDrag();
 
 	UInventorySlotWidget* FindSlotWidget(int32 SlotIndex) const;
 
@@ -134,6 +116,6 @@ private:
 	/** Lijevi pritisak: je li ovo drugi klik dvostrukog klika (i zapamti ovaj) */
 	bool RegisterLeftClick(int32 SlotIndex);
 
-	/** Shift+dvostruki klik: quick-move svaki slot s LastQuickMovedType u istom dijelu inventara */
+	/** Shift+dvostruki klik (AbstractContainerScreen.mouseReleased): quick-move svaki slot s LastQuickMovedType u istom dijelu */
 	void QuickMoveAllOfType(int32 ClickedSlot);
 };

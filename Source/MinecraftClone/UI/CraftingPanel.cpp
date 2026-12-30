@@ -1,5 +1,6 @@
 #include "CraftingPanel.h"
 #include "InventorySlotWidget.h"
+#include "ContainerMenu.h"
 #include "InventoryComponent.h"
 #include "Components/UniformGridPanel.h"
 #include "Components/UniformGridSlot.h"
@@ -22,7 +23,7 @@ void UCraftingPanel::CreateSlots()
 	const int32 InputCount = GridSize * GridSize;
 	for (int32 i = 0; i < InputCount; i++)
 	{
-		UInventorySlotWidget* SlotWidget = CreateSlotWidget(UInventoryComponent::CraftingInputStartIndex + i);
+		UInventorySlotWidget* SlotWidget = CreateSlotWidget(FContainerMenu::CraftingInputStartIndex + i);
 		if (SlotWidget)
 		{
 			UUniformGridSlot* GridSlot = CraftingGrid->AddChildToUniformGrid(SlotWidget, i / GridSize, i % GridSize);
@@ -38,7 +39,7 @@ void UCraftingPanel::CreateSlots()
 	// Output slot
 	OutputBox->ClearChildren();
 
-	OutputSlotWidget = CreateSlotWidget(UInventoryComponent::CraftingOutputIndex);
+	OutputSlotWidget = CreateSlotWidget(FContainerMenu::CraftingOutputIndex);
 	if (OutputSlotWidget)
 	{
 		UHorizontalBoxSlot* BoxSlot = OutputBox->AddChildToHorizontalBox(OutputSlotWidget);
@@ -50,25 +51,20 @@ void UCraftingPanel::CreateSlots()
 	}
 }
 
-void UCraftingPanel::Refresh(const UInventoryComponent* InventoryComp)
+void UCraftingPanel::Refresh(const FContainerMenu& Menu)
 {
-	if (!InventoryComp)
-	{
-		return;
-	}
-
 	for (int32 i = 0; i < InputSlotWidgets.Num(); i++)
 	{
 		if (InputSlotWidgets[i])
 		{
-			const FInventorySlot SlotData = InventoryComp->GetSlot(UInventoryComponent::CraftingInputStartIndex + i);
+			const FInventorySlot SlotData = Menu.GetSlot(FContainerMenu::CraftingInputStartIndex + i);
 			InputSlotWidgets[i]->SetSlotData(SlotData.ItemType, SlotData.Quantity);
 		}
 	}
 
 	if (OutputSlotWidget)
 	{
-		const FInventorySlot SlotData = InventoryComp->GetSlot(UInventoryComponent::CraftingOutputIndex);
+		const FInventorySlot SlotData = Menu.GetSlot(FContainerMenu::CraftingOutputIndex);
 		OutputSlotWidget->SetSlotData(SlotData.ItemType, SlotData.Quantity);
 	}
 }

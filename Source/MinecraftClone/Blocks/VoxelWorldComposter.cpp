@@ -16,9 +16,6 @@ namespace BSP = BlockStateProperties;
 
 namespace
 {
-	/** ComposterBlock.LEVEL: 0-7 puni se, 8 = spremno (READY) */
-	constexpr int32 GComposterFullLevel = 7;
-
 	/** RandomSource.nextGaussian (Marsaglia, kao java.util.Random) */
 	double ComposterGaussian(FRandomStream& Random)
 	{
@@ -75,7 +72,7 @@ void AVoxelWorld::PlayComposterFill(const FIntVector& Pos, bool bSuccess)
 	// plus 1/32. Cestice COMPOSTER (HappyVillagerProvider s trajanjem 3 + nextInt(5)) od kuta celije + 0.1875 do
 	// + 0.8125 vodoravno i od sadrzaja do vrha bloka; brzina nextGaussian * 0.02 po osi
 	const FBlockDefinition* Def = Registry ? Registry->GetBlockDefinition(GetBlockTypeAt(Pos)) : nullptr;
-	const int32 Level = Def ? FMath::Min(ComposterLevel(*Def, GetBlockStateAt(Pos)), GComposterFullLevel) : 0;
+	const int32 Level = Def ? FMath::Min(ComposterLevel(*Def, GetBlockStateAt(Pos)), ComposterFullLevel) : 0;
 	const double Height = FMath::Clamp(1 + Level * 2, 2, 16) / 16.0 + 0.03125;
 	for (int32 Index = 0; Index < 10; Index++)
 	{

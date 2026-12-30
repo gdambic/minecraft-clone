@@ -1,4 +1,5 @@
 #include "MaceComponent.h"
+#include "MinecraftCloneSettings.h"
 #include "FirstPersonCharacter.h"
 #include "FirstPersonArmComponent.h"
 #include "CreatureBase.h"
@@ -147,8 +148,7 @@ void UMaceComponent::CreateVisuals()
 {
 	USceneComponent* Root = OwnerCharacter->GetRootComponent();
 	// M_EntityColor prima svjetlo baklje (parametar Color kao Unrealov materijal kocke, koji ostaje rezerva)
-	UMaterialInterface* BaseMaterial = LoadObject<UMaterialInterface>(nullptr,
-		TEXT("/Game/Blocks/Materials/M_EntityColor.M_EntityColor"));
+	UMaterialInterface* BaseMaterial = UMinecraftCloneSettings::Load(GetDefault<UMinecraftCloneSettings>()->EntityColorMaterial);
 	if (!BaseMaterial)
 	{
 		BaseMaterial = LoadObject<UMaterialInterface>(nullptr,
@@ -827,7 +827,7 @@ void UMaceComponent::HitCreature(ACreatureBase* Target)
 
 	const float Damage = BaseDamage * 0.5f * DamageMult;
 	const float Knockback = UCombatLibrary::BaseKnockbackStrength * KnockbackMult;
-	const bool bKilled = Target->TakeDamage(Damage);
+	const bool bKilled = Target->Hurt(FDamageSource::PlayerAttack(OwnerCharacter), Damage);
 	LastHitTick.Add(Target, TickCount);
 
 	if (UFirstPersonArmComponent* Arm = OwnerCharacter->FindComponentByClass<UFirstPersonArmComponent>())

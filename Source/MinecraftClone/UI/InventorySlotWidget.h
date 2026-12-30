@@ -126,11 +126,9 @@ public:
 
 	/**
 	 * Dohvaća podatke o itemu iz BlockRegistry-ja (izvor: Content/Data/Items.json).
-	 * @param ItemType - tip itema
-	 * @return FItemDefinition struktura s podacima
+	 * @return definicija predmeta; nullptr ako je registar nema
 	 */
-	UFUNCTION(Category = "Inventory Slot")
-	FItemDefinition GetItemData(EItemType ItemType) const;
+	const FItemDefinition* GetItemData(EItemType ItemType) const;
 
 	// ==================== Stanje slota ====================
 

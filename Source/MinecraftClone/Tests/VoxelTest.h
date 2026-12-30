@@ -16,6 +16,7 @@
 
 class AVoxelWorld;
 class AFirstPersonCharacter;
+class AFirstPersonPlayerController;
 class UBlockRegistry;
 struct FInventorySlot;
 
@@ -54,6 +55,12 @@ protected:
 
 	/** BlockBehaviour.useItemOn bloka na Pos s jednim predmetom Item u ruci (skare na bundevi); true = SUCCESS */
 	bool BlockUseItemOn(const FIntVector& Pos, EItemType Item, const FIntVector& Face, const FVector& Look);
+
+	/** Igrac desnim klikom praznom rukom na blok na Pos (useItemOn, pa useWithoutItem); prozor otvara njegov kontroler */
+	bool PlayerUseBlock(const FIntVector& Pos);
+
+	/** Kontroler igraca (prozori) */
+	AFirstPersonPlayerController* GetPlayerController() const;
 
 	/** Pozove Fn nakon Delay sekundi ako svijet jos postoji; test zivi dok se ne izvrsi zadnji zakazani poziv */
 	void Schedule(float Delay, TFunction<void()> Fn);

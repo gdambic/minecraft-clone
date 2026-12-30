@@ -1,4 +1,5 @@
 #include "InventorySlotWidget.h"
+#include "ItemRenderCache.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 #include "Components/Border.h"
@@ -93,30 +94,30 @@ void UInventorySlotWidget::SetSlotData(EItemType ItemType, int32 Quantity)
 	else
 	{
 		// Dohvati podatke o itemu (naziv za tooltip)
-		FItemDefinition Data = GetItemData(ItemType);
+		const FItemDefinition* Data = GetItemData(ItemType);
 
 		UpdateIconVisual(ItemType);
 		UpdateQuantityVisual(Quantity);
-		UpdateTooltip(Data);
+		UpdateTooltip(Data ? *Data : FItemDefinition());
 	}
 }
 
 UTexture2D* UInventorySlotWidget::GetItemIcon(EItemType ItemType) const
 {
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
-	return Registry ? Registry->GetItemIconTexture(ItemType) : nullptr;
+	UItemRenderCache* RenderCache = UItemRenderCache::Get(this);
+	return RenderCache ? RenderCache->GetItemIconTexture(ItemType) : nullptr;
 }
 
-FItemDefinition UInventorySlotWidget::GetItemData(EItemType ItemType) const
+const FItemDefinition* UInventorySlotWidget::GetItemData(EItemType ItemType) const
 {
-	UBlockRegistry* Registry = UBlockRegistry::Get(this);
+	const UBlockRegistry* Registry = UBlockRegistry::Get(this);
 	if (!Registry)
 	{
 		UE_LOG(LogVoxelUI, Warning, TEXT("UInventorySlotWidget::GetItemData - BlockRegistry not available!"));
-		return FItemDefinition();
+		return nullptr;
 	}
 
-	return Registry->GetItemDefinitionCopy(ItemType);
+	return Registry->GetItemDefinition(ItemType);
 }
 
 void UInventorySlotWidget::UpdateIconVisual(EItemType ItemType)

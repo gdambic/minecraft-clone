@@ -28,7 +28,7 @@ public:
 	virtual bool Initialize() override;
 
 	/** Naslov prozora: ime bloka (Furnace, Blast Furnace, Smoker) */
-	void SetTitle(const FText& Title);
+	virtual void SetTitle(const FText& Title) override;
 
 protected:
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;

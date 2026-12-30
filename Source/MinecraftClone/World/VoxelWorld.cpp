@@ -1,4 +1,5 @@
 #include "VoxelWorld.h"
+#include "MinecraftCloneSettings.h"
 #include "VoxelInstancedMesh.h"
 #include "Block.h"
 #include "ItemDrop.h"
@@ -533,7 +534,8 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 	// sortirano po enum vrijednosti (TMap redoslijed nije garantiran)
 	if (Registry)
 	{
-		TArray<FBlockDefinition> Definitions = Registry->GetAllBlockDefinitions();
+		TArray<FBlockDefinition> Definitions;
+		Registry->GetBlocks().GetAll().GenerateValueArray(Definitions);
 		Definitions.Sort([](const FBlockDefinition& A, const FBlockDefinition& B)
 		{
 			return (uint16)A.BlockType < (uint16)B.BlockType;
@@ -2918,9 +2920,9 @@ TArray<EBlockType> AVoxelWorld::GetPlaceableBlockTypes() const
 
 	if (Registry)
 	{
-		TArray<FBlockDefinition> AllBlocks = Registry->GetAllBlockDefinitions();
-		for (const FBlockDefinition& BlockDef : AllBlocks)
+		for (const TPair<EBlockType, FBlockDefinition>& BlockEntry : Registry->GetBlocks().GetAll())
 		{
+			const FBlockDefinition& BlockDef = BlockEntry.Value;
 			// Blok se može postaviti ako ima PlaceableFromItem definiran
 			if (BlockDef.PlaceableFromItem != EItemType::None)
 			{
@@ -3227,7 +3229,7 @@ void AVoxelWorld::BuildBlockAssetCache()
 		return;
 	}
 
-	const TArray<FBlockDefinition> AllBlocks = Registry->GetAllBlockDefinitions();
+	const TMap<EBlockType, FBlockDefinition>& AllBlocks = Registry->GetBlocks().GetAll();
 	BindStateCache(Registry->GetStateCache());
 
 	const double Start = FPlatformTime::Seconds();
@@ -3243,8 +3245,9 @@ void AVoxelWorld::BuildBlockAssetCache()
 
 	int32 Resolved = 0;
 	int32 Failed = 0;
-	for (const FBlockDefinition& Def : AllBlocks)
+	for (const TPair<EBlockType, FBlockDefinition>& BlockEntry : AllBlocks)
 	{
+		const FBlockDefinition& Def = BlockEntry.Value;
 		FBlockAssets Assets;
 		Assets.Material = Cast<UMaterialInterface>(Def.Material.TryLoad());
 		if (Def.Model.IsValid())
@@ -3284,8 +3287,7 @@ void AVoxelWorld::BuildBlockAssetCache()
 	}
 
 	// Jacina svjetla blokova u materijalima (Scripts/build_block_materials.py)
-	BlockLightCollection = LoadObject<UMaterialParameterCollection>(nullptr,
-		TEXT("/Game/Blocks/Materials/MPC_BlockLight.MPC_BlockLight"));
+	BlockLightCollection = GetDefault<UMinecraftCloneSettings>()->BlockLightCollection.LoadSynchronous();
 	if (!BlockLightCollection)
 	{
 		UE_LOG(LogVoxelWorld, Error, TEXT("VoxelWorld: nema MPC_BlockLight - pokreni Tools > MinecraftClone > Build Block Materials"));
@@ -3390,6 +3392,7 @@ const FBlockAssets& AVoxelWorld::GetBlockAssets(EBlockType Type, const FBlockDef
 
 void AVoxelWorld::SpawnEnemies()
 {
+	const TSubclassOf<ACreatureBase> ZombieClass = GetCreatureClass(TEXT("zombie"));
 	if (!ZombieClass)
 	{
 		return;

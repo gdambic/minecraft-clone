@@ -16,11 +16,6 @@
 #include "VoxelWorld.h"
 #include "InventoryComponent.h"
 #include "FirstPersonPlayerController.h"
-#include "InventoryScreenWidget.h"
-#include "FurnaceScreenWidget.h"
-#include "ContainerScreenWidget.h"
-#include "StonecutterScreenWidget.h"
-#include "SignEditScreenWidget.h"
 #include "Blueprint/UserWidget.h"
 #include "CreatureBase.h"
 #include "MobBase.h"
@@ -123,6 +118,18 @@ AFirstPersonCharacter::AFirstPersonCharacter(const FObjectInitializer& ObjectIni
 
 	// Svjetlo baklje na ruci, predmetu u ruci i buzdovanu: svjetlina celije u kojoj su igracu oci
 	CreateDefaultSubobject<UBlockLightReceiverComponent>(TEXT("BlockLightReceiver"));
+}
+
+bool AFirstPersonCharacter::Hurt(const FDamageSource& Source, float Amount)
+{
+	if (Health <= 0.0f || GetWorld()->GetTimeSeconds() - LastHurtTime < HurtImmunityTime)
+	{
+		return false;
+	}
+	LastHurtTime = GetWorld()->GetTimeSeconds();
+	Health = FMath::Max(Health - Amount, 0.0f);
+	UE_LOG(LogMinecraftClone, Log, TEXT("igrac: steta %.1f (vrsta %d), zdravlje %.1f od %.1f"), Amount, (int32)Source.Type, Health, MaxHealth);
+	return false;
 }
 
 void AFirstPersonCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -432,55 +439,12 @@ void AFirstPersonCharacter::BeginPlay()
 		FirstPersonArmComponent->SetHeldItem(InitialItem);
 	}
 
-	// Ekrani su u vlasnistvu C++-a: kreiraju se jednom, skriveni, a
-	// OpenScreen/CloseCurrentScreen im pale/gase vidljivost
-	InventoryScreen = CreateScreen(InventoryScreenClass);
-	CraftingTableScreen = CreateScreen(CraftingTableScreenClass);
-	FurnaceScreen = CreateScreen(UFurnaceScreenWidget::StaticClass());
-	ContainerScreen = CreateScreen(UContainerScreenWidget::StaticClass());
-	StonecutterScreen = CreateScreen(UStonecutterScreenWidget::StaticClass());
-
 	if (FirstPersonCameraComponent)
 	{
 		BaseFieldOfView = FirstPersonCameraComponent->FieldOfView;
 	}
 
 	Super::BeginPlay();
-}
-
-UInventoryScreenWidget* AFirstPersonCharacter::CreateScreen(TSubclassOf<UInventoryScreenWidget> ScreenClass)
-{
-	if (!ScreenClass)
-	{
-		return nullptr;
-	}
-
-	APlayerController* PC = Cast<APlayerController>(GetController());
-	if (!PC)
-	{
-		return nullptr;
-	}
-
-	UInventoryScreenWidget* Screen = CreateWidget<UInventoryScreenWidget>(PC, ScreenClass);
-	if (Screen)
-	{
-		Screen->AddToViewport();
-		Screen->InitializeScreen();
-	}
-	return Screen;
-}
-
-UInventoryScreenWidget* AFirstPersonCharacter::GetScreenWidget(EOpenScreen Screen) const
-{
-	switch (Screen)
-	{
-	case EOpenScreen::Inventory:     return InventoryScreen;
-	case EOpenScreen::CraftingTable: return CraftingTableScreen;
-	case EOpenScreen::Furnace:       return FurnaceScreen;
-	case EOpenScreen::Container:     return ContainerScreen;
-	case EOpenScreen::Stonecutter:   return StonecutterScreen;
-	default:                         return nullptr;
-	}
 }
 
 void AFirstPersonCharacter::SpawnStartingItemDrops()
@@ -539,7 +503,6 @@ void AFirstPersonCharacter::Tick(float DeltaTime)
 	{
 		AddMovementInput(FVector::UpVector, 1.f);
 	}
-	TickOpenScreenSafety();
 
 	// Kopanje: komponenta zna cilj (UpdateBlockLookAt) i drzi li se tipka
 	// (StartAttack/StopAttack); promjena itema u ruci resetira progres.
@@ -791,37 +754,9 @@ void AFirstPersonCharacter::StartUseItem()
 
 bool AFirstPersonCharacter::UseItemOnFocusedBlock()
 {
-	// Prozor bloka (radni stol, pec, skrinja, rezac kamena) ima prednost; otvaranje iz ponasanja bloka ceka menue
-	if (TryInteractWithFocusedBlock())
-	{
-		return true;
-	}
-
-	// Znak (SignBlock.useItemOn, pa useWithoutItem): boja na tekst ili prozor za upis. Kao u
-	// ServerPlayerGameMode.useItemOn, igrac koji drzi Shift i predmet preskace blok i postavlja predmet.
-	{
-		const FInventorySlot HeldSlot = InventoryComponent->GetSlot(UInventoryComponent::HotbarStartIndex + SelectedItemIndex);
-		if (!(bDescendHeld && !HeldSlot.IsEmpty()))
-		{
-			bool bFront = true;
-			const FIntVector SignPos = CurrentlyLookedAtBlock->GridPosition;
-			const ESignUse Use = VoxelWorld->UseSignAt(SignPos, HeldSlot.IsEmpty() ? EItemType::None : HeldSlot.ItemType, GetActorLocation(), bFront);
-			if (Use == ESignUse::Applied)
-			{
-				InventoryComponent->SetSlot(UInventoryComponent::HotbarStartIndex + SelectedItemIndex,
-					HeldSlot.Quantity > 1 ? HeldSlot.ItemType : EItemType::None, HeldSlot.Quantity - 1);
-				return true;
-			}
-			if (Use == ESignUse::OpenEditor)
-			{
-				OpenSignEditor(SignPos, bFront);
-				return true;
-			}
-		}
-	}
-
-	// Blok pod nisanom (useItemOn, pa useWithoutItem): polica, gramofon, posuda, kompostiste, tegla, bundeva, zvono,
-	// poluga, gumb, vrata. Igrac koji drzi Shift i predmet preskace blok (isSecondaryUseActive)
+	// Blok pod nisanom (useItemOn, pa useWithoutItem): prozor bloka (radni stol, pec, skrinja, rezac kamena), znak,
+	// polica, gramofon, posuda, kompostiste, tegla, bundeva, zvono, poluga, gumb, vrata. Igrac koji drzi Shift i
+	// predmet preskace blok (isSecondaryUseActive)
 	const int32 HeldIndex = UInventoryComponent::HotbarStartIndex + SelectedItemIndex;
 	FInventorySlot Held = InventoryComponent->GetSlot(HeldIndex);
 	const auto StoreHeld = [this, HeldIndex](const FInventorySlot& Slot)
@@ -839,6 +774,7 @@ bool AFirstPersonCharacter::UseItemOnFocusedBlock()
 		BlockContext.HitLocation = (CurrentHitLocation - VoxelWorld->GetActorLocation()) / AVoxelWorld::BlockSize;
 		BlockContext.HitNormal = CurrentHitNormal;
 		BlockContext.Player = this;
+		BlockContext.MenuOpener = Cast<AFirstPersonPlayerController>(GetController());
 		const bool bUsed = VoxelWorld->UseBlock(CurrentlyLookedAtBlock->GridPosition, Held, BlockContext);
 		StoreHeld(Held);
 		if (bUsed)
@@ -872,7 +808,10 @@ bool AFirstPersonCharacter::UseItemOnFocusedBlock()
 	// SignItem.updateCustomBlockEntityTag: postavljen znak odmah otvara upis prednje strane
 	if (Result == EBlockUseResult::Success && Registry->CanItemBePlaced(UsedItem) && VoxelWorld->GetSignData(PlacedPos))
 	{
-		OpenSignEditor(PlacedPos, true);
+		if (AFirstPersonPlayerController* PC = Cast<AFirstPersonPlayerController>(GetController()))
+		{
+			PC->OpenTextEdit(PlacedPos, true);
+		}
 	}
 	return true;
 }
@@ -947,335 +886,9 @@ EBlockType AFirstPersonCharacter::GetSelectedBlockType() const
 
 void AFirstPersonCharacter::ToggleInventory()
 {
-	// E otvara inventar, ili zatvara bilo koji trenutno otvoreni ekran
-	if (CurrentOpenScreen == EOpenScreen::None)
+	if (AFirstPersonPlayerController* PC = Cast<AFirstPersonPlayerController>(GetController()))
 	{
-		OpenScreen(EOpenScreen::Inventory);
-	}
-	else
-	{
-		CloseCurrentScreen();
-	}
-}
-
-void AFirstPersonCharacter::OpenScreen(EOpenScreen Screen)
-{
-	// Prozor uzima desnu tipku: luk se opusti bez hica
-	if (BowComponent && Screen != EOpenScreen::None)
-	{
-		BowComponent->StopUsing();
-	}
-	if (Screen == EOpenScreen::None)
-	{
-		CloseCurrentScreen();
-		return;
-	}
-
-	if (CurrentOpenScreen != EOpenScreen::None)
-	{
-		CloseCurrentScreen();
-	}
-
-	CurrentOpenScreen = Screen;
-	bIsInventoryOpen = true;
-
-	// Aktivna velicina grida odreduje koje crafting slotove matcher i
-	// drag&drop smatraju vazecima (ekran stola ima 3x3 panel)
-	if (InventoryComponent)
-	{
-		InventoryComponent->SetActiveCraftingGridSize(Screen == EOpenScreen::CraftingTable ? 3 : 2);
-
-		// Polja peci postoje samo dok je njezin prozor otvoren
-		if (Screen == EOpenScreen::Furnace)
-		{
-			InventoryComponent->OpenFurnace(VoxelWorld, OpenCraftingTablePos);
-		}
-	}
-
-	if (UInventoryScreenWidget* Widget = GetScreenWidget(Screen))
-	{
-		Widget->RefreshAll();
-		Widget->SetVisibility(ESlateVisibility::Visible);
-	}
-
-	ApplyScreenInputMode(true);
-	OnInventoryToggled.Broadcast(true);
-}
-
-void AFirstPersonCharacter::CloseCurrentScreen()
-{
-	if (CurrentOpenScreen == EOpenScreen::None)
-	{
-		return;
-	}
-
-	const EOpenScreen ClosedScreen = CurrentOpenScreen;
-
-	// Prozor znaka sprema tekst pri svakom zatvaranju (AbstractSignEditScreen.removed -> onDone)
-	if (ClosedScreen == EOpenScreen::SignEdit && SignEditScreen)
-	{
-		SignEditScreen->Commit();
-		SignEditScreen->RemoveFromParent();
-		SignEditScreen = nullptr;
-	}
-
-	if (InventoryComponent)
-	{
-		// Redoslijed je bitan: held item prvo (dok je njegov originalni slot
-		// jos aktivan), pa tek onda povrat/smanjenje crafting grida
-		InventoryComponent->ReturnHeldItem();
-		InventoryComponent->CloseFurnace();
-		if (ClosedScreen == EOpenScreen::Container && VoxelWorld)
-		{
-			VoxelWorld->StopOpenContainer(OpenContainerPositions);
-			OpenContainerPositions.Reset();
-		}
-
-		if (ClosedScreen == EOpenScreen::CraftingTable)
-		{
-			// Interno vraca iteme iz 3x3 grida u inventar prije smanjenja
-			InventoryComponent->SetActiveCraftingGridSize(2);
-		}
-		else
-		{
-			// Minecraft semantika i za osobni 2x2: itemi iz grida natrag u inventar
-			InventoryComponent->ReturnCraftingInputToInventory();
-		}
-	}
-
-	if (UInventoryScreenWidget* Widget = GetScreenWidget(ClosedScreen))
-	{
-		Widget->SetVisibility(ESlateVisibility::Collapsed);
-	}
-
-	ApplyScreenInputMode(false);
-
-	CurrentOpenScreen = EOpenScreen::None;
-	bIsInventoryOpen = false;
-
-	OnInventoryToggled.Broadcast(false);
-}
-
-void AFirstPersonCharacter::ApplyScreenInputMode(bool bUIMode)
-{
-	AFirstPersonPlayerController* PC = Cast<AFirstPersonPlayerController>(GetController());
-	if (!PC)
-	{
-		return;
-	}
-
-	// Swap IMC-ove kroz PlayerController
-	PC->SetInventoryInputMode(bUIMode);
-
-	if (bUIMode)
-	{
-		// Pokaži kursor i omogući UI interakciju
-		PC->SetShowMouseCursor(true);
-		FInputModeGameAndUI InputMode;
-		InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-		InputMode.SetHideCursorDuringCapture(false);
-		PC->SetInputMode(InputMode);
-	}
-	else
-	{
-		// Sakrij kursor i vrati na game-only input
-		PC->SetShowMouseCursor(false);
-		PC->SetInputMode(FInputModeGameOnly());
-	}
-}
-
-bool AFirstPersonCharacter::TryInteractWithFocusedBlock()
-{
-	if (!IsValid(CurrentlyLookedAtBlock))
-	{
-		return false;
-	}
-
-	if (!Registry)
-	{
-		return false;
-	}
-
-	const FBlockDefinition* Def = Registry->GetBlockDefinition(CurrentlyLookedAtBlock->BlockType);
-	if (!Def)
-	{
-		return false;
-	}
-
-	// ServerPlayerGameMode.useItemOn: igrac koji drzi Shift i predmet preskace blok i postavlja predmet
-	if (bDescendHeld && InventoryComponent
-		&& !InventoryComponent->GetSlot(UInventoryComponent::HotbarStartIndex + SelectedItemIndex).IsEmpty())
-	{
-		return false;
-	}
-
-	switch (Def->Interaction)
-	{
-	case EBlockInteraction::CraftingTable:
-		OpenCraftingTablePos = CurrentlyLookedAtBlock->GridPosition;
-		OpenScreen(EOpenScreen::CraftingTable);
-		UE_LOG(LogMinecraftClone, Log, TEXT("Interact: CraftingTable na (%d,%d,%d)"),
-			OpenCraftingTablePos.X, OpenCraftingTablePos.Y, OpenCraftingTablePos.Z);
-		return true;
-
-	case EBlockInteraction::Furnace:
-		// Pec, visoka pec ili dimilica: isti prozor s imenom bloka (container.blast_furnace, container.smoker)
-		OpenCraftingTablePos = CurrentlyLookedAtBlock->GridPosition;
-		OpenContainerType = CurrentlyLookedAtBlock->BlockType;
-		OpenScreen(EOpenScreen::Furnace);
-		if (UFurnaceScreenWidget* Screen = Cast<UFurnaceScreenWidget>(FurnaceScreen))
-		{
-			Screen->SetTitle(Def->DisplayName);
-		}
-		UE_LOG(LogMinecraftClone, Log, TEXT("Interact: Furnace na (%d,%d,%d)"),
-			OpenCraftingTablePos.X, OpenCraftingTablePos.Y, OpenCraftingTablePos.Z);
-		return true;
-
-	case EBlockInteraction::Container:
-		return OpenContainerAt(CurrentlyLookedAtBlock->GridPosition);
-
-	case EBlockInteraction::Stonecutter:
-		return OpenStonecutterAt(CurrentlyLookedAtBlock->GridPosition);
-
-	default:
-		return false;
-	}
-}
-
-bool AFirstPersonCharacter::OpenContainerAt(const FIntVector& Pos)
-{
-	const EBlockType Type = VoxelWorld ? VoxelWorld->GetBlockTypeAt(Pos) : EBlockType::Air;
-	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (!Def || Def->Interaction != EBlockInteraction::Container)
-	{
-		return false;
-	}
-	TArray<FIntVector> Positions;
-	if (!VoxelWorld->GetContainerPositions(Pos, Positions))
-	{
-		UE_LOG(LogMinecraftClone, Log, TEXT("Interact: skrinja na (%d,%d,%d) je blokirana"), Pos.X, Pos.Y, Pos.Z);
-		return true;
-	}
-	OpenCraftingTablePos = Pos;
-	OpenContainerType = Type;
-	// OpenScreen zatvara prethodni ekran (i njegov spremnik), pa se ovaj spremnik otvara tek nakon njega
-	OpenScreen(EOpenScreen::Container);
-	OpenContainerPositions = Positions;
-	if (InventoryComponent)
-	{
-		InventoryComponent->OpenContainer(VoxelWorld, OpenContainerPositions);
-	}
-	VoxelWorld->StartOpenContainer(OpenContainerPositions);
-	if (UContainerScreenWidget* Screen = Cast<UContainerScreenWidget>(ContainerScreen))
-	{
-		// container.chestDouble, container.chest, container.barrel (en_us)
-		Screen->SetTitle(Positions.Num() > 1 ? FText::FromString(TEXT("Large Chest")) : Def->DisplayName);
-		Screen->RefreshAll();
-	}
-	UE_LOG(LogMinecraftClone, Log, TEXT("Interact: spremnik na (%d,%d,%d), polja %d"), Pos.X, Pos.Y, Pos.Z,
-		InventoryComponent ? InventoryComponent->GetOpenContainerSlotCount() : 0);
-	return true;
-}
-
-bool AFirstPersonCharacter::OpenStonecutterAt(const FIntVector& Pos)
-{
-	const EBlockType Type = VoxelWorld ? VoxelWorld->GetBlockTypeAt(Pos) : EBlockType::Air;
-	const FBlockDefinition* Def = Registry && Type != EBlockType::Air ? Registry->GetBlockDefinition(Type) : nullptr;
-	if (!Def || Def->Interaction != EBlockInteraction::Stonecutter)
-	{
-		return false;
-	}
-	OpenCraftingTablePos = Pos;
-	OpenContainerType = Type;
-	// OpenScreen zatvara prethodni ekran (i vraca ulaz prethodnog rezaca), pa se polja otvaraju tek nakon njega
-	OpenScreen(EOpenScreen::Stonecutter);
-	if (InventoryComponent)
-	{
-		InventoryComponent->OpenStonecutter(VoxelWorld, Pos);
-	}
-	if (StonecutterScreen)
-	{
-		StonecutterScreen->RefreshAll();
-	}
-	UE_LOG(LogMinecraftClone, Log, TEXT("Interact: rezac kamena na (%d,%d,%d)"), Pos.X, Pos.Y, Pos.Z);
-	return true;
-}
-
-void AFirstPersonCharacter::OpenSignEditor(const FIntVector& Pos, bool bFront)
-{
-	APlayerController* PC = Cast<APlayerController>(GetController());
-	if (!PC || !VoxelWorld)
-	{
-		return;
-	}
-	if (CurrentOpenScreen != EOpenScreen::None)
-	{
-		CloseCurrentScreen();
-	}
-
-	SignEditScreen = CreateWidget<USignEditScreenWidget>(PC, USignEditScreenWidget::StaticClass());
-	if (!SignEditScreen)
-	{
-		return;
-	}
-	SignEditScreen->Open(VoxelWorld, Pos, bFront);
-	SignEditScreen->OnCloseRequested.BindUObject(this, &AFirstPersonCharacter::CloseCurrentScreen);
-	SignEditScreen->AddToViewport(10);
-	OpenCraftingTablePos = Pos;
-	CurrentOpenScreen = EOpenScreen::SignEdit;
-	bIsInventoryOpen = true;
-
-	ApplyScreenInputMode(true);
-	// Tipkovnica ide samo prozoru: slova ne smiju pomicati igraca
-	FInputModeUIOnly InputMode;
-	InputMode.SetWidgetToFocus(SignEditScreen->TakeWidget());
-	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-	PC->SetInputMode(InputMode);
-	OnInventoryToggled.Broadcast(true);
-	UE_LOG(LogMinecraftClone, Log, TEXT("Interact: znak na (%d,%d,%d), strana %s"), Pos.X, Pos.Y, Pos.Z, bFront ? TEXT("prednja") : TEXT("straznja"));
-}
-
-void AFirstPersonCharacter::TickOpenScreenSafety()
-{
-	// SignBlockEntity.playerIsTooFarAwayToEdit: oci dalje od bloka nego doseg interakcije (4.5) + 4
-	if (CurrentOpenScreen == EOpenScreen::SignEdit && VoxelWorld && FirstPersonCameraComponent)
-	{
-		const FVector Center = VoxelWorld->GridToWorld(OpenCraftingTablePos.X, OpenCraftingTablePos.Y, OpenCraftingTablePos.Z);
-		const FBox Cell(Center - FVector(VoxelConstants::BlockSize * 0.5f), Center + FVector(VoxelConstants::BlockSize * 0.5f));
-		if (FMath::Sqrt(Cell.ComputeSquaredDistanceToPoint(FirstPersonCameraComponent->GetComponentLocation())) >= 8.5f * VoxelConstants::BlockSize)
-		{
-			CloseCurrentScreen();
-		}
-		return;
-	}
-
-	if ((CurrentOpenScreen != EOpenScreen::CraftingTable && CurrentOpenScreen != EOpenScreen::Furnace
-		&& CurrentOpenScreen != EOpenScreen::Container && CurrentOpenScreen != EOpenScreen::Stonecutter) || !VoxelWorld)
-	{
-		return;
-	}
-
-	// Blok unisten (npr. izvana) -> zatvori ekran; dvostruka skrinja se zatvara i kad nestane druga polovica
-	const EBlockType Expected = CurrentOpenScreen == EOpenScreen::Furnace || CurrentOpenScreen == EOpenScreen::Container
-		|| CurrentOpenScreen == EOpenScreen::Stonecutter ? OpenContainerType : EBlockType::CraftingTable;
-	bool bGone = VoxelWorld->GetBlockTypeAt(OpenCraftingTablePos) != Expected;
-	for (const FIntVector& Pos : OpenContainerPositions)
-	{
-		bGone |= CurrentOpenScreen == EOpenScreen::Container && VoxelWorld->GetBlockTypeAt(Pos) != Expected;
-	}
-	if (bGone)
-	{
-		CloseCurrentScreen();
-		return;
-	}
-
-	// Igrac predaleko (knockback, pad) -> zatvori ekran
-	const FVector TableCenter = VoxelWorld->GridToWorld(
-		OpenCraftingTablePos.X, OpenCraftingTablePos.Y, OpenCraftingTablePos.Z)
-		+ FVector(VoxelConstants::BlockSize * 0.5f);
-	if (FVector::Dist(GetActorLocation(), TableCenter) > ScreenAutoCloseDistance)
-	{
-		CloseCurrentScreen();
+		PC->ToggleInventory();
 	}
 }
 
@@ -1367,7 +980,7 @@ void AFirstPersonCharacter::PerformMeleeAttack()
 	const float FinalDamage = Damage * DamageMultiplier;
 
 	// Apply damage
-	const bool bKilled = Target->TakeDamage(FinalDamage);
+	const bool bKilled = Target->Hurt(FDamageSource::PlayerAttack(this), FinalDamage);
 
 	// Play hit sound on successful hit
 	if (FirstPersonArmComponent)

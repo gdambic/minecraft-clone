@@ -1,4 +1,5 @@
 #include "ShelfItemsActor.h"
+#include "ItemRenderCache.h"
 #include "BlockDefinition.h"
 #include "BlockLightReceiverComponent.h"
 #include "BlockRegistry.h"
@@ -61,9 +62,10 @@ void AShelfItemsActor::SetSlotItem(int32 Slot, EItemType Item, const FVector& Lo
 	// ShelfRenderer predmet centrira po visini granica modela; ovdje su i ploca i kocka vec centrirane u ishodistu.
 	if (Def->Display.Type == TEXT("sprite"))
 	{
-		UTexture2D* Texture = Registry->GetItemIconTexture(Item);
-		UMaterialInterface* Material = Registry->GetItemSpriteMaterial();
-		const FItemExtrudedMeshData* MeshData = Registry->GetItemExtrudedMesh(Item);
+		UItemRenderCache* RenderCache = UItemRenderCache::Get(this);
+		UTexture2D* Texture = RenderCache ? RenderCache->GetItemIconTexture(Item) : nullptr;
+		UMaterialInterface* Material = RenderCache ? RenderCache->GetItemSpriteMaterial() : nullptr;
+		const FItemExtrudedMeshData* MeshData = RenderCache ? RenderCache->GetItemExtrudedMesh(Item) : nullptr;
 		if (Texture && Material && MeshData)
 		{
 			UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(Material, this);

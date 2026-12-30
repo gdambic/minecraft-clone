@@ -1,4 +1,5 @@
 #include "BlockCrackComponent.h"
+#include "MinecraftCloneSettings.h"
 #include "MinecraftClone.h"
 #include "VoxelChunk.h"
 #include "Components/StaticMeshComponent.h"
@@ -11,7 +12,6 @@
 namespace
 {
 	const TCHAR* GCrackMeshPath = TEXT("/Engine/BasicShapes/Cube.Cube");
-	const TCHAR* GCrackMaterialPath = TEXT("/Game/Blocks/Crack/M_BlockCrack.M_BlockCrack");
 
 	const FName CrackTextureParam(TEXT("CrackTexture"));
 	const FName CrackOpacityParam(TEXT("CrackOpacity"));
@@ -44,10 +44,11 @@ bool UBlockCrackComponent::EnsureAssets()
 	bAssetsTried = true;
 
 	CubeMesh = LoadObject<UStaticMesh>(nullptr, GCrackMeshPath);
-	CrackMaterial = LoadObject<UMaterialInterface>(nullptr, GCrackMaterialPath);
+	const UMinecraftCloneSettings* Settings = GetDefault<UMinecraftCloneSettings>();
+	CrackMaterial = Settings->BlockCrackMaterial.LoadSynchronous();
 	for (int32 Stage = 0; Stage < NumStages; ++Stage)
 	{
-		StageTextures.Add(LoadObject<UTexture>(nullptr, *FString::Printf(TEXT("/Game/Blocks/Crack/T_DestroyStage_%d.T_DestroyStage_%d"), Stage, Stage)));
+		StageTextures.Add(Settings->BlockCrackStages.IsValidIndex(Stage) ? Settings->BlockCrackStages[Stage].LoadSynchronous() : nullptr);
 	}
 
 	bAssetsValid = CubeMesh && CrackMaterial && !StageTextures.Contains(nullptr);

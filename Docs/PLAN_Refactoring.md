@@ -1,6 +1,6 @@
 # Plan: refaktoriranje prema UE i OOP obrascima
 
-Status: u radu. Koraci 1-4 su pushani, korak 5 je napisan.
+Status: u radu. Koraci 1-9 su pushani, korak 10 je napisan.
 
 ## Cilj
 
@@ -377,11 +377,41 @@ preskoceno uz Shift i predmet), `UseOn` predmeta i na kraju `Use` u zrak.
 
 **Korak 10: menui i prozori.** Izrada, peć, škrinja i rezač kamena izlaze iz `UInventoryComponent` u podklase menua,
 a logika klika iz widgeta u osnovu menua. Stvaranje i otvaranje prozora prelazi iz lika u kontroler, s registrom
-ekrana po vrsti menua. Indeksi polja od 46 nadalje ostaju isti, pa se testovi koji ih koriste ne mijenjaju.
+ekrana po vrsti menua. Indeksi polja od 46 nadalje ostaju isti, pa se testovi koji ih koriste ne mijenjaju. Pri izvedbi:
+osnova je `FContainerMenu` u `Inventory/ContainerMenu.h` (polja igraca i prozora pod jednim indeksom, predmet u ruci,
+klik, razdioba povlacenjem, dvoklik skupljanja, Shift+klik kroz `QuickMoveStack` podklase i zatvaranje `Removed`), a
+podklase su `FInventoryMenu` i `FCraftingMenu` sa zajednickom mrezom u `FAbstractCraftingMenu`, `FFurnaceMenu`,
+`FChestMenu` i `FStonecutterMenu`. Menu do svijeta dolazi kroz `IVoxelLevelAccessor` preko subsystema, a skrinja se
+drzi otvorenom od konstruktora menua do zatvaranja, kao Minecraftov `ChestMenu`. `UInventoryComponent` ima samo 36
+polja. Widget dobije menu pri otvaranju i salje mu klikove; mjerenje dvoklika i Shift+dvoklik ostali su u widgetu, kao
+u `AbstractContainerScreen`. Prozor otvara ponasanje bloka iz `UseWithoutItem` preko sucelja `IMenuOpener` iz konteksta
+klika: radni stol i rezac kamena dobili su ponasanja `CraftingTable` i `Stonecutter`, a polje `interaction` i
+`EBlockInteraction` su obrisani. Znak je presao u `FSignBlock` (boja u `UseItemOn`, prozor za upis u `UseWithoutItem`).
+`AFirstPersonPlayerController` je `IMenuOpener`: drzi registar ekrana po `EMenuType`, ekrane inventara i radnog stola
+nalazi po putanji WBP-a (u koraku 11 prelaze u postavke), prebacuje unos i zatvara prozor kad `StillValid` padne ili
+igrac ode dalje od 5 blokova. Udaljenost dvostruke skrinje mjeri se od desne polovice, a ne od kliknute. Novi raspored
+unity builda otkrio je tri definicije prepisane u dvije datoteke; spojene su (`ComposterFullLevel`,
+`VoxelConstants::TouchEpsilon`, smjerovi povijuse u `IsClimbableAt`).
 
 **Korak 11: registri, stvorenja i šteta.** `UBlockRegistry` se dijeli na kataloge i predmemoriju za prikaz, putanje
 asseta prelaze u `UDeveloperSettings`. Uvodi se registar vrsta stvorenja iz podataka, a `GetCreatureClass` i podaci
-jajeta čitaju iz njega. `TakeDamage(float)` postaje `Hurt` s `DamageSource`.
+jajeta čitaju iz njega. `TakeDamage(float)` postaje `Hurt` s `DamageSource`. Pri izvedbi: registar je fasada
+nad katalozima `FBlockCatalog` (definicije, oznake, veze s predmetima, tegle, bakar), `FItemCatalog` (definicije,
+oznake predmeta, kompostiranje), `FSoundCatalog` (sound grupe, zvučni događaji, zvukovi desnog klika i učitani
+zvukovi), `FBiomeCatalog`, `FLootTableCatalog` i `FEntityTypeCatalog`. Učitavanje je ostalo u registru, koji je
+prijatelj kataloga; česti upiti su metode registra, a cijeli katalog daju `GetBlocks()`, `GetItems()` i ostali.
+Kopije `GetAllBlockDefinitions`, `GetItemDefinitionCopy`, `GetAllItemDefinitions`, `GetBlockDefinitionCopy` i
+`GetBiomeCopy` su obrisane; nijedan Blueprint ih nije zvao. Ikone, materijal bloka za ruku, materijal slike,
+ekstrudirani meshevi i slike strijela su u subsystemu `UItemRenderCache`. Fiksne putanje (klase prozora, font i gumbi
+znaka, materijal slike, zvuk pokupljanja, materijal entiteta, attenuation, MPC svjetla, pukotine, tekst znaka,
+čestice, pucketanje peći) su u `UMinecraftCloneSettings` (Project Settings > Game > MinecraftClone); kontroler više
+nema svojstva klasa ekrana. Putanje po konvenciji imena (`T_Item_<ime>`, sličice prozora, materijali iz
+`Blocks.json`) ostale su u kodu. Vrste stvorenja čitaju se iz `Generated/Entities.json` (dimenzije i kategorija iz
+jara, piše ih `build_block_data.py`) i `Entities.json` (klasa u igri); jaje nosi samo vrstu, stvorenje svoju vrstu
+(`EntityTypeId`), a tablica plijena je `entities/<id>`. `ZombieClass` na svijetu je obrisan, a `MobSpawns` ostaje
+popis prirodnog stvaranja. Šteta ide kroz sučelje `IHurtable::Hurt(FDamageSource, iznos)`; izvor ima vrstu
+(`player_attack`, `mob_attack`, `arrow`, `generic`), uzrok i izravni entitet. Igrač ima zdravlje i `Hurt`, ali ga
+zombi još ne udara i nema smrti (korisnik izabrao; BACKLOG 0j).
 
 **Korak 12: ostatak `AVoxelWorld`.** Nakon koraka 7 i 8 u klasi ostaje jezgra. Dijeli se na zasebne klase u
 vlasništvu svijeta: pohrana chunkova i izmjena, streaming, vizuali (ISM, odsječci podzemlja, ploha mora), svjetlo

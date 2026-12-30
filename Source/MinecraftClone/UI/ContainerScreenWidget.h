@@ -24,7 +24,7 @@ public:
 	virtual bool Initialize() override;
 
 	/** Naslov prozora (Minecraftov container.chest, container.chestDouble, container.barrel) */
-	void SetTitle(const FText& Title);
+	virtual void SetTitle(const FText& Title) override;
 
 	/** Broj redova koji se trenutno prikazuju (za testove) */
 	int32 GetShownRows() const { return ShownRows; }

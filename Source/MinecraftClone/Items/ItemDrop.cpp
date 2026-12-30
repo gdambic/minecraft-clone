@@ -1,4 +1,6 @@
 #include "ItemDrop.h"
+#include "MinecraftCloneSettings.h"
+#include "ItemRenderCache.h"
 #include "VoxelWorldSubsystem.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SphereComponent.h"
@@ -26,9 +28,6 @@
 
 namespace
 {
-	/** Vanilla entity.item.pickup = random/pop (uvozi Scripts/import_pickup_sound.py) */
-	const TCHAR* GPickupSoundPath = TEXT("/Game/Audio/Items/Pickup_Pop.Pickup_Pop");
-
 	// Minecraft wiki (Item entity): glasnoca 0.2, pitch 1.6-3.4
 	constexpr float PickupSoundVolume = 0.2f;
 	constexpr float PickupSoundPitchMin = 1.6f;
@@ -320,7 +319,7 @@ void AItemDrop::TryPickup()
 		return;
 	}
 
-	if (USoundBase* Sound = LoadObject<USoundBase>(nullptr, GPickupSoundPath))
+	if (USoundBase* Sound = GetDefault<UMinecraftCloneSettings>()->PickupSound.LoadSynchronous())
 	{
 		UBlockRegistry* Registry = UBlockRegistry::Get(this);
 		UGameplayStatics::PlaySoundAtLocation(this, Sound, GetActorLocation(), PickupSoundVolume,
@@ -329,7 +328,7 @@ void AItemDrop::TryPickup()
 	}
 	else
 	{
-		UE_LOG(LogVoxelInventory, Warning, TEXT("ItemDrop: nema pickup zvuka %s"), GPickupSoundPath);
+		UE_LOG(LogVoxelInventory, Warning, TEXT("ItemDrop: nema pickup zvuka %s"), *GetDefault<UMinecraftCloneSettings>()->PickupSound.ToString());
 	}
 
 	UE_LOG(LogMinecraftClone, Log, TEXT("[PICKUP] %s pokupljen nakon %.2f s, udaljenost %.0f"),
@@ -390,14 +389,15 @@ void AItemDrop::InitializeFromRegistry(EItemType Type)
 	// mesh (Minecraft stil), fallback uspravni quad ako ekstruzija ne uspije
 	if (ItemDef->Display.Type == TEXT("sprite") && MeshComponent)
 	{
-		UTexture2D* SpriteTexture = Registry->GetItemIconTexture(Type);
-		UMaterialInterface* SpriteMaterial = Registry->GetItemSpriteMaterial();
+		UItemRenderCache* RenderCache = UItemRenderCache::Get(this);
+		UTexture2D* SpriteTexture = RenderCache ? RenderCache->GetItemIconTexture(Type) : nullptr;
+		UMaterialInterface* SpriteMaterial = RenderCache ? RenderCache->GetItemSpriteMaterial() : nullptr;
 		if (SpriteTexture && SpriteMaterial)
 		{
 			UMaterialInstanceDynamic* SpriteMID = UMaterialInstanceDynamic::Create(SpriteMaterial, this);
 			SpriteMID->SetTextureParameterValue(TEXT("SpriteTexture"), SpriteTexture);
 
-			const FItemExtrudedMeshData* MeshData = Registry->GetItemExtrudedMesh(Type);
+			const FItemExtrudedMeshData* MeshData = RenderCache->GetItemExtrudedMesh(Type);
 			if (MeshData && ExtrudedMeshComponent)
 			{
 				ExtrudedMeshComponent->CreateMeshSection(0, MeshData->Vertices,

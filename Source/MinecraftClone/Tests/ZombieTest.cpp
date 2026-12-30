@@ -150,7 +150,7 @@ void FZombieTest::Begin()
 		{
 			return;
 		}
-		Zombie->TakeDamage(2.0f);
+		Zombie->Hurt(FDamageSource::Generic(), 2.0f);
 		SampleLoop(TEXT("ozljeda"), 1.0f, SampleStep);
 	});
 
@@ -160,7 +160,7 @@ void FZombieTest::Begin()
 		{
 			return;
 		}
-		Zombie->TakeDamage(1000.0f);
+		Zombie->Hurt(FDamageSource::Generic(), 1000.0f);
 		SampleLoop(TEXT("smrt"), 1.2f, 0.1f);
 
 		Schedule(1.5f, [this]()
