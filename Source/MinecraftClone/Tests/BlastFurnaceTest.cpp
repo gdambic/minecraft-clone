@@ -110,6 +110,7 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 			{ EItemType::RawIron, ECookingRecipeType::Blasting, EItemType::IronIngot, 100 },
 			{ EItemType::RawCopper, ECookingRecipeType::Blasting, EItemType::CopperIngot, 100 },
 			{ EItemType::RawGold, ECookingRecipeType::Blasting, EItemType::GoldIngot, 100 },
+			{ EItemType::RawTin, ECookingRecipeType::Blasting, EItemType::TinIngot, 100 },
 			{ EItemType::Porkchop, ECookingRecipeType::Smoking, EItemType::CookedPorkchop, 100 },
 			{ EItemType::Mutton, ECookingRecipeType::Smoking, EItemType::CookedMutton, 100 },
 			{ EItemType::Porkchop, ECookingRecipeType::Smelting, EItemType::CookedPorkchop, 200 },
@@ -138,9 +139,10 @@ float FBlastFurnaceTest::Run(const TArray<FString>& Args)
 		{
 			Counts[(int32)Recipe.Type]++;
 		}
-		// Visoka pec: sirovo zeljezo, bakar i zlato, od koraka 8 zeljezni alati u grumen, od dijela 9b bakreni alati u grumen
-		Check(Wrong == 0 && Counts[1] == 5 && Counts[2] == 2,
-			FString::Printf(TEXT("recepti taljenja po vrsti: provjereno %d, krivih %d (0)%s; recepata pec %d, visoka pec %d (5), dimilica %d (2)"),
+		// Visoka pec: sirovo zeljezo, bakar i zlato, od koraka 8 zeljezni alati u grumen, od dijela 9b bakreni alati u grumen,
+		// od luka (Docs/PLAN_Bow.md) sirovi kositar
+		Check(Wrong == 0 && Counts[1] == 6 && Counts[2] == 2,
+			FString::Printf(TEXT("recepti taljenja po vrsti: provjereno %d, krivih %d (0)%s; recepata pec %d, visoka pec %d (6), dimilica %d (2)"),
 				(int32)UE_ARRAY_COUNT(Cases), Wrong, *Detail, Counts[0], Counts[1], Counts[2]));
 	}
 

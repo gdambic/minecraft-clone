@@ -141,11 +141,11 @@ namespace
 	}
 }
 
-FUndergroundConfig FUndergroundConfig::Load()
+FUndergroundConfig FUndergroundConfig::Load(const FString& RelativePath)
 {
 	FUndergroundConfig Config;
 
-	const FString FullPath = FPaths::ProjectContentDir() / TEXT("Data") / TEXT("WorldGen") / TEXT("Underground.json");
+	const FString FullPath = FPaths::ProjectContentDir() / TEXT("Data") / RelativePath;
 	FString JsonString;
 	TSharedPtr<FJsonObject> Root;
 	if (!FFileHelper::LoadFileToString(JsonString, *FullPath))

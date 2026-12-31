@@ -366,6 +366,26 @@ Ljestve i penjanje provjerava `voxel.climbtest` (počinje 4 s nakon starta, kad 
 tlu): postavljanje, penjanje 235.2 UU/s, spuštanje 300 UU/s, Shift 0, otpadanje bez zida;
 `[CLIMB] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
 
+Putovanje među svjetovima provjerava `voxel.traveltest` (Docs/PLAN_Stargate.md): u glavnoj mapi iskopa blok, postavi
+škrinju i označi inventar, otvori svijet World2 (`/Game/Worlds/Lvl_World2`) i provjeri preneseni inventar i nasumično
+pojavljivanje na kopnu unutar granica, pa se vrati i provjeri da su izmjene ostale; `[TRAVEL] test GOTOVO: neuspjelih
+provjera 0 -> OK` = prolaz. Ručno: `voxel.travel <svijet|/Game/put/mape>`. Proces se nakon testa sam ugasi.
+
+Granice konačnog svijeta provjerava `voxel.boundstest`, pokrenut s `-VoxelWorld=World2` (JSON svijeta iz
+`Content/Data/Worlds/`, Docs/PLAN_Stargate.md): granice i seed iz JSON-a, nijedan chunk izvan granica, prazni stupci izvan
+granica, vizual odrezane stijene, odbijeno postavljanje i igrač koji stane uz nevidljiv zid; `[BOUNDS] test GOTOVO:
+neuspjelih provjera 0 -> OK` = prolaz. Proces se nakon testa sam ugasi.
+
+Vrata Stargatea provjerava `voxel.stargatetest` (Docs/PLAN_Stargate.md): 64 Stargateuma u hotbaru, prsten 5×5 u obje osi
+(15. blok ne aktivira, 16. aktivira), gašenje slomljenim prstenom i blokom u otvoru, prsten od kamena i polegnut prsten,
+faze prikaza (`AStargateEffectActor`: chevroni svakih 0.5 s, kawoosh od 4.0 s, horizont ustaljen nakon 5.2 s, prije toga
+prolazak ne vodi nikamo; gašenje uvuče horizont u 0.6 s),
+prolazak pokraj prstena i kroz otvor u World2, preneseni inventar, dolazna vrata s praznim otvorom, igrač ispred njih okrenut
+od vrata, granice, prolazak kroz dolazna vrata (ne vodi nikamo) i lom bloka prstena. `[STARGATE] vrata aktivna/ugasena` i
+`igrac prosao kroz vrata` bilježe vrata i u igri, a `[STARGATE] vrata (...): biranje/kawoosh/horizont ustaljen/gasenje`
+faze prikaza (materijale gradi Tools > MinecraftClone > Build Stargate Materials); `[STARGATE] test GOTOVO: neuspjelih provjera 0 -> OK` = prolaz. Proces se
+nakon testa sam ugasi.
+
 Knockback se mjeri komandom `voxel.kbtest [jacina...]` (default `0.4 0.9`
 blokova/tick): odbaci stvorenje najbliže igraču i u log ispiše `[KB]` linije s
 jačinom, brzinom i dometom pri doskoku. U headless runu (`-ExecCmds="voxel.kbtest"`)
@@ -388,6 +408,8 @@ proces se nakon testova sam ugasi da se log flusha.
 | `UVoxelWaterComponent` | More: ploha i navigacija mora po chunku, pogled ispod vode, kutija za plivanje, `[WATER]` dijagnostika |
 | `UBlockParticleComponent` | Čestice blokova (Minecraftov ParticleEngine): gibanje i prikaz; koji blok ih ispušta odlučuje `animateTick` svijeta |
 | `UBlockEntityRenderDispatcher` | Prikaz sadržaja blokova (`Blocks/BlockEntityRenderers.h`): renderer po vrsti (znak, polica, stvaratelj, škrinja, zvono, posuda) |
+| `UWorldTravelSubsystem` | Putovanje među svjetovima (GameInstanceSubsystem, Docs/PLAN_Stargate.md): svaki svijet je zasebna mapa; prenosi inventar igrača i čuva izmijenjene chunkove i sadržaj blokova napuštenog svijeta po ključu mapa + JSON svijeta (`Travel`, `voxel.travel`) |
+| `UStargateComponent` | Vrata Stargatea na `AVoxelWorld` (Docs/PLAN_Stargate.md): prsten 5×5 od Stargateuma prepozna iz `NotifyNeighborsChanged`, gasi ga slomljen prsten ili blok u otvoru, prolazak središta igrača kroz otvor otvara svijet iz `StargateDestination`; dolazna vrata na mjestu pojavljivanja (`BuildArrivalGate`) |
 | `UVoxelWorldSubsystem` | Pristup svijetu: `UVoxelWorldSubsystem::GetVoxelWorld(this)` umjesto pretrage actora; `GetLevel` daje isti svijet kroz sučelje `IVoxelLevelAccessor`/`IVoxelLevelReader` (`VoxelLevel.h`, Minecraftovi LevelAccessor i LevelReader). Registar svijet dohvati jednom (`GetRegistry()`) |
 | `UBlockRegistry` | Podaci igre iz `Content/Data` (GameInstanceSubsystem): učita ih u kataloge `FBlockCatalog`, `FItemCatalog`, `FSoundCatalog`, `FBiomeCatalog`, `FLootTableCatalog` i `FEntityTypeCatalog` i fasada je nad njima (`GetBlockDefinition`, `GetItemDefinition`, `GetEntityType`...; cijeli katalog `GetBlocks()`, `GetItems()`...), sve po const referenci |
 | `UItemRenderCache` | Prikaz predmeta (GameInstanceSubsystem): ikona, materijal bloka za ruku, materijal slike, ekstrudirani meshevi, slike napinjanja i strijele u letu; svaki asset se učita jednom |
@@ -495,6 +517,9 @@ iz jara, čita `FVegetationGenerator::Build`. `layers`, `features`, `disks` i `g
 - Teksture peći, sličice njezinog prozora (`Content/UI/Furnace`), sličice prozora rezača kamena (`Content/UI/Stonecutter`) i zvuk vatre uvozi Tools > MinecraftClone > Import Furnace (`Scripts/import_furnace_assets.py`)
 - `Content/Data/Structures/` - nacrti građevina (paleta blokova sa stanjima + slojevi odozdo prema gore). Piše ih `python Scripts/grabcraft_import.py <adresa na grabcraft.com>`, koji skine JSON nacrta i prevede imena blokova tablicom `RULES`; nepoznato ime je greška i nacrt se ne zapisuje. Teksture blokova za građevine uvozi Tools > MinecraftClone > Import Structure Blocks (`Scripts/import_structure_blocks.py`); novi blok = enum, `Blocks.json`, redak u toj skripti i redak u `RULES` (Docs/PLAN_Structures.md)
 - `Content/Data/Generated/` - `Blocks.json`, `Items.json` i `BlockSounds.json` za blokove koje ruka ne piše: `python Scripts/build_block_data.py` (gotovi koraci su u popisu `STEPS` u skripti) ih napiše iz Minecraftovog registra i jara (uz to dopiše vrste na kraj `EBlockType`, `EItemType` i `EBlockSoundGroup`, prepiše cijelu mapu `Content/Data/Recipes` i upiše teksture u `Intermediate/MinecraftData/block_textures.json`). Uz to piše `ItemComponents.json` (ponašanje i komponente alata, oružja i atributa za sve predmete igre, i ručno pisane) i oznake alata u `BlockTags.json`. Skripte čitaju Minecraft 1.21.11 (`MINECRAFT_VERSION` u `minecraft_data.py`), ne najnoviju instaliranu verziju. Igra ih čita iza ručno pisanih datoteka. Teksture, materijale i ikone uvozi Tools > MinecraftClone > Import Block Textures (`Scripts/import_block_textures.py`), zvukove Import Block Sounds. Redoslijed: `minecraft_data.py`, `build_block_data.py`, `build_loot_tables.py`, build, uvoz u editoru
+- `Content/Data/Worlds/<ime>.json` - JSON svijeta (Docs/PLAN_Stargate.md): `map` (put mape svijeta; mapu iz JSON-a pravi
+`Scripts/create_world_maps.py`, headless `-run=pythonscript`, kao kopiju glavne mape), `spawn` (`"random"` = nasumično kopno unutar
+granica), `seed`, `bounds` (`"x"`/`"y"` kao [min, max]; bez osi = beskonačno), `underground`, `vegetation` i `generation` (svojstva `AVoxelWorld` po imenu); bira ga `WorldConfigName` u mapi ili `-VoxelWorld=<ime>`
 - `Content/Data/Entities.json` - vrste stvorenja (Minecraftov `EntityType`): id i klasa stvorenja u igri (Blueprint); dimenzije i kategoriju (`friendly`) iz jara piše `build_block_data.py` u `Generated/Entities.json` za vrste čija jaja igra ima. Tablica plijena vrste je `entities/<id>` (`lootTable` je mijenja). Stvorenje zna svoju vrstu (`ACreatureBase::EntityTypeId`), jaje nosi samo vrstu (`spawnEgg.entity`)
 - `Content/Data/LootTables/<id bloka>.json` - Minecraftove tablice plijena, prepisane iz jara nepromijenjene (`python Scripts/build_loot_tables.py`, nakon `python Scripts/minecraft_data.py`); tablicu bloka (i posuđenu, npr. zidna baklja ima tablicu baklje) čita iz `registry.json`. Blok bez tablice ispusti jedan `dropItemType` (Limestone); Bedrock ne ispusti ništa. Tablice stvorenja (`ENTITY_TABLES` u skripti, svinja i ovca, s tablicama na koje upućuju) su u `LootTables/Entities/<put>.json`; stvorenje ispusti tablicu svoje vrste (`ACreatureBase::GetLootTableId`) pri smrti
 - `Content/Data/Recipes/` - recepti, svi prevedeni iz jara (`build_block_data.py`; ručno se ne pišu) (JSON, file-per-recipe): izrada (`shaped`/`shapeless`; ključ je `"item"` ili popis `"items"` koji se smiju miješati; uzorak vrijedi i zrcalno, kao u Minecraftu) i taljenje (`"type": "smelting"`, datoteke `smelting_*.json`)

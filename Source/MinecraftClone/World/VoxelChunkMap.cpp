@@ -68,6 +68,11 @@ bool FVoxelChunkMap::AreNeighborsDataReady(const FIntPoint& Coord) const
 	};
 	for (const FIntPoint& Offset : Sides)
 	{
+		// Chunk izvan granica svijeta se ne ucitava; njegove celije su zrak
+		if (!GenParams.Bounds.IntersectsChunk(Coord + Offset))
+		{
+			continue;
+		}
 		const FVoxelChunk* Neighbor = Find(Coord + Offset);
 		if (!Neighbor || Neighbor->State == EChunkState::Generating)
 		{

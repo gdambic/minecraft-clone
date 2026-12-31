@@ -297,9 +297,9 @@ double FSimplexNoise::Sample(double X, double Y) const
 	return 70.0 * (SimplexCorner(Gradient0, X0, Y0) + SimplexCorner(Gradient1, X1, Y1) + SimplexCorner(Gradient2, X2, Y2));
 }
 
-TSharedPtr<const FVegetationGenData, ESPMode::ThreadSafe> FVegetationGenerator::Build(const UBlockRegistry* Registry)
+TSharedPtr<const FVegetationGenData, ESPMode::ThreadSafe> FVegetationGenerator::Build(const UBlockRegistry* Registry, const FString& RelativePath)
 {
-	const FString FullPath = FPaths::ProjectContentDir() / TEXT("Data") / TEXT("WorldGen") / TEXT("Vegetation.json");
+	const FString FullPath = FPaths::ProjectContentDir() / TEXT("Data") / RelativePath;
 	FString Text;
 	if (!Registry || !FFileHelper::LoadFileToString(Text, *FullPath))
 	{

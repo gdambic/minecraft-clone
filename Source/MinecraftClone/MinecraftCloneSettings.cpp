@@ -53,6 +53,11 @@ UMinecraftCloneSettings::UMinecraftCloneSettings()
 	{
 		FurnaceCrackleSounds.Add(TSoftObjectPtr<USoundBase>(AssetPath(FString::Printf(TEXT("/Game/Audio/Blocks/Furnace/Fire_Crackle%d"), Index))));
 	}
+
+	// Gradi ih Tools > MinecraftClone > Build Stargate Materials
+	StargateHorizonMaterial = TSoftObjectPtr<UMaterialInterface>(AssetPath(TEXT("/Game/Stargate/M_StargateHorizon")));
+	StargateKawooshMaterial = TSoftObjectPtr<UMaterialInterface>(AssetPath(TEXT("/Game/Stargate/M_StargateKawoosh")));
+	StargateChevronMaterial = TSoftObjectPtr<UMaterialInterface>(AssetPath(TEXT("/Game/Stargate/M_StargateChevron")));
 }
 
 void UMinecraftCloneSettings::ReportMissing(const FSoftObjectPath& Path)

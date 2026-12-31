@@ -109,8 +109,9 @@ struct FVegetationGenData
 class MINECRAFTCLONE_API FVegetationGenerator
 {
 public:
-	/** Ucita Vegetation.json i razrijesi vrste, stanja, biome i oslonce iz registryja. */
-	static TSharedPtr<const FVegetationGenData, ESPMode::ThreadSafe> Build(const UBlockRegistry* Registry);
+	/** Ucita Vegetation.json (RelativePath je u Content/Data) i razrijesi vrste, stanja, biome i oslonce iz registryja. */
+	static TSharedPtr<const FVegetationGenData, ESPMode::ThreadSafe> Build(const UBlockRegistry* Registry,
+		const FString& RelativePath = TEXT("WorldGen/Vegetation.json"));
 
 	/**
 	 * Postavi znacajke jedne faze (prije ili poslije stabala) u chunk Coord. OwnHeights = visina

@@ -12,6 +12,8 @@ Izvor je klijentski jar lokalne Minecraft instalacije:
     prebojani u boju materijala; konac i ostali sivi pikseli ostaju
   - kositar i bronca su Minecraftove slike bakra (ruda, deepslate ruda, sirovi bakar,
     poluga) kojima su obojeni pikseli prebojani u boju kositra ili bronce
+  - Stargateum (Docs/PLAN_Stargate.md) je Minecraftov isklesani crni kamen kojem je
+    svaki piksel prebojan u tamni plavosivi metal
 
 Prebojavanje cuva svjetlinu: najtamniji obojeni piksel slike dobije prvu boju palete,
 najsvjetliji zadnju, a ostali boju izmedu njih po svjetlini.
@@ -35,6 +37,8 @@ OUTPUT_DIR = os.path.join(PROJECT_DIR, "Resources", "Textures", "Custom")
 TIN = [(62, 66, 74), (118, 124, 134), (176, 182, 190), (222, 226, 232)]
 # Kositar na kamenu: svjetliji od kamena, inace se ruda ne bi vidjela
 TIN_ORE = [(96, 102, 114), (186, 194, 204), (236, 240, 246)]
+# Stargateum (Docs/PLAN_Stargate.md): tamni plavosivi metal
+NAQUADAH = [(24, 28, 38), (52, 60, 76), (92, 104, 124), (150, 164, 186)]
 BRONZE = [(70, 42, 16), (128, 80, 32), (182, 124, 54), (222, 170, 92)]
 GOLD = [(122, 78, 8), (190, 136, 18), (236, 194, 44), (252, 238, 130)]
 
@@ -48,7 +52,10 @@ SOURCES = {
     "raw_tin.png": ("item/raw_copper.png", TIN),
     "tin_ingot.png": ("item/copper_ingot.png", TIN),
     "bronze_ingot.png": ("item/copper_ingot.png", BRONZE),
+    "stargateum.png": ("block/chiseled_polished_blackstone.png", NAQUADAH),
 }
+# Slike kojima se prebojava svaki piksel, i sivi (crni kamen nema obojenih piksela)
+RECOLOR_ALL = {"stargateum.png"}
 for _material, _palette in (("tin", TIN), ("bronze", BRONZE), ("golden", GOLD)):
     SOURCES["%s_bow.png" % _material] = ("item/bow.png", _palette)
     for _stage in range(3):
@@ -72,15 +79,16 @@ def palette_color(palette, t):
     return tuple(int(round(a[c] + (b[c] - a[c]) * frac)) for c in range(3))
 
 
-def recolor(rgba, palette):
+def recolor(rgba, palette, every_pixel=False):
     pixels = [tuple(rgba[i:i + 4]) for i in range(0, len(rgba), 4)]
-    levels = [luminance(*p[:3]) for p in pixels if p[3] > 0 and is_colored(*p[:3])]
+    is_target = (lambda r, g, b: True) if every_pixel else is_colored
+    levels = [luminance(*p[:3]) for p in pixels if p[3] > 0 and is_target(*p[:3])]
     if not levels:
         return rgba
     low, high = min(levels), max(levels)
     out = bytearray()
     for r, g, b, a in pixels:
-        if a > 0 and is_colored(r, g, b):
+        if a > 0 and is_target(r, g, b):
             t = (luminance(r, g, b) - low) / (high - low) if high > low else 1.0
             out += bytes(palette_color(palette, t)) + bytes([a])
         else:
@@ -99,7 +107,7 @@ def main():
             continue
         width, height, rgba = png_util.decode_png(jar.read("assets/minecraft/textures/" + source))
         if palette:
-            rgba = recolor(rgba, palette)
+            rgba = recolor(rgba, palette, name in RECOLOR_ALL)
         with open(target, "wb") as handle:
             handle.write(png_util.encode_png(width, height, rgba))
         written += 1

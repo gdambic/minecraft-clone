@@ -625,5 +625,11 @@
     "displayName": "Feather",
     "showcase": true,
     "display": { "type": "sprite", "texture": "Feather" }
+  },
+  {
+    "itemType": "Stargateum",
+    "displayName": "Stargateum",
+    "material": "/Game/Blocks/Materials/MI_Stargateum.MI_Stargateum",
+    "display": { "type": "block", "block": "Stargateum" }
   }
 ]

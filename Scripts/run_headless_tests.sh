@@ -29,7 +29,7 @@ ALL_TESTS="soak torchtest furnacetest buildtest tooltest pickaxetest particletes
 	signtest signtexttest scaffoldtest groundtest leaftest planttest bonemealtest plantblocktest flatplanttest
 	caveplanttest chesttest blasttest stonecuttertest composttest shelftest spawnertest lanterntest coppertest
 	coppershapetest amethysttest slimetest belltest skulltest worldtest zombietest bowtest macetest flytest kbtest
-	swimtest mobwatertest"
+	swimtest mobwatertest boundstest traveltest stargatetest"
 TESTS="$*"
 if [ -z "$TESTS" ] || [ "$TESTS" = "all" ]; then
 	TESTS="$ALL_TESTS"
@@ -54,6 +54,9 @@ for t in $TESTS; do
 	if [ "$t" = "soak" ]; then
 		# Soak se ne gasi sam
 		run soak 240 -VoxelSoakTest
+	elif [ "$t" = "boundstest" ]; then
+		# Granice vrijede samo u konacnom svijetu (Content/Data/Worlds/World2.json)
+		run "$t" 180 -VoxelWorld=World2 "-ExecCmds=voxel.$t"
 	else
 		run "$t" 180 "-ExecCmds=voxel.$t"
 	fi

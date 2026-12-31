@@ -36,6 +36,7 @@ ITEM_TEXTURE_DIR = "/Game/Items/Textures"
 BLOCKS = {
     "tin_ore.png": "TinOre",
     "deepslate_tin_ore.png": "DeepslateTinOre",
+    "stargateum.png": "Stargateum",
 }
 
 # PNG -> ime teksture u ITEM_TEXTURE_DIR

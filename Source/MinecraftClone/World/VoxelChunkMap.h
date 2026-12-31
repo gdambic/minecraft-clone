@@ -57,6 +57,12 @@ public:
 	void Unload(const FIntPoint& Coord);
 
 	int32 NumRetained() const { return RetainedModifiedChunks.Num(); }
+
+	/** Sacuvani podaci izmijenjenih chunkova (putovanje u drugi svijet, Docs/PLAN_Stargate.md); mapa ostaje bez njih */
+	TMap<FIntPoint, FRetainedChunkData> TakeRetained() { return MoveTemp(RetainedModifiedChunks); }
+
+	/** Vrati sacuvane podatke iz prethodnog posjeta svijetu; vrijede za chunkove koji jos nisu ucitani */
+	void AddRetained(TMap<FIntPoint, FRetainedChunkData>&& Retained) { RetainedModifiedChunks.Append(MoveTemp(Retained)); }
 	bool IsRetained(const FIntPoint& Coord) const { return RetainedModifiedChunks.Contains(Coord); }
 
 	FChunkTable::TRangedForIterator begin() { return Chunks.begin(); }

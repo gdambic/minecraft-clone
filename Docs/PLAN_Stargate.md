@@ -1,6 +1,7 @@
 # Plan: Stargate i drugi svijet
 
-Status: plan, čeka razgovor. Nije implementirano.
+Status: sva četiri koraka su napisana i izmjerena (granice i JSON svijeta, nova mapa i putni subsystem, Stargateum i
+prijelaz, efekti aktivacije i horizonta). Izgled efekata čeka pregled u editoru. Povratak kroz vrata nije dio plana.
 
 ## Cilj
 
@@ -119,3 +120,99 @@ bez efekata. Na kraju efekti aktivacije i horizonta.
 ## Otvorena pitanja
 
 Nema otvorenih pitanja. Plan čeka potvrdu za početak rada.
+
+## Pri izvedbi
+
+**Prvi korak: granice i JSON svijeta (2026-12-30).** `AVoxelWorld` ima polje `WorldConfigName`, a argument naredbenog
+retka `-VoxelWorld=<ime>` ga zamijeni, pa se drugi svijet može isprobati u postojećoj mapi i prije nove mape. JSON
+(`Content/Data/Worlds/World2.json`) zadaje `seed`, `bounds` (`"x": [min, max]`, `"y": [min, max]`, os koje nema je
+beskonačna), `underground` i `vegetation` (putevi u `Content/Data`) i `generation`, u kojem su ključevi imena svojstava
+`AVoxelWorld` iz Details panela. Svojstvo se postavlja refleksijom, pa novo polje ne traži izmjenu učitavanja. Prvi drugi
+svijet ima granice X 0..99 i Y 0..9999 i seed 20261228.
+
+Granice (`FWorldBounds`, `World/WorldBounds.h`) su u parametrima generacije. Generator stupce izvan granica ostavi
+prazne i ne stavlja stabla kojima je deblo izvan njih. Streaming ne učitava chunk koji je cijeli izvan granica, a takav
+susjed se pri izgradnji vizuala broji kao gotov. Izvan granica visina terena i tla je ispod dna svijeta i nema mora, pa
+je cijela odrezana stijena na rubu izložena i ima vizuale. `PlaceBlockAt`, `PlaceItemAt` i `SetBlockData` odbijaju ćeliju
+izvan granica. Zidovi su četiri `UBoxComponent` profila BlockAll, od dna svijeta do 4096 blokova iznad stropa.
+
+Dropovi se gibaju samo okomito, pa ih zid ne treba zaustavljati. Strijela ne koristi fiziku nego mrežu blokova, pa kroz
+zid zasad proleti i nestane nakon 1200 tickova; to ostaje za korak s testom `voxel.stargatetest`.
+
+Test `voxel.boundstest` (pokreće ga `run_headless_tests.sh` s `-VoxelWorld=World2`) provjerava JSON, streaming, prazne
+stupce izvan granica i tlo na rubu, visine i more izvan granica, vizual odrezane stijene, postavljanje i igrača koji
+stane uz zid. CRC terena beskonačnog svijeta (`[BIOME]` u soaku) ostao je isti.
+
+**Drugi korak: nova mapa, putni subsystem i nasumično pojavljivanje (2026-12-30).** Mapu drugog svijeta,
+`/Game/Worlds/Lvl_World2`, pravi `Scripts/create_world_maps.py` (headless, `-run=pythonscript`) za svaki JSON svijeta
+s poljem `"map"`. Mapa je kopija glavne mape napravljena kao "nova mapa iz predloška", jer glavna mapa drži actore u
+zasebnim datotekama, a obična kopija paketa mape ih ne bi kopirala. Actoru svijeta u novoj mapi skripta upiše
+`WorldConfigName = World2`. Mapa koja već postoji se ne dira.
+
+JSON svijeta ima dva nova polja. `"map"` je put mape svijeta, a `"spawn": "random"` uključuje nasumično pojavljivanje.
+Nasumičan stupac bira se unutar granica, osam blokova od ruba, iz vremena a ne iz seeda, i mora biti kopno bez ulaza u
+špilju (isti uvjet koji glavni svijet koristi kad PlayerStart padne nad špilju). Bootstrap se generira oko tog stupca,
+a igrač se postavlja na tlo kao danas kod pomaka spawna na kopno.
+
+`UWorldTravelSubsystem` (GameInstanceSubsystem) vodi putovanje. `Travel` prima ime JSON-a svijeta ili put mape, spremi
+inventar (36 polja i odabrano polje trake), unloada svaki učitan chunk trenutnog svijeta istim putem kao kad chunk
+izađe iz radijusa i preuzme podatke izmijenjenih chunkova i sav sadržaj blokova. Zatim zatamni ekran pola sekunde i
+otvori mapu. Novi svijet na početku `BeginPlay` uzme svoje sačuvane izmjene, ako ih ima, a lik umjesto početnog
+inventara uzme preneseni. Izmjene se čuvaju po ključu mapa + JSON svijeta, pa se i povratak u glavnu mapu (konzolna
+komanda `voxel.travel /Game/ThirdPerson/Lvl_ThirdPerson`) vraća s iskopanim blokovima i škrinjama. Odgođeni tickovi
+blokova i doba dana se ne prenose; pri povratku teče novo vrijeme igre.
+
+Test `voxel.traveltest` počinje u glavnoj mapi: iskopa blok, postavi škrinju s pet ugljena, upiše oznaku u inventar i
+otvori World2. Tamo provjeri mapu i JSON, inventar polje po polje, pojavljivanje na kopnu unutar granica, 20 nasumičnih
+izbora (svi valjani i različiti) i da izvan granica nema učitanih chunkova. Zatim se vrati u glavnu mapu i provjeri
+iskopani blok, škrinju i njezin sadržaj. Test preživi promjenu mape jer ga drži delegat subsystema
+(`OnWorldEntered`), a headless proces gasi sam.
+
+**Treći korak: Stargateum, prsten i prijelaz bez efekata (2026-12-30).** Stargateum je blok i predmet na kraju
+`EBlockType` i `EItemType`, s unosima u ručno pisanim `Blocks.json` i `Items.json`. Kopa se 7.5 s rukom, traži krampu
+bilo kojeg materijala za plijen (oznaka `mineable/pickaxe` iz `GAME_TAG_MEMBERS` u `build_block_data.py`) i zvuči kao metal.
+Privremenu teksturu (`Resources/Textures/Custom/stargateum.png`) piše `make_custom_textures.py` iz Minecraftovog isklesanog
+crnog kamena prebojanog u tamni plavosivi metal, a uvozi je Import Custom Textures. Igrač na početku ima 64 komada u prvom
+slobodnom polju hotbara.
+
+Vrata vodi `UStargateComponent` na `AVoxelWorld`. Svaka promjena bloka prolazi kroz `NotifyNeighborsChanged`, pa
+komponenta tamo dobije položaj. Postavljen Stargateum provjeri 32 moguća prstena kroz sebe (16 mjesta na obodu, dvije osi).
+Promjena unutar prstena aktivnih vrata ponovi provjeru tih vrata i ugasi ih ako prsten više ne vrijedi. Ugašena vrata se
+ne pale sama kad se otvor isprazni; prsten se zatvara iznova postavljanjem bloka oboda, kao biranje u seriji.
+
+Prolazak se računa svaki frame kao odsječak od prošlog do sadašnjeg položaja središta igrača: ako siječe ravninu kroz
+središte prstena unutar otvora 3×3, putni subsystem otvara svijet iz svojstva `StargateDestination` (zadano `World2`).
+`World2.json` ga kroz `"generation"` postavlja na prazno, pa vrata sagrađena u drugom svijetu svijetle, ali ne vode nikamo.
+Putovanje kroz vrata subsystem pamti, a novi svijet nakon bootstrapa na stupcu pojavljivanja složi dolazna vrata u
+nasumičnoj osi. Donji red prstena zamijeni gornji blok tla, pa je otvor u razini tla i kroz njega se hoda bez skoka. Teren se
+uklanja iz otvora i iz dva bloka ispred i iza, od tla do vrha otvora. Igrač se pojavi dva bloka ispred vrata, okrenut od
+njih. Dolazna vrata su obični blokovi: krampa ih razbije, a prolazak kroz njih samo zapiše `[STARGATE]` liniju.
+
+Aktivna vrata ne preživljavaju promjenu mape: kad se igrač vrati u svijet (`voxel.travel`), prsten stoji u sačuvanim
+chunkovima, ali vrata se ponovo aktiviraju tek kad se blok oboda zamijeni. To ostaje za korak povratka.
+
+**Četvrti korak: efekti aktivacije i horizonta (2026-12-30).** Svaka aktivna vrata imaju svoj `AStargateEffectActor`
+(World/). Stvara ga `UStargateComponent` kad prepozna prsten, a vrijeme mu daje iz ticka svijeta, pa actor nema vlastiti
+tick. Chevroni su narančasti aditivni sjaj malo veći od bloka oboda, svaki s malim narančastim svjetlom; zaključavaju se
+svakih pola sekunde redom od gornjeg kuta niz jednu stranu, pa uz drugu, a gornji srednji posljednji. Pola sekunde nakon
+sedmog chevrona iz otvora izleti kawoosh (kugla rastegnuta do tri bloka ispred ravnine, brzo van i sporije natrag, 1.2 s)
+prema strani na kojoj je stajao igrač kad je zatvorio prsten. Horizont se pojavi s kawooshem i ostaje: ravnina 3×3 s
+plavom bojom koja se mreška u krugovima, i plavo svjetlo koje lagano treperi. Kroz vrata se prolazi tek kad je horizont
+ustaljen, 5.2 s nakon aktivacije; prolazak ranije samo zapiše `[STARGATE]` liniju. Pri gašenju se chevroni ugase odmah,
+a horizont se u 0.6 s uvuče prema sredini; vrata koja se još biraju nestanu odmah. Dolazna vrata imaju odmah ustaljen
+horizont, bez chevrona i kawoosha.
+
+Plan je predviđao svjetlo bloka za chevrone i horizont. Svjetlo blokova ima samo razinu, bez boje, i bilo bi upisano u
+podatke chunka, pa bi upaljeni chevroni ostali u sačuvanim chunkovima. Zato boju daju pravi UE point lighti bez sjene
+(materijali blokova su osvijetljeni). Materijale `M_StargateHorizon`, `M_StargateKawoosh` i `M_StargateChevron` u
+`/Game/Stargate` gradi Tools > MinecraftClone > Build Stargate Materials (`Scripts/build_stargate_materials.py`), a putevi
+su u Project Settings > Game > MinecraftClone > Stargate. Zvukovi su privremeni postojeći događaji: chevron
+`block.iron_trapdoor.close`, kawoosh `entity.arrow.shoot` niže visine, gašenje `block.iron_door.close`. Jačine svjetala
+i trajanja su konstante u `StargateEffectActor.h/.cpp`; boje, sjaj i mreškanje su parametri materijala.
+
+Test `voxel.stargatetest` provjerava početni inventar, prsten u obje osi (15. blok ne aktivira, 16. aktivira), gašenje
+slomljenim prstenom i blokom u otvoru, prsten od kamena i polegnut prsten, prolazak pokraj prstena, prolazak kroz otvor u
+World2, preneseni inventar, dolazna vrata s praznim prostorom, položaj i smjer igrača, granice, prolazak kroz dolazna vrata
+i lom bloka prstena. Uz to provjerava raspored faza, da prolazak dok se vrata biraju ne vodi nikamo, da se chevroni
+pale redom bez preskakanja, da kawoosh ide prema igraču i postoji zajedno s horizontom, da se horizont ustali na vrijeme,
+da se slomljenim prstenom uvuče i prikaz nestane i da dolazna vrata odmah imaju ustaljen horizont bez chevrona.

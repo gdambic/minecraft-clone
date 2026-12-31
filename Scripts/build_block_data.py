@@ -397,7 +397,7 @@ TOOL_RULE_TAGS = ("mineable/pickaxe", "mineable/axe", "mineable/shovel", "mineab
                   "incorrect_for_iron_tool", "incorrect_for_gold_tool", "incorrect_for_diamond_tool",
                   "incorrect_for_netherite_tool")
 GAME_TAG_MEMBERS = {
-    "mineable/pickaxe": ("Limestone", "TinOre", "DeepslateTinOre"),
+    "mineable/pickaxe": ("Limestone", "TinOre", "DeepslateTinOre", "Stargateum"),
     "needs_stone_tool": ("TinOre", "DeepslateTinOre"),
 }
 

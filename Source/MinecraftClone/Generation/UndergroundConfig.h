@@ -25,5 +25,6 @@ struct MINECRAFTCLONE_API FUndergroundConfig
 	/** "geodes" - ametistne geode, redom kojim se postavljaju */
 	TArray<FGeodeFeature> Geodes;
 
-	static FUndergroundConfig Load();
+	/** RelativePath je u Content/Data (JSON svijeta, Content/Data/Worlds, moze zadati drugu datoteku) */
+	static FUndergroundConfig Load(const FString& RelativePath = TEXT("WorldGen/Underground.json"));
 };

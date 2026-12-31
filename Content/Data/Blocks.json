@@ -995,5 +995,15 @@
     "soundGroup": "Stone",
     "displayName": "Deepslate Tin Ore",
     "material": "/Game/Blocks/Materials/MI_DeepslateTinOre.MI_DeepslateTinOre"
+  },
+  {
+    "blockType": "Stargateum",
+    "dropItemType": "Stargateum",
+    "placeableFromItem": "Stargateum",
+    "timeToDestroy": 7.5,
+    "requiresTool": true,
+    "soundGroup": "Metal",
+    "displayName": "Stargateum",
+    "material": "/Game/Blocks/Materials/MI_Stargateum.MI_Stargateum"
   }
 ]

@@ -22,7 +22,7 @@ void FVoxelChunkStreamer::CollectMissingData(const FVoxelChunkMap& Chunks, const
 		for (int32 DX = -DataRadius; DX <= DataRadius; DX++)
 		{
 			const FIntPoint Coord = PlayerChunk + FIntPoint(DX, DY);
-			if (!Chunks.Contains(Coord))
+			if (!Chunks.Contains(Coord) && Chunks.GetGenParams().Bounds.IntersectsChunk(Coord))
 			{
 				Out.Add(Coord);
 			}

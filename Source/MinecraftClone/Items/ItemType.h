@@ -769,5 +769,8 @@ enum class EItemType : uint16
 	BronzeBow,
 	GoldenBow,
 	Arrow,
-	Feather
+	Feather,
+
+	// Stargate (Docs/PLAN_Stargate.md): blok od kojeg se slaze prsten vrata
+	Stargateum
 };

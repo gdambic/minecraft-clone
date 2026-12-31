@@ -733,5 +733,8 @@ enum class EBlockType : uint16
 
 	// Kositar (Docs/PLAN_Bow.md): nije Minecraftov, ruda po uzoru na bakar
 	TinOre,
-	DeepslateTinOre
+	DeepslateTinOre,
+
+	// Stargate (Docs/PLAN_Stargate.md): nije Minecraftov; prsten 5x5 od njega su vrata u drugi svijet
+	Stargateum
 };

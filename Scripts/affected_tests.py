@@ -42,6 +42,12 @@ ALL = [
     'Content/Data/*', 'Config/*', '*.uproject', 'Content/*.umap', 'Content/ThirdPerson/*',
 ]
 
+# Asseti koje koristi samo dio testova (puni put)
+CONTENT = [
+    # Mape drugih svjetova (Docs/PLAN_Stargate.md, Scripts/create_world_maps.py)
+    (['Content/Worlds/*', 'Content/__ExternalActors__/Worlds/*'], ['traveltest', 'stargatetest']),
+]
+
 # Sto igra ne cita
 NONE = ['Docs/*', '*.md', 'Scripts/*', 'Resources/*', '.gitignore', 'Intermediate/*', 'Saved/*']
 
@@ -50,7 +56,7 @@ PLAYER = ['flytest', 'climbtest', 'slimetest', 'swimtest', 'scaffoldtest', 'stai
           'bowtest', 'cracktest', 'pickuptest']
 SCREENS = ['furnacetest', 'chesttest', 'stonecuttertest', 'blasttest', 'composttest', 'shelftest', 'pickaxetest',
            'tooltest', 'cubetest', 'bowtest']
-GENERATION = ['soak', 'cavetest', 'deeptest', 'worldtest', 'leaftest', 'planttest']
+GENERATION = ['soak', 'cavetest', 'deeptest', 'worldtest', 'leaftest', 'planttest', 'boundstest']
 MODELS = ['modeltest', 'shapetest', 'connecttest', 'stairtest', 'doortest', 'signtest', 'buildtest', 'skulltest',
           'belltest', 'chesttest']
 
@@ -93,7 +99,13 @@ SHARED = [
     # Sustavi izdvojeni iz AVoxelWorld (Docs/PLAN_Refactoring.md, korak 12)
     (['BlockParticleComponent.*'], ['particletest', 'furnacetest', 'blasttest', 'spawnertest', 'bonemealtest', 'flatplanttest',
       'composttest', 'coppertest', 'coppershapetest', 'shelftest', 'plantblocktest']),
-    (['VoxelChunkMap.*', 'VoxelChunkStreamer.*'], ['soak', 'flytest', 'deeptest', 'ticktest', 'worldtest', 'cavetest']),
+    (['VoxelChunkMap.*', 'VoxelChunkStreamer.*'], ['soak', 'flytest', 'deeptest', 'ticktest', 'worldtest', 'cavetest', 'boundstest']),
+    # Granice i JSON svijeta (Docs/PLAN_Stargate.md)
+    (['WorldBounds.h', 'VoxelWorldConfig.cpp'], ['soak', 'boundstest', 'traveltest', 'stargatetest']),
+    # Putovanje medu svjetovima i mape drugih svjetova (Docs/PLAN_Stargate.md)
+    (['WorldTravelSubsystem.*'], ['traveltest', 'stargatetest']),
+    # Vrata Stargatea
+    (['StargateComponent.*', 'StargateEffectActor.*', 'build_stargate_materials.py', 'Content/Stargate/*'], ['stargatetest']),
     (['BlockLightEngine.*'], ['torchtest', 'entitylighttest', 'lanterntest', 'furnacetest', 'deeptest', 'cubetest', 'caveplanttest']),
     (['BlockTickScheduler.*'], ['ticktest', 'composttest', 'caveplanttest', 'flatplanttest', 'groundtest', 'scaffoldtest']),
     (['VoxelWaterComponent.*'], ['soak', 'swimtest', 'mobwatertest', 'flytest', 'bowtest', 'spawnertest']),
@@ -193,6 +205,11 @@ def main():
     selected = set()
     for path in paths:
         if matches(path, NONE):
+            continue
+        content = [tests for patterns, tests in CONTENT if matches(path, patterns)]
+        if content:
+            # Prije ALL: fnmatchova * prelazi i preko /, pa bi Content/*.umap uhvatio i ove mape
+            selected.update(*content)
             continue
         if matches(path, ALL):
             print('all')

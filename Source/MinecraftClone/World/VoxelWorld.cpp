@@ -24,6 +24,8 @@
 #include "CreatureBase.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
+#include "WorldTravelSubsystem.h"
+#include "StargateComponent.h"
 #include "GameFramework/PawnMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "NavMesh/NavMeshBoundsVolume.h"
@@ -134,6 +136,7 @@ AVoxelWorld::AVoxelWorld()
 	CrackComponent = CreateDefaultSubobject<UBlockCrackComponent>(TEXT("BlockCracks"));
 	Particles = CreateDefaultSubobject<UBlockParticleComponent>(TEXT("BlockParticles"));
 	Water = CreateDefaultSubobject<UVoxelWaterComponent>(TEXT("Water"));
+	Stargates = CreateDefaultSubobject<UStargateComponent>(TEXT("Stargates"));
 
 	ChunkMap = MakePimpl<FVoxelChunkMap>();
 	Streamer = MakePimpl<FVoxelChunkStreamer>();
@@ -161,10 +164,22 @@ void AVoxelWorld::BeginPlay()
 	{
 		PerfRecorder.Start();
 	}
+	ApplyWorldConfig();
+	ImportTravelState();
 	Streamer->VisualRadius = VisualRadius;
 	GenerateWorld();
+	SpawnBoundaryWalls();
 	Water->SetupUnderwater();
 	RegisterGameTicks();
+	if (UWorldTravelSubsystem* Travel = UWorldTravelSubsystem::Get(this))
+	{
+		// Igrac je dosao kroz vrata: na mjestu pojavljivanja stoje aktivna dolazna vrata (Docs/PLAN_Stargate.md)
+		if (Travel->TakeArrivalByStargate())
+		{
+			Stargates->BuildArrivalGate(SpawnLandColumn);
+		}
+		Travel->OnWorldEntered.Broadcast(this);
+	}
 }
 
 void AVoxelWorld::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -213,6 +228,7 @@ void AVoxelWorld::Tick(float DeltaSeconds)
 		FScopedPerfMs Timer(Perf.WaterMs);
 		Water->UpdateFrame(DeltaSeconds);
 	}
+	Stargates->UpdateFrame(DeltaSeconds);
 	Perf.WorldTickMs += (float)((FPlatformTime::Seconds() - TickStart) * 1000.0);
 	RecordPerfFrame(DeltaSeconds);
 }
@@ -256,6 +272,10 @@ bool AVoxelWorld::SetBlockData(const FIntVector& GridPos, EBlockType Type, bool 
 		UE_LOG(LogVoxelWorld, Warning, TEXT("SetBlockData: Z=%d izvan svijeta (%d..%d)"), GridPos.Z, WorldMinZ, WorldMaxZ);
 		return false;
 	}
+	if (!WorldBounds.Contains(GridPos.X, GridPos.Y))
+	{
+		return false;
+	}
 
 	FVoxelChunk* Chunk = FindChunk(GridToChunk(GridPos));
 	if (!Chunk || Chunk->State != EChunkState::Applied)
@@ -284,6 +304,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 {
 	FChunkGenParams Params;
 	Params.WorldSeed = WorldSeed;
+	Params.Bounds = WorldBounds;
 	Params.NoiseOffsetX = NoiseOffsetX;
 	Params.NoiseOffsetY = NoiseOffsetY;
 	Params.NoiseScale = NoiseScale;
@@ -393,7 +414,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 	Params.TreeChancePerChunk = TreeChancePerChunk;
 
 	// Podzemlje: postavke iz Content/Data/WorldGen/Underground.json, noiseovi iz seeda
-	const FUndergroundConfig Underground = FUndergroundConfig::Load();
+	const FUndergroundConfig Underground = FUndergroundConfig::Load(UndergroundConfigPath);
 	Params.Caves = FCaveGenerator::Build(WorldSeed, SeaLevel, Underground.Caves);
 
 	TSharedPtr<FUndergroundGenData, ESPMode::ThreadSafe> UndergroundData = MakeShared<FUndergroundGenData, ESPMode::ThreadSafe>();
@@ -444,7 +465,7 @@ FChunkGenParams AVoxelWorld::MakeChunkGenParams() const
 	Params.Underground = UndergroundData;
 
 	// Biljke na povrsini: Content/Data/WorldGen/Vegetation.json (Scripts/build_vegetation_config.py)
-	Params.Vegetation = FVegetationGenerator::Build(Registry);
+	Params.Vegetation = FVegetationGenerator::Build(Registry, VegetationConfigPath);
 
 	// Showcase red za chunk (0,0) - po jedan blok svake definicije,
 	// sortirano po enum vrijednosti (TMap redoslijed nije garantiran)
@@ -586,8 +607,16 @@ void AVoxelWorld::GenerateWorld()
 		SpawnGrid = WorldToGrid(It->GetActorLocation());
 		break;
 	}
-	// PlayerStart u oceanu: kao Minecraft, igrac krece s najblizeg kopna
+	// Nasumicno pojavljivanje (Docs/PLAN_Stargate.md): stupac je vec kopno bez ulaza u spilju, pa provjere ispod prolaze
 	bSpawnMovedToLand = false;
+	FIntPoint RandomColumn;
+	if (bRandomSpawn && FindRandomSpawnColumn(RandomColumn))
+	{
+		SpawnGrid = FIntVector(RandomColumn.X, RandomColumn.Y, SpawnGrid.Z);
+		SpawnLandColumn = RandomColumn;
+		bSpawnMovedToLand = true;
+	}
+	// PlayerStart u oceanu: kao Minecraft, igrac krece s najblizeg kopna
 	if (!IsLandColumn(SpawnGrid.X, SpawnGrid.Y))
 	{
 		FIntPoint Land;
@@ -632,12 +661,16 @@ void AVoxelWorld::GenerateWorld()
 		}
 	}
 	SpawnCenterChunk = GridToChunk(SpawnGrid);
+	SpawnLandColumn = FIntPoint(SpawnGrid.X, SpawnGrid.Y);
 
 	for (int32 DY = -BootstrapRadius - 1; DY <= BootstrapRadius + 1; DY++)
 	{
 		for (int32 DX = -BootstrapRadius - 1; DX <= BootstrapRadius + 1; DX++)
 		{
-			LoadChunkData(SpawnCenterChunk + FIntPoint(DX, DY));
+			if (WorldBounds.IntersectsChunk(SpawnCenterChunk + FIntPoint(DX, DY)))
+			{
+				LoadChunkData(SpawnCenterChunk + FIntPoint(DX, DY));
+			}
 		}
 	}
 
@@ -899,7 +932,21 @@ void AVoxelWorld::UpdateStreaming()
 	if (!bPlayerPlacedOnSurface)
 	{
 		bPlayerPlacedOnSurface = true;
-		if (bSpawnMovedToLand)
+		FIntVector GateCell;
+		FIntVector GateFacing;
+		if (Stargates->GetArrivalPlacement(GateCell, GateFacing))
+		{
+			// Ispred dolaznih vrata, okrenut od njih (Docs/PLAN_Stargate.md)
+			Player->SetActorLocation(GridToWorld(GateCell.X, GateCell.Y, GetGroundHeightAt(GateCell.X, GateCell.Y) + 2),
+				false, nullptr, ETeleportType::TeleportPhysics);
+			const FRotator Facing(0.f, FVector(GateFacing).Rotation().Yaw, 0.f);
+			Player->SetActorRotation(Facing);
+			if (AController* Controller = Player->GetController())
+			{
+				Controller->SetControlRotation(Facing);
+			}
+		}
+		else if (bSpawnMovedToLand)
 		{
 			// Bootstrap je generiran oko kopna, a ne oko PlayerStarta u oceanu
 			Player->SetActorLocation(GridToWorld(SpawnLandColumn.X, SpawnLandColumn.Y,
@@ -1408,6 +1455,10 @@ void AVoxelWorld::NotifyBlockDestroyed(FIntVector GridPosition, EBlockType Destr
 
 int32 AVoxelWorld::GetTerrainHeightAt(int32 X, int32 Y) const
 {
+	if (!WorldBounds.Contains(X, Y))
+	{
+		return WorldMinZ - 1;   // izvan granica svijeta nema tla
+	}
 	return FChunkGenerator::GetTerrainHeight(ChunkMap->GetGenParams(), X, Y);
 }
 
@@ -1534,7 +1585,7 @@ bool AVoxelWorld::PlaceBlockAt(FIntVector GridPosition, EBlockType Type, uint16 
 {
 	PerfRecorder.AddEvent(TEXT("postavljanje"), FString::Printf(TEXT("%s (%d,%d,%d)"),
 		*StaticEnum<EBlockType>()->GetNameStringByValue((int64)Type), GridPosition.X, GridPosition.Y, GridPosition.Z));
-	if (!IsValidZ(GridPosition.Z))
+	if (!IsValidZ(GridPosition.Z) || !WorldBounds.Contains(GridPosition.X, GridPosition.Y))
 	{
 		return false;
 	}

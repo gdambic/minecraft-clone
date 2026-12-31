@@ -12,9 +12,11 @@
 #include "VoxelPerfRecorder.h"
 #include "VoxelConstants.h"
 #include "VoxelLevel.h"
+#include "WorldBounds.h"
 #include "VoxelWorld.generated.h"
 
 class UBlockRegistry;
+class UBoxComponent;
 class FBlockBehavior;
 struct FBlockReplaceContext;
 struct FBlockUseContext;
@@ -41,6 +43,7 @@ class UStaticMesh;
 class UPostProcessComponent;
 class USoundBase;
 class UVoxelWaterComponent;
+class UStargateComponent;
 class UVoxelChunkRenderer;
 class FVoxelChunkMap;
 struct FChunkGenParams;
@@ -50,6 +53,7 @@ class FBlockLightEngine;
 class FBlockTickScheduler;
 class UBlockEntityRenderDispatcher;
 struct FHitResult;
+struct FTravelWorldState;
 
 /** Jedan unos u spawn listi pasivnih mobova: koja klasa i koliko komada. */
 USTRUCT(BlueprintType)
@@ -87,6 +91,47 @@ public:
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World")
 	int32 SeaLevel;
+
+	/**
+	 * JSON svijeta u Content/Data/Worlds, ime bez nastavka (Docs/PLAN_Stargate.md): granice, seed, parametri generacije
+	 * i datoteke podzemlja i biljaka. Prazno = beskonacan svijet s vrijednostima iz Details panela. Argument naredbenog
+	 * retka -VoxelWorld=<ime> ga zamijeni (headless test drugog svijeta u istoj mapi).
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "World")
+	FString WorldConfigName;
+
+	/**
+	 * Svijet u koji vode vrata Stargatea sagradena u ovom svijetu (ime JSON-a iz Content/Data/Worlds ili put mape).
+	 * Prazno = vrata se aktiviraju, ali prolazak ne vodi nikamo. JSON svijeta ga mijenja kroz "generation".
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "World")
+	FString StargateDestination = TEXT("World2");
+
+	/** Vrata Stargatea u ovom svijetu (Docs/PLAN_Stargate.md) */
+	UStargateComponent* GetStargates() const { return Stargates; }
+
+	/** Granice svijeta iz JSON-a svijeta; bez JSON-a svijet je beskonacan */
+	const FWorldBounds& GetWorldBounds() const { return WorldBounds; }
+
+	/** Je li stupac unutar granica svijeta (beskonacan svijet: uvijek) */
+	bool IsInWorldBounds(int32 X, int32 Y) const { return WorldBounds.Contains(X, Y); }
+
+	// === PUTOVANJE (VoxelWorldConfig.cpp, UWorldTravelSubsystem, Docs/PLAN_Stargate.md) ===
+
+	/** Kljuc pod kojim putni subsystem cuva izmjene ovog svijeta: mapa i JSON svijeta */
+	FString GetTravelKey() const;
+
+	/**
+	 * Igrac odlazi u drugi svijet: svaki ucitan chunk se unloada kao kad izade iz radijusa (sadrzaj blokova se zatvori),
+	 * pa podaci izmijenjenih chunkova i sadrzaj blokova prelaze u State
+	 */
+	void ExportTravelState(FTravelWorldState& State);
+
+	/** Je li igrac postavljen na nasumicno mjesto ("spawn": "random" u JSON-u svijeta) */
+	bool HasRandomSpawn() const { return bRandomSpawn; }
+
+	/** Stupac na koji je igrac postavljen pri ulasku u svijet (nasumicno pojavljivanje ili kopno uz PlayerStart) */
+	FIntPoint GetSpawnColumn() const { return SpawnLandColumn; }
 
 	/** Velicina jednog bloka u UE jedinicama (VoxelConstants) */
 	static constexpr float BlockSize = VoxelConstants::BlockSize;
@@ -725,6 +770,7 @@ private:
 	// Testovi iz Tests/ koji provjeravaju unutrasnjost svijeta (Docs/PLAN_Refactoring.md, korak 2)
 	friend class FAmethystTest;
 	friend class FBellTest;
+	friend class FBoundsTest;
 	friend class FBlastFurnaceTest;
 	friend class FBoneMealTest;
 	friend class FBowTest;
@@ -755,9 +801,11 @@ private:
 	friend class FSlimeTest;
 	friend class FSpawnerTest;
 	friend class FStairTest;
+	friend class FStargateTest;
 	friend class FStonecutterTest;
 	friend class FSwimTest;
 	friend class FTickTest;
+	friend class FTravelTest;
 	friend class UVoxelChunkRenderer;
 	friend class FBlockEntityRenderer;
 	friend class FTorchTest;
@@ -794,6 +842,10 @@ private:
 	UPROPERTY()
 	TObjectPtr<UVoxelChunkRenderer> Renderer;
 
+	/** Vrata Stargatea: prepoznavanje prstena i prolazak kroz otvor (Docs/PLAN_Stargate.md) */
+	UPROPERTY(VisibleAnywhere, Category = "World|Stargate")
+	TObjectPtr<UStargateComponent> Stargates;
+
 	/** More: ploha, navigacija mora, pogled ispod vode i kutija za plivanje (Docs/PLAN_Water.md) */
 	UPROPERTY(VisibleAnywhere, Category = "World|Water")
 	TObjectPtr<UVoxelWaterComponent> Water;
@@ -811,6 +863,36 @@ private:
 
 	/** Snapshot parametara generacije - kopira se po vrijednosti u (buduci) worker task. */
 	FChunkGenParams MakeChunkGenParams() const;
+
+	/** Procita JSON svijeta (WorldConfigName ili -VoxelWorld=) i upise granice, seed i parametre generacije; prije GenerateWorld */
+	void ApplyWorldConfig();
+
+	/** Nevidljivi zidovi cijele visine svijeta na rubu granica: blokiraju igraca, stvorenja i dropove */
+	void SpawnBoundaryWalls();
+
+	/** Izmjene iz prethodnog posjeta ovom svijetu (putni subsystem); prije bootstrapa */
+	void ImportTravelState();
+
+	/**
+	 * Nasumican stupac kopna unutar granica, RandomSpawnMargin blokova od ruba, bez ulaza u spilju; izbor ne ovisi o
+	 * seedu, pa je mjesto pri svakom ulasku drukcije. false = nijedan od pokusaja nije kopno
+	 */
+	bool FindRandomSpawnColumn(FIntPoint& OutColumn) const;
+
+	/** Ime JSON-a svijeta koji je ucitan (WorldConfigName ili -VoxelWorld=); prazno = svijet iz Details panela */
+	FString LoadedWorldName;
+
+	/** "spawn": "random" u JSON-u svijeta: igrac se pojavljuje na nasumicnom kopnu umjesto na PlayerStartu */
+	bool bRandomSpawn = false;
+
+	FWorldBounds WorldBounds;
+
+	/** Datoteke podzemlja i biljaka u Content/Data; JSON svijeta ih moze zamijeniti */
+	FString UndergroundConfigPath = TEXT("WorldGen/Underground.json");
+	FString VegetationConfigPath = TEXT("WorldGen/Vegetation.json");
+
+	UPROPERTY()
+	TArray<TObjectPtr<UBoxComponent>> BoundaryWalls;
 
 	/**
 	 * Izgradi vizuale povrsine chunka (UVoxelChunkRenderer) i plohu mora; podaci moraju postojati, i susjedni.
@@ -935,7 +1017,10 @@ private:
 	float SurfaceSecondaryOffsetX = 0.f;
 	float SurfaceSecondaryOffsetY = 0.f;
 
-	/** Stupac kopna na koji se stavlja igrac kad PlayerStart padne u ocean; vrijedi uz bSpawnMovedToLand. */
+	/**
+	 * Stupac na kojem se igrac pojavljuje (PlayerStart ili kopno kad PlayerStart padne u ocean); igrac se na njega
+	 * premjesta uz bSpawnMovedToLand.
+	 */
 	FIntPoint SpawnLandColumn = FIntPoint::ZeroValue;
 	bool bSpawnMovedToLand = false;
 

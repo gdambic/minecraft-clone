@@ -21,6 +21,7 @@
 #include "MaceComponent.h"
 #include "BowComponent.h"
 #include "VoxelCharacterMovement.h"
+#include "WorldTravelSubsystem.h"
 
 AFirstPersonCharacter::AFirstPersonCharacter(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer.SetDefaultSubobjectClass<UVoxelCharacterMovement>(ACharacter::CharacterMovementComponentName))
@@ -369,8 +370,20 @@ void AFirstPersonCharacter::BeginPlay()
 		InventoryComponent->OnSlotChanged.AddDynamic(this, &AFirstPersonCharacter::OnInventorySlotChanged);
 	}
 
+	// Igrac stigao iz drugog svijeta: inventar je onaj s kojim je otisao (Docs/PLAN_Stargate.md)
+	TArray<FInventorySlot> CarriedSlots;
+	int32 CarriedSelectedIndex = 0;
+	UWorldTravelSubsystem* Travel = UWorldTravelSubsystem::Get(this);
+	if (InventoryComponent && Travel && Travel->TakeCarriedInventory(CarriedSlots, CarriedSelectedIndex))
+	{
+		for (int32 Index = 0; Index < CarriedSlots.Num(); Index++)
+		{
+			InventoryComponent->SetSlot(Index, CarriedSlots[Index].ItemType, CarriedSlots[Index].Quantity);
+		}
+		SelectedItemIndex = CarriedSelectedIndex;
+	}
 	// Početni inventory - stavi iteme u hotbar (slotovi 27-35)
-	if (InventoryComponent)
+	else if (InventoryComponent)
 	{
 		// Slot 27 = hotbar pozicija 0 (Dirt)
 		InventoryComponent->SetSlot(UInventoryComponent::HotbarStartIndex + 0, EItemType::Dirt, 10);
@@ -382,6 +395,15 @@ void AFirstPersonCharacter::BeginPlay()
 		InventoryComponent->SetSlot(UInventoryComponent::HotbarStartIndex + 4, EItemType::DiamondSword, 1);
 		// Slot 32 = hotbar pozicija 5 (Mace) - za testiranje
 		InventoryComponent->SetSlot(UInventoryComponent::HotbarStartIndex + 5, EItemType::Mace, 1);
+		// Stargateum za prsten vrata (Docs/PLAN_Stargate.md): 64 komada u prvom slobodnom polju hotbara
+		for (int32 Slot = UInventoryComponent::HotbarStartIndex; Slot < UInventoryComponent::HotbarStartIndex + UInventoryComponent::HotbarSize; Slot++)
+		{
+			if (InventoryComponent->GetSlot(Slot).ItemType == EItemType::None)
+			{
+				InventoryComponent->SetSlot(Slot, EItemType::Stargateum, 64);
+				break;
+			}
+		}
 	}
 
 	// WoodenSword se ne dobiva u startnom inventoryju nego kao drop u svijetu.

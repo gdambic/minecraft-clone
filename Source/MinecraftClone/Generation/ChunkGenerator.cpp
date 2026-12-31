@@ -51,7 +51,7 @@ float FChunkGenerator::GetContinentHeight(const FChunkGenParams& Params, float C
 
 bool FChunkGenerator::IsSeaWater(const FChunkGenParams& Params, int32 X, int32 Y, int32 Z)
 {
-	return Z <= Params.SeaLevel && Z > GetTerrainHeight(Params, X, Y);
+	return Z <= Params.SeaLevel && Params.Bounds.Contains(X, Y) && Z > GetTerrainHeight(Params, X, Y);
 }
 
 FBiomeGenData FChunkGenerator::GetColumnSurface(const FChunkGenParams& Params, int32 BiomeIndex, int32 Height)
@@ -151,7 +151,7 @@ int32 FChunkGenerator::GetMinNearbyHeight(const FChunkGenParams& Params, int32 X
 
 bool FChunkGenerator::IsCaveCell(const FChunkGenParams& Params, int32 X, int32 Y, int32 Z)
 {
-	if (!Params.Caves || !Params.Caves->Config.bEnabled)
+	if (!Params.Caves || !Params.Caves->Config.bEnabled || !Params.Bounds.Contains(X, Y))
 	{
 		return false;
 	}
@@ -165,6 +165,10 @@ bool FChunkGenerator::IsCaveCell(const FChunkGenParams& Params, int32 X, int32 Y
 
 int32 FChunkGenerator::GetGroundHeight(const FChunkGenParams& Params, int32 X, int32 Y)
 {
+	if (!Params.Bounds.Contains(X, Y))
+	{
+		return VoxelGrid::WorldMinZ - 1;   // izvan granica nema tla
+	}
 	const int32 Height = GetTerrainHeight(Params, X, Y);
 	if (!Params.Caves || !Params.Caves->Config.bEnabled)
 	{
@@ -471,6 +475,31 @@ TArray<EBlockType> FChunkGenerator::GenerateChunkData(const FChunkGenParams& Par
 		FVegetationGenerator::Apply(Params, Coord, Blocks, OutStates, false, OwnHeights, NearbyTrees);
 	}
 
+	// --- 4. Granice konacnog svijeta: stupci izvan njih ostaju prazni ---
+	if (Params.Bounds.IsLimited())
+	{
+		const bool bHasStates = OutStates && OutStates->Num() == BlocksPerChunk;
+		for (int32 LocalY = 0; LocalY < ChunkSize; LocalY++)
+		{
+			for (int32 LocalX = 0; LocalX < ChunkSize; LocalX++)
+			{
+				if (Params.Bounds.Contains(Origin.X + LocalX, Origin.Y + LocalY))
+				{
+					continue;
+				}
+				for (int32 Z = WorldMinZ; Z <= WorldMaxZ; Z++)
+				{
+					const int32 Index = LocalIndex(FIntVector(LocalX, LocalY, Z));
+					Blocks[Index] = EBlockType::Air;
+					if (bHasStates)
+					{
+						(*OutStates)[Index] = 0;
+					}
+				}
+			}
+		}
+	}
+
 	return Blocks;
 }
 
@@ -507,6 +536,10 @@ void FChunkGenerator::GetTreeCandidates(const FChunkGenParams& Params, const FIn
 			continue;
 		}
 
+		if (!Params.Bounds.Contains(X, Y))
+		{
+			continue;   // izvan granica svijeta nema tla, a krosnja ne smije visjeti preko ruba
+		}
 		const int32 GroundZ = GetTerrainHeight(Params, X, Y);
 		if (GroundZ < Params.SeaLevel)
 		{

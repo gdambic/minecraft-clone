@@ -4,6 +4,7 @@
 #include "BlockType.h"
 #include "TreeGenerator.h"
 #include "VoxelChunk.h"
+#include "WorldBounds.h"
 #include "CaveGenerator.h"
 #include "UndergroundGenerator.h"
 #include "VegetationGenerator.h"
@@ -30,6 +31,9 @@ struct FBiomeGenData
 struct FChunkGenParams
 {
 	int32 WorldSeed = 0;
+
+	/** Granice konacnog svijeta; zadano bez granica */
+	FWorldBounds Bounds;
 
 	// Teren (FTerrainGenerator)
 	float NoiseOffsetX = 0.f;
@@ -168,7 +172,8 @@ public:
 	 * Visina povrsine stupca PRIJE spilja - JEDINA formula visine: koriste je
 	 * generacija, more i pretrage kopna (AVoxelWorld::GetTerrainHeightAt). Na
 	 * mjestu ulaza u spilju najgornji blokovi su izdubljeni - za postavljanje
-	 * igraca i mobova koristiti GetGroundHeight.
+	 * igraca i mobova koristiti GetGroundHeight. Ne gleda granice svijeta (noise
+	 * se racuna i za rub); AVoxelWorld::GetTerrainHeightAt ih gleda.
 	 */
 	static int32 GetTerrainHeight(const FChunkGenParams& Params, int32 X, int32 Y);
 

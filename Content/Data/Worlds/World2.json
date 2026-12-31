@@ -1,0 +1,9 @@
+{
+	"map": "/Game/Worlds/Lvl_World2",
+	"seed": 20261228,
+	"bounds": { "x": [0, 99], "y": [0, 9999] },
+	"spawn": "random",
+	"underground": "WorldGen/Underground.json",
+	"vegetation": "WorldGen/Vegetation.json",
+	"generation": { "StargateDestination": "" }
+}

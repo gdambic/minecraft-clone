@@ -15,6 +15,7 @@ Registrira stavke:
 - **Tools > MinecraftClone > Import Structure Blocks** - pokrece Scripts/import_structure_blocks.py
 - **Tools > MinecraftClone > Import Block Textures** - pokrece Scripts/import_block_textures.py
 - **Tools > MinecraftClone > Import Custom Textures** - pokrece Scripts/import_custom_textures.py
+- **Tools > MinecraftClone > Build Stargate Materials** - pokrece Scripts/build_stargate_materials.py
 - **Tools > MinecraftClone > Build Water Material** - pokrece Scripts/build_water_material.py
 - **Tools > MinecraftClone > Import Zombie** - pokrece Scripts/import_zombie.py
 
@@ -63,6 +64,8 @@ SCRIPT_PATH_BLOCK_TEXTURES = unreal.Paths.convert_relative_path_to_full(
 
 SCRIPT_PATH_CUSTOM_TEXTURES = unreal.Paths.convert_relative_path_to_full(
     unreal.Paths.project_dir() + "Scripts/import_custom_textures.py")
+SCRIPT_PATH_STARGATE_MATERIALS = unreal.Paths.convert_relative_path_to_full(
+    unreal.Paths.project_dir() + "Scripts/build_stargate_materials.py")
 
 
 def _register_menu():
@@ -226,13 +229,24 @@ def _register_menu():
         'exec(open(r"{0}").read())'.format(SCRIPT_PATH_CUSTOM_TEXTURES))
     menu.add_menu_entry(SECTION_NAME, entry_custom)
 
+    entry_stargate = unreal.ToolMenuEntry(
+        name="BuildStargateMaterials",
+        type=unreal.MultiBlockType.MENU_ENTRY)
+    entry_stargate.set_label("Build Stargate Materials")
+    entry_stargate.set_tool_tip(
+        "Izgradi materijale horizonta, kawoosha i chevrona vrata Stargatea u Content/Stargate (Docs/PLAN_Stargate.md)")
+    entry_stargate.set_string_command(
+        unreal.ToolMenuStringCommandType.PYTHON, "",
+        'exec(open(r"{0}").read())'.format(SCRIPT_PATH_STARGATE_MATERIALS))
+    menu.add_menu_entry(SECTION_NAME, entry_stargate)
+
     menus.refresh_all_widgets()
     return True
 
 
 try:
     if _register_menu():
-        unreal.log("[MinecraftClone] Tools > MinecraftClone > Build Block Materials / Generate Items Sprites / Import Block Sounds / Import Block Cracks / Build Water Material / Import Zombie / Import Underground Blocks / Import Torch / Import Furnace / Import Structure Blocks / Import Block Textures / Import Custom Textures registrirano")
+        unreal.log("[MinecraftClone] Tools > MinecraftClone > Build Block Materials / Generate Items Sprites / Import Block Sounds / Import Block Cracks / Build Water Material / Import Zombie / Import Underground Blocks / Import Torch / Import Furnace / Import Structure Blocks / Import Block Textures / Import Custom Textures / Build Stargate Materials registrirano")
     else:
         unreal.log("[MinecraftClone] ToolMenus nedostupan (headless) - izbornik preskocen")
 except Exception as error:

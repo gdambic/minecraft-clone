@@ -5,6 +5,7 @@
 // Dio AVoxelWorld-a izdvojen u zasebnu datoteku.
 
 #include "VoxelWorld.h"
+#include "StargateComponent.h"
 #include "VoxelChunkRenderer.h"
 #include "BlockBehavior.h"
 #include "GroundBlock.h"
@@ -189,6 +190,8 @@ bool AVoxelWorld::CanBlockSurvive(EBlockType Type, uint16 State, FIntVector Grid
 
 void AVoxelWorld::NotifyNeighborsChanged(const FIntVector& Pos)
 {
+	// Svaka promjena bloka prolazi ovuda: prsten Stargatea se moze zatvoriti ili slomiti
+	Stargates->OnBlockChanged(Pos);
 	for (const FIntVector& Direction : GBlockDirections)
 	{
 		const FIntVector Neighbor = Pos + Direction;
@@ -226,6 +229,10 @@ bool AVoxelWorld::PlaceItemAt(FIntVector GridPosition, EItemType Item, FIntVecto
 	if (bReplacingClicked)
 	{
 		GridPosition = ClickedPos;
+	}
+	if (!WorldBounds.Contains(GridPosition.X, GridPosition.Y))
+	{
+		return false;   // izvan granica svijeta (nevidljiv zid)
 	}
 
 	// BlockItem.place: zamjenjiv blok na ciljnoj celiji predmet prepise, bez plijena. Podaci se

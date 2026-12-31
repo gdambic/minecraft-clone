@@ -125,6 +125,20 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Blocks")
 	TArray<TSoftObjectPtr<USoundBase>> FurnaceCrackleSounds;
 
+	// === Stargate (Docs/PLAN_Stargate.md) ===
+
+	/** Horizont dogadaja u otvoru vrata (dvostran, proziran) */
+	UPROPERTY(Config, EditAnywhere, Category = "Stargate")
+	TSoftObjectPtr<UMaterialInterface> StargateHorizonMaterial;
+
+	/** Nestabilni vrtlog pri otvaranju vrata (parametar "Opacity") */
+	UPROPERTY(Config, EditAnywhere, Category = "Stargate")
+	TSoftObjectPtr<UMaterialInterface> StargateKawooshMaterial;
+
+	/** Narancasti sjaj zakljucanog chevrona preko bloka oboda */
+	UPROPERTY(Config, EditAnywhere, Category = "Stargate")
+	TSoftObjectPtr<UMaterialInterface> StargateChevronMaterial;
+
 private:
 	static void ReportMissing(const FSoftObjectPath& Path);
 };
